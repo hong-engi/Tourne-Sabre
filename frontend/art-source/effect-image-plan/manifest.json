@@ -45040,5 +45040,831 @@
     "reference": "references/647-reignite-target-fire.png",
     "status": "미제작",
     "reference_pinned": true
+  },
+  {
+    "id": "651-ice-break-contact",
+    "name": "빙판 깨기 · 주검이 닿는 얼음 표면",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 240,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/skillEngine.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "skills/freeze-wave.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "skills/freeze-wave.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "내려찍기 동결 파동으로 실제 얼어붙은 적의 몸에 주검이 처음 닿는 순간 공격력 60%가 추가됩니다. 그림은 맞은 몸 안의 얼음을 조각내며 별도 범위가 없습니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "코드 발동과 같은 최초 프레임",
+      "크기와 중심을 유지하는 잔광",
+      "일부 픽셀만 남음",
+      "같은 판정 범위 안에서 사라짐"
+    ],
+    "prompt": "prompts/651-ice-break-contact.txt",
+    "reference": "references/651-ice-break-contact.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "652-wall-impact-enemy-collision",
+    "name": "검벽 충격 · 두 몸의 첫 충돌",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 220,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/skillEngine.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "skills/sword-wall.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "skills/sword-wall.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "두 적의 실제 접점에서 파편이 튑니다. 검벽에 밀린 뒤 0.7초 이내 첫 충돌에 두 몸만 50% 피해를 받습니다. 벽쪽으로 되튀는 파편에도 추가 피해는 없습니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "코드 발동과 같은 최초 프레임",
+      "크기와 중심을 유지하는 잔광",
+      "일부 픽셀만 남음",
+      "같은 판정 범위 안에서 사라짐"
+    ],
+    "prompt": "prompts/652-wall-impact-enemy-collision.txt",
+    "reference": "references/652-wall-impact-enemy-collision.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "653-ghost-slam-arrival",
+    "name": "유체화 강타 · 마지막 위치의 충격",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 300,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/skillEngine.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "skills/ghost.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "skills/ghost.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "유체화가 끝난 위치를 중심으로 반경 240 원판이 동시에 맞습니다. 이동량으로 최대 160%까지 세기만 달라집니다. 궤적, 이동 중 발자국에는 피해가 없습니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "코드 발동과 같은 최초 프레임",
+      "크기와 중심을 유지하는 잔광",
+      "일부 픽셀만 남음",
+      "같은 판정 범위 안에서 사라짐"
+    ],
+    "prompt": "prompts/653-ghost-slam-arrival.txt",
+    "reference": "references/653-ghost-slam-arrival.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "654-ignite-burst-on-body",
+    "name": "점화 폭발 · 남은 불의 일시 폭발",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 240,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/enemies.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "skills/ignite.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "skills/ignite.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "내 점화로 불타던 몸에 새 화상이 들어가는 순간 남은 틱이 한 번에 적용됩니다. 시전자별 몸당 3초입니다. 광역 폭발 대신 그 몸에 붙은 불꽃만 급격히 밝힙니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "코드 발동과 같은 최초 프레임",
+      "크기와 중심을 유지하는 잔광",
+      "일부 픽셀만 남음",
+      "같은 판정 범위 안에서 사라짐"
+    ],
+    "prompt": "prompts/654-ignite-burst-on-body.txt",
+    "reference": "references/654-ignite-burst-on-body.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "655-frost-sword-wall-contact",
+    "name": "서리 검벽 · 실제 벽면의 결정",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 500,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/skillEngine.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "skills/sword-wall.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "skills/sword-wall.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "직선 검벽은 기본 길이 240·폭 30이며 나올 때 짧은 길이에서 자랍니다. 서리는 날아가는 벽 및 감옥의 띠에도 해당 판정 중심에 붙습니다. 닿은 몸만 2.5초간 30% 둔화, 벽 앞의 공기는 영향이 없습니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "가장자리가 읽히는 기본 프레임",
+      "같은 경계 안에서 픽셀이 바뀜",
+      "같은 배치, 강조점 밝아짐",
+      "첫 장으로 자연스럽게 돌아가는 밝기"
+    ],
+    "prompt": "prompts/655-frost-sword-wall-contact.txt",
+    "reference": "references/655-frost-sword-wall-contact.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "656-reverse-gale-three-beats",
+    "name": "역회전 광풍 · 제자리에서 세 박자",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 150,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/skillEngine.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "skills/reverse.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "skills/reverse.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "역회전 종료 뒤 기사 위치를 따르는 기본 반경 242 원판이 150ms 간격으로 세 번, 한 번당 20%를 줍니다. 각 타격 첫 장부터 전역 경계를 보여 주고 안에서 옅어집니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "코드 발동과 같은 최초 프레임",
+      "크기와 중심을 유지하는 잔광",
+      "일부 픽셀만 남음",
+      "같은 판정 범위 안에서 사라짐"
+    ],
+    "prompt": "prompts/656-reverse-gale-three-beats.txt",
+    "reference": "references/656-reverse-gale-three-beats.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "657-giant-pulse-flight",
+    "name": "거대 검 파동 · 전방으로 진행하는 파동",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 200,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/skillEngine.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "skills/giant.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "skills/giant.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "기본 길이 143, 폭 90의 진행 경로. 초당 1500 이동하는 얇은 파동 몸체이며 경로 앞쪽을 미리 때리지 않습니다. 발사와 종료 파동 각각 몸당 한 번 75%입니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "가장자리가 읽히는 기본 프레임",
+      "같은 경계 안에서 픽셀이 바뀜",
+      "같은 배치, 강조점 밝아짐",
+      "첫 장으로 자연스럽게 돌아가는 밝기"
+    ],
+    "prompt": "prompts/657-giant-pulse-flight.txt",
+    "reference": "references/657-giant-pulse-flight.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "658-accel-burst-disk",
+    "name": "회전 가속 폭발 · 멈추는 위치의 원판",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 300,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/skillEngine.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "skills/accel.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "skills/accel.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "회전 가속이 끝나는 기사 위치에서 기본 반경 260이 동시에 적중합니다. 색과 밝기만 달라질 수 있고 경계는 피해량과 함께 커지지 않습니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "코드 발동과 같은 최초 프레임",
+      "크기와 중심을 유지하는 잔광",
+      "일부 픽셀만 남음",
+      "같은 판정 범위 안에서 사라짐"
+    ],
+    "prompt": "prompts/658-accel-burst-disk.txt",
+    "reference": "references/658-accel-burst-disk.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "659-dash-flame-strip",
+    "name": "돌진 베기 잔광 · 폭 70의 불길",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 500,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/skillEngine.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "skills/dash.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "skills/dash.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "돌진이 끝나면 시작에서 정지점까지 폭 70의 고정 띠가 켜집니다. 첫 장부터 전체 폭을 표시하고 1.5초 동안 0.5초 간격으로 세 번 15% 피해를 줍니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "가장자리가 읽히는 기본 프레임",
+      "같은 경계 안에서 픽셀이 바뀜",
+      "같은 배치, 강조점 밝아짐",
+      "첫 장으로 자연스럽게 돌아가는 밝기"
+    ],
+    "prompt": "prompts/659-dash-flame-strip.txt",
+    "reference": "references/659-dash-flame-strip.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "660-twin-cross-finish",
+    "name": "쌍검 교차 · 기사 주위 마무리",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 300,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/skillEngine.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "skills/twin-blade.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "skills/twin-blade.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "쌍검 종료 위치에서 반경 240의 원판이 동시에 100%로 맞습니다. 칼 씻김은 원판 안에서만 사라집니다. 두 검이 같은 적에 맞을 때 나오는 폭발은 별도입니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "코드 발동과 같은 최초 프레임",
+      "크기와 중심을 유지하는 잔광",
+      "일부 픽셀만 남음",
+      "같은 판정 범위 안에서 사라짐"
+    ],
+    "prompt": "prompts/660-twin-cross-finish.txt",
+    "reference": "references/660-twin-cross-finish.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "661-twin-contact-blast",
+    "name": "쌍검 교차 폭발 · 적을 중심으로 터지는 충격",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 300,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/skillEngine.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "skills/twin-blade.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "skills/twin-blade.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "1.1초 안에 같은 적에게 두 검이 실제로 맞으면 마지막 적중 위치에서 반경 130을 바로 때립니다. 첫 프레임 전체가 25%, 적마다 재발동 2초입니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "코드 발동과 같은 최초 프레임",
+      "크기와 중심을 유지하는 잔광",
+      "일부 픽셀만 남음",
+      "같은 판정 범위 안에서 사라짐"
+    ],
+    "prompt": "prompts/661-twin-contact-blast.txt",
+    "reference": "references/661-twin-contact-blast.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "662-turret-slam-ground",
+    "name": "포탑 강화 · 포탑을 중심으로 내려찍기",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 250,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/skillEngine.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "sword-turret.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "sword-turret.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "포탑이 설치되고 4초부터 포탑마다 반경 200 원판 전체에 60%를 동시에 줍니다. 땅에 닿는 첫 장에 판정 경계를 표시합니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "코드 발동과 같은 최초 프레임",
+      "크기와 중심을 유지하는 잔광",
+      "일부 픽셀만 남음",
+      "같은 판정 범위 안에서 사라짐"
+    ],
+    "prompt": "prompts/662-turret-slam-ground.txt",
+    "reference": "references/662-turret-slam-ground.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "663-turret-link-contact",
+    "name": "포탑 연계 · 포탑 사이 접촉 전기",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 500,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/skillEngine.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "sword-turret.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "sword-turret.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "각 포탑 두 개의 중심을 잇는 폭 50 직선 띠입니다. 0.5초마다 닿은 적에게 20%를 줍니다. 모서리로 튀는 가지도 폭 안에 둡니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "가장자리가 읽히는 기본 프레임",
+      "같은 경계 안에서 픽셀이 바뀜",
+      "같은 배치, 강조점 밝아짐",
+      "첫 장으로 자연스럽게 돌아가는 밝기"
+    ],
+    "prompt": "prompts/663-turret-link-contact.txt",
+    "reference": "references/663-turret-link-contact.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "664-boomerang-return-magnet",
+    "name": "부메랑 자석 · 돌아오는 검의 회수 폭",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 300,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/frameUpdater.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "xp-gem.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "xp-gem.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "귀환 중인 검 중심 반경 90의 원이 이동하면서 만든 띠에 결정이나 아이템이 닿으면 획득합니다. 나갈 때는 켜지지 않으며 적 피해 범위로 읽히지 않게 표현합니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "가장자리가 읽히는 기본 프레임",
+      "같은 경계 안에서 픽셀이 바뀜",
+      "같은 배치, 강조점 밝아짐",
+      "첫 장으로 자연스럽게 돌아가는 밝기"
+    ],
+    "prompt": "prompts/664-boomerang-return-magnet.txt",
+    "reference": "references/664-boomerang-return-magnet.png",
+    "status": "미제작",
+    "reference_pinned": true
   }
 ]

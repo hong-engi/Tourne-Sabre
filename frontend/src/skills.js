@@ -90,7 +90,7 @@ const boomerangMs=mod=>skillDef('boomerang').duration*(mod.own.homingBoomerang?1
 export function boomerangPoint(player,now) {
   const b=player.skills&&player.skills.boomerang;
   if (!b) return null;
-  if (b.pp) return {x:b.pp.x,y:b.pp.y};
+  if (b.pp) return b.pp.back?{x:b.pp.x,y:b.pp.y}:null;
   const mod=modifiers(player.augments),t=(now-b.start)/boomerangMs(mod);
   if (t<.5||t>=1) return null;
   return boomerangPlace(player,b,t,mod);

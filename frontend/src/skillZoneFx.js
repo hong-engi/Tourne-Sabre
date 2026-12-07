@@ -1379,11 +1379,12 @@
       ctx.save();
       ctx.globalAlpha*=fade;
       ctx.lineCap='round';
-      arc(ctx,r,0,TAU,'rgba(181,228,255,.3)',1.5);
+      circle(ctx,r,'rgba(181,228,255,.12)');
+      arc(ctx,r,0,TAU,'rgba(181,228,255,.7)',2);
       for(let i=0;i<3;i++){
         const a=i*TAU/3-beat*.55-p*.7;
-        arc(ctx,r*(.52+p*.44),a,a+.95,'rgba(171,225,255,.56)',8);
-        arc(ctx,r*(.55+p*.44),a+.18,a+.95,'#eefaff',2.5);
+        arc(ctx,r*.94,a,a+.95,'rgba(171,225,255,.56)',8);
+        arc(ctx,r*.96,a+.18,a+.95,'#eefaff',2.5);
       }
       ctx.restore();
       return true;
@@ -1865,6 +1866,9 @@
   })});
   def('turretBlast',reuse({boom:{key:'bombExplosion'}}));
   def('slashArc',reuse({line:function(q,f){slashArcLine(q,f,false);}}));
+  def('giantPulse',{raw:q=>q.warning||travelingWave(q)});
+  def('iceBreak',{tint:'177,230,255',draw:circleOnly(boomArt('gatekeeperSlam',{filter:'hue-rotate(145deg)'}))});
+  def('wallImpact',{draw:circleOnly(boomArt('gatekeeperSlam'))});
   def('rewindSlash',reuse({line:function(q,f){slashArcLine(q,f,true);}}));
   def('thrust',reuse({hideWarn:true,line:function(q,f){thrustLine(q,f,false);}}));
   def('piercingExecute',reuse({hideWarn:true,line:function(q,f){thrustLine(q,f,true);}}));

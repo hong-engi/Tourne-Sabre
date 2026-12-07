@@ -390,7 +390,7 @@ function healFactor(player,mod) {
 // and shot paths are drawn by the client from phase/aim and velocity.
 const SERVER_ONLY=new Set(['shellShot','waveCast','thrustStart','saintDashHits','saintDashLeft','ventHazard','ventFrom','ventSweep','sparkAt','slagAt','mortarReady','eruptReady','hugSince','shockReady','secondPathAt','knotAngle','bossEgg','burnBy','burnDamage','burnTick','name','level','xp','power','contact','seed','path','leapFromX','leapFromY','phaseUntil','nextAttack','speedScale','nextShot','moveVx','moveVy','pushVx','pushVy',
   'saintDashReadyAt','saintResumeSpin','guardPursuitLength','pursuitReadyAt',
-  'staggerUntil','basicSwordRecoilUntil','reverseKnock','reverseStunUntil','weightReadyAt','hopVx','hopVy','nextHop','recoveringMovement','chargeElapsed','chargeFromX','chargeFromY','ramp','leapToX','leapToY','fieldSlowed',
+  'staggerUntil','iceBreak','needleFocusStacks','twinHit','basicSwordRecoilUntil','reverseKnock','reverseStunUntil','weightReadyAt','hopVx','hopVy','nextHop','recoveringMovement','chargeElapsed','chargeFromX','chargeFromY','ramp','leapToX','leapToY','fieldSlowed',
   'leapStart','tpAt','pulseAt','motherId','hatchAt','keepAfterParent','dashX','dashY','spiralR','fullHp','coreContact','trailAt','buildX','buildY',
   'nextSpecial','expireAt','launchPillarId','launchAngle','arriveAt','arriveX','arriveY','callCount','offsetSide','baseSpeedScale','stakeSide',
   'regrowAt','chainTurn','swapPending','orbTurn','brewing','brewDamage','planted','exposedUntil','exposeUntil','seen','revenge','combo','critHits','breakAt','igniteBurstAt','wallPush','needleHits','lastBy','lastByAt','phSeen','openAt','preemptAt','healRef','shotBurstAt','isolate','bang','bangSkip','lootStage','preyBy','emberGen','collideAt','shooter','summonerId','sparkAt','featherAt','pyroHeat','solarPillarAt','dominatedUntil','domHits','domStunCd',
@@ -1326,15 +1326,17 @@ class EnemyArena {
     if (length>0) return {dvx:dx/length*force,dvy:dy/length*force};
   }
   burn(e,by,damage,now,duration=3000,fromStatus=false,igniteEvery=0,inclusiveBurnEnd=false) {
-    if (e.burnUntil>now&&now>=(e.igniteBurstAt||0)) {
-      const caster=by&&this.playerInfo.get(by);
-      if (caster&&modifiers(caster.augments).own.igniteBurst) {
-        const left=e.burnUntil-e.burnTick;
-        const ticks=e.inclusiveBurnEnd?Math.max(0,Math.floor(left/1000)+1):Math.max(0,Math.ceil(left/1000));
-        e.igniteBurstAt=now+V.igniteBurst.intervalMs;
-        e.burnUntil=0;
-        if (ticks>0&&e.burnDamage>0) this.damageEnemy(e,e.burnDamage*ticks,by,{flags:{burn:true,aug:'igniteBurst'}},now);
+    const caster=by&&this.playerInfo.get(by);
+    if (e.burnUntil>now&&e.igniteBy===by&&now>=(e.igniteBurstAt?.[by]||0)&&caster&&modifiers(caster.augments).own.igniteBurst) {
+      const left=e.burnUntil-e.burnTick,gap=this.dotGap(e,e.burnBy,now);
+      const ticks=e.inclusiveBurnEnd?Math.max(0,Math.floor(left/gap)+1):Math.max(0,Math.ceil(left/gap));
+      const bursts=e.igniteBurstAt||(e.igniteBurstAt=Object.create(null));
+      bursts[by]=now+V.igniteBurst.intervalMs;
+      e.burnUntil=0;
+      if (ticks>0&&e.burnDamage>0&&this.damageEnemy(e,e.burnDamage*ticks,by,{flags:{burn:true,aug:'igniteBurst'}},now)>0) {
+        this.addRenderZone('igniteBurst','igniteBurst',e,now,240,{owner:by,look:'reignite',r:e.r});
       }
+      if (!(e.hp>0)) return;
     }
     if (!(e.burnUntil>now)) e.burnTick=now+1000;
     const sameIgnite=e.burnUntil>now&&e.igniteBy===by;
@@ -2980,7 +2982,7 @@ class EnemyArena {
       if (sword&&mod.own.markedRiposte&&hitTarget.riposteMarkBy===id&&now<(hitTarget.riposteMarkUntil||0)) factor*=V.markedRiposte.damage;
       if (sword&&mod.own.parryRage&&now<(ownerState.sk?.parryRageUntil||0)) factor*=1+(ownerState.sk.parryRage||0)*V.parryRage.damage;
       if (sword&&mod.own.stepOffBlade&&skill.stepOff===true) factor*=1+V.stepOffBlade.damage;
-      const hook={now,main,tip,sword,angle:pose.sw_angle,thrust:!!skill.thrust,token:pose.thrustToken,phase:pose.thrustPhase,inner:main&&localY>-player.r-pose.sw_r+pose.sw_h*.25,base,skill,extra:0,after:[]};
+      const hook={now,blade,main,tip,sword,angle:pose.sw_angle,thrust:!!skill.thrust,token:pose.thrustToken,phase:pose.thrustPhase,inner:main&&localY>-player.r-pose.sw_r+pose.sw_h*.25,base,skill,extra:0,after:[]};
       if (mod.own.bladeSlide&&blade==='main'&&handleAt(.5)) {
         hook.slideContact=true;
         hook.bladeContact=bladeContact;
@@ -3168,7 +3170,7 @@ class EnemyArena {
           }
         }
         if (ignited&&e.hp>0) {
-          const trackIgnite=mod.own.igniteSpread||mod.own.xF04;
+          const trackIgnite=mod.own.igniteSpread||mod.own.xF04||mod.own.igniteBurst;
           this.burn(e,id,Math.round(base*spellDefs.ignite.burnPower),now,spellDefs.ignite.burnMs,false,trackIgnite?V.igniteSpread.intervalMs:0);
         }
       }

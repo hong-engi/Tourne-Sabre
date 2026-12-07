@@ -384,7 +384,10 @@ const methods={
     if (f.t==='wall'&&ctx.mod.own.swordWallPrison) {
       const v=V.swordWallPrison,own=ctx.mod.own;
       const r=own.rearWall?Math.round(v.radius*V.rearWall.lenScale):v.radius;
-      const z=this.addZone(ctx,skill,{look:'swordWallPrison',shape:'circle',at:'self',follow:true,r,ring:v.ringWidth,every:v.everyMs,ticks:Math.max(1,Math.floor(f.ms/v.everyMs)),power:v.power,last:f.ms,status:own.xW08?{burn:[V.xW08.burn,V.xW08.burnMs],inclusiveBurnEnd:true}:undefined,tag:'prison'},
+      const status=own.xW08||own.wallChill?{}:undefined;
+      if (own.xW08) Object.assign(status,{burn:[V.xW08.burn,V.xW08.burnMs],inclusiveBurnEnd:true});
+      if (own.wallChill) status.slow=[V.wallChill.slow,V.wallChill.slowMs];
+      const z=this.addZone(ctx,skill,{look:'swordWallPrison',shape:'circle',at:'self',follow:true,r,ring:v.ringWidth,every:v.everyMs,ticks:Math.max(1,Math.floor(f.ms/v.everyMs)),power:v.power,last:f.ms,status,tag:'prison'},
         {prisonIntercept:!!own.wallIntercept,intercepted:new Set(),prisonCitadel:!!own.wallCitadel,prisonLaunch:!!own.wallLaunch,prisonBank:own.wallBank?[]:null});
       sk.shots.push({r,until:now+f.ms,left:99,skill,prisonZone:z});
       return;
@@ -589,8 +592,8 @@ const methods={
     if (skill==='giant'&&own.giantPulse) {
       const v=V.giantPulse,len=Math.round(SWORD_LEN*def('giant').lengthScale*mod.length);
       [0,mod.giantDuration].forEach(delay=>{
-        const z=add({look:'slashArc',shape:'line',at:'self',len,w:v.width,delay,power:v.power,tag:'pulse'});
-        if (z&&delay) z.followOwner=true;
+        this.addTravelingLine(ctx,skill,{look:'giantPulse',length:len,width:v.width,speed:v.speed,power:v.power,delay,tag:'pulse'},
+          {followOwner:delay>0});
       });
     }
     if (skill==='giant'&&own.giantShatter&&!ctx.source) {
@@ -733,10 +736,13 @@ const methods={
         this.damageEnemy(e,Math.max(1,Math.round(base*v.crossPower)),id,{flags:{aug:'reverseTwin',shock:true,fromX:e.x,fromY:e.y}},now);
       }
     }
-    if (own.twinCrossBlast&&(blade==='twin'||main)&&sk.twinOn) {
-      const v=V.twinCrossBlast,t=e.twinHit||(e.twinHit={});
-      t[blade==='twin'?'twin':'main']=now;
-      if (t.twin&&t.main&&Math.abs(t.twin-t.main)<=v.windowMs&&now>=(t.blastAt||0)) {
+    if (own.twinCrossBlast&&(blade==='twin'||blade==='main')&&sk.twinOn) {
+      const v=V.twinCrossBlast,hits=e.twinHit||(e.twinHit=Object.create(null));
+      const t=hits[id]||(hits[id]={});
+      const previous=blade==='twin'?t.main:t.twin;
+      t[blade]=now;
+      if (previous!=null&&now-previous<=v.windowMs&&now>=(t.blastAt||0)) {
+        delete t.main;delete t.twin;
         t.blastAt=now+v.intervalMs;
         this.zones.push(this.demoBlast({id:`z-${++this.sequence}`,owner:id,skill:'twinBlade',look:'twinCrossBlast',tag:'blast',shape:'circle',x:e.x,y:e.y,r:v.radius,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+300,power:v.power,base,hitIds:new Set(),aug:true},now));
       }
@@ -1403,6 +1409,9 @@ const methods={
       if (z.travelLeft!==undefined) {
         if (!owner||(z.actor&&now>=z.actor.until)) {z.until=now;continue;}
         if (now<z.armAt) continue;
+        if (z.followOwner) {
+          z.x=owner.x;z.y=owner.y;z.followOwner=false;
+        }
         const activeDt=Math.min(dt,(now-z.armAt)/1000);
         const step=Math.min(z.travelLeft,z.drift*activeDt);
         if (step>0) {
@@ -1555,7 +1564,14 @@ const methods={
           w.launchHits.add(e.id);
           this.damageEnemy(e,Math.max(1,Math.round(w.base*V.wallLaunch.power)),w.owner,{impactX:w.nx,impactY:w.ny,flags:{skill:'swordWall',fromX:w.cx,fromY:w.cy}},now);
           if (w.burn&&e.hp>0) this.applyStatus(e,{burn:[V.xW08.burn,V.xW08.burnMs],inclusiveBurnEnd:true},now,w.owner,w.base);
-          if(e.hp>0&&!e.fixed){e.bang=null;e.bangSkip=now+400;const mass=Math.max(.5,e.mass||1);e.pushVx=(e.pushVx||0)+w.nx*V.wallLaunch.push/mass;e.pushVy=(e.pushVy||0)+w.ny*V.wallLaunch.push/mass;e.staggerUntil=Math.max(e.staggerUntil||0,now+300);}
+          if (w.chill&&e.hp>0) this.applyStatus(e,{slow:[V.wallChill.slow,V.wallChill.slowMs]},now,w.owner,w.base);
+          if(e.hp>0&&!e.fixed){
+            e.bang=null;e.bangSkip=now+400;
+            const mass=Math.max(.5,e.mass||1);
+            e.pushVx=(e.pushVx||0)+w.nx*V.wallLaunch.push/mass;e.pushVy=(e.pushVy||0)+w.ny*V.wallLaunch.push/mass;
+            e.staggerUntil=Math.max(e.staggerUntil||0,now+300);
+            if (w.impact&&!e.wallPush) e.wallPush={owner:w.owner,until:now+V.wallImpact.windowMs,base:w.base,used:false};
+          }
         }
         continue;
       }
@@ -1637,10 +1653,15 @@ const methods={
       if (!wp) continue;
       if (now>=wp.until||!(e.hp>0)) {e.wallPush=null;continue;}
       if (wp.used||Math.hypot(e.pushVx||0,e.pushVy||0)<60) continue;
-      const other=this.enemies.find(x=>x!==e&&x.hp>0&&x.parentId!==e.parentId&&x.id!==e.parentId&&x.parentId!==e.id&&near(x,e)<(x.r||20)+(e.r||20)+4);
+      const other=this.enemies.find(x=>x!==e&&x.hp>0&&(!e.parentId||x.parentId!==e.parentId)&&x.id!==e.parentId&&x.parentId!==e.id&&near(x,e)<(x.r||20)+(e.r||20)+4);
       if (!other) continue;
       wp.used=true;
       for (const t of [e,other]) this.damageEnemy(t,Math.max(1,Math.round(wp.base*(wp.power||V.wallImpact.power))),wp.owner,{flags:{aug:wp.aug||'wallImpact',fromX:e.x,fromY:e.y}},now);
+      if (!wp.aug) {
+        const ratio=e.r/Math.max(1,e.r+other.r);
+        const at={x:e.x+(other.x-e.x)*ratio,y:e.y+(other.y-e.y)*ratio};
+        this.addRenderZone('wallImpact','wallImpact',at,now,220,{owner:wp.owner,look:'wallImpact',r:22});
+      }
     }
     const netGroups=new Map();
     for(const w of this.walls){
@@ -1831,11 +1852,9 @@ const methods={
           power*=this.summonDamageMult(mod,sk,now,e,z.owner);
         }
         if (pierce) power*=1+Math.min(V.piercingNeedles.maxBonus,(z.needleFlight?z.hitIds.size-1:rank)*V.piercingNeedles.perEnemy);
-        if (mod&&mod.own.needleFocus&&z.skill==='needleRain'&&!z.copy) {
-          const prev=e.needleFocusStacks||0;
-          power*=1+prev*V.needleFocus.damagePerHit;
-          e.needleFocusStacks=prev+1;
-        }
+        const focus=mod?.own.needleFocus&&z.skill==='needleRain'&&!z.copy;
+        const focusStacks=focus?(e.needleFocusStacks?.[z.owner]||0):0;
+        if (focusStacks) power*=1+focusStacks*V.needleFocus.damagePerHit;
         const zoneCrit=!!((z.crit||(z.skill==='crossScar'&&z.tag!=='scarEcho'&&mod&&mod.own.critRhythmCross))&&mod&&!mod.own.steadyDeal);
         const crossBossMult=(z.skill==='crossScar'&&z.tag!=='scarEcho'&&mod&&mod.own.crossExecution&&e.tier==='boss')?V.crossExecution.bossDamage:1;
         const openWoundMult=(mod&&mod.own.openWound&&e.bleedUntil>now)?1+V.openWound.vuln:1;
@@ -1844,6 +1863,10 @@ const methods={
         if (sk) sk.dealt=(sk.dealt||0)+Math.min(amount,preHp);
         const fireFlag=!!(z.fire||z.tag==='flame'||z.tag==='scorch'||z.tag==='ember'||z.skill==='synSolarPillar');
         const dealtAmt=this.damageEnemy(e,amount,z.owner,{...impact,...(zoneCrit?{critRolled:true}:{}),flags:Object.assign({skill:z.skill,fromX:z.x,fromY:z.y},zoneCrit?{crit:true}:{},z.aug||z.copy?{aug:z.skill}:{},fireFlag?{fire:true}:{},z.lightning?{lightning:true}:{})},now);
+        if (focus&&dealtAmt>0) {
+          const stacks=e.needleFocusStacks||(e.needleFocusStacks=Object.create(null));
+          stacks[z.owner]=focusStacks+1;
+        }
         if (z.goldDrop&&dealtAmt>0&&(z.goldDropped||0)<z.goldDrop.max) {
           z.goldDropped=(z.goldDropped||0)+1;
           this.reward(z.owner).drops.push({id:`wb-${++this.sequence}`,x:e.x,y:e.y,xp:z.goldDrop.xp});
@@ -1887,7 +1910,7 @@ const methods={
           }
         }
       }
-      if (z.status) this.applyStatus(e,z.status,now,z.owner,z.base,(z.skill==='freezeWave'||z.skill==='slamFreeze'));
+      if (z.status) this.applyStatus(e,z.status,now,z.owner,z.base,z.skill);
       if (z.reverseEcho&&owner&&e.hp>0) this.reverseEchoHit(z,e,owner,mod,state,now);
       if(z.push&&e.hp>0&&!e.fixed){
         if(sk&&mod&&mod.own.recoilSpin)this.recoilSpin(state,now);const out=z.pushOut&&Math.hypot(e.x-z.x,e.y-z.y)>1,dist=Math.hypot(e.x-z.x,e.y-z.y)||1;let dx=out?(e.x-z.x)/dist:Math.cos(z.angle),dy=out?(e.y-z.y)/dist:Math.sin(z.angle);const mass=Math.max(.5,e.mass||1);
@@ -1957,7 +1980,7 @@ const methods={
       this.fireZone(blast,owner,now);
     }
   },
-  applyStatus(e,st,now,by,base,iceRoot=false){
+  applyStatus(e,st,now,by,base,skill){
     const boss=e.tier==='boss',slowedBefore=e.skSlowUntil>now;
     const owner=by&&this.playerInfo.get(by),mod=owner&&modifiers(owner.augments);
     const domTier=mod&&mod.synergy&&mod.synergy.dominator||0,ctrl=domTier>=2?(mod.controlScale||1):1;
@@ -1976,7 +1999,11 @@ const methods={
       if(ms){
         e.stunUntil=Math.max(e.stunUntil||0,until);
         e.rootedBy=by;e.rootedUntil=Math.max(e.rootedUntil||0,until);
-        if(iceRoot)e.iceRootUntil=Math.max(e.iceRootUntil||0,until);
+        if (skill==='freezeWave'||skill==='slamFreeze') e.iceRootUntil=Math.max(e.iceRootUntil||0,until);
+        if (skill==='slamFreeze'&&mod?.own.xF08) {
+          const iceBreak=e.iceBreak||(e.iceBreak=Object.create(null));
+          iceBreak[by]=until;
+        }
       }
     }
     if (st.stun) {const ms=hard(st.stun);if (ms) e.stunUntil=Math.max(e.stunUntil||0,now+ms);}
@@ -1991,7 +2018,8 @@ const methods={
     if (st.burn) {
       const dmg=Math.max(1,Math.round(base*st.burn[0]));
       // Burns keep their own duration (burn:[power,ms]); 3s when none is given.
-      if (!(e.burnUntil>now)||dmg>=(e.burnDamage||0)) this.burn(e,by,dmg,now,st.burn[1]||undefined,true,0,!!st.inclusiveBurnEnd);
+      const bursts=mod?.own.igniteBurst&&e.igniteBy===by&&now>=(e.igniteBurstAt?.[by]||0);
+      if (bursts||!(e.burnUntil>now)||dmg>=(e.burnDamage||0)) this.burn(e,by,dmg,now,st.burn[1]||undefined,true,0,!!st.inclusiveBurnEnd);
     }
     if (st.bleed) this.bleed(e,by,Math.max(1,Math.round(base*st.bleed[0])),now,st.bleed[1],true);
     this.batch18Status(e,st,now,by);
@@ -2362,7 +2390,14 @@ const methods={
       this.applyStatus(e,{slow:[sk.slowLoad.factor,V.slowReverse.slowMs]},now,id,0);
     }
     if (own.frostlet&&ctx.main&&this.icd(sk,'frostlet',V.frostlet.intervalMs,now)) this.applyStatus(e,{slow:[V.frostlet.slow,V.frostlet.slowMs]},now,id,0);
-    if (own.xF08&&ctx.main&&e.rootedBy===id&&e.rootedUntil>now&&!e.iceBroken) {e.iceBroken=true;ctx.extra+=V.xF08.power;}
+    if (own.xF08&&ctx.blade==='main'&&e.iceBreak?.[id]>now) {
+      ctx.extra+=V.xF08.power;
+      ctx.after.push(landed=>{
+        if (!landed) return;
+        delete e.iceBreak[id];
+        this.addRenderZone('xF08','iceBreak',e,now,240,{owner:id,look:'iceBreak',r:e.r});
+      });
+    }
     if (own.xQ02&&ctx.main&&ctx.thrust) {
       if (own.pullStitches) this.batch32Stitch(e,id,ctx,now);
       ctx.after.push(landed=>{
