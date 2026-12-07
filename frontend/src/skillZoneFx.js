@@ -482,6 +482,8 @@
         [-1,1].forEach(function(dir){
           const cy=dir*split;
           const bg=ctx.createLinearGradient(0,cy-bandH/2,0,cy+bandH/2);
+        ctx.save();ctx.beginPath();ctx.rect(0,-w/2,len,w);ctx.clip();
+        ctx.fillStyle=ink(.16*fade);ctx.fillRect(0,-w/2,len,w);
           bg.addColorStop(0,'rgba(120,230,220,0)');
           bg.addColorStop(.5,ink(.48*fade));
           bg.addColorStop(1,'rgba(120,230,220,0)');
@@ -503,6 +505,7 @@
 
   function crescentCone(q){
     const ctx=q.ctx,z=q.z,t=q.t,ink=q.ink,reduced=q.reduced,paintFx=q.paintFx;
+        ctx.restore();
       // A blade arc swept across the real hit cone: the bright head travels
       // from one edge to the other in 0.2s, leaving a thinning crescent behind.
       ctx.rotate(z.angle||0);
@@ -1853,6 +1856,15 @@
   def('discoBall',{draw:kinds(discoLine)});
   def('waveShot',{raw:travelingWave});
   def('chaosConcert',{draw:kinds(waveLine)});
+  def('needleFlight',{raw:q=>{
+    const {ctx,z,ink,paintArt}=q,w=z.width||44;
+    ctx.rotate(z.angle||0);
+    const bladeLength=54;
+    line(ctx,0,-w/2,0,w/2,ink(.42),2);
+    if(z.red||!paintArt?.(ctx,'sabre',-bladeLength/2,0,w*.35,Math.PI/2,.92,0,1,bladeLength))
+      sword(ctx,-bladeLength,0,Math.PI/2,bladeLength,ink(.95));
+    return true;
+  }});
   def('dashFlame',{tint:ORANGE,draw:kinds(dashFlameLine)});
   def('spaceSlash',{tint:VIOLET,draw:kinds(function(q,f){spaceLine(q,f,true);})});
   def('voidSlash',{tint:VIOLET,draw:kinds(function(q,f){spaceLine(q,f,false);})});
@@ -1872,6 +1884,8 @@
   },null,sawCircle)});
   def('bladeRain',{draw:circleOnly(bladeRainCircle)});
   def('gravityWell turretWell',{tint:VIOLET,draw:circleOnly(wellCircle)});
+  def('decoyFinalBlast sawKingBurst',{tint:ORANGE,draw:circleOnly(instantDisc)});
+  def('reignite',{tint:ORANGE,draw:circleOnly(q=>ringBurstDraw(q,{instant:true}))});
   def('wellEnd',{tint:VIOLET,draw:generic});
   def('gravityTargetEnd doomReserve',{tint:VIOLET,draw:circleOnly(instantDisc)});
   def('sanctuary',{draw:circleOnly(sanctuaryCircle)});
@@ -2024,7 +2038,11 @@
   def('dashPathEcho',{tint:'165,200,255',draw:kinds(function(q,f){slashArcLine(q,f,false);})});
   def('turretWarp',{tint:VIOLET,draw:kinds(function(q,f){spaceLine(q,f,true);})});
   def('echoThrust echoBoomerang echoDash',{tint:VIOLET,draw:plain});
-  def('suddenStop',{tint:FROST,draw:kinds(null,crescentCone,null)});
+  def('suddenStop',{tint:FROST,draw:kinds(null,q=>{
+    const {ctx,ink,t}=q,{len,half}=coneFrame(q),fade=1-t.progress;
+    ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,len,-half,half);ctx.closePath();
+    ctx.fillStyle=ink(.18*fade);ctx.fill();ctx.strokeStyle=ink(.86*fade);ctx.lineWidth=3;ctx.stroke();
+  })});
   def('retreatGust',{draw:kinds(null,gustCone)});
   def('echoReverse catSpirit',{tint:VIOLET,draw:circleOnly(instantDisc)});
   def('echoMark',{tint:VIOLET,draw:circleOnly(function(q){portalCircle(q,true);})});
@@ -2037,7 +2055,15 @@
   def('crossBurst',{tint:'255,135,158',draw:circleOnly(boomArt('bombExplosion',{filter:'hue-rotate(-30deg) saturate(1.5)'}))});
   def('twinCross carvedX',{draw:circleOnly(boomArt('executionCross'))});
   def('twinCrossBlast tipBlast houndDash hookStep blinkPinball',{draw:circleOnly(boomArt('criticalImpact'))});
-  def('bladeResonance parryWave',{draw:circleOnly(boomArt('deflectImpact'))});
+  def('bladeResonance',{draw:circleOnly(boomArt('deflectImpact'))});
+  def('parryWave',{draw:circleOnly(q=>{instantDisc(q);boomArt('deflectImpact')(q);})});
+  def('veilShard',{raw:q=>{
+    const {ctx,z,ink}=q,w=z.width||60;
+    ctx.rotate(z.angle||0);
+    line(ctx,0,-w/2,0,w/2,ink(.65),3);
+    q.paintArt?.(ctx,'glassShot',0,0,w,Math.PI/2,1);
+    return true;
+  }});
   def('turretDrop reboundSlam quakeLine doubleTremor slamLaunch followingAftershock',{draw:circleOnly(boomArt('gatekeeperSlam'))});
   def('ghostSlam',{tint:VIOLET,draw:circleOnly(boomArt('gatekeeperSlam',{filter:'hue-rotate(60deg) saturate(1.4)'}))});
   def('leapLanding',{draw:circleOnly(boomArt('stormDiveImpact',{aspect:.8}))});
@@ -2071,7 +2097,11 @@
   def('ghostRampage',{tint:VIOLET,draw:circleOnly(function(q){spiritCircle(q,3);})});
   def('poisonCloud',{tint:'170,120,220',draw:circleOnly(poisonCloud)});
   def('brinkRoar',{tint:'255,140,120',draw:circleOnly(instantDisc)});
-  def('exhaustRing',{tint:'190,170,255',draw:circleOnly(function(q){gravityFlipCircle(q,true);})});
+  def('exhaustRing',{tint:'190,170,255',draw:circleOnly(q=>{
+    const {ctx,r,ink}=q;
+    ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.fillStyle=ink(.11);ctx.fill();
+    arc(ctx,r,0,TAU,ink(.65),2);
+  })});
 
   // 검벽: the straight wall body matches the active collision strip.
   function wall(ctx,length,width,left,reduced,age,burn){

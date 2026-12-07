@@ -1325,11 +1325,12 @@ class EnemyArena {
     const length=Math.hypot(dx,dy);
     if (length>0) return {dvx:dx/length*force,dvy:dy/length*force};
   }
-  burn(e,by,damage,now,duration=3000,fromStatus=false,igniteEvery=0,spreadBurn=false) {
+  burn(e,by,damage,now,duration=3000,fromStatus=false,igniteEvery=0,inclusiveBurnEnd=false) {
     if (e.burnUntil>now&&now>=(e.igniteBurstAt||0)) {
       const caster=by&&this.playerInfo.get(by);
       if (caster&&modifiers(caster.augments).own.igniteBurst) {
-        const ticks=e.burnTick<e.burnUntil?Math.ceil((e.burnUntil-e.burnTick)/1000):0;
+        const left=e.burnUntil-e.burnTick;
+        const ticks=e.inclusiveBurnEnd?Math.max(0,Math.floor(left/1000)+1):Math.max(0,Math.ceil(left/1000));
         e.igniteBurstAt=now+V.igniteBurst.intervalMs;
         e.burnUntil=0;
         if (ticks>0&&e.burnDamage>0) this.damageEnemy(e,e.burnDamage*ticks,by,{flags:{burn:true,aug:'igniteBurst'}},now);
@@ -1338,7 +1339,7 @@ class EnemyArena {
     if (!(e.burnUntil>now)) e.burnTick=now+1000;
     const sameIgnite=e.burnUntil>now&&e.igniteBy===by;
     e.igniteBy=igniteEvery?by:null;
-    e.spreadBurn=spreadBurn;
+    e.inclusiveBurnEnd=inclusiveBurnEnd;
     e.igniteSpreadAt=igniteEvery?(sameIgnite?e.igniteSpreadAt:now+igniteEvery):0;
     e.burnUntil=now+duration;e.burnBy=by;e.burnDamage=Math.max(1,damage);e.emberGen=0;
     if (by&&e.skSlowUntil>now) this.batch33Thermal(e,by,now);
@@ -1429,6 +1430,7 @@ class EnemyArena {
     if (!mod.parry) {this.clearShot(s,id,now);return;}
     const st=this.attackState.get(id);
     if (st) this.onResolveBlock(id,this.sk(st),mod,now);
+    if (!sameIgnite||!igniteEvery) e.reigniteHits=0;
     s.crit=!!mod.own.deadlyReflect;
     if (s.batted) {
       // A batted wheel flies away from the player, whatever the blade's spin.
@@ -1464,42 +1466,60 @@ class EnemyArena {
     if (spellId==='exhaust') {
       const mod=modifiers(player.augments),pandemic=mod.own.exhaustPandemic;
       const domTier=mod.synergy?.dominator||0,domCtrl=domTier>=2?(mod.controlScale||1):1;
-      for (const e of this.enemies)
-        if (e.hp>0 && Math.hypot(e.x-player.x,e.y-player.y)<spell.radius+e.r) {
-          e.exhaustUntil=now+Math.round(spell.duration*(pandemic?V.exhaustPandemic.durationScale:1)*domCtrl);
-          if (domTier>=4) e.dominatedUntil=Math.max(e.dominatedUntil||0,e.exhaustUntil+1500);
-          if (pandemic) e.exhaustCast=`${id}:${now}`;
-        }
+      let ringTarget=null,ringDistance=Infinity;
+      for (const e of this.enemies) {
+        const distance=Math.hypot(e.x-player.x,e.y-player.y);
+        if (!(e.hp>0)||distance>=spell.radius+e.r) continue;
+        e.exhaustUntil=now+Math.round(spell.duration*(pandemic?V.exhaustPandemic.durationScale:1)*domCtrl);
+        if (domTier>=4) e.dominatedUntil=Math.max(e.dominatedUntil||0,e.exhaustUntil+1500);
+        if (pandemic) e.exhaustCast=`${id}:${now}`;
+        if (mod.own.xF03&&distance<ringDistance) {ringTarget=e;ringDistance=distance;}
+      }
+      if (ringTarget) {
+        const v=V.xF03;
+        this.zones.push({id:`z-${++this.sequence}`,owner:id,skill:'exhaust',look:'exhaustRing',shape:'circle',
+          x:ringTarget.x,y:ringTarget.y,r:v.radius,born:now,armAt:now,nextAt:now,ticksLeft:v.ticks,every:v.intervalMs,
+          until:now+v.durationMs,power:0,base:0,status:{slow:[v.slow,v.slowMs]},excludedEnemyId:ringTarget.id,hitIds:new Set(),aug:true});
+      }
     }
+    let spellRefund=0;
     if (spellId==='smite') {
-      const precise=modifiers(player.augments).own.xD03,big=e=>!!(e.tier||e.part);
-      // 정밀 벼락: elites and bosses in range are struck before anything closer.
-      const target=this.enemies.filter(e=>e.hp>0&&Math.hypot(e.x-player.x,e.y-player.y)<spell.radius+e.r)
-        .sort((a,b)=>(precise?big(b)-big(a):0)||Math.hypot(a.x-player.x,a.y-player.y)-Math.hypot(b.x-player.x,b.y-player.y))[0];
-      const judge=modifiers(player.augments).own.judgmentSmite;
-      if (judge) {
+      const own=modifiers(player.augments).own,precise=own.xD03;
+      const big=e=>e.tier==='elite'||e.tier==='boss';
+      const bonus=e=>precise&&big(e)?V.xD03.damage:1;
+      let refund=0;
+      const strike=(e,power,origin)=>{
+        const wasAlive=e.hp>0,flags=origin?{smite:true,fromX:origin.x,fromY:origin.y}:{smite:true};
+        const landed=this.damageEnemy(e,Math.max(1,Math.round(power*bonus(e))),id,{flags},now);
+        const killed=wasAlive&&landed>0&&e.hp<=0;
+        if (precise&&killed) refund=Math.max(refund,V.xD03.refund);
+        return killed;
+      };
+      const judge=own.judgmentSmite;
+      const lv=player.lv||1,full=(spell.damage+spell.damagePerLevel*lv)*this.pveRules.attack;
+      const range=judge?V.judgmentSmite.range:spell.radius;
+      const targets=this.enemies.filter(e=>e.hp>0&&(!judge||!e.part)&&Math.hypot(e.x-player.x,e.y-player.y)<range+e.r)
+        .sort((a,b)=>(precise?big(b)-big(a):0)||Math.hypot(a.x-player.x,a.y-player.y)-Math.hypot(b.x-player.x,b.y-player.y));
+      const target=targets[0];
+      if (target) {
         this.playerInfo.set(id,player);
-        const v=V.judgmentSmite,full=(spell.damage+spell.damagePerLevel*(player.lv||1))*this.pveRules.attack;
-        this.enemies.filter(e=>e.hp>0&&!e.part&&Math.hypot(e.x-player.x,e.y-player.y)<v.range+e.r)
-          .sort((a,b)=>Math.hypot(a.x-player.x,a.y-player.y)-Math.hypot(b.x-player.x,b.y-player.y)).slice(0,v.maxTargets)
-          .forEach(e=>this.damageEnemy(e,Math.max(1,Math.round(full*v.power*(precise&&big(e)?V.xD03.damage:1))),id,{flags:{smite:true,fromX:player.x,fromY:player.y}},now));
-        this.enemies=this.enemies.filter(e=>e.hp>0);
-      } else if (target) {
-        this.playerInfo.set(id,player);
-        const lv=player.lv||1,full=(spell.damage+spell.damagePerLevel*lv)*this.pveRules.attack;
-        const low=e=>precise&&big(e)?V.xD03.damage:1;
-        const forks=this.enemies.filter(e=>e!==target&&e.hp>0&&Math.hypot(e.x-target.x,e.y-target.y)<spell.forkRadius+e.r)
-          .sort((a,b)=>Math.hypot(a.x-target.x,a.y-target.y)-Math.hypot(b.x-target.x,b.y-target.y)).slice(0,spell.forks+Math.floor(lv/Math.max(1,spell.levelsPerFork)));
-        const own=modifiers(player.augments).own;
-        this.damageEnemy(target,Math.round(full*low(target)),id,{flags:{smite:true}},now);
-        for (const e of forks) this.damageEnemy(e,Math.round(full*spell.forkPower*low(e)),id,{flags:{smite:true,fromX:target.x,fromY:target.y}},now);
+        let primaryKilled;
+        if (judge) {
+          const v=V.judgmentSmite;
+          primaryKilled=strike(target,full*v.power,player);
+          for (const e of targets.slice(1,v.maxTargets)) strike(e,full*v.power,player);
+        } else {
+          const forks=this.enemies.filter(e=>e!==target&&e.hp>0&&Math.hypot(e.x-target.x,e.y-target.y)<spell.forkRadius+e.r)
+            .sort((a,b)=>Math.hypot(a.x-target.x,a.y-target.y)-Math.hypot(b.x-target.x,b.y-target.y)).slice(0,spell.forks+Math.floor(lv/Math.max(1,spell.levelsPerFork)));
+          primaryKilled=strike(target,full);
+          for (const e of forks) strike(e,full*spell.forkPower,target);
+        }
         // 강타 처형: a kill calls one more full bolt down on the enemy nearest the fallen target.
-        if (own.smiteExecute&&target.hp<=0) {
-          const sk=this.sk(this.combatState(id,lv));
-          sk.spellRefund=V.smiteExecute.refund;sk.refunds.push({id:'smite',pct:V.smiteExecute.refund});
+        if (own.smiteExecute&&primaryKilled) {
+          refund=Math.max(refund,V.smiteExecute.refund);
           const next=this.enemies.filter(e=>e.hp>0&&Math.hypot(e.x-target.x,e.y-target.y)<V.smiteExecute.range+e.r)
             .sort((a,b)=>Math.hypot(a.x-target.x,a.y-target.y)-Math.hypot(b.x-target.x,b.y-target.y))[0];
-          if (next) this.damageEnemy(next,Math.round(full*V.smiteExecute.power*low(next)),id,{flags:{smite:true,fromX:target.x,fromY:target.y}},now);
+          if (next) strike(next,full*V.smiteExecute.power,target);
         }
         this.enemies=this.enemies.filter(e=>e.hp>0);
       }
@@ -1595,8 +1615,13 @@ class EnemyArena {
     const timedLevel=this.pveBossMilestone??timeToThreat(elapsed-this.pveThreatOffset);
     let level = (this.nextSpawn === Infinity && this.encounters.size > 100) ? 1 : (this.mode==='pve'?timedLevel:levelToThreat(roomMaxLv));
     this.threatLevel = level;
+      if (refund) {
+        spellRefund=refund;
+        this.sk(this.combatState(id,player.lv)).refunds.push({id:spellId,pct:refund});
+      }
     const tutorial=this.tutorialActive();
     if (this.mode === 'pve'&&!limitTutorialWaves) {
+    return spellRefund;
       if (!this.seededMilestones) {
         this.seededMilestones = true;
         for (let m = 1; m < level; m++) if (bestiary.encounterFor(m)) this.encounters.add(m);
@@ -2059,7 +2084,7 @@ class EnemyArena {
     }
     for (const e of this.enemies) {
       if (e.hp<=0||now<e.burnTick) continue;
-      if (e.spreadBurn?!(e.burnTick<=e.burnUntil):!(e.burnUntil>now)) continue;
+      if (e.inclusiveBurnEnd?!(e.burnTick<=e.burnUntil):!(e.burnUntil>now)) continue;
       e.burnTick+=this.dotGap(e,e.burnBy,now);
       this.damageEnemy(e,e.burnDamage,e.burnBy,{flags:{burn:true}},now);
     }
@@ -3131,9 +3156,21 @@ class EnemyArena {
             power:v.power,base,hitIds:new Set([e.id]),once:true,aug:true});
         }
       }
-      if (ignited&&landed&&sword&&e.hp>0) {
-        const spreadEvery=mod.own.igniteSpread?V.igniteSpread.intervalMs:0;
-        this.burn(e,id,Math.round(base*spellDefs.ignite.burnPower),now,spellDefs.ignite.burnMs,false,spreadEvery);
+      if (landed&&sword&&e.hp>0) {
+        if (mod.own.xF04&&e.igniteBy===id&&e.burnUntil>now) {
+          e.reigniteHits=(e.reigniteHits||0)+1;
+          if (e.reigniteHits>=V.xF04.hits) {
+            e.reigniteHits=0;
+            if (this.damageEnemy(e,Math.round(base*V.xF04.power),id,{flags:{aug:'reignite'}},now)>0) {
+              this.zones.push({id:`z-${++this.sequence}`,owner:id,skill:'reignite',look:'reignite',shape:'circle',
+                x:e.x,y:e.y,r:e.r,born:now,armAt:now,nextAt:now,ticksLeft:0,until:now+240,fx:true});
+            }
+          }
+        }
+        if (ignited&&e.hp>0) {
+          const trackIgnite=mod.own.igniteSpread||mod.own.xF04;
+          this.burn(e,id,Math.round(base*spellDefs.ignite.burnPower),now,spellDefs.ignite.burnMs,false,trackIgnite?V.igniteSpread.intervalMs:0);
+        }
       }
       if (mod.lightning && this.random()<mod.lightningChance) {
         const targets=this.enemies.filter(o=>o!==e&&o.hp>0&&Math.hypot(o.x-at.x,o.y-at.y)<V.lightning.radius)
@@ -3585,13 +3622,14 @@ class EnemyArena {
     const radius=spec.radius*(charged?V.chargedSlam.radiusScale:1)*(isSlam&&mod.own.wideSlam?1+V.wideSlam.radius:1);
     const reach=demo>=2?Math.round(radius*rScale):radius,power=(follow?V.followingAftershock.power:spec.power)*(charged?V.chargedSlam.damageScale:1)*dScale;
     let hits=0;
-    this.reward(id).hits.push({id:burst.kind,x:burst.x,y:burst.y,r:reach,damage:0,burst:burst.kind,...(isSlam&&mod.own.xR03?{center:true}:{})});
+    const centerRadius=isSlam&&mod.own.xR03?V.xR03.centerRadius*reach/spec.radius:0;
+    this.reward(id).hits.push({id:burst.kind,x:burst.x,y:burst.y,r:reach,damage:0,burst:burst.kind,centerRadius});
     for (const e of [...this.enemies]) {
       if (!(e.hp>0)) continue;
       const dx=e.x-burst.x,dy=e.y-burst.y,distance=Math.hypot(dx,dy);
       if (distance>=reach+e.r) continue;
       hits++;
-      const center=isSlam&&mod.own.xR03&&distance<V.xR03.centerRadius*reach/spec.radius+e.r?V.xR03.centerPower:1;
+      const center=centerRadius>0&&distance<centerRadius+e.r?V.xR03.centerPower:1;
       const slamHit=isSlam?this.batch24SlamHit(e,distance,reach,mod,now):{mult:1,pull:false};
       this.damageEnemy(e,Math.round(base*power*scale*center*slamHit.mult),id,{flags:{shock:true}},now);
       if(isSlam&&e.hp>0)this.applyStatus(e,{slow:[spec.slow,spec.slowMs]},now,id,base);

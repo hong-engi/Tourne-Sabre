@@ -17,6 +17,9 @@ const NOT_SUMMON=new Set(['segment','decoy','balloonPart','drum']);
 // Bosses that leave killable summons or parts (고립 유도 stacks on them; the rest get a flat bonus).
 const SUMMON_BOSSES=new Set(['rootcrown','forge','stormray','maestro','crab']);
 const SUMMON_SKILLS=new Set(['turret','allyConvert','miniBossFriend','copyPaste','dogWalk','bombCourier','scarecrowParty','hornetNest','giantCactus','wispEscort','trojanHorse','decoy','tauntFlag','turretBlast','turretSlam','turretLink','turretWell','orb','orbVolley','mirrorWorld','catSpirit','eraOfTurret','allyStake','comboDecoyTurret','warBanner','shadowTrap','invulnBell','mineDefuser','dashSquad']);
+function piercingNeedle(z,mod) {
+  return mod?.own.piercingNeedles&&z.skill==='needleRain'&&z.shape==='line'&&!z.copy&&(!z.aug||z.tag==='needleBack'||z.rain);
+}
 const FIRE_DAMAGE_SOURCES=new Set(['ignite','emberBloom','comboIgniteFuel','dashFlame','dragonBreath','frictionHeat','heatLeft','phoenix','xW08','reignite','soulFlame','igniteBurst','igniteFusion','meteorFall','meteorSlam','synSolarPillar','fireworkBlade']);
 const isSummonZone=z=>!!(z&&(z.summon||SUMMON_SKILLS.has(z.skill)||(z.source&&/^turret-\d+/.test(z.source))));
 const {DASHERS,SHOOTERS}=require('./bestiary');
@@ -303,11 +306,6 @@ const methods={
     }
     return z;
   },
-  takeSpellRefund(id){
-    const st=this.attackState.get(String(id)),sk=st&&st.sk,r=sk&&sk.spellRefund;
-    if (sk) sk.spellRefund=0;
-    return r||0;
-  },
   zoneAt(ctx,f){
     const {dx,dy,pos,origin}=ctx;
     let x=pos.x,y=pos.y;
@@ -339,6 +337,10 @@ const methods={
       born:ctx.now,armAt:ctx.now+delay,nextAt:ctx.now+delay,every,ticksLeft:f.bounce?0:ticks,until:ctx.now+Math.max(delay+every*(ticks-1)+250,f.last?delay+f.last:0),
       power:f.power||0,base:ctx.base,status:f.status,pull:f.pull,low:f.low,mark:f.mark,first:f.first,follow:f.follow&&!ctx.source,drift:f.drift,dirX:f.flight&&f.angle?Math.cos(angle):ctx.dx,dirY:f.flight&&f.angle?Math.sin(angle):ctx.dy,
       flight:f.flight?{...f.flight,traveled:0}:null,bounce:f.bounce?{speed:f.bounce.speed,left:f.bounce.max,rehitMs:f.bounce.rehitMs,pierce:!!f.bounce.pierce,hitAt:new Map(),rehit:new Map()}:null,push:f.push,goldDrop:f.goldDrop,source:ctx.source,once:f.once,hitIds:new Set(),warn:f.warn,red:!!f.red,spiritBomb:!!f.spiritBomb,target:at.target},extra||{});
+    if (z.look==='needleRain'&&z.shape==='line'&&!z.target) {
+      z.needleFlight=true;
+      z.once=true;
+    }
     this.zones.push(z);
     // The repeating zone draws the same stroke from the initial strike onward.
     if(f.scarId!=null&&f.tag!=='scarEcho') z.hideScarStroke=true;
@@ -382,7 +384,7 @@ const methods={
     if (f.t==='wall'&&ctx.mod.own.swordWallPrison) {
       const v=V.swordWallPrison,own=ctx.mod.own;
       const r=own.rearWall?Math.round(v.radius*V.rearWall.lenScale):v.radius;
-      const z=this.addZone(ctx,skill,{look:'swordWallPrison',shape:'circle',at:'self',follow:true,r,ring:v.ringWidth,every:v.everyMs,ticks:Math.max(1,Math.floor(f.ms/v.everyMs)),power:v.power,last:f.ms,status:own.xW08?{burn:[V.xW08.burn,V.xW08.burnMs]}:undefined,tag:'prison'},
+      const z=this.addZone(ctx,skill,{look:'swordWallPrison',shape:'circle',at:'self',follow:true,r,ring:v.ringWidth,every:v.everyMs,ticks:Math.max(1,Math.floor(f.ms/v.everyMs)),power:v.power,last:f.ms,status:own.xW08?{burn:[V.xW08.burn,V.xW08.burnMs],inclusiveBurnEnd:true}:undefined,tag:'prison'},
         {prisonIntercept:!!own.wallIntercept,intercepted:new Set(),prisonCitadel:!!own.wallCitadel,prisonLaunch:!!own.wallLaunch,prisonBank:own.wallBank?[]:null});
       sk.shots.push({r,until:now+f.ms,left:99,skill,prisonZone:z});
       return;
@@ -501,14 +503,6 @@ const methods={
       if (z) z.followOwner=true;
     }
     if (skill==='blink'&&own.xD01) f({look:'blink',shape:'circle',at:'origin',r:V.xD01.radius,ticks:V.xD01.ticks,every:V.xD01.intervalMs,once:true,power:V.xD01.power,last:V.xD01.durationMs,tag:'fold'});
-    if (skill==='exhaust'&&own.xF03) {
-      // Centre on an exhausted enemy (the nearest one in range when none is marked yet).
-      const inRange=this.enemies.filter(e=>e.hp>0&&near(e,ctx.pos)<V.xF03.range).sort((a,b)=>near(a,ctx.pos)-near(b,ctx.pos));
-      const t=inRange.find(e=>e.exhaustUntil>now)||inRange[0];
-      // addZone already registers the zone; pushing it again made it tick twice.
-      const z=t&&f({look:'exhaustRing',shape:'circle',at:'self',r:V.xF03.radius,ticks:V.xF03.ticks,every:V.xF03.intervalMs,power:0,status:{slow:[V.xF03.slow,V.xF03.slowMs]},last:V.xF03.durationMs});
-      if (z) {z.x=t.x;z.y=t.y;}
-    }
     if (skill==='bladeVeil') {
       const dur=Math.round(def('bladeVeil').duration*(own.barrierReflector?V.barrierReflector.durationScale:1));
       sk.veilUntil=now+dur;
@@ -1123,10 +1117,14 @@ const methods={
     if (sk.shieldSrc) {
       const base=this.skillBase(p,mod,sk,now);
       if (sk.shieldSrc==='veil'&&own.xW03) {
-        const targets=this.enemies.filter(e=>e.hp>0).sort((a,b)=>near(a,p)-near(b,p)).slice(0,V.xW03.targets);
-        for (let i=0;i<V.xW03.targets;i++) {
-          const t=targets[i],angle=t?Math.atan2(t.y-p.y,t.x-p.x):i*Math.PI*2/V.xW03.targets;
-          this.zones.push({id:`z-${++this.sequence}`,owner:id,skill:'bladeVeil',look:'glassShard',tag:'veilShard',shape:'line',x:p.x,y:p.y,angle,len:V.xW03.length,w:V.xW03.width,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+260,power:V.xW03.power,push:V.xW03.push,base,hitIds:new Set(),aug:true});
+        const v=V.xW03,targets=this.enemies.filter(e=>e.hp>0&&near(e,p)<v.length+(e.r||20))
+          .sort((a,b)=>near(a,p)-near(b,p)).slice(0,v.targets);
+        for (let i=0;i<v.targets;i++) {
+          const t=targets[i],angle=t?Math.atan2(t.y-p.y,t.x-p.x):i*Math.PI*2/v.targets;
+          this.zones.push({id:`z-${++this.sequence}`,owner:id,skill:'bladeVeil',look:'veilShard',tag:'veilShard',shape:'line',
+            x:p.x,y:p.y,angle,len:0,w:v.width,dirX:Math.cos(angle),dirY:Math.sin(angle),drift:v.speed,travelLeft:v.length,
+            born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+Math.ceil(v.length/v.speed*1000),power:v.power,
+            push:v.push,base,once:true,hitIds:new Set(),aug:true});
         }
       }
       if (sk.shieldSrc==='barrier'&&own.xF02) this.enemies.filter(e=>e.hp>0&&near(e,p)<V.xF02.radius).sort((a,b)=>near(a,p)-near(b,p)).slice(0,V.xF02.targets).forEach(e=>this.damageEnemy(e,Math.round(base*V.xF02.power),id,{flags:{aug:'barrierShard'}},now));
@@ -1234,7 +1232,7 @@ const methods={
         if (owner&&mod.own.comboDecoyTurret&&!d.scarecrow&&!d.flag&&!d.mirror) this.batch27DecoyTurret(d,owner,mod,now);
         if (owner&&mod.own.xD04) {
           const state=this.combatState(d.owner,owner.lv||1),sk=this.sk(state);
-          this.zones.push(this.demoBlast({id:`z-${++this.sequence}`,owner:d.owner,skill:'decoy',look:'decoy',tag:'fake',shape:'circle',x:d.x,y:d.y,r:V.xD04.radius,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+300,power:V.xD04.power,base:this.skillBase(owner,mod,sk,now),status:{slow:[V.xD04.slow,V.xD04.slowMs]},hitIds:new Set()},now));
+          this.zones.push(this.demoBlast({id:`z-${++this.sequence}`,owner:d.owner,skill:'decoy',look:'decoyFinalBlast',tag:'fake',shape:'circle',x:d.x,y:d.y,r:V.xD04.radius,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+300,power:V.xD04.power,base:this.skillBase(owner,mod,sk,now),status:{slow:[V.xD04.slow,V.xD04.slowMs]},hitIds:new Set()},now));
         }
       }
     }
@@ -1361,6 +1359,15 @@ const methods={
     for(const z of this.zones)if(z.owner===id&&z.tag==='prison'&&z.prisonCitadel&&z.until>now){bonus+=V.wallCitadel.damage;break;}
     return bonus;
   },
+  aimZone(z,owner){
+    z.aimed=true;
+    if (z.followOwner&&owner) {z.x=owner.x;z.y=owner.y;}
+    const cand=this.enemies.filter(e=>e.hp>0&&!e.part&&Math.hypot(e.x-z.x,e.y-z.y)<z.autoAim+(e.r||0));
+    const t=z.aimStrongest
+      ? cand.sort((a,b)=>(b.tier==='boss'?3:b.tier==='elite'?2:1)-(a.tier==='boss'?3:a.tier==='elite'?2:1)||(b.hpmax||b.hp||0)-(a.hpmax||a.hp||0)||Math.hypot(a.x-z.x,a.y-z.y)-Math.hypot(b.x-z.x,b.y-z.y))[0]
+      : cand.sort((a,b)=>Math.hypot(a.x-z.x,a.y-z.y)-Math.hypot(b.x-z.x,b.y-z.y))[0];
+    if (t) z.angle=Math.atan2(t.y-z.y,t.x-z.x)+(z.aimOff||0);
+  },
   stepSkills(players,now,dt){
     const byId=new Map(players.map(p=>[String(p._id),p]));
     for (const z of this.zones) {
@@ -1382,14 +1389,23 @@ const methods={
         if (z.ufoTarget.hp<=0) {z.until=now;continue;}
         z.x=z.ufoTarget.x;z.y=z.ufoTarget.y;
       }
+      if (z.needleFlight&&z.travelLeft===undefined) {
+        if (now<z.armAt) continue;
+        if (z.autoAim&&!z.aimed) this.aimZone(z,owner);
+        z.look='needleFlight';z.followOwner=false;z.armAt=now;
+        z.travelLeft=z.len;z.len=0;z.drift=2300;
+        z.dirX=Math.cos(z.angle);z.dirY=Math.sin(z.angle);
+        z.until=now+Math.ceil(z.travelLeft/z.drift*1000);
+      }
       if (z.travelLeft!==undefined) {
         if (!owner||(z.actor&&now>=z.actor.until)) {z.until=now;continue;}
         if (now<z.armAt) continue;
-        const activeDt=z.tag==='ghostShip'?Math.min(dt,(now-z.armAt)/1000):dt;
+        const activeDt=Math.min(dt,(now-z.armAt)/1000);
         const step=Math.min(z.travelLeft,z.drift*activeDt);
         if (step>0) {
           z.len=step;
           this.fireZone(z,owner,now);
+          if (z.needleFlight&&z.skill==='needleRain'&&z.hitIds.size&&!piercingNeedle(z,modifiers(owner.augments))) {z.until=now;continue;}
           z.x+=z.dirX*step;z.y+=z.dirY*step;
           z.len=0;
           z.travelLeft-=step;
@@ -1468,16 +1484,7 @@ const methods={
         }
       }
       if (!(z.ticksLeft>0)||now<z.nextAt||(z.lightCd&&now>=z.until)) continue;
-      // Auto-aimed strikes (후퇴 검풍) pick their target when they go off.
-      if (z.autoAim&&!z.aimed) {
-        z.aimed=true;
-        if (z.followOwner&&owner) {z.x=owner.x;z.y=owner.y;}
-        const cand=this.enemies.filter(e=>e.hp>0&&!e.part&&Math.hypot(e.x-z.x,e.y-z.y)<z.autoAim+(e.r||0));
-        const t=z.aimStrongest
-          ? cand.sort((a,b)=>(b.tier==='boss'?3:b.tier==='elite'?2:1)-(a.tier==='boss'?3:a.tier==='elite'?2:1)||(b.hpmax||b.hp||0)-(a.hpmax||a.hp||0)||Math.hypot(a.x-z.x,a.y-z.y)-Math.hypot(b.x-z.x,b.y-z.y))[0]
-          : cand.sort((a,b)=>Math.hypot(a.x-z.x,a.y-z.y)-Math.hypot(b.x-z.x,b.y-z.y))[0];
-        if (t) z.angle=Math.atan2(t.y-z.y,t.x-z.x)+(z.aimOff||0);
-      } else if (z.followOwner&&owner) {z.x=owner.x;z.y=owner.y;if (z.bladeTip) this.windBladeTip(z,owner,owner.x,owner.y);}
+      if (z.autoAim&&!z.aimed) this.aimZone(z,owner); else if (z.followOwner&&owner) {z.x=owner.x;z.y=owner.y;if (z.bladeTip) this.windBladeTip(z,owner,owner.x,owner.y);}
       let stepEvery=z.every||0;
       if (stepEvery>0&&owner&&isSummonZone(z)) {
         const zMod=modifiers(owner.augments),zSt=this.attackState.get(z.owner),zSk=zSt&&zSt.sk;
@@ -1492,7 +1499,7 @@ const methods={
     const expired=z=>now>=z.until&&!(z.landed&&z.flight?.landMs!=null&&z.ticksLeft>0);
     for(const z of [...this.zones])if(z.skill==='sawThrow'&&z.tag==='saw'&&(z.landed||!z.flight)&&expired(z)){
       const owner=byId.get(z.owner);
-      if(owner&&modifiers(owner.augments).own.xQ10)this.zones.push(this.demoBlast({...z,id:`z-${++this.sequence}`,look:'sawThrow',tag:'sawKing',flight:null,r:V.xQ10.radius,power:V.xQ10.power,ticksLeft:1,nextAt:now,armAt:now,born:now,until:now+250,status:null,hitIds:new Set()},now));
+      if(owner&&modifiers(owner.augments).own.xQ10)this.zones.push(this.demoBlast({...z,id:`z-${++this.sequence}`,look:'sawKingBurst',tag:'sawKing',flight:null,pull:0,r:V.xQ10.radius,power:V.xQ10.power,ticksLeft:1,nextAt:now,armAt:now,born:now,until:now+250,status:null,hitIds:new Set()},now));
       if(owner)this.batch25SawEnd(z,owner,now);
       if(owner&&modifiers(owner.augments).own.sawChainBurst)this.batch33SawBurst(z,owner,now);
     }
@@ -1544,6 +1551,7 @@ const methods={
           if(!(e.hp>0)||w.launchHits.has(e.id)||!hazardTouches(h,e.x,e.y,e.r,0))continue;
           w.launchHits.add(e.id);
           this.damageEnemy(e,Math.max(1,Math.round(w.base*V.wallLaunch.power)),w.owner,{impactX:w.nx,impactY:w.ny,flags:{skill:'swordWall',fromX:w.cx,fromY:w.cy}},now);
+          if (w.burn&&e.hp>0) this.applyStatus(e,{burn:[V.xW08.burn,V.xW08.burnMs],inclusiveBurnEnd:true},now,w.owner,w.base);
           if(e.hp>0&&!e.fixed){e.bang=null;e.bangSkip=now+400;const mass=Math.max(.5,e.mass||1);e.pushVx=(e.pushVx||0)+w.nx*V.wallLaunch.push/mass;e.pushVy=(e.pushVy||0)+w.ny*V.wallLaunch.push/mass;e.staggerUntil=Math.max(e.staggerUntil||0,now+300);}
         }
         continue;
@@ -1570,7 +1578,7 @@ const methods={
           if (!bossWait) {
             if (e.tier==='boss') {e.wallBossHitAt=e.wallBossHitAt||{};e.wallBossHitAt[w.owner]=now+WALL_BOSS_HIT_MS;}
             this.damageEnemy(e,Math.max(1,Math.round(w.base*w.power)),w.owner,{flags:{skill:'swordWall',fromX:w.cx,fromY:w.cy}},now);
-            if (w.burn&&e.hp>0) this.applyStatus(e,{burn:[V.xW08.burn,V.xW08.burnMs]},now,w.owner,w.base);
+            if (w.burn&&e.hp>0) this.applyStatus(e,{burn:[V.xW08.burn,V.xW08.burnMs],inclusiveBurnEnd:true},now,w.owner,w.base);
           }
           if (w.chill&&e.hp>0) this.applyStatus(e,{slow:[V.wallChill.slow,V.wallChill.slowMs]},now,w.owner,w.base);
           if (e.tier==='boss'&&e.hp>0) this.applyStatus(e,{slow:[WALL_BOSS_SLOW,WALL_BOSS_SLOW_MS]},now,w.owner,w.base);
@@ -1784,7 +1792,7 @@ const methods={
         }
       }
     }
-    const pierce=mod&&mod.own.piercingNeedles&&z.skill==='needleRain'&&z.shape==='line'&&!z.copy&&(!z.aug||z.tag==='needleBack'||z.rain);
+    const pierce=piercingNeedle(z,mod);
     if (pierce) list=list.slice().sort((a,b)=>Math.hypot(a.x-z.x,a.y-z.y)-Math.hypot(b.x-z.x,b.y-z.y));
     else if (z.skill==='needleRain'&&z.shape==='line'&&list.length>1) list=[list.slice().sort((a,b)=>Math.hypot(a.x-z.x,a.y-z.y)-Math.hypot(b.x-z.x,b.y-z.y))[0]];
     let impact;
@@ -1793,6 +1801,7 @@ const methods={
       else if (z.shape==='line'&&!z.centered) impact={impactX:Math.cos(z.angle),impactY:Math.sin(z.angle)};
     }
     for (const [rank,e] of list.entries()) {
+      if (e.id===z.excludedEnemyId) continue;
       if (z.cap) {
         const used=z.cap.counts.get(e.id)||0;
         if (used>=z.cap.max) continue;
@@ -1817,7 +1826,7 @@ const methods={
         if (mod&&isSummonZone(z)) {
           power*=this.summonDamageMult(mod,sk,now,e,z.owner);
         }
-        if (pierce) power*=1+Math.min(V.piercingNeedles.maxBonus,rank*V.piercingNeedles.perEnemy);
+        if (pierce) power*=1+Math.min(V.piercingNeedles.maxBonus,(z.needleFlight?z.hitIds.size-1:rank)*V.piercingNeedles.perEnemy);
         if (mod&&mod.own.needleFocus&&z.skill==='needleRain'&&!z.copy) {
           const prev=e.needleFocusStacks||0;
           power*=1+prev*V.needleFocus.damagePerHit;
@@ -1842,6 +1851,14 @@ const methods={
         }
         // 덧그은 흉터: only a real stroke (base or star line) re-cuts, so echo and re-cut kills never chain.
         if (mod&&mod.own.rescar&&z.skill==='crossScar'&&(!z.tag||z.tag==='star')&&!z.copy&&preHp>0&&!(e.hp>0)) this.rescarCut(z,e,now);
+        if (dealtAmt>0&&e.hp>0&&mod?.own.xQ07&&z.skill==='needleRain'&&!z.rain) {
+          if (e.tier==='boss') this.applyStatus(e,{slow:[V.xQ07.bossSlow,V.xQ07.bossSlowMs]},now,z.owner,z.base);
+          else {
+            const ms=Math.round(V.xQ07.stunMs*this.domScale(z.owner,mod));
+            e.stunUntil=Math.max(now,e.stunUntil||0)+ms;
+            this.markDom(e,z.owner,e.stunUntil,mod);
+          }
+        }
         if (z.isExplosion&&e.hp>0&&mod) this.applyDemoHit(e,z,mod,now);
         if (z.settle&&e.hp>0) this.batch32Settle(e,z,now);
         if (z.domPulse&&e.hp>0&&now>=(e.domStunCd||0)) {e.domStunCd=now+3000;this.applyStatus(e,{stun:600},now,z.owner,0);}
@@ -1856,15 +1873,13 @@ const methods={
         }
         if (sk&&z.skill==='iaido'&&z.tag!=='scorch'&&z.tag!=='iaidoTrail'&&z.tag!=='iaidoChain'&&z.tag!=='iaidoBlink'&&sk.iaido&&!z.copy&&!z.sheath) {
           sk.iaido.hit=true;
-          if (mod&&mod.own.xQ08&&!sk.iaido.sheathed) {
+          if (dealtAmt>0&&mod?.own.xQ08&&!z.tag&&!z.aug&&!z.source&&!sk.iaido.sheathed) {
             sk.iaido.sheathed=true;
-            if (sk.iaido.shape==='circle') {
-              this.zones.push({id:`z-${++this.sequence}`,owner:z.owner,skill:'iaido',look:'iaido',shape:'circle',x:sk.iaido.x,y:sk.iaido.y,
-                r:sk.iaido.r||260,born:now,armAt:now+V.xQ08.delayMs,nextAt:now+V.xQ08.delayMs,every:0,ticksLeft:1,until:now+600,power:V.xQ08.power,base:z.base,hitIds:new Set(),sheath:true,warn:true});
-            } else {
-              this.zones.push({id:`z-${++this.sequence}`,owner:z.owner,skill:'iaido',look:'iaido',shape:'line',x:sk.iaido.x+Math.cos(sk.iaido.angle)*sk.iaido.len,y:sk.iaido.y+Math.sin(sk.iaido.angle)*sk.iaido.len,
-                angle:sk.iaido.angle+Math.PI,len:sk.iaido.len,w:sk.iaido.w,born:now,armAt:now+V.xQ08.delayMs,nextAt:now+V.xQ08.delayMs,every:0,ticksLeft:1,until:now+600,power:V.xQ08.power,base:z.base,hitIds:new Set(),sheath:true,warn:true});
-            }
+            const line=z.shape==='line',angle=line?z.angle+Math.PI:z.angle;
+            const x=line?z.x+Math.cos(z.angle)*z.len:z.x,y=line?z.y+Math.sin(z.angle)*z.len:z.y;
+            this.zones.push({id:`z-${++this.sequence}`,owner:z.owner,skill:'iaido',look:'iaido',shape:z.shape,x,y,angle,
+              len:z.len,w:z.w,r:z.r,born:now,armAt:now+V.xQ08.delayMs,nextAt:now+V.xQ08.delayMs,
+              ticksLeft:1,until:now+600,power:V.xQ08.power,base:z.base,hitIds:new Set(),sheath:true,warn:true});
           }
         }
       }
@@ -1917,11 +1932,6 @@ const methods={
         this.cancelDash(e,now);
         e.stunUntil=Math.max(e.stunUntil||0,now+Math.round(V.wallIntercept.stunMs*this.domScale(z.owner)));this.markDom(e,z.owner,e.stunUntil);
       }
-    }
-    // Q07: X-Q07 stacks 0.5s stun on every needle hit.
-    if (mod&&mod.own.xQ07&&z.skill==='needleRain'&&!z.rain) for (const e of list) {
-      if (e.tier==='boss') this.applyStatus(e,{slow:[V.xQ07.bossSlow,V.xQ07.bossSlowMs]},now,z.owner,z.base);
-      else {const ms=Math.round(V.xQ07.stunMs*domCtrlZ);e.stunUntil=Math.max(now,e.stunUntil||0)+ms;if (domTierZ>=4) e.dominatedUntil=Math.max(e.dominatedUntil||0,e.stunUntil+1500);}
     }
     if (z.skill==='iaido'&&!z.tag&&!z.aug&&!z.copy&&!z.sheath&&!z.source&&owner&&mod&&mod.own.iaidoBlink) {
       const v=V.iaidoBlink,pad=(owner.r||25)+10,lim=rules.worldLimit(this.mode)-pad;
@@ -1977,7 +1987,7 @@ const methods={
     if (st.burn) {
       const dmg=Math.max(1,Math.round(base*st.burn[0]));
       // Burns keep their own duration (burn:[power,ms]); 3s when none is given.
-      if (!(e.burnUntil>now)||dmg>=(e.burnDamage||0)) this.burn(e,by,dmg,now,st.burn[1]||undefined,true);
+      if (!(e.burnUntil>now)||dmg>=(e.burnDamage||0)) this.burn(e,by,dmg,now,st.burn[1]||undefined,true,0,!!st.inclusiveBurnEnd);
     }
     if (st.bleed) this.bleed(e,by,Math.max(1,Math.round(base*st.bleed[0])),now,st.bleed[1],true);
     this.batch18Status(e,st,now,by);
@@ -2079,8 +2089,8 @@ const methods={
         continue;
       }
       if (amount>0) this.batch26AutoParry(p,id,state,sk,mod,now,ev);
-      // During the opening half-second, every received attack produces a counter.
-      if (sk.parry&&now<sk.parry.until) {
+      // Each damaging attack during the counter window creates one wave.
+      if (amount>0&&sk.parry&&now<sk.parry.until) {
         sk.parryAt=now;
         this.onResolveBlock(id,sk,mod,now);
         const pr=sk.parry,beat=this.batch26Parry(p,id,sk,mod,pr,now,ev);
@@ -2356,7 +2366,6 @@ const methods={
     if (own.glance&&ctx.main&&ctx.inner&&this.icd(sk,'glance',V.glance.intervalMs,now)) this.giveShield({sk,player,now},V.glance.shield*H(player),V.glance.shieldMs);
     if (ctx.main&&ctx.tip&&own.tipWatch&&++sk.tipHits>=V.tipWatch.hits) {sk.tipHits=0;sk.tipBuffReady=true;}
     if (own.kindling) {const k=e.kindle&&e.kindle.by===id?e.kindle:{by:id,n:0,at:0};k.n++;if (k.n>=V.kindling.hits&&now>=k.at){k.n=0;k.at=now+V.kindling.cooldownMs;this.burn(e,id,Math.max(1,Math.round(ctx.base*V.kindling.power)),now);}e.kindle=k;}
-    if (own.xF04&&e.burnUntil>now&&state.igniteUntil>now) {const r=e.reignite&&e.reignite.by===id?e.reignite:{by:id,n:0};r.n++;if (r.n>=V.xF04.hits){r.n=0;ctx.after.push(()=>this.damageEnemy(e,Math.round(ctx.base*V.xF04.power),id,{flags:{aug:'reignite'}},now));}e.reignite=r;}
     if (own.rainbowKing&&now>=(sk.rainbowPauseUntil||0)&&++sk.sevenHits>=V.rainbowKing.hits) {
       const rk=V.rainbowKing;
       sk.sevenHits=0;
@@ -2383,7 +2392,8 @@ const methods={
       } else {
         const baseA=Number.isFinite(player.sw_angle)?player.sw_angle:0;
         for (let k=-3;k<=3;k++) {
-          this.zones.push({id:`z-${++this.sequence}`,owner:id,skill:'needleRain',look:'needleRain',tag:'needle'+((k+3)%5),shape:'line',x:player.x,y:player.y,angle:baseA+k*rk.needleSpread*Math.PI/180,len:rk.needleLength,w:rk.needleWidth,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+320,power:rk.needlePower,push:rk.needlePush,base:ctx.base,hitIds:new Set(),aug:true});
+          this.addZone(ctx,'needleRain',{look:'needleRain',tag:'needle'+((k+3)%5),shape:'line',at:'self',len:rk.needleLength,
+            w:rk.needleWidth,power:rk.needlePower,push:rk.needlePush},{angle:baseA+k*rk.needleSpread*Math.PI/180,aug:true});
         }
       }
       sk.flags.rainbowProc=pick+1;
@@ -2948,7 +2958,6 @@ const methods={
       this.zones.push(this.demoBlast({id:`z-${++this.sequence}`,owner:credit,skill:'tipBlast',look:'tipBlast',shape:'circle',x:e.x,y:e.y,r:v.radius,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+300,power:v.power*boost,
         base:this.skillBase(killer,mod,sk,now),hitIds:new Set(),aug:true},now));
     }
-    if (own.xD03&&flags&&flags.smite&&this.icd(sk,'xD03',300,now)) sk.refunds.push({id:'smite',pct:V.xD03.refund});
     if (own.needleReload&&flags&&flags.skill==='needleRain'&&this.icd(sk,'needleReload',V.needleReload.intervalMs,now)) {
       sk.refunds.push({id:'needleRain',pct:1});
       sk.free=sk.free||{};sk.free.needleRain=true;

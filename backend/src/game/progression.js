@@ -537,8 +537,7 @@ function castSpellSync(id, spellId, arena, now = Date.now()) {
   }
   // Heal restores over 5s: the arena's skill engine ticks it out.
   if (arena) {
-    arena.castSpell(p, spellId, now);
-    const refund = arena.takeSpellRefund(id);
+    const refund = arena.castSpell(p, spellId, now);
     if (refund) spellTimes.set(key, now + Math.max(0, spellTimes.get(key) - now) * (1 - refund));
   }
   return p;

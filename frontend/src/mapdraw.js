@@ -4427,9 +4427,9 @@ function feedback(ctx,camera,width,height,time,reduced){
         const R=fx.r||260;
         circle(ctx,x,y,R,`rgba(230,200,127,${.22*(1-t)})`,`rgba(245,220,150,${.9*(1-t)})`,3*(1-t)+1);
         circle(ctx,x,y,R*snap,null,`rgba(255,240,200,${.8*(1-t)})`,5*(1-snap)+1);
-        if(fx.center){
-          circle(ctx,x,y,70,`rgba(255,195,90,${.38*(1-t)})`,`rgba(255,225,130,${.95*(1-t)})`,4*(1-t)+1);
-          circle(ctx,x,y,70*snap,null,`rgba(255,250,210,${.95*(1-t)})`,5*(1-snap)+1);
+        if(fx.centerRadius>0){
+          circle(ctx,x,y,fx.centerRadius,`rgba(255,195,90,${.38*(1-t)})`,`rgba(255,225,130,${.95*(1-t)})`,4*(1-t)+1);
+          circle(ctx,x,y,fx.centerRadius*snap,null,`rgba(255,250,210,${.95*(1-t)})`,5*(1-snap)+1);
         }
         for(let i=0;i<8;i++){const a=(fx.seed||0)+i*TAU/8;ctx.strokeStyle=`rgba(200,160,90,${.7*(1-t)})`;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+Math.cos(a)*30,y+Math.sin(a)*30);ctx.lineTo(x+Math.cos(a+.12)*150*snap,y+Math.sin(a+.12)*150*snap);ctx.lineTo(x+Math.cos(a-.05)*250*snap,y+Math.sin(a-.05)*250*snap);ctx.stroke();}
       }
