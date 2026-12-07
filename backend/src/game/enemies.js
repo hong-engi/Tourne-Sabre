@@ -1061,11 +1061,11 @@ class EnemyArena {
     if (bestiary.AI[e.type]) amount=bestiary.onDamage(this,e,amount,info,now);
     if (e.variant==='shield') amount=this.variantDamage(e,amount,info,now);
     const executeThreshold=e.hpmax*(mod&&mod.own.executionerEye?V.executionerEye.hpBelow:V.guillotine.hpBelow);
-    if (amount>0&&info.sweep&&mod&&mod.guillotine&&TYPES[e.type].tier!=='boss'&&e.hp-amount<=executeThreshold) {
+    if (amount>0&&info.sweep&&info.sword&&mod&&mod.guillotine&&TYPES[e.type].tier!=='boss'&&e.hp-amount<=executeThreshold) {
       if (mod.own.executionerEye&&e.hp>amount) this.batch33Mark(e,credit,now);
       amount=Math.max(amount,e.hp);
     }
-    if (amount>0&&info.sweep&&mod&&mod.own.executionerEye&&e.execMarkBy===credit&&e.execMarkUntil>now&&e.tier!=='boss'&&e.hp<=e.hpmax*V.executionerEye.markHpBelow) {e.execMarkUntil=0;amount=Math.max(amount,e.hp);}
+    if (amount>0&&info.sweep&&info.sword&&mod&&mod.own.executionerEye&&e.execMarkBy===credit&&e.execMarkUntil>now&&e.tier!=='boss'&&e.hp<=e.hpmax*V.executionerEye.markHpBelow) {e.execMarkUntil=0;amount=Math.max(amount,e.hp);}
     if (e.type==='stalker'&&amount>0) e.ramp=0;
     const hpBefore=e.hp;
     if (e.hp-amount<=0&&bestiary.AI[e.type]&&bestiary.onLethal(this,e,amount-e.hp,now)) {
@@ -1325,7 +1325,7 @@ class EnemyArena {
     const length=Math.hypot(dx,dy);
     if (length>0) return {dvx:dx/length*force,dvy:dy/length*force};
   }
-  burn(e,by,damage,now,duration=3000,fromStatus=false) {
+  burn(e,by,damage,now,duration=3000,fromStatus=false,igniteEvery=0,spreadBurn=false) {
     if (e.burnUntil>now&&now>=(e.igniteBurstAt||0)) {
       const caster=by&&this.playerInfo.get(by);
       if (caster&&modifiers(caster.augments).own.igniteBurst) {
@@ -1336,6 +1336,10 @@ class EnemyArena {
       }
     }
     if (!(e.burnUntil>now)) e.burnTick=now+1000;
+    const sameIgnite=e.burnUntil>now&&e.igniteBy===by;
+    e.igniteBy=igniteEvery?by:null;
+    e.spreadBurn=spreadBurn;
+    e.igniteSpreadAt=igniteEvery?(sameIgnite?e.igniteSpreadAt:now+igniteEvery):0;
     e.burnUntil=now+duration;e.burnBy=by;e.burnDamage=Math.max(1,damage);e.emberGen=0;
     if (by&&e.skSlowUntil>now) this.batch33Thermal(e,by,now);
     if (!fromStatus&&by) this.batch21Status(e,{burn:true},now,by);
@@ -2054,7 +2058,8 @@ class EnemyArena {
         .forEach(e=>this.damageEnemy(e,Math.round(base*V.stormLord.power),id,{flags:{lightning:true,fromX:p.x,fromY:p.y}},now));
     }
     for (const e of this.enemies) {
-      if (e.hp<=0 || !(e.burnUntil>now) || now<e.burnTick) continue;
+      if (e.hp<=0||now<e.burnTick) continue;
+      if (e.spreadBurn?!(e.burnTick<=e.burnUntil):!(e.burnUntil>now)) continue;
       e.burnTick+=this.dotGap(e,e.burnBy,now);
       this.damageEnemy(e,e.burnDamage,e.burnBy,{flags:{burn:true}},now);
     }
@@ -2632,7 +2637,7 @@ class EnemyArena {
     const damage=[];
     for(const event of result.events){
       if(event.amount>0&&this.bodyBash(players,event,now))continue;
-      if(event.amount>0){const tp=players.find(p=>String(p._id)===event.id);if(tp)this.batch33Trample(tp,this.enemies.find(x=>x.id===event.sourceId),event,now);}
+      if(event.bodyContact&&event.amount>0){const tp=players.find(p=>String(p._id)===event.id);if(tp)this.batch33Trample(tp,this.enemies.find(x=>x.id===event.sourceId),event,now);}
       if(!(event.amount>0)||now<(this.invulnerableUntil.get(event.id)||0))continue;
       const player=players.find(p=>String(p._id)===event.id),e=this.enemies.find(e=>e.id===event.sourceId);
       if(now<(player?.invulnerableUntil||0))continue;
@@ -3050,15 +3055,7 @@ class EnemyArena {
         if (mod.synergy?.dominator>=4) e.dominatedUntil=Math.max(e.dominatedUntil||0,now+stunMs+1500);
         if (mod.own.anvilDrop) this.anvilFor(e,id,now);
       }
-      if (mod.stormMath && ++state.stormHits>=V.stormMath.hits) {
-        state.stormHits=0;
-        this.enemies.filter(o=>o.hp>0&&Math.hypot(o.x-at.x,o.y-at.y)<V.stormMath.radius)
-          .sort((a,b)=>Math.hypot(a.x-at.x,a.y-at.y)-Math.hypot(b.x-at.x,b.y-at.y)).slice(0,V.stormMath.targets)
-          .forEach(o=>{
-            this.damageEnemy(o,Math.round(base*V.stormMath.power),id,{flags:{lightning:true,fromX:at.x,fromY:at.y}},now);
-            if (mod.own.thunderLedger) {o.ledgerBy=id;o.ledgerUntil=now+V.thunderLedger.markMs;}
-          });
-      }
+      if (mod.stormMath&&landed&&sword) this.stormMathHit(state,mod,id,at,base,now);
       const invMass=(TYPES[e.type].fixed||e.fixed)?0:1/Math.max(.5,e.mass||TYPES[e.type].mass||1);
       const weightPush=mod.knockback&&now>=(e.weightReadyAt??0)&&!(skill.thrust&&(mod.own.thrustPierce||mod.own.pierceLance||mod.own.stakePin));
       if ((weightPush||blade==='sk-giantRainbow-0') && e.hp>0 && invMass>0) {
@@ -3134,15 +3131,19 @@ class EnemyArena {
             power:v.power,base,hitIds:new Set([e.id]),once:true,aug:true});
         }
       }
-      if (ignited && e.hp>0) {
-        this.burn(e,id,Math.round(base*spellDefs.ignite.burnPower),now,spellDefs.ignite.burnMs);
-        if (mod.own.igniteSpread) e.igniteBy=id;
+      if (ignited&&landed&&sword&&e.hp>0) {
+        const spreadEvery=mod.own.igniteSpread?V.igniteSpread.intervalMs:0;
+        this.burn(e,id,Math.round(base*spellDefs.ignite.burnPower),now,spellDefs.ignite.burnMs,false,spreadEvery);
       }
       if (mod.lightning && this.random()<mod.lightningChance) {
         const targets=this.enemies.filter(o=>o!==e&&o.hp>0&&Math.hypot(o.x-at.x,o.y-at.y)<V.lightning.radius)
           .sort((a,b)=>Math.hypot(a.x-at.x,a.y-at.y)-Math.hypot(b.x-at.x,b.y-at.y)).slice(0,V.lightning.targets);
-        for (const o of targets) this.damageEnemy(o,Math.max(1,Math.round(base*V.lightning.power)),id,{flags:{lightning:true,fromX:at.x,fromY:at.y}},now);
-        if (mod.own.thunderLedger) state.stormHits+=targets.length;
+        let chainHits=0;
+        for (const o of targets) {
+          const hit=this.damageEnemy(o,Math.max(1,Math.round(base*V.lightning.power)),id,{flags:{lightning:true,fromX:at.x,fromY:at.y}},now);
+          if (hit>0) chainHits++;
+        }
+        if (mod.own.thunderLedger&&chainHits) this.stormMathHit(state,mod,id,at,base,now,chainHits);
       }
       if (caster && mod.quake && skill.giant && tip) {
         this.reward(id).hits.push({id:e.id,x:at.x,y:at.y,r:V.quake.radius,damage:0,burst:'quake'});

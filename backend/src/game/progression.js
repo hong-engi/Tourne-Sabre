@@ -95,10 +95,10 @@ function playerRecord(p, debuffs) {
   };
 }
 
-function damageSync(id, amount, now = Date.now()) {
+function damageSync(id, amount, now = Date.now(), brinkUntil = 0) {
   const p = playerdb.get(id);
   if (!p || isStealthed(p, now)) return undefined;
-  let change = rules.resolveDamage(p, Math.max(0, Number(amount) || 0), now);
+  let change = rules.resolveDamage(p, Math.max(0, Number(amount) || 0), now, brinkUntil);
   const before = {
     hp: p.hp,
     hpmax: p.hpmax,

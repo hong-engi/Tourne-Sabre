@@ -399,7 +399,7 @@ const methods={
           moveDx:(citadel||round)?ctx.dx:nx,moveDy:(citadel||round)?ctx.dy:ny,centerLeader:firstInGroup,groupCenter,
           power:f.power||0,push:f.push||0,base:ctx.base,bank:ctx.mod.own.wallBank?[]:null,chase:ctx.mod.own.wallChase?V.wallChase.speed*V.wallChase.baseSpeed:0,impact:!!ctx.mod.own.wallImpact,burn:!!ctx.mod.own.xW08,chill:!!ctx.mod.own.wallChill,launch:!!ctx.mod.own.wallLaunch,
           net,citadel,pin:!!ctx.mod.own.wallPinStun,passage:!!ctx.mod.own.wallPassage,intercept:!!ctx.mod.own.wallIntercept,
-          citadelCenter:citadel?groupCenter:null,citadelRadius:citadel?(round?Math.round((f.len/2)*1.2):f.len/2):0};
+          citadelCenter:citadel?groupCenter:null,citadelHex:citadel&&round,citadelRadius:citadel?(round?Math.round((f.len/2)*1.2):f.len/2):0};
         firstInGroup=false;
         this.walls.push(w);
       };
@@ -956,14 +956,19 @@ const methods={
   },
   batch11Periodic(p,id,sk,mod,now,{ctxFor,every,timed,aimed,nearest}){
     const own=mod.own,heading=()=>sk.heading||(()=>{const t=nearest(1200);return t?{x:(t.x-p.x)/(near(t,p)||1),y:(t.y-p.y)/(near(t,p)||1)}:{x:0,y:-1};})();
-    if (own.igniteSpread&&now>=(sk.icd.igniteSpread||0)) {
-      const v=V.igniteSpread,base=this.skillBase(p,mod,sk,now);
-      sk.icd.igniteSpread=now+every(v.intervalMs);
+    if (own.igniteSpread) {
+      const v=V.igniteSpread;
+      let base;
       for (const e of this.enemies) {
-        if (!(e.hp>0)||e.igniteBy!==id||!(e.burnUntil>now)) continue;
+        if (!(e.hp>0)||e.igniteBy!==id||!(e.burnUntil>now)||now<e.igniteSpreadAt) continue;
+        e.igniteSpreadAt=now+v.intervalMs;
         const t=this.enemies.filter(o=>o!==e&&o.hp>0&&!o.part&&!(o.burnUntil>now)&&near(o,e)<v.range+o.r).sort((a,b)=>near(a,e)-near(b,e))[0];
         if (t) {
-          this.burn(t,id,Math.max(1,Math.round(base*v.power)),now,v.durationMs);
+          base??=this.skillBase(p,mod,sk,now);
+          this.burn(t,id,Math.max(1,Math.round(base*v.power)),now,v.durationMs,false,0,true);
+          this.zones.push({id:`z-${++this.sequence}`,owner:id,skill:'igniteSpread',look:'igniteSpread',
+            shape:'line',x:e.x,y:e.y,angle:Math.atan2(t.y-e.y,t.x-e.x),len:near(t,e),w:12,
+            born:now,armAt:now,until:now+230,power:0,ticksLeft:0,fx:true});
           if(p.tutorial&&!p.tutorialFinished&&!p.tutorialSpread&&(p.tutorialPhase==='ignite'||p.tutorialPhase==='igniteSpread')){
             p.tutorialSpread={x:t.x,y:t.y};
           }
@@ -1353,7 +1358,10 @@ const methods={
     let bonus=sword&&sk.wallPassageUntil>now?V.wallPassage.damage:0;
     for(const w of this.walls)if(w.owner===id&&w.citadel&&!w.launched&&w.until>now){
       const c=w.citadelCenter;
-      if(Math.abs(player.x-c.x)<=w.citadelRadius&&Math.abs(player.y-c.y)<=w.citadelRadius){bonus+=V.wallCitadel.damage;break;}
+      const dx=Math.abs(player.x-c.x),dy=Math.abs(player.y-c.y),r=w.citadelRadius;
+      const apothem=r*Math.cos(Math.PI/6);
+      const inside=w.citadelHex?dx<=apothem&&dx/2+dy*Math.sin(Math.PI/3)<=apothem:dx<=r&&dy<=r;
+      if(inside){bonus+=V.wallCitadel.damage;break;}
     }
     for(const z of this.zones)if(z.owner===id&&z.tag==='prison'&&z.prisonCitadel&&z.until>now){bonus+=V.wallCitadel.damage;break;}
     return bonus;
@@ -1496,7 +1504,7 @@ const methods={
     for(const z of [...this.zones])if(z.tag==='prison'&&expired(z)){
       if(z.prisonLaunch&&!z.prisonLaunched){
         z.prisonLaunched=true;
-        this.boom(z.owner,'swordWall',{x:z.x,y:z.y},Math.round((z.r||140)*1.45),V.wallLaunch.power,now,{look:'outline',push:V.wallLaunch.push,pushOut:true,tag:'wallLaunch'});
+        this.boom(z.owner,'swordWall',{x:z.x,y:z.y},Math.round((z.r||140)*1.45),V.wallLaunch.power,now,{look:'wallPrisonBurst',push:V.wallLaunch.push,pushOut:true,tag:'wallLaunch'});
       }
       if(z.prisonBank&&z.prisonBank.length&&!z.bankFired){
         z.bankFired=true;
@@ -2163,7 +2171,7 @@ const methods={
       // A shield swallows the whole hit that breaks it (resolveDamage), so only an unshielded hit can be lethal.
       const lethal=shield<=0&&amount>=(p.hp||0);
       // Survival order: active oath, life anchor, oath trigger, causal knot (immortal stays in resolveDamage).
-      let oathBlock=0;
+      let oathBlock=0,brinkUntil=0;
       if (lethal&&now<sk.undyingUntil) {const kept=Math.max(0,(p.hp||1)-1+shield);oathBlock=amount-kept;amount=kept;}
       else if (lethal&&sk.anchor&&now<sk.anchor.until&&now>=(sk.saveLock||0)) {
         const a=sk.anchor;sk.anchor=null;sk.saveLock=now+10000;
@@ -2188,15 +2196,15 @@ const methods={
         amount=Math.max(0,(p.hp||1)-target);
       } else if (lethal&&own.guardianSpirit&&this.batch30Spirit(p,id,sk,now)) {
         amount=0;
-      } else if (lethal&&own.kingOfBrink&&this.batch33Brink(p,id,sk,h,now)) {
-        amount=Math.max(0,(p.hp||1)-1);
+      } else if (lethal&&own.kingOfBrink&&Math.round(amount*rules.incomingDamageScale(p))>=p.hp) {
+        brinkUntil=this.batch33Brink(p,id,sk,h,now)||0;
       }
       if (oathBlock>0&&own.oathReturn) {sk.oathBlocked=(sk.oathBlocked||0)+oathBlock;sk.oathReturnUntil=sk.undyingUntil;}
       if (shield>0&&amount>0) {sk.absorbed=(sk.absorbed||0)+Math.round(amount*rules.incomingDamageScale(p));this.onResolveBlock(id,sk,mod,now);}
       if (shield>0&&amount>0&&!(p.invulnerableUntil>now)&&Math.round(amount*rules.incomingDamageScale(p))>=shield) this.shieldBroke(p,id,sk,mod,now);
-      const hpLoss=shield>0?0:amount;
+      const hpLoss=brinkUntil?p.hp-1:shield>0?0:amount;
       if (own.brinkRoar&&hpLoss>0) {
-        const hpAfter=rules.resolveDamage(p,hpLoss,now).hp;
+        const hpAfter=brinkUntil?1:rules.resolveDamage(p,hpLoss,now).hp;
         this.batch26Roar(p,id,sk,mod,(p.hp||0)-hpAfter,now);
       }
       if (own.quickAid&&hpLoss>0) sk.aid={amount:hpLoss,until:now+V.quickAid.windowMs};
@@ -2219,7 +2227,7 @@ const methods={
           if (e.tier!=='boss') {const d=near(e,p)||1,push=V.escape.push*this.domScale(id,mod);e.pushVx=(e.pushVx||0)+(e.x-p.x)/d*push;e.pushVy=(e.pushVy||0)+(e.y-p.y)/d*push;this.markDom(e,id,now+300,mod);}
         }
       if (amount+oathBlock>0) this.damageTakenAugments(p,id,sk,mod,amount+oathBlock,now);
-      if (amount>0) out.push(Object.assign({},ev,{amount}));
+      if (amount>0) out.push(Object.assign({},ev,{amount,brinkUntil}));
     }
     this.batch27Release(players,out,now);
     for (const p of players) {
@@ -2302,7 +2310,9 @@ const methods={
     }
     if (own.tipFishing&&ctx.main&&ctx.tip&&!e.tier&&!e.part) this.hookEnemy(e,sk,now,id);
     if (own.dashMark&&ctx.sword) this.dashMarkHit(e,id,ctx,now);
-    if ((own.hammerThrow||own.yoyoEnemy)&&ctx.sword&&!e.tier&&!e.part) this.toyCatch(e,player,id,sk,mod,now);
+    if ((own.hammerThrow||own.yoyoEnemy)&&ctx.sword&&!e.tier&&!e.part) {
+      ctx.after.push(landed=>{if (landed&&e.hp>0) this.toyCatch(e,player,id,sk,mod,now);});
+    }
     if (own.resonanceBell&&ctx.sword) {
       sk.bellHits=(sk.bellHits||0)+1;
       if (sk.bellHits>=V.resonanceBell.hits&&this.icd(sk,'bell',V.resonanceBell.icdMs,now)) {sk.bellHits=0;this.bellRing(player,id,now);}
@@ -2344,7 +2354,9 @@ const methods={
     if (own.xF08&&ctx.main&&e.rootedBy===id&&e.rootedUntil>now&&!e.iceBroken) {e.iceBroken=true;ctx.extra+=V.xF08.power;}
     if (own.xQ02&&ctx.main&&ctx.thrust) {
       if (own.pullStitches) this.batch32Stitch(e,id,ctx,now);
-      this.bleed(e,id,Math.round(ctx.base*V.xQ02.power),now,V.xQ02.durationMs);
+      ctx.after.push(landed=>{
+        if (landed&&e.hp>0) this.bleed(e,id,Math.round(ctx.base*V.xQ02.power),now,V.xQ02.durationMs);
+      });
     }
     if (own.glance&&ctx.main&&ctx.inner&&this.icd(sk,'glance',V.glance.intervalMs,now)) this.giveShield({sk,player,now},V.glance.shield*H(player),V.glance.shieldMs);
     if (ctx.main&&ctx.tip&&own.tipWatch&&++sk.tipHits>=V.tipWatch.hits) {sk.tipHits=0;sk.tipBuffReady=true;}

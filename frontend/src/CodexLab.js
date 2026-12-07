@@ -583,7 +583,7 @@ function CodexArena({related,onSelect,item,nameOf,onClose,onStep,canStep,feedbac
           if(incoming.damage>0){
             const nowMs=Date.now();
             if((me.invulnerableUntil||0)<=nowMs){
-              const change=rules.resolveDamage({hp:me.hp,hpmax:me.hpmax,shield:0,shieldUntil:0,augments:me.augments,combatState:me.combatState,reviveUsed:me.reviveUsed,invulnerableUntil:me.invulnerableUntil||0},incoming.damage,nowMs);
+              const change=rules.resolveDamage({hp:me.hp,hpmax:me.hpmax,shield:0,shieldUntil:0,augments:me.augments,combatState:me.combatState,reviveUsed:me.reviveUsed,invulnerableUntil:me.invulnerableUntil||0},incoming.damage,nowMs,scene.brinkMs>0?nowMs+scene.brinkMs:0);
               addEffect('hurt',{...me.pos,id:me.id},`−${incoming.damage}`,at);
               me.hp=change.hp;me.reviveUsed=change.reviveUsed;me.invulnerableUntil=change.invulnerableUntil;
               if(change.reviveHealAt){me.reviveHealAt=change.reviveHealAt;addEffect('shield',me.pos,'불사 무적');}

@@ -1,5 +1,6 @@
 // Toy augments that turn a caught enemy into a weapon: 해머 던지기 and 요요.
 const rules=require('../../../frontend/src/gameRules');
+const {firstCircleHit}=require('../../../frontend/src/arenaGeometry');
 const V=rules.AUGMENT_VALS;
 const near=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const foe=e=>e.hp>0&&!e.part;
@@ -59,14 +60,17 @@ const methods={
     e.stunUntil=Math.max(e.stunUntil||0,now+200);
     this.markDom(e,id,now+200);
   },
-  toyBump(src,id,kind,power,base,now){
+  toyBump(src,id,kind,power,base,now,from){
     for (const o of this.enemies) {
-      if (o===src||!foe(o)||near(o,src)>=o.r+src.r||now<(o.toyHitAt||0)) continue;
+      if (o===src||!foe(o)||now<(o.toyHitAt||0)) continue;
+      const at=firstCircleHit(from.x,from.y,src.x,src.y,o.x,o.y,o.r+src.r);
+      if (at===null) continue;
+      const x=from.x+(src.x-from.x)*at,y=from.y+(src.y-from.y)*at;
       o.toyHitAt=now+V[kind].rehitMs;
-      this.damageEnemy(o,Math.max(1,Math.round(base*power)),id,{flags:{aug:kind,fromX:src.x,fromY:src.y}},now);
+      this.damageEnemy(o,Math.max(1,Math.round(base*power)),id,{flags:{aug:kind,fromX:x,fromY:y}},now);
       if (o.hp>0&&!o.fixed&&o.tier!=='boss') {
-        const d=near(o,src)||1,inv=this.domScale(id)/Math.max(.5,o.mass||1);
-        o.pushVx=(o.pushVx||0)+(o.x-src.x)/d*V[kind].push*inv;o.pushVy=(o.pushVy||0)+(o.y-src.y)/d*V[kind].push*inv;
+        const d=Math.hypot(o.x-x,o.y-y)||1,inv=this.domScale(id)/Math.max(.5,o.mass||1);
+        o.pushVx=(o.pushVx||0)+(o.x-x)/d*V[kind].push*inv;o.pushVy=(o.pushVy||0)+(o.y-y)/d*V[kind].push*inv;
         o.staggerUntil=Math.max(o.staggerUntil||0,now+250);this.markDom(o,id,o.staggerUntil);
       }
     }
@@ -82,9 +86,11 @@ const methods={
       const e=this.byId(H.eid),v=V.hammerThrow;
       if (!e||!foe(e)||!own.hammerThrow) {this.toyRelease(e);sk.hammer34=null;}
       else if (now<H.until) {
+        const from=H.placed?{x:e.x,y:e.y}:e;
+        H.placed=true;
         H.a+=v.turnsPerSec*TAU*dt;
         this.toyHold(e,p.x+Math.cos(H.a)*v.radius,p.y+Math.sin(H.a)*v.radius,now,id);
-        this.toyBump(e,id,'hammerThrow',v.power,atk(),now);
+        this.toyBump(e,id,'hammerThrow',v.power,atk(),now,from);
       } else {
         this.toyRelease(e);sk.hammer34=null;
         e.toyFly={by:id,vx:-Math.sin(H.a)*v.throwSpeed,vy:Math.cos(H.a)*v.throwSpeed,until:now+v.flyMs};
@@ -96,11 +102,22 @@ const methods={
       sk.flying34=sk.flying34.filter(eid=>{
         const e=this.byId(eid),f=e&&e.toyFly;
         if (!f||!foe(e)||now>=f.until) {if (e) e.toyFly=null;return false;}
-        const x=e.x+f.vx*dt,y=e.y+f.vy*dt;
-        if (Math.abs(x)>lim-e.r||Math.abs(y)>lim-e.r) {e.toyFly=null;return false;}
-        this.toyHold(e,x,y,now,id);
-        const o=this.enemies.find(q=>q!==e&&foe(q)&&near(q,e)<q.r+e.r);
-        if (!o) return true;
+        const x=e.x,y=e.y,dx=f.vx*dt,dy=f.vy*dt,edge=lim-e.r;
+        const fraction=(a,d)=>d>0?(edge-a)/d:d<0?(-edge-a)/d:Infinity;
+        const travel=Math.max(0,Math.min(1,fraction(x,dx),fraction(y,dy)));
+        const tx=x+dx*travel,ty=y+dy*travel;
+        let o=null,first=Infinity;
+        for (const q of this.enemies) {
+          if (q===e||!foe(q)) continue;
+          const at=firstCircleHit(x,y,tx,ty,q.x,q.y,q.r+e.r);
+          if (at!==null&&at<first) {o=q;first=at;}
+        }
+        if (!o) {
+          this.toyHold(e,tx,ty,now,id);
+          if (travel<1) e.toyFly=null;
+          return travel===1;
+        }
+        this.toyHold(e,x+(tx-x)*first,y+(ty-y)*first,now,id);
         const dmg=Math.max(1,Math.round(atk()*v.throwPower));
         for (const t of [o,e]) {
           this.damageEnemy(t,dmg,id,{flags:{aug:'hammerThrow',fromX:e.x,fromY:e.y}},now);
@@ -119,12 +136,14 @@ const methods={
       const e=this.byId(Y.eid),v=V.yoyoEnemy;
       if (!e||!foe(e)||!own.yoyoEnemy||now>=Y.until) {this.toyRelease(e);sk.yoyo34=null;}
       else {
+        const from=Y.placed?{x:e.x,y:e.y}:e;
+        Y.placed=true;
         const sp=Math.hypot(p.vx||0,p.vy||0);
         if (sp>.5) {Y.dirX=p.vx/sp;Y.dirY=p.vy/sp;}
         const keep=(p.r||25)+e.r+10,phase=((now-Y.start)%v.periodMs)/v.periodMs;
         const d=keep+(v.reach-keep)*(.5-.5*Math.cos(phase*TAU));
         this.toyHold(e,p.x+Y.dirX*d,p.y+Y.dirY*d,now,id);
-        this.toyBump(e,id,'yoyoEnemy',v.power,atk(),now);
+        this.toyBump(e,id,'yoyoEnemy',v.power,atk(),now,from);
       }
     }
   },

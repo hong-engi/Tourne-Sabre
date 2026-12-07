@@ -74,9 +74,12 @@ const methods={
     if (!(e.bleedUntil>now)||!(e.bleedDamage>0)||now<(e.stitchCd||0)) return;
     const ticks=e.bleedTick<=e.bleedUntil?Math.floor((e.bleedUntil-e.bleedTick)/1000)+1:0;
     if (ticks<=0) return;
-    e.stitchCd=now+v.cooldownMs;
     const amount=e.bleedDamage*ticks;
-    ctx.after.push(()=>{if (e.hp>0) this.damageEnemy(e,amount,id,{flags:{bleed:true,aug:'pullStitches'}},now);});
+    ctx.after.push(landed=>{
+      if (!landed||e.hp<=0||now<(e.stitchCd||0)) return;
+      e.stitchCd=now+v.cooldownMs;
+      this.damageEnemy(e,amount,id,{flags:{bleed:true,aug:'pullStitches'}},now);
+    });
   },
   // 되돌아오는 불꽃: the returning wave pays out the rest of the burn at once.
   batch32Settle(e,z,now){

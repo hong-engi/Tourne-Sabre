@@ -40648,5 +40648,890 @@
     "reference": "references/525-tri-blade-target.png",
     "status": "미제작",
     "reference_pinned": true
+  },
+  {
+    "id": "621-serene-yard-fields",
+    "name": "고요한 뜰 · 겹쳐 피는 성역과 시간 정원",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 500,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/batch33.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "skills/time-garden.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "skills/time-garden.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "같은 기사 발밑에 반경 160 수호 성역과 반경 220 시간 정원이 동시에 열리고 5초 유지됩니다. 서로 다른 두 경계를 표시합니다. 공격 판정은 없습니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "가장자리가 읽히는 기본 프레임",
+      "같은 경계 안에서 픽셀이 바뀜",
+      "같은 배치, 강조점 밝아짐",
+      "첫 장으로 자연스럽게 돌아가는 밝기"
+    ],
+    "prompt": "prompts/621-serene-yard-fields.txt",
+    "reference": "references/621-serene-yard-fields.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "622-executioner-eye-mark",
+    "name": "처형인의 눈 · 처형 가능 표식",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 430,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/enemies.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "effects/315-swordsaint-reverse-slash.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "effects/315-swordsaint-reverse-slash.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "단두대 처형 지점에서 320 이내의 최대 두 몸에만 2초간 표식이 붙습니다. 표식은 몸과 함께 움직이고 검이 실제로 닿을 때만 처형되며 새 공격 범위는 없습니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "가장자리가 읽히는 기본 프레임",
+      "같은 경계 안에서 픽셀이 바뀜",
+      "같은 배치, 강조점 밝아짐",
+      "첫 장으로 자연스럽게 돌아가는 밝기"
+    ],
+    "prompt": "prompts/622-executioner-eye-mark.txt",
+    "reference": "references/622-executioner-eye-mark.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "623-king-of-brink-survival",
+    "name": "벼랑의 왕 · 체력 1 생존",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 530,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/batch33.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "effects/339-gatekeeper-shield-rush-front.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "effects/339-gatekeeper-shield-rush-front.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "체력 30% 이하에서 치사 피해가 적중하면 기사 체력이 1이 되고 1초 무적입니다. 기사 몸에만 갑옷과 불씨가 짧게 반응합니다. 공격 피해 범위는 없습니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "코드 발동과 같은 최초 프레임",
+      "크기와 중심을 유지하는 잔광",
+      "일부 픽셀만 남음",
+      "같은 판정 범위 안에서 사라짐"
+    ],
+    "prompt": "prompts/623-king-of-brink-survival.txt",
+    "reference": "references/623-king-of-brink-survival.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "624-thunder-ledger-mark",
+    "name": "뇌전 장부 · 장부의 표식과 낙뢰",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 230,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/batch33.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "effects/06-smite-impact.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "effects/06-smite-impact.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "폭풍의 계산이 실제로 때린 몸에 3초 표식. 직접 검에 다시 닿으면 맞은 몸에만 30% 번개가 동시에 떨어집니다. 같은 적은 0.6초 제한이며, 퍼지는 원이나 이동 탄은 없습니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "코드 발동과 같은 최초 프레임",
+      "크기와 중심을 유지하는 잔광",
+      "일부 픽셀만 남음",
+      "같은 판정 범위 안에서 사라짐"
+    ],
+    "prompt": "prompts/624-thunder-ledger-mark.txt",
+    "reference": "references/624-thunder-ledger-mark.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "625-colossus-descent-contact",
+    "name": "거신 강림 · 발과 몸의 충돌",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 220,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/batch33.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "effects/07-gatekeeper-slam.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "effects/07-gatekeeper-slam.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "기사 몸과 보스가 아닌 적 몸이 처음 닿는 점에서 75% 및 넉백을 표시합니다. 같은 적은 1초 제한입니다. 공격은 그 적에게만 들어가므로 퍼지는 원을 그리지 않습니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "코드 발동과 같은 최초 프레임",
+      "크기와 중심을 유지하는 잔광",
+      "일부 픽셀만 남음",
+      "같은 판정 범위 안에서 사라짐"
+    ],
+    "prompt": "prompts/625-colossus-descent-contact.txt",
+    "reference": "references/625-colossus-descent-contact.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "626-hammer-throw-swing",
+    "name": "해머 던지기 · 잡은 몸의 회전",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 440,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/batch34.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "skeleton.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "기사 중심 거리 155에서 적 몸을 2초 동안 세 바퀴 돌립니다. 실제 몸 반경에 닿는 적만 70% 피해, 350ms 제한. 줄과 이동 잔상은 공격하지 않습니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "가장자리가 읽히는 기본 프레임",
+      "같은 경계 안에서 픽셀이 바뀜",
+      "같은 배치, 강조점 밝아짐",
+      "첫 장으로 자연스럽게 돌아가는 밝기"
+    ],
+    "prompt": "prompts/626-hammer-throw-swing.txt",
+    "reference": "references/626-hammer-throw-swing.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "627-hammer-throw-impact",
+    "name": "해머 던지기 · 던진 몸의 충돌",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 230,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/batch34.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "skeleton.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "기존 적 몸 외형이 초당 900으로 최대 0.7초 전진합니다. 몸끼리 처음 닿을 때 두 적에 각각 150% 피해와 제어를 표시합니다. 선이나 파동이 다수에게 닿지 않습니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "코드 발동과 같은 최초 프레임",
+      "크기와 중심을 유지하는 잔광",
+      "일부 픽셀만 남음",
+      "같은 판정 범위 안에서 사라짐"
+    ],
+    "prompt": "prompts/627-hammer-throw-impact.txt",
+    "reference": "references/627-hammer-throw-impact.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "628-yoyo-enemy-tether",
+    "name": "요요 · 왕복하는 적과 줄",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 450,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/batch34.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "skeleton.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "잡힌 적 몸이 기사의 이동 방향으로 최대 280을 0.9초 주기로 왕복합니다. 몸만 닿을 때 80% 피해가 들어갑니다. 줄과 잔상은 비공격입니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "가장자리가 읽히는 기본 프레임",
+      "같은 경계 안에서 픽셀이 바뀜",
+      "같은 배치, 강조점 밝아짐",
+      "첫 장으로 자연스럽게 돌아가는 밝기"
+    ],
+    "prompt": "prompts/628-yoyo-enemy-tether.txt",
+    "reference": "references/628-yoyo-enemy-tether.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "629-flying-sword-wall",
+    "name": "날아가는 벽 · 직선 검벽",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 450,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/skillEngine.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "sabre.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "sabre.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "길이 240 전체와 폭 30인 직선 벽이 초당 650으로 0.55초 전진합니다. 몸이 닿는 순간에 벽당 한 번 125%가 적중합니다. 벽을 굽히거나 길이 끝을 생략하지 않습니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "가장자리가 읽히는 기본 프레임",
+      "같은 경계 안에서 픽셀이 바뀜",
+      "같은 배치, 강조점 밝아짐",
+      "첫 장으로 자연스럽게 돌아가는 밝기"
+    ],
+    "prompt": "prompts/629-flying-sword-wall.txt",
+    "reference": "references/629-flying-sword-wall.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "630-flying-wall-prison-burst",
+    "name": "날아가는 벽 · 감옥의 원형 폭발",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 230,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/skillEngine.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "skills/time-garden.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "skills/time-garden.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "검벽 감옥이 종료되면 그 중심 반경 203 전체에 125%가 같은 순간 들어갑니다. 사거리 변경에 비례해 확장하도록 중심부터 경계까지 첫 화면에 표시합니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "코드 발동과 같은 최초 프레임",
+      "크기와 중심을 유지하는 잔광",
+      "일부 픽셀만 남음",
+      "같은 판정 범위 안에서 사라짐"
+    ],
+    "prompt": "prompts/630-flying-wall-prison-burst.txt",
+    "reference": "references/630-flying-wall-prison-burst.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "631-blade-passage-cross",
+    "name": "칼날 통로 · 검벽 통과 강화",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 230,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/skillEngine.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "sabre.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "sabre.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "자기 정지 검벽의 길이 안에서 중앙선을 넘어가면 기사 검이 2초 동안 15% 길어집니다. 벽을 지나며 기사 검에만 빛이 붙습니다. 새 피해 판정은 없습니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "코드 발동과 같은 최초 프레임",
+      "크기와 중심을 유지하는 잔광",
+      "일부 픽셀만 남음",
+      "같은 판정 범위 안에서 사라짐"
+    ],
+    "prompt": "prompts/631-blade-passage-cross.txt",
+    "reference": "references/631-blade-passage-cross.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "632-boss-intercept-contact",
+    "name": "보스 저지 · 검벽 첫 접촉",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 250,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/skillEngine.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "gatekeeper.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "gatekeeper.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "폭 30 검벽에 대상 몸이 처음 닿는 점만 표시합니다. 해당 벽 조각에 처음 닿을 때 1.5초 기절합니다. 검벽 전역이 추가 공격하지 않습니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "코드 발동과 같은 최초 프레임",
+      "크기와 중심을 유지하는 잔광",
+      "일부 픽셀만 남음",
+      "같은 판정 범위 안에서 사라짐"
+    ],
+    "prompt": "prompts/632-boss-intercept-contact.txt",
+    "reference": "references/632-boss-intercept-contact.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "633-wall-citadel-boundary",
+    "name": "성역의 요새 · 성채 안팎",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 500,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/skillEngine.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "sabre.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "sabre.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "기본 정사각형은 중심에서 각 벽까지 120입니다. 육각 조합은 꼭짓점까지 144, 벽까지 약 125입니다. 기사 중심이 안에 있을 때에만 피해 +50%. 내부 표시는 비공격이며 바깥에는 그리지 않습니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "가장자리가 읽히는 기본 프레임",
+      "같은 경계 안에서 픽셀이 바뀜",
+      "같은 배치, 강조점 밝아짐",
+      "첫 장으로 자연스럽게 돌아가는 밝기"
+    ],
+    "prompt": "prompts/633-wall-citadel-boundary.txt",
+    "reference": "references/633-wall-citadel-boundary.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "634-ignite-spread-contact",
+    "name": "점화 전염 · 두 몸 사이 불씨 섬광",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 230,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/skillEngine.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "effects/06-smite-impact.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "effects/06-smite-impact.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "직접 점화된 적이 2초마다 반경 260에서 타지 않는 가장 가까운 한 몸에 화상을 건 순간에 두 몸 사이 불씨 자국을 한 프레임에 표시합니다. 이동하는 탄이 아니며 선과 주변에 피해가 없습니다. 도착한 몸에 3초간 초당 30%.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "코드 발동과 같은 최초 프레임",
+      "크기와 중심을 유지하는 잔광",
+      "일부 픽셀만 남음",
+      "같은 판정 범위 안에서 사라짐"
+    ],
+    "prompt": "prompts/634-ignite-spread-contact.txt",
+    "reference": "references/634-ignite-spread-contact.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "635-cross-scar-precise-contact",
+    "name": "정확한 교점 · 십자참 전체 판정",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 240,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/skillEngine.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "effects/315-swordsaint-reverse-slash.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "effects/315-swordsaint-reverse-slash.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "기본 길이 400·폭 84인 두 직선이 각 실제 방향·폭으로 같은 순간 적중합니다. 몸이 한 줄에만 닿으면 0.6초, 두 줄에 닿으면 1.6초 기절합니다. 첫 프레임에 양 끝까지 표시합니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "코드 발동과 같은 최초 프레임",
+      "크기와 중심을 유지하는 잔광",
+      "일부 픽셀만 남음",
+      "같은 판정 범위 안에서 사라짐"
+    ],
+    "prompt": "prompts/635-cross-scar-precise-contact.txt",
+    "reference": "references/635-cross-scar-precise-contact.png",
+    "status": "미제작",
+    "reference_pinned": true
   }
 ]

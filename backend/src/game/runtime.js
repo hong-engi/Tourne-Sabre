@@ -90,7 +90,7 @@ function applyArenaStep(targetArena, arenaPlayers, now) {
       }
       continue;
     }
-    const change = progression.damageSync(event.id, event.amount, now);
+    const change = progression.damageSync(event.id, event.amount, now, event.brinkUntil);
     if (change) playLog.damage(event.id, { source: event.source, raw: event.amount, ...change });
   }
 }

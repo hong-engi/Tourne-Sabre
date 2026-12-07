@@ -343,14 +343,15 @@
   }
 
   function crossScarLine(q,f){
-    const ctx=q.ctx,z=q.z,t=q.t,ink=q.ink,reduced=q.reduced;const len=f.len,w=f.w,fade=f.fade;
+    const ctx=q.ctx,z=q.z,t=q.t,ink=q.ink;const len=f.len,w=f.w,fade=f.fade;
         // Per-stroke seed from the zone id keeps the brushed shape stable across snapshots.
         let h=0;{const sid=String(z.id||'');for(let i=0;i<sid.length;i++)h=(h*31+sid.charCodeAt(i))>>>0;}
         const rnd=k=>((Math.sin(h*.0137+k*12.9898)*43758.5453)%1+1)%1;
         const peak=len*(.3+.35*rnd(1)),bow=w*(rnd(2)-.5)*.5,top=w*(.22+.18*rnd(3)),bot=w*(.18+.18*rnd(4));
-        const draw=reduced?len:len*clamp((t.active+40)/150);
+        const draw=len;
         const scarFade=q.L.linger?(.4+.6*Math.max(0,1-t.active/250))*clamp(z.left/500):fade;
-        ctx.save();ctx.beginPath();ctx.rect(0,-w,draw,w*2);ctx.clip();
+        ctx.save();ctx.beginPath();ctx.rect(0,-w/2,draw,w);ctx.clip();
+        ctx.fillStyle=ink(.16*scarFade);ctx.fillRect(0,-w/2,len,w);
         ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(peak*.6,-top*.9+bow,peak,-top+bow);ctx.quadraticCurveTo(len*.8,-top*.35+bow*.5,len,bow*.3);
         ctx.quadraticCurveTo(len*.75,bot*.4+bow*.5,peak,bot+bow);ctx.quadraticCurveTo(peak*.5,bot*.8,0,0);ctx.closePath();
         ctx.fillStyle=ink(.35*scarFade);ctx.fill();
@@ -1785,6 +1786,14 @@
   def('overflowingCup',{tint:VIOLET,draw:circleOnly(instantDisc)});
   def('eraOfIaido eraOfCross tipMastery',{draw:plain});
   def('titanSteps',{tint:GOLD,draw:circleOnly(instantDisc)});
+  def('wallPrisonBurst',{tint:FROST,draw:circleOnly(instantDisc)});
+  def('igniteSpread',{tint:ORANGE,raw:q=>{
+    const {ctx,z,ink}=q,len=z.length||0,fade=clamp(z.left/230);
+    ctx.save();ctx.rotate(z.angle||0);
+    line(ctx,0,0,len,0,ink(.55*fade),3);
+    for(let i=0;i<7;i++)circle(ctx,len*i/6,Math.sin(i*4)*4,1.7,ink(.85*fade));
+    ctx.restore();return true;
+  }});
   def('cannonCorpse',{tint:'255,140,120',draw:circleOnly(instantDisc)});
   def('cannonCorpseFlight',{draw:circleOnly(q=>{
     const {ctx,r,z,reduced}=q;
@@ -2046,45 +2055,38 @@
   def('brinkRoar',{tint:'255,140,120',draw:circleOnly(instantDisc)});
   def('exhaustRing',{tint:'190,170,255',draw:circleOnly(function(q){gravityFlipCircle(q,true);})});
 
-  // 검벽: one continuous, gently bowed wind wall (no separate blades). Thick
-  // soft layers make the body; streaks flow along it and wisps rise off it.
+  // 검벽: the straight wall body matches the active collision strip.
   function wall(ctx,length,width,left,reduced,age,burn){
     age=age||0;
-    const L=length,x0=0,h=width+44,flow=reduced?0:age/90,bow=length*(.08+(reduced?0:.06*(1-clamp(age/200))));
-    const yAt=u=>-bow*Math.sin(Math.PI*u);
-    const curve=(off,from,to)=>{
-      ctx.beginPath();
-      for(let i=0;i<=32;i++){const u=from+(to-from)*i/32,x=x0+L*u,y=yAt(u)+off;if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y);}
-    };
-    ctx.save();ctx.globalAlpha*=clamp(left/240);ctx.lineCap='round';ctx.lineJoin='round';
-    // Body: stacked soft strokes along the bow read as one solid curtain.
+    const L=length,x0=0,h=width,flow=reduced?0:age/90;
+    const stroke=(off,from,to)=>{ctx.beginPath();ctx.moveTo(x0+L*from,off);ctx.lineTo(x0+L*to,off);};
+    ctx.save();ctx.lineCap='butt';ctx.lineJoin='round';
+    // The body is present across the full active strip, even during the initial glint.
     const layers=burn
       ?[[h,'rgba(255,110,50,.14)'],[h*.72,'rgba(255,140,60,.2)'],[h*.46,'rgba(255,175,85,.28)'],[h*.2,'rgba(255,230,175,.55)']]
       :[[h,'rgba(120,200,255,.12)'],[h*.72,'rgba(150,220,255,.18)'],[h*.46,'rgba(185,235,255,.26)'],[h*.2,'rgba(225,248,255,.5)']];
     const sweep=reduced?1:clamp(age/260);
-    if(sweep<1){ctx.save();ctx.beginPath();ctx.rect(x0-4,-L,L*sweep+4,L*2);ctx.clip();}
-    layers.forEach(layer=>{curve(0,0,1);ctx.strokeStyle=layer[1];ctx.lineWidth=layer[0];ctx.stroke();});
+    layers.forEach(layer=>{stroke(0,0,1);ctx.strokeStyle=layer[1];ctx.lineWidth=layer[0];ctx.stroke();});
     // Edges.
-    curve(-h*.42,0,1);ctx.strokeStyle=burn?'rgba(255,195,120,.65)':'rgba(210,245,255,.55)';ctx.lineWidth=1.5;ctx.stroke();
-    curve(h*.42,0,1);ctx.strokeStyle=burn?'rgba(255,155,80,.4)':'rgba(210,245,255,.35)';ctx.lineWidth=1;ctx.stroke();
+    stroke(-h*.42,0,1);ctx.strokeStyle=burn?'rgba(255,195,120,.65)':'rgba(210,245,255,.55)';ctx.lineWidth=1.5;ctx.stroke();
+    stroke(h*.42,0,1);ctx.strokeStyle=burn?'rgba(255,155,80,.4)':'rgba(210,245,255,.35)';ctx.lineWidth=1;ctx.stroke();
     // Wind streaks travelling along the wall.
     for(let k=0;k<6;k++){
       const off=(k/5-.5)*h*.7,len=.18+.08*(k%3),start=((flow*.09+k*.37)%(1+len))-len;
       const a=Math.max(0,start),b=Math.min(1,start+len);
       if(b<=a)continue;
-      curve(off+Math.sin(flow+k)*3,a,b);ctx.strokeStyle=burn?`rgba(255,230,170,${.45+.15*(k%2)})`:`rgba(240,252,255,${.35+.1*(k%2)})`;ctx.lineWidth=k%2?2:1.2;ctx.stroke();
+      stroke(off+Math.sin(flow+k)*3,a,b);ctx.strokeStyle=burn?`rgba(255,230,170,${.45+.15*(k%2)})`:`rgba(240,252,255,${.35+.1*(k%2)})`;ctx.lineWidth=k%2?2:1.2;ctx.stroke();
     }
     if(sweep<1){
-      ctx.restore();
       // The blade that raises the wall: a bright cut travels along it, leaving a thinning trail.
       const tail=Math.max(0,sweep-.4);
-      curve(0,tail,sweep);ctx.strokeStyle=burn?'rgba(255,225,170,.9)':'rgba(240,252,255,.95)';ctx.lineWidth=5*(1-sweep*.5);ctx.stroke();
-      curve(0,Math.max(0,sweep-.18),sweep);ctx.strokeStyle='rgba(255,255,255,1)';ctx.lineWidth=2.5;ctx.stroke();
-      sword(ctx,x0+L*sweep,yAt(sweep),Math.PI/2,Math.min(70,h*1.3),burn?'rgba(255,225,170,.95)':'rgba(235,250,255,.95)');
+      stroke(0,tail,sweep);ctx.strokeStyle=burn?'rgba(255,225,170,.9)':'rgba(240,252,255,.95)';ctx.lineWidth=5*(1-sweep*.5);ctx.stroke();
+      stroke(0,Math.max(0,sweep-.18),sweep);ctx.strokeStyle='rgba(255,255,255,1)';ctx.lineWidth=2.5;ctx.stroke();
+      sword(ctx,x0+L*sweep,0,Math.PI/2,h,burn?'rgba(255,225,170,.95)':'rgba(235,250,255,.95)');
     }
     // Wisps lifting off the face.
     if(!reduced)for(let i=0;i<14;i++){
-      const u=(i*.0731+.03)%1,rise=((age/700+i*.29)%1),x=x0+L*u,y=yAt(u)-h*.45*rise;
+      const u=(i*.0731+.03)%1,rise=((age/700+i*.29)%1),x=x0+L*u,y=-h*.45*rise;
       ctx.fillStyle=burn?`rgba(255,205,115,${.65*(1-rise)})`:`rgba(235,250,255,${.55*(1-rise)})`;ctx.beginPath();ctx.arc(x,y,1.6+1.2*(1-rise),0,TAU);ctx.fill();
     }
     ctx.restore();

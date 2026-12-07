@@ -600,7 +600,7 @@ const AUGMENTS = [
   {id:'sereneYard',tree:'resolve',name:'고요한 뜰',tier:'prismatic',needsAll:['timeGarden','sanctuary'],vals:{intervalMs:10000},description:'\'시간 정원\'과 수호 성역이 {text=10초마다 동시에 발밑에 펼쳐집니다}.'},
   {id:'reflectOrbs',tree:'resolve',name:'반사 구슬',tier:'prismatic',needsAll:['orb','parry'],vals:{bonusPower:0.2},description:'\'수호 구슬\'이 적 투사체를 되받아쳐도 {text=구슬이 사라지지 않고 유지되며}, {text=구슬이 반사한 투사체의 피해가} {damage=+20%} 늘어납니다.'},
   {id:'executionerEye',tree:'lance',name:'처형인의 눈',tier:'prismatic',needsAll:['guillotine','critExecute'],vals:{hpBelow:0.25,markHpBelow:0.35,targets:2,durationMs:2000,range:320},description:'\'단두대\'의 처형 기준이 {text=체력 25%}로 높아집니다. 처형 시 남은 체력이 {text=35%를 넘지 않는} 주변 일반·정예 적 최대 2명에게 2초간 표식을 남깁니다. 검으로 맞히면 처형합니다.'},
-  {id:'kingOfBrink',tree:'resolve',name:'벼랑의 왕',tier:'transcendent',needsAll:['berserk','brink'],vals:{hpBelow:0.3,damage:1.25,invulnMs:1000,intervalMs:30000},description:'체력 30% 이하일 때 {damage=1.25배} 피해를 줍니다. 이때 {text=죽을 피해를 받으면 체력 1로 버티고} {text=1초간 무적이 됩니다}(30초마다).'},
+  {id:'kingOfBrink',tree:'resolve',name:'벼랑의 왕',tier:'transcendent',needsAll:['berserk','brink'],vals:{hpBelow:0.3,damage:1.25,invulnMs:1000,intervalMs:30000},description:'체력 30% 이하일 때 검으로 {damage=1.25배} 피해를 줍니다. 이때 {text=죽을 피해를 받으면 체력 1로 버티고} {text=1초간 무적이 됩니다}(30초마다).'},
   {id:'thunderLedger',tree:'storm',name:'뇌전 장부',tier:'transcendent',needsAll:['lightning','stormMath'],vals:{markMs:3000,cooldownMs:600,power:0.3},description:'\'연쇄 번개\'로 맞힌 적도 \'폭풍의 계산\'의 횟수에 셉니다. {text=폭풍의 계산 벼락에 맞은 적을 3초 안에 직접 때리면} {atk=30%} {text=번개가 떨어집니다}(적마다 0.6초).'},
   {id:'colossusDescent',tree:'titan',name:'거신 강림',tier:'prismatic',needsAll:['colossus','titanForm'],vals:{power:0.75,push:950,cooldownMs:1000},description:'보스가 아닌 적과 몸이 부딪혀도 밀려나지 않고, {text=그 적을 짓밟아} {atk=75%} 피해를 주고 {text=밀쳐냅니다}(적마다 1초에 한 번).'},
   {id:'hammerThrow',tree:'titan',name:'해머 던지기',tier:'prismatic',vals:{intervalMs:7000,spinMs:2000,turnsPerSec:1.5,radius:155,power:0.7,rehitMs:350,push:550,throwSpeed:900,flyMs:700,throwPower:1.5,stunMs:1500},description:'{text=검에 맞은 일반 적을 2초간 돌려} 다른 적에게 {atk=70%} 피해를 주고 밀쳐냅니다. 끝에 던진 적이 다른 적과 부딪히면 {text=둘 다} {atk=150%} 피해를 받고 1.5초간 기절합니다(7초마다).'},
@@ -1208,7 +1208,7 @@ function incomingDamageScale(p) {
     +Number(!!(mod.own.rainbowKing&&skill.giantRainbow));
   return mod.damageTaken*Math.max(0,1-blades*AUGMENT_VALS.ironOrbit.reduction);
 }
-function resolveDamage(p,amount,now) {
+function resolveDamage(p,amount,now,brinkUntil=0) {
   let shield=p.shieldUntil>now ? p.shield || 0 : 0;
   if (p.hp<=0 || p.invulnerableUntil>now || p.choosingAugment) return {hp:p.hp,shield,reviveUsed:!!p.reviveUsed,invulnerableUntil:p.invulnerableUntil || 0};
   amount=Math.round(amount*incomingDamageScale(p));
@@ -1216,6 +1216,7 @@ function resolveDamage(p,amount,now) {
   const absorbed=shield>0?amount:0; shield=Math.max(0,shield-amount);
   let hp=p.hp-(amount-absorbed), reviveUsed=!!p.reviveUsed, invulnerableUntil=p.invulnerableUntil || 0;
   let reviveHealAt;
+  if (hp<=0 && brinkUntil>now) return {hp:1,shield,reviveUsed,invulnerableUntil:brinkUntil};
   if (hp<=0 && modifiers(p.augments).immortal && !reviveUsed) {hp=1;reviveUsed=true;invulnerableUntil=now+AUGMENT_VALS.immortal.invulnerableMs;reviveHealAt=now+AUGMENT_VALS.immortal.invulnerableMs;}
   // 불사: after the 5s invulnerability the arena heals 30% (see applyAttackOutcome).
   return reviveHealAt?{hp:Math.max(0,hp),shield,reviveUsed,invulnerableUntil,reviveHealAt}:{hp:Math.max(0,hp),shield,reviveUsed,invulnerableUntil};

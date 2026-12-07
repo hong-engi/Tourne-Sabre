@@ -42,7 +42,7 @@ export function predictContactKnocks(player,contacts,now,{paused=false}={}){
     if(state.touching.has(src)||paused)continue;
     if(row.passThrough||(row.type==='bomber'&&row.phase==='fuse'))continue;
     if(contactGap>0&&!isDashing(row))continue;
-    if(pinned)continue;
+    if(pinned||(own.colossusDescent&&row.tier!=='boss'))continue;
     if(state.server.has(src)||state.last.has(src))continue;
     const {dvx,dvy}=contactKnockback(row,nx,ny);
     const scale=knockbackScale??1;

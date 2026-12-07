@@ -63,8 +63,8 @@ function X(code,name,tier,description,extra){
   return a;
 }
 const EXCLUSIVE = [
-  {id:'wallLaunch',tree:'titan',name:'날아가는 벽',tier:'gold',requires:'swordWall',exclusive:true,vals:{cooldownCut:.075,power:1.25,speed:650,durationMs:550,push:900},description:'\'검벽\'{text=이 끝나면 앞으로 날아가며} {text=경로의 적을 밀어내고} {atk=125%} 피해를 줍니다.\n{cd=-7.5%}'},
-  {id:'wallPassage',tree:'titan',name:'칼날 통로',tier:'gold',requires:'swordWall',exclusive:true,vals:{cooldownCut:.075,durationMs:2000,length:.15,damage:.15},description:'내 \'검벽\'을 {text=통과하면 2초 동안} {text=검이} {len=+15%} 길어지고 검 피해가 {sword=+15%} 늘어납니다.\n{cd=-7.5%}'},
+  {id:'wallLaunch',tree:'titan',name:'날아가는 벽',tier:'gold',requires:'swordWall',exclusive:true,vals:{cooldownCut:.075,power:1.25,speed:650,durationMs:550,push:900},description:'\'검벽\'{text=이 끝나면 앞으로 날아가며} {text=닿은 적을 밀어내고} {atk=125%} 피해를 줍니다. 검벽 감옥은 제자리에서 터집니다.\n{cd=-7.5%}'},
+  {id:'wallPassage',tree:'titan',name:'칼날 통로',tier:'gold',requires:'swordWall',exclusive:true,vals:{cooldownCut:.075,durationMs:2000,length:.15,damage:.15},description:'내 제자리에 세운 \'검벽\'을 {text=통과하면 2초 동안} {text=검이} {len=+15%} 길어지고 검 피해가 {sword=+15%} 늘어납니다.\n{cd=-7.5%}'},
   {id:'wallNet',tree:'titan',name:'두 겹 검벽',tier:'prismatic',requires:'swordWall',exclusive:true,vals:{cooldownCut:.1,charges:1,power:.3,everyMs:300,slow:.5,width:55},description:'\'검벽\'의 최대 충전량이 1회 늘어납니다. 두 검벽의 중앙을 잇는 칼날 띠에 닿은 적은 0.3초마다 {atk=30%} 피해를 받고 {slow=50%} 느려집니다.\n{cd=-10%}'},
   {id:'wallIntercept',tree:'titan',name:'보스 저지',tier:'prismatic',requires:'swordWall',exclusive:true,vals:{cooldownCut:.1,stunMs:1500},description:'적이 \'검벽\'에 {text=처음 닿으면} {text=1.5초 동안 기절합니다}. 보스에게도 발동합니다.\n{cd=-10%}'},
   {id:'wallCitadel',tree:'titan',name:'성역의 요새',tier:'transcendent',requires:'swordWall',exclusive:true,vals:{durationMs:5000,damage:.5},description:'\'검벽\'이 사방을 감싸는 성채로 5초 동안 세워집니다. {text=성채 안에 있는 동안} {text=주는 피해가} {damage=+50%} 늘어납니다.'},
@@ -73,9 +73,9 @@ const EXCLUSIVE = [
   {id:'smiteExecute',tree:'lance',name:'강타 처형',tier:'gold',requires:'smite',exclusive:true,vals:{range:320,power:1,refund:.5},description:'\'벼락\'이 노린 적을 처치하면 {text=가장 가까운 다른 적에게 벼락이 한 번 더 떨어지고} 벼락의 남은 {cd} 절반 감소.'},
   {id:'decoyMagnet',tree:'resolve',name:'인형 자석',tier:'silver',requires:'decoy',exclusive:true,vals:{pull:3,speed:520},description:'인형이 서 있는 동안 {text=기본 경험치 결정 획득 거리의 3배 이내에 있는 경험치 결정을} {text=인형 주변으로 모읍니다}.'},
   {id:'endlessTurret',tree:'titan',name:'무한 포탑',tier:'prismatic',requires:'turret',exclusive:true,vals:{max:2,damage:.6},description:'\'검 포탑\'이 {text=사라지지 않고 남으며} {text=최대 포탑 수가 1개} 늘어납니다. 대신 포탑 피해가 {damage_minus=40%} 줄어듭니다.'},
-  X('Q01','역회전 잔상','gold','역회전 베기가 {text=두 바퀴를 휘두릅니다}. 역회전 베기의 재사용 대기시간이 {cd=7.5%} 감소합니다.',{vals:{cooldownCut:.075,turns:2}}),
+  X('Q01','역회전 잔상','gold','역회전 베기가 {text=두 바퀴를 휘두르고 마지막 바퀴에 적을 밀칩니다}. 역회전 베기의 재사용 대기시간이 {cd=7.5%} 감소합니다.',{vals:{cooldownCut:.075,turns:2}}),
   X('Q02','꿰맨 상처','gold','찌르기에 맞은 적은 {text=3초 동안 매초} {atk=23%}에 해당하는 {text=출혈 피해를 받습니다}. 찌르기의 재사용 대기시간이 {cd=10%} 감소합니다.',{vals:{cooldownCut:.1,power:.23,durationMs:3000}}),
-  X('Q03','손끝 조종','gold','부메랑이 {text=적을 맞힐 때마다} 부메랑의 재사용 대기시간이 {cd=-0.13초} 줄어듭니다.',{vals:{refundMs:130}}),
+  X('Q03','손끝 조종','gold','부메랑이 {text=적을 맞힐 때마다} 부메랑의 재사용 대기시간이 {cd=0.13초} 줄어듭니다.',{vals:{refundMs:130}}),
   {id:'splitSword',code:'X-Q03-S',tree:'storm',name:'분리되는 검',tier:'silver',requires:'boomerang',exclusive:true,vals:{power:.35},preview:{blades:{count:1,r:100,ms:2600,speed:2.4},fx:[]},description:'\'부메랑\'을 던져도 몸 주위에 {text=예비 검 1자루가 남아 계속 돌며} {atk=35%} {text=피해를 줍니다}.'},
   X('Q05','정확한 교점','gold','십자참의 한 줄에만 맞아도 0.6초 기절하고, {text=교차점에 맞은 적은 1.6초 기절합니다}.\n{cd=-10%}',{vals:{stunMs:600,fullStunMs:1600},patch:{cooldownCut:.1}}),
   X('Q07','마지막 바늘','gold','바늘비가 적을 {text=0.5초 동안 기절시키며}, {text=마지막 검은} {atk=150%} 피해를 줍니다.\n{cd=-10%}',{vals:{stunMs:500,bossSlow:.7,bossSlowMs:500},patch:{cooldownCut:.1}}),

@@ -79,8 +79,11 @@ const methods={
     if (own.kingOfBrink&&(player.hp||0)<=(player.hpmax||100)*V.kingOfBrink.hpBelow) factor*=V.kingOfBrink.damage;
     if (own.thunderLedger&&e.ledgerBy===id&&e.ledgerUntil>now&&now>=(e.ledgerCd||0)) {
       const v=V.thunderLedger;
-      e.ledgerCd=now+v.cooldownMs;
-      ctx.after.push(()=>{if (e.hp>0) this.damageEnemy(e,Math.max(1,Math.round(ctx.base*v.power)),id,{flags:{lightning:true,aug:'thunderLedger',fromX:player.x,fromY:player.y}},now);});
+      ctx.after.push(landed=>{
+        if (!landed||e.hp<=0||now<(e.ledgerCd||0)) return;
+        e.ledgerCd=now+v.cooldownMs;
+        this.damageEnemy(e,Math.max(1,Math.round(ctx.base*v.power)),id,{flags:{lightning:true,aug:'thunderLedger'}},now);
+      });
     }
     return factor;
   },
@@ -144,9 +147,23 @@ const methods={
     sk.saveLock=now+10000;
     const until=now+v.invulnMs;
     this.invulnerableUntil.set(id,Math.max(this.invulnerableUntil.get(id)||0,until));
-    p.invulnerableUntil=Math.max(p.invulnerableUntil||0,until);
     this.reward(id).hits.push({id:`brink-${++this.sequence}`,x:p.x,y:p.y,damage:0,deflect:true});
-    return true;
+    return until;
+  },
+  stormMathHit(state,mod,id,at,base,now,count=1){
+    const v=V.stormMath;
+    state.stormHits+=count;
+    if (state.stormHits<v.hits) return;
+    state.stormHits-=v.hits;
+    const targets=this.enemies.filter(e=>e.hp>0&&near(e,at)<v.radius)
+      .sort((a,b)=>near(a,at)-near(b,at)).slice(0,v.targets);
+    for (const e of targets) {
+      const hit=this.damageEnemy(e,Math.round(base*v.power),id,{flags:{lightning:true,fromX:at.x,fromY:at.y}},now);
+      if (hit>0&&e.hp>0&&mod.own.thunderLedger) {
+        e.ledgerBy=id;
+        e.ledgerUntil=now+V.thunderLedger.markMs;
+      }
+    }
   },
   // 거신 강림: touching a non-boss enemy tramples it instead of bouncing the knight back.
   batch33Trample(player,e,event,now){
