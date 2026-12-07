@@ -609,7 +609,7 @@ const AUGMENTS = [
 const SKILLS = [
   {id:'reverse',name:'역회전 베기',cooldown:3000,duration:300,damageScale:1.5,knockback:280,staggerMs:300,description:'검이 반대 방향으로 한 바퀴를 휘두르며 {sword=1.5배} 피해를 가하고, 맞은 적을 밀쳐냅니다.'},
   {id:'giant',name:'거대 검',cooldown:10000,duration:6000,knockback:600,staggerMs:250,damageScale:1.5,lengthScale:1.3,width:58,description:'검 길이가 {len=1.3배}, 검 피해가 {sword=1.5배}로 늘어나며, 맞은 적을 강하게 밀쳐냅니다.'},
-  {id:'accel',name:'회전 가속',cooldown:10000,duration:6000,spinScale:1.5,description:'검이 {spin=1.5배} 빨리 돕니다.'},
+  {id:'accel',name:'회전 가속',cooldown:10000,duration:6000,spinScale:2,description:'검이 {spin=2배} 빨리 돕니다.'},
   {id:'thrust',name:'찌르기',cooldown:3000,duration:350,damageScale:1.5,distance:155,stunMs:1000,description:'검을 찌르고 회수하며 각각 {atk=150%} 피해를 줍니다.\n맞은 적을 1초 동안 기절시킵니다.'},
   {id:'dash',name:'돌진 베기',cooldown:5500,duration:260,distance:320,sweepHalfAngle:1.4,lungeReach:30,invulnerable:660,damageScale:2,knockback:1000,staggerMs:450,aimRange:400,description:'가까운 적을 향해 돌진하며 크게 베어 {sword=2배} 피해를 주고 맞은 적을 밀쳐냅니다. 근처에 적이 없으면 이동 방향으로 돌진합니다.'},
   {id:'twinBlade',name:'쌍검',cooldown:5000,duration:3000,damageScale:1,description:'3초 동안 검이 하나 추가됩니다.'},
@@ -1174,21 +1174,24 @@ function modifiers(owned) {
 const PLAYER_BASE={hp:100,hpPerLevel:8,damage:15,damagePerLevel:0.8,moveAccel:3.6,swSpeedDeg:180,swLength:110,swWidth:44,bladeGap:15,r:25,knockback:175};
 // 유리 대포 leaves part of the health bar permanently empty: hp never refills past this.
 function hpCap(hpmax,owned) {return Math.round((hpmax||PLAYER_BASE.hp)*modifiers(owned).hpCapRatio);}
+// PvP, Lab and DPS practice measure against this fixed baseline, not a PvE difficulty.
+const BASE_RULES={playerHp:1,enemyHp:1,attack:1};
 const normalPve={playerHp:1.5,enemyHp:.5,attack:1};
 const PVE_DIFFICULTIES={
   easy:Object.assign({},normalPve,{playerHp:normalPve.playerHp*1.5,startingAugments:2}),
   normal:normalPve,
-  hard:{playerHp:1,enemyHp:1,attack:1},
-  'super-hard':{playerHp:1,enemyHp:1,attack:.7,enemyAttack:1.2,variantChance:.5,variantBonusXp:.5},
-  // 지옥: every eligible field enemy rolls a variant.
-  hell:{playerHp:1,enemyHp:1,attack:.6,enemyAttack:1.5,variantChance:1,variantBonusXp:.5},
+  // 어려움·매우 어려움: 체력·공격력은 보통과 같고 적 공격력만 오른다.
+  hard:Object.assign({},normalPve,{enemyAttack:1.6}),
+  'super-hard':Object.assign({},normalPve,{enemyAttack:2.2,variantChance:.5,variantBonusXp:.5}),
+  // 지옥: every eligible field enemy rolls a variant; enemies hit harder, attack faster (enemyHaste) and move faster (enemySpeed).
+  hell:Object.assign({},normalPve,{enemyAttack:2.6,enemyHaste:.4,enemySpeed:1.25,variantChance:1,variantBonusXp:.5}),
 };
 function normalizeDifficulty(value) {
   if (value==='easy'||value==='super-hard'||value==='hell') return value;
   return value==='hard'||value===true?'hard':'normal';
 }
 function stats(level,owned,difficulty,pvp=false) {
-  const profile=PVE_DIFFICULTIES[pvp?'hard':normalizeDifficulty(difficulty)];
+  const profile=pvp?BASE_RULES:PVE_DIFFICULTIES[normalizeDifficulty(difficulty)];
   const mod=modifiers(owned);
   const gainedLevels=Math.max(0,(level||1)-1);
   return {hpmax:Math.max(1,Math.round((PLAYER_BASE.hp+PLAYER_BASE.hpPerLevel*gainedLevels*(pvp?1:mod.statScale))*mod.hpScale*profile.playerHp)), damage:(PLAYER_BASE.damage+PLAYER_BASE.damagePerLevel*gainedLevels*(pvp?1:mod.statScale))*profile.attack};
@@ -1280,4 +1283,4 @@ function prismBoomerangColors(turn){
   return [a,(a+1+Math.floor(n/6)%5)%6];
 }
 const FAN_SPREAD_BLADE=/^(?:(?:main|twin|back)$|(?:storm|guard)-\d+$|sk-(?:giantBack|giantRainbow|rainbow|nebula|kingsMarch|scabbard|lingerTwin|growTwin|myriad|reverseTwin|holyCross|diceBlade|soulSword|rpsDagger|chorus|cloneBug|mergedTurret|chaosTwin|splitSword)-\d+$)/;
-module.exports={FAN_SPREAD_BLADE,prismBoomerangColors,PLAYER_BASE,holdBreathLength,OFFER_TOTAL,OFFER_MAX_SKILLS,GAMBLER_HIDDEN_ID,setExtras,SYNERGIES,SYNERGY_MAP,SYNERGY_TAGS,synergiesOf,synergyCounts,synergyTier,activeSynergies,synergyOfferWeight,available,acquireAbility,offerOptionAvailable,TIER_TARGET,BOSS_TARGET,LEVEL_XP_TABLE,AUGMENT_VALS,bowlingBallActive,worldLimit,dashReach,giantEvoStacks,hpCap,specFor:BOOK.specFor,CODES:BOOK.CODES,MOVERS,CAPS,stackMax,CHARGE,chargeDestination,chargeTelegraph,PVP_STEALTH_MS,PVP_EXIT_COOLDOWN_MS,BOSS_BUFF_MS,BOSS_SHIELD_MS,BOSS_PVE_FREE_MS,PVE_WAVE_MS,levelToThreat,timeToThreat,pveWaveMs,threatStartMs,TREES,TIERS,TIER_ODDS,BOSS_ODDS,tierOdds,nextPity,AUGMENTS,SKILLS,DEFAULT_SKILLS,SKILL_UPGRADE_MAX,upgradeTargets,skillUpgrades,SKILL_CAP,LEARN_PREFIX,RETIRED,skillCap,learnedSkills,validSkills,SPELLS,DEFAULT_SPELLS,validSpells,kitOf,lostSkillOf,rollOffer,tutorialOffer,rerollOffer,rank,levelForXp,xpForLevel,levelRewards,PICKUP_COUNT,rollPickupXp,offerCount,canChoose,modifiers,stats,resolveDamage,PVE_DIFFICULTIES,normalizeDifficulty,incomingDamageScale};
+module.exports={FAN_SPREAD_BLADE,prismBoomerangColors,PLAYER_BASE,holdBreathLength,OFFER_TOTAL,OFFER_MAX_SKILLS,GAMBLER_HIDDEN_ID,setExtras,SYNERGIES,SYNERGY_MAP,SYNERGY_TAGS,synergiesOf,synergyCounts,synergyTier,activeSynergies,synergyOfferWeight,available,acquireAbility,offerOptionAvailable,TIER_TARGET,BOSS_TARGET,LEVEL_XP_TABLE,AUGMENT_VALS,bowlingBallActive,worldLimit,dashReach,giantEvoStacks,hpCap,specFor:BOOK.specFor,CODES:BOOK.CODES,MOVERS,CAPS,stackMax,CHARGE,chargeDestination,chargeTelegraph,PVP_STEALTH_MS,PVP_EXIT_COOLDOWN_MS,BOSS_BUFF_MS,BOSS_SHIELD_MS,BOSS_PVE_FREE_MS,PVE_WAVE_MS,levelToThreat,timeToThreat,pveWaveMs,threatStartMs,TREES,TIERS,TIER_ODDS,BOSS_ODDS,tierOdds,nextPity,AUGMENTS,SKILLS,DEFAULT_SKILLS,SKILL_UPGRADE_MAX,upgradeTargets,skillUpgrades,SKILL_CAP,LEARN_PREFIX,RETIRED,skillCap,learnedSkills,validSkills,SPELLS,DEFAULT_SPELLS,validSpells,kitOf,lostSkillOf,rollOffer,tutorialOffer,rerollOffer,rank,levelForXp,xpForLevel,levelRewards,PICKUP_COUNT,rollPickupXp,offerCount,canChoose,modifiers,stats,resolveDamage,BASE_RULES,PVE_DIFFICULTIES,normalizeDifficulty,incomingDamageScale};

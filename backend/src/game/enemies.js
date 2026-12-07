@@ -1,4 +1,4 @@
-const {PLAYER_BASE,AUGMENT_VALS,modifiers,stats,hpCap,levelToThreat,timeToThreat,threatStartMs,xpForLevel,SPELLS,SKILLS,kitOf,worldLimit,PVE_DIFFICULTIES,normalizeDifficulty,bowlingBallActive,FAN_SPREAD_BLADE}=require('../../../frontend/src/gameRules');
+const {PLAYER_BASE,AUGMENT_VALS,modifiers,stats,hpCap,levelToThreat,timeToThreat,threatStartMs,xpForLevel,SPELLS,SKILLS,kitOf,worldLimit,BASE_RULES,PVE_DIFFICULTIES,normalizeDifficulty,bowlingBallActive,FAN_SPREAD_BLADE}=require('../../../frontend/src/gameRules');
 const V=AUGMENT_VALS;
 const {CollisionWorld,ENEMY_PUSHBACK}=require('./collisions');
 const augmentProgress=require('./augmentProgress');
@@ -425,9 +425,8 @@ class EnemyArena {
   constructor(random = Math.random, options = {}) {
     this.random = random;
     this.mode = options.mode === 'pvp' ? 'pvp' : 'pve';
-    // Live PvE runs choose a difficulty; Lab and simulation arenas use base enemy HP.
-    const difficulty = this.mode === 'pve' ? normalizeDifficulty(options.difficulty ?? 'hard') : 'hard';
-    this.pveRules = PVE_DIFFICULTIES[difficulty];
+    // Live PvE runs choose a difficulty; PvP, Lab and simulation arenas use the base rules.
+    this.pveRules = this.mode === 'pve' && options.difficulty != null ? PVE_DIFFICULTIES[normalizeDifficulty(options.difficulty)] : BASE_RULES;
     this.enemyHpScale = this.pveRules.enemyHp;
     this.nearbyRadius = options.nearbyRadius || 1200;
     this.threatLevel = 1;
@@ -1768,13 +1767,21 @@ class EnemyArena {
       const gravSlow=players.some(pl=>modifiers(pl.augments).gravity&&Math.hypot(pl.x-e.x,pl.y-e.y)<V.gravity.radius+e.r)?V.gravity.slow:1;
       const areaSlow=this.chronoSlow(e.x,e.y,players)*gravSlow,arenaSpeed=arena&&e.tier!=='boss'?arena.speed:1;
       e.fieldSlowed=areaSlow*arenaSpeed<1;
-      const moveScale=(e.moveScale??1)*(this.enemyMoveScale??1);
+      const moveScale=(e.moveScale??1)*(this.enemyMoveScale??1)*(this.pveRules.enemySpeed??1);
       const slow=areaSlow*(now<(e.exhaustUntil||0)?spellDefs.exhaust.slow:1)*this.skillSpeedFactor(e,now)*arenaSpeed*moveScale,speedScale=(e.speedScale||1)*slow*this.variantSpeed(e,now)*(hasted.has(e.id)?1.3:1)*this.pace(e,dist),base=TYPES[e.type].speed*speedScale;
       e.hasted=hasted.has(e.id);
       if (e.hasted) {
         const bonus=dt*300;
         if (e.nextAttack>now) e.nextAttack=Math.max(now,e.nextAttack-bonus);
         if (e.nextShot>now) e.nextShot=Math.max(now,e.nextShot-bonus);
+        if (e.phase==='recover'&&e.phaseUntil>now) e.phaseUntil=Math.max(now,e.phaseUntil-bonus);
+      }
+      // 지옥: attack cooldowns and recovery run (1+enemyHaste)x faster.
+      if (this.pveRules.enemyHaste) {
+        const bonus=dt*1000*this.pveRules.enemyHaste;
+        if (e.nextAttack>now) e.nextAttack=Math.max(now,e.nextAttack-bonus);
+        if (e.nextShot>now) e.nextShot=Math.max(now,e.nextShot-bonus);
+        if (e.nextSpecial>now) e.nextSpecial=Math.max(now,e.nextSpecial-bonus);
         if (e.phase==='recover'&&e.phaseUntil>now) e.phaseUntil=Math.max(now,e.phaseUntil-bonus);
       }
       // 거대: attack cooldowns and recovery run at attackRate speed.
