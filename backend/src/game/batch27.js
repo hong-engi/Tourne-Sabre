@@ -5,7 +5,7 @@ const V=rules.AUGMENT_VALS;
 const {modifiers}=rules;
 const QWER=new Set(rules.SKILLS.map(s=>s.id));
 const SPELL_IDS=new Set(rules.SPELLS.map(s=>s.id));
-const SERVER_SPELLS=new Set(['heal','barrier','ignite','exhaust','smite']);
+const SERVER_SPELLS=new Set(['heal','ignite','exhaust','smite']);
 const def=id=>rules.SKILLS.concat(rules.SPELLS).find(s=>s.id===id);
 const near=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const H=p=>p.hpmax||100;
@@ -21,8 +21,8 @@ function put(A,owner,skill,x,y,now,base,extra){
 const methods={
   // 돌진 여세: a damage buff that starts when the dash ends.
   batch27Bonus(sk,mod,skill,recast,copy,source,now){
-    if (!mod.own.dashCancel||skill!=='dash'||recast||copy||source) return 0;
-    const v=V.dashCancel,end=now+def('dash').duration;
+    if (!mod.own.dashCancel||skill!=='blink'||recast||copy||source) return 0;
+    const v=V.dashCancel,end=now+def('blink').duration;
     sk.buffs=sk.buffs.filter(b=>b.until>now&&b.tag!=='dashCancel').concat({dmg:v.damage,steal:0,from:end,until:end+v.durationMs,tag:'dashCancel'});
     return 0;
   },
@@ -46,11 +46,11 @@ const methods={
       this.invulnerableUntil.set(ctx.id,Math.max(this.invulnerableUntil.get(ctx.id)||0,until));
       ctx.player.invulnerableUntil=Math.max(ctx.player.invulnerableUntil||0,until);
     }
-    if (skill==='dash') {
-      const reach=def('dash').distance*mod.momentum;
+    if (skill==='blink') {
+      const reach=def('blink').distance*mod.momentum;
       if (own.comboThrustDash) {
         const v=V.comboThrustDash;
-        add('comboThrustDash',{look:'thrust',shape:'line',at:'point',off:reach,len:Math.round(v.len*mod.reach),w:v.width,delay:def('dash').duration,last:350,power:v.power*mod.pierce,status:{stun:v.stunMs},tag:'comboThrust'},{followOwner:true});
+        add('comboThrustDash',{look:'thrust',shape:'line',at:'point',off:reach,len:Math.round(v.len*mod.reach),w:v.width,delay:def('blink').duration,last:350,power:v.power*mod.pierce,status:{stun:v.stunMs},tag:'comboThrust'},{followOwner:true});
       }
       if (own.comboIaidoDash) {
         const v=V.comboIaidoDash;
@@ -107,7 +107,7 @@ const methods={
       let f=null;
       if (skill==='reverse') f={look:'echoReverse',shape:'circle',at:'self',r:170,delay,last:300,power:v.power};
       else if (skill==='thrust') f={look:'echoThrust',shape:'line',at:'self',len:Math.round(255*mod.reach),w:44,delay,power:v.power*d.damageScale*mod.pierce};
-      else if (skill==='dash') f={look:'echoDash',shape:'cone',at:'self',len:Math.round(220*mod.length),spread:140*Math.PI/180,delay,power:v.power*d.damageScale*mod.momentumDamage};
+      else if (skill==='blink') f={look:'echoDash',shape:'cone',at:'self',len:Math.round(220*mod.length),spread:140*Math.PI/180,delay,power:v.power*d.damageScale*mod.momentumDamage};
       else if (skill==='boomerang') f={look:'echoBoomerang',shape:'line',at:'self',len:Math.min(650,Math.round(d.distance*mod.longThrow)),w:Math.round(45*mod.throwSize),delay,power:v.power*d.damageScale};
       else if (skill==='slam') f={look:'outline',shape:'circle',at:'self',r:d.radius,delay,power:v.power*d.power};
       if (!f) return;

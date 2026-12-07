@@ -8,7 +8,7 @@ const ORIGINAL={
   reverse:{classicReverse:true,spin:[-20/3,300],fx:[]}, giant:{length:[1.6,3000],fx:[]}, accel:{spin:[1.5,3000],fx:[]},
   thrust:{fx:[L({look:'plain',len:230,w:40})]}, dash:{move:{kind:'dash',dist:320,ms:260},fx:[{t:'hit',look:'plain',shape:'cone',at:'dest',len:150,spread:1.6}]},
   twinBlade:{twin:true,fx:[]}, turret:{turret:true,fx:[]}, boomerang:{fx:[L({look:'plain',len:300,w:50}),L({look:'plain',len:300,w:50,delay:450})]},
-  slam:{fx:[O({look:'outline',r:260,status:{slow:[.5,3000]}})]}, blink:{move:{kind:'dash',dist:210,ms:180},fx:[{t:'hit',look:'blink',shape:'line',at:'origin',len:250,w:110,power:0}]}, ghost:{speed:[1.45,6000],phase:6000,ghostTrail:true,fx:[]},
+  slam:{fx:[O({look:'outline',r:260,status:{slow:[.5,3000]}})]}, blink:{move:{kind:'dash',dist:320,ms:260},fx:[{t:'hit',look:'plain',shape:'cone',at:'dest',len:150,spread:1.6}]}, ghost:{speed:[1.45,6000],phase:6000,ghostTrail:true,fx:[]},
   heal:{fx:[{t:'heal'}]}, barrier:{fx:[{t:'shield'}]}, exhaust:{fx:[O({look:'plain',r:200,power:0,status:{slow:[.4,3000]}})]},
   smite:{fx:[{t:'hit',look:'plain',shape:'circle',at:'nearest',r:60}]}, ignite:{fire:true,fx:[]},
 };
@@ -43,7 +43,7 @@ function catalog(r,options={}){
     }
     if(a.id==='top')return {previewSkill:'top',fx:{top:true,fx:[]}};
     if(a.id==='aftershock')return {previewSkill:'slam',fx:{fx:ORIGINAL.slam.fx.concat(O({look:'outline',r:170,delay:600}),O({look:'outline',r:170,delay:1200}))}};
-    const slamR=(r.SKILLS.find(x=>x.id==='slam')||{}).radius,sv=a.vals||{};
+    const slamR=(r.SPELLS.find(x=>x.id==='slam')||{}).radius,sv=a.vals||{};
     if(a.id==='reverseEcho')return {previewSkill:'reverse',fx:Object.assign({},ORIGINAL.reverse,{fx:[O({look:'reverseEcho',r:r.PLAYER_BASE.swLength+r.PLAYER_BASE.r,delay:ORIGINAL.reverse.spin[1]+sv.delayMs,every:sv.spinMs,ticks:sv.turns,last:sv.spinMs*sv.turns+200,power:r.SKILLS.find(x=>x.id==='reverse').damageScale*sv.power})]})};
     if(a.id==='reverseGale')return {previewSkill:'reverse',fx:Object.assign({},ORIGINAL.reverse,{fx:[O({look:'gale',r:Math.round(r.PLAYER_BASE.swLength*sv.radiusScale),delay:ORIGINAL.reverse.spin[1],every:sv.tickMs,ticks:sv.ticks,power:sv.power,tag:'gale'})]})};
     if(a.id==='sawNest'){
@@ -51,6 +51,7 @@ function catalog(r,options={}){
       return {previewSkill:'sawThrow',fx:Object.assign({},base,{fx:base.fx.map(f=>f.tag==='saw'?Object.assign({},f,{r:Math.round(f.r*sv.sizeScale),power:f.power*sv.powerScale}):f)})};
     }
     if(a.id==='crackedEarth')return {previewSkill:'slam',fx:{fx:ORIGINAL.slam.fx.concat(O({look:'crackedEarth',r:sv.radius,power:0,last:sv.durationMs,tag:'crack'}))}};
+    if(a.id==='slamFreeze')return {previewSkill:'slam',fx:{fx:ORIGINAL.slam.fx.concat(O({look:'freezeWave',r:slamR,power:0,status:{root:sv.rootMs,slow:[sv.slow,sv.slowMs]},tag:'freeze'}))}};
     if(a.id==='quakeLine')return {previewSkill:'slam',fx:{fx:ORIGINAL.slam.fx.concat(Array.from({length:sv.count},(_,i)=>O({look:'quakeLine',at:'point',off:(i+1)*sv.step,r:sv.radius,delay:(i+1)*sv.delayStepMs,power:sv.power})))}};
     if(a.id==='reboundSlam')return {previewSkill:'slam',fx:{fx:ORIGINAL.slam.fx.concat(O({look:'reboundSlam',r:sv.radius,delay:sv.delayMs,power:sv.power}))}};
     if(a.id==='fallingSlamBlades')return {previewSkill:'slam',fx:{fx:ORIGINAL.slam.fx.concat(Array.from({length:sv.count},(_,i)=>O({look:'meteor',at:'self',side:(i-(sv.count-1)/2)*sv.areaRadius*.7,r:sv.radius,delay:sv.delayMs,power:sv.power,warn:true,tag:'meteor'})))}};
@@ -87,7 +88,7 @@ function catalog(r,options={}){
       return {previewSkill:'sawThrow',fx:Object.assign({},base,{fx:base.fx.concat(extra)})};
     }
     if(a.id==='cyclone')return {previewSkill:'reverse',fx:Object.assign({},ORIGINAL.reverse,{cyclone:sv.lengthBonus})};
-    if(a.id==='mirror'||a.id==='mirrorDash')return {previewSkill:'blink',fx:Object.assign({},ORIGINAL.blink,{mirrorClone:true})};
+    if(a.id==='mirrorDash')return {previewSkill:'blink',fx:Object.assign({},ORIGINAL.blink,{mirrorClone:true})};
     if(a.id==='xD01')return {previewSkill:'blink',fx:Object.assign({},ORIGINAL.blink,{fx:[{t:'hit',look:'blink',shape:'circle',at:'origin',r:110,ticks:5,every:200,power:1,last:1000,tag:'fold'}]})};
     if(a.id==='xR02')return {previewSkill:'turret',fx:Object.assign({},ORIGINAL.turret,{fx:[{t:'hit',look:'turret',shape:'line',at:'point',off:160,angle:Math.PI,len:160,w:70,delay:900,last:300}]})};
     if(a.id==='fixedGiantBlade')return {previewSkill:'giant',fx:Object.assign({},ORIGINAL.giant,{fx:[L({look:'plain',len:230,w:60,ticks:4,every:250,last:1000,power:.23})]})};

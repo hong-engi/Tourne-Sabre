@@ -47,12 +47,11 @@ export function CoinIcon({className}) {
 export function CoinCounter() {
   const [coins, setCoins] = useState(getCoins);
   const [bump, setBump] = useState(0);
-  const previous = useRef(coins);
-  useEffect(() => subscribeCoins(total => {
-    if (total > previous.current) setBump(n => n + 1);
-    previous.current = total;
-    setCoins(total);
-  }), []);
+  useEffect(() => {
+    const unsubscribe = subscribeCoins(setCoins, () => setBump(n => n + 1));
+    setCoins(getCoins());
+    return unsubscribe;
+  }, []);
   return <div className="coin-counter" role="status" aria-label={`보유 코인 ${coins}개`}>
     <CoinIcon className="coin-counter-icon"/>
     <span key={bump} className={bump ? 'coin-counter-value coin-counter-bump' : 'coin-counter-value'}>{coins}</span>

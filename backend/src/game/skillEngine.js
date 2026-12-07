@@ -162,16 +162,16 @@ const methods={
       }
       // Turrets go down one after another until the cap; the client starts the real cooldown on the last one.
       const turretRoom=spellId==='turret'&&(sk.liveTurrets||[]).filter(t=>t.until>now).length<this.turretCap(mod);
-      const charged=maxCharges||(spellId==='blink'&&mod.own.blinkCharge)||(spellId==='dash'&&mod.own.dashCharge)||turretRoom;
+      const charged=maxCharges||(spellId==='blink'&&mod.own.blinkCharge)||turretRoom;
       const skillCdMult=mod[`${spellId}Cooldown`]??1;
-      const hasRefund=(spellId==='accel'&&mod.own.chain)||(spellId==='thrust'&&mod.own.execute)||(spellId==='boomerang'&&(mod.own.xQ03||mod.own.boomerangCatch||mod.own.wildBoomerang))||(spellId==='crossScar'&&mod.own.critRhythmCross)||(spellId==='parryStance'&&mod.own.parryAbsolute)||(spellId==='dash'&&mod.own.dashRefund);
+      const hasRefund=(spellId==='accel'&&mod.own.chain)||(spellId==='thrust'&&mod.own.execute)||(spellId==='boomerang'&&(mod.own.xQ03||mod.own.boomerangCatch||mod.own.wildBoomerang))||(spellId==='crossScar'&&mod.own.critRhythmCross)||(spellId==='parryStance'&&mod.own.parryAbsolute)||(spellId==='blink'&&mod.own.dashRefund);
       const gap=baseCd*skillCdMult*(QWER.has(spellId)?mod.hasteCooldown:mod.spellCooldown)*chronoCut*(hasRefund?.15:.6)*(charged?0:1)/rush;
       const freed=sk.free&&sk.free[spellId];
       if (!passiveReverse) {
         if (freed) sk.free[spellId]=false;
         if (!this.noCooldown&&!freed&&now-(sk.castAt[spellId]??-Infinity)<gap) return;
       }
-      if (spellId==='dash') {sk.rushChain=freed&&now-(sk.rushHitAt||0)<=V.chainRush.windowMs?(sk.rushChain||0)+1:0;sk.rushHit=false;sk.dashRefundSeen=new Set();}
+      if (spellId==='blink') {sk.rushChain=freed&&now-(sk.rushHitAt||0)<=V.chainRush.windowMs?(sk.rushChain||0)+1:0;sk.rushHit=false;sk.dashRefundSeen=new Set();}
       if (QWER.has(spellId)) {
         amp=!!mod.own.skillAmp&&!recast&&!copy&&!burst.source&&this.rotationStep(sk,'skillAmp',spellId,V.skillAmp.skills);
         perfect=!!mod.own.perfectTiming&&!passiveReverse&&!charged&&this.perfectTimed(sk,spellId,baseCd*mod.hasteCooldown*chronoCut/rush,now);
@@ -237,7 +237,7 @@ const methods={
     const echoSequence=mod.own.skillEchoMark&&QWER.has(spellId)&&!copy&&!ctx.source?this.sequence:null;
     if (spec) for (const f of this.batch29Fx(ctx,spellId,this.batch26Fx(ctx,spellId,this.batch25Fx(ctx,spellId,this.batch24Fx(ctx,spellId,spec))))) this.applyFx(ctx,spellId,f,spec);
     if (echoSequence!==null) ctx.echoZones=this.zones.filter(z=>z.owner===id&&z.skill===spellId&&z.power>0&&!z.copy&&Number(z.id.slice(2))>echoSequence);
-    if(spellId==='dash'&&scale===1){
+    if(spellId==='blink'&&scale===1){
       const until=now+mod.dashInvulnerable;
       this.invulnerableUntil.set(id,Math.max(this.invulnerableUntil.get(id)||0,until));
       player.invulnerableUntil=Math.max(player.invulnerableUntil||0,until);sk.dashInvulnerableUntil=until;
@@ -368,7 +368,7 @@ const methods={
   applyFx(ctx,skill,f,spec){
     const {player,sk,now,mod}=ctx,h=H(player);
     if (f.t==='hit') return this.addZone(ctx,skill,f);
-    if (f.t==='shield') {this.giveShield(ctx,f.pct*h,f.ms,f.src);return;}
+    if (f.t==='shield') {const ms=skill==='bladeVeil'&&ctx.mod.own.barrierReflector?Math.round(f.ms*V.barrierReflector.durationScale):f.ms;this.giveShield(ctx,f.pct*h,ms,f.src);return;}
     if (f.t==='heal') {this.giveHeal(ctx,f.pct*h);return;}
     if (f.t==='hot') {sk.hot={pct:f.pct,last:f.last||f.pct,left:f.ticks,nextAt:now+1000,skill};return;}
     if (f.t==='guard') {sk.guards.push({dr:f.dr,until:now+f.ms,thorns:f.thorns||0,count:0,skill});return;}
@@ -496,7 +496,7 @@ const methods={
       this.invulnerableUntil.set(ctx.id,Math.max(this.invulnerableUntil.get(ctx.id)||0,until));ctx.player.invulnerableUntil=Math.max(ctx.player.invulnerableUntil||0,until);
     }
     const {mod,sk,now}=ctx,own=mod.own,f=(o)=>this.addZone(ctx,skill,o);
-    if (skill==='dash'&&own.xE02) {
+    if (skill==='blink'&&own.xE02) {
       const z=f({look:'suddenStop',shape:'cone',at:'self',len:Math.round(V.xE02.length*mod.length),spread:V.xE02.spread*Math.PI/180,delay:V.xE02.delayMs,power:V.xE02.power,status:{slow:[V.xE02.slow,V.xE02.slowMs]},tag:'e02'});
       if (z) z.followOwner=true;
     }
@@ -509,7 +509,11 @@ const methods={
       const z=t&&f({look:'exhaustRing',shape:'circle',at:'self',r:V.xF03.radius,ticks:V.xF03.ticks,every:V.xF03.intervalMs,power:0,status:{slow:[V.xF03.slow,V.xF03.slowMs]},last:V.xF03.durationMs});
       if (z) {z.x=t.x;z.y=t.y;}
     }
-    if (skill==='bladeVeil') sk.veilUntil=now+def('bladeVeil').duration;
+    if (skill==='bladeVeil') {
+      const dur=Math.round(def('bladeVeil').duration*(own.barrierReflector?V.barrierReflector.durationScale:1));
+      sk.veilUntil=now+dur;
+      if (own.barrierReflector) ctx.player.reflectUntil=Math.max(ctx.player.reflectUntil||0,now+dur);
+    }
     if (skill==='bloodFuel') {
       sk.bloodFuelUntil=now+((spec&&spec.duration)||def('bloodFuel').duration);
       if (own.comboIgniteFuel&&ctx.state.igniteUntil>now) this.comboIgniteFuel(ctx);
@@ -586,8 +590,8 @@ const methods={
       add({look:'gale',shape:'circle',at:'self',r:Math.round(PLAYER_BASE.swLength*mod.length*v.radiusScale),delay:turnMs*turns,every:v.tickMs,ticks:v.ticks,power:v.power,tag:'gale',follow:true});
     }
     if (skill==='reverse'&&own.reverseEcho&&!ctx.source&&!ctx.copy&&!ctx.echo) this.reverseEchoCast(ctx);
-    if (skill==='dash'&&own.highwayDash&&!ctx.source) this.highwayStart(ctx);
-    if (skill==='dash'&&own.dashSquad&&!ctx.source) this.dashSquadCast(ctx);
+    if (skill==='blink'&&own.highwayDash&&!own.dashSquad&&!ctx.source) this.highwayStart(ctx);
+    if (skill==='blink'&&own.dashSquad&&!ctx.source) this.dashSquadCast(ctx);
     if (skill==='giant'&&own.giantPulse) {
       const v=V.giantPulse,len=Math.round(SWORD_LEN*def('giant').lengthScale*mod.length);
       [0,mod.giantDuration].forEach(delay=>{
@@ -610,7 +614,7 @@ const methods={
       const z=this.demoBlast(add({look:'accelOverload',shape:'circle',at:'self',r:v.radius,delay:dur,power:Math.min(v.cap,laps*v.power),tag:'burst'}),now);
       if (z) z.followOwner=true;
     }
-    if (skill==='dash'&&own.dashFlame) {
+    if (skill==='blink'&&own.dashFlame) {
       const v=V.dashFlame;
       this.dashPathAt(ctx,(c,len)=>this.addZone(c,skill,{look:'dashFlame',shape:'line',at:'origin',len,w:v.width,every:v.intervalMs,ticks:Math.max(1,Math.round(v.durationMs/v.intervalMs)),power:v.power,last:v.durationMs,tag:'flame'}));
     }
@@ -776,29 +780,20 @@ const methods={
       const blink=def('blink');
       sk.bash={until:now+(skill==='dash'?mod.dashInvulnerable:blink.duration+blink.invulnerabilityTailMs),hit:new Set()};
     }
-    if (skill==='dash') {
-      const reach=def('dash').distance*mod.momentum;
-      if (own.hookStep) add('hookStep',{look:'hookStep',shape:'circle',at:'nearest',range:V.hookStep.range,r:V.hookStep.radius,delay:V.hookStep.delayMs,power:V.hookStep.power,tag:'hook'});
-      if (own.afterimage) add('afterimage',{look:'afterimage',shape:'circle',at:'origin',r:V.afterimage.radius,delay:V.afterimage.delayMs,power:V.afterimage.power,tag:'echo'});
+    if (skill==='blink') {
+      const d=def('blink'),reach=d.distance*mod.momentum;
       if (own.retreatGust) {
         const z=add('retreatGust',{look:'retreatGust',shape:'cone',at:'point',off:reach,len:V.retreatGust.length,spread:V.retreatGust.spread*Math.PI/180,delay:V.retreatGust.delayMs,power:V.retreatGust.power,tag:'gust'});
         if (z) {z.autoAim=V.retreatGust.aimRange;z.followOwner=true;}
       }
-      if (own.beatWalk) sk.beat={until:now+V.beatWalk.durationMs,power:V.beatWalk.damage};
-      if (own.dashGuard&&!ctx.source) (sk.later||(sk.later=[])).push({at:now+def('dash').duration,run:t=>this.giveShield({sk,player:ctx.player,now:t},V.dashGuard.shield*H(ctx.player),V.dashGuard.shieldMs)});
-      if (own.crescent) {
-        const z=add('crescent',{look:'crescent',shape:'cone',at:'point',off:reach,len:V.crescent.length,spread:V.crescent.spread*Math.PI/180,delay:V.crescent.delayMs,power:V.crescent.power,status:{slow:[V.crescent.slow,V.crescent.slowMs]},tag:'crescent'});
-        if (z) z.followOwner=true;
-      }
-    }
-    // 돌격 is now a short invulnerable dash: shove the path, bounce shots back.
-    if (skill==='blink') {
-      const d=def('blink'),len=d.distance,dur=d.duration;
-      const until=now+dur+d.invulnerabilityTailMs;
+      if (own.dashGuard&&!ctx.source) (sk.later||(sk.later=[])).push({at:now+d.duration,run:t=>this.giveShield({sk,player:ctx.player,now:t},V.dashGuard.shield*H(ctx.player),V.dashGuard.shieldMs)});
+      const until=now+mod.dashInvulnerable;
       this.invulnerableUntil.set(ctx.id,Math.max(this.invulnerableUntil.get(ctx.id)||0,until));player.invulnerableUntil=Math.max(player.invulnerableUntil||0,until);
-      const z=add('blink',{look:'blink',shape:'line',at:'self',len:len+40,w:d.width,power:0,push:d.push,tag:'blinkPath',last:dur});
-      if (z) z.pushSide=true;
-      sk.reflectUntil=until;
+      if (!own.dashSquad) {
+        const z=add('blink',{look:'blink',shape:'line',at:'self',len:d.distance+40,w:d.width,power:0,push:d.push,tag:'blinkPath',last:d.duration});
+        if (z) z.pushSide=true;
+      }
+      if (own.dashReflect) sk.reflectUntil=until;
     }
     if (skill==='blink'&&own.blinkPinball&&!ctx.source) this.pinballChain(ctx);
     if (skill==='blink'&&own.blinkLightning&&!ctx.source) this.batch22Blink(ctx);
@@ -1314,7 +1309,7 @@ const methods={
       const a=Math.atan2(ctx.dy,ctx.dx),echoMeta={copy:true,follow:false,echo:'timeSplitter',echoLead:true,castX:ctx.pos.x,castY:ctx.pos.y};
       if (skill==='reverse') this.addZone(ctx,skill,{look:'echoReverse',shape:'circle',at:'self',r:170,delay:600,last:300,power:V.timeSplitter.echoPower},echoMeta);
       else if (skill==='thrust') this.addZone(ctx,skill,{look:'echoThrust',shape:'line',at:'self',len:Math.round(255*mod.reach),w:44,delay:600,power:V.timeSplitter.echoPower*2.4*mod.pierce},echoMeta);
-      else if (skill==='dash') this.addZone(ctx,skill,{look:'echoDash',shape:'cone',at:'self',len:Math.round(220*mod.length),spread:140*Math.PI/180,delay:600,power:V.timeSplitter.echoPower*1.8*mod.momentumDamage},echoMeta);
+      else if (skill==='blink') this.addZone(ctx,skill,{look:'echoDash',shape:'cone',at:'self',len:Math.round(220*mod.length),spread:140*Math.PI/180,delay:600,power:V.timeSplitter.echoPower*1.8*mod.momentumDamage},echoMeta);
       else if (skill==='boomerang') this.addZone(ctx,skill,{look:'echoBoomerang',shape:'line',at:'self',len:Math.min(650,Math.round(def(skill).distance*mod.longThrow)),w:Math.round(45*mod.throwSize),delay:600,power:V.timeSplitter.echoPower*def(skill).damageScale},echoMeta);
       else if (skill==='slam') this.addZone(ctx,skill,{look:'outline',shape:'circle',at:'self',r:def(skill).radius,delay:600,power:V.timeSplitter.echoPower*def(skill).power},echoMeta);
     }
@@ -1873,7 +1868,7 @@ const methods={
           }
         }
       }
-      if (z.status) this.applyStatus(e,z.status,now,z.owner,z.base,z.skill==='freezeWave');
+      if (z.status) this.applyStatus(e,z.status,now,z.owner,z.base,(z.skill==='freezeWave'||z.skill==='slamFreeze'));
       if (z.reverseEcho&&owner&&e.hp>0) this.reverseEchoHit(z,e,owner,mod,state,now);
       if(z.push&&e.hp>0&&!e.fixed){
         if(sk&&mod&&mod.own.recoilSpin)this.recoilSpin(state,now);const out=z.pushOut&&Math.hypot(e.x-z.x,e.y-z.y)>1,dist=Math.hypot(e.x-z.x,e.y-z.y)||1;let dx=out?(e.x-z.x)/dist:Math.cos(z.angle),dy=out?(e.y-z.y)/dist:Math.sin(z.angle);const mass=Math.max(.5,e.mass||1);
@@ -2333,14 +2328,14 @@ const methods={
       if (own.endlessRush) factor*=1+chain*V.endlessRush.damage;
       if (!sk.rushHit&&chain<(own.endlessRush?V.endlessRush.maxChains:V.chainRush.maxChains)) {
         sk.rushHit=true;sk.rushHitAt=now;
-        sk.refunds.push({id:'dash',ms:V.chainRush.refundMs});sk.free=sk.free||{};sk.free.dash=true;
+        sk.refunds.push({id:'blink',ms:V.chainRush.refundMs});sk.free=sk.free||{};sk.free.blink=true;
       }
     }
     if (own.dashRefund&&ctx.main&&ctx.skill.dash&&sk.dashRefundSeen&&!sk.dashRefundSeen.has(e.id)) {
       const v=V.dashRefund,n=sk.dashRefundSeen.size;
       sk.dashRefundSeen.add(e.id);
       const before=1-Math.pow(1-v.perHit,n),after=Math.min(v.max,1-Math.pow(1-v.perHit,n+1));
-      if (after>before) sk.refunds.push({id:'dash',pct:(after-before)/(1-before)});
+      if (after>before) sk.refunds.push({id:'blink',pct:(after-before)/(1-before)});
     }
     // weakSpot's crit chance joins the shared crit roll in enemies.js attack().
     if (own.balance&&sk.balanceReady&&this.icd(sk,'balance',V.balance.intervalMs,now)) {sk.balanceReady=false;ctx.extra+=V.balance.power;}
@@ -3245,8 +3240,7 @@ const methods={
   batch14Periodic(p,id,sk,mod,now,{ctxFor,timed}){
     const own=mod.own;
     if (own.endlessFreeze) timed('endlessFreeze',V.endlessFreeze.intervalMs,ctx=>{
-      const spec=specFor('freezeWave',p.augments);
-      if (spec) for (const f of spec.fx) this.applyFx(ctx,'freezeWave',f,spec);
+      this.burst(p,ctx.state,mod,ctx.base,{kind:'slam',x:p.x,y:p.y},now,{scale:1});
     });
     if (own.miniBossFriend) {
       const v=V.miniBossFriend;

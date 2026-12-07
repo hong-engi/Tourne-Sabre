@@ -92,9 +92,9 @@ const methods={
         add('thousandSpears',{look:'thrust',shape:'line',at:'self',len:Math.round(THRUST_LEN*mod.reach),w:44,angle:k*v.spreadDeg*Math.PI/180,delay:120,last:350,power:def('thrust').damageScale*mod.pierce*v.damageScale,once:true,tag:'spear'},{hitIds:seen});
       }
     }
-    if (skill==='dash'&&own.windPath) {
+    if (skill==='blink'&&own.windPath) {
       const v=V.windPath;
-      this.dashPathAt(ctx,(c,len)=>this.addZone(c,'windPath',{look:'windPath',shape:'line',at:'origin',len,w:v.width,every:v.everyMs,ticks:Math.max(1,Math.round(v.durationMs/v.everyMs)),last:v.durationMs,power:v.power,tag:'windPath'},{aug:true}));
+      this.addZone(ctx,'windPath',{look:'windPath',shape:'cone',at:'origin',len:v.length,spread:v.spread*Math.PI/180,every:v.everyMs,ticks:Math.max(1,Math.round(v.durationMs/v.everyMs)),last:v.durationMs,power:v.power,push:v.push,tag:'windPath'},{aug:true});
     }
   },
   // 벼락의 시대: five distinct sword targets in the window call down a forking bolt.
@@ -246,7 +246,7 @@ const methods={
       if (e.tier!=='boss'&&!e.fixed) {e.x=e.pinX;e.y=e.pinY;}
     }
     for (const z of this.zones) {
-      if (z.tag!=='windPath'||now<z.armAt||now>=z.until) continue;
+      if (z.tag!=='windPath_retired'||now<z.armAt||now>=z.until) continue;
       const p=this.playerInfo.get(z.owner),st=this.attackState.get(z.owner);
       if (!p||!st) continue;
       const dx=Math.cos(z.angle),dy=Math.sin(z.angle),ex=p.x-z.x,ey=p.y-z.y,along=ex*dx+ey*dy,side=Math.abs(-ex*dy+ey*dx);

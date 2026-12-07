@@ -30,7 +30,7 @@ function originalPath(item, planDir = DEFAULT_PLAN_DIR, pixelDir = DEFAULT_PIXEL
   const segments = source.split('/');
   if (segments[0] === 'pixel' && segments.length >= 2) {
     const relativeSegments = segments.slice(1);
-    const isSubdirectory = ['effects', 'skills'].includes(relativeSegments[0]);
+    const isSubdirectory = ['effects', 'enemies', 'skills'].includes(relativeSegments[0]);
     if (relativeSegments.length !== (isSubdirectory ? 2 : 1)) return null;
     return allowedFile(pixelDir, relativeSegments);
   }

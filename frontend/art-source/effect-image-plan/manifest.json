@@ -12173,13 +12173,13 @@
       "mite.png",
       "shroom.png"
     ],
-    "reason": "기존 일러스트 애니메이션 · 분열체의 분열선 움직임 동작을 기존 그림의 실루엣으로 보여 줍니다.",
+    "reason": "기존 일러스트 애니메이션 · 분열체의 분열선 움직임 동작을 기존 그림의 실루엣으로 보여 줍니다. 디자인 교체(커밋 5c6afec1)로 게임에서 제거되었습니다. 새 결정핵 디자인은 619-splitter-crystal-sheet로 대체합니다.",
     "frames_description": [
       "가운데 갈라진 선이 가늘게 모입니다.",
       "중앙 갈라짐이 한 칸 넓어지고 양쪽 눈 간격은 유지됩니다.",
       "갈라짐이 다시 좁아지되 아래쪽 끝이 짧게 비뚤어집니다."
     ],
-    "status": "게임 연결 완료 · 빌드 확인",
+    "status": "게임 미사용",
     "reference_subjects": [
       {
         "path": "mite.png",
@@ -12383,13 +12383,13 @@
       24,
       72
     ],
-    "frames": 3,
-    "columns": 3,
+    "frames": 4,
+    "columns": 4,
     "rows": 1,
     "mode": "loop",
     "duration_ms": 960,
     "sheet_size": [
-      72,
+      96,
       72
     ],
     "source_request_size": [
@@ -12406,9 +12406,10 @@
     ],
     "reason": "기존 몸체와 별도 장창을 재사용합니다. 몸체 시트는 두 번째 원본 셀의 상체와 망토를 고정하고 발만 교체해 기본 자세 → 왼발 → 기본 자세 → 오른발로 재생합니다.",
     "frames_description": [
-      "왼쪽 발과 어깨가 조금 앞으로 나옵니다.",
-      "몸통이 기본 높이로 돌아오고 두 발이 가까워집니다.",
-      "오른쪽 발과 어깨가 앞으로 나옵니다."
+      "기본 자세.",
+      "왼발과 어깨가 조금 앞으로 나옵니다.",
+      "기본 자세로 돌아옵니다.",
+      "오른발과 어깨가 앞으로 나옵니다."
     ],
     "status": "게임 연결 완료 · 빌드 확인",
     "reference_subjects": [
@@ -31733,7 +31734,7 @@
     ],
     "prompt": "prompts/378-turret-teleport-streak.txt",
     "reference": "references/378-turret-teleport-streak.png",
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "379-satellite-throw-impact",
@@ -31793,7 +31794,7 @@
     ],
     "prompt": "prompts/379-satellite-throw-impact.txt",
     "reference": "references/379-satellite-throw-impact.png",
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "380-crit-shockwave",
@@ -31855,7 +31856,7 @@
     ],
     "prompt": "prompts/380-crit-shockwave.txt",
     "reference": "references/380-crit-shockwave.png",
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "381-blade-resonance-burst",
@@ -31978,7 +31979,7 @@
     ],
     "prompt": "prompts/382-jump-landing-impact.txt",
     "reference": "references/382-jump-landing-impact.png",
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "383-reverse-orbit-shockwave",
@@ -32038,7 +32039,7 @@
     ],
     "prompt": "prompts/383-reverse-orbit-shockwave.txt",
     "reference": "references/383-reverse-orbit-shockwave.png",
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "384-combo-master-burst",
@@ -32099,7 +32100,7 @@
     ],
     "prompt": "prompts/384-combo-master-burst.txt",
     "reference": "references/384-combo-master-burst.png",
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "385-toxic-death-flask",
@@ -32162,7 +32163,7 @@
     ],
     "prompt": "prompts/385-toxic-death-flask.txt",
     "reference": "references/385-toxic-death-flask.png",
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "386-augment-aftershock-earth-fracture",
@@ -32221,7 +32222,7 @@
     ],
     "prompt": "prompts/386-augment-aftershock-earth-fracture.txt",
     "reference": "references/386-augment-aftershock-earth-fracture.png",
-    "status": "미제작",
+    "status": "원본 수령",
     "reference_pinned": true
   },
   {
@@ -32281,7 +32282,7 @@
     ],
     "prompt": "prompts/387-augment-corpse-chain-burst.txt",
     "reference": "references/387-augment-corpse-chain-burst.png",
-    "status": "미제작",
+    "status": "원본 수령",
     "reference_pinned": true
   },
   {
@@ -32341,7 +32342,7 @@
     ],
     "prompt": "prompts/388-augment-gravity-collapse-burst.txt",
     "reference": "references/388-augment-gravity-collapse-burst.png",
-    "status": "미제작",
+    "status": "원본 수령",
     "reference_pinned": true
   },
   {
@@ -32402,7 +32403,7 @@
     ],
     "prompt": "prompts/389-augment-blink-landing-surge.txt",
     "reference": "references/389-augment-blink-landing-surge.png",
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "390-augment-shard-mail-rupture",
@@ -32461,7 +32462,7 @@
     ],
     "prompt": "prompts/390-augment-shard-mail-rupture.txt",
     "reference": "references/390-augment-shard-mail-rupture.png",
-    "status": "미제작",
+    "status": "원본 수령",
     "reference_pinned": true
   },
   {
@@ -32521,7 +32522,7 @@
     ],
     "prompt": "prompts/391-augment-chrono-field-loop.txt",
     "reference": "references/391-augment-chrono-field-loop.png",
-    "status": "미제작",
+    "status": "원본 수령",
     "reference_pinned": true
   },
   {
@@ -32581,7 +32582,7 @@
     ],
     "prompt": "prompts/392-augment-gravity-field-loop.txt",
     "reference": "references/392-augment-gravity-field-loop.png",
-    "status": "미제작",
+    "status": "원본 수령",
     "reference_pinned": true
   },
   {
@@ -32641,7 +32642,7 @@
     ],
     "prompt": "prompts/393-augment-gravity-reversal-flip.txt",
     "reference": "references/393-augment-gravity-reversal-flip.png",
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "394-augment-tempest-suction",
@@ -32700,7 +32701,7 @@
     ],
     "prompt": "prompts/394-augment-tempest-suction.txt",
     "reference": "references/394-augment-tempest-suction.png",
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "395-augment-crit-damage-transfer",
@@ -32759,7 +32760,7 @@
     ],
     "prompt": "prompts/395-augment-crit-damage-transfer.txt",
     "reference": "references/395-augment-crit-damage-transfer.png",
-    "status": "미제작",
+    "status": "원본 수령",
     "reference_pinned": true
   },
   {
@@ -32819,7 +32820,7 @@
     ],
     "prompt": "prompts/396-augment-flex-blade-echo.txt",
     "reference": "references/396-augment-flex-blade-echo.png",
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "397-augment-soul-flame-flight",
@@ -32878,7 +32879,7 @@
     ],
     "prompt": "prompts/397-augment-soul-flame-flight.txt",
     "reference": "references/397-augment-soul-flame-flight.png",
-    "status": "미제작",
+    "status": "원본 수령",
     "reference_pinned": true
   },
   {
@@ -32938,7 +32939,7 @@
     ],
     "prompt": "prompts/398-augment-corpse-frost-field.txt",
     "reference": "references/398-augment-corpse-frost-field.png",
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "399-augment-prey-mark-sigil",
@@ -32994,7 +32995,7 @@
     ],
     "prompt": "prompts/399-augment-prey-mark-sigil.txt",
     "reference": "references/399-augment-prey-mark-sigil.png",
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "400-augment-recycled-projectile",
@@ -33050,7 +33051,7 @@
     ],
     "prompt": "prompts/400-augment-recycled-projectile.txt",
     "reference": "references/400-augment-recycled-projectile.png",
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "401-augment-taunt-standard",
@@ -33109,7 +33110,7 @@
     ],
     "prompt": "prompts/401-augment-taunt-standard.txt",
     "reference": "references/401-augment-taunt-standard.png",
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "402-augment-resonance-bell-wave",
@@ -33168,7 +33169,7 @@
     ],
     "prompt": "prompts/402-augment-resonance-bell-wave.txt",
     "reference": "references/402-augment-resonance-bell-wave.png",
-    "status": "미제작",
+    "status": "원본 수령",
     "reference_pinned": true
   },
   {
@@ -33228,7 +33229,7 @@
     ],
     "prompt": "prompts/403-augment-orbit-blade-wave.txt",
     "reference": "references/403-augment-orbit-blade-wave.png",
-    "status": "미제작",
+    "status": "원본 수령",
     "reference_pinned": true
   },
   {
@@ -33288,7 +33289,7 @@
     ],
     "prompt": "prompts/404-augment-bomb-mania-charge.txt",
     "reference": "references/404-augment-bomb-mania-charge.png",
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "405-augment-projectile-pop",
@@ -33347,7 +33348,7 @@
     ],
     "prompt": "prompts/405-augment-projectile-pop.txt",
     "reference": "references/405-augment-projectile-pop.png",
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "406-augment-campfire-healing",
@@ -33406,7 +33407,7 @@
     ],
     "prompt": "prompts/406-augment-campfire-healing.txt",
     "reference": "references/406-augment-campfire-healing.png",
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "407-augment-ally-stake-pulse",
@@ -33465,7 +33466,7 @@
     ],
     "prompt": "prompts/407-augment-ally-stake-pulse.txt",
     "reference": "references/407-augment-ally-stake-pulse.png",
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "408-augment-shadow-trap-open",
@@ -33524,7 +33525,7 @@
     ],
     "prompt": "prompts/408-augment-shadow-trap-open.txt",
     "reference": "references/408-augment-shadow-trap-open.png",
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "409-augment-power-zone-glyphs",
@@ -33583,7 +33584,7 @@
     ],
     "prompt": "prompts/409-augment-power-zone-glyphs.txt",
     "reference": "references/409-augment-power-zone-glyphs.png",
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "410-augment-doom-rupture",
@@ -33642,7 +33643,7 @@
     ],
     "prompt": "prompts/410-augment-doom-rupture.txt",
     "reference": "references/410-augment-doom-rupture.png",
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "411-augment-prism-king-nova",
@@ -33701,7 +33702,7 @@
     ],
     "prompt": "prompts/411-augment-prism-king-nova.txt",
     "reference": "references/411-augment-prism-king-nova.png",
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "412-augment-star-devour-burst",
@@ -33760,7 +33761,7 @@
     ],
     "prompt": "prompts/412-augment-star-devour-burst.txt",
     "reference": "references/412-augment-star-devour-burst.png",
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "413-augment-escape-repulse",
@@ -33819,7 +33820,7 @@
     ],
     "prompt": "prompts/413-augment-escape-repulse.txt",
     "reference": "references/413-augment-escape-repulse.png",
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "414-augment-flying-thorn-blade",
@@ -33875,7 +33876,7 @@
     ],
     "prompt": "prompts/414-augment-flying-thorn-blade.txt",
     "reference": "references/414-augment-flying-thorn-blade.png",
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "415-augment-parry-return-rebound",
@@ -33934,7 +33935,7 @@
     ],
     "prompt": "prompts/415-augment-parry-return-rebound.txt",
     "reference": "references/415-augment-parry-return-rebound.png",
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "416-augment-flash-iaido-followup",
@@ -33993,7 +33994,7 @@
     ],
     "prompt": "prompts/416-augment-flash-iaido-followup.txt",
     "reference": "references/416-augment-flash-iaido-followup.png",
-    "status": "미제작",
+    "status": "원본 수령",
     "reference_pinned": true
   },
   {
@@ -34050,7 +34051,7 @@
     ],
     "prompt": "prompts/417-augment-needle-special-tip.txt",
     "reference": "references/417-augment-needle-special-tip.png",
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "418-augment-wall-impact-debris",
@@ -34109,7 +34110,7 @@
     ],
     "prompt": "prompts/418-augment-wall-impact-debris.txt",
     "reference": "references/418-augment-wall-impact-debris.png",
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "419-augment-mountain-fissure-trail",
@@ -34168,7 +34169,7 @@
     ],
     "prompt": "prompts/419-augment-mountain-fissure-trail.txt",
     "reference": "references/419-augment-mountain-fissure-trail.png",
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "420-augment-binding-thread-strip",
@@ -34227,7 +34228,7 @@
     ],
     "prompt": "prompts/420-augment-binding-thread-strip.txt",
     "reference": "references/420-augment-binding-thread-strip.png",
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "421-augment-mirror-shard-guard",
@@ -34283,7 +34284,7 @@
     ],
     "prompt": "prompts/421-augment-mirror-shard-guard.txt",
     "reference": "references/421-augment-mirror-shard-guard.png",
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "422-augment-time-stop-freeze",
@@ -34342,7 +34343,7 @@
     ],
     "prompt": "prompts/422-augment-time-stop-freeze.txt",
     "reference": "references/422-augment-time-stop-freeze.png",
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "423-augment-dragon-breath-cone",
@@ -34401,7 +34402,7 @@
     ],
     "prompt": "prompts/423-augment-dragon-breath-cone.txt",
     "reference": "references/423-augment-dragon-breath-cone-contact.png",
-    "status": "미제작",
+    "status": "원본 수령",
     "reference_pinned": true
   },
   {
@@ -34461,7 +34462,7 @@
     ],
     "prompt": "prompts/424-augment-self-destruct-burst.txt",
     "reference": "references/424-augment-self-destruct-burst.png",
-    "status": "미제작",
+    "status": "원본 수령",
     "reference_pinned": true
   },
   {
@@ -34521,7 +34522,7 @@
     ],
     "prompt": "prompts/425-augment-soul-bond-tether.txt",
     "reference": "references/425-augment-soul-bond-tether.png",
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "426-augment-pacifist-counter-impact",
@@ -34580,7 +34581,7 @@
     ],
     "prompt": "prompts/426-augment-pacifist-counter-impact.txt",
     "reference": "references/426-augment-pacifist-counter-impact.png",
-    "status": "미제작",
+    "status": "원본 수령",
     "reference_pinned": true
   },
   {
@@ -34620,7 +34621,7 @@
     "frames_description": [
       "위에서 본 정적인 머리 몸체 한 장. 머리·촉각은 화면 위, 마디와 이어지는 뒤쪽은 화면 아래. 이동·회전은 코드가 처리합니다."
     ],
-    "status": "미제작",
+    "status": "원본 수령",
     "reference_subjects": [
       {
         "path": "segment.png",
@@ -34702,7 +34703,7 @@
       "renderer": "frontend/src/mapdraw.js",
       "temporary": "poisonBubble 이펙트를 투사체 크기로 반복 재생(mapdraw.js drawProjectile poison 분기)"
     },
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "429-warden-stake-slam",
@@ -34775,7 +34776,7 @@
       "renderer": "frontend/src/mapdraw.js",
       "temporary": "art 'gatekeeperSlam' (bestiary.js warden)"
     },
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "430-clockhand-scar",
@@ -34842,7 +34843,7 @@
       "renderer": "frontend/src/mapdraw.js",
       "temporary": "art 'pendulumScar' (drawSlashScar 절차형)"
     },
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "431-skeleton-shockwave",
@@ -34911,7 +34912,7 @@
       "renderer": "frontend/src/mapdraw.js",
       "temporary": "fx 'rootShockwaveAnimation' 재사용 (bestiary.js skeleton). 전용 원본 제작 필요"
     },
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "432-flea-landing-impact",
@@ -34979,7 +34980,7 @@
       "renderer": "frontend/src/mapdraw.js",
       "temporary": "fx 'crabDebrisSlam' 재사용 (bestiary.js flea 착지). 전용 원본 제작 필요"
     },
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "433-magnet-pull",
@@ -35052,7 +35053,7 @@
       "renderer": "frontend/src/mapdraw.js",
       "temporary": "art 'gatekeeperMagnet' → windWisp 강조"
     },
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "434-magnet-slam",
@@ -35119,7 +35120,7 @@
       "renderer": "frontend/src/mapdraw.js",
       "temporary": "fx 'gatekeeperSlam' 재사용 (bestiary.js magnet 내려치기·양팔). 전용 원본 제작 필요"
     },
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "435-lantern-tentacle-burst",
@@ -35186,7 +35187,7 @@
       "renderer": "frontend/src/mapdraw.js",
       "temporary": "fx 'glassShatter' 재사용 (bestiary.js lantern 열림 촉수). 전용 원본 제작 필요"
     },
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "436-hound-bite",
@@ -35247,7 +35248,7 @@
       "renderer": "frontend/src/mapdraw.js",
       "temporary": "fx 'gateShieldRush' 재사용 (bestiary.js hound 물어뜯기). 전용 원본 제작 필요"
     },
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "437-valve-knight-shield-slam",
@@ -35314,7 +35315,7 @@
       "renderer": "frontend/src/mapdraw.js",
       "temporary": "fx 'crabDebrisSlam' 재사용 (bestiary.js valveKnight 방패 내려찍기). 전용 원본 제작 필요"
     },
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "438-valve-knight-steam",
@@ -35381,7 +35382,7 @@
       "renderer": "frontend/src/mapdraw.js",
       "temporary": "fx 'forgeSteamVent' 재사용 (bestiary.js valveKnight 좌우 증기). 전용 원본 제작 필요"
     },
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "439-gatekeeper-shield-charge",
@@ -35454,7 +35455,7 @@
       "renderer": "frontend/src/mapdraw.js",
       "temporary": "fx 'gateShieldRush' 재사용 (bestiary.js gatekeeper 방패 돌진). 전용 원본 제작 필요"
     },
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "440-crab-bombard-impact",
@@ -35528,7 +35529,7 @@
       "renderer": "frontend/src/mapdraw.js",
       "temporary": "fx 'bombExplosion' 재사용 (lateBossCombat.js crab 폭격). 전용 원본 제작 필요"
     },
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "441-crab-claw-charge",
@@ -35589,7 +35590,7 @@
       "renderer": "frontend/src/mapdraw.js",
       "temporary": "fx 'railChargeSparks' 재사용 (lateBossCombat.js crab 집게 돌진). 전용 원본 제작 필요"
     },
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "442-stormray-glide-trail",
@@ -35656,7 +35657,7 @@
       "renderer": "frontend/src/mapdraw.js",
       "temporary": "art 'windWisp' 강조"
     },
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "443-centipede-rail-run",
@@ -35723,7 +35724,7 @@
       "renderer": "frontend/src/mapdraw.js",
       "temporary": "art 'windWisp' 강조"
     },
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "444-rail-crawler-leg-strike",
@@ -35790,7 +35791,7 @@
       "renderer": "frontend/src/mapdraw.js",
       "temporary": "fx 'burrowStrikeAnimation' 재사용 (bestiary.js railCrawler 연쇄 찍기). 전용 원본 제작 필요"
     },
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "445-balloon-bomb-impact",
@@ -35857,7 +35858,7 @@
       "renderer": "frontend/src/mapdraw.js",
       "temporary": "fx 'bombExplosion' 재사용 (bestiary.js balloon 폭탄). 전용 원본 제작 필요"
     },
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "446-shotbug-glass-line",
@@ -35923,7 +35924,7 @@
       "renderer": "frontend/src/mapdraw.js",
       "temporary": "없음(기본 도형)"
     },
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "447-sculptor-mud-puddle",
@@ -35989,7 +35990,7 @@
       "renderer": "frontend/src/mapdraw.js",
       "temporary": "없음(기본 도형)"
     },
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "448-plate-striker-impact",
@@ -36056,7 +36057,7 @@
       "renderer": "frontend/src/mapdraw.js",
       "temporary": "fx 'crabDebrisSlam' 재사용 (bossElites.js plateStriker). 전용 원본 제작 필요"
     },
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "449-mortar-shell-impact",
@@ -36123,7 +36124,7 @@
       "renderer": "frontend/src/mapdraw.js",
       "temporary": "fx 'bombExplosion' 재사용 (bossElites.js mortarHermit). 전용 원본 제작 필요"
     },
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "450-augment-blade-ring-annulus",
@@ -36190,7 +36191,7 @@
     },
     "prompt": "prompts/450-augment-blade-ring-annulus.txt",
     "reference": "references/450-augment-blade-ring-annulus.png",
-    "status": "미제작",
+    "status": "원본 수령",
     "reference_pinned": true
   },
   {
@@ -36257,7 +36258,7 @@
     },
     "prompt": "prompts/451-augment-heaven-smite-target.txt",
     "reference": "references/451-augment-heaven-smite-target.png",
-    "status": "미제작",
+    "status": "원본 수령",
     "reference_pinned": true
   },
   {
@@ -36319,7 +36320,7 @@
     },
     "prompt": "prompts/452-augment-light-trail-cut.txt",
     "reference": "references/452-augment-light-trail-cut.png",
-    "status": "미제작",
+    "status": "원본 수령",
     "reference_pinned": true
   },
   {
@@ -40648,6 +40649,1118 @@
     "reference": "references/525-tri-blade-target.png",
     "status": "미제작",
     "reference_pinned": true
+  },
+  {
+    "id": "601-gatekeeper-mace-attack",
+    "name": "쌍둥이 수문장 A · 철퇴 들기와 내려찍기",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      60,
+      64
+    ],
+    "frames": 2,
+    "columns": 2,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 360,
+    "sheet_size": [
+      120,
+      64
+    ],
+    "source_request_size": [
+      600,
+      320
+    ],
+    "sources": [
+      "frontend/src/enemyMotion.js",
+      "frontend/src/mapdraw.js (enemySheetPose)"
+    ],
+    "art_references": [
+      "enemies/168-gatekeeper-sprite-animation.png"
+    ],
+    "reason": "적 프레임 레드팀 감사(2026-12)에서 기존 시트로 표현할 수 없다고 판단한 동작입니다. 십자 슬램·말뚝·돌진 예고 내내 중립 자세로 서 있어 철퇴를 한 번도 들지 않습니다. 예고(windup)에 f0, 내리찍는 순간(bodyActionAt)부터 회복 초반에 f1을 씁니다.",
+    "frames_description": [
+      "철퇴를 오른쪽 어깨 위로 높이 들어 올린 예고 자세. 방패는 몸 앞에 그대로, 두 발은 넓게 버팁니다.",
+      "철퇴를 몸 앞 바닥으로 내리찍은 직후 상체를 숙인 자세. 방패 위치와 붉은 술은 유지합니다."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "enemies/168-gatekeeper-sprite-animation.png",
+        "label": "애니메이션할 원본 · 쌍둥이 수문장 A",
+        "role": "style"
+      }
+    ],
+    "reference_context": "enemies/168-gatekeeper-sprite-animation.png를 원본으로 첨부합니다. 원본의 캐릭터·팔레트·시점을 유지하고 지정한 부위만 움직입니다.",
+    "prompt": "prompts/601-gatekeeper-mace-attack.txt",
+    "reference": "references/601-gatekeeper-mace-attack.png",
+    "runtime": {
+      "key": "gatekeeper",
+      "renderer": "frontend/src/enemyMotion.js",
+      "trigger": "적 프레임 감사 후속 · 원본 수령 후 연결",
+      "connected": false
+    },
+    "animation_source": "pixel/enemies/168-gatekeeper-sprite-animation.png",
+    "attach_reference": false
+  },
+  {
+    "id": "602-gatekeeper-b-mace-attack",
+    "name": "쌍둥이 수문장 B · 철퇴 들기와 내려찍기",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      60,
+      64
+    ],
+    "frames": 2,
+    "columns": 2,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 360,
+    "sheet_size": [
+      120,
+      64
+    ],
+    "source_request_size": [
+      600,
+      320
+    ],
+    "sources": [
+      "frontend/src/enemyMotion.js",
+      "frontend/src/mapdraw.js (enemySheetPose)"
+    ],
+    "art_references": [
+      "enemies/169-gatekeeper-b-sprite-animation.png"
+    ],
+    "reason": "적 프레임 레드팀 감사(2026-12)에서 기존 시트로 표현할 수 없다고 판단한 동작입니다. 601과 같은 이유입니다. B는 푸른 술을 유지합니다.",
+    "frames_description": [
+      "철퇴를 어깨 위로 높이 든 예고 자세(푸른 술, 방패 유지).",
+      "철퇴를 바닥에 내리찍은 직후 상체를 숙인 자세."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "enemies/169-gatekeeper-b-sprite-animation.png",
+        "label": "애니메이션할 원본 · 쌍둥이 수문장 B",
+        "role": "style"
+      }
+    ],
+    "reference_context": "enemies/169-gatekeeper-b-sprite-animation.png를 원본으로 첨부합니다. 원본의 캐릭터·팔레트·시점을 유지하고 지정한 부위만 움직입니다.",
+    "prompt": "prompts/602-gatekeeper-b-mace-attack.txt",
+    "reference": "references/602-gatekeeper-b-mace-attack.png",
+    "runtime": {
+      "key": "gatekeeperB",
+      "renderer": "frontend/src/enemyMotion.js",
+      "trigger": "적 프레임 감사 후속 · 원본 수령 후 연결",
+      "connected": false
+    },
+    "animation_source": "pixel/enemies/169-gatekeeper-b-sprite-animation.png",
+    "attach_reference": false
+  },
+  {
+    "id": "603-root-binder-idle-and-root",
+    "name": "뿌리 구속자 · 대기 호흡과 뿌리 박기",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 4,
+    "columns": 4,
+    "rows": 1,
+    "mode": "loop",
+    "duration_ms": 800,
+    "sheet_size": [
+      192,
+      64
+    ],
+    "source_request_size": [
+      960,
+      320
+    ],
+    "sources": [
+      "frontend/src/enemyMotion.js",
+      "frontend/src/mapdraw.js (enemySheetPose)"
+    ],
+    "art_references": [
+      "enemies/131-elite-root-binder-pixel-redraw.png"
+    ],
+    "reason": "적 프레임 레드팀 감사(2026-12)에서 기존 시트로 표현할 수 없다고 판단한 동작입니다. 정지 그림 한 장이라 이동·예고·뿌리 공격 내내 몸이 변하지 않습니다. 0~1은 대기 반복(200ms), 2~3은 뿌리 박기 1회(예고 끝 → 발동)로 나눠 씁니다.",
+    "frames_description": [
+      "원본과 같은 중립 자세.",
+      "가지관 끝이 한 칸 흔들리고 몸통이 1px 가라앉는 호흡 자세(0과 반복).",
+      "몸을 낮추며 양쪽 뿌리 팔을 땅에 박는 자세.",
+      "반동으로 몸이 솟고 뿌리 팔 끝이 땅에서 튀어 오르는 자세."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "enemies/131-elite-root-binder-pixel-redraw.png",
+        "label": "애니메이션할 원본 · 뿌리 구속자",
+        "role": "style"
+      }
+    ],
+    "reference_context": "enemies/131-elite-root-binder-pixel-redraw.png를 원본으로 첨부합니다. 원본의 캐릭터·팔레트·시점을 유지하고 지정한 부위만 움직입니다.",
+    "prompt": "prompts/603-root-binder-idle-and-root.txt",
+    "reference": "references/603-root-binder-idle-and-root.png",
+    "runtime": {
+      "key": "rootBinder",
+      "renderer": "frontend/src/enemyMotion.js",
+      "trigger": "적 프레임 감사 후속 · 원본 수령 후 연결",
+      "connected": false
+    },
+    "animation_source": "pixel/enemies/131-elite-root-binder-pixel-redraw.png",
+    "attach_reference": false
+  },
+  {
+    "id": "604-wind-caller-cast",
+    "name": "바람 부름꾼 · 깃털 시전",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 3,
+    "columns": 3,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 270,
+    "sheet_size": [
+      144,
+      64
+    ],
+    "source_request_size": [
+      720,
+      320
+    ],
+    "sources": [
+      "frontend/src/enemyMotion.js",
+      "frontend/src/mapdraw.js (enemySheetPose)"
+    ],
+    "art_references": [
+      "enemies/132-elite-wind-caller-pixel-redraw.png"
+    ],
+    "reason": "적 프레임 레드팀 감사(2026-12)에서 기존 시트로 표현할 수 없다고 판단한 동작입니다. 세 갈래 깃털과 밀기장을 쏘는 순간 몸 반응이 전혀 없습니다.",
+    "frames_description": [
+      "양손을 가슴 앞에 모아 바람을 모으는 자세(예고).",
+      "양손을 앞으로 밀어내며 로브 자락이 앞으로 휘날림(발사 순간).",
+      "손을 내리고 로브 자락이 되돌아옴."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "enemies/132-elite-wind-caller-pixel-redraw.png",
+        "label": "애니메이션할 원본 · 바람 부름꾼",
+        "role": "style"
+      }
+    ],
+    "reference_context": "enemies/132-elite-wind-caller-pixel-redraw.png를 원본으로 첨부합니다. 원본의 캐릭터·팔레트·시점을 유지하고 지정한 부위만 움직입니다.",
+    "prompt": "prompts/604-wind-caller-cast.txt",
+    "reference": "references/604-wind-caller-cast.png",
+    "runtime": {
+      "key": "windCaller",
+      "renderer": "frontend/src/enemyMotion.js",
+      "trigger": "적 프레임 감사 후속 · 원본 수령 후 연결",
+      "connected": false
+    },
+    "animation_source": "pixel/enemies/132-elite-wind-caller-pixel-redraw.png",
+    "attach_reference": false
+  },
+  {
+    "id": "605-rubble-guard-slam",
+    "name": "잔해 수호자 · 내려치기",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 3,
+    "columns": 3,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 300,
+    "sheet_size": [
+      144,
+      64
+    ],
+    "source_request_size": [
+      720,
+      320
+    ],
+    "sources": [
+      "frontend/src/enemyMotion.js",
+      "frontend/src/mapdraw.js (enemySheetPose)"
+    ],
+    "art_references": [
+      "enemies/133-elite-rubble-guard-pixel-redraw.png"
+    ],
+    "reason": "적 프레임 레드팀 감사(2026-12)에서 기존 시트로 표현할 수 없다고 판단한 동작입니다. 유일한 공격(양옆 감속 구역)이 몸에 표현되지 않아 바닥에 원만 생기는 것처럼 보입니다.",
+    "frames_description": [
+      "양 주먹을 어깨 위로 들어 올린 예고 자세.",
+      "양 주먹으로 바닥을 내려친 자세(몸이 낮아지고 돌 조각이 튐).",
+      "상체를 일으키는 중간 자세."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "enemies/133-elite-rubble-guard-pixel-redraw.png",
+        "label": "애니메이션할 원본 · 잔해 수호자",
+        "role": "style"
+      }
+    ],
+    "reference_context": "enemies/133-elite-rubble-guard-pixel-redraw.png를 원본으로 첨부합니다. 원본의 캐릭터·팔레트·시점을 유지하고 지정한 부위만 움직입니다.",
+    "prompt": "prompts/605-rubble-guard-slam.txt",
+    "reference": "references/605-rubble-guard-slam.png",
+    "runtime": {
+      "key": "rubbleGuard",
+      "renderer": "frontend/src/enemyMotion.js",
+      "trigger": "적 프레임 감사 후속 · 원본 수령 후 연결",
+      "connected": false
+    },
+    "animation_source": "pixel/enemies/133-elite-rubble-guard-pixel-redraw.png",
+    "attach_reference": false
+  },
+  {
+    "id": "606-chick-wing-flap",
+    "name": "폭풍 새끼새 · 날갯짓",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 3,
+    "columns": 3,
+    "rows": 1,
+    "mode": "loop",
+    "duration_ms": 360,
+    "sheet_size": [
+      96,
+      32
+    ],
+    "source_request_size": [
+      480,
+      160
+    ],
+    "sources": [
+      "frontend/src/enemyMotion.js",
+      "frontend/src/mapdraw.js (enemySheetPose)"
+    ],
+    "art_references": [
+      "enemies/174-stormray-sprite-animation.png"
+    ],
+    "reason": "적 프레임 레드팀 감사(2026-12)에서 기존 시트로 표현할 수 없다고 판단한 동작입니다. 지금은 코드로 그린 정지 그림 한 장이라 날 때나 멈출 때나 구분이 없습니다. 몸이 아직 없으므로 폭풍 가오리를 프로토타입 참고로 씁니다.",
+    "frames_description": [
+      "날개를 몸에 접은 작은 폭풍 새끼새(위에서 본 둥근 몸, 청회색).",
+      "날개를 위로 활짝 펼침.",
+      "날개를 아래로 쓸어내림."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "enemies/174-stormray-sprite-animation.png",
+        "label": "프로토타입 참고 · 폭풍 가오리(부모 보스, 색·재질)",
+        "role": "style"
+      }
+    ],
+    "reference_context": "몸이 아직 없어 가장 가까운 기존 디자인을 프로토타입 참고로 씁니다.",
+    "prompt": "prompts/606-chick-wing-flap.txt",
+    "reference": "references/606-chick-wing-flap.png",
+    "runtime": {
+      "key": "chick",
+      "renderer": "frontend/src/enemyMotion.js",
+      "trigger": "적 프레임 감사 후속 · 원본 수령 후 연결",
+      "connected": false
+    }
+  },
+  {
+    "id": "607-hound-bite-impact",
+    "name": "발자국 사냥개 · 물기 충격",
+    "asset_type": "effect",
+    "priority": "B",
+    "frame_size": [
+      48,
+      48
+    ],
+    "frames": 4,
+    "columns": 4,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 240,
+    "sheet_size": [
+      192,
+      48
+    ],
+    "source_request_size": [
+      960,
+      240
+    ],
+    "sources": [
+      "frontend/src/enemyMotion.js",
+      "frontend/src/mapdraw.js (enemySheetPose)"
+    ],
+    "art_references": [
+      "enemies/157-hound-sprite-animation.png",
+      "knight.png"
+    ],
+    "reason": "적 프레임 레드팀 감사(2026-12)에서 기존 시트로 표현할 수 없다고 판단한 동작입니다. 물기 판정에 쌍둥이 수문장의 방패 돌진 이펙트(gateShieldRush)를 임시로 쓰고 있어 소재가 맞지 않습니다.",
+    "frames_description": [
+      "붉은 발톱 자국 세 줄이 짧게 그어지기 시작.",
+      "발톱 자국이 길게 그어지고 출혈 점이 튐.",
+      "자국이 가장 선명하고 핏방울이 바깥으로 흩어짐.",
+      "자국이 옅어지며 작은 점만 남음."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "enemies/157-hound-sprite-animation.png",
+        "label": "시전자 · 발자국 사냥개",
+        "role": "caster"
+      },
+      {
+        "path": "knight.png",
+        "label": "게임 픽셀 스타일 · knight",
+        "role": "style"
+      }
+    ],
+    "reference_context": "시전자는 위치·크기 참고이며 이펙트에는 그리지 않습니다.",
+    "prompt": "prompts/607-hound-bite-impact.txt",
+    "reference": "references/607-hound-bite-impact.png",
+    "runtime": {
+      "key": "houndBite",
+      "renderer": "frontend/src/enemyMotion.js",
+      "trigger": "적 프레임 감사 후속 · 원본 수령 후 연결",
+      "connected": false
+    }
+  },
+  {
+    "id": "608-skeleton-bone-shockwave",
+    "name": "재조립 해골 · 뼈 충격파",
+    "asset_type": "effect",
+    "priority": "B",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 4,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 260,
+    "sheet_size": [
+      384,
+      96
+    ],
+    "source_request_size": [
+      1920,
+      480
+    ],
+    "sources": [
+      "frontend/src/enemyMotion.js",
+      "frontend/src/mapdraw.js (enemySheetPose)"
+    ],
+    "art_references": [
+      "enemies/158-skeleton-sprite-animation.png",
+      "knight.png"
+    ],
+    "reason": "적 프레임 레드팀 감사(2026-12)에서 기존 시트로 표현할 수 없다고 판단한 동작입니다. 해골의 원형 충격파에 뿌리 왕관의 덩굴 고리(205)를 임시로 쓰고 있어 소재와 붉은 계열 규칙에 맞지 않습니다.",
+    "frames_description": [
+      "중심에서 뼛조각과 붉은 먼지가 작은 고리로 모임.",
+      "뼛조각이 방사형으로 퍼짐.",
+      "붉은 먼지 고리가 가장 바깥 반경까지 넓어짐.",
+      "고리가 흩어지고 뼛조각 몇 개만 남음."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "enemies/158-skeleton-sprite-animation.png",
+        "label": "시전자 · 재조립 해골",
+        "role": "caster"
+      },
+      {
+        "path": "knight.png",
+        "label": "게임 픽셀 스타일 · knight",
+        "role": "style"
+      }
+    ],
+    "reference_context": "시전자는 위치·크기 참고이며 이펙트에는 그리지 않습니다.",
+    "prompt": "prompts/608-skeleton-bone-shockwave.txt",
+    "reference": "references/608-skeleton-bone-shockwave.png",
+    "runtime": {
+      "key": "skeletonShock",
+      "renderer": "frontend/src/enemyMotion.js",
+      "trigger": "적 프레임 감사 후속 · 원본 수령 후 연결",
+      "connected": false
+    }
+  },
+  {
+    "id": "609-skeleton-collapse",
+    "name": "재조립 해골 · 무너짐",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      52,
+      48
+    ],
+    "frames": 3,
+    "columns": 3,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 300,
+    "sheet_size": [
+      156,
+      48
+    ],
+    "source_request_size": [
+      780,
+      240
+    ],
+    "sources": [
+      "frontend/src/enemyMotion.js",
+      "frontend/src/mapdraw.js (enemySheetPose)"
+    ],
+    "art_references": [
+      "enemies/158-skeleton-sprite-animation.png",
+      "skeleton-core.png"
+    ],
+    "reason": "적 프레임 레드팀 감사(2026-12)에서 기존 시트로 표현할 수 없다고 판단한 동작입니다. 첫 사망 때 즉시 뼈핵 그림으로 바뀌어 무너지는 과정이 없습니다.",
+    "frames_description": [
+      "선 자세에서 무릎이 꺾이고 갈비뼈가 기움.",
+      "뼈가 무너져 내리며 조각이 흩어짐.",
+      "뼈 무더기 가운데 뼈핵이 드러난 모양(skeleton-core와 이어짐)."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "enemies/158-skeleton-sprite-animation.png",
+        "label": "애니메이션할 원본 · 재조립 해골",
+        "role": "style"
+      },
+      {
+        "path": "skeleton-core.png",
+        "label": "도착 자세 · 뼈핵",
+        "role": "target"
+      }
+    ],
+    "reference_context": "enemies/158-skeleton-sprite-animation.png를 원본으로 첨부합니다. 원본의 캐릭터·팔레트·시점을 유지하고 지정한 부위만 움직입니다.",
+    "prompt": "prompts/609-skeleton-collapse.txt",
+    "reference": "references/609-skeleton-collapse.png",
+    "runtime": {
+      "key": "skeletonCollapse",
+      "renderer": "frontend/src/enemyMotion.js",
+      "trigger": "적 프레임 감사 후속 · 원본 수령 후 연결",
+      "connected": false
+    },
+    "animation_source": "pixel/enemies/158-skeleton-sprite-animation.png",
+    "attach_reference": false
+  },
+  {
+    "id": "610-knotstump-exposed",
+    "name": "결속 뿌리목 · 노출",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 2,
+    "columns": 2,
+    "rows": 1,
+    "mode": "loop",
+    "duration_ms": 400,
+    "sheet_size": [
+      96,
+      64
+    ],
+    "source_request_size": [
+      480,
+      320
+    ],
+    "sources": [
+      "frontend/src/enemyMotion.js",
+      "frontend/src/mapdraw.js (enemySheetPose)"
+    ],
+    "art_references": [
+      "enemies/209-knotstump.png"
+    ],
+    "reason": "적 프레임 레드팀 감사(2026-12)에서 기존 시트로 표현할 수 없다고 판단한 동작입니다. 매듭 두 개를 부수면 받는 피해가 145%가 되는 핵심 상태인데 몸 그림이 그대로입니다. 지금은 몸을 눌러 가라앉히는 코드만 있습니다.",
+    "frames_description": [
+      "뿌리가 말려 올라가 안쪽 초록 핵이 밝게 드러난 자세.",
+      "핵이 살짝 수축하고 뿌리 끝이 떨리는 자세(0과 반복)."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "enemies/209-knotstump.png",
+        "label": "애니메이션할 원본 · 결속 뿌리목",
+        "role": "style"
+      }
+    ],
+    "reference_context": "enemies/209-knotstump.png를 원본으로 첨부합니다. 원본의 캐릭터·팔레트·시점을 유지하고 지정한 부위만 움직입니다.",
+    "prompt": "prompts/610-knotstump-exposed.txt",
+    "reference": "references/610-knotstump-exposed.png",
+    "runtime": {
+      "key": "knotstumpExposed",
+      "renderer": "frontend/src/enemyMotion.js",
+      "trigger": "적 프레임 감사 후속 · 원본 수령 후 연결",
+      "connected": false
+    },
+    "animation_source": "pixel/enemies/209-knotstump.png",
+    "attach_reference": false
+  },
+  {
+    "id": "611-magnet-slam",
+    "name": "자석 골렘 · 내려찍기",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      56,
+      36
+    ],
+    "frames": 2,
+    "columns": 2,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 300,
+    "sheet_size": [
+      112,
+      36
+    ],
+    "source_request_size": [
+      560,
+      180
+    ],
+    "sources": [
+      "frontend/src/enemyMotion.js",
+      "frontend/src/mapdraw.js (enemySheetPose)"
+    ],
+    "art_references": [
+      "enemies/153-magnet-sprite-animation.png"
+    ],
+    "reason": "적 프레임 레드팀 감사(2026-12)에서 기존 시트로 표현할 수 없다고 판단한 동작입니다. 현재 시트는 팔 각도 차이가 작아 슬램 예고와 충격을 몸으로 보여 줄 수 없습니다.",
+    "frames_description": [
+      "두 자석팔을 머리 위로 높이 치켜든 자세.",
+      "두 팔을 앞 바닥으로 내리찍은 직후 자세."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "enemies/153-magnet-sprite-animation.png",
+        "label": "애니메이션할 원본 · 자석 골렘",
+        "role": "style"
+      }
+    ],
+    "reference_context": "enemies/153-magnet-sprite-animation.png를 원본으로 첨부합니다. 원본의 캐릭터·팔레트·시점을 유지하고 지정한 부위만 움직입니다.",
+    "prompt": "prompts/611-magnet-slam.txt",
+    "reference": "references/611-magnet-slam.png",
+    "runtime": {
+      "key": "magnet",
+      "renderer": "frontend/src/enemyMotion.js",
+      "trigger": "적 프레임 감사 후속 · 원본 수령 후 연결",
+      "connected": false
+    },
+    "animation_source": "pixel/enemies/153-magnet-sprite-animation.png",
+    "attach_reference": false
+  },
+  {
+    "id": "612-spore-shepherd-throw",
+    "name": "포자 목자 · 포자 던지기",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 3,
+    "columns": 3,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 330,
+    "sheet_size": [
+      144,
+      64
+    ],
+    "source_request_size": [
+      720,
+      320
+    ],
+    "sources": [
+      "frontend/src/enemyMotion.js",
+      "frontend/src/mapdraw.js (enemySheetPose)"
+    ],
+    "art_references": [
+      "enemies/189-elite-spore-shepherd-sprite-animation.png"
+    ],
+    "reason": "적 프레임 레드팀 감사(2026-12)에서 기존 시트로 표현할 수 없다고 판단한 동작입니다. 포자 세 발을 떨어뜨리는 동안 지팡이를 쓰는 동작이 없어 어디서 포자가 오는지 읽히지 않습니다.",
+    "frames_description": [
+      "지팡이를 뒤로 젖혀 포자 주머니를 드는 자세.",
+      "지팡이를 앞으로 내밀며 주머니가 열리고 포자가 튐.",
+      "지팡이를 거두고 갓이 제자리로."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "enemies/189-elite-spore-shepherd-sprite-animation.png",
+        "label": "애니메이션할 원본 · 포자 목자",
+        "role": "style"
+      }
+    ],
+    "reference_context": "enemies/189-elite-spore-shepherd-sprite-animation.png를 원본으로 첨부합니다. 원본의 캐릭터·팔레트·시점을 유지하고 지정한 부위만 움직입니다.",
+    "prompt": "prompts/612-spore-shepherd-throw.txt",
+    "reference": "references/612-spore-shepherd-throw.png",
+    "runtime": {
+      "key": "sporeShepherd",
+      "renderer": "frontend/src/enemyMotion.js",
+      "trigger": "적 프레임 감사 후속 · 원본 수령 후 연결",
+      "connected": false
+    },
+    "animation_source": "pixel/enemies/189-elite-spore-shepherd-sprite-animation.png",
+    "attach_reference": false
+  },
+  {
+    "id": "613-gate-marshal-mace",
+    "name": "성문 원수 · 철퇴",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 2,
+    "columns": 2,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 360,
+    "sheet_size": [
+      96,
+      64
+    ],
+    "source_request_size": [
+      480,
+      320
+    ],
+    "sources": [
+      "frontend/src/enemyMotion.js",
+      "frontend/src/mapdraw.js (enemySheetPose)"
+    ],
+    "art_references": [
+      "enemies/190-elite-gate-marshal-sprite-animation.png"
+    ],
+    "reason": "적 프레임 레드팀 감사(2026-12)에서 기존 시트로 표현할 수 없다고 판단한 동작입니다. 걷기 시트뿐이라 충격파 예고와 발동 때 치는 동작이 없습니다.",
+    "frames_description": [
+      "철퇴를 들어 올린 예고 자세(방패 유지).",
+      "철퇴를 앞으로 내리찍은 직후 자세."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "enemies/190-elite-gate-marshal-sprite-animation.png",
+        "label": "애니메이션할 원본 · 성문 원수",
+        "role": "style"
+      }
+    ],
+    "reference_context": "enemies/190-elite-gate-marshal-sprite-animation.png를 원본으로 첨부합니다. 원본의 캐릭터·팔레트·시점을 유지하고 지정한 부위만 움직입니다.",
+    "prompt": "prompts/613-gate-marshal-mace.txt",
+    "reference": "references/613-gate-marshal-mace.png",
+    "runtime": {
+      "key": "gateMarshal",
+      "renderer": "frontend/src/enemyMotion.js",
+      "trigger": "적 프레임 감사 후속 · 원본 수령 후 연결",
+      "connected": false
+    },
+    "animation_source": "pixel/enemies/190-elite-gate-marshal-sprite-animation.png",
+    "attach_reference": false
+  },
+  {
+    "id": "614-mortar-hermit-walk",
+    "name": "박격포 소라 · 걷기",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 2,
+    "columns": 2,
+    "rows": 1,
+    "mode": "loop",
+    "duration_ms": 240,
+    "sheet_size": [
+      96,
+      64
+    ],
+    "source_request_size": [
+      480,
+      320
+    ],
+    "sources": [
+      "frontend/src/enemyMotion.js",
+      "frontend/src/mapdraw.js (enemySheetPose)"
+    ],
+    "art_references": [
+      "enemies/193-elite-mortar-hermit-sprite-animation.png"
+    ],
+    "reason": "적 프레임 레드팀 감사(2026-12)에서 기존 시트로 표현할 수 없다고 판단한 동작입니다. 걸을 때 다리 움직임이 없어 등껍질이 미끄러집니다. 포신은 0번 자세로 고정하고 다리만 교차합니다.",
+    "frames_description": [
+      "포신 기본 자세, 왼쪽 다리들이 앞으로.",
+      "포신 기본 자세, 오른쪽 다리들이 앞으로."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "enemies/193-elite-mortar-hermit-sprite-animation.png",
+        "label": "애니메이션할 원본 · 박격포 소라",
+        "role": "style"
+      }
+    ],
+    "reference_context": "enemies/193-elite-mortar-hermit-sprite-animation.png를 원본으로 첨부합니다. 원본의 캐릭터·팔레트·시점을 유지하고 지정한 부위만 움직입니다.",
+    "prompt": "prompts/614-mortar-hermit-walk.txt",
+    "reference": "references/614-mortar-hermit-walk.png",
+    "runtime": {
+      "key": "mortarHermit",
+      "renderer": "frontend/src/enemyMotion.js",
+      "trigger": "적 프레임 감사 후속 · 원본 수령 후 연결",
+      "connected": false
+    },
+    "animation_source": "pixel/enemies/193-elite-mortar-hermit-sprite-animation.png",
+    "attach_reference": false
+  },
+  {
+    "id": "615-forge-turret-recoil-redraw",
+    "name": "용광로 포탑 · 발사 반동 (재제작)",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      36,
+      48
+    ],
+    "frames": 4,
+    "columns": 4,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 320,
+    "sheet_size": [
+      144,
+      48
+    ],
+    "source_request_size": [
+      720,
+      240
+    ],
+    "sources": [
+      "frontend/src/enemyMotion.js",
+      "frontend/src/mapdraw.js (enemySheetPose)"
+    ],
+    "art_references": [
+      "enemies/195-forge-turret-sprite-animation.png"
+    ],
+    "reason": "적 프레임 레드팀 감사(2026-12)에서 기존 시트로 표현할 수 없다고 판단한 동작입니다. 195번의 1·2번 프레임이 거의 같고 2번→0번에서 포신 각도가 튑니다. 포신 방향을 오른쪽 한 방향으로 통일해 렌더러가 조준 방향으로 돌릴 수 있게 다시 그립니다.",
+    "frames_description": [
+      "포신이 오른쪽을 향한 기본 자세.",
+      "장전: 포신이 몸 안쪽으로 한 칸 물러남.",
+      "발사 반동: 포신이 크게 뒤로 밀리고 투입구 판이 들림.",
+      "포신이 기본 길이로 돌아오는 중간 자세."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "enemies/195-forge-turret-sprite-animation.png",
+        "label": "애니메이션할 원본 · 용광로 포탑",
+        "role": "style"
+      }
+    ],
+    "reference_context": "enemies/195-forge-turret-sprite-animation.png를 원본으로 첨부합니다. 원본의 캐릭터·팔레트·시점을 유지하고 지정한 부위만 움직입니다.",
+    "prompt": "prompts/615-forge-turret-recoil-redraw.txt",
+    "reference": "references/615-forge-turret-recoil-redraw.png",
+    "runtime": {
+      "key": "forgeTurret",
+      "renderer": "frontend/src/enemyMotion.js",
+      "trigger": "적 프레임 감사 후속 · 원본 수령 후 연결",
+      "connected": false
+    },
+    "animation_source": "pixel/enemies/195-forge-turret-sprite-animation.png",
+    "attach_reference": false
+  },
+  {
+    "id": "616-cannon-recoil-redraw",
+    "name": "이동성채 대포 · 발사 반동 (재제작)",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      32,
+      44
+    ],
+    "frames": 4,
+    "columns": 4,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 320,
+    "sheet_size": [
+      128,
+      44
+    ],
+    "source_request_size": [
+      640,
+      220
+    ],
+    "sources": [
+      "frontend/src/enemyMotion.js",
+      "frontend/src/mapdraw.js (enemySheetPose)"
+    ],
+    "art_references": [
+      "enemies/179-cannon-sprite-animation.png"
+    ],
+    "reason": "적 프레임 레드팀 감사(2026-12)에서 기존 시트로 표현할 수 없다고 판단한 동작입니다. 179번은 프레임마다 포신 방향이 달라 발사 후 수평으로 튑니다. 포신 방향을 위쪽 한 방향으로 통일합니다.",
+    "frames_description": [
+      "포신이 위를 향한 기본 자세.",
+      "장전: 포신이 받침대 쪽으로 한 칸 물러남.",
+      "발사 반동: 포신이 크게 뒤로 밀림.",
+      "포신이 기본 길이로 돌아오는 중간 자세."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "enemies/179-cannon-sprite-animation.png",
+        "label": "애니메이션할 원본 · 이동성채 대포",
+        "role": "style"
+      }
+    ],
+    "reference_context": "enemies/179-cannon-sprite-animation.png를 원본으로 첨부합니다. 원본의 캐릭터·팔레트·시점을 유지하고 지정한 부위만 움직입니다.",
+    "prompt": "prompts/616-cannon-recoil-redraw.txt",
+    "reference": "references/616-cannon-recoil-redraw.png",
+    "runtime": {
+      "key": "cannon",
+      "renderer": "frontend/src/enemyMotion.js",
+      "trigger": "적 프레임 감사 후속 · 원본 수령 후 연결",
+      "connected": false
+    },
+    "animation_source": "pixel/enemies/179-cannon-sprite-animation.png",
+    "attach_reference": false
+  },
+  {
+    "id": "617-rail-ravager-crawl",
+    "name": "철로 약탈자 · 기어가기",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 3,
+    "columns": 3,
+    "rows": 1,
+    "mode": "loop",
+    "duration_ms": 360,
+    "sheet_size": [
+      144,
+      64
+    ],
+    "source_request_size": [
+      720,
+      320
+    ],
+    "sources": [
+      "frontend/src/enemyMotion.js",
+      "frontend/src/mapdraw.js (enemySheetPose)"
+    ],
+    "art_references": [
+      "enemies/134-elite-rail-ravager-pixel-redraw.png"
+    ],
+    "reason": "적 프레임 레드팀 감사(2026-12)에서 기존 시트로 표현할 수 없다고 판단한 동작입니다. 정지 그림 한 장이 레일 위를 미끄러집니다. 다리 교차 걷기를 120ms로 [0,1,2,1] 순서에 씁니다.",
+    "frames_description": [
+      "왼쪽 앞다리·오른쪽 뒷다리를 내민 자세.",
+      "다리를 몸 아래로 모은 중립 자세.",
+      "오른쪽 앞다리·왼쪽 뒷다리를 내민 자세."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "enemies/134-elite-rail-ravager-pixel-redraw.png",
+        "label": "애니메이션할 원본 · 철로 약탈자",
+        "role": "style"
+      }
+    ],
+    "reference_context": "enemies/134-elite-rail-ravager-pixel-redraw.png를 원본으로 첨부합니다. 원본의 캐릭터·팔레트·시점을 유지하고 지정한 부위만 움직입니다.",
+    "prompt": "prompts/617-rail-ravager-crawl.txt",
+    "reference": "references/617-rail-ravager-crawl.png",
+    "runtime": {
+      "key": "railRavager",
+      "renderer": "frontend/src/enemyMotion.js",
+      "trigger": "적 프레임 감사 후속 · 원본 수령 후 연결",
+      "connected": false
+    },
+    "animation_source": "pixel/enemies/134-elite-rail-ravager-pixel-redraw.png",
+    "attach_reference": false
+  },
+  {
+    "id": "618-bladedancer-unarmed",
+    "name": "종루 검무사 · 맨손 대기",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      48,
+      64
+    ],
+    "source_request_size": [
+      240,
+      320
+    ],
+    "sources": [
+      "frontend/src/enemyMotion.js",
+      "frontend/src/mapdraw.js (enemySheetPose)"
+    ],
+    "art_references": [
+      "bladedancer.png"
+    ],
+    "reason": "적 프레임 레드팀 감사(2026-12)에서 기존 시트로 표현할 수 없다고 판단한 동작입니다. 초승달 검기를 날려 보낸 동안(받는 피해 130%) 몸에는 곡도가 그대로 그려져 설명과 그림이 어긋납니다.",
+    "frames_description": [
+      "원본과 같은 자세에서 두 곡도만 지운 맨손 자세(리본·치마 유지)."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "bladedancer.png",
+        "label": "애니메이션할 원본 · 종루 검무사",
+        "role": "style"
+      }
+    ],
+    "reference_context": "bladedancer.png를 원본으로 첨부합니다. 원본의 캐릭터·팔레트·시점을 유지하고 지정한 부위만 움직입니다.",
+    "prompt": "prompts/618-bladedancer-unarmed.txt",
+    "reference": "references/618-bladedancer-unarmed.png",
+    "runtime": {
+      "key": "bladedancerUnarmed",
+      "renderer": "frontend/src/enemyMotion.js",
+      "trigger": "적 프레임 감사 후속 · 원본 수령 후 연결",
+      "connected": false
+    },
+    "animation_source": "pixel/bladedancer.png",
+    "attach_reference": false
+  },
+  {
+    "id": "619-splitter-crystal-sheet",
+    "name": "파열 결정 · 결정핵 3프레임",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      40,
+      40
+    ],
+    "frames": 3,
+    "columns": 3,
+    "rows": 1,
+    "mode": "loop",
+    "duration_ms": 480,
+    "sheet_size": [
+      120,
+      40
+    ],
+    "source_request_size": [
+      600,
+      200
+    ],
+    "sources": [
+      "frontend/src/enemyMotion.js",
+      "frontend/src/mapdraw.js (enemySheetPose)"
+    ],
+    "art_references": [
+      "enemies/140-splitter-sprite-animation.png",
+      "enemies/141-mite-sprite-animation.png"
+    ],
+    "reason": "적 프레임 레드팀 감사(2026-12)에서 기존 시트로 표현할 수 없다고 판단한 동작입니다. 140번 시트는 옛 디자인이라 게임에서 빠졌고, 지금은 16칸 코드 그림이라 다른 적보다 도트가 굵고 도약 사이에 완전히 정지합니다. 새 청록 결정핵 디자인(enemyArt.js splitter)을 프로토타입 참고로 다시 그립니다.",
+    "frames_description": [
+      "갈라진 청록 결정핵, 대각 균열 세 줄과 흰 눈(대기).",
+      "균열이 안쪽에서 밝게 빛남.",
+      "도약 직전 아래로 눌려 압축된 자세."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "enemies/140-splitter-sprite-animation.png",
+        "label": "옛 디자인(구슬형, 그대로 쓰지 않음)",
+        "role": "style"
+      },
+      {
+        "path": "enemies/141-mite-sprite-animation.png",
+        "label": "분열체 진드기 · 색 참고",
+        "role": "style"
+      }
+    ],
+    "reference_context": "몸이 아직 없어 가장 가까운 기존 디자인을 프로토타입 참고로 씁니다.",
+    "prompt": "prompts/619-splitter-crystal-sheet.txt",
+    "reference": "references/619-splitter-crystal-sheet.png",
+    "runtime": {
+      "key": "splitter",
+      "renderer": "frontend/src/enemyMotion.js",
+      "trigger": "적 프레임 감사 후속 · 원본 수령 후 연결",
+      "connected": false
+    }
+  },
+  {
+    "id": "620-sculptor-walk",
+    "name": "진흙 조각가 · 걷기",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      56,
+      52
+    ],
+    "frames": 2,
+    "columns": 2,
+    "rows": 1,
+    "mode": "loop",
+    "duration_ms": 240,
+    "sheet_size": [
+      112,
+      52
+    ],
+    "source_request_size": [
+      560,
+      260
+    ],
+    "sources": [
+      "frontend/src/enemyMotion.js",
+      "frontend/src/mapdraw.js (enemySheetPose)"
+    ],
+    "art_references": [
+      "enemies/160-sculptor-sprite-animation.png"
+    ],
+    "reason": "적 프레임 레드팀 감사(2026-12)에서 기존 시트로 표현할 수 없다고 판단한 동작입니다. 시트가 삽 동작뿐이라 이동 중 발이 안 움직여 미끄러집니다. 삽은 0번 자세로 고정합니다.",
+    "frames_description": [
+      "삽을 든 기본 자세, 왼발 앞.",
+      "삽을 든 기본 자세, 오른발 앞."
+    ],
+    "status": "미제작",
+    "reference_subjects": [
+      {
+        "path": "enemies/160-sculptor-sprite-animation.png",
+        "label": "애니메이션할 원본 · 진흙 조각가",
+        "role": "style"
+      }
+    ],
+    "reference_context": "enemies/160-sculptor-sprite-animation.png를 원본으로 첨부합니다. 원본의 캐릭터·팔레트·시점을 유지하고 지정한 부위만 움직입니다.",
+    "prompt": "prompts/620-sculptor-walk.txt",
+    "reference": "references/620-sculptor-walk.png",
+    "runtime": {
+      "key": "sculptor",
+      "renderer": "frontend/src/enemyMotion.js",
+      "trigger": "적 프레임 감사 후속 · 원본 수령 후 연결",
+      "connected": false
+    },
+    "animation_source": "pixel/enemies/160-sculptor-sprite-animation.png",
+    "attach_reference": false
   },
   {
     "id": "621-serene-yard-fields",

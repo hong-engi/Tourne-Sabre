@@ -25,9 +25,9 @@ function writeInt(key, value) {
   try { window.localStorage.setItem(key, String(value)); } catch (err) { /* private mode */ }
 }
 
-function notify() {
+function notify(earned = false) {
   if (typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
-    window.dispatchEvent(new CustomEvent(CHANGE_EVENT, {detail: readCoins()}));
+    window.dispatchEvent(new CustomEvent(CHANGE_EVENT, {detail: {earned: earned}}));
   }
 }
 
@@ -35,9 +35,9 @@ function readCoins() {
   return Math.max(0, readInt(accountId ? cacheKey(accountId) : COINS_KEY));
 }
 
-function writeCoins(value) {
+function writeCoins(value, earned) {
   writeInt(accountId ? cacheKey(accountId) : COINS_KEY, Math.max(0, value));
-  notify();
+  notify(earned);
 }
 
 // Sends the queued delta for the bound account; the server total then replaces the cache.
@@ -110,7 +110,7 @@ function addCoins(amount) {
   const add = Math.floor(Number(amount));
   if (!(add > 0)) return readCoins();
   const total = readCoins() + add;
-  writeCoins(total);
+  writeCoins(total, true);
   queueDelta(add);
   return total;
 }
@@ -125,10 +125,13 @@ function spendCoins(amount) {
   return true;
 }
 
-// Calls listener(total) on every wallet change (also from other tabs); returns an unsubscribe function.
-function subscribeCoins(listener) {
-  const onChange = () => listener(readCoins());
-  const onStorage = e => { if (e.key === null || String(e.key).indexOf(COINS_KEY) === 0) onChange(); };
+// Account sync and storage events update the balance without triggering the earning callback.
+function subscribeCoins(listener, onEarned) {
+  const onChange = event => {
+    listener(readCoins());
+    if (onEarned && event.detail.earned) onEarned();
+  };
+  const onStorage = e => { if (e.key === null || String(e.key).indexOf(COINS_KEY) === 0) listener(readCoins()); };
   window.addEventListener(CHANGE_EVENT, onChange);
   window.addEventListener('storage', onStorage);
   return () => {

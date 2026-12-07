@@ -61,9 +61,9 @@ function start(p, arena, settings, now) {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
     return seed / 2 ** 32;
   };
-  // DPS practice measures against the base rules, whatever difficulty the practice player carries.
+  // DPS practice measures against the fixed baseline, whatever difficulty the practice player carries.
   arena.pveRules = rules.BASE_RULES;
-  arena.enemyHpScale = rules.BASE_RULES.enemyHp * hp;
+  arena.enemyHpScale = arena.pveRules.enemyHp * hp;
   arena.enemyMoveScale = speed;
   arena.enemyAttackScale = attack;
   arena.dps = run;

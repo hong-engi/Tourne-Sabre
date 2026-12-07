@@ -32,7 +32,7 @@ const methods={
   // Dash trail augments are laid once the dash lands, from the start to where the knight
   // really stopped, so steered and highway dashes leave the trail on the road they took.
   dashPathAt(ctx,run){
-    const own=ctx.mod.own,dash=rules.SKILLS.find(s=>s.id==='dash'),from={x:ctx.origin.x,y:ctx.origin.y},sk=ctx.sk;
+    const own=ctx.mod.own,dash=rules.SPELLS.find(s=>s.id==='blink'),from={x:ctx.origin.x,y:ctx.origin.y},sk=ctx.sk;
     let ms=dash.duration;
     if (own.highwayDash) {
       const v=V.highwayDash;
@@ -44,10 +44,11 @@ const methods={
       run(Object.assign({},ctx,{now:t,origin:from,pos:{x:p.x,y:p.y},dx,dy}),Math.max(40,Math.round(len)));
     }});
   },
-  // 분신 돌격대: the other five 60° headings each get a clone dash of the same reach.
+  // 분신 돌격대: 5 clones dash in a forward fan while the player stands still.
   dashSquadCast(ctx){
-    const v=V.dashSquad,dash=rules.SKILLS.find(s=>s.id==='dash'),len=Math.round(dash.distance*ctx.mod.momentum+dash.lungeReach);
-    for (let k=1;k<=v.clones;k++) this.addZone(ctx,'dashSquad',{look:'dashSquad',shape:'line',at:'origin',angle:k*TAU/(v.clones+1),len,w:v.width,delay:120,power:v.power,last:500,tag:'squad'},{aug:true});
+    const v=V.dashSquad,dash=rules.SPELLS.find(s=>s.id==='blink'),len=Math.round(dash.distance*ctx.mod.momentum+dash.lungeReach);
+    const step=(v.spreadDeg||100)*Math.PI/180/Math.max(1,v.clones-1),mid=(v.clones-1)/2;
+    for (let i=0;i<v.clones;i++) this.addZone(ctx,'dashSquad',{look:'dashSquad',shape:'line',at:'origin',angle:(i-mid)*step,len,w:v.width,delay:60,power:v.power,last:550,tag:'squad'},{aug:true});
   },
   toyRelease(e){
     if (e) {e.tether=null;e.tetherBy=null;}

@@ -5,7 +5,7 @@ const rules=require('../../../frontend/src/gameRules');
 const {VARIANTS}=require('./variants');
 const V=rules.AUGMENT_VALS;
 const IGNITE=rules.SPELLS.find(s=>s.id==='ignite');
-const DASH=rules.SKILLS.find(s=>s.id==='dash');
+const DASH=rules.SPELLS.find(s=>s.id==='blink');
 // Bit order is shared with frontend/src/augmentProgress.js, which decodes the progress value.
 const DEVOUR_KINDS=['swift','frenzy','fire','frost','toxic','split','shadow','rift','shield','golden','giant'];
 // The cloud tick is a share of the owner's attack; the variant's own tick is for enemy clouds.

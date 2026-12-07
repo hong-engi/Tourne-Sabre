@@ -84,7 +84,7 @@ const skillDefs=Object.fromEntries(SKILLS.map(s=>[s.id,s]));
 const spellDefs=Object.fromEntries(SPELLS.map(s=>[s.id,s]));
 const BURSTS = {
   blinkStrike:{radius:V.blinkStrike.radius,power:V.blinkStrike.power,push:V.blinkStrike.push},
-  slam:skillDefs.slam,
+  slam:spellDefs.slam,
   aftershock:{radius:V.aftershock.radius,power:V.aftershock.power,push:V.aftershock.push},
 };
 const TURRET_DAMAGE=skillDefs.turret.damageScale;
@@ -314,7 +314,7 @@ function bladePoses(player,arena,now) {
     if (local==='back'&&mod.own.triBladeFormation) pose.power=V.triBladeFormation.backPower;
     // Without 분신 지휘 the turret only swings its sword; skill states stay with the knight.
     if(q.skillState&&typeof q.skillState==='object'&&!(turret&&!mod.own.turretCommand)){
-      pose.skillState={};for(const k of ['giant','fast','thrust','dash','whirl','ignite','twin']) if(q.skillState[k]&&kit.includes(k==='fast'?'accel':k==='whirl'?'reverse':k==='twin'?'twinBlade':k))pose.skillState[k]=true;
+      pose.skillState={};for(const k of ['giant','fast','thrust','dash','whirl','ignite','twin']) if(q.skillState[k]&&kit.includes(k==='fast'?'accel':k==='whirl'?'reverse':k==='twin'?'twinBlade':k==='dash'?'blink':k))pose.skillState[k]=true;
       if(Number.isFinite(q.skillState.reverseToken))pose.skillState.reverseToken=q.skillState.reverseToken;
       if(Number.isFinite(q.skillState.top))pose.skillState.top=Math.max(0,Math.min(1,q.skillState.top));
       for(const k of ['heavy','outer','edge','voidReady','fixed','counter','walk','mainThrow','whip','drill','bloodSword','ccwDmg','boomDmg','stepOff','bloodMax','silentStorm','whirlLast'])if(q.skillState[k]===true)pose.skillState[k]=true;
@@ -388,7 +388,7 @@ function healFactor(player,mod) {
 // AI bookkeeping the client never reads (timers, internal targets, movement
 // parts). It stays on the server so each 20Hz state stays small; telegraphs
 // and shot paths are drawn by the client from phase/aim and velocity.
-const SERVER_ONLY=new Set(['waveCast','thrustStart','saintDashHits','saintDashLeft','ventHazard','ventFrom','ventSweep','sparkAt','slagAt','mortarReady','eruptReady','hugSince','shockReady','secondPathAt','knotAngle','bossEgg','burnBy','burnDamage','burnTick','name','level','xp','power','contact','seed','path','leapFromX','leapFromY','phaseUntil','nextAttack','speedScale','nextShot','moveVx','moveVy','pushVx','pushVy',
+const SERVER_ONLY=new Set(['shellShot','waveCast','thrustStart','saintDashHits','saintDashLeft','ventHazard','ventFrom','ventSweep','sparkAt','slagAt','mortarReady','eruptReady','hugSince','shockReady','secondPathAt','knotAngle','bossEgg','burnBy','burnDamage','burnTick','name','level','xp','power','contact','seed','path','leapFromX','leapFromY','phaseUntil','nextAttack','speedScale','nextShot','moveVx','moveVy','pushVx','pushVy',
   'saintDashReadyAt','saintResumeSpin','guardPursuitLength','pursuitReadyAt',
   'staggerUntil','basicSwordRecoilUntil','reverseKnock','reverseStunUntil','weightReadyAt','hopVx','hopVy','nextHop','recoveringMovement','chargeElapsed','chargeFromX','chargeFromY','ramp','leapToX','leapToY','fieldSlowed',
   'leapStart','tpAt','pulseAt','motherId','hatchAt','keepAfterParent','dashX','dashY','spiralR','fullHp','coreContact','trailAt','buildX','buildY',
@@ -425,7 +425,7 @@ class EnemyArena {
   constructor(random = Math.random, options = {}) {
     this.random = random;
     this.mode = options.mode === 'pvp' ? 'pvp' : 'pve';
-    // Live PvE runs choose a difficulty; PvP, Lab and simulation arenas use the base rules.
+    // Live PvE runs choose a difficulty; PvP, Lab and simulation arenas use the fixed baseline.
     this.pveRules = this.mode === 'pve' && options.difficulty != null ? PVE_DIFFICULTIES[normalizeDifficulty(options.difficulty)] : BASE_RULES;
     this.enemyHpScale = this.pveRules.enemyHp;
     this.nearbyRadius = options.nearbyRadius || 1200;
@@ -3563,7 +3563,7 @@ class EnemyArena {
       scale*=combo.scale;
     } else if (burst.kind==='slam') {
       if (!kitFor(player).includes('slam') || (!this.noCooldown&&now<(castState.burstAt.slam||0))) return;
-      castState.burstAt.slam=now+SKILLS.find(s=>s.id==='slam').cooldown*mod.hasteCooldown*mod.slamCooldown*.8;
+      castState.burstAt.slam=now+SPELLS.find(s=>s.id==='slam').cooldown*mod.spellCooldown*mod.slamCooldown*.8;
     }
     if (burst.kind==='slam') {
       if (mod.aftershock) for (const delay of [V.aftershock.firstMs,V.aftershock.secondMs]) {
@@ -3643,11 +3643,14 @@ class EnemyArena {
       const interval=e.type==='splitter'?SPLITTER_HOP_MS:MITE_HOP_MS;
       row.hopProgress=wire(Math.max(0,Math.min(1,(now-e.nextHop+interval)/Math.min(420,interval))));
     }
+    // Leech and storm chick hop every 400ms while circling; the client squashes and lifts them on it.
+    if ((e.type==='leech'||e.type==='chick')&&e.nextHop&&(e.phase==='hunt'||e.phase==='recover'))
+      row.hopProgress=wire(Math.max(0,Math.min(1,(now-e.nextHop+400)/400)));
     if (now<(e.exhaustUntil||0)) row.exhausted=true;
     if (now<(e.commandMarkUntil||0)) row.commandMarked=true;
     const remaining=until=>Math.max(0,Math.round(until-now));
     if (e.infightUntil>now&&!e.tier) row.infightingLeft=remaining(e.infightUntil);
-    if (e.type==='herald'&&(e.phase==='signal'||e.arriveAt)) row.hopProgress=wire((now/300)%1);
+    if (e.type==='herald'&&e.arriveAt&&e.phase!=='signal') row.hopProgress=wire((now/300)%1);
     if (e.splitChild) {
       row.splitChild=1;row.splitKickAngle=Math.atan2(e.pushVy||0,e.pushVx||1);
       if (e.invulnUntil>now) row.splitInvulnLeft=remaining(e.invulnUntil);

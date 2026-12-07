@@ -41,6 +41,7 @@ function applyScores(account) {
 
 export function useAccount(enabled) {
   const [config, setConfig] = useState(null);
+  const [coinsReady, setCoinsReady] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [syncError, setSyncError] = useState(false);
@@ -55,6 +56,7 @@ export function useAccount(enabled) {
       setConfig(status);
       setError('');
     } catch {
+      setCoinsReady(true);
       setError('계정 서비스에 연결할 수 없습니다.');
     }
   }, []);
@@ -92,10 +94,12 @@ export function useAccount(enabled) {
 
   const id = config?.account?.id ?? null;
   const loaded = config !== null;
+  const coinAccount = config?.account;
   useEffect(() => {
-    // Wait for the first account answer so a signed-in player's coins never show the guest wallet.
-    if (loaded) bindCoinAccount(config.account || null);
-  }, [loaded, config?.account]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (!loaded) return;
+    bindCoinAccount(coinAccount || null);
+    setCoinsReady(true);
+  }, [loaded, coinAccount]);
   useEffect(() => {
     if (!id) return;
     setSyncError(false);
@@ -146,7 +150,7 @@ export function useAccount(enabled) {
     return improved;
   };
 
-  return {config, id, busy, error, syncError, signIn, signOut, retry: id ? () => sync(id) : load, saveBest};
+  return {config, id, coinsReady, busy, error, syncError, signIn, signOut, retry: id ? () => sync(id) : load, saveBest};
 }
 
 function loadGoogle() {

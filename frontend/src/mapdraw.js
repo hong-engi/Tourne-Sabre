@@ -135,8 +135,9 @@ const {hazardForces}=require('./hazardGeometry');
 const {weaponSpriteWidth,localBladeRects,orbitalBladePose,bladeHazardType,hazardBladePose,shotBladePose}=require('./enemyWeaponGeometry');
 const {mainWeaponType,playerWeaponType,playerWeaponFrame,sabreSlices,preparePlayerWeapon}=require('./playerWeaponGeometry');
 const {drawDefenseFx}=require('./defenseFx');
+const {frameFor:enemyMotionFrame,applyBodyMotion,trackEnemyMotion,drawEnemyMotionFx,phaseAge:enemyPhaseAge}=require('./enemyMotion');
 const {drawShieldBubble,drawShieldShatter}=require('./shieldFx');
-const {chargeTelegraph,modifiers,AUGMENT_VALS,SKILLS,prismBoomerangColors}=require('./gameRules');
+const {chargeTelegraph,modifiers,AUGMENT_VALS,SKILLS,SPELLS,prismBoomerangColors}=require('./gameRules');
 // Colour of a shot the player sent back (반사): its owner's colour.
 function shotTint(shot,me){
   if(shot.owner!=='player')return null;
@@ -1135,7 +1136,7 @@ function dashArc(ctx,p){
   const d=p.skills?.dash;
   if(!d||!p.combatState?.dash)return;
   const dir=p.skills.direction||1,canvas=a=>-Math.PI/2-a;
-  const sweep=SKILLS.find(s=>s.id==='dash').sweepHalfAngle;
+  const sweep=SPELLS.find(s=>s.id==='blink').sweepHalfAngle;
   // The main sword and every extra sword orbiting the player (back blade,
   // twin, storm, nebula…) sweep their own crescent, offset by their angle.
   const swords=[{off:0,sw_r:p.sw_r,sw_h:p.sw_h}];
@@ -1212,8 +1213,8 @@ function knightDashPose(player, time, reduced) {
   const state = player.skills;
   if (!state || !knightArtReady('knightDash')) return null;
   const at = state.pauseAt ?? time;
-  const dashStart = state.castAt?.dash;
-  const dashEnd = state.until?.dash;
+  const dashStart = state.castAt?.blink ?? state.castAt?.dash;
+  const dashEnd = state.spellUntil?.blink ?? state.until?.dash;
   const classic = state.dash && !player.combatState?.thrust && dashStart <= at && at < dashEnd;
   const move = classic ? {dir:state.dash.dir, start:dashStart, ms:dashEnd - dashStart} : state.book?.moves;
   if (!move || !(move.start <= at && at < move.start + move.ms)) return null;
@@ -2814,7 +2815,7 @@ const UPRIGHT_ENEMIES=new Set([
   'warden','gatekeeper','duelist','alchemist','pendulum','clockhand','clockJudge','bellows',
   'valveKnight','scrapCaptain','knotstump','rootlet','bladedancer','smith','scrapper','gardener','bogroot','sapling',
   'sabreSentinel','slagWarden','ventKeeper','rootBinder','sporeShepherd','gateMarshal','echoDrummer',
-  'windCaller','mortarHermit','rubbleGuard','plateStriker','forgeTurret','swordsaint','maestro','rootcrown',
+  'bomber','windCaller','mortarHermit','rubbleGuard','plateStriker','forgeTurret','swordsaint','maestro','rootcrown',
 ]);
 function drawOrder(list){
   if(!list.some(e=>e.type==='segment'))return list;
@@ -3059,7 +3060,11 @@ function enemySheetPose(e,art,time,reduced,statusTime){
   const offset=(Number(String(e.id).split('-').pop())||0)*73;
   const actionAge=Number.isFinite(e.bodyActionAt)?statusTime-e.bodyActionAt:-1;
   let frame=0;
-  if(art==='charger'){
+  // Per-enemy frame meaning lives in enemyMotion.js; the branches below are older special cases.
+  const custom=enemyMotionFrame(e,selected,spec,time,statusTime,reduced,offset);
+  if(custom!=null){
+    frame=custom;
+  }else if(art==='charger'){
     if(e.phase==='charge')frame=reduced?1:Math.floor((time+offset)/240)%2;
     else if(e.phase==='windup')frame=0;
     else frame=2;
@@ -3089,14 +3094,15 @@ function enemySheetPose(e,art,time,reduced,statusTime){
     else if(!reduced&&e.phase==='hunt'&&Math.hypot(e.vx||0,e.vy||0)>1)frame=Math.floor((time+offset)/220)%2*2;
   }else if(art==='egg'&&e.hatchLeft!=null){
     frame=effectFrame(spec,Math.max(0,spec.duration-e.hatchLeft),{reduced});
-  }else if(actionAge>=0&&actionAge<spec.duration){
+  }else if(spec.mode!=='loop'&&actionAge>=0&&actionAge<spec.duration){
     frame=effectFrame(spec,actionAge,{reduced});
   }else if(spec.mode==='loop'){
     frame=enemyWalkFrame(e,spec,time,offset,reduced);
   }
-  return {key,frame,frames:spec.frames};
+  return {key,frame:Math.max(0,Math.min(spec.frames-1,frame)),frames:spec.frames};
 }
-const RUSH_TRAIL_MS=520,RUSH_COLORS=['#5ef2ff','#ff5ee8','#a6ff6e'];
+// Enemy dash afterimages stay in the enemy red/gold family (docs/EFFECT_DESIGN.md 4).
+const RUSH_TRAIL_MS=520,RUSH_COLORS=['#ff6a5a','#ffd070','#fff0d8'];
 const silhouetteTrails=new Map();
 function silhouetteTrail(ctx,key,active,pos,pose,drawW,drawH,origin,time,reduced,{ms,colors,alpha}){
   let trail=silhouetteTrails.get(key);
@@ -3126,6 +3132,17 @@ function drawRushTrail(ctx,e,me,size,time,reduced,bodyPose){
   const drawn=enemySpriteExtent('swordsaint',e.r);
   silhouetteTrail(ctx,e.id,e.phase==='dash',e,bodyPose||{key:'swordsaint'},drawn*2,drawn*2,{x:size.width/2-me.pos.x,y:size.height/2-me.pos.y},time,reduced,
     {ms:RUSH_TRAIL_MS,colors:RUSH_COLORS,alpha:.55});
+}
+// Upright dashers leave a fading red afterimage of their own sprite.
+const DASH_TRAIL={duelist:e=>e.phase==='dash',gatekeeper:e=>e.phase==='enrageDash'||e.phase==='guardRush',
+  chick:e=>e.phase==='lunge',
+  sculptor:e=>e.phase==='pushDash'};
+function drawDashTrail(ctx,e,art,me,size,time,reduced,bodyPose){
+  const active=DASH_TRAIL[e.type];
+  if(!active)return;
+  const drawn=enemySpriteExtent(art,e.r);
+  silhouetteTrail(ctx,`dash:${e.id}`,active(e),e,bodyPose||{key:sprites[art]?art:'enemy'},drawn*2,drawn*2,
+    {x:size.width/2-me.pos.x,y:size.height/2-me.pos.y},time,reduced,{ms:320,colors:RUSH_COLORS,alpha:.4});
 }
 // 변칙 개체 (server `variant`): a sprite tint plus particles drawn on the body,
 // never a ring around it (docs/EFFECT_DESIGN.md).
@@ -3742,8 +3759,10 @@ function drawEnemyBody(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), 
     return;
   }
   const art = enemyArtKey(e);
+  trackEnemyMotion(e,debuffNow,reduced);
   const bodyPose=enemySheetPose(e,art,time,reduced,debuffNow);
   if (e.type === 'swordsaint') drawRushTrail(ctx, e, me, size, time, reduced,bodyPose);
+  else drawDashTrail(ctx,e,art,me,size,time,reduced,bodyPose);
   if(offscreen)return;
   drawBossArrival(ctx,e,x,y,time,reduced);
   if(e.maestroPhantom)drawPhantomLink(ctx,e,me,size,time,reduced);
@@ -3922,6 +3941,7 @@ function drawEnemyBody(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), 
     }
     ctx.restore();
   }
+  drawEnemyMotionFx(ctx,e.id,x-e.x,y-e.y,debuffNow,'ground');
   ctx.save(); ctx.translate(x,y);
   const variantFrame=isVariant?drawVariantBack(ctx,e,time,reduced):null;
   const element=ELEMENT_TINT[e.variant];
@@ -3997,11 +4017,13 @@ function drawEnemyBody(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), 
     const angle=Math.atan2(e.vy||0,e.vx||0),distance=e.r*.42;
     paintProcessedEffect(ctx,'stormGlideShear',-Math.cos(angle)*distance,-Math.sin(angle)*distance,e.r*3.3,time,{reduced,angle});
   }
-  const spearDraw=e.type!=='lancer'?0:!e.unarmed?1:!reduced&&e.phase==='recover'&&Number.isFinite(e.spearReadyAt)
+  // The spear stays in hand through the windup (pulled back) until the throw.
+  const spearDraw=e.type!=='lancer'?0:(!e.unarmed||e.phase==='windup')?1:!reduced&&e.phase==='recover'&&Number.isFinite(e.spearReadyAt)
     ?Math.max(0,Math.min(1,1-(e.spearReadyAt-debuffNow)/LANCER_SPEAR_DRAW_MS)):0;
   if(spearDraw>0){
     const pixel=(e.spearReach??LANCER_HELD_REACH)/(62-4);
     ctx.save();ctx.rotate((e.facing||0)+Math.PI/2);
+    if(e.phase==='windup'&&!reduced)ctx.translate(0,10*Math.min(1,enemyPhaseAge(e,debuffNow)/450));
     if(spearDraw<1){
       // Hide the part of the spear still inside the body as it slides forward.
       ctx.beginPath();ctx.rect(-8*pixel,-62*pixel,15*pixel,66*pixel);ctx.clip();
@@ -4079,6 +4101,7 @@ function drawEnemyBody(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), 
     ctx.translate(0,-lift*(e.type==='mite'?7:11));
     ctx.scale(1+squash,1-squash);
   }
+  applyBodyMotion(ctx,e,time,debuffNow,reduced);
   const moving=Math.hypot(e.vx||0,e.vy||0)>1;
   if(e.type==='lantern'&&e.phase==='closed')ctx.globalAlpha=.75;
   if(e.type==='flea'){
@@ -4092,14 +4115,21 @@ function drawEnemyBody(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), 
     }else if(!reduced){
       // Walking upright bodies bob a little instead of rocking side to side. The bob
       // grows with speed, so physics jitter near standstill never makes the head nod.
-      const walk=Math.min(1,Math.max(0,(Math.hypot(e.vx||0,e.vy||0)-12)/48));
-      if(walk>0)ctx.translate(0,-Math.abs(Math.sin(time/150+(e.seed||0)))*1.6*walk);
+      // One-frame bodies have no walk cycle, so they step harder and rock a little.
+      const still=!enemySheetArt[art]||enemySheetArt[art].frames<2;
+      const walk=Math.min(1,Math.max(0,(Math.hypot(e.vx||0,e.vy||0)-(still?4:12))/(still?30:48)));
+      if(walk>0){
+        const step=time/(still?170:150)+(e.seed||0);
+        ctx.translate(0,-Math.abs(Math.sin(step))*(still?2.6:1.6)*walk);
+        if(still)ctx.rotate(Math.sin(step)*.045*walk);
+      }
     }
     if(e.type==='shroom'&&e.tpProgress!=null&&e.tpProgress<.6){const s=Math.max(.01,(e.tpProgress-SHROOM_HIDE)/(.6-SHROOM_HIDE));ctx.scale(s,s);}
   }else if(e.type==='resobell'){
-    if(!reduced)ctx.rotate(time/240);
+    // The resonance bell swings on its sheet frames instead of spinning.
   }else if(e.type==='egg'){
-    if(!reduced)ctx.rotate(Math.sin(time/90+(e.seed||0))*.14);
+    // The egg trembles harder as it nears hatching.
+    if(!reduced)ctx.rotate(Math.sin(time/90+(e.seed||0))*(.03+.13*Math.max(0,1-(e.hatchLeft??0)/1500)));
   }else{
     // Turning enemies show their real facing; attackers face their locked aim.
     const facing=e.variant==='shield'?e.shieldAngle??e.facing:e.facing;
@@ -4149,7 +4179,7 @@ function drawEnemyBody(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), 
     }
     if((e.type==='leech'||e.type==='chick')&&(e.lunging||e.phase==='lunge')){
       ctx.save();ctx.globalAlpha*=.48;
-      spriteSilhouette(ctx,bodyPose?.key||'leech',-drawn,-drawn,drawn*2,drawn*2,'#9ee6ff',bodyPose?.frame,bodyPose?.frames);
+      spriteSilhouette(ctx,bodyPose?.key||(sprites[art]?art:'leech'),-drawn,-drawn,drawn*2,drawn*2,'#9ee6ff',bodyPose?.frame,bodyPose?.frames);
       ctx.restore();
     }
     if(e.type==='sickler'&&!e.unarmed){
@@ -4168,6 +4198,7 @@ function drawEnemyBody(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), 
   drawDecoyMiss(ctx,e.r,decoyMissFade,reduced);
   drawMaskSwapImpact(ctx,e,reduced);
   drawSplitProtection(ctx,e,reduced);
+  drawEnemyMotionFx(ctx,e.id,x-e.x,y-e.y,debuffNow,'air');
   if(e.superconductContactLeft>0){
     const duration=effectArt.elementalReaction.duration;
     paintProcessedEffect(ctx,'elementalReaction',0,0,e.r*2.5,duration-e.superconductContactLeft,{group:2,reduced});

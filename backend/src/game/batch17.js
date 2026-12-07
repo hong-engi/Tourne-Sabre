@@ -253,12 +253,7 @@ const methods={
     const t=this.enemies.filter(e=>e.hp>0&&!e.part&&near(e,p)<700).sort((a,b)=>near(a,p)-near(b,p))[0],d=t?near(t,p)||1:1;
     const dx=t?(t.x-p.x)/d:0,dy=t?(t.y-p.y)/d:-1,clientPicks=[];
     for (const spell of picks) {
-      if (spell.id==='barrier') {
-        const duration=spell.duration*(mod.own.barrierReflector?V.barrierReflector.durationScale:1);
-        this.giveShield({sk,player:p,now},spell.amount*H(p),duration);
-        if (mod.own.barrierReflector) p.reflectUntil=Math.max(p.reflectUntil||0,now+duration);
-        this.spellHooks(p,'barrier',now);
-      } else if (['heal','ignite','exhaust','smite'].includes(spell.id)) {
+      if (['heal','ignite','exhaust','smite'].includes(spell.id)) {
         this.castSpell(p,spell.id,now);
       } else if (rules.specFor(spell.id)) {
         sk.rouletteNow=spell.id;

@@ -100,7 +100,7 @@ export function boomerangOut(player,now) {
   return !!b&&(!!b.pp||now<b.start+boomerangMs(modifiers(player.augments)));
 }
 // 이 스킬들은 같은 검 하나로 동작하므로, 겹쳐 쓰면 서로의 검 동작을 덮어쓴다.
-const SWORD_ACTIVES=['thrust','boomerang','reverse','dash','iaido'];
+const SWORD_ACTIVES=['thrust','boomerang','reverse','iaido'];
 function swordBusy(player,id,now) {
   if (!SWORD_ACTIVES.includes(id)) return false;
   const until=(player.skills&&player.skills.until)||{};
@@ -446,6 +446,8 @@ function highwayReach(player) {
   const f=(player.skills&&player.skills.facing)||{x:0,y:-1},len=Math.hypot(f.x,f.y)||1;
   return dashReach(player.pos.x,player.pos.y,f.x/len,f.y/len,player.mode,V.highwayDash.maxDistance,player.r||25);
 }
+const blinkDef=()=>SPELLS.find(s=>s.id==='blink');
+const slamDef=()=>SPELLS.find(s=>s.id==='slam');
 function accelSpin(mod,s,now) {
   const own=mod.own,end=s.until.accel||0;
   const scale=(own.whirlwindSaw?V.whirlwindSaw.spinScale:skillDef('accel').spinScale)+(own.mainspring?(s.springActive||0)*V.mainspring.spin:0);
@@ -471,7 +473,7 @@ function cooldownOf(player,id) {
 function durationOf(player,id,now) {
   const mod=modifiers(player.augments),ts=mod.own.timeSplitter?V.timeSplitter.durationScale:1;
   if (id==='reverse') return mod.own.merryGoRound?V.merryGoRound.durationMs:reverseSpinMs(player,now)*reverseTurns(mod);
-  if (id==='dash'&&mod.own.highwayDash) return Math.max(skillDef(id).duration,Math.round(highwayReach(player)/V.highwayDash.speed*1000));
+  if (id==='blink'&&mod.own.highwayDash) return Math.max(blinkDef().duration,Math.round(highwayReach(player)/V.highwayDash.speed*1000));
   if (id==='giant') return Math.round(mod.giantDuration*ts);
   if (id==='accel') return Math.round((mod.own.whirlwindSaw?V.whirlwindSaw.durationMs:skillDef(id).duration-(mod.own.tempest?V.tempest.durationCutMs:0))*ts);
   if (id==='twinBlade') return Math.round(Math.max(skillDef(id).duration,mod.own.bladeDanceCycle?V.bladeDanceCycle.durationMs:0,mod.own.myriadBladeDance?V.myriadBladeDance.durationMs:0)*ts);
@@ -544,7 +546,7 @@ function castSpell(player,spell,now) {
   // Expansion spells run through the shared skill book.
   if (specFor(spell.id)) return castBook(player,spell.id,now);
   if (!player.noCooldown && now<(s.spellCooldowns[spell.id]||0)) return false;
-  const spellCd=spell.cooldown*(spell.id==='blink'?mod.blinkCooldown:spell.id==='ghost'?mod.ghostCooldown:spell.id==='ignite'?mod.igniteCooldown:1)*mod.spellCooldown;
+  const spellCd=spell.cooldown*(spell.id==='blink'?mod.blinkCooldown:spell.id==='slam'?mod.slamCooldown:spell.id==='ghost'?mod.ghostCooldown:spell.id==='ignite'?mod.igniteCooldown:1)*mod.spellCooldown;
   if (spell.id==='blink'&&mod.own.blinkCharge&&!player.noCooldown) {
     const c=blinkCharges(player,now,spellCd);
     if (c.left<=0) return false;
@@ -554,14 +556,39 @@ function castSpell(player,spell,now) {
   s.spellUntil[spell.id]=now+spell.duration+(spell.id==='ignite'&&mod.own.burningWeakness?Math.round(spell.duration*V.burningWeakness.durationBonus):0);
   castClassic(player,spell.id,now,{x:player.pos.x,y:player.pos.y});
   if (spell.id==='blink') {
-    // 돌격 is a fast invulnerable dash; the server shoves the path and bounces shots.
-    const from={x:player.pos.x,y:player.pos.y},to={x:from.x+s.facing.x*spell.distance,y:from.y+s.facing.y*spell.distance};
-    startDash(player,spell.distance,spell.duration,now);
-    s.dashInvulnerableUntil=Math.max(s.dashInvulnerableUntil||0,now+spell.duration+spell.invulnerabilityTailMs);
+    const from={x:player.pos.x,y:player.pos.y};
+    const blinkDur=mod.own.highwayDash?Math.max(spell.duration,Math.round(highwayReach(player)/V.highwayDash.speed*1000)):spell.duration;
+    const dist=mod.own.highwayDash?highwayReach(player):spell.distance*mod.momentum;
+    const to={x:from.x+s.facing.x*dist,y:from.y+s.facing.y*dist};
+    s.spellUntil.blink=now+blinkDur;
+    s.castAt.blink=now;
+    s.dashInvulnerableUntil=Math.max(s.dashInvulnerableUntil||0,now+mod.dashInvulnerable);
+    if (mod.pursuitDash) {s.pursuitUntil=now+V.pursuitDash.durationMs;s.pursuitMove=V.pursuitDash.movement;}
+    if (mod.own.dashSquad) {
+      s.dash=null;
+    } else {
+      s.dash={from,dir:{...s.facing},dist,done:0,angle:angleFacing(s.facing),dur:blinkDur};
+    }
     s.lastBlink={from,to,at:now};
     if (mod.own.blinkReturn) s.blinkReturn={x:from.x,y:from.y,until:now+V.blinkReturn.windowMs};
     if (mod.blinkStrike) s.bursts.push({kind:'blinkStrike',x:to.x,y:to.y});
     if (mod.mirror || mod.mirrorDash) spawnClone(player,from,now);
+  }
+  if (spell.id==='slam') {
+    const at={x:player.pos.x,y:player.pos.y};
+    const leap=mod.own.leapSlam&&!mod.own.chargedSlam;
+    if (mod.own.chargedSlam) {
+      const v=V.chargedSlam;
+      s.slamChargeAt=now+v.chargeMs;
+      s.pursuitUntil=Math.max(s.pursuitUntil,now+v.chargeMs);s.pursuitMove=v.movement;
+    } else if (leap) {
+      startDash(player,V.leapSlam.dist,V.leapSlam.ms,now);
+      s.slamChargeAt=now+V.leapSlam.ms;s.slamLeap=true;
+    } else s.bursts.push({kind:'slam',...at});
+    if (mod.aftershock&&!mod.own.chargedSlam&&!leap) {
+      s.aftershocks.push({at:now+V.aftershock.firstMs,...at},{at:now+V.aftershock.secondMs,...at});
+      s.aftershocks.sort((a,b)=>a.at-b.at);
+    }
   }
   return true;
 }
@@ -710,21 +737,6 @@ function activateSkill(player,code,now,passiveReverse=false) {
     if (s.boomWild==='dud'&&!player.noCooldown) {
       const left=(s.cooldowns.boomerang||0)-now;
       if (left>0) s.cooldowns.boomerang=now+left*(1-V.wildBoomerang.dudRefund);
-    }
-  }
-  if (id==='slam') {
-    const leap=mod.own.leapSlam&&!mod.own.chargedSlam;
-    if (mod.own.chargedSlam) {
-      const v=V.chargedSlam;
-      s.slamChargeAt=now+v.chargeMs;
-      s.pursuitUntil=Math.max(s.pursuitUntil,now+v.chargeMs);s.pursuitMove=v.movement;
-    } else if (leap) {
-      startDash(player,V.leapSlam.dist,V.leapSlam.ms,now);
-      s.slamChargeAt=now+V.leapSlam.ms;s.slamLeap=true;
-    } else s.bursts.push({kind:'slam',...at});
-    if (mod.aftershock&&!mod.own.chargedSlam&&!leap) {
-      s.aftershocks.push({at:now+V.aftershock.firstMs,...at},{at:now+V.aftershock.secondMs,...at});
-      s.aftershocks.sort((a,b)=>a.at-b.at);
     }
   }
   // 분신 지휘: the turret copies the caster's skills, excluding recursive summons.
@@ -1138,7 +1150,7 @@ export function updateWeapon(player,now,dt,serverTime=Date.now()) {
     if (t>=1) s.kick=null;
   }
   const on=id=>now<(s.until[id] || 0);
-  const giant=on('giant'),fast=on('accel'),thrust=on('thrust'),whirl=on('reverse'),dashing=on('dash')&&!!s.dash,twin=on('twinBlade');
+  const giant=on('giant'),fast=on('accel'),thrust=on('thrust'),whirl=on('reverse'),dashing=now<(s.spellUntil.blink||0)&&!!s.dash,twin=on('twinBlade');
   const dashSwing=!!s.dash&&(dashing||s.dash.done<s.dash.dist);
   let dashPath;
   const dashInvulnerable=now<(s.dashInvulnerableUntil||0);
@@ -1238,7 +1250,7 @@ export function updateWeapon(player,now,dt,serverTime=Date.now()) {
   player.sw_r=aug.orbit>1?aug.orbit*((player.r||PLAYER_BASE.r)+bladeOrbit(player.sw_h))-(player.r||PLAYER_BASE.r):bladeOrbit(player.sw_h);
   const cycloneDamage=whirl&&!thrust&&!dashSwing?mod.cycloneDamage:1;
   const twinPower=mod.own.twinBladeMerge?V.twinBladeMerge.damageScale:mod.twinScale||skillDef('twinBlade').damageScale;
-  player.attackMultiplier=(thrust?skillDef('thrust').damageScale*mod.pierce:dashSwing?skillDef('dash').damageScale*mod.momentumDamage:giant?skillDef('giant').damageScale:1)*(whirl&&!thrust&&!dashSwing?skillDef('reverse').damageScale:1)*topBoost*cycloneDamage*(twin?twinPower:1);
+  player.attackMultiplier=(thrust?skillDef('thrust').damageScale*mod.pierce:dashSwing?blinkDef().damageScale*mod.momentumDamage:giant?skillDef('giant').damageScale:1)*(whirl&&!thrust&&!dashSwing?skillDef('reverse').damageScale:1)*topBoost*cycloneDamage*(twin?twinPower:1);
   const spinSlow=1-(1-(player.hazardSlow||1))*.6;
   const baseSpin=PLAYER_BASE.swSpeedDeg*Math.PI/180;
   player.sw_speed=(whirl?s.direction*Math.PI*2/(revMs/1000):baseSpin*accelSpin(mod,s,now)*(giant&&mod.own.mountainSplitter?V.mountainSplitter.spinScale:1)*s.direction*spinModifier(player,mod,now)*spinBoost)*spinSlow;
@@ -1249,9 +1261,9 @@ export function updateWeapon(player,now,dt,serverTime=Date.now()) {
   } else if (dashSwing) {
     // Dash: lunge along the facing direction while the blade sweeps across
     // the front, from one side to the other in the spin direction.
-    const dash=skillDef('dash'),t=Math.min(1,1-(s.until.dash-now)/(s.dash.dur||dash.duration)),travel=s.dash.dist*(1-(1-t)**2);
+    const dash=blinkDef(),t=Math.min(1,1-((s.spellUntil.blink||0)-now)/(s.dash.dur||dash.duration)),travel=s.dash.dist*(1-(1-t)**2);
     if (!player.stationary) {
-      if (!mod.own.highwayDash) dashPath={x:player.pos.x,y:player.pos.y,progress:t,token:s.castAt.dash};
+      if (!mod.own.highwayDash) dashPath={x:player.pos.x,y:player.pos.y,progress:t,token:s.castAt.blink};
       player.pos.x+=s.dash.dir.x*(travel-s.dash.done);player.pos.y+=s.dash.dir.y*(travel-s.dash.done);
     }
     s.dash.done=travel;
@@ -1271,8 +1283,6 @@ export function updateWeapon(player,now,dt,serverTime=Date.now()) {
     if (t>=1) s.skate=null;
   }
   if (s.wasThrusting && !thrust && mod.mirror) spawnClone(player,player.pos,now);
-  // 거울 돌진: the clone stays where the dash started.
-  if (s.wasDashing && !dashing && mod.mirrorDash) spawnClone(player,dashFrom||player.pos,now);
   s.wasThrusting=thrust;s.wasDashing=dashing;
   if (s.slamChargeAt && now>=s.slamChargeAt) {
     s.slamChargeAt=0;
@@ -1597,7 +1607,7 @@ export function skillSnapshot(player,now) {
     const spell=spellFor(player,slot.code);
     if (!spell) return null;
     const patched=specFor(spell.id,player.augments);
-    const cd=(patched?patched.cooldown:spell.cooldown*(spell.id==='blink'?mod.blinkCooldown:spell.id==='ghost'?mod.ghostCooldown:1))*mod.spellCooldown;
+    const cd=(patched?patched.cooldown:spell.cooldown*(spell.id==='blink'?mod.blinkCooldown:spell.id==='slam'?mod.slamCooldown:spell.id==='ghost'?mod.ghostCooldown:1))*mod.spellCooldown;
     const activeRemaining=Math.max(0,(state.spellUntil[spell.id]||0)-now);
     const remaining=Math.max(0,(state.spellCooldowns[spell.id]||0)-now);
     const stock=spell.id==='blink'&&mod.own.blinkCharge&&!player.noCooldown?blinkCharges(player,now,cd):null;
@@ -1622,11 +1632,11 @@ function fxReach(spec) {
 function autoAimRange(player,id) {
   const mod=modifiers(player.augments),blade=(player.r||0)+(player.sw_r||0)+(player.sw_h||0);
   if (id==='thrust') return blade+skillDef('thrust').distance*mod.reach;
-  if (id==='dash') return skillDef('dash').distance*mod.momentum+blade;
+  if (id==='blink') return blinkDef().distance*mod.momentum+blade;
   if (id==='boomerang') return Math.min(650,skillDef('boomerang').distance*mod.longThrow)+blade;
   if (id==='giant') return (player.r||0)+(player.sw_r||0)+(player.sw_h||0)*skillDef('giant').lengthScale+40;
   if (id==='turret') return 400;
-  if (id==='slam') return skillDef('slam').radius;
+  if (id==='slam') return slamDef().radius;
   if (SELF_REACH[id]!=null) return blade+SELF_REACH[id];
   const spec=specFor(id,player.augments);
   if (spec) return fxReach(spec)||blade+120;
@@ -1649,7 +1659,7 @@ export function nextAutoCastCodes(player,autoCast,now,lastAutoCastAt={}) {
     if (item.id==='thrust' && item.active) continue;
     if (spec && spec.charges && item.active) continue;
     if (now-(lastAutoCastAt[item.code]||0)<250) continue;
-    const range=item.spell&&!['markShot'].includes(item.id)?null:autoAimRange(player,item.id);
+    const range=item.spell?null:autoAimRange(player,item.id);
     if (range!=null) {
       if (!aimNearest(player,range)) {
         if (volley&&!item.spell) extras.push(item);

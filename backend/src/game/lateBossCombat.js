@@ -6,6 +6,7 @@ const PURSUIT_COOLDOWN=5000;
 function createLateBossCombat({phase,stop,aimAt,turnToward,dmg,keepRange,chase,clamp}){
   function destination(A,e,x,y,r,from){return A.bossDestination(e,x,y,r,from);}
   function featherVolley(A,e,now,aim,homingDelay=200,turnRate=1.35){
+    e.bodyActionAt=now;
     const base=aim==null?(e.facing||0):aim;
     for(let i=-3;i<=3;i++){
       const a=base+i*18*DEG;
@@ -69,7 +70,7 @@ function createLateBossCombat({phase,stop,aimAt,turnToward,dmg,keepRange,chase,c
           l.windBrood=enraged;
         }
       }
-      e.phase='hunt';e.nextAttack=now+950;
+      e.bodyActionAt=now;e.phase='hunt';e.nextAttack=now+950;
     }
     if(e.phase==='rest'){
       stop(e);
@@ -412,6 +413,7 @@ function createLateBossCombat({phase,stop,aimAt,turnToward,dmg,keepRange,chase,c
       showAt,born:showAt,armAt,until:armAt,telegraph:true});
   }
   function glassBurst(A,e,now,angle){
+    e.bodyActionAt=now;
     const base=angle??e.facing??0;
     const mouth=e.r+8;
     A.addCombatEffect(e,'centipedeGlassFlash',now,160,{x:e.x+Math.cos(base)*mouth,y:e.y+Math.sin(base)*mouth,r:50,angle:base});

@@ -3,7 +3,7 @@ const rules=require('../../../frontend/src/gameRules');
 const {preparePlayerAttackWeapon}=require('../../../frontend/src/playerWeaponGeometry');
 const V=rules.AUGMENT_VALS;
 const {modifiers}=rules;
-const SERVER_SPELLS=new Set(['heal','barrier','ignite','exhaust','smite']);
+const SERVER_SPELLS=new Set(['heal','ignite','exhaust','smite']);
 const def=id=>rules.SKILLS.concat(rules.SPELLS).find(s=>s.id===id);
 const near=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const H=p=>p.hpmax||100;

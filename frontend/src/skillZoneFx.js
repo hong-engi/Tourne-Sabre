@@ -1147,12 +1147,22 @@
           sword(ctx,Math.max(0,travel-60),0,Math.PI/2,60,ink(.95));
   }
 
-  function windLine(q,f){
-    const ctx=q.ctx,t=q.t,ink=q.ink,reduced=q.reduced,paintFx=q.paintFx;const len=f.len,w=f.w,fade=f.fade;
-        ctx.fillStyle=ink(.08*fade);ctx.fillRect(0,-w/2,len,w);
-        const n=Math.max(2,Math.round(len/60));
-        for(let i=0;i<n;i++)if(!paintFx?.(ctx,'windWispAnimation',len*(i+.5)/n,0,Math.min(56,w*1.6),t.active+i*80,{reduced}))
-          line(ctx,len*i/n+6,0,len*(i+1)/n-6,0,ink(.5*fade),2);
+  function windFanCone(q,f){
+    const ctx=q.ctx,t=q.t,ink=q.ink,reduced=q.reduced,paintFx=q.paintFx;
+    const len=f.len||500,spread=f.spread||Math.PI/2,fade=f.fade;
+    const a0=-spread/2,a1=spread/2,phase=reduced?0:(t.active%500)/500;
+    ctx.save();
+    ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,len,a0,a1);ctx.closePath();
+    ctx.fillStyle=ink(.09*fade);ctx.fill();
+    for(let i=0;i<3;i++){
+      const p=(phase+i/3)%1,r=len*(.2+.8*p),alpha=fade*.55*(1-p);
+      arc(ctx,r,a0*.9,a1*.9,ink(alpha),4);
+    }
+    for(let k=-1;k<=1;k++){
+      const ang=k*spread*.28,dist=len*(.35+.45*((phase+(k+1)*.33)%1));
+      paintFx?.(ctx,'windWispAnimation',Math.cos(ang)*dist,Math.sin(ang)*dist,64,t.active+(k+1)*90,{reduced,alpha:fade*.85});
+    }
+    ctx.restore();
   }
 
   function turretEra(q){
@@ -1199,12 +1209,12 @@
     const age=-z.armIn,run=260,progress=Math.min(1,age/run),length=z.length||320,a=z.angle||0;
     const distance=length*(reduced?.75:1-(1-progress)**2);
     ctx.rotate(a);
-    ctx.globalAlpha*=Math.min(1,z.left/220);
-    ctx.lineCap='round';ctx.beginPath();ctx.moveTo(Math.max(0,distance-150),0);ctx.lineTo(distance,0);
-    ctx.lineWidth=Math.min(28,(z.width||90)*.38);ctx.strokeStyle='#819eff65';ctx.stroke();
-    ctx.lineWidth=4;ctx.strokeStyle='#e7f5ff';ctx.stroke();
+    ctx.globalAlpha*=Math.min(1,z.left/180);
+    ctx.lineCap='round';ctx.beginPath();ctx.moveTo(Math.max(0,distance-180),0);ctx.lineTo(distance,0);
+    ctx.lineWidth=Math.min(34,(z.width||96)*.42);ctx.strokeStyle='#8ce4ff88';ctx.stroke();
+    ctx.lineWidth=5;ctx.strokeStyle='#ffffff';ctx.stroke();
     ctx.translate(distance,0);ctx.rotate(-a);
-    q.ghost({mode:'squad',sweepAngle:-a-Math.PI/2+.9*(1-2*progress),blade:{w:28,h:84,r:48}});
+    q.ghost({mode:'squad',sweepAngle:-a-Math.PI/2+.9*(1-2*progress),blade:{w:32,h:92,r:50}});
     return true;
   }
   function swordStrikeRaw(q){
@@ -1781,11 +1791,19 @@
   def('eraOfSaw',reuse({circle:sawEra}));
   def('unlimitedBladeWorks',reuse({circle:bladeWorksEra}));
   def('eyeOfTyphoon cycloneTail',reuse({circle:tempestEra}));
-  def('windPath',reuse({line:windLine}));
+  def('windPath',reuse({cone:windFanCone}));
   def('emergencyBrake',reuse({boom:{key:'bombExplosion',filter:'hue-rotate(190deg) saturate(.55) brightness(1.35)'}}));
   def('overflowingCup',{tint:VIOLET,draw:circleOnly(instantDisc)});
   def('eraOfIaido eraOfCross tipMastery',{draw:plain});
   def('titanSteps',{tint:GOLD,draw:circleOnly(instantDisc)});
+  def('wallPrisonBurst',{tint:FROST,draw:circleOnly(instantDisc)});
+  def('igniteSpread',{tint:ORANGE,raw:q=>{
+    const {ctx,z,ink}=q,len=z.length||0,fade=clamp(z.left/230);
+    ctx.save();ctx.rotate(z.angle||0);
+    line(ctx,0,0,len,0,ink(.55*fade),3);
+    for(let i=0;i<7;i++)circle(ctx,len*i/6,Math.sin(i*4)*4,1.7,ink(.85*fade));
+    ctx.restore();return true;
+  }});
   def('wallPrisonBurst',{tint:FROST,draw:circleOnly(instantDisc)});
   def('igniteSpread',{tint:ORANGE,raw:q=>{
     const {ctx,z,ink}=q,len=z.length||0,fade=clamp(z.left/230);

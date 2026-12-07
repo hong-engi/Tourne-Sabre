@@ -62,7 +62,7 @@ const ALL_DEFS=SKILL_DEFS.concat(SPELL_DEFS);
 
 // Bind artwork to ability identity, so changing QWER / DF loadouts follows it.
 const ICONS = {reverse,giant,accel,thrust,dash,twinBlade,turret,boomerang,slam,
-  blink,ghost,heal,ignite,barrier,exhaust,smite,crescent,decoy,
+  blink:dash,ghost,heal,ignite,barrier,exhaust,smite,crescent,decoy,
   crossScar,needleRain,iaido,sawThrow,bloodSeal,horizon,parryStance,bladeVeil,ironStance,frostMail,bloodPact,
   swordWall,thornCloak,sanctuary,timeShell,fortress,
   hookStep,afterimage,chainRush,magnetLeap,retreatGust,beatWalk,stormTrail,

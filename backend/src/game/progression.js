@@ -536,19 +536,6 @@ function castSpellSync(id, spellId, arena, now = Date.now()) {
     for (const [k, until] of spellTimes) if (until < now) spellTimes.delete(k);
   }
   // Heal restores over 5s: the arena's skill engine ticks it out.
-  if (spellId === 'barrier') {
-    const active = p.shieldUntil > now ? p.shield || 0 : 0;
-    const reflector = rules.modifiers(p.augments).own.barrierReflector, duration = spell.duration * (reflector ? V.barrierReflector.durationScale : 1);
-    p.shield = Math.max(active, Math.round(p.hpmax * spell.amount));
-    p.shieldUntil = Math.max(p.shieldUntil || 0, now + duration);
-    p.reflectUntil = reflector ? now + duration : 0;
-    if (arena) {
-      arena.spellHooks(p, spellId, now);
-      const refund = arena.takeSpellRefund(id);
-      if (refund) spellTimes.set(key, now + Math.max(0, spellTimes.get(key) - now) * (1 - refund));
-    }
-    return p;
-  }
   if (arena) {
     arena.castSpell(p, spellId, now);
     const refund = arena.takeSpellRefund(id);

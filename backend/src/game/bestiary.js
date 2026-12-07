@@ -229,7 +229,7 @@ function reacted(A,e,now,inRange){
 }
 function cycle(A,e,c,o){
   const now=c.now;
-  if (e.phase==='windup'&&now>=e.phaseUntil) {o.strike&&o.strike();if (o.active) phase(e,'active',o.active,now);else phase(e,'recover',o.recover,now);}
+  if (e.phase==='windup'&&now>=e.phaseUntil) {e.bodyActionAt=now;o.strike&&o.strike();if (o.active) phase(e,'active',o.active,now);else phase(e,'recover',o.recover,now);}
   else if (e.phase==='active'&&now>=e.phaseUntil) phase(e,'recover',o.recover,now);
   else if (e.phase==='recover'&&now>=e.phaseUntil) {e.phase='hunt';e.nextAttack=now+(o.cooldown||0)*(1+A.random()*(A.cooldownJitter??COOLDOWN_JITTER));}
   if (e.phase==='hunt'&&now>=(e.nextAttack||0)&&reacted(A,e,now,o.ready())) {
@@ -803,7 +803,7 @@ const AI={
       },
       strike:()=>{
         const blocked=[...A.enemies].some(o=>o.hp>0&&Math.hypot(o.x-e.buildX,o.y-e.buildY)<o.r+28)||A.lastPlayers.some(p=>Math.hypot(p.x-e.buildX,p.y-e.buildY)<(p.r||25)+28);
-        e.bodyActionAt=now-160;
+        e.bodyActionAt=now;
         if (!blocked) {const p=A.spawnPart(e,'pillar',{x:e.buildX,y:e.buildY},now);p.expireAt=now+11000;if (!e.nextSpecial) e.nextSpecial=now+2200;}
       }});
     if (e.phase==='hunt') keepRange(e,c,280,90,.5);else stop(e);
@@ -845,7 +845,7 @@ const AI={
       return;
     }
     if (e.arriveAt&&now>=e.arriveAt) {
-      e.arriveAt=0;
+      e.arriveAt=0;e.bodyActionAt=now;
       e.callCount=(e.callCount||0)+1;
       const count=Math.min(5,1+e.callCount);
       for (let i=0;i<count;i++) {
@@ -1202,7 +1202,7 @@ const AI={
       e.nextSpecial=now+3200;e.burstLeft=6;e.burstAt=now;
     }
     if ((e.burstLeft||0)>0&&now>=(e.burstAt||0)&&e.phase!=='recover') {
-      e.burstLeft--;e.burstAt=now+120;
+      e.burstLeft--;e.burstAt=now+120;e.bodyActionAt=now;
       const kinds=['potionG','potionR','potionB'];
       const kind=kinds[(e.orbTurn=(e.orbTurn||0)+1)%3];
       const a=Math.atan2(c.ny,c.nx)+(A.random()-.5)*1.1,spd=220+A.random()*110;
@@ -1696,11 +1696,11 @@ const AI={
     const now=c.now,enraged=e.hp<e.hpmax*.5;e.heat=e.heat||0;
     e.armor=e.phase==='cooled'?FORGE_COOL_TAKEN:1;
     if (e.sparkAt&&now>=e.sparkAt) {
-      e.sparkAt=0;
+      e.sparkAt=0;e.bodyActionAt=now;
       for (let i=-3;i<=3;i++) {const a=e.facing+i*11*DEG;A.addShot(e,{kind:'spark',x:e.x+Math.cos(a)*(e.r+6),y:e.y+Math.sin(a)*(e.r+6),vx:Math.cos(a)*340,vy:Math.sin(a)*340,r:9,damage:dmg(A,e,12,now),until:now+FORGE_SPARK_MS,finite:true,swattable:true});}
     }
     if (e.slagAt&&now>=e.slagAt) {
-      e.slagAt=0;
+      e.slagAt=0;e.bodyActionAt=now;
       A.addShot(e,{kind:'slag',x:e.x+e.aimX*(e.r+26),y:e.y+e.aimY*(e.r+26),vx:e.aimX*FORGE_SLAG_SPEED,vy:e.aimY*FORGE_SLAG_SPEED,r:22,damage:dmg(A,e,20,now),
         until:now+FORGE_SLAG_MS,finite:true,batable:true,pierce:true,unblockable:true});
     }

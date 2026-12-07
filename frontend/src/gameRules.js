@@ -72,7 +72,7 @@ const AUGMENTS = [
   {id:'armor',tree:'resolve',name:'단단한 피부',tier:'silver',stack:true,max:3,vals:{damageCut:.05},description:'피해를 {guard=5%} 방어합니다.'},
   {id:'harvest',tree:'resolve',name:'수확의 칼날',tier:'silver',vals:{xp:1.25},description:'{text=검에 닿은 경험치 결정도 획득}하며, {text=경험치 획득량이 1.25배}가 됩니다.'},
   {id:'longThrow',tree:'storm',name:'먼 비행',tier:'silver',stack:true,max:2,requires:'boomerang',vals:{distance:.25,size:.15,cooldownCut:.05},description:'\'부메랑\'이 {text=날아가는 거리가 +25%, 크기가 +15%} 증가합니다. 부메랑의 재사용 대기시간이 {cd=5%} 감소합니다.'},
-  {id:'momentum',tree:'lance',name:'가속 돌진',tier:'silver',stack:true,max:2,requires:'dash',vals:{distance:.2,damage:.25,cooldownCut:.05},description:'\'돌진 베기\'의 {text=이동 거리가 20%}, 피해가 {damage=+25%} 늘어납니다. 돌진 베기의 재사용 대기시간이 {cd=5%} 감소합니다.'},
+  {id:'momentum',tree:'lance',name:'가속 돌진',tier:'silver',stack:true,max:2,requires:'blink',vals:{distance:.2,damage:.25,cooldownCut:.05},description:'\'돌진 베기\'의 {text=이동 거리가 20%}, 피해가 {damage=+25%} 늘어납니다. 돌진 베기의 재사용 대기시간이 {cd=5%} 감소합니다.'},
   {id:'reverse',tree:'storm',name:'역류',tier:'silver',requires:'reverse',vals:{cooldownCut:.05,hits:5,damage:1.5},description:'\'역회전 베기\'를 쓰면 {text=이후 5번의 검 적중}이 {text=1.5배} 피해를 줍니다. 역회전 베기의 재사용 대기시간이 {cd=5%} 감소합니다.'},
   {id:'chain',tree:'storm',name:'연쇄',tier:'silver',requires:'accel',vals:{cooldownCut:.05,hitMs:150,budget:.8},description:'\'회전 가속\'으로 적을 맞힐 때마다 회전 가속의 재사용 대기시간이 {cd=-0.15초} 줄어듭니다({text=최대 80%}).\n{cd=-5%}'},
   {id:'bloodlust',tree:'storm',name:'피의 갈증',tier:'silver',vals:{spin:.1,durationMs:4000,max:5},description:'{text=적을 처치할 때마다} 4초 동안 검이 {spin=+10%} 빨리 돕니다({text=최대 5회 중첩}).'},
@@ -81,7 +81,7 @@ const AUGMENTS = [
   {id:'vampire',tree:'titan',name:'피의 수확',tier:'silver',stack:true,max:3,vals:{heal:.005},description:'{text=적을 처치할 때마다} {hp=+0.5%}를 회복합니다.'},
   {id:'doubleEdge',tree:'titan',name:'쌍날검',tier:'silver',vals:{power:.3,size:0.65,orbit:.175},description:'{text=더 작은 검이 하나 더} 돌며 {atk=30%} 피해를 줍니다.'},
   {id:'pursuit',tree:'lance',name:'추격 찌르기',tier:'silver',requires:'thrust',vals:{cooldownCut:.05,durationMs:3000,movement:1.5},description:'\'찌르기\'를 쓰면 {text=3초 동안} {speed=1.5배} 빨라집니다. 찌르기의 재사용 대기시간이 {cd=5%} 감소합니다.'},
-  {id:'pursuitDash',tree:'lance',name:'추격 돌진',tier:'silver',requires:'dash',vals:{cooldownCut:.05,durationMs:3000,movement:1.5},description:'\'돌진 베기\'를 쓰면 {text=3초 동안} {speed=1.5배} 빨라집니다. 돌진 베기의 재사용 대기시간이 {cd=5%} 감소합니다.'},
+  {id:'pursuitDash',tree:'lance',name:'추격 돌진',tier:'silver',requires:'blink',vals:{cooldownCut:.05,durationMs:3000,movement:1.5},description:'\'돌진 베기\'를 쓰면 {text=3초 동안} {speed=1.5배} 빨라집니다. 돌진 베기의 재사용 대기시간이 {cd=5%} 감소합니다.'},
   {id:'execute',tree:'lance',name:'처형',tier:'silver',requires:'thrust',vals:{charges:1,refundPct:.3},description:'\'찌르기\'로 {text=적을 처치할 때마다} 찌르기의 남은 재사용 대기시간이 {cd=30%} 감소합니다.'},
   {id:'riposte',tree:'lance',name:'반격',tier:'silver',vals:{taken:.75,cooldownMs:5000,windowMs:1000,damage:1.5},description:'{text=적에게 맞는 순간} 그 피해를 {guard=25%} 방어하고 {text=1초 동안 내 기본 검과 검 포탑의 기본 검으로} {sword=1.5배} 피해를 줍니다. 5초마다 발동할 수 있습니다.'},
   {id:'spoils',tree:'resolve',name:'전리품',tier:'silver',vals:{shield:.01,max:.1,ms:5000},description:'{text=적을 처치할 때마다} 5초 동안 {shield=1%}를 얻습니다({text=최대 10%}).'},
@@ -108,12 +108,13 @@ const AUGMENTS = [
   {id:'twin',tree:'lance',name:'쌍아',tier:'gold',requires:'thrust',vals:{cooldownCut:.15,charges:2},description:'\'찌르기\'의 최대 충전량이 2회 늘어납니다. 찌르기의 재사용 대기시간이 {cd=15%} 감소합니다.'},
   {id:'berserk',tree:'lance',name:'광전사',tier:'gold',vals:{hp1:.6,damage1:1.25,hp2:.3,damage2:1.75,hp3:0.15,damage3:2.5},description:'체력이 {text=60% 이하}이면 1.25배, {text=30% 이하}이면 1.75배, {text=15% 이하}이면 2.5배 피해를 줍니다.'},
   {id:'mirror',tree:'lance',name:'분신 찌르기',tier:'gold',requires:'thrust',vals:{cooldownCut:.1},description:'\'찌르기\'나 돌격을 쓰면 {text=출발한 자리에} 2초 동안 {text=검을 휘두르는 분신}을 남깁니다. 분신은 {atk=80%} 피해를 줍니다.\n{cd=-10%}'},
-  {id:'mirrorDash',tree:'lance',name:'분신 돌진',tier:'gold',requires:'dash',vals:{cooldownCut:.1},description:'\'돌진 베기\'나 돌격을 쓰면 {text=출발한 자리에} 2초 동안 {text=검을 휘두르는 분신}을 남깁니다. 분신은 {atk=80%} 피해를 줍니다.\n{cd=-10%}'},
+  {id:'mirrorDash',tree:'lance',name:'분신 돌진',tier:'gold',requires:'blink',vals:{cooldownCut:.1},description:'\'돌진 베기\'를 쓰면 {text=출발한 자리에} 2초 동안 {text=검을 휘두르는 분신}을 남깁니다. 분신은 {atk=80%} 피해를 줍니다.\n{cd=-10%}'},
   {id:'immortal',tree:'resolve',name:'불사',tier:'gold',vals:{invulnerableMs:5000,heal:.15},description:'{text=단 한 번}, {text=죽기 직전 5초 동안 무적}이 된 뒤 {hp=+15%}를 회복합니다.'},
   {id:'orb',tree:'storm',name:'수호 구슬',tier:'gold',vals:{count:6,orbit:52,diameter:22,power:.35,regenMs:1500},description:'{text=구슬 6개}가 몸 주위를 돌며 적에게 {atk=35%} 피해를 주고 {text=적 투사체를 막습니다}. 구슬은 1.5초마다 다시 소환됩니다.'},
   {id:'corpseBomb',tree:'titan',name:'시체 폭발',tier:'gold',vals:{power:1,radius:120},description:'{text=적을 처치하면 폭발}해 주변 적에게 {atk=100%} 피해를 줍니다. 폭발로 처치한 적은 다시 폭발하지 않습니다.'},
   {id:'guillotine',tree:'lance',name:'단두대',tier:'gold',vals:{hpBelow:.2},description:'{hp} {text=20% 이하인 적}을 검으로 맞히면 {text=즉시 처치}합니다. ({text=보스 제외})'},
-  {id:'blinkStrike',tree:'lance',name:'착지 충격',tier:'gold',requires:'blink',vals:{cooldownCut:.1,radius:140,power:1.25,push:1100},description:'\'돌격\' {text=도착 지점 주변에 충격파}가 터져 {atk=125%} 피해를 주고 적을 밀쳐냅니다.\n{cd=-10%}'},
+  {id:'blinkStrike',tree:'lance',name:'착지 충격',tier:'gold',requires:'blink',vals:{cooldownCut:.1,radius:140,power:1.25,push:1100},description:'\'돌진 베기\' {text=도착 지점 주변에 충격파}가 터져 {atk=125%} 피해를 주고 적을 밀쳐냅니다.\n{cd=-10%}'},
+  {id:'dashReflect',tree:'resolve',name:'돌진 반사',tier:'silver',requires:'blink',vals:{cooldownCut:.05},description:'\'돌진 베기\' 중 {text=날아오는 적 투사체를 되돌려 보냅니다}. 돌진 베기의 재사용 대기시간이 {cd=5%} 감소합니다.'},
   {id:'debt',tree:'titan',name:'빚진 힘',tier:'gold',vals:{damage:1.25,heal:.5},description:'{hp} {text=회복량이 절반}이 되는 대신 모든 피해가 {damage=1.25배}로 늘어납니다.'},
   {id:'critHeal',tree:'resolve',name:'피의 치명',tier:'gold',vals:{chance:.13,heal:.015},description:'{crit}로 {text=적을 처치하면} {hp=+1.5%}를 회복합니다. 검 치명타 확률이 {swordCrit=+13%} 높아집니다.'},
   {id:'critChain',tree:'storm',name:'치명 연쇄',tier:'gold',vals:{allChance:.05,power:.25,radius:200,targets:2},description:'치명타 확률이 {crit=+5%} 높아집니다. {crit}가 터지면 {text=피해의 25%가 가까운 다른 적 2명에게 튑니다}.'},
@@ -611,11 +612,9 @@ const SKILLS = [
   {id:'giant',name:'거대 검',cooldown:10000,duration:6000,knockback:600,staggerMs:250,damageScale:1.5,lengthScale:1.3,width:58,description:'검 길이가 {len=1.3배}, 검 피해가 {sword=1.5배}로 늘어나며, 맞은 적을 강하게 밀쳐냅니다.'},
   {id:'accel',name:'회전 가속',cooldown:10000,duration:6000,spinScale:2,description:'검이 {spin=2배} 빨리 돕니다.'},
   {id:'thrust',name:'찌르기',cooldown:3000,duration:350,damageScale:1.5,distance:155,stunMs:1000,description:'검을 찌르고 회수하며 각각 {atk=150%} 피해를 줍니다.\n맞은 적을 1초 동안 기절시킵니다.'},
-  {id:'dash',name:'돌진 베기',cooldown:5500,duration:260,distance:320,sweepHalfAngle:1.4,lungeReach:30,invulnerable:660,damageScale:2,knockback:1000,staggerMs:450,aimRange:400,description:'가까운 적을 향해 돌진하며 크게 베어 {sword=2배} 피해를 주고 맞은 적을 밀쳐냅니다. 근처에 적이 없으면 이동 방향으로 돌진합니다.'},
   {id:'twinBlade',name:'쌍검',cooldown:5000,duration:3000,damageScale:1,description:'3초 동안 검이 하나 추가됩니다.'},
   {id:'turret',name:'검 포탑',cooldown:6000,duration:6000,damageScale:1,description:'6초 동안 검을 휘두르는 포탑을 세웁니다.'},
   {id:'boomerang',name:'부메랑',cooldown:2500,duration:900,distance:320,damageScale:2,description:'검 하나({sword=1.5배})를 이동 방향으로 던집니다.'},
-  {id:'slam',name:'내려찍기',cooldown:9000,duration:0,radius:260,power:2.5,push:1800,slow:.5,slowMs:3000,description:'주변 땅을 내리쳐 {atk=250%} 피해를 줍니다.\n맞은 적을 밀쳐내고 3초 동안 {slow=50%} 느리게 합니다.'},
 ].concat(BOOK.NEW_SKILLS);
 // The skills a PvP player starts with when joining straight from the lobby.
 const DEFAULT_SKILLS = ['reverse','giant','accel','thrust'];
@@ -626,7 +625,7 @@ const GAMBLER_HIDDEN_ID = '__gambler_hidden__';
 const LEARN_CARDS = SKILLS.map(s=>({id:LEARN_PREFIX+s.id,learn:s.id,tree:'skill',name:s.name,tier:'silver',description:s.description}));
 // Cards that only made sense with QWER keys or skill charges. Kept for old
 // runs and the Lab, never offered.
-const RETIRED = new Set(['bodyBlade','bladeStorm','turretBlast','turretSwordMerge','sweepAll','wallBang','giantGem','bloodSpellCast','refluxCyclone','centripetal','vacuumSpin','gravityGod','tipFishing','anchorHook','danceTime','auraFishingLine','rootedTop','boomerangPull','parryTaunt','vortexEye','slamPullRim','cycloneTail','eyeOfTyphoon','twin','dashCharge','lastCharge','wallNet','needleReload','xR02','magnetLeap','bloodiedBlade','oathReturn','oathReflect','healSiphon','healerSteal','cloneSight','decoyBackfire','centipedeCut','segmentCut','shieldBreaker','summonerSilence','pullStake','lifeLink','frostShatter','comboRhythm','anchorBlast','chargeBreaker','chargeSnipe','anchorHook','elementReverse','teleportStrike','bloodCraver','mirrorRoom','critInversion','critBlessing','xpBomb','blinkReturn','blinkCharge','decoySwap','perfectTiming','twinBladeMerge','reverseConfuse','slamInterrupt','reverseRewind','turretTeleport','glance','parryPerfectBeat','comboSawWall','wallShotBoost','emergencyBrake','carvedX','igniteFusion','leapSlam','slamPullRim','vortexEye','beatWalk','afterimage','hookStep','houndDash','parryTaunt','shotConductor','magicBullet','mobileZone','zoneDetonate','slowReverse','summonBoost','hazardReversal','smiteStep','decoyMagnet']);
+const RETIRED = new Set(['xF02','xD05','snowRaid','markChainLeap','combo5','airFlip','xD01','curveDash','dashPathEcho','crescent','mirror','deadlyReflect','bodyBash','meteorBlade','bodyBlade','bladeStorm','turretBlast','turretSwordMerge','sweepAll','wallBang','giantGem','bloodSpellCast','refluxCyclone','centripetal','vacuumSpin','gravityGod','tipFishing','anchorHook','danceTime','auraFishingLine','rootedTop','boomerangPull','parryTaunt','vortexEye','slamPullRim','cycloneTail','eyeOfTyphoon','twin','dashCharge','lastCharge','wallNet','needleReload','xR02','magnetLeap','bloodiedBlade','oathReturn','oathReflect','healSiphon','healerSteal','cloneSight','decoyBackfire','centipedeCut','segmentCut','shieldBreaker','summonerSilence','pullStake','lifeLink','frostShatter','comboRhythm','anchorBlast','chargeBreaker','chargeSnipe','anchorHook','elementReverse','teleportStrike','bloodCraver','mirrorRoom','critInversion','critBlessing','xpBomb','blinkReturn','blinkCharge','decoySwap','perfectTiming','twinBladeMerge','reverseConfuse','slamInterrupt','reverseRewind','turretTeleport','glance','parryPerfectBeat','comboSawWall','wallShotBoost','emergencyBrake','carvedX','igniteFusion','leapSlam','slamPullRim','vortexEye','beatWalk','afterimage','hookStep','houndDash','parryTaunt','shotConductor','magicBullet','mobileZone','zoneDetonate','slowReverse','summonBoost','hazardReversal','smiteStep','decoyMagnet']);
 AUGMENTS.push(
   {id:'skillSlots6',tree:'skill',name:'여섯 갈래 검술',tier:'prismatic',vals:{cap:6},description:'{text=스킬을 최대 6개까지 얻을 수 있습니다}.'},
   {id:'skillSlots8',tree:'skill',name:'여덟 갈래 검술',tier:'transcendent',vals:{cap:8},description:'{text=스킬을 최대 8개까지 얻을 수 있습니다}.'},
@@ -648,11 +647,11 @@ function learnedSkills(loadout,owned) {
 }
 // D/F summoner-style spells.
 const SPELLS = [
-  {id:'blink',name:'돌격',cooldown:12000,duration:180,distance:210,width:110,push:760,invulnerabilityTailMs:80,description:'이동 방향으로 빠르게 돌진하며, 경로의 적을 크게 밀쳐내고 투사체를 반사합니다.'},
+  {id:'blink',name:'돌진 베기',cooldown:8000,duration:260,distance:320,sweepHalfAngle:1.4,lungeReach:30,invulnerable:660,damageScale:2,knockback:1000,staggerMs:450,width:110,push:760,invulnerabilityTailMs:80,description:'이동 방향으로 빠르게 돌진하며 크게 베어 {sword=2배} 피해를 주고 맞은 적을 밀쳐냅니다.'},
+  {id:'slam',name:'내려찍기',cooldown:7500,duration:0,radius:260,power:2.5,push:1800,slow:.5,slowMs:3000,description:'주변 땅을 내리쳐 {atk=250%} 피해를 줍니다.\n맞은 적을 밀쳐내고 3초 동안 {slow=50%} 느리게 합니다.'},
   {id:'ghost',name:'유체화',cooldown:20000,duration:6000,movement:1.3,description:'6초 동안 {speed=1.3배} 빨라지고 적을 통과하며 몸 충돌 피해를 받지 않습니다.'},
   {id:'heal',name:'회복',cooldown:25000,duration:5000,amount:0.2,description:'5초 동안 매초 {hp=4%}를 회복합니다.'},
   {id:'ignite',name:'점화',cooldown:20000,duration:7000,burnPower:0.5,burnMs:5000,description:'7초 동안 검에 불이 붙어, 맞은 적을 5초 동안 불태워 매초 {atk=50%} 피해를 줍니다.'},
-  {id:'barrier',name:'방벽',cooldown:30000,duration:10000,amount:.5,description:'10초 동안 {hp=50%}만큼 피해를 막는 {shield=}을 얻습니다.'},
   {id:'exhaust',name:'탈진',cooldown:20000,duration:6000,radius:420,slow:.4,damageScale:.6,description:'주변 적을 6초 동안 {slow=60%} 느리게 하고 돌진을 막으며, 그 적이 주는 피해를 {damage_minus=40%} 줄입니다.'},
   {id:'smite',name:'벼락',cooldown:15000,duration:0,radius:400,damage:50,damagePerLevel:10,forks:3,levelsPerFork:5,forkRadius:260,forkPower:.4,description:'가장 가까운 적에게 큰 벼락을 내려 {atk=(50 + 레벨당 10)} 피해를 주고, 그 주변 적 {text=3 + 레벨/5명}에게도 {atk=40%} 피해를 줍니다.'},
 ].concat(BOOK.NEW_SPELLS);
@@ -723,7 +722,7 @@ function offerCount(level,bonus=0) {return levelRewards(level)+Math.max(0,Math.f
 const SKILL_UPGRADE_MAX = 5;
 function upgradeTargets(a) {
   if (!a||a.learn) return [];
-  return a.requiresAll?[]:[].concat(a.requires||[]).filter(id=>SKILLS.some(s=>s.id===id));
+  return a.requiresAll?[]:[].concat(a.requires||[]).filter(id=>SKILLS.some(s=>s.id===id)||SPELLS.some(s=>s.id===id));
 }
 function skillUpgrades(owned,id) {
   return (owned||[]).filter(aid=>{const a=AUGMENTS.find(x=>x.id===aid);return a&&upgradeTargets(a).includes(id);}).length;
@@ -760,11 +759,11 @@ function available(a,owned,loadout) {
 function holdBreathLength() {
   return AUGMENT_VALS.holdBreath.length;
 }
-const MOVERS=['dash','blink','markShot'];
+const MOVERS=['blink'];
 // Status reactions only show up once the kit or an owned augment can apply that status.
 const STATUS_SOURCES={
-  stun:['smiteStun','slamLaunch','thrust','crossScar','iaido','freezeWave','critShock','shardMail','sharpTip','chainCollision','preemptiveBump','levelShock','rpsSword','godParry','discoBall','dogWalk','bowlingBall','iceSlide','invulnBell','wallRebound','shadowTrap','goblinClub','wallIntercept','xQ07','horizon','reverseKnockStun','iaidoSpiritBomb','slamInterrupt','russianNeedles','wallPinStun','earthPlant','thousandSpears','comboThrustDash','comboIaidoDash','absoluteZero','elementalist','fireworkBlade','trapReversal','hammerThrow'],
-  slow:['wallChill','endlessScabbard','slam','sawThrow','exhaust','markShot','freezeWave','gravity','relentless','lilliput','sonicBlast','enemyClash','absoluteZero','frozenGarden','xW02','xE02','xD04','xD05','xF03','iaidoTimeSlow','bladeRain','frostMail','escape','corpseFrost','crescent','comboBlinkSlam','timeGarden','frostlet','fireworkBlade','rainbowPrismBlade','chrono','speedSwitch','elementalist'],
+  stun:['smiteStun','slamLaunch','thrust','crossScar','iaido','slamFreeze','critShock','shardMail','sharpTip','chainCollision','preemptiveBump','levelShock','rpsSword','godParry','discoBall','dogWalk','bowlingBall','iceSlide','invulnBell','wallRebound','shadowTrap','goblinClub','wallIntercept','xQ07','horizon','reverseKnockStun','iaidoSpiritBomb','slamInterrupt','russianNeedles','wallPinStun','earthPlant','thousandSpears','comboThrustDash','comboIaidoDash','absoluteZero','elementalist','fireworkBlade','trapReversal','hammerThrow'],
+  slow:['wallChill','endlessScabbard','slam','sawThrow','exhaust','slamFreeze','gravity','relentless','lilliput','sonicBlast','enemyClash','absoluteZero','frozenGarden','xW02','xE02','xD04','xD05','xF03','iaidoTimeSlow','bladeRain','frostMail','escape','corpseFrost','crescent','comboBlinkSlam','timeGarden','frostlet','fireworkBlade','rainbowPrismBlade','chrono','speedSwitch','elementalist'],
   burn:['ignite','wispEscort','emberBloom','elementalist','rainbowPrismBlade','frictionHeat'],
   bleed:['crossScar','bleedingEdge','giantCactus','catSpirit','xQ02','sawBleed','bloodSword','fireworkBlade','rainbowPrismBlade','vitalSplit'],
   lightning:['smite','lightning','stormLord','stormMath','elementalist','staticCharge','slotMachine','blinkLightning','eraOfSmite','rainbowPrismBlade'],
@@ -1125,17 +1124,17 @@ function modifiers(owned) {
     accelCooldown:cut('chain')*cut('tempest')*cut('accelBurst')*cut('spinInertia')*cut('windbreakSpin')*cut('sprintSpin')*cut('centrifugalThrow')*cut('emergencyBrake')*cut('gearTeeth')*cut('mainspring')*cut('tempestEye'),
     twinBladeCooldown:cut('xR01')*cut('frenzy')*cut('twinCross')*cut('twinCrossBlast')*cut('twinBladeMerge')*cut('lingeringTwin')*cut('twinOrbitDetour')*cut('shadowTwinBlade')*cut('growingTwinBlades')*cut('houndTwinBlade'),
     turretCooldown:cut('xR02')*cut('turretTwin')*cut('turretBlast')*cut('turretSlam')*cut('turretLink')*cut('turretRebellion')*cut('turretSwordMerge')*cut('turretTeleport')*cut('decoyTurret')*cut('throwTurret')*cut('turretSupportFire'),
-    slamCooldown:cut('xR03')*cut('aftershock')*cut('slamPullRim')*cut('crackedEarth')*cut('quakeLine')*cut('reboundSlam')*cut('slamInterrupt')*cut('fallingSlamBlades')*cut('chargedSlam')*cut('doubleTremor')*cut('leapSlam')*cut('followingAftershock')*cut('wideSlam')*cut('slamEcho'),
-    dashInvulnerable:(has('highwayDash')?v('highwayDash').invulnerableMs:SKILLS.find(s=>s.id==='dash').invulnerable)+(has('hookStep')?v('hookStep').invulnerableMs:0)+(has('chainRush')?v('chainRush').invulnerableMs:0), fortressLength:scale('fortress','lengthScale'), reach:(1+v('reach').range*n('reach')+(has('thrustPierce')?v('thrustPierce').range:0))*scale('thousandSpears','rangeScale'), pierce:1+v('pierce').damage*n('pierce'),
+    slamCooldown:cut('xR03')*cut('aftershock')*cut('slamPullRim')*cut('crackedEarth')*cut('quakeLine')*cut('reboundSlam')*cut('slamInterrupt')*cut('fallingSlamBlades')*cut('chargedSlam')*cut('doubleTremor')*cut('leapSlam')*cut('followingAftershock')*cut('wideSlam')*cut('slamEcho')*cut('slamFreeze'),
+    dashInvulnerable:(has('highwayDash')?v('highwayDash').invulnerableMs:SPELLS.find(s=>s.id==='blink').invulnerable)+(has('hookStep')?v('hookStep').invulnerableMs:0)+(has('chainRush')?v('chainRush').invulnerableMs:0), fortressLength:scale('fortress','lengthScale'), reach:(1+v('reach').range*n('reach')+(has('thrustPierce')?v('thrustPierce').range:0))*scale('thousandSpears','rangeScale'), pierce:1+v('pierce').damage*n('pierce'),
     hpScale:scale('colossus','hpScale')*scale('invisibleGiantBlade','hpScale')*scale('allIn','hpScale')*scale('shieldDump','hpScale')*scale('glassCannonApex','hpScale')*scale('oneShotDuel','hpScale')*scale('vitalSplit','hpScale')*(synergy.resolve>=9?1.3:synergy.resolve>=2?1.15:1), hpCapRatio:scale('glassCannon','hpCap'), bodyScale:scale('antBody','bodyScale')*scale('invisibleGiantBlade','bodyScale'),
     movement,
     damageTaken:((1-v('armor').damageCut)**n('armor'))*(synergy.resolve>=9?0.85:synergy.resolve>=2?0.92:1), thornsPower:thorns?.power||0,
     lightningChance:has('lightning')?v('lightning').chance:0, corpseBomb:has('corpseBomb')?v('corpseBomb').power:0, orbs:has('orb')?(has('orbPrism')?v('orbPrism').count:v('orb').count):0, orbRegen:has('orbVolley')?v('orbVolley').regenMs:has('orbPrism')?v('orbPrism').regenMs:v('orb').regenMs,
     swordCrit, critChance:lotto||blessed||inverted?0:convertedCrit||steady?0:swordCrit*(1+luck), allCritChance:lotto?v('critLotto').chance*(1+luck):blessed?v('critBlessing').chance:inverted?1:allCritChance*(1+luck),
     critDamage:lotto?(v('critLotto').critDamage+Math.max(0,rawCrit-v('critLotto').chance)*(.5+(has('overCrit')?v('overCrit').damage:0))):(2+v('heavyCrit').critDamage*n('heavyCrit')+(synergy.crit>=2?0.15:0))*scale('critLord','critDamage')*scale('critConversion','critDamage')+(blessed?rawCrit*v('critBlessing').damage:0)+(inverted?Math.max(v('critInversion').minCritDamage-2,v('critInversion').bonusCritDamage-rawCrit*100*v('critInversion').penaltyPerPct):0),
-    blinkCooldown:cut('blinkStrike')*cut('xD01')*cut('blinkCharge')*cut('blinkReturn')*cut('twinEndBlink'), ghostCooldown:cut('xD02'), igniteCooldown:cut('wildfire'),
+    blinkCooldown:cut('blinkStrike')*cut('dashReflect')*cut('dashGuard')*cut('dashMark')*cut('dashRefund')*cut('momentum')*cut('xE02')*cut('pursuitDash')*cut('mirrorDash')*cut('dashFlame')*cut('dashCancel')*cut('windPath')*cut('twinEndBlink')*cut('xD01')*cut('blinkCharge')*cut('blinkReturn')*cut('dashCharge')*cut('curveDash')*cut('dashPathEcho'), ghostCooldown:cut('xD02'), igniteCooldown:cut('wildfire'),
     vampireHeal:v('vampire').heal*n('vampire'), longThrow:1+v('longThrow').distance*n('longThrow')+(has('boomerangOrbit')?v('boomerangOrbit').range:0), throwSize:1+v('longThrow').size*n('longThrow'), boomerangCooldown:cut('longThrow')*cut('boomerangOrbit')*cut('boomerangMagnet')*cut('boomerangSplit')*cut('boomerangSwarm')*cut('boomerangDrag')*cut('boomerangPull')*cut('ricochetBoomerang')*cut('emptyHandWeight')*cut('returnStrike')*cut('homingBoomerang')*cut('boomerangHover')*cut('wildBoomerang')*cut('prismBoomerang'),
-    momentum:(1+v('momentum').distance*n('momentum'))*scale('flashSlash','distScale'), momentumDamage:1+v('momentum').damage*n('momentum'), dashCooldown:cut('dashGuard')*cut('dashMark')*cut('dashRefund')*cut('momentum')*cut('xE02')*cut('pursuitDash')*cut('mirrorDash')*cut('dashFlame')*cut('dashCharge')*cut('dashCancel')*cut('curveDash')*cut('dashPathEcho')*cut('windPath'), xpScale:scale('harvest','xp')*scale('scent','xp')*scale('endlessLevelUp','xp'), pveXpScale:scale('brobdingnag','xp')*scale('speedrunMode','xp')*scale('endlessLevelUp','xp'), statScale:scale('endlessLevelUp','statScale'), contactTaken:thorns?.contactTaken??1, contactGap:has('untouchable')?v('untouchable').gap:0,
+    momentum:(1+v('momentum').distance*n('momentum'))*scale('flashSlash','distScale'), momentumDamage:1+v('momentum').damage*n('momentum'), dashCooldown:1, xpScale:scale('harvest','xp')*scale('scent','xp')*scale('endlessLevelUp','xp'), pveXpScale:scale('brobdingnag','xp')*scale('speedrunMode','xp')*scale('endlessLevelUp','xp'), statScale:scale('endlessLevelUp','statScale'), contactTaken:thorns?.contactTaken??1, contactGap:has('untouchable')?v('untouchable').gap:0,
     damageScale:(1+silverCount*(has('creatorGift')?v('creatorGift').damagePerSilver:0)+anomalyDamage)*scale('glassCannon','damage')*scale('invertedControls','damage')*scale('glassCannonApex','damage')*scale('titanForm','damage')*scale('debt','damage')*scale('disarm','damage')*scale('screenSword','damage')*scale('bloodAltar','damage')*(1+collected*(has('collectorDream')?v('collectorDream').damagePer:0)),
     healScale:scale('debt','heal')*(synergy.immortal>=9?1.3:synergy.immortal>=2?1.15:1), magnet:has('scent'),
     twinScale:has('bladeDanceCycle')?v('bladeDanceCycle').damageScale:has('houndTwinBlade')?v('houndTwinBlade').damageScale:0,
@@ -1175,17 +1174,18 @@ function modifiers(owned) {
 const PLAYER_BASE={hp:100,hpPerLevel:8,damage:15,damagePerLevel:0.8,moveAccel:3.6,swSpeedDeg:180,swLength:110,swWidth:44,bladeGap:15,r:25,knockback:175};
 // 유리 대포 leaves part of the health bar permanently empty: hp never refills past this.
 function hpCap(hpmax,owned) {return Math.round((hpmax||PLAYER_BASE.hp)*modifiers(owned).hpCapRatio);}
-// PvP, Lab and DPS practice measure against this fixed baseline, not a PvE difficulty.
-const BASE_RULES={playerHp:1,enemyHp:1,attack:1};
-const normalPve={playerHp:1.5,enemyHp:.5,attack:1};
+// 일반 is the reference difficulty; harder ones lower player attack back to 1x and raise enemy damage.
+const normalPve={playerHp:1.5,enemyHp:1,attack:1.5};
+// 일반 is the fixed baseline: PvP, Lab and DPS practice use it whatever difficulty is picked.
+const BASE_RULES=normalPve;
 const PVE_DIFFICULTIES={
   easy:Object.assign({},normalPve,{playerHp:normalPve.playerHp*1.5,startingAugments:2}),
   normal:normalPve,
-  // 어려움·매우 어려움: 체력·공격력은 보통과 같고 적 공격력만 오른다.
-  hard:Object.assign({},normalPve,{enemyAttack:1.6}),
-  'super-hard':Object.assign({},normalPve,{enemyAttack:2.2,variantChance:.5,variantBonusXp:.5}),
+  // 하드·슈퍼하드: 내 공격력이 일반의 2/3로 줄고 적 공격력이 오른다.
+  hard:Object.assign({},normalPve,{attack:1,enemyAttack:1.6}),
+  'super-hard':Object.assign({},normalPve,{attack:1,enemyAttack:2.2,variantChance:.5,variantBonusXp:.5}),
   // 지옥: every eligible field enemy rolls a variant; enemies hit harder, attack faster (enemyHaste) and move faster (enemySpeed).
-  hell:Object.assign({},normalPve,{enemyAttack:2.6,enemyHaste:.4,enemySpeed:1.25,variantChance:1,variantBonusXp:.5}),
+  hell:Object.assign({},normalPve,{attack:1,enemyAttack:2.6,enemyHaste:.4,enemySpeed:1.25,variantChance:1,variantBonusXp:.5}),
 };
 function normalizeDifficulty(value) {
   if (value==='easy'||value==='super-hard'||value==='hell') return value;

@@ -57,7 +57,7 @@ function createEliteAI(helpers){
     },
     ventKeeper(A,e,c){
       const now=c.now;
-      if(e.phase==='windup'&&now>=e.phaseUntil){e.bodyActionAt=now-110;phase(e,'venting',700,now);return;}
+      if(e.phase==='windup'&&now>=e.phaseUntil){e.bodyActionAt=now;phase(e,'venting',700,now);return;}
       if(e.phase==='venting'&&now>=e.phaseUntil)phase(e,'exposed',1100,now);
       if(e.phase==='exposed'&&now>=e.phaseUntil)finish(A,e,now,2200);
       if(ready(A,e,c,now,310,2200)){
@@ -101,7 +101,7 @@ function createEliteAI(helpers){
     },
     gateMarshal(A,e,c){
       const now=c.now;
-      if(e.phase==='windup'&&now>=e.phaseUntil){phase(e,'recover',1150,now);return;}
+      if(e.phase==='windup'&&now>=e.phaseUntil){e.bodyActionAt=now;phase(e,'recover',1150,now);return;}
       if(e.phase==='recover'&&now>=e.phaseUntil)finish(A,e,now,2300);
       if(ready(A,e,c,now,400,2300)){
         // The shockwave band itself is the warning: same place, same size.
@@ -149,7 +149,7 @@ function createEliteAI(helpers){
           A.addShot(e,{kind:'feather',x:e.x+Math.cos(a)*(e.r+5),y:e.y+Math.sin(a)*(e.r+5),vx:Math.cos(a)*300,vy:Math.sin(a)*300,
             r:9,damage:dmg(A,e,12,now),until:now+2300});
         }
-        phase(e,'recover',900,now);return;
+        e.bodyActionAt=now;phase(e,'recover',900,now);return;
       }
       if(e.phase==='recover'&&now>=e.phaseUntil)finish(A,e,now,2200);
       if(ready(A,e,c,now,460,2200)){
@@ -161,7 +161,9 @@ function createEliteAI(helpers){
     },
     mortarHermit(A,e,c){
       const now=c.now;
-      if(e.phase==='windup'&&now>=e.phaseUntil){e.bodyActionAt=now-90;phase(e,'barrage',980,now);return;}
+      // Each shell landing kicks the barrel once (0, 390 and 780ms into the barrage).
+      if(e.phase==='windup'&&now>=e.phaseUntil){e.bodyActionAt=now;e.shellShot=0;phase(e,'barrage',980,now);return;}
+      if(e.phase==='barrage'){const t=now-(e.phaseUntil-980),k=t>=780?2:t>=390?1:0;if(k>(e.shellShot||0)){e.shellShot=k;e.bodyActionAt=now;}}
       if(e.phase==='barrage'&&now>=e.phaseUntil)phase(e,'exposed',1450,now);
       if(e.phase==='exposed'&&now>=e.phaseUntil)finish(A,e,now,2700);
       if(ready(A,e,c,now,620,2700)){
@@ -176,7 +178,7 @@ function createEliteAI(helpers){
     },
     rubbleGuard(A,e,c){
       const now=c.now;
-      if(e.phase==='windup'&&now>=e.phaseUntil){phase(e,'recover',1000,now);return;}
+      if(e.phase==='windup'&&now>=e.phaseUntil){e.bodyActionAt=now;phase(e,'recover',1000,now);return;}
       if(e.phase==='recover'&&now>=e.phaseUntil)finish(A,e,now,2600);
       if(ready(A,e,c,now,470,2600)){
         lock(e,c);phase(e,'windup',850,now);
@@ -192,11 +194,11 @@ function createEliteAI(helpers){
       const now=c.now;
       if(e.phase==='windup'&&now>=e.phaseUntil){
         const dist=Math.hypot(e.runX-e.x,e.runY-e.y)||1,duration=Math.max(240,dist/620*1000);
-        e.runVx=(e.runX-e.x)/duration*1000;e.runVy=(e.runY-e.y)/duration*1000;phase(e,'charge',duration,now);return;
+        e.runVx=(e.runX-e.x)/duration*1000;e.runVy=(e.runY-e.y)/duration*1000;e.bodyActionAt=now;phase(e,'charge',duration,now);return;
       }
       if(e.phase==='charge'){
         e.vx=e.runVx;e.vy=e.runVy;
-        if(now>=e.phaseUntil){e.x=e.runX;e.y=e.runY;stop(e);phase(e,'recover',1150,now);}return;
+        if(now>=e.phaseUntil){e.x=e.runX;e.y=e.runY;stop(e);e.bodyActionAt=now;phase(e,'recover',1150,now);}return;
       }
       if(e.phase==='recover'&&now>=e.phaseUntil)finish(A,e,now,2300);
       if(ready(A,e,c,now,560,2300)){
@@ -215,6 +217,7 @@ function createEliteAI(helpers){
         A.addHazard(e,{kind:'circle',x:px,y:py,r:88,armAt:arm,until:arm+210,damage:dmg(A,e,17,now),blast:true,fx:'crabDebrisSlam'});
       };
       if(e.phase==='windup'&&now>=e.phaseUntil){
+        e.bodyActionAt=now;
         if(e.strikesLeft>1){e.strikesLeft--;e.strikeSide=-e.strikeSide;strike(now+820);phase(e,'flankTell',430,now);}else phase(e,'recover',1150,now);
         return;
       }

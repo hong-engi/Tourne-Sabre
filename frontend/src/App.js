@@ -387,7 +387,7 @@ export default function App({dpsPractice = false}) {
     setScoreboardOpen(false);
   };
   const joinDps = async (settings, draft) => {
-    await makePlayer('DPS','hard',false,settings,draft);
+    await makePlayer('DPS','normal',false,settings,draft);
     joinRun(null,false);
   };
 
@@ -410,7 +410,7 @@ export default function App({dpsPractice = false}) {
     <Canvas myref={myref} onStatus={onStatus} lowSpec={lowSpec}/>
     {!active && dpsPractice && <DpsLobby result={lastRun} connected={connected} transportError={transportError} onJoin={joinDps}/>}
     {!active && !dpsPractice && <div className={`lobby-layer${lastRun ? ' lobby-layer-results' : ''}`}><div className={`lobby-columns${scoreboardOpen ? ' lobby-columns-open' : ''}`} data-lobby-difficulty={difficulty}><section ref={lobbyCard} className={`lobby-card${settingsOpen ? ' lobby-card-settings' : ''}`} aria-label={settingsOpen ? '설정' : lastRun ? 'Reign Ended' : 'Tourne Sabre'}>
-      <CoinCounter/>
+      {account.coinsReady && <CoinCounter/>}
       {!settingsOpen && <>
         {lastRun ? <>{emblem}<h1 id="lobby-title">Reign Ended</h1></> : (
           <h1 id="lobby-title" className="lobby-wordmark" aria-label="TOURNE SABRE">{emblem}<span>TOURNE SABRE</span></h1>
