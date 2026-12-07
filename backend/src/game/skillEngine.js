@@ -7,7 +7,7 @@
 // cooldown, then owns every number: zones, statuses, shields, heals, buffs.
 const rules=require('../../../frontend/src/gameRules');
 const {hazardTouches}=require('../../../frontend/src/hazardGeometry');
-const {clampArenaPoint}=require('../../../frontend/src/arenaGeometry');
+const {clampArenaPoint,firstCircleHit}=require('../../../frontend/src/arenaGeometry');
 const {modifiers,stats,specFor,SKILLS,SPELLS,PLAYER_BASE}=rules,V=rules.AUGMENT_VALS;
 const QWER=new Set(SKILLS.map(s=>s.id)),ALL=SKILLS.concat(SPELLS),SPELL_IDS=new Set(SPELLS.map(s=>s.id));
 const def=id=>ALL.find(s=>s.id===id);
@@ -73,6 +73,9 @@ const SK_BLADES={
 
 function zoneShape(z){return {kind:z.shape==='ring'?'circle':z.shape,x:z.x,y:z.y,r:z.r,angle:z.angle,length:z.len,width:z.w,spread:z.spread};}
 function touches(z,e){
+  if (z.sweepFrom) {
+    return firstCircleHit(z.sweepFrom.x,z.sweepFrom.y,z.x,z.y,e.x,e.y,z.r+(e.r||20))!==null;
+  }
   if (z.flight&&z.landed&&z.shape==='circle') return Math.hypot(e.x-z.x,e.y-z.y)<=z.r+(e.r||20)+1e-7;
   if (!hazardTouches(zoneShape(z),e.x,e.y,e.r||20,0)) return false;
   if (z.ring) return Math.hypot(e.x-z.x,e.y-z.y)>z.r-z.ring-(e.r||20);
@@ -715,10 +718,13 @@ const methods={
         this.applyStatus(e,{stun:v.giantStunMs},now,id,0);
       }
     }
-    if (own.boomerangSplit&&(blade==='boomerang'||blade.startsWith('sk-boomSwarm-'))) {
-      const seen=e.splitSeen||(e.splitSeen={});
-      if (!seen[id]||now-seen[id]>3000) {
-        seen[id]=now;
+    const throwTurn=hit?.pose?.turn;
+    if (own.boomerangSplit&&Number.isSafeInteger(throwTurn)&&(blade==='boomerang'||blade.startsWith('sk-boomSwarm-'))) {
+      if (sk.splitTurn!==throwTurn) {sk.splitTurn=throwTurn;sk.splitHits=new Map();}
+      if (!sk.splitHits.has(blade)) sk.splitHits.set(blade,new Set());
+      const seen=sk.splitHits.get(blade);
+      if (!seen.has(e.id)) {
+        seen.add(e.id);
         const v=V.boomerangSplit,src=this.playerInfo.get(id)||e,a=Math.atan2(e.y-src.y,e.x-src.x);
         [-1,1].forEach(side=>{
           const ang=a+side*Math.PI/2;
@@ -813,8 +819,9 @@ const methods={
       if (own.stormTrail) sk.trail={until:sk.ghostUntil,r:V.stormTrail.radius,last:V.stormTrail.durationMs,power:V.stormTrail.power,base:ctx.base,lx:null,ly:null};
       if (own.ghostSlam) sk.ghostSlam={until:sk.ghostUntil,dist:0,lx:ctx.pos.x,ly:ctx.pos.y};
       if (own.ghostRampage&&!ctx.source) {
-        const v=V.ghostRampage,left=sk.ghostUntil-now;
-        add('ghostRampage',{look:'ghostRampage',shape:'circle',at:'self',r:v.radius,every:v.rehitMs,ticks:Math.max(1,Math.ceil(left/v.rehitMs)),last:left,follow:true,power:v.power,tag:'rampage'});
+        const v=V.ghostRampage;
+        this.addZone(ctx,'ghostRampage',{look:'ghostRampage',shape:'circle',at:'self',r:v.radius,last:dur,power:v.power,tag:'rampage'},
+          {rehitMs:v.rehitMs,sweepOwner:true});
       }
     }
     if (skill==='thrust'&&own.phoenix) for (const k of [-1,0,1])
@@ -1383,6 +1390,18 @@ const methods={
       if(z.wallNet)continue;
       const owner=byId.get(z.owner);
       if (z.tag==='miniKing') {this.stepMiniKing(z,owner,now,dt);continue;}
+      if (z.sweepOwner) {
+        if (!owner||owner.hp<=0||now>=z.until) {z.until=now;continue;}
+        z.sweepFrom={x:z.x,y:z.y};
+        z.x=owner.x;z.y=owner.y;
+        this.fireZone(z,owner,now);
+        continue;
+      }
+      if (z.tag==='pinball') {
+        if (owner&&owner.hp>0&&z.target.hp>0&&now<z.armAt) {z.x=z.target.x;z.y=z.target.y;}
+        if (z.ticksLeft>0&&now>=z.nextAt) this.pinballStrike(z,owner,now);
+        continue;
+      }
       if (z.tag==='elastic'||z.tag==='dragonBreath') {
         if (!owner) {z.until=now;continue;}
         if (z.follow) {z.x=owner.x;z.y=owner.y;}
@@ -1457,6 +1476,10 @@ const methods={
         if(collided&&hitE&&this.batch25SawBounce(z,hitE,owner,now))continue;
         if(collided||flight.traveled>=flight.range){
           z.landed=true;z.landedAt=now;z.nextAt=now;z.until=now+(flight.landMs??z.landMs??1200);
+          if ((z.tag==='shard'&&z.skill==='boomerangSplit')||z.tag==='bank') {
+            if (!hitE) {z.until=now;continue;}
+            z.target=hitE;
+          }
           if(z.skill==='satelliteThrow')z.impactAt=now;
           if(z.skill==='bombCourier'){
             if (!collided) {z.until=now;continue;}
@@ -2137,11 +2160,13 @@ const methods={
         if (own.parryStride) sk.flags.parryStride=V.parryStride.durationMs;
         if (own.parryDash&&!pr.dashed) {
           pr.dashed=true;
-          const v=V.parryDash,t=this.enemies.filter(e=>e.hp>0&&near(e,p)<v.range+e.r).sort((a,b)=>near(a,p)-near(b,p))[0];
-          if (t) {
+          const v=V.parryDash,t=this.byId(ev.sourceId);
+          if (t&&t.hp>0&&!(t.invulnUntil>now)&&near(t,p)<v.range+t.r) {
             const d=near(t,p)||1,go=Math.max(0,d-t.r-v.stopGap);
-            this.playerCorrections.push({id,dx:(t.x-p.x)/d*go,dy:(t.y-p.y)/d*go,dvx:0,dvy:0});
-            this.damageEnemy(t,Math.max(1,Math.round(pr.base*v.power)),id,{flags:{skill:'parryStance'}},now);
+            const landing=clampArenaPoint(this.currentBossArena(now),p.x+(t.x-p.x)/d*go,p.y+(t.y-p.y)/d*go,p.r||25);
+            this.playerCorrections.push({id,dx:landing.x-p.x,dy:landing.y-p.y,dvx:0,dvy:0});
+            this.addZone(this.ctxAt(p,id,sk,mod,now,landing),'parryDash',{look:'parryDash',shape:'circle',at:'self',r:34});
+            this.damageEnemy(t,Math.max(1,Math.round(pr.base*v.power)),id,{flags:{skill:'parryStance',fromX:landing.x,fromY:landing.y}},now);
           }
         }
       }
@@ -3103,22 +3128,14 @@ const methods={
   // 톱날 대소동: the saw keeps moving, turns around at arena/leash edges, and redirects at enemy centers.
   bounceZone(z,now,dt){
     const b=z.bounce,owner=this.playerInfo.get(z.owner),omod=owner?modifiers(owner.augments):null;
-    for (const e of this.enemies) {
-      if (!(e.hp>0)||!touches(z,e)||now<(b.rehit.get(e.id)||0)) continue;
-      b.rehit.set(e.id,now+b.rehitMs);
-      this.damageEnemy(e,Math.max(1,Math.round(z.base*z.power)),z.owner,{impactX:z.dirX,impactY:z.dirY,flags:{skill:z.skill,aug:z.skill,fromX:z.x,fromY:z.y}},now);
-      if (e.hp>0&&z.status) this.applyStatus(e,z.status,now,z.owner,z.base);
-      if (omod&&omod.own.sawBleed&&!z.copy&&e.hp>0) this.batch25Bleed([e],z,now);
-    }
-    if (b.rehit.size>96) for (const [k,t] of b.rehit) if (now>t) b.rehit.delete(k);
-    if (b.left<=0) return;
+    const from={x:z.x,y:z.y},hitDx=z.dirX,hitDy=z.dirY;
     const lim=rules.worldLimit(this.mode)-(z.r||0);
-    z.x+=z.dirX*b.speed*dt;z.y+=z.dirY*b.speed*dt;
+    if (b.left>0) {z.x+=z.dirX*b.speed*dt;z.y+=z.dirY*b.speed*dt;}
     let turned=false;
     if (Math.abs(z.x)>lim) {z.x=Math.max(-lim,Math.min(lim,z.x));z.dirX=-z.dirX;turned=true;}
     if (Math.abs(z.y)>lim) {z.y=Math.max(-lim,Math.min(lim,z.y));z.dirY=-z.dirY;turned=true;}
     const leash=520;
-    if (!turned&&owner&&owner.hp>0) {
+    if (b.left>0&&!turned&&owner&&owner.hp>0) {
       const od=near(z,owner);
       if (od>leash) {
         const nx=(z.x-owner.x)/od,ny=(z.y-owner.y)/od;
@@ -3135,7 +3152,15 @@ const methods={
         turned=true;
       }
     }
-    if (!turned&&!b.pierce) for (const e of this.enemies) {
+    for (const e of this.enemies) {
+      if (!(e.hp>0)||firstCircleHit(from.x,from.y,z.x,z.y,e.x,e.y,(z.r||0)+(e.r||20))===null||now<(b.rehit.get(e.id)||0)) continue;
+      b.rehit.set(e.id,now+b.rehitMs);
+      this.damageEnemy(e,Math.max(1,Math.round(z.base*z.power)),z.owner,{impactX:hitDx,impactY:hitDy,flags:{skill:z.skill,aug:z.skill,fromX:z.x,fromY:z.y}},now);
+      if (e.hp>0&&z.status) this.applyStatus(e,z.status,now,z.owner,z.base);
+      if (omod&&omod.own.sawBleed&&!z.copy&&e.hp>0) this.batch25Bleed([e],z,now);
+    }
+    if (b.rehit.size>96) for (const [k,t] of b.rehit) if (now>t) b.rehit.delete(k);
+    if (b.left>0&&!turned&&!b.pierce) for (const e of this.enemies) {
       if (!(e.hp>0)||e.part||now<(b.hitAt.get(e.id)||0)) continue;
       const d=near(z,e);
       if (d>=(z.r||0)+(e.r||0)) continue;
@@ -3191,7 +3216,7 @@ const methods={
   },
   // 돌격 핀볼: a chain of nearest-enemy strikes, ending beside the last one.
   pinballChain(ctx){
-    const {player,id,sk,now}=ctx,v=V.blinkPinball,blink=def('blink'),seen=new Set(),targets=[];
+    const {player,id,now}=ctx,v=V.blinkPinball,blink=def('blink'),seen=new Set(),targets=[];
     let at={x:ctx.pos.x,y:ctx.pos.y};
     for (let i=0;i<v.bounces;i++) {
       const t=this.enemies.filter(e=>e.hp>0&&!e.part&&!seen.has(e.id)&&!(e.invulnUntil>now)&&near(e,at)<v.range+e.r).sort((a,b)=>near(a,at)-near(b,at))[0];
@@ -3199,17 +3224,30 @@ const methods={
       seen.add(t.id);targets.push(t);at={x:t.x,y:t.y};
     }
     if (!targets.length) return;
-    targets.forEach((t,i)=>this.addZone(ctx,'blinkPinball',{look:'blinkPinball',shape:'circle',at:'self',r:v.radius,delay:blink.duration+i*v.stepMs,power:v.power,tag:'pinball'},{x:t.x,y:t.y,target:t}));
-    const total=blink.duration+targets.length*v.stepMs,last=targets[targets.length-1],prev=targets.length>1?targets[targets.length-2]:ctx.pos;
+    const chain={at:{x:ctx.pos.x,y:ctx.pos.y}};
+    targets.forEach((t,i)=>this.addZone(ctx,'blinkPinball',{look:'blinkPinball',shape:'circle',at:'self',r:v.radius,delay:blink.duration+i*v.stepMs,power:v.power,tag:'pinball'},{x:t.x,y:t.y,target:t,chain}));
+    const total=blink.duration+targets.length*v.stepMs;
     const until=now+total+120;
     this.invulnerableUntil.set(id,Math.max(this.invulnerableUntil.get(id)||0,until));
     player.invulnerableUntil=Math.max(player.invulnerableUntil||0,until);
-    (sk.later||(sk.later=[])).push({at:now+total,run:()=>{
-      const me=this.playerInfo.get(id)||player;
-      const d=Math.hypot(prev.x-last.x,prev.y-last.y)||1,gap=(last.r||20)+(me.r||25)+12,lim=rules.worldLimit(this.mode)-40;
-      const x=Math.max(-lim,Math.min(lim,last.x+(prev.x-last.x)/d*gap)),y=Math.max(-lim,Math.min(lim,last.y+(prev.y-last.y)/d*gap));
-      this.playerCorrections.push({id,dx:x-me.x,dy:y-me.y,dvx:0,dvy:0});
-    }});
+  },
+  pinballStrike(z,owner,now){
+    z.ticksLeft=0;
+    const {chain,target}=z;
+    if (!owner||owner.hp<=0||target.hp<=0||target.invulnUntil>now||near(chain.at,target)>V.blinkPinball.range+target.r) {
+      z.until=now;
+      return;
+    }
+    const deltaX=chain.at.x-target.x,deltaY=chain.at.y-target.y;
+    const distance=Math.hypot(deltaX,deltaY),gap=(target.r||20)+(owner.r||25)+12;
+    const x=target.x+(distance?deltaX/distance:1)*gap,y=target.y+(distance?deltaY/distance:0)*gap;
+    const landing=clampArenaPoint(this.currentBossArena(now),x,y,owner.r||25);
+    // Multiple strikes due on the same tick submit successive relative corrections.
+    const from=chain.correctedAt===now?chain.landing:owner;
+    this.playerCorrections.push({id:z.owner,dx:landing.x-from.x,dy:landing.y-from.y,dvx:0,dvy:0});
+    chain.correctedAt=now;chain.landing=landing;chain.at={x:target.x,y:target.y};
+    z.x=target.x;z.y=target.y;z.impactAt=now;z.until=now+250;
+    this.fireZone(z,owner,now);
   },
   // 피의 연료 폭주: each second burns health (never the last point), stacks damage, and pays it all back at the end.
   overdriveTick(p,sk,now){

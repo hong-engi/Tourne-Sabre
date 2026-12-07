@@ -2116,7 +2116,7 @@
   def('barrelBlast killChain critChainBlast anchorBlast tauntFlag',{tint:ORANGE,draw:circleOnly(boomArt('bombExplosion'))});
   def('crossBurst',{tint:'255,135,158',draw:circleOnly(boomArt('bombExplosion',{filter:'hue-rotate(-30deg) saturate(1.5)'}))});
   def('twinCross carvedX',{draw:circleOnly(boomArt('executionCross'))});
-  def('twinCrossBlast tipBlast houndDash hookStep blinkPinball',{draw:circleOnly(q=>{
+  def('twinCrossBlast tipBlast houndDash hookStep blinkPinball parryDash',{draw:circleOnly(q=>{
     if(!q.paintFx?.(q.ctx,'art380',0,0,q.r*2,q.t.active,{left:q.z.left,reduced:q.reduced}))boomArt('criticalImpact')(q);
   })});
   def('bladeResonance',{draw:circleOnly(q=>{

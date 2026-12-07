@@ -1094,8 +1094,8 @@ class EnemyArena {
       e.shatterEnd=e.rootedUntil;
       this.boom(credit,'frostShatter',e,V.frostShatter.radius,V.frostShatter.power,now,{look:'iceShatter',hitIds:new Set([e.id]),once:true});
     }
-    if (mod&&mod.own.endlessFreeze&&e.rootedUntil>now&&e.shatterFor!==e.rootedUntil) {
-      e.shatterFor=e.rootedUntil;
+    if (mod&&mod.own.endlessFreeze&&e.iceRootUntil>now&&e.shatterFor!==e.iceRootUntil) {
+      e.shatterFor=e.iceRootUntil;
       this.boom(credit,'endlessFreeze',e,V.endlessFreeze.radius,V.endlessFreeze.power,now,{look:'iceShatter',tag:'iceShatter',hitIds:new Set([e.id]),once:true});
     }
     if (mod&&info.flags?.crit) {

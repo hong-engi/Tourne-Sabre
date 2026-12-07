@@ -45866,5 +45866,477 @@
     "reference": "references/664-boomerang-return-magnet.png",
     "status": "미제작",
     "reference_pinned": true
+  },
+  {
+    "id": "665-return-catch-refund",
+    "name": "부메랑 회수 가속 · 귀환 검을 마중 나가 받은 순간",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 300,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/skills.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "skills/boomerang.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "skills/boomerang.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "던진 지점에서 꼭짓점 쪽으로 140 이상 가까워진 기사에게 돌아오는 검이 기사 몸 반경+60까지 접근하면 회수합니다. 발밑이나 손에만 짧게 반짝이고 피해 범위는 없습니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "코드 발동과 같은 최초 프레임",
+      "크기와 중심을 유지하는 잔광",
+      "일부 픽셀만 남음",
+      "같은 판정 범위 안에서 사라짐"
+    ],
+    "prompt": "prompts/665-return-catch-refund.txt",
+    "reference": "references/665-return-catch-refund.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "666-split-boomerang-shard-flight",
+    "name": "부메랑 분열 · 최초 접촉에서 갈라지는 두 파편",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 350,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/skillEngine.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "skills/boomerang.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "skills/boomerang.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "회차와 부메랑별로 각 적에게 첫 적중할 때 90도 양옆으로 분리합니다. 파편 중심 반경 26, 이동 거리 340, 접촉한 적 한 명에게 55%, 닿기 전에는 피해가 없습니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "가장자리가 읽히는 기본 프레임",
+      "같은 경계 안에서 픽셀이 바뀜",
+      "같은 배치, 강조점 밝아짐",
+      "첫 장으로 자연스럽게 돌아가는 밝기"
+    ],
+    "prompt": "prompts/666-split-boomerang-shard-flight.txt",
+    "reference": "references/666-split-boomerang-shard-flight.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "667-iaido-arrival-strike",
+    "name": "발도 순간이동 · 칼끝 도착점의 원형 충격",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 300,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/skillEngine.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "skills/iaido.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "skills/iaido.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "직선 베기가 끝나는 자리(맵과 장애물까지 계산된 도착점)를 중심으로 반경 200 원판이 도착 순간 150%로 한 번 적중하고 밀칩니다. 선을 따라 이동하는 투사체와 구분합니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "코드 발동과 같은 최초 프레임",
+      "크기와 중심을 유지하는 잔광",
+      "일부 픽셀만 남음",
+      "같은 판정 범위 안에서 사라짐"
+    ],
+    "prompt": "prompts/667-iaido-arrival-strike.txt",
+    "reference": "references/667-iaido-arrival-strike.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "668-wall-bank-bolt",
+    "name": "검벽 반사 강화 · 저장한 투사체 발사",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 900,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/skillEngine.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "skills/sword-wall.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "skills/sword-wall.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "저장한 투사체를 이동 속도 700과 반경 10으로 최대 630까지 날립니다. 표준 검벽은 각 절편 전방, 검벽 감옥은 원 중심에서 방사형. 투사체마다 실제 처음 닿은 적 1명에게 30%를 주고 사라집니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "가장자리가 읽히는 기본 프레임",
+      "같은 경계 안에서 픽셀이 바뀜",
+      "같은 배치, 강조점 밝아짐",
+      "첫 장으로 자연스럽게 돌아가는 밝기"
+    ],
+    "prompt": "prompts/668-wall-bank-bolt.txt",
+    "reference": "references/668-wall-bank-bolt.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "669-parry-dash-landing",
+    "name": "받아치기 이동 · 실제 공격자 곁 반격 착지",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 250,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/skillEngine.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "skills/parry-stance.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "skills/parry-stance.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "반격을 일으킨 적이 사거리 안에 있으면 적의 몸 표면에서 약 30 떨어진 위치로 순간 이동하면서 그 공격자 1명에게 90% 피해. 출발점과 사이 경로에 타격 판정은 없습니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "코드 발동과 같은 최초 프레임",
+      "크기와 중심을 유지하는 잔광",
+      "일부 픽셀만 남음",
+      "같은 판정 범위 안에서 사라짐"
+    ],
+    "prompt": "prompts/669-parry-dash-landing.txt",
+    "reference": "references/669-parry-dash-landing.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "670-highway-dash-endpoint",
+    "name": "고속도로 돌진 · 조향 후 멈추는 자리의 종점 타격",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 330,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/skillEngine.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "skills/blink.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "skills/blink.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "돌진의 실제 종료점 중심에서 반경 180 원판이 150%로 한 번 적중합니다. 조향한 진행 경로는 일반 적 운반이고 끝의 원판이 별도 피해입니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "코드 발동과 같은 최초 프레임",
+      "크기와 중심을 유지하는 잔광",
+      "일부 픽셀만 남음",
+      "같은 판정 범위 안에서 사라짐"
+    ],
+    "prompt": "prompts/670-highway-dash-endpoint.txt",
+    "reference": "references/670-highway-dash-endpoint.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "671-pinball-strike-landing",
+    "name": "돌격 핀볼 · 적 옆으로 순간이동하는 타격 지점",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 250,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/skillEngine.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "skills/blink.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "skills/blink.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "연쇄 간격 80ms, 최대 5번. 각 실제 시점에 기사가 유효한 적 옆에 나타나며 그 적 한 명에게만 100%를 줍니다. 원형 잔향은 반경 110으로 표시돼도 피해 범위가 아니므로 피격점과 도착점만 강조합니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "코드 발동과 같은 최초 프레임",
+      "크기와 중심을 유지하는 잔광",
+      "일부 픽셀만 남음",
+      "같은 판정 범위 안에서 사라짐"
+    ],
+    "prompt": "prompts/671-pinball-strike-landing.txt",
+    "reference": "references/671-pinball-strike-landing.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "672-ghost-rampage-body-contact",
+    "name": "유체화 영혼폭주 · 기사가 지나가는 몸 주변 판정",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 500,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/skillEngine.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "skills/ghost.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "skills/ghost.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "기사 중심 반경 50을 이동 경로로 연속 검사합니다. 몸에 닿을 때 100% 피해, 적마다 500ms. 잔상 밖의 적을 타격할 수 있다는 인상을 주지 않고 몸 중심 신호를 유지합니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "가장자리가 읽히는 기본 프레임",
+      "같은 경계 안에서 픽셀이 바뀜",
+      "같은 배치, 강조점 밝아짐",
+      "첫 장으로 자연스럽게 돌아가는 밝기"
+    ],
+    "prompt": "prompts/672-ghost-rampage-body-contact.txt",
+    "reference": "references/672-ghost-rampage-body-contact.png",
+    "status": "미제작",
+    "reference_pinned": true
   }
 ]
