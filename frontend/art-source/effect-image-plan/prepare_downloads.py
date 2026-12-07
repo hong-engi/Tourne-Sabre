@@ -26,7 +26,7 @@ DIRECTIONAL_OFFSETS = {
 }
 LEFT_ORIGIN_SHEETS = {
     '433-magnet-pull', '437-valve-knight-shield-slam', '438-valve-knight-steam',
-    '453-augment-mini-king-slash',
+    '453-augment-mini-king-slash', '461-infinite-thrust',
 }
 CELL_ANCHOR_SHEETS = {
     '378-turret-teleport-streak', '395-augment-crit-damage-transfer', '396-augment-flex-blade-echo',
@@ -74,7 +74,10 @@ def reconstruct(entry, process, probe, cells=None, anchors=None, target_anchor=N
     pitch = (probe['step_x'] + probe['step_y']) / 2
     # One isotropic pitch and one target anchor keep all frames on the same scale.
     for cell, (x, y) in zip(cells, anchors):
-        left, top, right, bottom = cell.getbbox()
+        bound = cell.getbbox()
+        if bound is None:
+            continue
+        left, top, right, bottom = bound
         pitch = max(pitch, (x - left) / (target_anchor[0] - 2.5),
                     (right - x) / (width - target_anchor[0] - 2.5),
                     (y - top) / (target_anchor[1] - 2.5),
@@ -88,6 +91,12 @@ def reconstruct(entry, process, probe, cells=None, anchors=None, target_anchor=N
         left, top = round(x - target_anchor[0] * pitch), round(y - target_anchor[1] * pitch)
         box = (left, top, left + round(width * pitch), top + round(height * pitch))
         crop = cell.crop(box)
+        if crop.getbbox() is None:
+            empty = Image.new('RGBA', (width, height))
+            empty.save(fixer_dir / f'{index:02d}.png')
+            frames.append(empty)
+            metadata.append({'source_anchor': [x, y], 'source_crop': box, 'transparent_tail': True})
+            continue
         raw = io.BytesIO()
         crop.save(raw, format='PNG')
         # Fixer's OpenCV clustering otherwise changes its palette between runs.
@@ -97,13 +106,17 @@ def reconstruct(entry, process, probe, cells=None, anchors=None, target_anchor=N
         assert fixed.size == (width, height), (entry['id'], index, fixed.size)
         fixed.save(fixer_dir / f'{index:02d}.png')
         fixed.putalpha(fixed.getchannel('A').point(lambda a: 255 if a >= 128 else 0))
-        if entry['id'] in FILAMENT_SHEETS:
+        preserve_filament = entry['id'] in FILAMENT_SHEETS or (not fixed.getbbox() and entry['mode'] == 'once')
+        if preserve_filament:
             # Keep source coverage for filaments thinner than the restored grid.
             filament = crop.resize(fixed.size, Image.Resampling.BOX)
             filament.putalpha(filament.getchannel('A').point(lambda a: 255 if a >= 24 else 0))
             fixed = Image.alpha_composite(filament, fixed)
         frames.append(fixed)
-        metadata.append({'source_anchor': [x, y], 'source_crop': box, 'fixer': result})
+        meta = {'source_anchor': [x, y], 'source_crop': box, 'fixer': result}
+        if preserve_filament:
+            meta['preserved_source_coverage'] = True
+        metadata.append(meta)
     return frames, {'force_step': pitch, 'detected_step': [probe['step_x'], probe['step_y']],
                     'step_reason': '공통 등방 격자와 2px 이상 여백을 유지하며 요청 셀 안에 비례 보존',
                     'target_anchor': target_anchor, 'frames': metadata}
@@ -358,6 +371,10 @@ def received_cells(entry, source):
             alpha[-20:] = False
         if entry['id'] in {'336-rootcrown-knot-regrowth', '348-crab-debris-slam'}:
             alpha &= ~((rgb.min(axis=2) > 186) & (np.ptp(rgb, axis=2) < 30))
+    if entry['id'] in {'497-casino-bust-survival', '500-guardian-spirit-save', '510-one-strike-kill-hit'}:
+        # Generated gray backing is opaque in these sheets.
+        rgb = rgba[:, :, :3]
+        alpha &= ~((rgb.max(axis=2) < 110) & (np.ptp(rgb, axis=2) < 18))
     if entry['id'] == '118-root-bog-ripple-animation':
         rgb = rgba[:, :, :3]
         # The pale opaque corners are remnants of the generated background.
@@ -378,10 +395,21 @@ def received_cells(entry, source):
             box = (left, top, right, bottom)
             cell = source.crop(box)
             mask = alpha[top:bottom,left:right].astype(np.uint8)
+            if entry['id'] == '476-mini-game-ring':
+                # Each source cell repeats the ring three times. The runtime draws each ring separately.
+                row = round(mask.shape[0] * .49)
+                side = round(mask.shape[1] * .22)
+                mask[row:] = 0
+                mask[:, :side] = mask[:, -side:] = 0
+            if entry['id'] == '467-floor-drawing-fill':
+                # Remove the separate directional marker beside the ground fill.
+                mask[:, round(mask.shape[1] * .73):] = 0
             _, labels, stats, _ = cv2.connectedComponentsWithStats(mask, connectivity=8)
-            if len(stats) < 2:
+            transparent_tail = (entry['mode'] == 'once' and len(cells) == entry['frames'] - 1)
+            if len(stats) < 2 and not transparent_tail:
                 raise ValueError(f"{entry['id']} has a blank source cell at {box}")
-            flags = stats[:, cv2.CC_STAT_AREA] >= max(4, stats[1:, cv2.CC_STAT_AREA].max() * .001)
+            largest = stats[1:, cv2.CC_STAT_AREA].max(initial=0)
+            flags = stats[:, cv2.CC_STAT_AREA] >= max(4, largest * .001)
             flags[0] = False
             cell.putalpha(Image.fromarray(flags[labels].astype(np.uint8) * 255))
             cells.append(cell)
@@ -390,7 +418,7 @@ def received_cells(entry, source):
 
 
 def received_anchors(entry, cells, boxes):
-    bounds = [cell.getbbox() for cell in cells]
+    bounds = [cell.getbbox() or (0, 0, cell.width, cell.height) for cell in cells]
     centers = [((left+right)/2, (top+bottom)/2) for left, top, right, bottom in bounds]
     width, height = entry['frame_size']
     id = entry['id']
@@ -491,7 +519,8 @@ def main():
         colors = {p[:3] for p in result.getdata() if p[3]}
         assert len(colors) <= 16
         assert set(result.getchannel('A').getdata()) == ({255} if entry['asset_type'] == 'tile' else {0, 255})
-        assert all(frame.getbbox() for frame in frames)
+        transparent_tails = {index for index, meta in enumerate(metadata.get('frames', [])) if meta.get('transparent_tail')}
+        assert all(frame.getbbox() or index in transparent_tails for index, frame in enumerate(frames)), id
         output = BASE / 'processed' / (entry['id'] + '.png')
         if args.received:
             save_palette_png(output, result)

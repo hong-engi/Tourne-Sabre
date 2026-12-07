@@ -40,7 +40,12 @@ const methods={
     let factor=1;
     if (!ctx.sword) return factor;
     if (own.uncooledBlood&&ctx.skill&&ctx.skill.bloodMax===true) factor*=1+V.uncooledBlood.damage;
-    if (own.tipBindGravity&&mod.gravity&&near(e,player)<V.gravity.radius+(e.r||0)) factor*=1+V.tipBindGravity.damage;
+    if (own.tipBindGravity&&mod.gravity&&near(e,player)<V.gravity.radius+(e.r||0)) {
+      factor*=1+V.tipBindGravity.damage;
+      ctx.after.push(landed=>{
+        if (landed) this.addRenderZone('tipBindGravity','tipBindContact',e,now,220,{owner:id,look:'tipBindContact',r:Math.max(18,e.r||0)});
+      });
+    }
     if (own.bladeSlide&&ctx.slideContact&&now>=(e.slideCd?.get(id)||0)) {
       const v=V.bladeSlide;
       const dx=-Math.sin(ctx.angle),dy=-Math.cos(ctx.angle);
@@ -119,7 +124,7 @@ const methods={
   batch32Exec(ctx){
     const own=ctx.mod.own,base={...V.execCircle.zone,look:'execCircle'};
     if (!own.execPreview) return this.addZone(ctx,'execCircle',base);
-    const v=V.execPreview,z=this.addZone(ctx,'execCircle',Object.assign({},base,{delay:v.delayMs}));
+    const v=V.execPreview,z=this.addZone(ctx,'execCircle',Object.assign({},base,{delay:v.delayMs,tag:'execPreview'}));
     if (!z) return null;
     z.initInside=new Set(this.enemies.filter(e=>foe(e)&&near(e,z)<z.r+(e.r||0)).map(e=>e.id));
     z.shoved=new Set();z.shovedBonus=v.bonusPower;

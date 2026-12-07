@@ -220,6 +220,70 @@ import miniKingSlashUrl from './assets/pixel/effects/453-augment-mini-king-slash
 import miniKingDashUrl from './assets/pixel/effects/454-augment-mini-king-dash.png';
 // End Web UI imports
 
+import art457Url from './assets/pixel/effects/457-trinity-blades.png';
+import art458Url from './assets/pixel/effects/458-constellation-link.png';
+import art459Url from './assets/pixel/effects/459-sonic-sword.png';
+import art460Url from './assets/pixel/effects/460-lightspeed-slash.png';
+import art461Url from './assets/pixel/effects/461-infinite-thrust.png';
+import art462Url from './assets/pixel/effects/462-spiral-drill.png';
+import art463Url from './assets/pixel/effects/463-current-link.png';
+import art464Url from './assets/pixel/effects/464-bewildered.png';
+import art465Url from './assets/pixel/effects/465-invuln-bell-ring.png';
+import art466Url from './assets/pixel/effects/466-ally-stake-contact.png';
+import art467Url from './assets/pixel/effects/467-floor-drawing-fill.png';
+import art468Url from './assets/pixel/effects/468-shadow-trap-contact.png';
+import art469Url from './assets/pixel/effects/469-drift-spark-contact.png';
+import art470Url from './assets/pixel/effects/470-clone-swap-escape.png';
+import art471Url from './assets/pixel/effects/471-satellite-throw-contact.png';
+import art472Url from './assets/pixel/effects/472-brink-roar-contact.png';
+import art473Url from './assets/pixel/effects/473-phoenix-feather-rebirth.png';
+import art474Url from './assets/pixel/effects/474-skill-echo-mark.png';
+import art475Url from './assets/pixel/effects/475-boss-transform-form.png';
+import art476Url from './assets/pixel/effects/476-mini-game-ring.png';
+import art477Url from './assets/pixel/effects/477-roulette-result.png';
+import art478Url from './assets/pixel/effects/478-mini-me-partner.png';
+import art479Url from './assets/pixel/effects/479-blood-lottery-jackpot.png';
+import art480Url from './assets/pixel/effects/480-skill-copier-origin.png';
+import art481Url from './assets/pixel/effects/481-fate-coin-outcome.png';
+import art482Url from './assets/pixel/effects/482-shadow-legion-pulse.png';
+import art483Url from './assets/pixel/effects/483-cat-spirit-tip-hit.png';
+import art484Url from './assets/pixel/effects/484-endless-trail-ground.png';
+import art485Url from './assets/pixel/effects/485-chaos-blade-mode.png';
+import art486Url from './assets/pixel/effects/486-bluff-guard-proc.png';
+import art487Url from './assets/pixel/effects/487-scratch-ticket-stone.png';
+import art488Url from './assets/pixel/effects/488-scratch-ticket-wave.png';
+import art489Url from './assets/pixel/effects/489-double-or-nothing-streak.png';
+import art490Url from './assets/pixel/effects/490-slot-machine-reels.png';
+import art491Url from './assets/pixel/effects/491-slot-machine-lightning.png';
+import art492Url from './assets/pixel/effects/492-golden-coin-edge.png';
+import art493Url from './assets/pixel/effects/493-cursed-dice-roll.png';
+import art494Url from './assets/pixel/effects/494-high-roller-xp-jackpot.png';
+import art495Url from './assets/pixel/effects/495-joker-spell-blast.png';
+import art496Url from './assets/pixel/effects/496-casino-royale-rule.png';
+import art497Url from './assets/pixel/effects/497-casino-bust-survival.png';
+import art498Url from './assets/pixel/effects/498-jackpot-overdrive-blast.png';
+import art499Url from './assets/pixel/effects/499-rising-fervor-burst.png';
+import art500Url from './assets/pixel/effects/500-guardian-spirit-save.png';
+import art501Url from './assets/pixel/effects/501-mini-turret-pulse.png';
+import art502Url from './assets/pixel/effects/502-mini-boomerang-contact.png';
+import art503Url from './assets/pixel/effects/503-smite-era-forks.png';
+import art504Url from './assets/pixel/effects/504-iaido-era-line.png';
+import art505Url from './assets/pixel/effects/505-era-cross-hit.png';
+import art506Url from './assets/pixel/effects/506-blade-works-shard.png';
+import art507Url from './assets/pixel/effects/507-weight-billiard-impact.png';
+import art508Url from './assets/pixel/effects/508-overflow-cup-burst.png';
+import art509Url from './assets/pixel/effects/509-perfect-finale-cut.png';
+import art510Url from './assets/pixel/effects/510-one-strike-kill-hit.png';
+
+import art511Url from './assets/pixel/effects/511-blade-slide-contact.png';
+import art512Url from './assets/pixel/effects/512-gravity-target-collapse.png';
+import art513Url from './assets/pixel/effects/513-sanctuary-fence-contact.png';
+import art514Url from './assets/pixel/effects/514-execution-preview-trigger.png';
+import art515Url from './assets/pixel/effects/515-doom-reserve-impact.png';
+import art516Url from './assets/pixel/effects/516-titan-steps-stomp.png';
+
+import art517Url from './assets/pixel/effects/517-tip-bind-contact.png';
+
 export const effectArt={
   // Web UI sheets 378–454
   art378: {url:art378Url,frames:4,duration:280,mode:'once'},
@@ -437,5 +501,66 @@ export const effectArt={
   shroomMist: {url:shroomMistUrl,frames:4,duration:320,mode:'once'},
   poisonBubble: {url:poisonBubbleUrl,frames:4,duration:400,mode:'once'},
   bleedDroplet: {url:bleedDropletUrl,frames:4,duration:0,mode:'variants'},
-  guardianOrb: {url:guardianOrbUrl,frames:1,duration:0,mode:'static'}
+  guardianOrb: {url:guardianOrbUrl,frames:1,duration:0,mode:'static'},
+  art457: {url:art457Url,frames:4,duration:650,mode:'once'},
+  art458: {url:art458Url,frames:4,duration:400,mode:'loop'},
+  art459: {url:art459Url,frames:4,duration:220,mode:'once'},
+  art460: {url:art460Url,frames:4,duration:80,mode:'once'},
+  art461: {url:art461Url,frames:4,duration:300,mode:'once'},
+  art462: {url:art462Url,frames:4,duration:150,mode:'loop'},
+  art463: {url:art463Url,frames:4,duration:250,mode:'once'},
+  art464: {url:art464Url,frames:4,duration:300,mode:'once'},
+  art465: {url:art465Url,frames:4,duration:350,mode:'once'},
+  art466: {url:art466Url,frames:4,duration:220,mode:'once'},
+  art467: {url:art467Url,frames:4,duration:500,mode:'once'},
+  art468: {url:art468Url,frames:4,duration:230,mode:'once'},
+  art469: {url:art469Url,frames:4,duration:220,mode:'once'},
+  art470: {url:art470Url,frames:4,duration:400,mode:'once'},
+  art471: {url:art471Url,frames:4,duration:230,mode:'once'},
+  art472: {url:art472Url,frames:4,duration:220,mode:'once'},
+  art473: {url:art473Url,frames:4,duration:1000,mode:'once'},
+  art474: {url:art474Url,frames:4,duration:800,mode:'loop'},
+  art475: {url:art475Url,frames:4,duration:640,mode:'loop'},
+  art476: {url:art476Url,frames:4,duration:480,mode:'loop'},
+  art477: {url:art477Url,frames:4,duration:880,mode:'variants'},
+  art478: {url:art478Url,frames:4,duration:420,mode:'loop'},
+  art479: {url:art479Url,frames:4,duration:800,mode:'once'},
+  art480: {url:art480Url,frames:4,duration:280,mode:'once'},
+  art481: {url:art481Url,frames:4,duration:720,mode:'variants'},
+  art482: {url:art482Url,frames:4,duration:220,mode:'once'},
+  art483: {url:art483Url,frames:4,duration:230,mode:'once'},
+  art484: {url:art484Url,frames:4,duration:1000,mode:'loop'},
+  art485: {url:art485Url,frames:4,duration:700,mode:'variants'},
+  art486: {url:art486Url,frames:4,duration:240,mode:'once'},
+  art487: {url:art487Url,frames:4,duration:480,mode:'loop'},
+  art488: {url:art488Url,frames:4,duration:230,mode:'once'},
+  art489: {url:art489Url,frames:4,duration:800,mode:'once'},
+  art490: {url:art490Url,frames:4,duration:520,mode:'variants'},
+  art491: {url:art491Url,frames:4,duration:200,mode:'once'},
+  art492: {url:art492Url,frames:4,duration:720,mode:'once'},
+  art493: {url:art493Url,frames:4,duration:750,mode:'once'},
+  art494: {url:art494Url,frames:4,duration:650,mode:'once'},
+  art495: {url:art495Url,frames:4,duration:250,mode:'once'},
+  art496: {url:art496Url,frames:4,duration:950,mode:'variants'},
+  art497: {url:art497Url,frames:4,duration:250,mode:'once'},
+  art498: {url:art498Url,frames:4,duration:240,mode:'once'},
+  art499: {url:art499Url,frames:4,duration:240,mode:'once'},
+  art500: {url:art500Url,frames:4,duration:800,mode:'once'},
+  art501: {url:art501Url,frames:4,duration:240,mode:'once'},
+  art502: {url:art502Url,frames:4,duration:447,mode:'loop'},
+  art503: {url:art503Url,frames:4,duration:220,mode:'once'},
+  art504: {url:art504Url,frames:4,duration:250,mode:'once'},
+  art505: {url:art505Url,frames:4,duration:260,mode:'once'},
+  art506: {url:art506Url,frames:4,duration:420,mode:'loop'},
+  art507: {url:art507Url,frames:4,duration:200,mode:'once'},
+  art508: {url:art508Url,frames:4,duration:260,mode:'once'},
+  art509: {url:art509Url,frames:4,duration:230,mode:'once'},
+  art510: {url:art510Url,frames:4,duration:230,mode:'once'},
+  art511: {url:art511Url,frames:4,duration:200,mode:'once'},
+  art512: {url:art512Url,frames:4,duration:220,mode:'once'},
+  art513: {url:art513Url,frames:4,duration:220,mode:'once'},
+  art514: {url:art514Url,frames:4,duration:250,mode:'once'},
+  art515: {url:art515Url,frames:4,duration:260,mode:'once'},
+  art516: {url:art516Url,frames:4,duration:220,mode:'once'},
+  art517: {url:art517Url,frames:4,duration:180,mode:'once'},
 };

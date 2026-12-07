@@ -1641,7 +1641,7 @@ const methods={
         if (spd>1) stepEvery=Math.max(40,Math.round(stepEvery/spd));
       }
       z.ticksLeft--;z.nextAt+=stepEvery;
-      if(z.look==='allyStake'||z.look==='shadowSoul')z.impactAt=now;
+      if(z.look==='allyStake'||z.look==='shadowSoul'||z.look==='eraOfTurret')z.impactAt=now;
       if(z.ticksLeft===1&&z.flight?.landMs!=null)z.nextAt=z.until;
       this.fireZone(z,owner,now);
     }

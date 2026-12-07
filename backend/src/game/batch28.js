@@ -151,6 +151,7 @@ const methods={
     }
     if (own.bloodLottery&&!e.part&&this.random()<V.bloodLottery.chance) {
       const v=V.bloodLottery,id=String(credit);
+      this.addRenderZone('bloodLottery','bloodLotteryJackpot',killer,now,800,{owner:id,look:'bloodLotteryJackpot',follow:true,r:42});
       sk.pendingHeal=(sk.pendingHeal||0)+Math.round(H(killer)*v.heal*mod.healScale);
       const until=now+v.invulnMs;
       this.invulnerableUntil.set(id,Math.max(this.invulnerableUntil.get(id)||0,until));
@@ -170,6 +171,7 @@ const methods={
     if (own.bossTransform) timed('bossTransform',V.bossTransform.intervalMs,()=>{
       sk.bossFormUntil=now+V.bossTransform.durationMs;
       sk.flags.bossForm=V.bossTransform.durationMs;
+      this.addRenderZone('bossTransform','bossTransformForm',p,now,sk.flags.bossForm,{owner:id,look:'bossTransformForm',follow:true,r:(p.r||25)*1.3});
     });
     if (own.ringMiniGame) timed('ringMiniGame',V.ringMiniGame.intervalMs,()=>{
       const v=V.ringMiniGame,lim=rules.worldLimit(this.mode)-40,setId=`ring-${++this.sequence}`;
@@ -183,7 +185,7 @@ const methods={
     });
     if (own.buffRoulette) timed('buffRoulette',V.buffRoulette.intervalMs,()=>{
       const v=V.buffRoulette,pick=Math.floor(this.random()*4);
-      this.addRenderZone('buffRoulette','buffRoulette',p,now,720,{owner:id,look:'buffRoulette',follow:true,r:23});
+      this.addRenderZone('buffRoulette','buffRoulette',p,now,720,{owner:id,look:'buffRoulette',follow:true,r:23,variant:pick});
       if (pick===0) sk.flags.rouletteSpin=v.durationMs;
       else if (pick===1) sk.buffs.push({dmg:v.damage,steal:0,until:now+v.durationMs});
       else if (pick===2) sk.flags.rouletteMove=v.durationMs;
@@ -212,12 +214,14 @@ const methods={
       if (!last) return;
       const v=V.skillCopier,b=last.burst,len=Math.hypot(b.dx,b.dy)||1;
       const burst=Object.assign({},b,{kind:'cast',id:last.id,x:p.x-b.dx/len*v.offset,y:p.y-b.dy/len*v.offset,ox:p.x-b.dx/len*v.offset,oy:p.y-b.dy/len*v.offset,copy:true});
+      this.addRenderZone('skillCopier','skillCopierOrigin',burst,now,280,{owner:id,look:'skillCopierOrigin',r:30});
       this.castSkill(p,this.combatState(id,p.lv||1),mod,burst,now,v.power);
     });
     if (own.fateCoin) timed('fateCoin',V.fateCoin.intervalMs,ctx=>{
       const v=V.fateCoin;
-      this.addRenderZone('fateCoin','fateCoin',p,now,720,{owner:id,look:'fateCoin',follow:true,r:20});
-      if (this.random()<.5) sk.buffs.push({dmg:v.damage,steal:0,until:now+v.durationMs});
+      const damage=this.random()<.5;
+      this.addRenderZone('fateCoin','fateCoin',p,now,720,{owner:id,look:'fateCoin',follow:true,r:20,variant:damage?0:1});
+      if (damage) sk.buffs.push({dmg:v.damage,steal:0,until:now+v.durationMs});
       else this.giveShield(ctx,H(p)*v.shield,v.durationMs,'fateCoin');
     });
     if (own.shadowLegion&&sk.eliteSouls>0) timed('shadowLegion',V.shadowLegion.intervalMs,ctx=>{
@@ -236,6 +240,7 @@ const methods={
       const v=V.chaosBlade,mode=Math.floor(this.random()*4);
       sk.chaosMode=mode;sk.chaosUntil=now+v.durationMs;
       sk.flags.chaos={mode,ms:v.durationMs};
+      this.addRenderZone('chaosBlade','chaosBladeMode',p,now,700,{owner:id,look:'chaosBladeMode',follow:true,r:20,variant:[0,2,1,3][mode]});
     });
     if (own.energyDrink) {
       const v=V.energyDrink;

@@ -64,7 +64,7 @@ export function gainXp(me,xp,now=performance.now()){
     const r=Math.random();
     if(r<jackC){
       gamble*=hr.jackpotXp;
-      addEffect('levelUp',{...me.pos,id:me.id},'3배 대박!',now);
+      addEffect('highRollerJackpot',{...me.pos,id:me.id},'3배 대박!',now);
     }else if(r<jackC+winC){
       gamble*=hr.winXp;
       const b=me.skills&&me.skills.book;

@@ -38308,8 +38308,32 @@
     ],
     "prompt": "prompts/457-trinity-blades.txt",
     "reference": "references/457-trinity-blades.png",
-    "status": "원본 수령",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/457-trinity-blades.png",
+      "preview": "previews/457-trinity-blades.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/457-trinity-blades.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/457-trinity-blades.png",
+      "key": "art457",
+      "trigger": "trinityBlades 활성 삼각형",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
+    }
   },
   {
     "id": "458-constellation-link",
@@ -38368,8 +38392,32 @@
     ],
     "prompt": "prompts/458-constellation-link.txt",
     "reference": "references/458-constellation-link.png",
-    "status": "원본 수령",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/458-constellation-link.png",
+      "preview": "previews/458-constellation-link.gif",
+      "frame_size": [
+        96,
+        16
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        16
+      ],
+      "status": "가공 완료",
+      "source": "sources/458-constellation-link.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/458-constellation-link.png",
+      "key": "art458",
+      "trigger": "lightThread 검끝 연결",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
+    }
   },
   {
     "id": "459-sonic-sword",
@@ -38428,8 +38476,32 @@
     ],
     "prompt": "prompts/459-sonic-sword.txt",
     "reference": "references/459-sonic-sword.png",
-    "status": "원본 수령",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/459-sonic-sword.png",
+      "preview": "previews/459-sonic-sword.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/459-sonic-sword.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/459-sonic-sword.png",
+      "key": "art459",
+      "trigger": "sonicBlast 음파 발동",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
+    }
   },
   {
     "id": "460-lightspeed-slash",
@@ -38488,8 +38560,32 @@
     ],
     "prompt": "prompts/460-lightspeed-slash.txt",
     "reference": "references/460-lightspeed-slash.png",
-    "status": "원본 수령",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/460-lightspeed-slash.png",
+      "preview": "previews/460-lightspeed-slash.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/460-lightspeed-slash.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/460-lightspeed-slash.png",
+      "key": "art460",
+      "trigger": "lightspeedSlash 연속 타격",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
+    }
   },
   {
     "id": "461-infinite-thrust",
@@ -38548,8 +38644,32 @@
     ],
     "prompt": "prompts/461-infinite-thrust.txt",
     "reference": "references/461-infinite-thrust.png",
-    "status": "원본 수령",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/461-infinite-thrust.png",
+      "preview": "previews/461-infinite-thrust.gif",
+      "frame_size": [
+        128,
+        16
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        512,
+        16
+      ],
+      "status": "가공 완료",
+      "source": "sources/461-infinite-thrust.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/461-infinite-thrust.png",
+      "key": "art461",
+      "trigger": "elasticArm 전진과 회수",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
+    }
   },
   {
     "id": "462-spiral-drill",
@@ -38608,8 +38728,32 @@
     ],
     "prompt": "prompts/462-spiral-drill.txt",
     "reference": "references/462-spiral-drill.png",
-    "status": "원본 수령",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/462-spiral-drill.png",
+      "preview": "previews/462-spiral-drill.gif",
+      "frame_size": [
+        64,
+        32
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        256,
+        32
+      ],
+      "status": "가공 완료",
+      "source": "sources/462-spiral-drill.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/462-spiral-drill.png",
+      "key": "art462",
+      "trigger": "drill 활성 주검",
+      "renderer": "frontend/src/mapdraw.js",
+      "connected": true
+    }
   },
   {
     "id": "463-current-link",
@@ -38668,8 +38812,32 @@
     ],
     "prompt": "prompts/463-current-link.txt",
     "reference": "references/463-current-link.png",
-    "status": "원본 수령",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/463-current-link.png",
+      "preview": "previews/463-current-link.gif",
+      "frame_size": [
+        96,
+        16
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        16
+      ],
+      "status": "가공 완료",
+      "source": "sources/463-current-link.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/463-current-link.png",
+      "key": "art463",
+      "trigger": "currentLink 감전 대상 연결",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
+    }
   },
   {
     "id": "464-bewildered",
@@ -38728,8 +38896,32 @@
     ],
     "prompt": "prompts/464-bewildered.txt",
     "reference": "references/464-bewildered.png",
-    "status": "원본 수령",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/464-bewildered.png",
+      "preview": "previews/464-bewildered.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/464-bewildered.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/464-bewildered.png",
+      "key": "art464",
+      "trigger": "bewilderedContact 이동기 속박 발동",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
+    }
   },
   {
     "id": "465-invuln-bell-ring",
@@ -38788,8 +38980,32 @@
     ],
     "prompt": "prompts/465-invuln-bell-ring.txt",
     "reference": "references/465-invuln-bell-ring.png",
-    "status": "원본 수령",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/465-invuln-bell-ring.png",
+      "preview": "previews/465-invuln-bell-ring.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/465-invuln-bell-ring.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/465-invuln-bell-ring.png",
+      "key": "art465",
+      "trigger": "bellRing 종 타격",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
+    }
   },
   {
     "id": "466-ally-stake-contact",
@@ -38847,8 +39063,32 @@
     ],
     "prompt": "prompts/466-ally-stake-contact.txt",
     "reference": "references/466-ally-stake-contact.png",
-    "status": "원본 수령",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/466-ally-stake-contact.png",
+      "preview": "previews/466-ally-stake-contact.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/466-ally-stake-contact.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/466-ally-stake-contact.png",
+      "key": "art466",
+      "trigger": "allyStake 피해 틱",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
+    }
   },
   {
     "id": "467-floor-drawing-fill",
@@ -38906,8 +39146,32 @@
     ],
     "prompt": "prompts/467-floor-drawing-fill.txt",
     "reference": "references/467-floor-drawing-fill.png",
-    "status": "원본 수령",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/467-floor-drawing-fill.png",
+      "preview": "previews/467-floor-drawing-fill.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/467-floor-drawing-fill.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/467-floor-drawing-fill.png",
+      "key": "art467",
+      "trigger": "floorDrawing 경로 내부",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
+    }
   },
   {
     "id": "468-shadow-trap-contact",
@@ -38965,8 +39229,32 @@
     ],
     "prompt": "prompts/468-shadow-trap-contact.txt",
     "reference": "references/468-shadow-trap-contact.png",
-    "status": "원본 수령",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/468-shadow-trap-contact.png",
+      "preview": "previews/468-shadow-trap-contact.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/468-shadow-trap-contact.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/468-shadow-trap-contact.png",
+      "key": "art468",
+      "trigger": "shadowTrapContact 적 속박 접점",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
+    }
   },
   {
     "id": "469-drift-spark-contact",
@@ -39024,8 +39312,32 @@
     ],
     "prompt": "prompts/469-drift-spark-contact.txt",
     "reference": "references/469-drift-spark-contact.png",
-    "status": "원본 수령",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/469-drift-spark-contact.png",
+      "preview": "previews/469-drift-spark-contact.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/469-drift-spark-contact.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/469-drift-spark-contact.png",
+      "key": "art469",
+      "trigger": "driftSpark 회전 폭발",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
+    }
   },
   {
     "id": "470-clone-swap-escape",
@@ -39083,8 +39395,32 @@
     ],
     "prompt": "prompts/470-clone-swap-escape.txt",
     "reference": "references/470-clone-swap-escape.png",
-    "status": "원본 수령",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/470-clone-swap-escape.png",
+      "preview": "previews/470-clone-swap-escape.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/470-clone-swap-escape.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/470-clone-swap-escape.png",
+      "key": "art470",
+      "trigger": "cloneSwapEscape 교환 출발과 도착",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
+    }
   },
   {
     "id": "471-satellite-throw-contact",
@@ -39142,8 +39478,32 @@
     ],
     "prompt": "prompts/471-satellite-throw-contact.txt",
     "reference": "references/471-satellite-throw-contact.png",
-    "status": "원본 수령",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/471-satellite-throw-contact.png",
+      "preview": "previews/471-satellite-throw-contact.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/471-satellite-throw-contact.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/471-satellite-throw-contact.png",
+      "key": "art471",
+      "trigger": "satelliteThrow 착탄",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
+    }
   },
   {
     "id": "472-brink-roar-contact",
@@ -39201,8 +39561,32 @@
     ],
     "prompt": "prompts/472-brink-roar-contact.txt",
     "reference": "references/472-brink-roar-contact.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/472-brink-roar-contact.png",
+      "preview": "previews/472-brink-roar-contact.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/472-brink-roar-contact.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/472-brink-roar-contact.png",
+      "key": "art472",
+      "trigger": "brinkRoar 넉백 파동",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
+    }
   },
   {
     "id": "473-phoenix-feather-rebirth",
@@ -39260,8 +39644,32 @@
     ],
     "prompt": "prompts/473-phoenix-feather-rebirth.txt",
     "reference": "references/473-phoenix-feather-rebirth.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/473-phoenix-feather-rebirth.png",
+      "preview": "previews/473-phoenix-feather-rebirth.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/473-phoenix-feather-rebirth.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/473-phoenix-feather-rebirth.png",
+      "key": "art473",
+      "trigger": "phoenixRebirth 부활",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
+    }
   },
   {
     "id": "474-skill-echo-mark",
@@ -39319,8 +39727,33 @@
     ],
     "prompt": "prompts/474-skill-echo-mark.txt",
     "reference": "references/474-skill-echo-mark.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/474-skill-echo-mark.png",
+      "preview": "previews/474-skill-echo-mark.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/474-skill-echo-mark.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/474-skill-echo-mark.png",
+      "key": "art474",
+      "trigger": "echoMark 모방 대기",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true,
+      "cycle_ms": 800
+    }
   },
   {
     "id": "475-boss-transform-form",
@@ -39378,8 +39811,33 @@
     ],
     "prompt": "prompts/475-boss-transform-form.txt",
     "reference": "references/475-boss-transform-form.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/475-boss-transform-form.png",
+      "preview": "previews/475-boss-transform-form.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/475-boss-transform-form.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/475-boss-transform-form.png",
+      "key": "art475",
+      "trigger": "bossTransformForm 변신 지속",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true,
+      "cycle_ms": 640
+    }
   },
   {
     "id": "476-mini-game-ring",
@@ -39437,8 +39895,33 @@
     ],
     "prompt": "prompts/476-mini-game-ring.txt",
     "reference": "references/476-mini-game-ring.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/476-mini-game-ring.png",
+      "preview": "previews/476-mini-game-ring.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/476-mini-game-ring.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/476-mini-game-ring.png",
+      "key": "art476",
+      "trigger": "miniRing 개별 수집 고리",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true,
+      "cycle_ms": 480
+    }
   },
   {
     "id": "477-roulette-result",
@@ -39452,7 +39935,7 @@
     "frames": 4,
     "columns": 2,
     "rows": 2,
-    "mode": "once",
+    "mode": "variants",
     "duration_ms": 880,
     "sheet_size": [
       192,
@@ -39496,8 +39979,32 @@
     ],
     "prompt": "prompts/477-roulette-result.txt",
     "reference": "references/477-roulette-result.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/477-roulette-result.png",
+      "preview": "previews/477-roulette-result.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/477-roulette-result.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/477-roulette-result.png",
+      "key": "art477",
+      "trigger": "buffRoulette 실제 당첨 칸",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
+    }
   },
   {
     "id": "478-mini-me-partner",
@@ -39555,8 +40062,32 @@
     ],
     "prompt": "prompts/478-mini-me-partner.txt",
     "reference": "references/478-mini-me-partner.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/478-mini-me-partner.png",
+      "preview": "previews/478-mini-me-partner.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/478-mini-me-partner.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/478-mini-me-partner.png",
+      "key": "art478",
+      "trigger": "miniMe 보조 검과 분신",
+      "renderer": "frontend/src/mapdraw.js",
+      "connected": true
+    }
   },
   {
     "id": "479-blood-lottery-jackpot",
@@ -39614,8 +40145,32 @@
     ],
     "prompt": "prompts/479-blood-lottery-jackpot.txt",
     "reference": "references/479-blood-lottery-jackpot.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/479-blood-lottery-jackpot.png",
+      "preview": "previews/479-blood-lottery-jackpot.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/479-blood-lottery-jackpot.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/479-blood-lottery-jackpot.png",
+      "key": "art479",
+      "trigger": "bloodLotteryJackpot 당첨",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
+    }
   },
   {
     "id": "480-skill-copier-origin",
@@ -39673,8 +40228,32 @@
     ],
     "prompt": "prompts/480-skill-copier-origin.txt",
     "reference": "references/480-skill-copier-origin.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/480-skill-copier-origin.png",
+      "preview": "previews/480-skill-copier-origin.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/480-skill-copier-origin.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/480-skill-copier-origin.png",
+      "key": "art480",
+      "trigger": "skillCopierOrigin 복제 발사 원점",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
+    }
   },
   {
     "id": "481-fate-coin-outcome",
@@ -39688,7 +40267,7 @@
     "frames": 4,
     "columns": 2,
     "rows": 2,
-    "mode": "once",
+    "mode": "variants",
     "duration_ms": 720,
     "sheet_size": [
       192,
@@ -39732,8 +40311,32 @@
     ],
     "prompt": "prompts/481-fate-coin-outcome.txt",
     "reference": "references/481-fate-coin-outcome.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/481-fate-coin-outcome.png",
+      "preview": "previews/481-fate-coin-outcome.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/481-fate-coin-outcome.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/481-fate-coin-outcome.png",
+      "key": "art481",
+      "trigger": "fateCoin 회전과 공격·방어 결과",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
+    }
   },
   {
     "id": "482-shadow-legion-pulse",
@@ -39791,8 +40394,32 @@
     ],
     "prompt": "prompts/482-shadow-legion-pulse.txt",
     "reference": "references/482-shadow-legion-pulse.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/482-shadow-legion-pulse.png",
+      "preview": "previews/482-shadow-legion-pulse.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/482-shadow-legion-pulse.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/482-shadow-legion-pulse.png",
+      "key": "art482",
+      "trigger": "shadowSoul 피해 틱",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
+    }
   },
   {
     "id": "483-cat-spirit-tip-hit",
@@ -39850,8 +40477,32 @@
     ],
     "prompt": "prompts/483-cat-spirit-tip-hit.txt",
     "reference": "references/483-cat-spirit-tip-hit.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/483-cat-spirit-tip-hit.png",
+      "preview": "previews/483-cat-spirit-tip-hit.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/483-cat-spirit-tip-hit.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/483-cat-spirit-tip-hit.png",
+      "key": "art483",
+      "trigger": "catSpirit 검끝 타격",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
+    }
   },
   {
     "id": "484-endless-trail-ground",
@@ -39909,8 +40560,32 @@
     ],
     "prompt": "prompts/484-endless-trail-ground.txt",
     "reference": "references/484-endless-trail-ground.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/484-endless-trail-ground.png",
+      "preview": "previews/484-endless-trail-ground.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/484-endless-trail-ground.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/484-endless-trail-ground.png",
+      "key": "art484",
+      "trigger": "endlessTrail 지속 장판",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
+    }
   },
   {
     "id": "485-chaos-blade-mode",
@@ -39924,7 +40599,7 @@
     "frames": 4,
     "columns": 2,
     "rows": 2,
-    "mode": "once",
+    "mode": "variants",
     "duration_ms": 700,
     "sheet_size": [
       192,
@@ -39968,8 +40643,32 @@
     ],
     "prompt": "prompts/485-chaos-blade-mode.txt",
     "reference": "references/485-chaos-blade-mode.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/485-chaos-blade-mode.png",
+      "preview": "previews/485-chaos-blade-mode.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/485-chaos-blade-mode.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/485-chaos-blade-mode.png",
+      "key": "art485",
+      "trigger": "chaosBladeMode 현재 검 모드",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
+    }
   },
   {
     "id": "486-bluff-guard-proc",
@@ -40027,8 +40726,32 @@
     ],
     "prompt": "prompts/486-bluff-guard-proc.txt",
     "reference": "references/486-bluff-guard-proc.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/486-bluff-guard-proc.png",
+      "preview": "previews/486-bluff-guard-proc.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/486-bluff-guard-proc.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/486-bluff-guard-proc.png",
+      "key": "art486",
+      "trigger": "bluffGuardProc 방어 성공",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
+    }
   },
   {
     "id": "487-scratch-ticket-stone",
@@ -40086,8 +40809,32 @@
     ],
     "prompt": "prompts/487-scratch-ticket-stone.txt",
     "reference": "references/487-scratch-ticket-stone.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/487-scratch-ticket-stone.png",
+      "preview": "previews/487-scratch-ticket-stone.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/487-scratch-ticket-stone.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/487-scratch-ticket-stone.png",
+      "key": "art487",
+      "trigger": "scratchStone 비행 탄체",
+      "renderer": "frontend/src/mapdraw.js",
+      "connected": true
+    }
   },
   {
     "id": "488-scratch-ticket-wave",
@@ -40145,8 +40892,32 @@
     ],
     "prompt": "prompts/488-scratch-ticket-wave.txt",
     "reference": "references/488-scratch-ticket-wave.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/488-scratch-ticket-wave.png",
+      "preview": "previews/488-scratch-ticket-wave.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/488-scratch-ticket-wave.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/488-scratch-ticket-wave.png",
+      "key": "art488",
+      "trigger": "scratchTicket 긁기 파동",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
+    }
   },
   {
     "id": "489-double-or-nothing-streak",
@@ -40204,8 +40975,32 @@
     ],
     "prompt": "prompts/489-double-or-nothing-streak.txt",
     "reference": "references/489-double-or-nothing-streak.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/489-double-or-nothing-streak.png",
+      "preview": "previews/489-double-or-nothing-streak.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/489-double-or-nothing-streak.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/489-double-or-nothing-streak.png",
+      "key": "art489",
+      "trigger": "doubleOrNothingStreak 연승 성공",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
+    }
   },
   {
     "id": "490-slot-machine-reels",
@@ -40219,7 +41014,7 @@
     "frames": 4,
     "columns": 2,
     "rows": 2,
-    "mode": "once",
+    "mode": "variants",
     "duration_ms": 520,
     "sheet_size": [
       192,
@@ -40263,8 +41058,32 @@
     ],
     "prompt": "prompts/490-slot-machine-reels.txt",
     "reference": "references/490-slot-machine-reels.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/490-slot-machine-reels.png",
+      "preview": "previews/490-slot-machine-reels.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/490-slot-machine-reels.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/490-slot-machine-reels.png",
+      "key": "art490",
+      "trigger": "slotMachineReel 실제 릴 3개",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
+    }
   },
   {
     "id": "491-slot-machine-lightning",
@@ -40322,8 +41141,32 @@
     ],
     "prompt": "prompts/491-slot-machine-lightning.txt",
     "reference": "references/491-slot-machine-lightning.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/491-slot-machine-lightning.png",
+      "preview": "previews/491-slot-machine-lightning.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/491-slot-machine-lightning.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/491-slot-machine-lightning.png",
+      "key": "art491",
+      "trigger": "slotMachine 번개 착탄",
+      "renderer": "frontend/src/mapdraw.js",
+      "connected": true
+    }
   },
   {
     "id": "492-golden-coin-edge",
@@ -40381,8 +41224,32 @@
     ],
     "prompt": "prompts/492-golden-coin-edge.txt",
     "reference": "references/492-golden-coin-edge.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/492-golden-coin-edge.png",
+      "preview": "previews/492-golden-coin-edge.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/492-golden-coin-edge.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/492-golden-coin-edge.png",
+      "key": "art492",
+      "trigger": "goldenCoinEdge 모서리 결과",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
+    }
   },
   {
     "id": "493-cursed-dice-roll",
@@ -40440,8 +41307,32 @@
     ],
     "prompt": "prompts/493-cursed-dice-roll.txt",
     "reference": "references/493-cursed-dice-roll.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/493-cursed-dice-roll.png",
+      "preview": "previews/493-cursed-dice-roll.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/493-cursed-dice-roll.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/493-cursed-dice-roll.png",
+      "key": "art493",
+      "trigger": "cursedDiceRoll 주사위 발동",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
+    }
   },
   {
     "id": "494-high-roller-xp-jackpot",
@@ -40499,8 +41390,32 @@
     ],
     "prompt": "prompts/494-high-roller-xp-jackpot.txt",
     "reference": "references/494-high-roller-xp-jackpot.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/494-high-roller-xp-jackpot.png",
+      "preview": "previews/494-high-roller-xp-jackpot.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/494-high-roller-xp-jackpot.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/494-high-roller-xp-jackpot.png",
+      "key": "art494",
+      "trigger": "highRollerJackpot 경험치 대박",
+      "renderer": "frontend/src/mapdraw.js",
+      "connected": true
+    }
   },
   {
     "id": "495-joker-spell-blast",
@@ -40558,8 +41473,32 @@
     ],
     "prompt": "prompts/495-joker-spell-blast.txt",
     "reference": "references/495-joker-spell-blast.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/495-joker-spell-blast.png",
+      "preview": "previews/495-joker-spell-blast.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/495-joker-spell-blast.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/495-joker-spell-blast.png",
+      "key": "art495",
+      "trigger": "jokerBlast 주문 광역 발동",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
+    }
   },
   {
     "id": "496-casino-royale-rule",
@@ -40573,7 +41512,7 @@
     "frames": 4,
     "columns": 2,
     "rows": 2,
-    "mode": "once",
+    "mode": "variants",
     "duration_ms": 950,
     "sheet_size": [
       192,
@@ -40617,8 +41556,32 @@
     ],
     "prompt": "prompts/496-casino-royale-rule.txt",
     "reference": "references/496-casino-royale-rule.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/496-casino-royale-rule.png",
+      "preview": "previews/496-casino-royale-rule.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/496-casino-royale-rule.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/496-casino-royale-rule.png",
+      "key": "art496",
+      "trigger": "casinoRoyaleRule 선택 규칙",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
+    }
   },
   {
     "id": "497-casino-bust-survival",
@@ -40676,8 +41639,32 @@
     ],
     "prompt": "prompts/497-casino-bust-survival.txt",
     "reference": "references/497-casino-bust-survival.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/497-casino-bust-survival.png",
+      "preview": "previews/497-casino-bust-survival.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/497-casino-bust-survival.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/497-casino-bust-survival.png",
+      "key": "art497",
+      "trigger": "casinoBustBlast 생존 폭발",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
+    }
   },
   {
     "id": "498-jackpot-overdrive-blast",
@@ -40735,8 +41722,32 @@
     ],
     "prompt": "prompts/498-jackpot-overdrive-blast.txt",
     "reference": "references/498-jackpot-overdrive-blast.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/498-jackpot-overdrive-blast.png",
+      "preview": "previews/498-jackpot-overdrive-blast.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/498-jackpot-overdrive-blast.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/498-jackpot-overdrive-blast.png",
+      "key": "art498",
+      "trigger": "jackpotOverdrive 과부하 폭발",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
+    }
   },
   {
     "id": "499-rising-fervor-burst",
@@ -40794,8 +41805,32 @@
     ],
     "prompt": "prompts/499-rising-fervor-burst.txt",
     "reference": "references/499-rising-fervor-burst.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/499-rising-fervor-burst.png",
+      "preview": "previews/499-rising-fervor-burst.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/499-rising-fervor-burst.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/499-rising-fervor-burst.png",
+      "key": "art499",
+      "trigger": "risingFervor 열광 폭발",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
+    }
   },
   {
     "id": "500-guardian-spirit-save",
@@ -40853,8 +41888,32 @@
     ],
     "prompt": "prompts/500-guardian-spirit-save.txt",
     "reference": "references/500-guardian-spirit-save.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/500-guardian-spirit-save.png",
+      "preview": "previews/500-guardian-spirit-save.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/500-guardian-spirit-save.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/500-guardian-spirit-save.png",
+      "key": "art500",
+      "trigger": "guardianSpiritSave 치명타 방지",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
+    }
   },
   {
     "id": "501-mini-turret-pulse",
@@ -40912,8 +41971,32 @@
     ],
     "prompt": "prompts/501-mini-turret-pulse.txt",
     "reference": "references/501-mini-turret-pulse.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/501-mini-turret-pulse.png",
+      "preview": "previews/501-mini-turret-pulse.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/501-mini-turret-pulse.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/501-mini-turret-pulse.png",
+      "key": "art501",
+      "trigger": "eraOfTurret 미니 포탑 피해 틱",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
+    }
   },
   {
     "id": "502-mini-boomerang-contact",
@@ -40971,8 +42054,32 @@
     ],
     "prompt": "prompts/502-mini-boomerang-contact.txt",
     "reference": "references/502-mini-boomerang-contact.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/502-mini-boomerang-contact.png",
+      "preview": "previews/502-mini-boomerang-contact.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/502-mini-boomerang-contact.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/502-mini-boomerang-contact.png",
+      "key": "art502",
+      "trigger": "eraOfBoomerang 이동 부메랑",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
+    }
   },
   {
     "id": "503-smite-era-forks",
@@ -41030,8 +42137,32 @@
     ],
     "prompt": "prompts/503-smite-era-forks.txt",
     "reference": "references/503-smite-era-forks.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/503-smite-era-forks.png",
+      "preview": "previews/503-smite-era-forks.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/503-smite-era-forks.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/503-smite-era-forks.png",
+      "key": "art503",
+      "trigger": "eraOfSmite 중앙 및 분기 착탄",
+      "renderer": "frontend/src/mapdraw.js",
+      "connected": true
+    }
   },
   {
     "id": "504-iaido-era-line",
@@ -41089,8 +42220,32 @@
     ],
     "prompt": "prompts/504-iaido-era-line.txt",
     "reference": "references/504-iaido-era-line.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/504-iaido-era-line.png",
+      "preview": "previews/504-iaido-era-line.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/504-iaido-era-line.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/504-iaido-era-line.png",
+      "key": "art504",
+      "trigger": "eraOfIaido 직선 베기",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
+    }
   },
   {
     "id": "505-era-cross-hit",
@@ -41148,8 +42303,32 @@
     ],
     "prompt": "prompts/505-era-cross-hit.txt",
     "reference": "references/505-era-cross-hit.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/505-era-cross-hit.png",
+      "preview": "previews/505-era-cross-hit.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/505-era-cross-hit.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/505-era-cross-hit.png",
+      "key": "art505",
+      "trigger": "eraOfCross 피격 지점",
+      "renderer": "frontend/src/mapdraw.js",
+      "connected": true
+    }
   },
   {
     "id": "506-blade-works-shard",
@@ -41207,8 +42386,32 @@
     ],
     "prompt": "prompts/506-blade-works-shard.txt",
     "reference": "references/506-blade-works-shard.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/506-blade-works-shard.png",
+      "preview": "previews/506-blade-works-shard.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/506-blade-works-shard.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/506-blade-works-shard.png",
+      "key": "art506",
+      "trigger": "unlimitedBladeWorks 비행 칼날",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
+    }
   },
   {
     "id": "507-weight-billiard-impact",
@@ -41266,8 +42469,32 @@
     ],
     "prompt": "prompts/507-weight-billiard-impact.txt",
     "reference": "references/507-weight-billiard-impact.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/507-weight-billiard-impact.png",
+      "preview": "previews/507-weight-billiard-impact.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/507-weight-billiard-impact.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/507-weight-billiard-impact.png",
+      "key": "art507",
+      "trigger": "billiardKnockback 충돌",
+      "renderer": "frontend/src/mapdraw.js",
+      "connected": true
+    }
   },
   {
     "id": "508-overflow-cup-burst",
@@ -41325,8 +42552,32 @@
     ],
     "prompt": "prompts/508-overflow-cup-burst.txt",
     "reference": "references/508-overflow-cup-burst.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/508-overflow-cup-burst.png",
+      "preview": "previews/508-overflow-cup-burst.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/508-overflow-cup-burst.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/508-overflow-cup-burst.png",
+      "key": "art508",
+      "trigger": "overflowingCup 최대 체력 초과 폭발",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
+    }
   },
   {
     "id": "509-perfect-finale-cut",
@@ -41384,8 +42635,32 @@
     ],
     "prompt": "prompts/509-perfect-finale-cut.txt",
     "reference": "references/509-perfect-finale-cut.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/509-perfect-finale-cut.png",
+      "preview": "previews/509-perfect-finale-cut.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/509-perfect-finale-cut.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/509-perfect-finale-cut.png",
+      "key": "art509",
+      "trigger": "perfectFinale 추가 타격",
+      "renderer": "frontend/src/mapdraw.js",
+      "connected": true
+    }
   },
   {
     "id": "510-one-strike-kill-hit",
@@ -41443,8 +42718,32 @@
     ],
     "prompt": "prompts/510-one-strike-kill-hit.txt",
     "reference": "references/510-one-strike-kill-hit.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/510-one-strike-kill-hit.png",
+      "preview": "previews/510-one-strike-kill-hit.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/510-one-strike-kill-hit.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/510-one-strike-kill-hit.png",
+      "key": "art510",
+      "trigger": "oneStrikeKill 즉사 타격",
+      "renderer": "frontend/src/mapdraw.js",
+      "connected": true
+    }
   },
   {
     "id": "511-blade-slide-contact",
@@ -41507,8 +42806,32 @@
     ],
     "prompt": "prompts/511-blade-slide-contact.txt",
     "reference": "references/511-blade-slide-contact.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/511-blade-slide-contact.png",
+      "preview": "previews/511-blade-slide-contact.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/511-blade-slide-contact.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/511-blade-slide-contact.png",
+      "key": "art511",
+      "trigger": "bladeSlide 재적중 지점",
+      "renderer": "frontend/src/mapdraw.js",
+      "connected": true
+    }
   },
   {
     "id": "512-gravity-target-collapse",
@@ -41566,8 +42889,32 @@
     ],
     "prompt": "prompts/512-gravity-target-collapse.txt",
     "reference": "references/512-gravity-target-collapse.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/512-gravity-target-collapse.png",
+      "preview": "previews/512-gravity-target-collapse.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/512-gravity-target-collapse.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/512-gravity-target-collapse.png",
+      "key": "art512",
+      "trigger": "gravityTarget 중력 우물 붕괴",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
+    }
   },
   {
     "id": "513-sanctuary-fence-contact",
@@ -41625,8 +42972,32 @@
     ],
     "prompt": "prompts/513-sanctuary-fence-contact.txt",
     "reference": "references/513-sanctuary-fence-contact.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/513-sanctuary-fence-contact.png",
+      "preview": "previews/513-sanctuary-fence-contact.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/513-sanctuary-fence-contact.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/513-sanctuary-fence-contact.png",
+      "key": "art513",
+      "trigger": "sanctuaryFence 경계 접촉",
+      "renderer": "frontend/src/mapdraw.js",
+      "connected": true
+    }
   },
   {
     "id": "514-execution-preview-trigger",
@@ -41684,8 +43055,32 @@
     ],
     "prompt": "prompts/514-execution-preview-trigger.txt",
     "reference": "references/514-execution-preview-trigger.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/514-execution-preview-trigger.png",
+      "preview": "previews/514-execution-preview-trigger.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/514-execution-preview-trigger.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/514-execution-preview-trigger.png",
+      "key": "art514",
+      "trigger": "execPreview 집행 원의 발동",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
+    }
   },
   {
     "id": "515-doom-reserve-impact",
@@ -41743,8 +43138,32 @@
     ],
     "prompt": "prompts/515-doom-reserve-impact.txt",
     "reference": "references/515-doom-reserve-impact.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/515-doom-reserve-impact.png",
+      "preview": "previews/515-doom-reserve-impact.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/515-doom-reserve-impact.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/515-doom-reserve-impact.png",
+      "key": "art515",
+      "trigger": "doomReserve 예약 폭발",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
+    }
   },
   {
     "id": "516-titan-steps-stomp",
@@ -41802,8 +43221,32 @@
     ],
     "prompt": "prompts/516-titan-steps-stomp.txt",
     "reference": "references/516-titan-steps-stomp.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/516-titan-steps-stomp.png",
+      "preview": "previews/516-titan-steps-stomp.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/516-titan-steps-stomp.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/516-titan-steps-stomp.png",
+      "key": "art516",
+      "trigger": "titanSteps 이동 중 발구름",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
+    }
   },
   {
     "id": "517-tip-bind-contact",
@@ -41861,8 +43304,32 @@
     ],
     "prompt": "prompts/517-tip-bind-contact.txt",
     "reference": "references/517-tip-bind-contact.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 적용 완료",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/517-tip-bind-contact.png",
+      "preview": "previews/517-tip-bind-contact.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/517-tip-bind-contact.png"
+    },
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/517-tip-bind-contact.png",
+      "key": "art517",
+      "trigger": "tipBindGravity 중력장 속 검 명중",
+      "renderer": "frontend/src/skillZoneFx.js",
+      "connected": true
+    }
   },
   {
     "id": "518-frozen-garden-release",

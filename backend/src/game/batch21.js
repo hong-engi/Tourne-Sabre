@@ -207,6 +207,7 @@ const methods={
     const {sk,now,mod,origin}=ctx;
     if (!mod.own.bewildered||!rules.MOVERS.includes(skill)||ctx.source||!this.icd(sk,'bewildered',V.bewildered.intervalMs,now)) return;
     const v=V.bewildered;
+    this.addRenderZone('bewildered','bewilderedContact',origin,now,320,{owner:ctx.id,look:'bewilderedContact',r:v.radius});
     for (const e of this.enemies) if (regularFoe(e)&&near(e,origin)<v.radius+e.r) this.applyStatus(e,{root:v.durationMs},now,ctx.id,0);
   },
   // 투사체 배신: an enemy shot may turn on its owner once, as it first flies.

@@ -216,6 +216,7 @@ const methods={
           if (e) {
             z.used=true;z.until=now;
             this.applyStatus(e,{root:V.shadowTrap.rootMs},now,id,0);
+            this.addRenderZone('shadowTrap','shadowTrapContact',z,now,300,{owner:id,look:'shadowTrapContact',r:z.r});
           }
         }
       }
@@ -282,6 +283,7 @@ const methods={
       this.invulnerableUntil.set(id,Math.max(this.invulnerableUntil.get(id)||0,until));
       p.invulnerableUntil=Math.max(p.invulnerableUntil||0,until);
       sk.clonePts=[];
+      for(const at of [p,c])this.addRenderZone('cloneSwap','cloneSwapEscape',at,now,260,{owner:id,look:'cloneSwapEscape',r:34});
       spark();
       return true;
     }

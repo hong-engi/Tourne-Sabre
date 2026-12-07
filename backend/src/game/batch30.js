@@ -37,6 +37,7 @@ const methods={
     const until=now+v.invulnMs;
     this.invulnerableUntil.set(id,Math.max(this.invulnerableUntil.get(id)||0,until));
     p.invulnerableUntil=Math.max(p.invulnerableUntil||0,until);
+    this.addRenderZone('guardianSpirit','guardianSpiritSave',p,now,800,{owner:id,look:'guardianSpiritSave',follow:true,r:(p.r||25)*1.5});
     this.reward(id).hits.push({id:`spirit-${++this.sequence}`,x:p.x,y:p.y,damage:0,deflect:true});
     return true;
   },

@@ -207,6 +207,7 @@ const methods={
     this.batch19Sync(p,now);
     sk.saveLock=now+10000;
     this.invulnerableUntil.set(id,Math.max(this.invulnerableUntil.get(id)||0,now+v.invulnerableMs));
+    this.addRenderZone('phoenixFeather','phoenixRebirth',p,now,720,{owner:id,look:'phoenixRebirth',follow:true,r:(p.r||25)*1.8});
     this.reward(id).hits.push({id:`phoenix-${++this.sequence}`,x:p.x,y:p.y,damage:0,deflect:true});
     return true;
   },

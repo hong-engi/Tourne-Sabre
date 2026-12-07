@@ -211,7 +211,8 @@
   function bellRingProp(q){
     const ctx=q.ctx,z=q.z,t=q.t,r=q.r,reduced=q.reduced,paintFx=q.paintFx;
       arc(ctx,r,0,TAU,'rgba(255,238,150,.55)',2);
-      if(paintFx?.(ctx,'invulnBell',0,0,Math.min(76,r*1.2),t.active,{left:z.left,reduced}))return true;
+      if(paintFx?.(ctx,'art465',0,0,r*2,t.active,{left:z.left,reduced})||
+        paintFx?.(ctx,'invulnBell',0,0,Math.min(76,r*1.2),t.active,{left:z.left,reduced}))return true;
   }
 
   function padProp(q){
@@ -483,7 +484,10 @@
   }
 
   function elasticBlade(q){
-    const {ctx,z,t,ink,paintBlade}=q;
+    const {ctx,z,t,ink,paintBlade,paintFx,reduced}=q;
+    const angle=z.angle||0;
+    if(z.armIn<=0&&paintFx?.(ctx,'art461',Math.cos(angle)*z.length/2,Math.sin(angle)*z.length/2,z.length,t.active,
+      {angle:z.angle,height:Math.max(10,z.width*.7),left:z.left,reduced}))return true;
     const length=z.length*clamp(Math.min(t.active/z.every,z.left/(t.duration-z.every)));
     if(length<=0)return true;
     ctx.rotate(z.angle+Math.PI/2);
@@ -1212,6 +1216,7 @@
     const ctx=q.ctx,r=q.r,ink=q.ink,paintArt=q.paintArt;const spin=q.reduced?0:q.t.active;
         const bladeH=r*2;
         arc(ctx,r,0,TAU,ink(.45),1.5);
+        if(q.z.look==='eraOfBoomerang'&&q.paintFx?.(ctx,'art502',0,0,bladeH,q.t.active,{angle:spin/45,reduced:q.reduced}))return;
         if(!paintArt?.(ctx,'sabre',0,0,bladeH*.36,spin/45,1,0,1,bladeH))arc(ctx,r*.6,0,TAU,ink(.8),3);
   }
 
@@ -1224,7 +1229,9 @@
     const ctx=q.ctx,z=q.z,t=q.t,r=q.r,reduced=q.reduced,paintFx=q.paintFx,paintArt=q.paintArt;
         if(z.moving){
           arc(ctx,r,0,TAU,q.ink(.7),1.5);
-          paintArt?.(ctx,'sabre',0,0,r*.5,(z.angle||0)+Math.PI/2,1,0,1,r*2);
+          if(!paintFx?.(ctx,'art506',0,0,r*2.5,z.age,{angle:z.angle,reduced})){
+            paintArt?.(ctx,'sabre',0,0,r*.5,(z.angle||0)+Math.PI/2,1,0,1,r*2);
+          }
         }
         else paintFx?.(ctx,'giantSwordShards',0,0,r*3,z.impactAge??t.active,{reduced});
   }
@@ -1487,6 +1494,10 @@
     for(let j=2;j<outline.length;j+=2)ctx.lineTo(outline[j],outline[j+1]);
     ctx.closePath();
     ctx.fillStyle=ink(.24*(1-t.progress));ctx.fill('evenodd');
+    ctx.save();
+    ctx.clip('evenodd');
+    q.paintFx?.(ctx,'art467',0,0,q.r*2,t.active,{left:z.left,reduced:q.reduced});
+    ctx.restore();
     ctx.strokeStyle=ink(.8*(1-t.progress));ctx.lineWidth=2.5;ctx.stroke();
   }
   // 삼위일체 검: three blades shoot out from the knight to the corners of a big triangle, then it flashes.
@@ -1504,6 +1515,10 @@
     ctx.strokeStyle=warning?q.ink(.35+.4*grow):'rgba(255,240,170,'+(.95*fade).toFixed(3)+')';ctx.lineWidth=warning?2:4;ctx.stroke();
     ctx.setLineDash([]);
     ctx.globalAlpha*=warning?.9:fade;
+    if(!warning&&q.paintFx?.(ctx,'art457',0,0,R*2,t.active,{left:z.left,angle:a0+Math.PI/2,reduced:q.reduced})){
+      ctx.restore();
+      return true;
+    }
     for(let k=0;k<3;k++){const a=a0+k*TAU/3;sword(ctx,0,0,a+Math.PI/2,reach,warning?'rgba(225,240,255,.85)':'rgba(255,248,215,.95)');}
     ctx.restore();
     return true;
@@ -1705,8 +1720,35 @@
       ctx.restore();return true;
     }
     if(z.echo&&z.echoLead!==false)drawEchoCaster(ctx,z,t,q.ink,q.ghost,q.reduced);
-    L.draw(q);
+    if(!paintZoneSheet(q))L.draw(q);
     ctx.restore();return true;
+  }
+  const CIRCLE_SHEETS={
+    sonicBlast:'art459',lightspeedSlash:'art460',driftSpark:'art469',satelliteThrow:'art471',
+    brinkRoar:'art472',echoMark:'art474',miniRing:'art476',catSpirit:'art483',endlessTrail:'art484',
+    scratchTicket:'art488',casinoBustBlast:'art497',jackpotOverdrive:'art498',risingFervor:'art499',
+    overflowingCup:'art508',titanSteps:'art516',
+  };
+  const LINE_SHEETS={lightThread:'art458',lightningLink:'art463',eraOfIaido:'art504'};
+  const TICK_SHEETS={allyStake:'art466',shadowSoul:'art482',eraOfTurret:'art501'};
+  function paintZoneSheet(q){
+    const {ctx,z,t,reduced,paintFx}=q;
+    const lineKey=z.look!=='lightningLink'||z.skill==='currentLink'?LINE_SHEETS[z.look]:null;
+    if(lineKey&&z.kind==='line'){
+      ctx.save();
+      const {len,w}=lineFrame(q);
+      const drawn=paintFx?.(ctx,lineKey,len/2,0,len,t.active,{height:Math.max(w,12),left:z.left,reduced});
+      ctx.restore();
+      return drawn;
+    }
+    const key=z.tag==='jokerBlast'?'art495':CIRCLE_SHEETS[z.look];
+    if(!key||z.kind!=='circle')return false;
+    const age=z.look==='lightspeedSlash'&&z.every>0?t.active%z.every:t.active;
+    const left=key==='art460'&&z.every>0?Math.min(z.left,z.every-age):z.left;
+    if(!paintFx?.(ctx,key,0,0,q.r*2,age,{left,reduced}))return false;
+    // The original range indicator stays visible through sparse closing frames.
+    arc(ctx,q.r,0,TAU,q.ink(z.look==='miniRing'?.65:.32),1.5);
+    return true;
   }
   // Returns false only when the zone has no registered look.
   function draw(ctx,z,{tint='120,230,220',reduced=false,time,paintGhost,paintArt,paintFx,paintSilhouette,paintAfterSpin,paintBlade}={}) {
@@ -1720,7 +1762,13 @@
       if(paintGhost){paintGhost(ctx,opts||{});return;}
       fallbackGhost(ctx,q.ink,opts);
     };
-    return L.raw?L.raw(q):standard(q);
+    const drawn=L.raw?L.raw(q):standard(q);
+    const tickKey=TICK_SHEETS[z.look];
+    if(tickKey&&z.impactAge>=0){
+      const duration=z.look==='eraOfTurret'?240:220;
+      if(z.impactAge<duration)paintFx?.(ctx,tickKey,0,0,q.r*2,z.impactAge,{left:duration-z.impactAge,reduced});
+    }
+    return drawn;
   }
   const LOOKS={};
   function def(names,spec){names.split(' ').forEach(function(n){LOOKS[n]=spec;});}
@@ -1819,8 +1867,45 @@
   function propArt(key,offset){
     return renderArt(function(q){q.paintFx?.(q.ctx,key,0,offset,q.z.r*2,q.z.age,{alpha:Math.min(1,q.z.left/140),reduced:q.reduced});});
   }
-  def('buffRoulette',propArt('buffRoulette',-56));
-  def('fateCoin',propArt('fateCoin',-56));
+  function resultArt(key,offset=-56,fallback){
+    return renderArt(q=>{
+      const {ctx,z,reduced,paintFx}=q,alpha=Math.min(1,z.left/130);
+      if(!paintFx?.(ctx,key,0,offset,z.r*2,z.age,{left:z.left,variant:z.variant,reduced,alpha})&&fallback){
+        paintFx?.(ctx,fallback,0,offset,z.r*2,z.age,{reduced,alpha});
+      }
+    });
+  }
+  def('buffRoulette',resultArt('art477',-56,'buffRoulette'));
+  def('fateCoin',renderArt(q=>{
+    const {ctx,z,reduced,paintFx}=q;
+    const frame=z.variant==null?undefined:(reduced||z.age>=240?z.variant+2:Math.floor(z.age/65)%2);
+    if(frame==null||!paintFx?.(ctx,'art481',0,-56,z.r*2,z.age,{frame,reduced,alpha:Math.min(1,z.left/130)})){
+      paintFx?.(ctx,'fateCoin',0,-56,z.r*2,z.age,{reduced});
+    }
+  }));
+  def('bewilderedContact',resultArt('art464',0));
+  def('shadowTrapContact',resultArt('art468',0));
+  def('cloneSwapEscape',resultArt('art470',0));
+  def('phoenixRebirth',resultArt('art473',0));
+  def('bossTransformForm',resultArt('art475',0));
+  def('bloodLotteryJackpot',resultArt('art479'));
+  def('skillCopierOrigin',resultArt('art480',0));
+  def('chaosBladeMode',resultArt('art485'));
+  def('bluffGuardProc',resultArt('art486',0));
+  def('doubleOrNothingStreak',resultArt('art489'));
+  def('slotMachineReel',renderArt(q=>{
+    const {ctx,z,paintFx,reduced}=q;
+    const spinning=!reduced&&z.age<240;
+    const alpha=Math.min(1,z.left/100);
+    for(let i=0;i<3;i++){
+      const frame=spinning?3:Math.floor(z.variant/Math.pow(3,i))%3;
+      paintFx?.(ctx,'art490',(i-1)*24,-56,z.r*2,z.age,{frame,alpha,reduced});
+    }
+  }));
+  def('goldenCoinEdge',resultArt('art492'));
+  def('cursedDiceRoll',resultArt('art493'));
+  def('casinoRoyaleRule',resultArt('art496'));
+  def('guardianSpiritSave',resultArt('art500',0));
   def('cartoonAnvilProp',propArt('cartoonAnvil',-16));
   def('gamblerDice',propArt('gamblerDice',-56));
   def('toyBox',propArt('toyBox',-20));
@@ -1841,6 +1926,7 @@
   def('emergencyBrake',reuse({boom:{key:'bombExplosion',filter:'hue-rotate(190deg) saturate(.55) brightness(1.35)'}}));
   def('overflowingCup',{tint:VIOLET,draw:circleOnly(instantDisc)});
   def('eraOfIaido eraOfCross tipMastery',{draw:plain});
+  def('tipBindContact',{draw:circleOnly(q=>q.paintFx?.(q.ctx,'art517',0,0,q.r*2,q.t.active,{left:q.z.left,reduced:q.reduced}))});
   def('titanSteps',{tint:GOLD,draw:circleOnly(instantDisc)});
   def('wallPrisonBurst',{tint:FROST,draw:circleOnly(instantDisc)});
   def('igniteSpread',{tint:ORANGE,raw:q=>{
@@ -1933,9 +2019,9 @@
   def('decoyFinalBlast sawKingBurst',{tint:ORANGE,draw:circleOnly(instantDisc)});
   def('reignite',{tint:ORANGE,draw:circleOnly(q=>ringBurstDraw(q,{instant:true}))});
   def('wellEnd gravityTargetEnd',{tint:VIOLET,draw:circleOnly(q=>{
-    if(!q.paintFx?.(q.ctx,'art388',0,0,q.r*2,q.t.active,{left:q.z.left,reduced:q.reduced}))ringBurstDraw(q,{instant:true});
+    if(!q.paintFx?.(q.ctx,q.z.look==='gravityTargetEnd'?'art512':'art388',0,0,q.r*2,q.t.active,{left:q.z.left,reduced:q.reduced}))ringBurstDraw(q,{instant:true});
   })});
-  def('doomReserve',{tint:VIOLET,draw:circleOnly(q=>{if(!q.paintFx?.(q.ctx,'art410',0,0,q.r*2,q.t.active,{left:q.z.left,reduced:q.reduced}))instantDisc(q);})});
+  def('doomReserve',{tint:VIOLET,draw:circleOnly(q=>{if(!q.paintFx?.(q.ctx,'art515',0,0,q.r*2,q.t.active,{left:q.z.left,reduced:q.reduced}))instantDisc(q);})});
   def('sanctuary',{draw:circleOnly(sanctuaryCircle)});
   def('timeGarden',{draw:circleOnly(function(q){gardenCircle(q,false);})});
   def('warBanner',{draw:circleOnly(function(q){gardenCircle(q,true);})});
@@ -2037,7 +2123,7 @@
     ringBurstDraw(q,{art:'emberBloom',rayW:4,instant:true});
   })});
   def('emberField',{tint:ORANGE,draw:circleOnly(emberFieldCircle)});
-  def('execCircle',{warnExtra:execCircleWarnExtra,draw:circleOnly(function(q){ringBurstDraw(q,{art:'executionCross',cross:true});})});
+  def('execCircle',{warnExtra:execCircleWarnExtra,draw:circleOnly(function(q){ringBurstDraw(q,{art:q.z.tag==='execPreview'?'art514':'executionCross',cross:true});})});
 
   def('xpBomb anvilDrop synFateDice casinoRoyale',{tint:GOLD,draw:generic});
   def('risingFervor',{tint:GOLD,draw:circleOnly(instantDisc)});

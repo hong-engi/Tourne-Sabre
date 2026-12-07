@@ -125,6 +125,8 @@ exports.install = function(EnemyArena) {
             }
           }
           sk.flags.slotMachine = { reels, winSym, winCount };
+          const variant = syms.indexOf(r0) + 3 * syms.indexOf(r1) + 9 * syms.indexOf(r2);
+          this.addRenderZone('slotMachine','slotMachineReel',ctx.player,now,520,{owner:ctx.id,look:'slotMachineReel',follow:true,r:16,variant});
         }
       }
     },
@@ -180,6 +182,7 @@ exports.install = function(EnemyArena) {
           sk.donWins = Math.min(v.maxWins, (sk.donWins || 0) + 1);
           sk.donBustUntil = 0;
           sk.flags.doubleOrNothing = { win: true, wins: sk.donWins };
+          this.addRenderZone('doubleOrNothing','doubleOrNothingStreak',p,now,800,{owner:id,look:'doubleOrNothingStreak',follow:true,r:34});
         } else {
           sk.donWins = 0;
           sk.donBustUntil = now + v.intervalMs;
@@ -198,6 +201,7 @@ exports.install = function(EnemyArena) {
           this.giveShield(ctx, (p.hpmax || 100) * v.shield, v.durationMs, 'goldenCoinFlip');
         }
         if (mode === 'edge') {
+          this.addRenderZone('goldenCoinFlip','goldenCoinEdge',p,now,720,{owner:id,look:'goldenCoinEdge',follow:true,r:31});
           this.shaveCooldowns(ctx, v.edgeRefundMs);
         }
       });
@@ -210,6 +214,7 @@ exports.install = function(EnemyArena) {
         }
         sk.d20 = { roll, until: now + v.durationMs };
         sk.flags.cursedDice = { roll, ms: v.durationMs };
+        this.addRenderZone('cursedDice','cursedDiceRoll',p,now,750,{owner:id,look:'cursedDiceRoll',follow:true,r:28});
         if (roll === 20) {
           this.invulnerableUntil.set(id, Math.max(this.invulnerableUntil.get(id) || 0, now + v.nat20InvulnMs));
           p.invulnerableUntil = Math.max(p.invulnerableUntil || 0, now + v.nat20InvulnMs);
@@ -232,6 +237,8 @@ exports.install = function(EnemyArena) {
           const rule = rulesList[Math.floor(this.random() * rulesList.length)];
           sk.casino = { rule, until: now + v.durationMs, hit: false, settled: false };
           sk.flags.casinoRoyale = { rule, ms: v.durationMs };
+          const variant = rulesList.indexOf(rule);
+          this.addRenderZone('casinoRoyale','casinoRoyaleRule',p,now,950,{owner:id,look:'casinoRoyaleRule',follow:true,r:22,variant});
         });
       }
     },
@@ -244,6 +251,7 @@ exports.install = function(EnemyArena) {
           const ctx = { player: p, id, state: this.combatState(id, p.lv || 1), sk, mod, now };
           this.giveShield(ctx, (p.hpmax || 100) * v.shield, v.shieldMs, 'bluffGuard');
           sk.flags.bluffGuard = { ok: true, ms: v.shieldMs };
+          this.addRenderZone('bluffGuard','bluffGuardProc',p,now,240,{owner:id,look:'bluffGuardProc',follow:true,r:32});
           this.reward(id).hits.push({ id: `bluff-${++this.sequence}`, x: p.x, y: p.y, damage: 0, dodge: true });
           this.onResolveBlock(id, sk, mod, now);
           return { skip: true, mult: 1 };

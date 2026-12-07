@@ -967,6 +967,13 @@ function blade(ctx,p,time,reduced,paintOverride,currentOverride){
   const drawn=p.fixedFacing?p:smoothBladePose(p.id,p,type,time);
   trailed(ctx,p.id,drawn.sw_angle,p.r+drawn.sw_r,drawn.sw_w,drawn.sw_h,time,reduced,trailStyle(p,time),paint,paintCurrent);
   if(p.combatState?.rainbow)ctx.restore();
+  if(p.combatState?.drill){
+    ctx.save();
+    ctx.rotate(-drawn.sw_angle);
+    paintProcessedEffect(ctx,'art462',0,-(p.r+drawn.sw_r),drawn.sw_h,time,
+      {angle:-Math.PI/2,height:drawn.sw_w,reduced});
+    ctx.restore();
+  }
   if(p.combatState?.tipGlow)paintTip(ctx,drawn.sw_angle,p.r+drawn.sw_r,drawn.sw_w,drawn.sw_h,reduced,paint,type);
 }
 function paintTip(ctx,angle,radius,w,h,reduced,paint=paintSabre,type='sabre'){
@@ -1006,6 +1013,10 @@ function paintExtraBlade(ctx,p,b,type,time,reduced,progress=1,active=true){
     paint(ctx,drawn.sw_w,drawn.sw_h,radius);
   }
   if(gold||rainbow)ctx.restore();
+  if(b.blade==='sk-miniMe-0'){
+    const anchor=Math.max(p.r*.8,radius-drawn.sw_h*.58);
+    paintProcessedEffect(ctx,'art478',-Math.sin(drawn.sw_angle)*anchor,-Math.cos(drawn.sw_angle)*anchor,p.r*1.8,time,{reduced});
+  }
   if(active&&!orb&&p.combatState?.tipGlow)paintTip(ctx,drawn.sw_angle,radius,drawn.sw_w,drawn.sw_h,reduced,paint,type);
   ctx.restore();
 }
@@ -1637,7 +1648,7 @@ function drawSkillZones(ctx,me,size,time,reduced,source=map.skillZones,hero=me){
   for(const raw of sz.list||[]){
     const z={...raw,age:(raw.age||0)+elapsed,armIn:raw.armIn-elapsed,left:raw.left-elapsed};
     if(z.left<0)continue;
-    if(z.look==='miniKing'&&raw.impactAge!=null)z.impactAge=raw.impactAge+elapsed;
+    if(raw.impactAge!=null&&['miniKing','allyStake','shadowSoul','eraOfTurret'].includes(z.look))z.impactAge=raw.impactAge+elapsed;
     if(z.vx||z.vy){const ahead=Math.min(elapsed,150,z.moveLeft!=null?Math.max(0,z.moveLeft):150);z.x+=(z.vx||0)*ahead;z.y+=(z.vy||0)*ahead;}
     if(z.follow){
       // Caster-attached fields (서리 갑주, 칼날비, 깃발…) ride the knight as
@@ -2899,6 +2910,8 @@ function drawProjectile(ctx,shot,x,y,time,reduced,halo,tint,showBladeHitboxes=fa
   const blade=shotBladePose(shot,(shot.spinAngle||0)+spinElapsed/80);
   const direction=(blade?.heading??Math.atan2(shot.vy||0,shot.vx||0))+Math.PI/2;
   const r=shot.r||8, mine=shot.owner==='player',palette=SHOT_ELEMENT_PALETTE[shot.vfx];
+  if(shot.kind==='scratchStone'&&paintProcessedEffect(ctx,'art487',x,y,r*3,time-(shot.firstSeenAt??0),
+    {angle:direction-Math.PI/2,reduced}))return;
   if(shot.kind==='guardianOrb'){
     if(shot.art==='recycleShot'&&paintProcessedEffect(ctx,'art400',x,y,r*3,0,
       {angle:direction-Math.PI/2,height:r*3}))return;
@@ -4405,6 +4418,14 @@ function drawAugmentTransfer(ctx,key,fx,x,y,camera,width,height,elapsed,reduced)
   return paintProcessedEffect(ctx,key,fromX+dx/2,fromY+dy/2,length,elapsed,
     {reduced,angle,height:Math.max(18,Math.min(54,length*.25))});
 }
+const AUGMENT_HIT_SHEETS={
+  eraOfCross:['art505',76],
+  billiardKnockback:['art507',66],
+  perfectFinale:['art509',72],
+  oneStrikeKill:['art510',72],
+  bladeSlide:['art511',62],
+  sanctuaryFence:['art513',65],
+};
 function feedback(ctx,camera,width,height,time,reduced){
   effects=effects.filter(fx=>time-fx.born<(fx.type==='levelUp'?LEVEL_UP_DURATION:1000));
   effects.forEach(fx=>{
@@ -4414,8 +4435,11 @@ function feedback(ctx,camera,width,height,time,reduced){
     ctx.save();ctx.globalAlpha=Math.max(0,1-t);
     if(fx.type==='shieldBreak'){ctx.globalAlpha=1;drawShieldShatter(ctx,x,y,(fx.r||25)+13,elapsed,fx.born,reduced);}
     const critTransfer=fx.type==='lightning'&&(fx.aug==='critChain'||fx.aug==='overkill');
-    const fxArt={bomb:['bombExplosion',(fx.r||115)*2,480],smite:['smiteImpact',60,200],lightning:critTransfer?null:['smiteImpact',44,200],
-      critical:['criticalImpact',48,200],crit:['bombExplosion',240,380],burn:['localFlame',36,300],blink:['blinkRift',72,360]};
+    const smite=fx.aug==='eraOfSmite'?['art503',78,220]:['smiteImpact',60,200];
+    const lightning=fx.aug==='slotMachine'?['art491',84,200]:fx.aug==='eraOfSmite'?['art503',56,220]:['smiteImpact',44,200];
+    const fxArt={bomb:['bombExplosion',(fx.r||115)*2,480],smite,lightning:critTransfer?null:lightning,
+      critical:['criticalImpact',48,200],crit:['bombExplosion',240,380],burn:['localFlame',36,300],blink:['blinkRift',72,360],
+      highRollerJackpot:['art494',100,650]};
     const art=fxArt[fx.type];
     if(art&&elapsed<art[2]){
       const variant=fx.type==='bomb'?fx.kind:undefined;
@@ -4439,6 +4463,10 @@ function feedback(ctx,camera,width,height,time,reduced){
     if(fx.type==='bleed'&&elapsed<400){
       const variant=Math.floor((fx.seed||0)*17)%4;
       paintProcessedEffect(ctx,'bleedDroplet',x+(reduced?0:Math.sin(fx.seed)*elapsed/30),y+(reduced?0:elapsed/25),18,0,{variant,reduced});
+    }
+    const hitArt=(fx.type==='impact'||fx.type==='kill')&&AUGMENT_HIT_SHEETS[fx.aug];
+    if(hitArt&&elapsed<effectArt[hitArt[0]].duration){
+      paintProcessedEffect(ctx,hitArt[0],x,y,hitArt[1],elapsed,{reduced});
     }
     if(fx.type==='kill'&&elapsed<KILL_BURST_MS)drawKillBurst(ctx,fx,x,y,elapsed,reduced);
     if((fx.type==='aftershock'||fx.type==='quake')&&elapsed<450){
