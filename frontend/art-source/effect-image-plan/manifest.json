@@ -34623,5 +34623,1494 @@
     ],
     "reference_context": "위쪽 비교판은 다시 그릴 기존 212 원본입니다. 색과 재질(검은 철갑, 주황 촉각·다리)만 유지하고, 대각선 자세와 말려 올라간 꼬리는 버립니다. 뒤따르는 마디(segment.png)를 화면 아래쪽에 이어 붙였을 때 폭과 갑주 결이 자연스럽게 이어져야 합니다.",
     "redraw_of": "212-rail-crawler"
+  },
+  {
+    "id": "428-shroom-spore-glob",
+    "name": "균열 버섯 · 날아가는 독덩이",
+    "asset_type": "projectile",
+    "priority": "B",
+    "mode": "loop",
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 4,
+    "columns": 4,
+    "rows": 1,
+    "sheet_size": [
+      96,
+      24
+    ],
+    "source_request_size": [
+      960,
+      240
+    ],
+    "source_scale": 10,
+    "duration_ms": 320,
+    "frames_description": [
+      "둥근 보라·황록 독덩이, 위쪽에 작은 기포 두 개.",
+      "덩이가 살짝 눌리고 기포 하나가 부푼다.",
+      "덩이가 위로 늘어나며 기포가 터진다.",
+      "처음 모양으로 돌아오며 작은 방울이 떨어진다."
+    ],
+    "reason": "갈라진 갓에서 날아가는 독덩이가 지금은 일반 초록 원으로 그려졌고, 감사 뒤 독 기포 이펙트를 임시로 씁니다. 버섯 전용 투사체가 필요합니다. 적 감사(docs/ENEMY_REDTEAM_AUDIT.md)에서 확인했습니다.",
+    "reference": "references/428-shroom-spore-glob.png",
+    "prompt": "prompts/428-shroom-spore-glob.txt",
+    "reference_pinned": true,
+    "reference_context": "Lab에서 실제 게임 AI와 렌더러로 캡처한 예고·발동 장면입니다. 점선 예고와 채워진 도형이 효과가 덮을 실제 피해 범위입니다. 경고 도형과 캐릭터는 결과에 넣지 않습니다.",
+    "reference_subjects": [
+      {
+        "label": "균열 버섯",
+        "path": "shroom.png",
+        "role": "caster"
+      },
+      {
+        "label": "독 기포 · 현재 임시 그림",
+        "path": "effects/18-poison-bubble.png",
+        "role": "style"
+      },
+      {
+        "label": "버섯 포자 연무",
+        "path": "effects/17-shroom-teleport-mist.png",
+        "role": "style"
+      }
+    ],
+    "art_references": [
+      "shroom.png",
+      "effects/18-poison-bubble.png",
+      "effects/17-shroom-teleport-mist.png"
+    ],
+    "sources": [
+      "backend/src/game/bestiary.js (shroom)",
+      "frontend/src/mapdraw.js (drawProjectile)"
+    ],
+    "runtime": {
+      "key": "poisonShot",
+      "connected": false,
+      "renderer": "frontend/src/mapdraw.js",
+      "temporary": "poisonBubble 이펙트를 투사체 크기로 반복 재생(mapdraw.js drawProjectile poison 분기)"
+    },
+    "status": "미제작"
+  },
+  {
+    "id": "429-warden-stake-slam",
+    "name": "사슬 간수 · 말뚝 강타",
+    "asset_type": "effect",
+    "priority": "A",
+    "mode": "once",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "sheet_size": [
+      128,
+      128
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "source_scale": 8,
+    "duration_ms": 200,
+    "frames_description": [
+      "쇠말뚝 끝이 바닥 중앙에 박히는 접점, 짧은 금속 섬광.",
+      "말뚝 둘레로 돌바닥이 사방으로 갈라진다.",
+      "사슬 고리 파편과 돌조각이 원 가장자리까지 튄다.",
+      "갈라진 금과 작은 쇳가루만 남는다."
+    ],
+    "reason": "말뚝 강타는 그림 없는 반투명 원이었고, 감사 뒤 수문장 내려찍기를 임시로 씁니다. 간수의 쇠말뚝·사슬 재질에 맞는 전용 충격이 필요합니다. 적 감사(docs/ENEMY_REDTEAM_AUDIT.md)에서 확인했습니다.",
+    "reference": "references/429-warden-stake-slam.png",
+    "prompt": "prompts/429-warden-stake-slam.txt",
+    "reference_pinned": true,
+    "reference_context": "Lab에서 실제 게임 AI와 렌더러로 캡처한 예고·발동 장면입니다. 점선 예고와 채워진 도형이 효과가 덮을 실제 피해 범위입니다. 경고 도형과 캐릭터는 결과에 넣지 않습니다.",
+    "reference_subjects": [
+      {
+        "label": "사슬 간수",
+        "path": "warden.png",
+        "role": "caster"
+      },
+      {
+        "label": "플레이어 · 피격 대상",
+        "path": "knight.png",
+        "role": "target"
+      },
+      {
+        "label": "수문장 내려찍기 · 현재 임시 그림",
+        "path": "effects/07-gatekeeper-slam.png",
+        "role": "style"
+      },
+      {
+        "label": "간수 사슬",
+        "path": "effects/10-warden-chain.png",
+        "role": "style"
+      }
+    ],
+    "art_references": [
+      "warden.png",
+      "knight.png",
+      "effects/07-gatekeeper-slam.png",
+      "effects/10-warden-chain.png"
+    ],
+    "sources": [
+      "backend/src/game/bestiary.js (warden)"
+    ],
+    "runtime": {
+      "key": "wardenStakeSlam",
+      "connected": false,
+      "renderer": "frontend/src/mapdraw.js",
+      "temporary": "art 'gatekeeperSlam' (bestiary.js warden)"
+    },
+    "status": "미제작"
+  },
+  {
+    "id": "430-clockhand-scar",
+    "name": "태엽 시침병 · 회전 칼자국 고리",
+    "asset_type": "effect",
+    "priority": "B",
+    "mode": "loop",
+    "frame_size": [
+      96,
+      32
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "sheet_size": [
+      192,
+      64
+    ],
+    "source_request_size": [
+      960,
+      320
+    ],
+    "source_scale": 5,
+    "duration_ms": 640,
+    "frames_description": [
+      "호를 따라 길게 그어진 금빛 칼자국, 가장자리에 톱니 무늬.",
+      "칼자국 안쪽이 주황으로 은은하게 달아오른다.",
+      "톱니 무늬가 조금 밀리며 불티 두 개가 튄다.",
+      "첫 프레임으로 이어지도록 밝기가 낮아진다."
+    ],
+    "reason": "시침검 회전이 남기는 칼자국은 판정 띠가 38인데 가는 선 하나로 그려졌습니다. 감사 뒤 진자 파수병 칼자국(절차형)을 임시로 씁니다. 시계 장치 테마의 호 모양 타일이 필요합니다. 적 감사(docs/ENEMY_REDTEAM_AUDIT.md)에서 확인했습니다.",
+    "reference": "references/430-clockhand-scar.png",
+    "prompt": "prompts/430-clockhand-scar.txt",
+    "reference_pinned": true,
+    "reference_context": "Lab에서 실제 게임 AI와 렌더러로 캡처한 예고·발동 장면입니다. 점선 예고와 채워진 도형이 효과가 덮을 실제 피해 범위입니다. 경고 도형과 캐릭터는 결과에 넣지 않습니다.",
+    "reference_subjects": [
+      {
+        "label": "태엽 시침병",
+        "path": "enemies/204-clockhand.png",
+        "role": "caster"
+      },
+      {
+        "label": "시침검",
+        "path": "weapons/356-clockhand-sword.png",
+        "role": "caster"
+      },
+      {
+        "label": "시계 톱니 재질",
+        "path": "effects/80-clock-saw.png",
+        "role": "style"
+      }
+    ],
+    "art_references": [
+      "enemies/204-clockhand.png",
+      "weapons/356-clockhand-sword.png",
+      "effects/80-clock-saw.png"
+    ],
+    "sources": [
+      "backend/src/game/bestiary.js (clockhand, GROUND.clockScar)"
+    ],
+    "runtime": {
+      "key": "clockScar",
+      "connected": false,
+      "renderer": "frontend/src/mapdraw.js",
+      "temporary": "art 'pendulumScar' (drawSlashScar 절차형)"
+    },
+    "status": "미제작"
+  },
+  {
+    "id": "431-skeleton-shockwave",
+    "name": "재조립 해골 · 뼈 충격파",
+    "asset_type": "effect",
+    "priority": "A",
+    "mode": "once",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "sheet_size": [
+      192,
+      128
+    ],
+    "source_request_size": [
+      960,
+      640
+    ],
+    "source_scale": 5,
+    "duration_ms": 300,
+    "frames_description": [
+      "해골 발밑 중앙에 뼈 색 충격 점.",
+      "작은 고리가 퍼지며 뼛조각이 들린다.",
+      "고리가 반쯤 퍼지고 갈비뼈 같은 파편이 바깥을 향한다.",
+      "고리가 셀 가장자리에 닿는다.",
+      "고리가 얇아지고 파편이 떨어진다.",
+      "먼지와 작은 뼛가루만 남는다."
+    ],
+    "reason": "해골 충격파는 그림 없는 반투명 원입니다. 바깥으로 퍼지는 뼈 충격파 고리가 필요합니다. 적 감사(docs/ENEMY_REDTEAM_AUDIT.md)에서 확인했습니다.",
+    "reference": "references/431-skeleton-shockwave.png",
+    "prompt": "prompts/431-skeleton-shockwave.txt",
+    "reference_pinned": true,
+    "reference_context": "Lab에서 실제 게임 AI와 렌더러로 캡처한 예고·발동 장면입니다. 점선 예고와 채워진 도형이 효과가 덮을 실제 피해 범위입니다. 경고 도형과 캐릭터는 결과에 넣지 않습니다.",
+    "reference_subjects": [
+      {
+        "label": "재조립 해골",
+        "path": "skeleton.png",
+        "role": "caster"
+      },
+      {
+        "label": "플레이어 · 피격 대상",
+        "path": "knight.png",
+        "role": "target"
+      },
+      {
+        "label": "충격파 고리 참고",
+        "path": "effects/319-swordsaint-slam-shockwave.png",
+        "role": "style"
+      }
+    ],
+    "art_references": [
+      "skeleton.png",
+      "knight.png",
+      "effects/319-swordsaint-slam-shockwave.png"
+    ],
+    "sources": [
+      "backend/src/game/bestiary.js (skeleton)"
+    ],
+    "runtime": {
+      "key": "skeletonShockwave",
+      "connected": false,
+      "renderer": "frontend/src/mapdraw.js",
+      "temporary": "fx 'rootShockwaveAnimation' 재사용 (bestiary.js skeleton). 전용 원본 제작 필요"
+    },
+    "status": "미제작"
+  },
+  {
+    "id": "432-flea-landing-impact",
+    "name": "도약 벼룩 · 착지 충격과 돌풍",
+    "asset_type": "effect",
+    "priority": "A",
+    "mode": "once",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 5,
+    "columns": 3,
+    "rows": 2,
+    "sheet_size": [
+      192,
+      128
+    ],
+    "source_request_size": [
+      960,
+      640
+    ],
+    "source_scale": 5,
+    "duration_ms": 260,
+    "frames_description": [
+      "착지 접점에 납작한 흙먼지 원.",
+      "흙먼지가 바깥으로 튀며 짧은 충격선이 생긴다.",
+      "바깥으로 휘어지는 바람 결 네 줄이 퍼진다.",
+      "바람 결이 셀 가장자리에 닿는다.",
+      "옅은 먼지만 남는다."
+    ],
+    "reason": "벼룩 착지와 돌풍 모두 그림 없는 반투명 원입니다. 착지 충격과 밀어내는 바람이 한 번에 읽혀야 합니다. 적 감사(docs/ENEMY_REDTEAM_AUDIT.md)에서 확인했습니다.",
+    "reference": "references/432-flea-landing-impact.png",
+    "prompt": "prompts/432-flea-landing-impact.txt",
+    "reference_pinned": true,
+    "reference_context": "Lab에서 실제 게임 AI와 렌더러로 캡처한 예고·발동 장면입니다. 점선 예고와 채워진 도형이 효과가 덮을 실제 피해 범위입니다. 경고 도형과 캐릭터는 결과에 넣지 않습니다.",
+    "reference_subjects": [
+      {
+        "label": "도약 벼룩",
+        "path": "flea.png",
+        "role": "caster"
+      },
+      {
+        "label": "플레이어 · 피격 대상",
+        "path": "knight.png",
+        "role": "target"
+      },
+      {
+        "label": "바람 결",
+        "path": "effects/wind-wisp.png",
+        "role": "style"
+      }
+    ],
+    "art_references": [
+      "flea.png",
+      "knight.png",
+      "effects/wind-wisp.png"
+    ],
+    "sources": [
+      "backend/src/game/bestiary.js (flea, GROUND.fleaGust)"
+    ],
+    "runtime": {
+      "key": "fleaLanding",
+      "connected": false,
+      "renderer": "frontend/src/mapdraw.js",
+      "temporary": "fx 'crabDebrisSlam' 재사용 (bestiary.js flea 착지). 전용 원본 제작 필요"
+    },
+    "status": "미제작"
+  },
+  {
+    "id": "433-magnet-pull",
+    "name": "자력 끌기 부채꼴 (자석 골렘·쌍둥이 수문장 공용)",
+    "asset_type": "effect",
+    "priority": "A",
+    "mode": "loop",
+    "frame_size": [
+      96,
+      48
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "sheet_size": [
+      192,
+      96
+    ],
+    "source_request_size": [
+      960,
+      480
+    ],
+    "source_scale": 5,
+    "duration_ms": 480,
+    "frames_description": [
+      "셀 왼쪽(시전자 쪽)으로 휘어 모이는 자력선 세 줄, 오른쪽 끝은 옅다.",
+      "자력선 무늬가 왼쪽으로 한 칸 흐른다.",
+      "작은 쇳가루 점들이 선을 따라 왼쪽으로 끌린다.",
+      "첫 프레임으로 이어지도록 흐름이 반복된다."
+    ],
+    "reason": "자석 끌기는 바람 결 강조만 얹힌 반투명 부채꼴이라 밀어내기와 구분되지 않습니다. 끌어당기는 방향이 보이는 자력선 루프가 필요합니다. 적 감사(docs/ENEMY_REDTEAM_AUDIT.md)에서 확인했습니다.",
+    "reference": "references/433-magnet-pull.png",
+    "prompt": "prompts/433-magnet-pull.txt",
+    "reference_pinned": true,
+    "reference_context": "Lab에서 실제 게임 AI와 렌더러로 캡처한 예고·발동 장면입니다. 점선 예고와 채워진 도형이 효과가 덮을 실제 피해 범위입니다. 경고 도형과 캐릭터는 결과에 넣지 않습니다.",
+    "reference_subjects": [
+      {
+        "label": "자석 골렘",
+        "path": "magnet.png",
+        "role": "caster"
+      },
+      {
+        "label": "쌍둥이 수문장",
+        "path": "gatekeeper.png",
+        "role": "caster"
+      },
+      {
+        "label": "끌려오는 플레이어",
+        "path": "knight.png",
+        "role": "target"
+      },
+      {
+        "label": "바람 결 · 현재 강조 그림",
+        "path": "effects/116-wind-wisp-animation.png",
+        "role": "style"
+      }
+    ],
+    "art_references": [
+      "magnet.png",
+      "gatekeeper.png",
+      "knight.png",
+      "effects/116-wind-wisp-animation.png"
+    ],
+    "sources": [
+      "backend/src/game/bestiary.js (magnet, gatekeeper)"
+    ],
+    "runtime": {
+      "key": "magnetPull",
+      "connected": false,
+      "renderer": "frontend/src/mapdraw.js",
+      "temporary": "art 'gatekeeperMagnet' → windWisp 강조"
+    },
+    "status": "미제작"
+  },
+  {
+    "id": "434-magnet-slam",
+    "name": "자석 골렘 · 양팔 내려치기",
+    "asset_type": "effect",
+    "priority": "A",
+    "mode": "once",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "sheet_size": [
+      128,
+      128
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "source_scale": 8,
+    "duration_ms": 220,
+    "frames_description": [
+      "중앙에 청록 자석 섬광과 짧은 균열.",
+      "바닥이 갈라지며 철조각이 들린다.",
+      "철조각과 돌조각이 원 가장자리로 퍼진다.",
+      "쇳가루와 균열만 남는다."
+    ],
+    "reason": "내려치기 원 세 개가 주황 원으로만 그려집니다. 큰 원과 양팔 원 모두에 쓸 자석 충격이 필요합니다. 적 감사(docs/ENEMY_REDTEAM_AUDIT.md)에서 확인했습니다.",
+    "reference": "references/434-magnet-slam.png",
+    "prompt": "prompts/434-magnet-slam.txt",
+    "reference_pinned": true,
+    "reference_context": "Lab에서 실제 게임 AI와 렌더러로 캡처한 예고·발동 장면입니다. 점선 예고와 채워진 도형이 효과가 덮을 실제 피해 범위입니다. 경고 도형과 캐릭터는 결과에 넣지 않습니다.",
+    "reference_subjects": [
+      {
+        "label": "자석 골렘",
+        "path": "magnet.png",
+        "role": "caster"
+      },
+      {
+        "label": "플레이어 · 피격 대상",
+        "path": "knight.png",
+        "role": "target"
+      },
+      {
+        "label": "석재 충격 참고",
+        "path": "effects/07-gatekeeper-slam.png",
+        "role": "style"
+      }
+    ],
+    "art_references": [
+      "magnet.png",
+      "knight.png",
+      "effects/07-gatekeeper-slam.png"
+    ],
+    "sources": [
+      "backend/src/game/bestiary.js (magnet)"
+    ],
+    "runtime": {
+      "key": "magnetSlam",
+      "connected": false,
+      "renderer": "frontend/src/mapdraw.js",
+      "temporary": "fx 'gatekeeperSlam' 재사용 (bestiary.js magnet 내려치기·양팔). 전용 원본 제작 필요"
+    },
+    "status": "미제작"
+  },
+  {
+    "id": "435-lantern-tentacle-burst",
+    "name": "등불 해파리 · 열림 촉수",
+    "asset_type": "effect",
+    "priority": "A",
+    "mode": "once",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "sheet_size": [
+      128,
+      128
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "source_scale": 8,
+    "duration_ms": 240,
+    "frames_description": [
+      "중앙에서 짧은 촉수 여섯 가닥이 돋는다.",
+      "촉수가 원 가장자리까지 뻗으며 끝이 노랗게 빛난다.",
+      "촉수가 바깥에서 휘감기며 빛 알갱이가 흩어진다.",
+      "촉수가 오그라들고 빛 알갱이만 남는다."
+    ],
+    "reason": "열림 촉수가 그림 없는 반투명 원입니다. 해파리 몸에서 뻗는 촉수가 원 범위를 채워야 합니다. 적 감사(docs/ENEMY_REDTEAM_AUDIT.md)에서 확인했습니다.",
+    "reference": "references/435-lantern-tentacle-burst.png",
+    "prompt": "prompts/435-lantern-tentacle-burst.txt",
+    "reference_pinned": true,
+    "reference_context": "Lab에서 실제 게임 AI와 렌더러로 캡처한 예고·발동 장면입니다. 점선 예고와 채워진 도형이 효과가 덮을 실제 피해 범위입니다. 경고 도형과 캐릭터는 결과에 넣지 않습니다.",
+    "reference_subjects": [
+      {
+        "label": "등불 해파리",
+        "path": "lantern.png",
+        "role": "caster"
+      },
+      {
+        "label": "플레이어 · 피격 대상",
+        "path": "knight.png",
+        "role": "target"
+      },
+      {
+        "label": "해파리 탄 색",
+        "path": "effects/lantern.png",
+        "role": "style"
+      }
+    ],
+    "art_references": [
+      "lantern.png",
+      "knight.png",
+      "effects/lantern.png"
+    ],
+    "sources": [
+      "backend/src/game/bestiary.js (lantern)"
+    ],
+    "runtime": {
+      "key": "lanternTentacles",
+      "connected": false,
+      "renderer": "frontend/src/mapdraw.js",
+      "temporary": "fx 'glassShatter' 재사용 (bestiary.js lantern 열림 촉수). 전용 원본 제작 필요"
+    },
+    "status": "미제작"
+  },
+  {
+    "id": "436-hound-bite",
+    "name": "발자국 사냥개 · 물어뜯기 돌진",
+    "asset_type": "effect",
+    "priority": "A",
+    "mode": "once",
+    "frame_size": [
+      64,
+      32
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "sheet_size": [
+      128,
+      64
+    ],
+    "source_request_size": [
+      1024,
+      512
+    ],
+    "source_scale": 8,
+    "duration_ms": 240,
+    "frames_description": [
+      "셀 왼쪽에서 오른쪽으로 짧은 속도선.",
+      "속도선 끝에 위아래 이빨 자국이 맞물린다.",
+      "이빨 자국 사이로 붉은 핏방울 세 개가 튄다.",
+      "이빨 자국이 옅어지고 핏방울만 남는다."
+    ],
+    "reason": "물어뜯기 직선이 그림 없는 반투명 사각형이고, 출혈도 보이지 않습니다. 적 감사(docs/ENEMY_REDTEAM_AUDIT.md)에서 확인했습니다.",
+    "reference": "references/436-hound-bite.png",
+    "prompt": "prompts/436-hound-bite.txt",
+    "reference_pinned": true,
+    "reference_context": "Lab에서 실제 게임 AI와 렌더러로 캡처한 예고·발동 장면입니다. 점선 예고와 채워진 도형이 효과가 덮을 실제 피해 범위입니다. 경고 도형과 캐릭터는 결과에 넣지 않습니다.",
+    "reference_subjects": [
+      {
+        "label": "발자국 사냥개",
+        "path": "hound.png",
+        "role": "caster"
+      },
+      {
+        "label": "플레이어 · 피격 대상",
+        "path": "knight.png",
+        "role": "target"
+      }
+    ],
+    "art_references": [
+      "hound.png",
+      "knight.png"
+    ],
+    "sources": [
+      "backend/src/game/bestiary.js (hound)"
+    ],
+    "runtime": {
+      "key": "houndBite",
+      "connected": false,
+      "renderer": "frontend/src/mapdraw.js",
+      "temporary": "fx 'gateShieldRush' 재사용 (bestiary.js hound 물어뜯기). 전용 원본 제작 필요"
+    },
+    "status": "미제작"
+  },
+  {
+    "id": "437-valve-knight-shield-slam",
+    "name": "증기 밸브 기사 · 방패 내려찍기",
+    "asset_type": "effect",
+    "priority": "A",
+    "mode": "once",
+    "frame_size": [
+      96,
+      48
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "sheet_size": [
+      192,
+      96
+    ],
+    "source_request_size": [
+      960,
+      480
+    ],
+    "source_scale": 5,
+    "duration_ms": 240,
+    "frames_description": [
+      "셀 왼쪽(기사 쪽)에 방패 모서리 모양 충격 섬광.",
+      "오른쪽으로 길게 바닥이 눌리며 균열과 증기가 오른다.",
+      "증기와 쇳조각이 직선 끝까지 퍼진다.",
+      "균열과 옅은 증기만 남는다."
+    ],
+    "reason": "방패 내려찍기가 그림 없는 반투명 사각형입니다. 적 감사(docs/ENEMY_REDTEAM_AUDIT.md)에서 확인했습니다.",
+    "reference": "references/437-valve-knight-shield-slam.png",
+    "prompt": "prompts/437-valve-knight-shield-slam.txt",
+    "reference_pinned": true,
+    "reference_context": "Lab에서 실제 게임 AI와 렌더러로 캡처한 예고·발동 장면입니다. 점선 예고와 채워진 도형이 효과가 덮을 실제 피해 범위입니다. 경고 도형과 캐릭터는 결과에 넣지 않습니다.",
+    "reference_subjects": [
+      {
+        "label": "증기 밸브 기사",
+        "path": "enemies/207-elite-valve-knight.png",
+        "role": "caster"
+      },
+      {
+        "label": "플레이어 · 피격 대상",
+        "path": "knight.png",
+        "role": "target"
+      },
+      {
+        "label": "용광로 충격 재질",
+        "path": "effects/108-forge-slam-animation.png",
+        "role": "style"
+      }
+    ],
+    "art_references": [
+      "enemies/207-elite-valve-knight.png",
+      "knight.png",
+      "effects/108-forge-slam-animation.png"
+    ],
+    "sources": [
+      "backend/src/game/bestiary.js (valveKnight)"
+    ],
+    "runtime": {
+      "key": "valveShieldSlam",
+      "connected": false,
+      "renderer": "frontend/src/mapdraw.js",
+      "temporary": "fx 'crabDebrisSlam' 재사용 (bestiary.js valveKnight 방패 내려찍기). 전용 원본 제작 필요"
+    },
+    "status": "미제작"
+  },
+  {
+    "id": "438-valve-knight-steam",
+    "name": "증기 밸브 기사 · 좌우 증기 분사",
+    "asset_type": "effect",
+    "priority": "B",
+    "mode": "loop",
+    "frame_size": [
+      96,
+      64
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "sheet_size": [
+      192,
+      128
+    ],
+    "source_request_size": [
+      960,
+      640
+    ],
+    "source_scale": 5,
+    "duration_ms": 320,
+    "frames_description": [
+      "셀 왼쪽 밸브 입구에서 흰 증기가 부채꼴로 뿜어진다.",
+      "증기 덩어리가 오른쪽으로 밀려나며 넓어진다.",
+      "끝부분에서 증기가 말리며 흩어진다.",
+      "첫 프레임으로 이어지도록 새 증기가 나온다."
+    ],
+    "reason": "증기 부채꼴이 'flameJet' 아트를 지정했지만 부채꼴은 drawHazardArt가 받지 않아 그림 없는 도형으로 그려집니다. 기존 증기 소재를 재사용할지, 밸브 기사 전용으로 만들지 정합니다. 적 감사(docs/ENEMY_REDTEAM_AUDIT.md)에서 확인했습니다.",
+    "reference": "references/438-valve-knight-steam.png",
+    "prompt": "prompts/438-valve-knight-steam.txt",
+    "reference_pinned": true,
+    "reference_context": "Lab에서 실제 게임 AI와 렌더러로 캡처한 예고·발동 장면입니다. 점선 예고와 채워진 도형이 효과가 덮을 실제 피해 범위입니다. 경고 도형과 캐릭터는 결과에 넣지 않습니다.",
+    "reference_subjects": [
+      {
+        "label": "증기 밸브 기사",
+        "path": "enemies/207-elite-valve-knight.png",
+        "role": "caster"
+      },
+      {
+        "label": "증기 수호자 증기",
+        "path": "effects/112-vent-keeper-steam.png",
+        "role": "style"
+      },
+      {
+        "label": "용광로 증기",
+        "path": "effects/332-forge-steam-vent.png",
+        "role": "style"
+      }
+    ],
+    "art_references": [
+      "enemies/207-elite-valve-knight.png",
+      "effects/112-vent-keeper-steam.png",
+      "effects/332-forge-steam-vent.png"
+    ],
+    "sources": [
+      "backend/src/game/bestiary.js (valveKnight)"
+    ],
+    "runtime": {
+      "key": "valveSteam",
+      "connected": false,
+      "renderer": "frontend/src/mapdraw.js",
+      "temporary": "fx 'forgeSteamVent' 재사용 (bestiary.js valveKnight 좌우 증기). 전용 원본 제작 필요"
+    },
+    "status": "미제작"
+  },
+  {
+    "id": "439-gatekeeper-shield-charge",
+    "name": "쌍둥이 수문장 · 방패 돌진 궤적",
+    "asset_type": "effect",
+    "priority": "A",
+    "mode": "loop",
+    "frame_size": [
+      64,
+      48
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "sheet_size": [
+      128,
+      96
+    ],
+    "source_request_size": [
+      1024,
+      768
+    ],
+    "source_scale": 8,
+    "duration_ms": 320,
+    "frames_description": [
+      "방패가 지나간 바닥에 청백색 긁힘 두 줄.",
+      "긁힘 사이로 돌가루가 뒤쪽으로 튄다.",
+      "긁힘 끝에 짧은 방패 잔상 테두리.",
+      "첫 프레임으로 이어지도록 돌가루가 흐른다."
+    ],
+    "reason": "방패 돌진 판정 직선에 그림이 없어(gatekeeperCharge 아트 미등록) 반투명 사각형만 보입니다. 적 감사(docs/ENEMY_REDTEAM_AUDIT.md)에서 확인했습니다.",
+    "reference": "references/439-gatekeeper-shield-charge.png",
+    "prompt": "prompts/439-gatekeeper-shield-charge.txt",
+    "reference_pinned": true,
+    "reference_context": "Lab에서 실제 게임 AI와 렌더러로 캡처한 예고·발동 장면입니다. 점선 예고와 채워진 도형이 효과가 덮을 실제 피해 범위입니다. 경고 도형과 캐릭터는 결과에 넣지 않습니다.",
+    "reference_subjects": [
+      {
+        "label": "수문장 A",
+        "path": "gatekeeper.png",
+        "role": "caster"
+      },
+      {
+        "label": "수문장 B",
+        "path": "gatekeeper-b.png",
+        "role": "caster"
+      },
+      {
+        "label": "수문장 균열",
+        "path": "effects/08-gatekeeper-crack.png",
+        "role": "style"
+      },
+      {
+        "label": "돌진 불티 참고",
+        "path": "effects/114-rail-charge-sparks.png",
+        "role": "style"
+      }
+    ],
+    "art_references": [
+      "gatekeeper.png",
+      "gatekeeper-b.png",
+      "effects/08-gatekeeper-crack.png",
+      "effects/114-rail-charge-sparks.png"
+    ],
+    "sources": [
+      "backend/src/game/bestiary.js (gatekeeper)"
+    ],
+    "runtime": {
+      "key": "gatekeeperCharge",
+      "connected": false,
+      "renderer": "frontend/src/mapdraw.js",
+      "temporary": "fx 'gateShieldRush' 재사용 (bestiary.js gatekeeper 방패 돌진). 전용 원본 제작 필요"
+    },
+    "status": "미제작"
+  },
+  {
+    "id": "440-crab-bombard-impact",
+    "name": "이동성채 소라게 · 대포 폭격 착탄",
+    "asset_type": "effect",
+    "priority": "A",
+    "mode": "once",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 5,
+    "columns": 3,
+    "rows": 2,
+    "sheet_size": [
+      192,
+      128
+    ],
+    "source_request_size": [
+      960,
+      640
+    ],
+    "source_scale": 5,
+    "duration_ms": 280,
+    "frames_description": [
+      "포탄이 박히는 중앙 섬광.",
+      "물보라 섞인 폭발이 퍼진다.",
+      "조개 껍데기·돌 파편이 원 가장자리로 튄다.",
+      "물방울과 연기가 옅어진다.",
+      "작은 물웅덩이 자국만 남는다."
+    ],
+    "reason": "포물선 포탄은 예고 중에 보이지만 착탄 순간이 그림 없는 반투명 원입니다. 적 감사(docs/ENEMY_REDTEAM_AUDIT.md)에서 확인했습니다.",
+    "reference": "references/440-crab-bombard-impact.png",
+    "prompt": "prompts/440-crab-bombard-impact.txt",
+    "reference_pinned": true,
+    "reference_context": "Lab에서 실제 게임 AI와 렌더러로 캡처한 예고·발동 장면입니다. 점선 예고와 채워진 도형이 효과가 덮을 실제 피해 범위입니다. 경고 도형과 캐릭터는 결과에 넣지 않습니다.",
+    "reference_subjects": [
+      {
+        "label": "이동성채 소라게",
+        "path": "crab.png",
+        "role": "caster"
+      },
+      {
+        "label": "플레이어 · 피격 대상",
+        "path": "knight.png",
+        "role": "target"
+      },
+      {
+        "label": "폭발 참고",
+        "path": "effects/05-bomb-explosion.png",
+        "role": "style"
+      },
+      {
+        "label": "소라게 잔해",
+        "path": "effects/348-crab-debris-slam.png",
+        "role": "style"
+      }
+    ],
+    "art_references": [
+      "crab.png",
+      "knight.png",
+      "effects/05-bomb-explosion.png",
+      "effects/348-crab-debris-slam.png"
+    ],
+    "sources": [
+      "backend/src/game/lateBossCombat.js (crab bombard)"
+    ],
+    "runtime": {
+      "key": "crabBombard",
+      "connected": false,
+      "renderer": "frontend/src/mapdraw.js",
+      "temporary": "fx 'bombExplosion' 재사용 (lateBossCombat.js crab 폭격). 전용 원본 제작 필요"
+    },
+    "status": "미제작"
+  },
+  {
+    "id": "441-crab-claw-charge",
+    "name": "이동성채 소라게 · 집게 돌진 궤적",
+    "asset_type": "effect",
+    "priority": "B",
+    "mode": "loop",
+    "frame_size": [
+      64,
+      48
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "sheet_size": [
+      128,
+      96
+    ],
+    "source_request_size": [
+      1024,
+      768
+    ],
+    "source_scale": 8,
+    "duration_ms": 320,
+    "frames_description": [
+      "바닥에 깊게 파인 집게 자국 두 줄과 젖은 모래.",
+      "모래와 물방울이 뒤쪽으로 튄다.",
+      "자국 가장자리에 작은 껍데기 조각.",
+      "첫 프레임으로 이어지도록 모래가 흐른다."
+    ],
+    "reason": "집게 돌진 직선이 그림 없는 반투명 사각형입니다. 적 감사(docs/ENEMY_REDTEAM_AUDIT.md)에서 확인했습니다.",
+    "reference": "references/441-crab-claw-charge.png",
+    "prompt": "prompts/441-crab-claw-charge.txt",
+    "reference_pinned": true,
+    "reference_context": "Lab에서 실제 게임 AI와 렌더러로 캡처한 예고·발동 장면입니다. 점선 예고와 채워진 도형이 효과가 덮을 실제 피해 범위입니다. 경고 도형과 캐릭터는 결과에 넣지 않습니다.",
+    "reference_subjects": [
+      {
+        "label": "이동성채 소라게",
+        "path": "crab.png",
+        "role": "caster"
+      },
+      {
+        "label": "소라게 잔해",
+        "path": "effects/348-crab-debris-slam.png",
+        "role": "style"
+      }
+    ],
+    "art_references": [
+      "crab.png",
+      "effects/348-crab-debris-slam.png"
+    ],
+    "sources": [
+      "backend/src/game/lateBossCombat.js (crab)"
+    ],
+    "runtime": {
+      "key": "crabCharge",
+      "connected": false,
+      "renderer": "frontend/src/mapdraw.js",
+      "temporary": "fx 'railChargeSparks' 재사용 (lateBossCombat.js crab 집게 돌진). 전용 원본 제작 필요"
+    },
+    "status": "미제작"
+  },
+  {
+    "id": "442-stormray-glide-trail",
+    "name": "폭풍 가오리 · 활공 돌진 궤적",
+    "asset_type": "effect",
+    "priority": "B",
+    "mode": "loop",
+    "frame_size": [
+      64,
+      48
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "sheet_size": [
+      128,
+      96
+    ],
+    "source_request_size": [
+      1024,
+      768
+    ],
+    "source_scale": 8,
+    "duration_ms": 280,
+    "frames_description": [
+      "가오리 날개 폭의 하늘색 바람 띠, 가운데가 밝다.",
+      "띠 양옆으로 날개 끝 소용돌이가 말린다.",
+      "소용돌이가 뒤로 흘러 옅어진다.",
+      "첫 프레임으로 이어진다."
+    ],
+    "reason": "활공 판정 직선은 'windWisp' 강조만 얹힌 반투명 사각형입니다. 적 감사(docs/ENEMY_REDTEAM_AUDIT.md)에서 확인했습니다.",
+    "reference": "references/442-stormray-glide-trail.png",
+    "prompt": "prompts/442-stormray-glide-trail.txt",
+    "reference_pinned": true,
+    "reference_context": "Lab에서 실제 게임 AI와 렌더러로 캡처한 예고·발동 장면입니다. 점선 예고와 채워진 도형이 효과가 덮을 실제 피해 범위입니다. 경고 도형과 캐릭터는 결과에 넣지 않습니다.",
+    "reference_subjects": [
+      {
+        "label": "폭풍 가오리",
+        "path": "stormray.png",
+        "role": "caster"
+      },
+      {
+        "label": "가오리 기류",
+        "path": "effects/344-stormray-wind-current.png",
+        "role": "style"
+      },
+      {
+        "label": "바람 결 · 현재 강조 그림",
+        "path": "effects/116-wind-wisp-animation.png",
+        "role": "style"
+      }
+    ],
+    "art_references": [
+      "stormray.png",
+      "effects/344-stormray-wind-current.png",
+      "effects/116-wind-wisp-animation.png"
+    ],
+    "sources": [
+      "backend/src/game/lateBossCombat.js (stormray dive)"
+    ],
+    "runtime": {
+      "key": "stormGlide",
+      "connected": false,
+      "renderer": "frontend/src/mapdraw.js",
+      "temporary": "art 'windWisp' 강조"
+    },
+    "status": "미제작"
+  },
+  {
+    "id": "443-centipede-rail-run",
+    "name": "철갑 지네왕 · 철로 질주 궤적",
+    "asset_type": "effect",
+    "priority": "B",
+    "mode": "loop",
+    "frame_size": [
+      64,
+      48
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "sheet_size": [
+      128,
+      96
+    ],
+    "source_request_size": [
+      1024,
+      768
+    ],
+    "source_scale": 8,
+    "duration_ms": 280,
+    "frames_description": [
+      "평행한 철로 자국 두 줄과 주황 불티.",
+      "다리 자국이 철로 사이에 촘촘히 찍힌다.",
+      "불티가 뒤로 흩어진다.",
+      "첫 프레임으로 이어진다."
+    ],
+    "reason": "질주 판정 직선은 'windWisp' 강조만, 강화 화염 철로는 그림 없는 도형입니다. 적 감사(docs/ENEMY_REDTEAM_AUDIT.md)에서 확인했습니다.",
+    "reference": "references/443-centipede-rail-run.png",
+    "prompt": "prompts/443-centipede-rail-run.txt",
+    "reference_pinned": true,
+    "reference_context": "Lab에서 실제 게임 AI와 렌더러로 캡처한 예고·발동 장면입니다. 점선 예고와 채워진 도형이 효과가 덮을 실제 피해 범위입니다. 경고 도형과 캐릭터는 결과에 넣지 않습니다.",
+    "reference_subjects": [
+      {
+        "label": "철갑 지네왕",
+        "path": "centipede.png",
+        "role": "caster"
+      },
+      {
+        "label": "철로 불티",
+        "path": "effects/114-rail-charge-sparks.png",
+        "role": "style"
+      },
+      {
+        "label": "지네왕 제동",
+        "path": "effects/352-centipede-rail-brake.png",
+        "role": "style"
+      }
+    ],
+    "art_references": [
+      "centipede.png",
+      "effects/114-rail-charge-sparks.png",
+      "effects/352-centipede-rail-brake.png"
+    ],
+    "sources": [
+      "backend/src/game/lateBossCombat.js (centipede run)"
+    ],
+    "runtime": {
+      "key": "centipedeRail",
+      "connected": false,
+      "renderer": "frontend/src/mapdraw.js",
+      "temporary": "art 'windWisp' 강조"
+    },
+    "status": "미제작"
+  },
+  {
+    "id": "444-rail-crawler-leg-strike",
+    "name": "선로 절지충 · 옆다리 연쇄 찍기",
+    "asset_type": "effect",
+    "priority": "B",
+    "mode": "once",
+    "frame_size": [
+      48,
+      48
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "sheet_size": [
+      96,
+      96
+    ],
+    "source_request_size": [
+      960,
+      960
+    ],
+    "source_scale": 10,
+    "duration_ms": 150,
+    "frames_description": [
+      "철 다리 끝이 바닥을 찍는 접점.",
+      "바닥이 작게 갈라지며 불티.",
+      "파편이 원 가장자리로 튄다.",
+      "작은 구멍만 남는다."
+    ],
+    "reason": "연쇄 찍기 원이 주황 원으로만 그려집니다. 지네왕 옆다리 찍기의 축소판으로 재사용할 수도 있습니다. 적 감사(docs/ENEMY_REDTEAM_AUDIT.md)에서 확인했습니다.",
+    "reference": "references/444-rail-crawler-leg-strike.png",
+    "prompt": "prompts/444-rail-crawler-leg-strike.txt",
+    "reference_pinned": true,
+    "reference_context": "Lab에서 실제 게임 AI와 렌더러로 캡처한 예고·발동 장면입니다. 점선 예고와 채워진 도형이 효과가 덮을 실제 피해 범위입니다. 경고 도형과 캐릭터는 결과에 넣지 않습니다.",
+    "reference_subjects": [
+      {
+        "label": "선로 절지충",
+        "path": "enemies/212-rail-crawler.png",
+        "role": "caster"
+      },
+      {
+        "label": "플레이어 · 피격 대상",
+        "path": "knight.png",
+        "role": "target"
+      },
+      {
+        "label": "지네왕 옆다리 찍기",
+        "path": "effects/109-centipede-burrow-strike-animation.png",
+        "role": "style"
+      }
+    ],
+    "art_references": [
+      "enemies/212-rail-crawler.png",
+      "knight.png",
+      "effects/109-centipede-burrow-strike-animation.png"
+    ],
+    "sources": [
+      "backend/src/game/bestiary.js (railCrawler)"
+    ],
+    "runtime": {
+      "key": "railCrawlerStrike",
+      "connected": false,
+      "renderer": "frontend/src/mapdraw.js",
+      "temporary": "fx 'burrowStrikeAnimation' 재사용 (bestiary.js railCrawler 연쇄 찍기). 전용 원본 제작 필요"
+    },
+    "status": "미제작"
+  },
+  {
+    "id": "445-balloon-bomb-impact",
+    "name": "풍선 등짐꾼 · 폭탄 착탄",
+    "asset_type": "effect",
+    "priority": "B",
+    "mode": "once",
+    "frame_size": [
+      48,
+      48
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "sheet_size": [
+      96,
+      96
+    ],
+    "source_request_size": [
+      960,
+      960
+    ],
+    "source_scale": 10,
+    "duration_ms": 240,
+    "frames_description": [
+      "작은 폭탄이 터지는 중앙 섬광.",
+      "둥근 주황 폭발.",
+      "연기와 고철 조각이 원 가장자리로 퍼진다.",
+      "연기만 남는다."
+    ],
+    "reason": "폭탄 착탄이 주황 원으로만 그려집니다. 자폭병 폭발을 줄여 쓸지, 고철 폭탄 전용으로 만들지 정합니다. 적 감사(docs/ENEMY_REDTEAM_AUDIT.md)에서 확인했습니다.",
+    "reference": "references/445-balloon-bomb-impact.png",
+    "prompt": "prompts/445-balloon-bomb-impact.txt",
+    "reference_pinned": true,
+    "reference_context": "Lab에서 실제 게임 AI와 렌더러로 캡처한 예고·발동 장면입니다. 점선 예고와 채워진 도형이 효과가 덮을 실제 피해 범위입니다. 경고 도형과 캐릭터는 결과에 넣지 않습니다.",
+    "reference_subjects": [
+      {
+        "label": "풍선 등짐꾼",
+        "path": "balloon.png",
+        "role": "caster"
+      },
+      {
+        "label": "플레이어 · 피격 대상",
+        "path": "knight.png",
+        "role": "target"
+      },
+      {
+        "label": "자폭병 폭발 · 재사용 후보",
+        "path": "effects/05-bomb-explosion.png",
+        "role": "style"
+      }
+    ],
+    "art_references": [
+      "balloon.png",
+      "knight.png",
+      "effects/05-bomb-explosion.png"
+    ],
+    "sources": [
+      "backend/src/game/bestiary.js (balloon)"
+    ],
+    "runtime": {
+      "key": "balloonBomb",
+      "connected": false,
+      "renderer": "frontend/src/mapdraw.js",
+      "temporary": "fx 'bombExplosion' 재사용 (bestiary.js balloon 폭탄). 전용 원본 제작 필요"
+    },
+    "status": "미제작"
+  },
+  {
+    "id": "446-shotbug-glass-line",
+    "name": "유리 산탄충 · 유리 파편선",
+    "asset_type": "effect",
+    "priority": "B",
+    "mode": "loop",
+    "frame_size": [
+      64,
+      32
+    ],
+    "frames": 3,
+    "columns": 3,
+    "rows": 1,
+    "sheet_size": [
+      192,
+      32
+    ],
+    "source_request_size": [
+      960,
+      160
+    ],
+    "source_scale": 5,
+    "duration_ms": 600,
+    "frames_description": [
+      "바닥에 흩어진 청록 유리 조각 줄.",
+      "조각 두세 개가 반짝인다.",
+      "반짝임이 다른 조각으로 옮겨 간다."
+    ],
+    "reason": "유리선 장판이 그림 없는 반투명 사각형입니다. 적 감사(docs/ENEMY_REDTEAM_AUDIT.md)에서 확인했습니다.",
+    "reference": "references/446-shotbug-glass-line.png",
+    "prompt": "prompts/446-shotbug-glass-line.txt",
+    "reference_pinned": true,
+    "reference_context": "Lab에서 실제 게임 AI와 렌더러로 캡처한 예고·발동 장면입니다. 점선 예고와 채워진 도형이 효과가 덮을 실제 피해 범위입니다. 경고 도형과 캐릭터는 결과에 넣지 않습니다.",
+    "reference_subjects": [
+      {
+        "label": "유리 산탄충",
+        "path": "shotbug.png",
+        "role": "caster"
+      },
+      {
+        "label": "유리탄",
+        "path": "effects/glass.png",
+        "role": "style"
+      },
+      {
+        "label": "유리 깨짐",
+        "path": "effects/88-glass-shatter.png",
+        "role": "style"
+      }
+    ],
+    "art_references": [
+      "shotbug.png",
+      "effects/glass.png",
+      "effects/88-glass-shatter.png"
+    ],
+    "sources": [
+      "backend/src/game/bestiary.js (shotbug, GROUND.glassLine)"
+    ],
+    "runtime": {
+      "key": "glassLine",
+      "connected": false,
+      "renderer": "frontend/src/mapdraw.js",
+      "temporary": "없음(기본 도형)"
+    },
+    "status": "미제작"
+  },
+  {
+    "id": "447-sculptor-mud-puddle",
+    "name": "진흙 조각가 · 진흙 잔해 웅덩이",
+    "asset_type": "effect",
+    "priority": "B",
+    "mode": "loop",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 3,
+    "columns": 3,
+    "rows": 1,
+    "sheet_size": [
+      192,
+      64
+    ],
+    "source_request_size": [
+      960,
+      320
+    ],
+    "source_scale": 5,
+    "duration_ms": 720,
+    "frames_description": [
+      "갈색 진흙 웅덩이와 부서진 기둥 조각.",
+      "진흙 표면에 작은 기포.",
+      "기포가 터지고 잔물결."
+    ],
+    "reason": "진흙 잔해 장판이 그림 없는 반투명 원입니다. 적 감사(docs/ENEMY_REDTEAM_AUDIT.md)에서 확인했습니다.",
+    "reference": "references/447-sculptor-mud-puddle.png",
+    "prompt": "prompts/447-sculptor-mud-puddle.txt",
+    "reference_pinned": true,
+    "reference_context": "Lab에서 실제 게임 AI와 렌더러로 캡처한 예고·발동 장면입니다. 점선 예고와 채워진 도형이 효과가 덮을 실제 피해 범위입니다. 경고 도형과 캐릭터는 결과에 넣지 않습니다.",
+    "reference_subjects": [
+      {
+        "label": "진흙 조각가",
+        "path": "sculptor.png",
+        "role": "caster"
+      },
+      {
+        "label": "흙기둥",
+        "path": "pillar.png",
+        "role": "target"
+      },
+      {
+        "label": "진흙탄",
+        "path": "effects/mud.png",
+        "role": "style"
+      }
+    ],
+    "art_references": [
+      "sculptor.png",
+      "pillar.png",
+      "effects/mud.png"
+    ],
+    "sources": [
+      "backend/src/game/bestiary.js (sculptor, GROUND.pillarMud)"
+    ],
+    "runtime": {
+      "key": "pillarMud",
+      "connected": false,
+      "renderer": "frontend/src/mapdraw.js",
+      "temporary": "없음(기본 도형)"
+    },
+    "status": "미제작"
+  },
+  {
+    "id": "448-plate-striker-impact",
+    "name": "강판 타격자 · 강판 내려치기",
+    "asset_type": "effect",
+    "priority": "B",
+    "mode": "once",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "sheet_size": [
+      128,
+      128
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "source_scale": 8,
+    "duration_ms": 220,
+    "frames_description": [
+      "넓은 철판이 내려앉는 사각 섬광.",
+      "원형으로 바닥이 꺼지며 금속 파편.",
+      "파편이 원 가장자리로 튄다.",
+      "눌린 자국만 남는다."
+    ],
+    "reason": "강판 내려치기 원이 주황 원으로만 그려집니다. 원 판정에 맞는 원형 충격이어야 합니다(지네왕 강판 그림은 가로 띠라 원과 어긋남). 적 감사(docs/ENEMY_REDTEAM_AUDIT.md)에서 확인했습니다.",
+    "reference": "references/448-plate-striker-impact.png",
+    "prompt": "prompts/448-plate-striker-impact.txt",
+    "reference_pinned": true,
+    "reference_context": "Lab에서 실제 게임 AI와 렌더러로 캡처한 예고·발동 장면입니다. 점선 예고와 채워진 도형이 효과가 덮을 실제 피해 범위입니다. 경고 도형과 캐릭터는 결과에 넣지 않습니다.",
+    "reference_subjects": [
+      {
+        "label": "강판 타격자",
+        "path": "plate-striker.png",
+        "role": "caster"
+      },
+      {
+        "label": "플레이어 · 피격 대상",
+        "path": "knight.png",
+        "role": "target"
+      },
+      {
+        "label": "지네왕 강판 교차",
+        "path": "effects/350-centipede-cross-plate-impact.png",
+        "role": "style"
+      }
+    ],
+    "art_references": [
+      "plate-striker.png",
+      "knight.png",
+      "effects/350-centipede-cross-plate-impact.png"
+    ],
+    "sources": [
+      "backend/src/game/bossElites.js (plateStriker)"
+    ],
+    "runtime": {
+      "key": "plateStrike",
+      "connected": false,
+      "renderer": "frontend/src/mapdraw.js",
+      "temporary": "fx 'crabDebrisSlam' 재사용 (bossElites.js plateStriker). 전용 원본 제작 필요"
+    },
+    "status": "미제작"
+  },
+  {
+    "id": "449-mortar-shell-impact",
+    "name": "박격포 소라 · 박격 착탄",
+    "asset_type": "effect",
+    "priority": "B",
+    "mode": "once",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "sheet_size": [
+      128,
+      128
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "source_scale": 8,
+    "duration_ms": 220,
+    "frames_description": [
+      "소라 껍데기 포탄이 박히는 섬광.",
+      "물보라 섞인 폭발.",
+      "껍데기 조각이 가장자리로 튄다.",
+      "물방울 자국만 남는다."
+    ],
+    "reason": "박격 착탄이 주황 원으로만 그려집니다. 소라게 폭격(440)과 같은 계열로 맞춥니다. 적 감사(docs/ENEMY_REDTEAM_AUDIT.md)에서 확인했습니다.",
+    "reference": "references/449-mortar-shell-impact.png",
+    "prompt": "prompts/449-mortar-shell-impact.txt",
+    "reference_pinned": true,
+    "reference_context": "Lab에서 실제 게임 AI와 렌더러로 캡처한 예고·발동 장면입니다. 점선 예고와 채워진 도형이 효과가 덮을 실제 피해 범위입니다. 경고 도형과 캐릭터는 결과에 넣지 않습니다.",
+    "reference_subjects": [
+      {
+        "label": "박격포 소라",
+        "path": "mortar-hermit.png",
+        "role": "caster"
+      },
+      {
+        "label": "플레이어 · 피격 대상",
+        "path": "knight.png",
+        "role": "target"
+      },
+      {
+        "label": "폭발 참고",
+        "path": "effects/05-bomb-explosion.png",
+        "role": "style"
+      }
+    ],
+    "art_references": [
+      "mortar-hermit.png",
+      "knight.png",
+      "effects/05-bomb-explosion.png"
+    ],
+    "sources": [
+      "backend/src/game/bossElites.js (mortarHermit)"
+    ],
+    "runtime": {
+      "key": "mortarImpact",
+      "connected": false,
+      "renderer": "frontend/src/mapdraw.js",
+      "temporary": "fx 'bombExplosion' 재사용 (bossElites.js mortarHermit). 전용 원본 제작 필요"
+    },
+    "status": "미제작"
   }
 ]

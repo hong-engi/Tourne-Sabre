@@ -2137,12 +2137,12 @@ function drawHazardArt(ctx,h,reduced){
   ctx.rotate(h.angle||0);
   if(bog)ctx.filter='grayscale(1) sepia(1) saturate(4) hue-rotate(302deg) brightness(1.45)';
   if(line){
-    const count=Math.ceil(h.length/(rhythm?200:h.width*3));
+    // Root frames carry transparent margins: size them so the drawn spikes
+    // and strands are only slightly wider than the band that actually hits.
+    const height=h.art==='rootWave'?h.width*1.4:h.art==='rootStrand'?h.width*1.7:h.width;
+    const count=Math.ceil(h.length/(rhythm?200:h.art==='rootWave'?height*1.33:h.width*3));
     const span=h.length/count;
-    for(let i=0;i<count;i++){
-      const height=h.art==='rootWave'?h.width*2.6:h.art==='rootStrand'?h.width*2.5:h.width;
-      sprite(ctx,key,i*span,-height/2,span,height,frame,frames);
-    }
+    for(let i=0;i<count;i++)sprite(ctx,key,i*span,-height/2,span,height,frame,frames);
   }else if(trap){
     const age=Math.max(0,-h.armIn);
     const pop=reduced||age>=220?1:age<120?.35+(age/120)*.85:1.2-((age-120)/100)*.2;
@@ -2249,6 +2249,10 @@ function drawBossHazardEffect(ctx,h,tint,reduced){
     }
   }else if(key==='crabShellSuture'){
     const distance=h.length*.45;
+  }else if(key==='centipedePlateImpact'&&h.kind==='circle'){
+    // The plate art is a horizontal band; cross two of them so the debris
+    // covers the round hit area instead of a strip through it.
+    for(const turn of [0,Math.PI/2])paintProcessedEffect(ctx,key,0,0,h.r*2.1,age,{...opts,angle:angle+turn});
     paintProcessedEffect(ctx,key,Math.cos(angle)*distance,Math.sin(angle)*distance,h.length,age,opts);
   }else if(h.kind==='line'){
     const count=Math.max(1,Math.ceil(h.length/(h.width*2.2))),span=h.length/count;
@@ -2521,12 +2525,17 @@ function drawHazards(ctx,me,size,time,reduced,source=map.hazards,showBladeHitbox
       ctx.restore();
     }else if(h.kind==='cone'&&h.sweep){
       const dur=Math.max(1,h.left-h.armIn),f=Math.max(0,Math.min(1,-h.armIn/dur));
-      const a0=h.angle-h.spread/2,a1=h.angle+h.spread/2,cur=a0+h.spread*(h.sweepReverse?1-f:f);
+      const a0=h.angle-h.spread/2,cur=a0+h.spread*(h.sweepReverse?1-f:f);
       hazardShape(ctx,h,radius);
       ctx.fillStyle=`rgba(${tint},.08)`;ctx.fill();
       ctx.strokeStyle=`rgba(${tint},.4)`;ctx.lineWidth=1.2;ctx.stroke();
-      ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,h.length,h.sweepReverse?cur:Math.max(a0,cur-.65),h.sweepReverse?Math.min(a1,cur+.65):cur);ctx.closePath();
-      ctx.fillStyle=`rgba(${tint},.45)`;ctx.fill();
+      // The server hits only a 34° wedge centred on the sweep line (enemies.js
+      // hazardTouches); show that wedge solid and a faint wake behind it.
+      const half=17*Math.PI/180,back=h.sweepReverse?1:-1;
+      ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,h.length,Math.min(cur,cur+back*.65),Math.max(cur,cur+back*.65));ctx.closePath();
+      ctx.fillStyle=`rgba(${tint},.16)`;ctx.fill();
+      ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,h.length,cur-half,cur+half);ctx.closePath();
+      ctx.fillStyle=`rgba(${tint},.5)`;ctx.fill();
       ctx.strokeStyle='rgba(255,240,210,.95)';ctx.lineWidth=3.5;
       ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.cos(cur)*h.length,Math.sin(cur)*h.length);ctx.stroke();
     }else if(h.style==='fire'&&h.kind==='cone'){
@@ -2882,6 +2891,12 @@ function drawProjectile(ctx,shot,x,y,time,reduced,halo,tint,showBladeHitboxes=fa
   }
   const baseArt=PROJECTILE_ART[shot.kind];
   const animatedArt=`${baseArt}Animation`;
+  if(shot.kind==='poison'){
+    // Stand-in for the shroom's spore glob until its own sprite exists
+    // (effect image plan 428-shroom-spore-glob): the poison bubble, pulsing.
+    paintProcessedEffect(ctx,'poisonBubble',x,y,r*3.2,reduced?200:time%400,{reduced});
+    return;
+  }
   const spec=effectArt[animatedArt],animation=sprites[animatedArt];
   const animated=spec&&animation?.complete&&animation.naturalWidth>0;
   const art=animated?animatedArt:baseArt;

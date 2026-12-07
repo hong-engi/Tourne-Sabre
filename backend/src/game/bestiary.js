@@ -127,6 +127,8 @@ function encounterFor(level,boss){
   return null;
 }
 
+// Mender: heal share of max HP per second by tier, reach, sprint and hit lockout.
+const MENDER={perSecond:{normal:.33,elite:.2,boss:.01},tickMs:250,healRange:620,seekRange:1600,settle:.7,rushSpeed:4.2,hitLockMs:3000};
 const SHROOM_PATCH={range:460,r:125,lastMs:7000,leadS:.8,scatterMin:40,scatterMax:150};
 // Lingering ground marks per theme, so circling the same loop gets blocked over time.
 const GROUND={
@@ -451,7 +453,7 @@ const AI={
     const busy=A.enemies.some(o=>o!==e&&o.type==='flea'&&o.targetId===String(c.p._id)&&(o.phase==='windup'||o.phase==='leap'));
     if (e.phase==='hunt'&&now>=(e.nextAttack||0)&&c.dist<330&&!busy) {
       phase(e,'windup',350,now);e.targetId=String(c.p._id);e.leapToX=c.p.x;e.leapToY=c.p.y;aimAt(e,c);
-      A.addHazard(e,{kind:'circle',x:c.p.x,y:c.p.y,r:58,armAt:now+900,until:now+1000,damage:dmg(A,e,14,now)});
+      A.addHazard(e,{kind:'circle',x:c.p.x,y:c.p.y,r:58,armAt:now+900,until:now+1000,damage:dmg(A,e,14,now),fx:'crabDebrisSlam'});
     }
     if (e.phase==='hunt') {keepRange(e,c,200,80,.9);if (Math.hypot(e.vx,e.vy)>1) e.facing=Math.atan2(e.vy,e.vx);} else stop(e);
   },
@@ -492,7 +494,7 @@ const AI={
         phase(e,'open',1700,now);
         e.pulseAt=now+550;
         e.volleyAngle=Math.atan2(c.ny,c.nx);
-        A.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:135,armAt:now+550,until:now+700,damage:dmg(A,e,12,now)});
+        A.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:135,armAt:now+550,until:now+700,damage:dmg(A,e,12,now),fx:'glassShatter'});
         const G=GROUND.lanternEcho;
         for (let i=0;i<G.beats;i++) {
           const show=now+700+G.firstMs+i*G.everyMs,arm=show+G.warnMs;
@@ -565,33 +567,43 @@ const AI={
     const k=clamp(d/60,0,1.2);e.vx=dx/d*c.base*k;e.vy=dy/d*c.base*k;
   },
   bannerFlag(A,e,c){stop(e);if (c.now>=e.expireAt) {e.hp=0;e.silent=true;}},
-  // 10 Mender: continuously heals up to 3 nearby hurt allies with no cooldown.
+  // 10 Mender: rushes to hurt allies, stands still and threads up to three of
+  // them, healing a share of their max HP per second (normal 33%, elite 20%,
+  // boss 1%). Any hit snaps the threads and stops healing for a while.
   mender(A,e,c){
-    const now=c.now;
+    const now=c.now,T=MENDER;
     if (c.dist<170&&now>=(e.dashCd||0)) {
       e.dashCd=now+2600;e.linkIds=null;e.linkId=null;
       e.pushVx=-c.nx*560;e.pushVy=-c.ny*560;
       keepRange(e,c,440,100,1.2);return;
     }
-    const hurt=A.enemies.filter(o=>o!==e&&o.hp>0&&o.hp<o.hpmax&&!o.part&&!o.tier&&o.type!=='mender'&&Math.hypot(o.x-e.x,o.y-e.y)<480)
-      .sort((a,b)=>a.hp/a.hpmax-b.hp/b.hpmax).slice(0,3);
-    if (hurt.length&&now>=(e.nextAttack||0)) {
-      e.linkIds=hurt.map(o=>o.id);e.linkId=e.linkIds[0];
-      if (now>=(e.linkHealAt||0)) {
-        e.linkHealAt=now+250;
-        let healed=0;
-        if (e.stolenUntil>now) {
-          for (const t of hurt) healed+=Math.min(t.hpmax-t.hp,Math.max(1,Math.round(t.hpmax*.03)));
-          A.batch21Steal(e,healed,now);
-        } else {
-          for (const t of hurt) {const before=t.hp;t.hp=Math.min(t.hpmax,t.hp+Math.max(1,Math.round(t.hpmax*.03)));healed+=t.hp-before;}
-          if (A.enemyHealed) A.enemyHealed(e,healed,now);
-        }
-      }
-      stop(e);return;
+    const hurt=A.enemies.filter(o=>o!==e&&o.hp>0&&o.hp<o.hpmax&&!o.part&&o.tier!=='part'&&o.type!=='mender'&&Math.hypot(o.x-e.x,o.y-e.y)<T.seekRange)
+      .sort((a,b)=>a.hp/a.hpmax-b.hp/b.hpmax);
+    const inReach=hurt.filter(o=>Math.hypot(o.x-e.x,o.y-e.y)<T.healRange).slice(0,3);
+    if (now<(e.nextAttack||0)||!hurt.length) {e.linkIds=null;e.linkId=null;e.mending=false;keepRange(e,c,440,100,.75);return;}
+    // Once threaded the mender stays put; otherwise it sprints to the most
+    // wounded ally until that ally is well inside its reach.
+    const goal=hurt[0],gd=Math.hypot(goal.x-e.x,goal.y-e.y);
+    if (!inReach.length||(!e.mending&&gd>T.healRange*T.settle)) {
+      e.linkIds=null;e.linkId=null;e.mending=false;
+      const speed=c.base*T.rushSpeed;
+      e.vx=(goal.x-e.x)/(gd||1)*speed;e.vy=(goal.y-e.y)/(gd||1)*speed;
+      e.facing=Math.atan2(goal.y-e.y,goal.x-e.x);
+      return;
     }
-    e.linkIds=null;e.linkId=null;
-    keepRange(e,c,440,100,.75);
+    e.mending=true;e.linkIds=inReach.map(o=>o.id);e.linkId=e.linkIds[0];
+    stop(e);
+    if (now<(e.linkHealAt||0)) return;
+    e.linkHealAt=now+T.tickMs;
+    const amount=t=>Math.min(t.hpmax-t.hp,Math.max(1,Math.round(t.hpmax*(T.perSecond[t.tier||'normal']??T.perSecond.elite)*T.tickMs/1000)));
+    let healed=0;
+    if (e.stolenUntil>now) {
+      for (const t of inReach) healed+=amount(t);
+      A.batch21Steal(e,healed,now);
+    } else {
+      for (const t of inReach) {const add=amount(t);t.hp+=add;healed+=add;}
+      if (A.enemyHealed) A.enemyHealed(e,healed,now);
+    }
   },
   // 11 Broodmother: lays 2-3 eggs at once (max 5 eggs + hatchlings alive per mother).
   brood(A,e,c){
@@ -630,9 +642,9 @@ const AI={
     const now=c.now;
     if (e.phase==='pull'&&now>=e.phaseUntil) {
       phase(e,'windup',800,now);
-      A.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:155,armAt:now+800,until:now+950,damage:dmg(A,e,20,now),blast:true});
+      A.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:155,armAt:now+800,until:now+950,damage:dmg(A,e,20,now),blast:true,fx:'gatekeeperSlam'});
       const armPerp=(e.facing||0)+Math.PI/2;
-      for (const side of [-1,1]) A.addHazard(e,{kind:'circle',x:e.x+Math.cos(armPerp)*side*e.r*1.45,y:e.y+Math.sin(armPerp)*side*e.r*1.45,r:90,armAt:now+800,until:now+950,damage:dmg(A,e,20,now),blast:true});
+      for (const side of [-1,1]) A.addHazard(e,{kind:'circle',x:e.x+Math.cos(armPerp)*side*e.r*1.45,y:e.y+Math.sin(armPerp)*side*e.r*1.45,r:90,armAt:now+800,until:now+950,damage:dmg(A,e,20,now),fx:'gatekeeperSlam',blast:true});
       const G=GROUND.magnetWall,f=e.facing||0,perp=f+Math.PI/2;
       keepGround(A,e,'magnetWall',G.cap,now);
       for (const side of [1,-1]) {
@@ -708,7 +720,7 @@ const AI={
     if (e.phase==='recover'&&now>=e.phaseUntil) {e.phase='hunt';e.nextAttack=now+1100;}
     if (e.phase==='hunt'&&now>=(e.nextAttack||0)&&c.dist<135) {
       phase(e,'windup',150,now);aimAt(e,c);e.targetId=String(c.p._id);
-      A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:140,width:32,armAt:now+150,until:now+390,damage:dmg(A,e,10,now),arrow:true,bleed:true});
+      A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:140,width:32,armAt:now+150,until:now+390,damage:dmg(A,e,10,now),arrow:true,bleed:true,fx:'gateShieldRush'});
       stop(e);return;
     }
     if (e.phase==='hunt') {
@@ -727,7 +739,7 @@ const AI={
     }
     e.passThrough=e.phase==='guardRush'||e.phase==='enrageDash';
     cycle(A,e,c,{windup:900,active:550,recover:950,cooldown:1500,ready:()=>c.dist<170,
-      start:()=>A.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:160,armAt:now+900,until:now+1050,damage:dmg(A,e,15,now)})});
+      start:()=>A.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:160,armAt:now+900,until:now+1050,damage:dmg(A,e,15,now),fx:'rootShockwaveAnimation'})});
     if (e.phase==='hunt') chase(e,c);else stop(e);
   },
   // 25 Furnace salamander: long-burning fire cone (DoT) + random-direction fire-trail dashes.
@@ -779,7 +791,8 @@ const AI={
       const p=pillars[0],dx=c.p.x-p.x,dy=c.p.y-p.y,a=Math.atan2(dy,dx);
       e.launchPillarId=p.id;e.launchAngle=a;
       phase(e,'pushDash',550,now);
-      A.addHazard(e,{kind:'line',x:p.x,y:p.y,angle:a,length:320,width:44,armAt:now+550,until:now+550,damage:0,telegraph:true,arrow:true});
+      // The arrow ends where the sliding pillar stops (680 px/s, drag 3.2/s, 0.75 s) plus its body.
+      A.addHazard(e,{kind:'line',x:p.x,y:p.y,angle:a,length:Math.round(680/3.2*(1-Math.exp(-3.2*.75)))+p.r,width:p.r*2,armAt:now+550,until:now+550,damage:0,telegraph:true,arrow:true});
       return;
     }
     cycle(A,e,c,{windup:900,recover:500,cooldown:2600,ready:()=>pillars.length<4&&c.dist<450,
@@ -865,7 +878,7 @@ const AI={
       e.nextAttack=now+2600;
       list.forEach((b,i)=>{
         const a=A.random()*TAU,d=40+A.random()*60;
-        A.addHazard(e,{kind:'circle',x:c.p.x+Math.cos(a)*d,y:c.p.y+Math.sin(a)*d,fromX:b.x,fromY:b.y,r:56,armAt:now+900+i*350,until:now+1050+i*350,damage:dmg(A,e,14,now),bomb:true,blast:true});
+        A.addHazard(e,{kind:'circle',x:c.p.x+Math.cos(a)*d,y:c.p.y+Math.sin(a)*d,fromX:b.x,fromY:b.y,r:56,armAt:now+900+i*350,until:now+1050+i*350,damage:dmg(A,e,14,now),bomb:true,blast:true,fx:'bombExplosion'});
       });
     }
     if (balloons) keepRange(e,c,180,80,.8);else chase(e,c);
@@ -967,7 +980,7 @@ const AI={
       const a=Math.atan2(c.ny,c.nx)+side*(.8+A.random()*.6),d=150+A.random()*90;
       const sx=clamp(c.p.x+Math.cos(a)*d,-edgeOf(A,150),edgeOf(A,150)),sy=clamp(c.p.y+Math.sin(a)*d,-edgeOf(A,150),edgeOf(A,150));
       e.pendingStake={x:sx,y:sy,at:now+700};
-      A.addHazard(e,{kind:'circle',x:sx,y:sy,r:65,armAt:now+700,until:now+850,damage:dmg(A,e,24,now),chain:true});
+      A.addHazard(e,{kind:'circle',x:sx,y:sy,r:65,armAt:now+700,until:now+850,damage:dmg(A,e,24,now),chain:true,art:'gatekeeperSlam'});
       e.regrowAt=now+(stakes.length<2?2200:3800);
     }
     cycle(A,e,c,{windup:750,active:600,recover:650,cooldown:1350,ready:()=>c.dist<600&&(stakes.length>0||c.dist<165),
@@ -1056,7 +1069,7 @@ const AI={
         if (now>=e.phaseUntil) {
           const duration=e.guardPursuitLength?e.guardPursuitLength/480*1000:Math.min(500,Math.max(180,c.dist/480*1000));
           phase(e,'guardRush',duration,now);e.dashEndAt=now+duration;e.bodyActionAt=now;
-          A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:e.guardPursuitLength||260,width:54,armAt:now,until:e.dashEndAt,damage:dmg(A,e,18,now),effect:'push',force:180,art:'gatekeeperCharge'});
+          A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:e.guardPursuitLength||260,width:54,armAt:now,until:e.dashEndAt,damage:dmg(A,e,18,now),effect:'push',force:180,art:'gatekeeperCharge',fx:'gateShieldRush'});
         }
         else {stop(e);return;}
       }
@@ -1076,7 +1089,7 @@ const AI={
       if(e.phase==='enrageDashWindup'&&now>=e.phaseUntil){
         const duration=Math.max(180,Math.hypot(e.dashToX-e.x,e.dashToY-e.y)/1100*1000);
         e.dashFromX=e.x;e.dashFromY=e.y;phase(e,'enrageDash',duration,now);e.dashEndAt=now+duration;
-        A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:Math.atan2(e.dashToY-e.y,e.dashToX-e.x),length:Math.hypot(e.dashToX-e.x,e.dashToY-e.y),width:58,armAt:now,until:now+duration,damage:dmg(A,e,24,now),effect:'push',force:240,art:'gatekeeperCharge'});
+        A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:Math.atan2(e.dashToY-e.y,e.dashToX-e.x),length:Math.hypot(e.dashToX-e.x,e.dashToY-e.y),width:58,armAt:now,until:now+duration,damage:dmg(A,e,24,now),effect:'push',force:240,art:'gatekeeperCharge',fx:'gateShieldRush'});
       }
       if(e.phase==='enrageDash'){
         e.passThrough=true;
@@ -1226,7 +1239,7 @@ const AI={
       e.facing=Math.atan2(c.ny,c.nx);
     } else stop(e);
   },
-  // Bellows smith (forge theme): hammer slam with a lava crack, swattable spark
+  // Bellows smith (forge theme): hammer slam with a lava crack, spark
   // fan; every attack adds heat, and at 3 heat it vents steam and cools down
   // for 2 s taking 160% damage (the forge's heat cycle in small).
   smith(A,e,c){
@@ -1234,7 +1247,7 @@ const AI={
     e.armor=e.phase==='cooled'?1.6:1;
     if (e.sparkAt&&now>=e.sparkAt) {
       e.sparkAt=0;
-      for (let i=-2;i<=2;i++) {const a=e.facing+i*13*DEG;A.addShot(e,{kind:'spark',x:e.x+Math.cos(a)*(e.r+6),y:e.y+Math.sin(a)*(e.r+6),vx:Math.cos(a)*320,vy:Math.sin(a)*320,r:9,damage:dmg(A,e,11,now),until:now+1400,finite:true,swattable:true});}
+      for (let i=-2;i<=2;i++) {const a=e.facing+i*13*DEG;A.addShot(e,{kind:'spark',x:e.x+Math.cos(a)*(e.r+6),y:e.y+Math.sin(a)*(e.r+6),vx:Math.cos(a)*320,vy:Math.sin(a)*320,r:9,damage:dmg(A,e,11,now),until:now+1400,finite:true});}
     }
     if (e.phase!=='hunt'&&now<e.phaseUntil) {stop(e);return;}
     if (e.phase==='vent') {phase(e,'cooled',2000,now);e.heat=0;stop(e);return;}
@@ -1271,7 +1284,7 @@ const AI={
     if (e.slagAt&&now>=e.slagAt) {
       e.slagAt=0;
       A.addShot(e,{kind:'slag',x:e.x+e.aimX*(e.r+20),y:e.y+e.aimY*(e.r+20),vx:e.aimX*320,vy:e.aimY*320,r:16,damage:dmg(A,e,16,now),
-        until:now+2200,finite:true,batable:true,pierce:true,unblockable:true});
+        until:now+2200,finite:true,pierce:true,unblockable:true});
     }
     const slagOut=A.projectiles.some(s=>s.kind==='slag'&&s.owner==='enemy'&&s.sourceId===e.id&&s.until>now);
     cycle(A,e,c,{windup:700,recover:500,cooldown:1600,ready:()=>c.dist<560&&!slagOut,
@@ -1368,7 +1381,7 @@ const AI={
         const G=GROUND.clockScar,cut=now+T.windup+T.active;
         keepGround(A,e,'clockScar',G.cap,now);
         A.addHazard(e,{kind:'ring',x:e.x,y:e.y,from:G.r,to:G.r,band:G.band,gapAngle:e.facing,gapSize:G.gap,gapCount:2,showAt:now+T.windup,born:now+T.windup,
-          armAt:cut,until:cut+G.lastMs,damage:dmg(A,e,G.tick,now),tick:true,tickMs:400,groundTag:'clockScar'});
+          armAt:cut,until:cut+G.lastMs,damage:dmg(A,e,G.tick,now),tick:true,tickMs:400,groundTag:'clockScar',art:'pendulumScar'});
       }});
     e.wound=e.phase==='windup'||e.phase==='active';
     if (e.phase==='hunt') keepRange(e,c,T.keep,60,.9);else stop(e);
@@ -1412,7 +1425,7 @@ const AI={
         for (let i=-1;i<=1;i++) {
           const a=e.facing+i*T.spread;
           A.addShot(e,{kind:'spark',x:e.x+Math.cos(a)*(e.r+6),y:e.y+Math.sin(a)*(e.r+6),vx:Math.cos(a)*T.speed,vy:Math.sin(a)*T.speed,r:T.r,
-            damage:dmg(A,e,T.damage,now),until:now+T.lifeMs,finite:true,swattable:true});
+            damage:dmg(A,e,T.damage,now),until:now+T.lifeMs,finite:true});
         }
       }});
     e.puffed=e.phase==='windup';
@@ -1434,13 +1447,13 @@ const AI={
       // Venting cannot wait for the cooldown: it fires as soon as the gauge is full.
       phase(e,'vent',T.ventWindup+T.ventMs,now);stop(e);
       for (const side of [-1,1]) A.addHazard(e,{kind:'cone',x:e.x,y:e.y,angle:e.facing+side*Math.PI/2,length:T.ventLength,spread:T.ventSpread,
-        armAt:now+T.ventWindup,until:now+T.ventWindup+T.ventMs,damage:dmg(A,e,T.ventTick,now),tick:true,fire:true,art:'flameJet'});
+        armAt:now+T.ventWindup,until:now+T.ventWindup+T.ventMs,damage:dmg(A,e,T.ventTick,now),tick:true,fire:true,art:'flameJet',fx:'forgeSteamVent'});
       return;
     }
     if (now>=(e.nextAttack||0)&&reacted(A,e,now,c.dist<T.slamRange)) {
       e.targetId=String(c.p._id);e.aimX=Math.cos(e.facing);e.aimY=Math.sin(e.facing);
       A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:T.slamLength,width:T.slamWidth,armAt:now+T.slamWindup,until:now+T.slamWindup+T.slamMs,
-        damage:dmg(A,e,T.slamDamage,now),arrow:true});
+        damage:dmg(A,e,T.slamDamage,now),arrow:true,fx:'crabDebrisSlam'});
       e.slamming=true;phase(e,'windup',T.slamWindup+T.slamMs,now);stop(e);return;
     }
     turnToward(e,c,T.turn);
@@ -1517,7 +1530,7 @@ const AI={
       for (const side of [-1,1]) {
         const a=e.facing+side*T.featherSpread;
         A.addShot(e,{kind:'feather',x:e.x+Math.cos(a)*(e.r+6),y:e.y+Math.sin(a)*(e.r+6),vx:Math.cos(a)*T.featherSpeed,vy:Math.sin(a)*T.featherSpeed,r:T.featherR,
-          damage:dmg(A,e,T.featherDamage,now),homing:T.featherHoming,swattable:true,finite:true,until:now+T.featherMs});
+          damage:dmg(A,e,T.featherDamage,now),homing:T.featherHoming,finite:true,until:now+T.featherMs});
       }
     }
     const gh=e.galeWind;
@@ -1532,7 +1545,7 @@ const AI={
           damage:0,effect:'wind',force:T.windForce,wind:true,art:'galeWind'});
         const G=GROUND.galeCross,cross=e.facing+(A.random()<.5?1:-1)*Math.PI/2,mx=e.x+Math.cos(e.facing)*G.ahead,my=e.y+Math.sin(e.facing)*G.ahead,arm=now+T.windup+T.stripWarnMs;
         keepGround(A,e,'galeCross',1,now);
-        A.addHazard(e,{kind:'line',x:mx-Math.cos(cross)*G.length/2,y:my-Math.sin(cross)*G.length/2,angle:cross,length:G.length,width:G.width,showAt:now+T.windup,born:now+T.windup,
+        A.addHazard(e,{kind:'line',x:mx-Math.cos(cross)*G.length/2,y:my-Math.sin(cross)*G.length/2,angle:cross,length:G.length,width:G.width,
           armAt:arm,until:arm+G.lastMs,damage:dmg(A,e,G.tick,now),tick:true,tickMs:400,effect:'wind',force:G.force,wind:true,art:'galeWind',groundTag:'galeCross',fixedLength:true});
       },
       strike:()=>{e.featherAt=now+T.featherDelay;}});
@@ -2048,7 +2061,7 @@ const AI={
         body.forEach((b,i)=>{
           const bf=b.facing??f,arm=now+T.chainWindup+i*T.chainStep;
           A.addHazard(e,{kind:'circle',x:b.x-Math.sin(bf)*side*T.chainSide,y:b.y+Math.cos(bf)*side*T.chainSide,r:T.chainR,armAt:arm,until:arm+T.chainMs,
-            damage:dmg(A,e,T.chainDamage,now),blast:true});
+            damage:dmg(A,e,T.chainDamage,now),blast:true,fx:'burrowStrikeAnimation'});
         });
         phase(e,'windup',T.chainWindup+(body.length-1)*T.chainStep+T.chainMs,now);stop(e);return;
       }
@@ -2220,7 +2233,7 @@ function onDamage(A,e,amount,info,now){
     return A.blockWithShield(e,info,now);
   }
   if (e.type==='hound'&&amount>0) {e.spiralR=Math.min(280,(e.spiralR||180)+90);}
-  if (e.type==='mender') {e.staggerUntil=now+300;e.nextAttack=now+500;}
+  if (e.type==='mender'&&amount>0) {e.staggerUntil=now+300;e.nextAttack=now+MENDER.hitLockMs;e.linkIds=null;e.linkId=null;e.mending=false;}
   if (e.type==='herald'&&e.phase==='signal') {e.phase='hunt';e.nextAttack=now+3000;e.staggerUntil=now+500;A.cancelHazards(e.id);}
   if (e.type==='alchemist'&&e.phase==='windup') e.brewDamage=(e.brewDamage||0)+amount;
   if (e.armor!=null&&e.armor!==1) return Math.max(1,Math.round(amount*e.armor));

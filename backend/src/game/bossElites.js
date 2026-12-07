@@ -19,6 +19,9 @@ const ELITE_SPECS={
   plateStriker:  {r:35,hp:290,speed:52,xp:93,contact:15,tier:'elite',beta:true},
 };
 
+// The glide covers exactly the telegraphed arrow (370ms).
+const GALE_HUNTER_GLIDE=340;
+
 function createEliteAI(helpers){
   const {phase,stop,chase,keepRange,aimAt,dmg,reacted,edgeOf,clamp}=helpers;
   const finish=(A,e,now,cooldown)=>{e.phase='hunt';e.nextAttack=now+cooldown;e.targetId=null;};
@@ -30,7 +33,7 @@ function createEliteAI(helpers){
   };
   const lineShot=(A,e,c,now)=>{
     A.addShot(e,{kind:'slag',x:e.x+e.aimX*(e.r+10),y:e.y+e.aimY*(e.r+10),vx:e.aimX*320,vy:e.aimY*320,r:17,
-      damage:dmg(A,e,16,now),until:now+2600,finite:true,batable:true,pierce:true});
+      damage:dmg(A,e,16,now),until:now+2600,finite:true,pierce:true});
   };
   return {
     sabreSentinel(A,e,c){
@@ -65,15 +68,20 @@ function createEliteAI(helpers){
     },
     rootBinder(A,e,c){
       const now=c.now;
-      if(e.phase==='windup'&&now>=e.phaseUntil){
-        const a=e.facing,px=e.lockX,py=e.lockY,dx=Math.cos(a),dy=Math.sin(a),sideX=-dy,sideY=dx;
-        for(let i=-1;i<=1;i++)A.addHazard(e,{kind:'line',x:px+sideX*i*70,y:py+sideY*i*70,angle:a,length:370,width:30,
-          armAt:now+Math.abs(i)*170,until:now+Math.abs(i)*170+190,damage:dmg(A,e,14,now),root:true,art:'rootStrand'});
-        phase(e,'rooting',520,now);return;
-      }
+      if(e.phase==='windup'&&now>=e.phaseUntil){phase(e,'rooting',520,now);return;}
       if(e.phase==='rooting'&&now>=e.phaseUntil)phase(e,'recover',750,now);
       if(e.phase==='recover'&&now>=e.phaseUntil)finish(A,e,now,2400);
-      if(ready(A,e,c,now,430,2400))targetLine(A,e,c,now,360,22,850,0);
+      if(ready(A,e,c,now,430,2400)){
+        // The three root lines warn in place for the whole windup, so the
+        // telegraph is exactly where the roots burst (centre first, sides 170ms later).
+        lock(e,c);phase(e,'windup',850,now);
+        const a=e.facing,dx=Math.cos(a),dy=Math.sin(a),sideX=-dy,sideY=dx;
+        for(let i=-1;i<=1;i++){
+          const arm=now+850+Math.abs(i)*170;
+          A.addHazard(e,{kind:'line',x:e.lockX-dx*185+sideX*i*70,y:e.lockY-dy*185+sideY*i*70,angle:a,length:370,width:30,
+            armAt:arm,until:arm+190,damage:dmg(A,e,14,now),root:true,art:'rootStrand'});
+        }
+      }
       if(e.phase==='hunt')keepRange(e,c,290,90,.35);else stop(e);
     },
     sporeShepherd(A,e,c){
@@ -93,14 +101,15 @@ function createEliteAI(helpers){
     },
     gateMarshal(A,e,c){
       const now=c.now;
-      if(e.phase==='windup'&&now>=e.phaseUntil){
-        const px=e.lockX,py=e.lockY,a=e.facing;
-        A.addHazard(e,{kind:'line',x:px-Math.cos(a)*210,y:py-Math.sin(a)*210,angle:a,length:420,width:54,
-          armAt:now,until:now+330,damage:dmg(A,e,19,now),blast:true});
-        phase(e,'recover',1150,now);return;
-      }
+      if(e.phase==='windup'&&now>=e.phaseUntil){phase(e,'recover',1150,now);return;}
       if(e.phase==='recover'&&now>=e.phaseUntil)finish(A,e,now,2300);
-      if(ready(A,e,c,now,400,2300))targetLine(A,e,c,now,420,54,850,0);
+      if(ready(A,e,c,now,400,2300)){
+        // The shockwave band itself is the warning: same place, same size.
+        lock(e,c);phase(e,'windup',850,now);
+        const a=e.facing;
+        A.addHazard(e,{kind:'line',x:e.lockX-Math.cos(a)*210,y:e.lockY-Math.sin(a)*210,angle:a,length:420,width:54,
+          armAt:now+850,until:now+850+330,damage:dmg(A,e,19,now),art:'gatekeeperCrack'});
+      }
       if(e.phase==='hunt')chase(e,c,.75);else stop(e);
     },
     echoDrummer(A,e,c){
@@ -122,13 +131,13 @@ function createEliteAI(helpers){
       const now=c.now;
       if(e.phase==='windup'&&now>=e.phaseUntil){phase(e,'glide',370,now);return;}
       if(e.phase==='glide'){
-        e.vx=e.dashX*c.base*4.2;e.vy=e.dashY*c.base*4.2;
+        e.vx=e.dashX*GALE_HUNTER_GLIDE/.37;e.vy=e.dashY*GALE_HUNTER_GLIDE/.37;
         if(now>=e.phaseUntil){stop(e);phase(e,'recover',950,now);}return;
       }
       if(e.phase==='recover'&&now>=e.phaseUntil)finish(A,e,now,2100);
       if(ready(A,e,c,now,440,2100)){
         lock(e,c);e.dashX=e.aimX;e.dashY=e.aimY;phase(e,'windup',500,now);
-        A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:340,width:54,armAt:now+500,until:now+500,damage:0,telegraph:true,arrow:true});
+        A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:GALE_HUNTER_GLIDE,width:54,armAt:now+500,until:now+500,damage:0,telegraph:true,arrow:true});
       }
       if(e.phase==='hunt')keepRange(e,c,270,80,.65);else if(e.phase!=='glide')stop(e);
     },
@@ -138,7 +147,7 @@ function createEliteAI(helpers){
         for(const off of [-.34,0,.34]){
           const a=e.facing+off;
           A.addShot(e,{kind:'feather',x:e.x+Math.cos(a)*(e.r+5),y:e.y+Math.sin(a)*(e.r+5),vx:Math.cos(a)*300,vy:Math.sin(a)*300,
-            r:9,damage:dmg(A,e,12,now),until:now+2300,swattable:true});
+            r:9,damage:dmg(A,e,12,now),until:now+2300});
         }
         phase(e,'recover',900,now);return;
       }
@@ -160,7 +169,7 @@ function createEliteAI(helpers){
         const points=[[e.lockX,e.lockY],[e.lockX+95,e.lockY-65],[e.lockX-95,e.lockY+65]];
         for(let i=0;i<points.length;i++){
           const x=clamp(points[i][0],-edgeOf(A,80),edgeOf(A,80)),y=clamp(points[i][1],-edgeOf(A,80),edgeOf(A,80)),arm=now+1000+i*390;
-          A.addHazard(e,{kind:'circle',x,y,r:68,armAt:arm,until:arm+190,damage:dmg(A,e,16,now),blast:true});
+          A.addHazard(e,{kind:'circle',x,y,r:68,armAt:arm,until:arm+190,damage:dmg(A,e,16,now),blast:true,fx:'bombExplosion'});
         }
       }
       if(e.phase==='hunt')keepRange(e,c,440,100,.35);else stop(e);
@@ -203,7 +212,7 @@ function createEliteAI(helpers){
       const now=c.now;
       const strike=arm=>{
         const a=e.facing+e.strikeSide*Math.PI/2,px=clamp(e.lockX+Math.cos(a)*112,-edgeOf(A,75),edgeOf(A,75)),py=clamp(e.lockY+Math.sin(a)*112,-edgeOf(A,75),edgeOf(A,75));
-        A.addHazard(e,{kind:'circle',x:px,y:py,r:88,armAt:arm,until:arm+210,damage:dmg(A,e,17,now),blast:true});
+        A.addHazard(e,{kind:'circle',x:px,y:py,r:88,armAt:arm,until:arm+210,damage:dmg(A,e,17,now),blast:true,fx:'crabDebrisSlam'});
       };
       if(e.phase==='windup'&&now>=e.phaseUntil){
         if(e.strikesLeft>1){e.strikesLeft--;e.strikeSide=-e.strikeSide;strike(now+820);phase(e,'flankTell',430,now);}else phase(e,'recover',1150,now);

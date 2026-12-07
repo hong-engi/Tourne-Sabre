@@ -22,6 +22,7 @@
 - [SYNERGY_TUNING_HANDOFF.md](SYNERGY_TUNING_HANDOFF.md): 시너지별 점검 절차(태그 기준·단계 효과 적용·모의 추첨 `tools/synergy-sim/`로 필요 개수 결정)와 현재 도달률 표, 새 세션용 프롬프트. **시너지 태그나 필요 개수를 손볼 때 먼저 읽는다.**
 - [PVE_DPS_EXPERIMENT.md](PVE_DPS_EXPERIMENT.md): PvE 더미 DPS 실험의 실행 명령, 기준 결과, 제외 조건과 후속 실험 절차. **증강 성장이나 적 체력 배율을 다시 평가할 때 먼저 읽는다.**
 - [ENEMIES.md](ENEMIES.md): implemented enemy & boss roster, threat scaling, patterns, and weaknesses (display names/summaries in `frontend/src/enemyNames.js`). **Read it whenever designing combat/augment mechanics that depend on enemy types or patterns.**
+- [ENEMY_REDTEAM_AUDIT.md](ENEMY_REDTEAM_AUDIT.md): 2026-12 enemy red-team audit — telegraph/hitbox mismatches, missing effects, weak or redundant enemies, deflectable-shot review.
 - [AUGMENT.md](AUGMENT.md): 현재 게임에 적용된 증강 총람(`gameRules.js`·`skillBook.js` 기준). 증강·스킬 규칙 변경 시 함께 갱신한다.
 - [AUGMENT_PLAN.md](AUGMENT_PLAN.md): 증강 개편 계획 및 진행 중 결정 사항. 증강·레벨 보상 개편 논의 시 참고한다.
 

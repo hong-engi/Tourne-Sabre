@@ -95,7 +95,8 @@ function createLateBossCombat({phase,stop,aimAt,turnToward,dmg,keepRange,chase,c
       aimAt(e,c);e.targetId=String(c.p._id);
       if(pattern===1){
         e.windPattern=true;e.vortex=A.random()<.35;
-        A.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:enraged?340:280,armAt:now+750,until:now+750,telegraph:true,wind:true,art:'windWisp'});
+        // Warn over the full damaging radius (the push/vortex and its 345 rim).
+        A.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:e.vortex&&enraged?400:360,armAt:now+750,until:now+750,telegraph:true,wind:true,art:'windWisp'});
         phase(e,'windup',750,now);
       }else if(pattern===2){
         e.windPattern=false;e.featherAt=now+650;e.featherAngle=e.facing;
@@ -210,7 +211,7 @@ function createLateBossCombat({phase,stop,aimAt,turnToward,dmg,keepRange,chase,c
         const dx=e.chargeEnd.x-e.x,dy=e.chargeEnd.y-e.y,len=Math.hypot(dx,dy);
         e.chargeEndAt=now+Math.max(50,len/680*1000);e.phase='charge';e.passThrough=true;
         A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:Math.atan2(dy,dx),length:len,width:64,armAt:now,until:e.chargeEndAt,
-          damage:dmg(A,e,18,now),arrow:true});
+          damage:dmg(A,e,18,now),arrow:true,fx:'railChargeSparks'});
         return;
       }
       e.phase='hunt';e.nextAttack=now+(enraged&&!cannons.length?750:1000);
@@ -265,7 +266,7 @@ function createLateBossCombat({phase,stop,aimAt,turnToward,dmg,keepRange,chase,c
       e.patternKind='drop';e.patternFireAt=now+750;
       e.dropPoints=[-1,1].map(side=>destination(A,e,c.p.x-c.ny*side*150,c.p.y+c.nx*side*150,28));
       for(const p of e.dropPoints)A.addHazard(e,{kind:'circle',...p,r:50,armAt:e.patternFireAt,until:e.patternFireAt+180,
-        damage:dmg(A,e,14,now),blast:true});
+        damage:dmg(A,e,14,now),blast:true,fx:'bombExplosion'});
       phase(e,'windup',750,now);
     }else if(c.dist>240){
       e.pursuitReadyAt=now+PURSUIT_COOLDOWN;
@@ -323,7 +324,7 @@ function createLateBossCombat({phase,stop,aimAt,turnToward,dmg,keepRange,chase,c
       if(enraged&&e.rail){
         const {x,y,angle}=e.rail;
         A.addHazard(e,{kind:'line',x,y,angle,length:Math.hypot(e.x-x,e.y-y),width:56,armAt:now,until:now+2400,
-          damage:dmg(A,e,7,now),tick:true,tickMs:400,fire:true});
+          damage:dmg(A,e,7,now),tick:true,tickMs:400,fire:true,art:'forgeFlame'});
       }
       if(enraged&&!e.secondRun){e.secondRun=true;prepareRail(A,e,c,600);return;}
       e.secondRun=false;phase(e,'coil',enraged?1000:1400,now);e.armor=1.4;
