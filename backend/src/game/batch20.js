@@ -33,7 +33,8 @@ const methods={
       if (!t) {sk.icd.infiniteThrust=now+500;return;}
       const d=near(t,p)||1;
       ctx.dx=(t.x-p.x)/d;ctx.dy=(t.y-p.y)/d;
-      this.addZone(ctx,'infiniteThrust',{look:'thrust',shape:'line',at:'self',len:v.len,w:v.width,last:350,power:v.power,once:true,tag:'infThrust'});
+      this.addZone(ctx,'infiniteThrust',{look:'elasticArm',shape:'line',at:'self',len:v.len,w:v.width,
+        every:v.extendMs,last:v.extendMs+v.retractMs,power:v.power,once:true,tag:'elastic'});
     });
     if (own.trinityBlades&&mod.extraBlades>=V.trinityBlades.minExtra) timed('trinityBlades',V.trinityBlades.everyMs,ctx=>{
       const v=V.trinityBlades,reach=(p.r||25)+(p.sw_r||0)+(p.sw_h||0);

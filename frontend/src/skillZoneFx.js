@@ -966,6 +966,7 @@
   function mineCircle(q){
     const ctx=q.ctx,z=q.z,t=q.t,r=q.r,ink=q.ink,reduced=q.reduced,paintFx=q.paintFx;
       if(z.mine){
+        arc(ctx,r,0,TAU,ink(.33),1.5);
         if(!paintFx?.(ctx,'defusedMine',0,0,Math.min(42,r),t.active,{reduced}))arc(ctx,9,0,TAU,ink(.72),2);
       }else{
         arc(ctx,r,0,TAU,ink(.66),2);
@@ -1411,6 +1412,8 @@
   function flurryCircle(q){
     const ctx=q.ctx,z=q.z,t=q.t,r=q.r;
     const beat=Math.floor(Math.max(0,t.active)/(z.every||120)),p=q.reduced?.5:t.beat,size=r*1.6;
+    ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.fillStyle=q.ink(.18*(1-p));ctx.fill();
+    arc(ctx,r,0,TAU,q.ink(.55*(1-p)),2);
     ctx.save();ctx.rotate(seeded(z,beat)*TAU);ctx.globalAlpha*=1-p;
     q.paintArt?.(ctx,'crescent',0,0,size,0,1,0,1,size*.42);
     line(ctx,-r*.8,0,r*.8,0,'rgba(240,255,255,.9)',2.5*(1-p)+.5);
@@ -1482,6 +1485,8 @@
   }
   function threadLine(q,f){
     const ctx=q.ctx,t=q.t,len=f.len;
+    ctx.lineCap='round';
+    line(ctx,0,0,len,0,q.ink(.22),f.w);
     line(ctx,0,0,len,0,q.ink(.25),6);
     line(ctx,0,0,len,0,'rgba(245,255,255,.85)',1.6);
     if(q.reduced)return;
@@ -1510,6 +1515,7 @@
       forks.push(fork);
     });
     ctx.save();ctx.lineJoin='round';
+    ctx.beginPath();ctx.rect(0,-w/2,len,w);ctx.fillStyle=q.ink(.17);ctx.fill();ctx.clip();
     ctx.globalAlpha*=q.reduced?1:.75+.25*seeded(z,flick*3+1);
     polyline(ctx,pts,q.ink(.25),9);
     forks.forEach(function(p){polyline(ctx,p,q.ink(.6),1.6);});
@@ -1845,7 +1851,12 @@
   def('wispEscort',{tint:ORANGE,draw:circleOnly(wispCircle)});
   def('magicalGirl',{tint:'255,155,210',draw:circleOnly(function(q){magicalGirlCircle(q,false);})});
   def('magicalGirlHeart',{tint:'255,155,210',draw:circleOnly(function(q){magicalGirlCircle(q,true);})});
-  def('sonicBlast highwayDash',{draw:circleOnly(sonicCircle)});
+  def('sonicBlast',{draw:circleOnly(q=>{
+    const life=1-clamp(q.t.active/220),ctx=q.ctx;
+    ctx.beginPath();ctx.arc(0,0,q.r,0,TAU);ctx.fillStyle=q.ink(.16*life);ctx.fill();
+    arc(ctx,q.r,0,TAU,q.ink(.68*life),2);
+  })});
+  def('highwayDash',{draw:circleOnly(sonicCircle)});
   def('boomerangSplit',{draw:circleOnly(boomerangCircle)});
   def('shardMail bladeShards giantShatter',{draw:circleOnly(shardCircle)});
   def('giantCactus',{tint:GREEN,draw:circleOnly(cactusCircle)});

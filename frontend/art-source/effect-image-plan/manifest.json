@@ -36563,5 +36563,545 @@
     "reference": "references/456-augment-god-parry-contact.png",
     "status": "기존 소재 적용",
     "reference_pinned": true
+  },
+  {
+    "id": "457-trinity-blades",
+    "name": "삼위일체 검 · 세 검의 전개",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 650,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/batch20.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "sabre.png",
+      "skills/reverse.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "사용자 · 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "대상 · 해골",
+        "role": "target"
+      },
+      {
+        "path": "skills/reverse.png",
+        "label": "재질과 픽셀 스타일",
+        "role": "style"
+      }
+    ],
+    "reference_context": "400ms 동안 세 검이 정삼각형 꼭짓점으로 뻗습니다. 기사 중심에서 꼭짓점까지는 현재 검 사거리의 2.6배입니다. 400ms에 세 꼭짓점이 완성된 순간 삼각형 전체가 한 번 타격합니다.",
+    "reason": "증강 이펙트 보강 · 공격 또는 제어 범위와 적중 순간이 보이도록 전용 소재를 요청합니다.",
+    "frames_description": [
+      "중심에서 뻗기 시작하는 세 칼날",
+      "칼날이 세 꼭짓점까지 중간 전개",
+      "세 꼭짓점에 도달하며 삼각형 내부에 얇은 섬광",
+      "세 검과 내부의 섬광이 제자리에서 잦아듦"
+    ],
+    "prompt": "prompts/457-trinity-blades.txt",
+    "reference": "references/457-trinity-blades.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "458-constellation-link",
+    "name": "별자리 연결 · 칼끝 사이의 별빛",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      16
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 400,
+    "sheet_size": [
+      192,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/batch20.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "sabre.png",
+      "skills/reverse.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "사용자 · 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "대상 · 해골",
+        "role": "target"
+      },
+      {
+        "path": "skills/reverse.png",
+        "label": "재질과 픽셀 스타일",
+        "role": "style"
+      }
+    ],
+    "reference_context": "검끝에서 옆 검끝까지 이어지고 끝이 둥근 전체 폭 32인 띠입니다. 붙어 있는 적에게 400ms마다 맞습니다. 한 적은 같은 발동에서 여러 선에 겹쳐도 한 번 맞습니다.",
+    "reason": "증강 이펙트 보강 · 공격 또는 제어 범위와 적중 순간이 보이도록 전용 소재를 요청합니다.",
+    "frames_description": [
+      "별빛 두께 전체가 한 번 밝아짐",
+      "가운데 밝은 실과 양옆 작은 별 조각",
+      "가장자리 잔광과 제자리에서 옅어지는 별",
+      "끝과 경계가 고정된 상태로 대기"
+    ],
+    "prompt": "prompts/458-constellation-link.txt",
+    "reference": "references/458-constellation-link.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "459-sonic-sword",
+    "name": "음향 검 · 회전의 파열음",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 220,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/batch20.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "sabre.png",
+      "skills/reverse.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "사용자 · 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "대상 · 해골",
+        "role": "target"
+      },
+      {
+        "path": "skills/reverse.png",
+        "label": "재질과 픽셀 스타일",
+        "role": "style"
+      }
+    ],
+    "reference_context": "검이 5바퀴를 채우는 순간 기사 중심 반경 240 원판 전체가 동시에 한 번 맞습니다. 바깥 경계까지 첫 타격 프레임에 표시하고 이후 제자리에서 옅어집니다.",
+    "reason": "증강 이펙트 보강 · 공격 또는 제어 범위와 적중 순간이 보이도록 전용 소재를 요청합니다.",
+    "frames_description": [
+      "원판 끝까지 펼쳐진 음압 면과 3–4곳 짧은 파열 조각",
+      "중심과 경계에서 끊기는 음압 자국",
+      "원판 안에서 밝기가 줄어드는 파편",
+      "경계 안에서 사라지는 짧은 잔광"
+    ],
+    "prompt": "prompts/459-sonic-sword.txt",
+    "reference": "references/459-sonic-sword.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "460-lightspeed-slash",
+    "name": "빛의 속도로 베기 · 전방위 연속 베기",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 80,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/batch20.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "sabre.png",
+      "skills/reverse.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "사용자 · 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "대상 · 해골",
+        "role": "target"
+      },
+      {
+        "path": "skills/reverse.png",
+        "label": "재질과 픽셀 스타일",
+        "role": "style"
+      }
+    ],
+    "reference_context": "기사를 중심으로 반경 185 원판 안의 적에게 80ms마다 한 번씩 총 5회 적중합니다. 개별 타격용 그림 한 묶음을 매번 다른 방향으로 회전하고 재생합니다. 각 타격 첫 프레임에 원판 전체를 표시합니다.",
+    "reason": "증강 이펙트 보강 · 공격 또는 제어 범위와 적중 순간이 보이도록 전용 소재를 요청합니다.",
+    "frames_description": [
+      "원판 전역에서 교차하는 얇은 베기 섬광",
+      "칼자국의 밝은 중심이 가늘어짐",
+      "여러 방향으로 짧은 광편만 남음",
+      "타격 경계 안에서 잔광 소멸"
+    ],
+    "prompt": "prompts/460-lightspeed-slash.txt",
+    "reference": "references/460-lightspeed-slash.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "461-infinite-thrust",
+    "name": "사거리 무한 찌르기 · 긴 검의 전개",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      128,
+      16
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 300,
+    "sheet_size": [
+      256,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/batch20.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "sabre.png",
+      "skills/reverse.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "사용자 · 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "대상 · 해골",
+        "role": "target"
+      },
+      {
+        "path": "skills/reverse.png",
+        "label": "재질과 픽셀 스타일",
+        "role": "style"
+      }
+    ],
+    "reference_context": "기사 앞쪽에서 길이 1600, 폭 52 직선으로 진행합니다. 검이 120ms 동안 뻗으면서 닿은 적을 한 번씩 맞히고, 230ms에 걸쳐 거둡니다. 타격이 진행 끝을 앞지르는 효과는 그리지 않습니다.",
+    "reason": "증강 이펙트 보강 · 공격 또는 제어 범위와 적중 순간이 보이도록 전용 소재를 요청합니다.",
+    "frames_description": [
+      "좁은 칼끝 섬광이 기사 앞에서 시작",
+      "끝이 전진하면서 뒤로만 이어지는 가는 검날",
+      "최대 거리까지 이어진 얇은 검날과 선명한 끝",
+      "지나간 경로 안에서 검날 잔광이 사라짐"
+    ],
+    "prompt": "prompts/461-infinite-thrust.txt",
+    "reference": "references/461-infinite-thrust.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "462-spiral-drill",
+    "name": "나선 드릴 · 주검 회전띠",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      64,
+      32
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 150,
+    "sheet_size": [
+      128,
+      64
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/batch19.js",
+      "frontend/src/skills.js"
+    ],
+    "art_references": [
+      "sabre.png",
+      "skills/reverse.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "사용자 · 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "대상 · 해골",
+        "role": "target"
+      },
+      {
+        "path": "skills/reverse.png",
+        "label": "재질과 픽셀 스타일",
+        "role": "style"
+      }
+    ],
+    "reference_context": "정면 고정 상태의 실제 주검 칼날에만 얹는 연속 그림입니다. 앞 검끝, 중심과 검 폭은 기존 사브르 공격 판정에 맞춥니다. 300ms 이상 직진하면 드릴이 작동하고 적마다 150ms마다 다시 맞을 수 있습니다.",
+    "reason": "증강 이펙트 보강 · 공격 또는 제어 범위와 적중 순간이 보이도록 전용 소재를 요청합니다.",
+    "frames_description": [
+      "주검 한 면에 빛나는 나선 한 줄",
+      "같은 칼날 안에서 반 바퀴에 가까워지는 나선",
+      "반대 명암이 보이는 나선",
+      "주검 안에서 첫 그림으로 이어지는 나선"
+    ],
+    "prompt": "prompts/462-spiral-drill.txt",
+    "reference": "references/462-spiral-drill.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "463-current-link",
+    "name": "전류 고리 · 감전 대상 연결",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      16
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 250,
+    "sheet_size": [
+      192,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/batch22.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "sabre.png",
+      "skills/reverse.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "사용자 · 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "대상 · 해골",
+        "role": "target"
+      },
+      {
+        "path": "skills/reverse.png",
+        "label": "재질과 픽셀 스타일",
+        "role": "style"
+      }
+    ],
+    "reference_context": "번개에 표시된 두 적의 중심을 잇는 길이 최대 260·전체 폭 36 사각형입니다. 500ms마다 한 번, 최대 4쌍이 계산됩니다. 균일한 폭 안의 적이 닿는 순간 다치며 번개 가지도 영역 안에 둡니다.",
+    "reason": "증강 이펙트 보강 · 공격 또는 제어 범위와 적중 순간이 보이도록 전용 소재를 요청합니다.",
+    "frames_description": [
+      "폭 전체에 도달한 옅은 전류와 밝은 주 전선",
+      "폭 안에서 가늘게 갈라지는 전선",
+      "주 전선이 가라앉고 양끝에만 점광",
+      "같은 연결 폭 안에서 짧게 남는 잔류 전류"
+    ],
+    "prompt": "prompts/463-current-link.txt",
+    "reference": "references/463-current-link.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "464-bewildered",
+    "name": "어리둥절 · 이동 출발점 속박",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 300,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/batch21.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "sabre.png",
+      "skills/war-banner.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "사용자 · 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "대상 · 해골",
+        "role": "target"
+      },
+      {
+        "path": "skills/war-banner.png",
+        "label": "재질과 픽셀 스타일",
+        "role": "style"
+      }
+    ],
+    "reference_context": "이동 기술을 쓰는 순간 출발점의 기본 반경 240 안에 몸이 닿은 일반 적이 1초 동안 속박됩니다. 도착점과 이동 경로에는 발동하지 않습니다. 피해 없이 발 아래에서 한 번 표시합니다.",
+    "reason": "증강 이펙트 보강 · 공격 또는 제어 범위와 적중 순간이 보이도록 전용 소재를 요청합니다.",
+    "frames_description": [
+      "출발점의 작은 발구름과 영향 경계에 생기는 얇은 결",
+      "원판 곳곳에서 낮게 일어나는 청백색 발밑 먼지",
+      "경계와 먼지가 같은 자리에서 약해짐",
+      "전투 표시를 가리지 않도록 발밑 잔점만 남음"
+    ],
+    "prompt": "prompts/464-bewildered.txt",
+    "reference": "references/464-bewildered.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "465-invuln-bell-ring",
+    "name": "무적의 종 · 검 접촉과 공명",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 350,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/batch22.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "sabre.png",
+      "effects/99-invuln-bell.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "사용자 · 플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "대상 · 해골",
+        "role": "target"
+      },
+      {
+        "path": "effects/99-invuln-bell.png",
+        "label": "재질과 픽셀 스타일",
+        "role": "style"
+      }
+    ],
+    "reference_context": "주검이 설치된 종에 닿는 순간 종 중심의 기본 반경 260 전체에 기절을 적용합니다. 소환 크기에 따라 커집니다. 종을 친 기사만 2초 동안 무적을 받습니다.",
+    "reason": "증강 이펙트 보강 · 공격 또는 제어 범위와 적중 순간이 보이도록 전용 소재를 요청합니다.",
+    "frames_description": [
+      "종과 검이 닿는 순간 전 범위가 드러나는 낮은 충격 자국",
+      "밝은 공명 조각과 얇은 가장자리",
+      "같은 자리에 남는 금빛 잔향",
+      "종 주위에서 낮아지는 잔광"
+    ],
+    "prompt": "prompts/465-invuln-bell-ring.txt",
+    "reference": "references/465-invuln-bell-ring.png",
+    "status": "미제작",
+    "reference_pinned": true
   }
 ]

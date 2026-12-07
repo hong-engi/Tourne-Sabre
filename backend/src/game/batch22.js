@@ -253,7 +253,7 @@ const methods={
       player.invulnerableUntil=Math.max(player.invulnerableUntil||0,until);
       const own=this.summonOf(id),stunR=b.radius*(own?this.summonSizeMult(own.mod,own.sk,now):1);
       for (const e of this.enemies) if (foe(e)&&near(e,z)<stunR+e.r) this.applyStatus(e,{stun:b.stunMs},now,id,0);
-      zone(this,id,'invulnBell',z.x,z.y,now,0,{look:'bellRing',r:b.radius,status:{},ticksLeft:0,until:now+350,tag:'bellRing'});
+      zone(this,id,'invulnBell',z.x,z.y,now,0,{look:'bellRing',r:stunR,status:{},ticksLeft:0,until:now+350,tag:'bellRing'});
     }
   },
   // Clone positions the client reported with its latest attack, for 분신 스왑.

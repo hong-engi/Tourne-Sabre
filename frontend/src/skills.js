@@ -393,9 +393,9 @@ function stepSword(player,mod,s,now,dt,whirl) {
       player.sw_speed=0;
       counts=false;
     } else {
-      const extra=Math.min(s.storedSpin||0,step*v.burstSpeed);
+      const extra=Math.min(s.storedSpin||0,step*(v.burstSpeed-1));
       s.storedSpin=(s.storedSpin||0)-extra;
-      if (step>0&&extra>0) player.sw_speed*=extra/step;
+      if (step>0) player.sw_speed*=1+extra/step;
       player.sw_angle=(before-player.sw_speed*dt)%TAU;
     }
   } else if (own.allRoundSlash&&!whirl&&!own.focusArc&&!own.pendulumArc&&now<(s.burstUntil||0)) {

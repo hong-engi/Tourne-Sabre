@@ -27,7 +27,8 @@ const methods={
         if (!foe(e)||e.tier==='boss'||e.fixed||!DASH_PHASES.has(e.phase)||now<(e.baitCd||0)) continue;
         const gap=near(e,p)-(e.r||0)-(p.r||25);
         if (gap<=0||gap>v.grazeRadius) continue;
-        const speed=Math.hypot(e.vx||0,e.vy||0)||1,dx=(e.vx||Math.cos(e.facing||0))/speed,dy=(e.vy||Math.sin(e.facing||0))/speed;
+        const vx=e.vx||0,vy=e.vy||0,speed=Math.hypot(vx,vy);
+        const dx=speed?vx/speed:Math.cos(e.facing||0),dy=speed?vy/speed:Math.sin(e.facing||0);
         e.baitCd=now+v.cooldownMs;
         this.cancelDash(e,now);
         const sc=this.domScale(id,mod);
