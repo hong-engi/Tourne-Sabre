@@ -17,6 +17,7 @@ const difficulties = Object.keys(PVE_DIFFICULTIES);
 const accountSchema = new mongoose.Schema({
   _id: String,
   nickname: String,
+  tutorialCompleted: Boolean,
   best: { type: Map, of: Number, default: undefined },
   coins: Number,
   shards: Number,
@@ -50,6 +51,7 @@ function publicAccount(account) {
   return account ? {
     id: account._id,
     nickname: account.nickname ?? null,
+    tutorialCompleted: account.tutorialCompleted === true,
     best: account.best || {},
     coins: Math.max(0, account.coins || 0),
     shards: Math.max(0, account.shards || 0),
@@ -147,14 +149,19 @@ function accountRoutes({ clientId = process.env.GOOGLE_CLIENT_ID, origin = proce
     if (session.accountId !== req.body?.accountId) return res.status(409).end();
     const scores = req.body?.best;
     if (!scores || typeof scores !== 'object' || Array.isArray(scores)) return res.status(400).end();
+    const tutorialCompleted = req.body?.tutorialCompleted;
+    if (tutorialCompleted !== undefined && typeof tutorialCompleted !== 'boolean') return res.status(400).end();
     const max = {};
     for (const difficulty of Object.keys(scores)) {
       const score = scores[difficulty];
       if (!difficulties.includes(difficulty) || !Number.isSafeInteger(score) || score < 0) return res.status(400).end();
       max['best.' + difficulty] = score;
     }
-    const query = Object.keys(max).length
-      ? Account.findByIdAndUpdate(session.accountId, { $max: max }, { new: true })
+    const update = {};
+    if (Object.keys(max).length) update.$max = max;
+    if (tutorialCompleted === true) update.$set = { tutorialCompleted: true };
+    const query = Object.keys(update).length
+      ? Account.findByIdAndUpdate(session.accountId, update, { new: true })
       : Account.findById(session.accountId);
     const account = await query.lean();
     if (!account) return res.status(401).end();

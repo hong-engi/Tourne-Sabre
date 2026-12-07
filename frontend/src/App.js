@@ -18,7 +18,7 @@ import SettingsMenu, {DIFFICULTY_LABELS, DifficultySelector, ModeRecommendation,
 import {FEEDBACK_ENABLED} from './buildFlags';
 import DebugConsole, {DEBUG_CONSOLE_ENABLED} from './DebugConsole';
 import {DpsHud,DpsPracticeLobby,DpsReady,saveDpsLog} from './DpsPractice';
-import ControlsTutorial, {getTutorialStep, TutorialComplete, tutorialSeen, markTutorialSeen} from './ControlsTutorial';
+import ControlsTutorial, {getTutorialStep, TutorialComplete} from './ControlsTutorial';
 import {Textbox, loadDifficulty, saveDifficulty, loadNickname, saveNickname} from './textbox';
 import {loadAutoCast, saveAutoCast} from './Loadout';
 import './App.css';
@@ -149,6 +149,7 @@ export default function App({dpsPractice = false}) {
   const myref = useRef({});
   const [guestNickname, setGuestNickname] = useState(() => dpsPractice ? '' : loadNickname());
   const account = useAccount(!dpsPractice, guestNickname);
+  const {tutorialCompleted, rememberTutorial} = account;
   const openAccountMenu = useRef(null);
   const nickname = account.nickname ?? guestNickname;
   const changeNickname = value => {
@@ -167,7 +168,6 @@ export default function App({dpsPractice = false}) {
   const [dismissed, setDismissed] = useState([]);
   const dismissRecommendation = kind => setDismissed(previous => previous.includes(kind) ? previous : [...previous, kind]);
   const [scoreboardOpen, setScoreboardOpen] = useState(false);
-  const [hasSeenTutorial, setHasSeenTutorial] = useState(tutorialSeen);
   const [runTutorial, setRunTutorial] = useState(false);
   const [tutorialBusy, setTutorialBusy] = useState(false);
   const [tutorialError, setTutorialError] = useState('');
@@ -299,12 +299,8 @@ export default function App({dpsPractice = false}) {
     if (typeof quitRun === 'function') quitRun();
   }, []);
 
-  const rememberTutorial = useCallback(() => {
-    markTutorialSeen();
-    setHasSeenTutorial(true);
-  }, []);
   useEffect(() => {
-    if (tutorialComplete) rememberTutorial();
+    if (tutorialComplete) rememberTutorial(myref.current.recordAccountId);
   }, [tutorialComplete, rememberTutorial]);
 
   const chooseAfterTutorial = async restart => {
@@ -437,7 +433,7 @@ export default function App({dpsPractice = false}) {
         {!connected && transportError && <p role="alert">로컬 게임을 시작할 수 없습니다: {transportError}</p>}
         <DifficultySelector difficulty={difficulty} onChange={setDifficulty}/>
       </>}
-      <Textbox nickname={nickname} disabled={!connected} difficulty={difficulty} emblemRef={lobbyEmblem} firstTutorial={!hasSeenTutorial} onJoin={joinRun}
+      <Textbox nickname={nickname} disabled={!connected} difficulty={difficulty} emblemRef={lobbyEmblem} firstTutorial={!tutorialCompleted} onJoin={joinRun}
         renderSettings={settingsOpen ? tutorialAction => <SettingsMenu key={account.id} onBack={() => changeLobbyView(false)}
           recommendations={recommendations} onDismissRecommendation={dismissRecommendation}
           lowSpec={lowSpec} onLowSpecChange={setLowSpec} controlMode={touchMode ? 'touch' : 'keyboard'} onControlModeChange={setControlMode}

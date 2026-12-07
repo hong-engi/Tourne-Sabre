@@ -1,7 +1,8 @@
-import React, {useCallback, useEffect, useImperativeHandle, useRef, useState} from 'react';
+import React, {useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState} from 'react';
 import {readPersonalBest, readPersonalBestRun, savePersonalBest} from './personalBest';
 import {bindCoinAccount, flushCoins} from './coins';
 import {bindMetaAccount} from './metaStore';
+import {markTutorialSeen, tutorialSeen} from './ControlsTutorial';
 
 const {PVE_DIFFICULTIES} = require('./gameRules');
 const DIFFICULTIES = Object.keys(PVE_DIFFICULTIES);
@@ -48,15 +49,25 @@ export function useAccount(enabled, guestNickname) {
   const [syncError, setSyncError] = useState(false);
   const [savingNickname, setSavingNickname] = useState(false);
   const [nicknameErrorId, setNicknameErrorId] = useState(null);
+  const [localTutorials, setLocalTutorials] = useState(() => new Set(tutorialSeen() ? [null] : []));
   const [, refreshRecords] = useState(0);
   const currentId = useRef(null);
+  const id = config?.account?.id ?? null;
+  const cachedTutorial = useMemo(() => id !== null && tutorialSeen(id), [id]);
+  const localTutorialCompleted = localTutorials.has(null) || localTutorials.has(id) || cachedTutorial;
+  const tutorialCompleted = localTutorialCompleted || config?.tutorialCompleted === true;
+
+  const rememberTutorial = useCallback((accountId = null) => {
+    markTutorialSeen(accountId);
+    setLocalTutorials(previous => previous.has(accountId) ? previous : new Set(previous).add(accountId));
+  }, []);
 
   const load = useCallback(async () => {
     try {
       const status = await accountRequest();
       if (status.account) applyScores(status.account);
       currentId.current = status.account?.id ?? null;
-      setConfig({...status, nickname: status.account?.nickname ?? null});
+      setConfig({...status, nickname: status.account?.nickname ?? null, tutorialCompleted: status.account?.tutorialCompleted});
       setError('');
     } catch {
       setCoinsReady(true);
@@ -81,11 +92,15 @@ export function useAccount(enabled, guestNickname) {
     }
     if (importGuest) refreshRecords(value => value + 1);
     try {
-      const {account} = await accountRequest('/best', 'PUT', {accountId: id, best});
+      const {account} = await accountRequest('/best', 'PUT', {accountId: id, best, tutorialCompleted: localTutorialCompleted});
       if (account.id !== id) return;
       applyScores(account);
       if (importGuest) markGuestImported(id);
       if (currentId.current !== id) return;
+      if (account.tutorialCompleted) {
+        setConfig(previous => previous?.account?.id === id && !previous.tutorialCompleted
+          ? {...previous, tutorialCompleted: true} : previous);
+      }
       refreshRecords(value => value + 1);
       setSyncError(false);
     } catch (failure) {
@@ -93,9 +108,8 @@ export function useAccount(enabled, guestNickname) {
       if (failure.status === 401 || failure.status === 409) load();
       else setSyncError(true);
     }
-  }, [load]);
+  }, [load, localTutorialCompleted]);
 
-  const id = config?.account?.id ?? null;
   const canSignIn = Boolean(!id && !busy && config?.nonce && (!config.origin || config.origin === window.location.origin));
   const nickname = config?.nickname ?? null;
   const loaded = config !== null;
@@ -158,7 +172,7 @@ export function useAccount(enabled, guestNickname) {
       }
       currentId.current = account.id;
       setNicknameErrorId(null);
-      setConfig(previous => ({...previous, account, nickname: account.nickname ?? null}));
+      setConfig(previous => ({...previous, account, nickname: account.nickname ?? null, tutorialCompleted: account.tutorialCompleted}));
     } catch {
       await load();
       setError('Google 로그인에 실패했습니다. 다시 시도해 주세요.');
@@ -173,7 +187,7 @@ export function useAccount(enabled, guestNickname) {
     try {
       await accountRequest('/logout', 'POST');
       currentId.current = null;
-      setConfig(previous => ({...previous, account: null, nickname: null, nonce: null}));
+      setConfig(previous => ({...previous, account: null, nickname: null, nonce: null, tutorialCompleted: false}));
       await load();
     } catch {
       setError('로그아웃에 실패했습니다. 다시 시도해 주세요.');
@@ -191,6 +205,7 @@ export function useAccount(enabled, guestNickname) {
   return {
     config, id, canSignIn, coinsReady, busy, error, syncError, signIn, signOut, retry: id ? () => sync(id) : load, saveBest,
     nickname, saveNickname, savingNickname, nicknameSaveFailed: !!id && nicknameErrorId === id,
+    tutorialCompleted, rememberTutorial,
   };
 }
 

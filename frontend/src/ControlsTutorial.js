@@ -5,16 +5,20 @@ const {AUGMENTS, SKILLS, SPELLS, TIERS, TIER_ODDS, SKILL_UPGRADE_MAX, offerCount
 
 const COOKIE = 'ts_controls_tutorial';
 
-export function tutorialSeen() {
+export function tutorialSeen(accountId = null) {
   try {
+    if (accountId) return window.localStorage.getItem(`${COOKIE}:${accountId}`) === '1';
     if (typeof document !== 'undefined' && document.cookie.split('; ').some(c => c === `${COOKIE}=1`)) return true;
     return window.localStorage.getItem(COOKIE) === '1';
   } catch (e) { return false; }
 }
 
-export function markTutorialSeen() {
-  try { document.cookie = `${COOKIE}=1; max-age=31536000; path=/; SameSite=Lax`; } catch (e) { /* ignore */ }
-  try { window.localStorage.setItem(COOKIE, '1'); } catch (e) { /* ignore */ }
+export function markTutorialSeen(accountId = null) {
+  if (!accountId) {
+    try { document.cookie = `${COOKIE}=1; max-age=31536000; path=/; SameSite=Lax`; } catch (e) { /* ignore */ }
+  }
+  const key = accountId ? `${COOKIE}:${accountId}` : COOKIE;
+  try { window.localStorage.setItem(key, '1'); } catch (e) { /* ignore */ }
 }
 
 const LESSONS = [
