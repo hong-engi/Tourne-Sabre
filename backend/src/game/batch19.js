@@ -5,7 +5,7 @@ const bestiary=require('./bestiary');
 const {modifiers}=rules,V=rules.AUGMENT_VALS;
 const near=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const H=p=>p.hpmax||100;
-const SERVER_KEYS=['hingeCd','lineCd','rushElite'];
+const SERVER_KEYS=['hingeCd','lineCd','rushElite','scissorHit'];
 // Transcendent augments whose whole effect runs on the server, so a borrowed one needs no client part.
 const TRIAL_POOL=['bladeFall','bladeShards','critBlessing','nukeChain','damageCompound','heavenSmite','devourerStar','lightTrail'];
 
@@ -130,9 +130,14 @@ const methods={
   // Cross-hit between a forward-spinning and a counter-spinning ring blade; called for every landed blade hit.
   batch19Blade(e,blade,main,id,mod,base,now,hit){
     if (!mod.own.scissorCut||!(main||/^(storm-\d+|twin)$/.test(blade))) return;
-    const v=V.scissorCut,t=e.scissorHit||(e.scissorHit={}),ss=hit&&hit.pose&&hit.pose.skillState;
-    t[ss&&ss.counter===true?'rev':'fwd']=now;
-    if (t.fwd&&t.rev&&Math.abs(t.fwd-t.rev)<=v.windowMs&&now>=(t.crossAt||0)) {
+    const v=V.scissorCut,players=e.scissorHit||(e.scissorHit=new Map());
+    let t=players.get(id);
+    if (!t) players.set(id,t={});
+    const ss=hit&&hit.pose&&hit.pose.skillState;
+    const reverse=ss&&ss.counter===true;
+    const opposite=t[reverse?'fwd':'rev'];
+    t[reverse?'rev':'fwd']={blade,at:now};
+    if (opposite&&opposite.blade!==blade&&now-opposite.at<=v.windowMs&&now>=(t.crossAt||0)) {
       t.crossAt=now+v.cooldownMs;
       this.damageEnemy(e,Math.max(1,Math.round(base*v.damage)),id,{flags:{aug:'scissorCut',shock:true,fromX:e.x,fromY:e.y}},now);
     }

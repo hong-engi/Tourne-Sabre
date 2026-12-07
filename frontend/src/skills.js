@@ -183,7 +183,7 @@ const wrapAngle=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const bladeDir=a=>({x:-Math.sin(a),y:-Math.cos(a)});
 // Spin and length changes that depend on where the blade is, how the knight moves and what it has hit.
 // Returns an additive spin bonus, a length factor and the flags the server reads from the blade's skill state.
-function swordTuning(player,mod,s,now,speed) {
+function swordTuning(player,mod,s,now,speed,whirl) {
   const own=mod.own,t={spin:0,length:1,width:1,pairedSize:1,orbit:1,flags:{}};
   const trackSpinSyn=(mod.synergy?.spinManiac||0)>=4;
   if (!SWORD_AUGS.some(id=>own[id])&&!trackSpinSyn) {s.augSpin=0;return t;}
@@ -327,10 +327,10 @@ function swordTuning(player,mod,s,now,speed) {
     const v=V.spiralDrill;
     if (speed>20&&player.speed) {
       const d=Math.hypot(player.speed.x,player.speed.y)||1,h={x:player.speed.x/d,y:player.speed.y/d};
-      if (!s.drillRef||s.drillRef.x*h.x+s.drillRef.y*h.y<v.maxTurnCos) {s.drillRef=h;s.drillSince=now;}
+      if (!s.drillSince||!s.drillRef||s.drillRef.x*h.x+s.drillRef.y*h.y<v.maxTurnCos) {s.drillRef=h;s.drillSince=now;}
     } else s.drillSince=0;
     s.drilling=!!s.drillSince&&now-s.drillSince>=v.minStraightMs;
-    if (s.drilling) t.flags.drill=true;
+    if (s.drilling&&!whirl) t.flags.drill=true;
   }
   if (own.elasticHinge&&now<(s.hingeUntil||0)) t.spin+=V.elasticHinge.spin;
   if (own.antennaBlade) {
@@ -1167,7 +1167,7 @@ export function updateWeapon(player,now,dt,serverTime=Date.now()) {
   s.bloodlust=s.bloodlust.filter(t=>t>now);
   const book=bookWeapon(player,now,dt);
   player.skillSpeed=book.speed;player.cleansing=book.cleanse;
-  const aug=swordTuning(player,mod,s,now,speed);
+  const aug=swordTuning(player,mod,s,now,speed,whirl);
   const syn=mod.synergy||{};
   const chronoWarp=now<(s.synChronoUntil||0);
   if (syn.chronomancer>=6&&chronoWarp&&!player.noCooldown) {
