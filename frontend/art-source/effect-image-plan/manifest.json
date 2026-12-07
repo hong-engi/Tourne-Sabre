@@ -45091,7 +45091,8 @@
     ],
     "prompt": "prompts/648-emerald-shard-pickup.txt",
     "reference": "references/648-emerald-shard-pickup.png",
-    "status": "미제작"
+    "status": "미제작",
+    "reference_pinned": true
   },
   {
     "id": "649-meta-tree-node-frames",
@@ -45189,7 +45190,7 @@
       }
     ],
     "reference_context": "검술과 도전·기동과 변칙·운명과 탐색의 로비 헤더 엠블럼입니다. 금빛·민트·보라 색상은 실제 헤더 팔레트를 따릅니다.",
-    "reason": "검술 기초·전술 편의·비전 해금 브랜치 헤더 픽셀 아이콘",
+    "reason": "검술과 도전·기동과 변칙·운명과 탐색 브랜치 헤더 픽셀 아이콘",
     "frames_description": [
       "검술과 도전: 청동·금색 교차 검",
       "기동과 변칙: 민트색 주사위에 한 방향을 향하는 짧은 바늘",
@@ -45197,7 +45198,8 @@
     ],
     "prompt": "prompts/650-meta-tree-branch-emblems.txt",
     "reference": "references/650-meta-tree-branch-emblems.png",
-    "status": "미제작"
+    "status": "미제작",
+    "reference_pinned": true
   },
   {
     "id": "651-ice-break-contact",
@@ -46907,7 +46909,8 @@
     ],
     "prompt": "prompts/651-boss-seal-essence-icons.txt",
     "reference": "references/651-boss-seal-essence-icons.png",
-    "status": "미제작"
+    "status": "미제작",
+    "reference_pinned": true
   },
   {
     "id": "652-meta-contracts-skin-icons",
