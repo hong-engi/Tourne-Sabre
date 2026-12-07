@@ -346,6 +346,10 @@ const methods={
     if (this.zones.length>400) this.zones.splice(0,this.zones.length-400);
     return z;
   },
+  addTravelingLine(ctx,skill,{look,length,width,speed,power,delay=0,tag},extra){
+    return this.addZone(ctx,skill,{look,shape:'line',at:'self',len:length,w:width,drift:speed,delay,
+      last:length/speed*1000+250,power,once:true,tag},{travelLeft:length,ticksLeft:0,...extra});
+  },
   rescarCut(z,e,now){
     const v=V.rescar,seen=new Set(),len=z.len||220,at=now+v.delayMs;
     for (const a of [z.angle||0,(z.angle||0)+Math.PI/2])
@@ -982,7 +986,7 @@ const methods={
     timed('waveShot',V.waveShot.intervalMs,ctx=>{
       const v=V.waveShot,h=heading();
       ctx.dx=h.x;ctx.dy=h.y;
-      this.addZone(ctx,'waveShot',{look:'waveShot',shape:'line',at:'self',len:v.length,w:v.width,power:v.power,once:true,tag:'wave'});
+      this.addTravelingLine(ctx,'waveShot',{look:'waveShot',length:v.length,width:v.width,speed:v.speed,power:v.power,tag:'wave'});
     });
     timed('tauntFlag',V.tauntFlag.intervalMs,()=>{
       const v=V.tauntFlag,h=heading(),hp=Math.round(H(p)*3);
@@ -1357,6 +1361,22 @@ const methods={
     for (const z of this.zones) {
       if(z.wallNet)continue;
       const owner=byId.get(z.owner);
+      if (z.tag==='miniKing') {this.stepMiniKing(z,owner,now,dt);continue;}
+      if (z.travelLeft!==undefined) {
+        if (!owner||(z.actor&&now>=z.actor.until)) {z.until=now;continue;}
+        if (now<z.armAt) continue;
+        const step=Math.min(z.travelLeft,z.drift*dt);
+        if (step>0) {
+          z.len=step;
+          this.fireZone(z,owner,now);
+          z.x+=z.dirX*step;z.y+=z.dirY*step;
+          z.len=0;
+          z.travelLeft-=step;
+          if (z.actor) {z.actor.x=z.x;z.actor.y=z.y;}
+        }
+        if (z.travelLeft<=0) z.until=now;
+        continue;
+      }
       if(z.bounce&&z.bounce.left>=0&&now>=z.armAt)this.bounceZone(z,now,dt);
       if(z.flight&&!z.landed){
         const flight=z.flight,step=Math.min(flight.range-flight.traveled,flight.speed*dt);
@@ -1389,6 +1409,9 @@ const methods={
         else continue;
       }
       if (z.follow&&owner) {z.x=owner.x;z.y=owner.y;}
+      if (z.skill==='heavenSmite'&&z.target?.hp>0&&z.ticksLeft>0) {
+        z.x=z.target.x;z.y=z.target.y;
+      }
       if (z.drift) {z.x+=z.dirX*z.drift*dt;z.y+=z.dirY*z.drift*dt;}
       if (owner&&(z.r>0||(z.shape==='line'&&z.w>0))&&isSummonZone(z)) {
         const zMod=modifiers(owner.augments),zSt=this.attackState.get(z.owner),zSk=zSt&&zSt.sk;
@@ -1404,7 +1427,7 @@ const methods={
           }
         }
       }
-      if (!(z.ticksLeft>0)||now<z.nextAt) continue;
+      if (!(z.ticksLeft>0)||now<z.nextAt||(z.lightCd&&now>=z.until)) continue;
       // Auto-aimed strikes (후퇴 검풍) pick their target when they go off.
       if (z.autoAim&&!z.aimed) {
         z.aimed=true;
@@ -1931,7 +1954,7 @@ const methods={
   },
   bleed(e,by,dmg,now,ms=3000,fromStatus=false,source='default'){
     const owner=this.playerInfo.get(by);
-    if (owner&&modifiers(owner.augments).own.bloodStorm) dmg=Math.max(1,Math.round(dmg*(1+V.bloodStorm.bleed)));
+    if (source!=='bloodStorm'&&owner&&modifiers(owner.augments).own.bloodStorm) dmg=Math.max(1,Math.round(dmg*(1+V.bloodStorm.bleed)));
     const active=e.bleedUntil>now;
     e.bleeds=(e.bleeds||[]).filter(b=>b.until>now);
     const cur=e.bleeds.find(b=>b.source===source&&b.by===by);
@@ -2080,9 +2103,11 @@ const methods={
       if (own.damageSpread&&amount>0) {
         const v=V.damageSpread,limit=Math.round(h*v.hpShare);
         if (amount>limit) {
-          const part=Math.round((amount-limit)/v.parts);
+          const excess=amount-limit,part=Math.floor(excess/v.parts),remainder=excess%v.parts;
           amount=limit;
-          sk.spread=(sk.spread||[]).concat(Array.from({length:v.parts},(_,i)=>({at:now+(i+1)*v.gapMs,amount:part})));
+          sk.spread=(sk.spread||[]).concat(Array.from({length:v.parts},(_,i)=>({
+            at:now+(i+1)*v.gapMs,amount:part+(i<remainder?1:0),
+          })).filter(tick=>tick.amount>0));
         }
       }
       if (own.delayedPain&&amount>0) amount=this.batch27Incoming(sk,mod,amount,now);
@@ -2676,7 +2701,7 @@ const methods={
     if (own.bossLoot&&e.tier==='boss') this.lootDrop(e,now);
     if (own.elitePredator&&e.tier==='elite') {
       sk.pendingHeal=(sk.pendingHeal||0)+Math.round(V.elitePredator.heal*boost*(killer.hpmax||100)*mod.healScale);
-      sk.refunds.push({allSkills:true,pct:1});
+      this.shaveCooldowns({sk,player:killer,state:this.combatState(credit,killer.lv||1)},1e7);
     }
     if (own.preyMark&&e.preyBy===credit) sk.pendingHeal=(sk.pendingHeal||0)+Math.round(V.preyMark.heal*boost*(killer.hpmax||100)*mod.healScale);
     if (own.corpseFrost) {
@@ -2939,8 +2964,9 @@ const methods={
     if (!prev) return;
     const dx=tip.x-prev.x,dy=tip.y-prev.y,len=Math.hypot(dx,dy);
     if (len<8||len>420) return;
-    this.zones.push({id:`z-${++this.sequence}`,owner:String(player._id),skill:'lightTrail',look:'lightTrail',tag:'light',shape:'line',x:prev.x,y:prev.y,angle:Math.atan2(dy,dx),len,w:v.width,born:now,armAt:now,nextAt:now+150,every:v.intervalMs,
-      ticksLeft:2,until:now+v.durationMs,power:v.power,base:this.skillBase(player,mod,sk,now),hitIds:new Set(),aug:true,lightCd:true});
+    const scanEvery=100;
+    this.zones.push({id:`z-${++this.sequence}`,owner:String(player._id),skill:'lightTrail',look:'lightTrail',tag:'light',shape:'line',x:prev.x,y:prev.y,angle:Math.atan2(dy,dx),len,w:v.width,born:now,armAt:now,nextAt:now,every:scanEvery,
+      ticksLeft:Math.ceil(v.durationMs/scanEvery),until:now+v.durationMs,power:v.power,base:this.skillBase(player,mod,sk,now),hitIds:new Set(),aug:true,lightCd:true});
   },
   splitClone(state,e,now){
     const sk=this.sk(state);
@@ -2963,7 +2989,7 @@ const methods={
       }
     });
     timed('heavenSmite',V.heavenSmite.intervalMs,ctx=>{
-      const v=V.heavenSmite,t=this.enemies.filter(e=>e.hp>0&&!e.part&&!(e.invulnUntil>now)&&near(e,p)<v.range+e.r).sort((a,b)=>b.hp-a.hp)[0];
+      const v=V.heavenSmite,t=this.enemies.filter(e=>e.hp>0&&!e.part&&!(e.invulnUntil>now)&&near(e,p)<v.range+e.r).sort((a,b)=>b.hpmax-a.hpmax)[0];
       if (!t) {sk.icd.heavenSmite=now+500;return;}
       const amount=t.tier==='boss'?Math.min(t.hpmax*v.hp,ctx.base*v.bossPower):t.hpmax*v.hp,at=ctxFor({x:t.x,y:t.y});
       this.addZone(at,'heavenSmite',{look:'heavenSmite',shape:'circle',at:'self',r:v.radius,delay:v.delayMs,last:460,power:amount/Math.max(1,ctx.base),warn:true,tag:'smite'},{target:t,aug:true});
@@ -3171,21 +3197,12 @@ const methods={
     if (own.miniBossFriend) {
       const v=V.miniBossFriend;
       timed('miniBossFriend',v.intervalMs,ctx=>{
-        if (sk.miniKing&&sk.miniKing.zone) sk.miniKing.zone.until=now;
-        const zone=this.addZone(ctx,'miniBossFriend',{look:'miniKing',shape:'circle',at:'self',r:v.radius,every:v.everyMs,ticks:Math.round(v.durationMs/v.everyMs),last:v.durationMs,power:v.power,tag:'miniKing'});
-        sk.miniKing={zone,x:p.x,y:p.y,until:now+v.durationMs};
+        if (sk.miniKing?.until>now) {sk.icd.miniBossFriend=sk.miniKing.until;return;}
+        const target=this.miniKingTarget(p,p,now);
+        if (!target) {sk.icd.miniBossFriend=now+250;return;}
+        sk.miniKing=this.addZone(ctx,'miniBossFriend',{look:'miniKing',shape:'circle',r:38,last:v.durationMs,tag:'miniKing'},
+          {fx:true,ticksLeft:0,pursuitTarget:target,tech:0,readyAt:now});
       });
-      const m=sk.miniKing;
-      if (m) {
-        if (now>=m.until) sk.miniKing=null;
-        else {
-          const from=sk.miniFrom,d=from?Math.hypot(p.x-from.x,p.y-from.y):0;
-          if (d>6) {m.hx=(p.x-from.x)/d;m.hy=(p.y-from.y)/d;sk.miniFrom={x:p.x,y:p.y};}
-          else if (!from) sk.miniFrom={x:p.x,y:p.y};
-          m.x+=(p.x-(m.hx||0)*v.offset-m.x)*.2;m.y+=(p.y-(m.hy||1)*v.offset-m.y)*.2;
-          if (m.zone) {m.zone.x=m.x;m.zone.y=m.y;}
-        }
-      }
     }
     if (own.pacifistCounter) {
       const v=V.pacifistCounter,from=sk.quietFrom,moving=!!from&&Math.hypot(p.x-from.x,p.y-from.y)>.5;
@@ -3197,6 +3214,60 @@ const methods={
         this.enemies.filter(e=>e.hp>0&&!e.part&&!(e.invulnUntil>now)&&near(e,p)<v.range+e.r).sort((a,b)=>near(a,p)-near(b,p)).slice(0,v.maxTargets).forEach(e=>{
           this.damageEnemy(e,Math.max(1,Math.round(base*v.power)),id,{flags:{aug:'pacifistCounter',shock:true,fromX:p.x,fromY:p.y}},now);
         });
+      }
+    }
+  },
+  miniKingTarget(z,owner,now){
+    const v=V.miniBossFriend;
+    let target=null,best=Infinity;
+    for (const e of this.enemies) {
+      if (e.part||e.hp<=0||e.invulnUntil>now||near(e,owner)>v.pursuit+e.r) continue;
+      const distance=near(e,z)-e.r;
+      if (distance<best) {target=e;best=distance;}
+    }
+    return target;
+  },
+  stepMiniKing(z,owner,now,dt){
+    if (!owner||owner.hp<=0) {z.until=now;return;}
+    if (now>=z.until||now<(z.stillUntil||0)||z.dashZone?.until>now) return;
+    const v=V.miniBossFriend;
+    let target=z.pursuitTarget;
+    if (!target||target.hp<=0||target.invulnUntil>now||near(target,owner)>v.pursuit+target.r) {
+      target=z.pursuitTarget=null;
+      if (now>=(z.retargetAt||0)) {
+        z.retargetAt=now+200;
+        target=z.pursuitTarget=this.miniKingTarget(z,owner,now);
+      }
+    }
+    const destination=target||owner,d=near(destination,z);
+    const dx=d>0?(destination.x-z.x)/d:0,dy=d>0?(destination.y-z.y)/d:-1;
+    const moveRange=target?(z.tech===0?120:z.tech===1?280:340):90;
+    const step=Math.min(v.moveSpeed*dt,Math.max(0,d-moveRange));
+    if (step>0) {z.x+=dx*step;z.y+=dy*step;}
+    if (!target||now<z.readyAt||near(target,z)>moveRange+target.r) return;
+    const tech=z.tech,windup=tech===0?v.slash.windup:tech===1?v.dash.windup:0;
+    if (now+windup>=z.until) return;
+    const state=this.combatState(z.owner,owner.lv||1),sk=this.sk(state),mod=modifiers(owner.augments);
+    const ctx=this.ctxAt(owner,z.owner,sk,mod,now,{x:z.x,y:z.y},dx,dy);
+    const attack='miniBossFriend',speed=this.summonSpeedMult(mod,sk,now);
+    z.tech=(z.tech+1)%3;
+    z.readyAt=now+Math.round(v.recoveryMs/speed);
+    z.impactAt=now;
+    if (tech===0) {
+      const f=v.slash;
+      this.addZone(ctx,attack,{look:'miniKingSlash',shape:'cone',len:f.len,spread:f.spread,delay:f.windup,last:250,power:f.power,warn:true,tag:'miniKingSlash'},{aug:true});
+      z.stillUntil=now+f.windup;
+    } else if (tech===1) {
+      const f=v.dash,limit=rules.worldLimit(this.mode)-38;
+      const span=Math.max(0,Math.min(f.len,dx?(Math.sign(dx)*limit-z.x)/dx:Infinity,dy?(Math.sign(dy)*limit-z.y)/dy:Infinity));
+      z.dashZone=this.addTravelingLine(ctx,attack,{look:'miniKingDash',length:span,width:f.width,speed:f.speed,power:f.power,delay:f.windup,tag:'miniKingDash'},{actor:z,aug:true});
+      z.stillUntil=now+f.windup+span/f.speed*1000;
+      z.readyAt=Math.max(z.readyAt,z.stillUntil+200);
+    } else {
+      const f=v.wave,a=Math.atan2(dy,dx),hitIds=new Set();
+      for (const offset of [-f.spread,0,f.spread]) {
+        ctx.dx=Math.cos(a+offset);ctx.dy=Math.sin(a+offset);
+        this.addTravelingLine(ctx,attack,{look:'miniKingWave',length:f.len,width:f.width,speed:f.speed,power:f.power,tag:'miniKingWave'},{hitIds,aug:true});
       }
     }
   },

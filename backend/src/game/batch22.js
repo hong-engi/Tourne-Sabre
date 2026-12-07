@@ -335,7 +335,7 @@ const methods={
   },
   // 이동식 장판: long-lived zones follow me and live shorter.
   batch22Zone(z,ctx,f){
-    if (!ctx.mod||!ctx.mod.own.mobileZone||ctx.source||z.flight||z.bounce||z.target||f.tag==='dimMirror') return;
+    if (!ctx.mod||!ctx.mod.own.mobileZone||ctx.source||z.flight||z.bounce||z.travelLeft!==undefined||z.target||f.tag==='dimMirror'||f.tag==='miniKingSlash') return;
     if (!(f.last>0||(f.ticks||1)>1)||!(z.power>0||z.status||z.pull||z.push)) return;
     this.mobilize(z,ctx.now);
   },
@@ -349,7 +349,7 @@ const methods={
   batch22Expire(byId,now){
     let n=0;
     for (const z of this.zones) {
-      if (now<z.until||z.det||!(z.power>0)||z.copy||z.echo||(z.flight&&!z.landed)||n>=8) continue;
+      if (now<z.until||z.det||!(z.power>0)||z.copy||z.echo||z.travelLeft!==undefined||(z.flight&&!z.landed)||n>=8) continue;
       const owner=byId.get(z.owner);
       if (!owner||!modifiers(owner.augments).own.zoneDetonate) continue;
       z.det=true;

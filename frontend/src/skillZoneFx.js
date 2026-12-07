@@ -410,6 +410,26 @@
         }
   }
 
+  function travelingWave(q){
+    const {ctx,z,ink}=q,w=z.width||80;
+    ctx.save();
+    ctx.rotate(z.angle||0);
+    ctx.beginPath();
+    ctx.moveTo(-24,-w/2);
+    ctx.quadraticCurveTo(24,0,-24,w/2);
+    ctx.quadraticCurveTo(-10,0,-24,-w/2);
+    ctx.fillStyle=ink(.45);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-21,-w/2+2);
+    ctx.quadraticCurveTo(22,0,-21,w/2-2);
+    ctx.lineWidth=3;
+    ctx.strokeStyle='#e9faff';
+    ctx.stroke();
+    ctx.restore();
+    return true;
+  }
+
   function dashFlameLine(q,f){
     const ctx=q.ctx,t=q.t,reduced=q.reduced,paintFx=q.paintFx;const len=f.len,w=f.w;
         ctx.fillStyle='rgba(255,130,55,.16)';ctx.fillRect(0,-w/2,len,w);
@@ -745,13 +765,20 @@
     const ctx=q.ctx,z=q.z,t=q.t,r=q.r,ink=q.ink,reduced=q.reduced,paintFx=q.paintFx;
       const spin=reduced?0:t.active/140;
       arc(ctx,r,0,TAU,ink(.3),1.5);
+    const inner=Math.max(0,r-(z.ring??r*.37));
+    if(mode==='ring'){
+      ctx.beginPath();ctx.arc(0,0,r,0,TAU);
+      if(inner>0){ctx.moveTo(inner,0);ctx.arc(0,0,inner,0,TAU);}
+      ctx.fillStyle=ink(.14);ctx.fill('evenodd');
+      if(inner>0)arc(ctx,inner,0,TAU,ink(.45),1.5);
+    }
       if(mode!=='ring'){
         const key=mode==='moon'?'moonBlade':'swordWallPrison';
         if(paintFx?.(ctx,key,0,0,r*2.12,t.active,{reduced})){return;}
       }
-      if(mode!=='prison')arc(ctx,z.ring||r*.36,0,TAU,ink(.2),1);
+    if(mode==='moon')arc(ctx,z.ring?inner:r*.36,0,TAU,ink(.2),1);
       for(let i=0;i<6;i++){
-        const a=spin+i*TAU/6,br=r*.72;
+        const a=spin+i*TAU/6,br=mode==='ring'?(inner+r)/2:r*.72;
         sword(ctx,Math.cos(a)*br,Math.sin(a)*br,a+Math.PI/2,36,ink(.88));
       }
   }
@@ -1159,13 +1186,18 @@
     const warning=z.armIn>0,charge=warning?z.age/Math.max(1,z.age+z.armIn):1;
     const color=divine?'255,221,129':'190,230,253';
     if(warning){
-      ctx.setLineDash([6,5]);circle(ctx,r,`rgba(${color},.13)`,`rgba(${color},.75)`,2);
-      ctx.setLineDash([]);
+      if(divine){
+        ctx.beginPath();ctx.moveTo(0,-12);ctx.lineTo(12,0);ctx.lineTo(0,12);ctx.lineTo(-12,0);ctx.closePath();
+        ctx.strokeStyle=`rgba(${color},.85)`;ctx.lineWidth=2;ctx.stroke();
+      }else{
+        ctx.setLineDash([6,5]);circle(ctx,r,`rgba(${color},.13)`,`rgba(${color},.75)`,2);
+        ctx.setLineDash([]);
+      }
     }else{
       const burst=Math.min(1,age/260),radius=r*(reduced?1:.45+.55*burst);
       if(burst<1){
-        circle(ctx,radius,`rgba(${color},${.18*(1-burst)})`,`rgba(${color},${.8*(1-burst)})`,3);
-        if(divine)q.paintFx?.(ctx,'smiteImpact',0,0,r*1.7,age,{reduced,alpha:1-burst});
+        if(divine)q.paintFx?.(ctx,'smiteImpact',0,0,r,age,{reduced,alpha:1-burst});
+        else circle(ctx,radius,`rgba(${color},${.18*(1-burst)})`,`rgba(${color},${.8*(1-burst)})`,3);
       }
       if(!divine){
         ctx.strokeStyle='#c7e7efc8';ctx.lineWidth=2;
@@ -1743,7 +1775,8 @@
   def('turret',{draw:kinds(turretLine)});
   def('laserPointer',{draw:kinds(laserLine)});
   def('discoBall',{draw:kinds(discoLine)});
-  def('waveShot chaosConcert',{draw:kinds(waveLine)});
+  def('waveShot',{raw:travelingWave});
+  def('chaosConcert',{draw:kinds(waveLine)});
   def('dashFlame',{tint:ORANGE,draw:kinds(dashFlameLine)});
   def('spaceSlash',{tint:VIOLET,draw:kinds(function(q,f){spaceLine(q,f,true);})});
   def('voidSlash',{tint:VIOLET,draw:kinds(function(q,f){spaceLine(q,f,false);})});
@@ -1807,7 +1840,39 @@
     draw:circleOnly(function(q){allyCircle(q,'soulDoll',false);})});
   def('trojanHorse',{warnFx:function(q){return q.paintFx?.(q.ctx,'trojanHorse',0,0,77,q.z.age,{frame:0});},
     draw:circleOnly(function(q){allyCircle(q,'trojanHorse',true);})});
-  def('miniBossFriend miniKing',{tint:GOLD,draw:circleOnly(function(q){allyCircle(q,'miniSwordSaint',false);})});
+  def('miniBossFriend miniKing',{tint:GOLD,raw:function(q){
+    const {ctx,z,reduced,ink,paintFx}=q,age=z.impactAge;
+    const frame=age==null||age>=600?0:Math.min(5,Math.floor(age/100));
+    if(!paintFx?.(ctx,'miniSwordSaint',0,0,65,0,{frame,reduced}))sword(ctx,0,18,0,36,ink(.95));
+    return true;
+  }});
+  def('miniKingSlash',{tint:GOLD,raw:function(q){
+    const {ctx,z,t,ink,warning}=q,half=z.spread/2,r=z.length;
+    ctx.save();ctx.rotate(z.angle);
+    ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,r,-half,half);ctx.closePath();
+    ctx.fillStyle=ink(warning ? .08 : .22*t.fade);ctx.fill();
+    if(warning){ctx.strokeStyle=ink(.55);ctx.lineWidth=2;ctx.stroke();}
+    else{
+      arc(ctx,r,-half,half,ink(.95*t.fade),4);
+      arc(ctx,r*.83,-half*.85,half*.85,ink(.55*t.fade),2);
+    }
+    ctx.restore();return true;
+  }});
+  def('miniKingDash',{tint:GOLD,raw:function(q){
+    const {ctx,z,ink,warning}=q,w=z.width;
+    ctx.save();ctx.rotate(z.angle);
+    if(warning){
+      ctx.fillStyle=ink(.2);ctx.fillRect(0,-w/2,z.length,w);
+      line(ctx,0,-w/2,z.length,-w/2,ink(.72),2);
+      line(ctx,0,w/2,z.length,w/2,ink(.72),2);
+    }else{
+      line(ctx,-85,0,0,0,ink(.5),w*.52);
+      line(ctx,-48,0,0,0,'rgba(255,250,224,.96)',w*.12);
+    }
+    ctx.restore();
+    return true;
+  }});
+  def('miniKingWave',{tint:GOLD,raw:travelingWave});
   def('wormMarch',{draw:circleOnly(wormCircle)});
   def('mineDefuser',{draw:circleOnly(mineCircle)});
   def('meteorFall meteorStep meteorSlam fallingSlamBlades bombMania dawnForge heatLeft',{tint:ORANGE,draw:circleOnly(function(q){meteorCircle(q,false);})});

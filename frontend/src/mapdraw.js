@@ -984,8 +984,10 @@ function paintExtraBlade(ctx,p,b,type,time,reduced,progress=1,active=true){
   const drawn=progress===1?b:resizeBladePose(b,type,b.sw_w*Math.max(.5,ease),b.sw_h*ease);
   ctx.save();
   ctx.globalAlpha*=ease;
-  const rainbow=b.rainbow||(p.combatState?.rainbow&&!orb);
-  if(rainbow){
+  const gold=b.blade==='sk-scabbard-0',rainbow=b.rainbow||(p.combatState?.rainbow&&!orb);
+  if(gold){
+    ctx.save();ctx.filter=WILD_BOOMERANG_FILTER.gold;
+  }else if(rainbow){
     const offset=(index-1)*120+120,hue=Math.round(((offset+time/8)%360)/15)*15%360;
     ctx.save();ctx.filter=`hue-rotate(${hue}deg) saturate(2.2) brightness(1.2)`;
   }
@@ -995,7 +997,7 @@ function paintExtraBlade(ctx,p,b,type,time,reduced,progress=1,active=true){
     ctx.rotate(-drawn.sw_angle);
     paint(ctx,drawn.sw_w,drawn.sw_h,radius);
   }
-  if(rainbow)ctx.restore();
+  if(gold||rainbow)ctx.restore();
   if(active&&!orb&&p.combatState?.tipGlow)paintTip(ctx,drawn.sw_angle,radius,drawn.sw_w,drawn.sw_h,reduced,paint,type);
   ctx.restore();
 }
@@ -1604,26 +1606,6 @@ function followAnchor(owner,hero,me){
   return null;
 }
 
-// 보스 친구's mini sword saint trails the owner. The server only moves it 20×/s
-// against its own lagging copy of the knight, so it stuttered; the client runs
-// the same trailing rule per frame against the drawn knight instead.
-const miniKings=new Map();
-function trailMiniKing(z,anchor,time){
-  const v=AUGMENT_VALS.miniBossFriend;
-  let m=miniKings.get(z.id);
-  if(!m){m={x:z.x,y:z.y,hx:0,hy:1,fx:anchor.x,fy:anchor.y,t:time};miniKings.set(z.id,m);}
-  const dt=Math.max(0,Math.min(200,time-m.t));m.t=time;m.seen=time;
-  const d=Math.hypot(anchor.x-m.fx,anchor.y-m.fy);
-  if(d>6){m.hx=(anchor.x-m.fx)/d;m.hy=(anchor.y-m.fy)/d;m.fx=anchor.x;m.fy=anchor.y;}
-  const k=1-Math.pow(.8,dt/50);
-  m.x+=(anchor.x-m.hx*v.offset-m.x)*k;m.y+=(anchor.y-m.hy*v.offset-m.y)*k;
-  z.x=m.x;z.y=m.y;
-}
-function pruneMiniKings(time){
-  for(const [id,m] of miniKings)if(time-m.seen>1000||m.seen>time)miniKings.delete(id);
-}
-
-
 const missingLooks=new Set();
 function warnMissingLook(z){
   if(process.env.NODE_ENV==='production'||missingLooks.has(z.look))return;
@@ -1643,11 +1625,11 @@ function paintAfterSpin(ctx,z,reduced){
 
 function drawSkillZones(ctx,me,size,time,reduced,source=map.skillZones,hero=me){
   const sz=source||{list:[]},elapsed=Math.max(0,time-(sz.at||time));
-  if(miniKings.size)pruneMiniKings(time);
   const screen=(x,y)=>[size.width/2+x-me.pos.x,size.height/2+y-me.pos.y];
   for(const raw of sz.list||[]){
     const z={...raw,age:(raw.age||0)+elapsed,armIn:raw.armIn-elapsed,left:raw.left-elapsed};
     if(z.left<0)continue;
+    if(z.look==='miniKing'&&raw.impactAge!=null)z.impactAge=raw.impactAge+elapsed;
     if(z.vx||z.vy){const ahead=Math.min(elapsed,150,z.moveLeft!=null?Math.max(0,z.moveLeft):150);z.x+=(z.vx||0)*ahead;z.y+=(z.vy||0)*ahead;}
     if(z.follow){
       // Caster-attached fields (서리 갑주, 칼날비, 깃발…) ride the knight as
@@ -1655,9 +1637,6 @@ function drawSkillZones(ctx,me,size,time,reduced,source=map.skillZones,hero=me){
       // client-predicted position, others the interpolated one.
       const anchor=followAnchor(z.owner,hero,me);
       if(anchor){z.x=anchor.x;z.y=anchor.y;}
-    }else if(z.look==='miniKing'){
-      const anchor=followAnchor(z.owner,hero,me);
-      if(anchor)trailMiniKing(z,anchor,time);
     }
     const [x,y]=screen(z.x,z.y),reach=(z.length||0)+(z.r||0)+60;
     if(x<-reach||x>size.width+reach||y<-reach||y>size.height+reach)continue;
@@ -2247,12 +2226,12 @@ function drawBossHazardEffect(ctx,h,tint,reduced){
       paintProcessedEffect(ctx,key,Math.cos(direction)*distance,Math.sin(direction)*distance,h.r*.5,age+i*32,
         {...opts,angle:direction+(inward?Math.PI:swirl?Math.PI/2:0),alpha:.55+.4*Math.sin(phase*Math.PI)});
     }
-  }else if(key==='crabShellSuture'){
-    const distance=h.length*.45;
   }else if(key==='centipedePlateImpact'&&h.kind==='circle'){
     // The plate art is a horizontal band; cross two of them so the debris
     // covers the round hit area instead of a strip through it.
     for(const turn of [0,Math.PI/2])paintProcessedEffect(ctx,key,0,0,h.r*2.1,age,{...opts,angle:angle+turn});
+  }else if(key==='crabShellSuture'){
+    const distance=h.length*.45;
     paintProcessedEffect(ctx,key,Math.cos(angle)*distance,Math.sin(angle)*distance,h.length,age,opts);
   }else if(h.kind==='line'){
     const count=Math.max(1,Math.ceil(h.length/(h.width*2.2))),span=h.length/count;
@@ -2889,14 +2868,14 @@ function drawProjectile(ctx,shot,x,y,time,reduced,halo,tint,showBladeHitboxes=fa
     paintOrb(ctx,r*2,r*2,0,time,reduced);
     ctx.restore();return;
   }
-  const baseArt=PROJECTILE_ART[shot.kind];
-  const animatedArt=`${baseArt}Animation`;
   if(shot.kind==='poison'){
     // Stand-in for the shroom's spore glob until its own sprite exists
     // (effect image plan 428-shroom-spore-glob): the poison bubble, pulsing.
     paintProcessedEffect(ctx,'poisonBubble',x,y,r*3.2,reduced?200:time%400,{reduced});
     return;
   }
+  const baseArt=PROJECTILE_ART[shot.kind];
+  const animatedArt=`${baseArt}Animation`;
   const spec=effectArt[animatedArt],animation=sprites[animatedArt];
   const animated=spec&&animation?.complete&&animation.naturalWidth>0;
   const art=animated?animatedArt:baseArt;
@@ -4431,7 +4410,12 @@ function feedback(ctx,camera,width,height,time,reduced){
         }
         ctx.restore();
       }
-      const RINGS={turret:[34,'#e6c87f',350],ignite:[50,'#ff8a3d',500],blinkStrike:[150,'#9fd8ff',400],corpse:[90,'#d9a7ff',450],quake:[160,'#e6c87f',450]};
+      if(fx.type==='blinkStrike'&&elapsed<360){
+        const t=elapsed/360,fade=1-t,r=fx.r||AUGMENT_VALS.blinkStrike.radius;
+        circle(ctx,x,y,r,`rgba(133,211,255,${.14*fade})`,`rgba(159,216,255,${.7*fade})`,1+2*fade);
+        circle(ctx,x,y,r*Math.min(1,.24+t*2.2),null,`rgba(219,245,255,${.9*fade})`,1+4*fade);
+      }
+      const RINGS={turret:[34,'#e6c87f',350],ignite:[50,'#ff8a3d',500],corpse:[90,'#d9a7ff',450],quake:[160,'#e6c87f',450]};
       const ring=RINGS[fx.type];
       if(ring&&elapsed<ring[2]){const t=elapsed/ring[2];circle(ctx,x,y,ring[0]*(.25+.75*t),null,ring[1],4*(1-t)+.5);}
       if(fx.type==='balloonPop'&&elapsed<240){

@@ -48,13 +48,13 @@ const AUGMENTS = [
   {id:'lightWrist',tree:'storm',name:'가벼운 손목',tier:'silver',vals:{movement:.1,conversion:.5,maxSpin:.15},description:'{speed=+10%} 빨라집니다. 늘어난 {speed}의 {text=절반만큼 검이 빨리 돌며}, 최대 {spin=+15%}까지 빨라집니다.'},
   {id:'bloodiedBlade',tree:'titan',name:'피 묻은 칼날',tier:'silver',vals:{length:.05,durationMs:4000,maxStacks:5},description:'적을 처치할 때마다 4초 동안 검이 {len=+5%} 길어집니다. 최대 5회 중첩됩니다.'},
   {id:'heavySwing',tree:'titan',name:'묵직한 한 방',tier:'silver',vals:{spinCut:.075,damage:.15,pushScale:1.6},description:'검 회전이 {spin=-7.5%} 느려지는 대신 검 피해가 {sword=+15%} 늘어납니다. {text=기본 회전 검에 맞은 적을 60% 더 세게 밀어냅니다}.'},
-  {id:'ironOrbit',tree:'resolve',name:'철벽 궤도',tier:'gold',vals:{reduction:.03},description:'{text=내 주위를 도는 검 1자루당} 피해를 {guard=3%} 방어합니다.'},
+  {id:'ironOrbit',tree:'resolve',name:'철벽 궤도',tier:'gold',vals:{reduction:.03},description:'{text=내 주위를 도는 검 1자루당} 피해를 {guard=3%} 방어합니다. 부메랑으로 던진 검도 포함합니다.'},
   {id:'closeCombat',tree:'titan',name:'초근접 전투',tier:'silver',vals:{scale:1.25},description:'{text=검의 안쪽 절반으로} 적을 맞히면 {sword=1.25배} 피해를 줍니다.'},
   {id:'overloadSpin',tree:'storm',name:'과부하 회전',tier:'gold',vals:{spin:.07},description:'{text=재사용 대기 중인 스킬 1개당} 검이 {spin=+7%} 빨리 돕니다.'},
   {id:'decisiveHit',tree:'titan',name:'확정된 일격',tier:'silver',vals:{hits:8,chance:.05},description:'검 치명타 확률이 {swordCrit=+5%} 높아집니다. {text=검이 8번 적중할 때마다} 다음 검 적중이 {crit=치명타}로 들어갑니다.'},
   {id:'criticalOpening',tree:'titan',name:'치명적 틈새',tier:'gold',vals:{chance:.15,allChance:.05},description:'치명타 확률이 {crit=+5%} 높아집니다. {text=기절하거나 느려진 적}에게는 치명타 확률이 {crit=+15%} 더 높아집니다.'},
-  {id:'bleedingEdge',tree:'titan',name:'핏빛 칼날',tier:'gold',vals:{chance:.075,power:.15,durationMs:3000},description:'{swordCrit=+7.5%}. 검 {crit}에 맞은 적은 {text=3초 동안 매초} {atk=15%}에 해당하는 {text=출혈 피해}를 받습니다.'},
-  {id:'critHarvest',tree:'storm',name:'치명타 수확',tier:'silver',vals:{chance:.15,refundMs:150},description:'{swordCrit=+15%}를 얻습니다. \n{swordCrit=}가 적중하면 {cd}가 {text=가장 많이 남은 스킬}이 {cd=-0.15초} 줄어듭니다.'},
+  {id:'bleedingEdge',tree:'titan',name:'핏빛 칼날',tier:'gold',vals:{chance:.10,power:.15,durationMs:3000},description:'검 치명타 확률이 {swordCrit=+10%} 높아집니다. 검 {crit}에 맞은 적은 {text=3초 동안 매초} {atk=15%}에 해당하는 {text=출혈 피해}를 받습니다.'},
+  {id:'critHarvest',tree:'storm',name:'치명타 수확',tier:'silver',vals:{chance:.10,refundMs:150},description:'검 치명타 확률이 {swordCrit=+10%} 높아집니다. 검 {crit}가 적중하면 {text=재사용 대기시간이 가장 많이 남은 스킬}의 대기시간이 {cd=0.15초} 줄어듭니다.'},
   {id:'overkill',tree:'titan',name:'과잉 살상',tier:'prismatic',vals:{power:.35,targets:2},description:'적을 처치할 때 {text=초과 피해의 35%}를 {text=가장 가까운 적 최대 2명}에게 나눠 줍니다. 튕긴 피해는 이 효과를 다시 발동시키지 않습니다.'},
   {id:'deathSentence',tree:'titan',name:'사형 선고',tier:'silver',vals:{hpBelow:.5,damage:1.25},description:'{hp} {text=50% 이하인 보스나 정예}에게 {damage=1.25배} 피해를 줍니다.'},
   {id:'battleRhythm',tree:'titan',name:'전투의 리듬',tier:'gold',vals:{windowMs:5000,hits:3,durationMs:4000,damage:.15},description:'{text=5초 안에 검을 3번 적중시키면} 4초 동안 주는 피해가 {damage=+15%} 늘어납니다. 같은 적을 계속 맞혀도 발동합니다.'},
@@ -118,14 +118,14 @@ const AUGMENTS = [
   {id:'critHeal',tree:'resolve',name:'피의 치명',tier:'gold',vals:{chance:.13,heal:.015},description:'{crit}로 {text=적을 처치하면} {hp=+1.5%}를 회복합니다. 검 치명타 확률이 {swordCrit=+13%} 높아집니다.'},
   {id:'critChain',tree:'storm',name:'치명 연쇄',tier:'gold',vals:{allChance:.05,power:.25,radius:200,targets:2},description:'치명타 확률이 {crit=+5%} 높아집니다. {crit}가 터지면 {text=피해의 25%가 가까운 다른 적 2명에게 튑니다}.'},
   {id:'critExecute',tree:'lance',name:'확인 사살',tier:'gold',vals:{hpBelow:.3,chance:.25},description:'{hp} {text=30% 이하인 적}에게는 검 치명타 확률이 {swordCrit=+25%} 높아집니다.'},
-  {id:'critShock',tree:'titan',name:'치명 충격',tier:'gold',vals:{chance:.1,push:700,staggerMs:300,stunMs:500,cooldownMs:4000},description:'검 치명타 확률이 {swordCrit=+10%} 높아집니다. {crit}를 맞은 적은 크게 밀려나고 {text=0.5초 동안 기절}합니다. (적마다 {cd} 4초)'},
-  {id:'extraBlade',tree:'storm',name:'위성 검',tier:'gold',vals:{blades:1},description:'같은 크기의 {text=검 1자루가 더 생겨} 함께 돕니다.'},
+  {id:'critShock',tree:'titan',name:'치명 충격',tier:'gold',vals:{chance:.15,push:700,staggerMs:300,stunMs:500,cooldownMs:4000},description:'검 치명타 확률이 {swordCrit=+15%} 높아집니다. {crit}를 맞은 적은 크게 밀려나고 {text=0.5초 동안 기절}합니다. (적마다 {cd} 4초)'},
+  {id:'extraBlade',tree:'storm',name:'위성 검',tier:'prismatic',vals:{blades:1},description:'같은 크기의 {text=검 1자루가 더 생겨} 함께 돕니다.'},
   {id:'chrono',tree:'resolve',name:'시간 왜곡',tier:'gold',vals:{hpBelow:.35,speed:.4,radius:380},description:'{hp} {text=35% 이하}일 때 주변 적과 투사체가 {slow=60%} 느려집니다.'},
 
   {id:'parry',tree:'resolve',name:'반사',tier:'prismatic',vals:{power:.75,speed:1.3,batSpeed:400,batMs:1500,flightMs:2000},description:'검으로 {text=적 투사체를 되받아칠 수 있습니다}. 반사된 투사체는 내 {atk=75%} 피해를 줍니다.'},
   {id:'orbPrism',tree:'storm',name:'구슬 성좌',tier:'prismatic',needsAugment:'orb',vals:{count:12,regenMs:750},description:'\'수호 구슬\'이 {text=12개로 늘어나며}, {text=소환 시간이 0.75초}로 감소합니다.'},
-  {id:'orbVolley',tree:'storm',name:'별무리 사격',tier:'transcendent',needsAugment:'orbPrism',vals:{regenMs:500,range:480,speed:720,flightMs:900},description:'수호 구슬이 0.5초마다 하나씩 생깁니다. 구슬이 {text=12개를 초과하면} 새로 생긴 구슬이 {text=주변 적에게 발사}됩니다.'},
-  {id:'critBurst',tree:'titan',name:'치명 폭발',tier:'prismatic',vals:{chance:.13,power:.5,radius:120,intervalMs:200},description:'검 치명타 확률이 {swordCrit=+13%} 높아집니다. {crit}가 {text=난 자리에서 폭발}이 일어나 주변 다른 적에게 {atk=50%} 피해를 줍니다. ({cd} 0.2초)'},
+  {id:'orbVolley',tree:'storm',name:'별무리 사격',tier:'transcendent',needsAugment:'orbPrism',vals:{regenMs:400,power:.7,range:480,speed:720,flightMs:900},description:'수호 구슬이 0.4초마다 하나씩 생깁니다. 구슬이 {text=12개로 가득 차 있으면} 새 구슬을 가까운 적에게 발사해 {atk=70%} 피해를 줍니다.'},
+  {id:'critBurst',tree:'titan',name:'치명 폭발',tier:'prismatic',vals:{chance:.25,power:.5,radius:120,intervalMs:200},description:'검 치명타 확률이 {swordCrit=+25%} 높아집니다. {crit}가 {text=난 자리에서 폭발}이 일어나 주변 다른 적에게 {atk=50%} 피해를 줍니다. ({cd} 0.2초)'},
   {id:'critLord',tree:'lance',name:'필살',tier:'prismatic',vals:{chance:.075,critDamage:1.25},description:'검 치명타 확률이 {swordCrit=+7.5%} 높아지고 치명타 피해가 {critDmg=1.25배}로 늘어납니다.'},
   {id:'critConversion',tree:'lance',name:'결정타',tier:'prismatic',vals:{minSwordCrit:.2,critDamage:1.25},description:'{swordCrit}이 {text=모든 피해에 적용}되고, 치명타 피해가 {critDmg=1.25배}로 늘어납니다. {swordCrit} {text=20% 이상일 때 등장}합니다.'},
   {id:'thornBastion',tree:'resolve',name:'가시 성채',tier:'prismatic',needsAugment:'thorns',vals:{contactTaken:.1,contactKnockback:0,power:1.5,push:1050,staggerMs:450},description:'적과 부딪히면 충돌 피해를 {guard=90%} 방어하고 {text=밀려나지 않습니다}. 부딪힌 적을 크게 밀쳐내며 {atk=150%} {text=피해를 되돌려 줍니다}.'},
@@ -166,7 +166,7 @@ const AUGMENTS = [
   {id:'centerShift',tree:'titan',name:'무게 중심 이동',tier:'silver',vals:{length:.1,spin:.05,stillSpeed:20},description:'{text=멈춰 있으면} 검이 {len=+10%} 길어지고, {text=이동 중에는} {spin=+5%} 빨리 돕니다.'},
   {id:'crescentOrbit',tree:'titan',name:'초승달 궤도',tier:'silver',vals:{length:.1,spin:.2},description:'검이 {text=앞쪽 반원을 지날 때}는 {len=+10%} 길어지고, {text=뒤쪽 반원을 지날 때}는 {spin=+20%} 빨리 돕니다.'},
   {id:'vacuumSpin',tree:'resolve',name:'진공 회전',tier:'prismatic',vals:{pullSpeed:160,damage:1.18},description:'검 궤도 안쪽의 적이 계속 검 쪽으로 끌려오며, 끌려오는 동안 검에 {sword=1.18배} 피해를 받습니다.'},
-  {id:'refluxBlade',tree:'storm',name:'역류하는 칼날',tier:'gold',vals:{hits:8,power:100,rewindMs:140},description:'{text=검이 8번 적중할 때마다} {text=반 바퀴 되감기며 한 번 더} 벱니다'},
+  {id:'refluxBlade',tree:'storm',name:'역류하는 칼날',tier:'gold',vals:{hits:8,power:1,rewindMs:140},description:'{text=검이 8번 적중할 때마다} {text=반 바퀴 되감기며 한 번 더} 벱니다. 되감는 검은 {sword=100%} 피해를 줍니다.'},
   {id:'voidSlash',tree:'lance',name:'궤도 검기',tier:'silver',vals:{turns:4,power:.75,length:420,width:70},description:'{text=검이 4바퀴를 돌 때마다} 다음 적중 때 앞쪽으로 검기가 뻗어 나가 {atk=75%} 피해를 줍니다.'},
   {id:'focusArc',tree:'lance',name:'집중된 궤도',tier:'silver',vals:{speed:.8,arcDeg:180,edgeDeg:15,damage:.3},description:'검이 {text=이동 방향 앞 180도}를 {spin=0.8배} 속도로 왕복합니다. {text=양쪽 끝 15도} 안에서 적을 맞히면 {damage=+30%} 피해를 줍니다.'},
   {id:'shortBlade',tree:'storm',name:'단검 변환',tier:'silver',vals:{length:.25,spin:.2},description:'검이 {len=-25%} 짧아지는 대신 {spin=+20%} 빨리 돕니다.'},
@@ -178,7 +178,7 @@ const AUGMENTS = [
   {id:'guardSword',tree:'resolve',name:'고정형 수호검',tier:'gold',vals:{power:.3,intervalMs:1000,push:420},description:'{text=이동 방향 앞쪽에 고정된 방어 검} 1자루가 생겨 닿는 적을 막고 {atk=30%} 피해를 줍니다. 같은 적에게는 1초마다 피해를 줍니다.'},
   {id:'rearGuard',tree:'resolve',name:'후방 경계검',tier:'silver',vals:{power:.5,push:720,intervalMs:2000,length:170,width:60,behind:-.35},description:'{text=뒤에서 다가온 적이 몸에 닿으면} 등 뒤에서 짧은 검이 튀어나와 {atk=50%} 피해를 주고 밀쳐냅니다. 같은 적에게는 2초에 한 번 발동합니다.'},
   {id:'flexBlade',tree:'lance',name:'유연한 검신',tier:'prismatic',vals:{power:.35,radius:240},description:'검이 적을 맞히면 검이 휘어지며 {text=가까운 다른 적 1명에게도 그 피해의 35%}를 줍니다.'},
-  {id:'endlessScabbard',tree:'storm',name:'무한 검집',tier:'gold',vals:{intervalMs:10000,durationMs:4000,power:1},description:'10초마다 {text=추가 검 1자루가 4초 동안} 함께 돕니다.'},
+  {id:'endlessScabbard',tree:'storm',name:'무한 검집',tier:'gold',vals:{intervalMs:10000,durationMs:4000,power:1,confuseMs:1250,exhaustMs:1500},description:'10초마다 {text=황금 검 1자루가 4초 동안} 함께 돕니다. 황금 검에 맞은 적은 {text=1.5초 동안 탈진}하고, 움직이는 일반 적은 {text=1.25초 동안 혼란}에 걸려 엉뚱한 방향으로 움직입니다.'},
   {id:'bladeExtend',tree:'titan',name:'칼날 연장술',tier:'silver',vals:{length:.06,durationMs:3000,max:5},description:'{text=적을 처치할 때마다} 3초 동안 검이 {len=+6%} 길어집니다. {text=최대 +30%}까지 중첩됩니다.'},
   {id:'reversedSize',tree:'titan',name:'역전된 크기',tier:'silver',vals:{length:.5},description:'{text=체력이 낮을수록} 검이 길어집니다(최대 {len=+50%}).'},
   {id:'boomerangSatellite',tree:'storm',name:'부메랑 위성',tier:'gold',needsAugment:['extraBlade','bladeStorm'],vals:{intervalMs:4000,power:.6,range:480,flightMs:1300},description:'{text=추가 검 1자루가 4초마다} 가장 가까운 적을 향해 {text=날아갔다 돌아옵니다}. 검에 닿은 적은 왕복 한 번에 {atk=60%} 피해를 한 번 받습니다.'},
@@ -195,17 +195,17 @@ const AUGMENTS = [
   {id:'resonanceSatellite',tree:'storm',name:'공명 위성',tier:'prismatic',needsAugment:['extraBlade','bladeStorm'],vals:{windowMs:3000,critDamage:.15},description:'검 하나가 {crit}를 내면 3초 안에 적중하는 {text=나머지 각 검의 첫 공격이 확정} {crit}로 들어갑니다. 검의 치명타 피해가 {critDmg=+15%} 늘어납니다.'},
   {id:'splitFragments',tree:'storm',name:'분열하는 검',tier:'gold',vals:{durationMs:2000,power:.2,max:3,scale:.5},description:'적을 처치하면 그 자리에 {text=작은 파편 검 1자루}가 생겨 2초 동안 돌며 {atk=20%} 피해를 줍니다. 파편 검은 {text=최대 3자루}까지 유지됩니다.'},
   {id:'bladeRing',tree:'storm',name:'전방위 칼날',tier:'gold',vals:{intervalMs:8000,zone:{shape:'circle',at:'self',follow:true,r:190,ring:70,ticks:5,every:200,power:.25,tag:'bladeRing'}},description:'8초마다 1초 동안 내 주위를 감싸는 {text=빛의 칼날 고리}가 생겨 닿은 적에게 {text=0.2초마다} {atk=25%} 피해를 줍니다.'},
-  {id:'giantSatellite',tree:'titan',name:'거대 위성',tier:'prismatic',needsAugment:['extraBlade','bladeStorm'],vals:{length:1.5,damage:1.5},description:'{text=검이 2자루로 줄어드는} 대신 모든 검이 {len=1.5배} 길어지고 {sword=1.5배} 피해를 줍니다.'},
+  {id:'giantSatellite',tree:'titan',name:'거대 위성',tier:'prismatic',needsAugment:['extraBlade','bladeStorm'],vals:{length:1.5,damage:1.5},description:'{text=위성 계열의 추가 검을 1자루까지 두는} 대신 모든 검이 {len=1.5배} 길어지고 {sword=1.5배} 피해를 줍니다.'},
   {id:'firstMeet',tree:'lance',name:'첫 만남',tier:'silver',vals:{damage:.3},description:'{text=처음 공격하는 적에게 주는 첫 피해}가 {damage=+30%} 늘어납니다.'},
   {id:'revengeBlade',tree:'resolve',name:'복수의 칼날',tier:'silver',vals:{damage:.15,durationMs:5000},description:'{text=나를 공격한 적에게 5초 동안} 주는 피해가 {damage=+15%} 늘어납니다.'},
-  {id:'overCrit',tree:'lance',name:'과잉 치명',tier:'gold',vals:{chance:.075,damage:.5},description:'검 치명타 확률이 {swordCrit=+7.5%} 높아집니다. {crit} {text=확률이 100%를 넘으면} {text=초과한 1%마다} 치명타 피해가 {critDmg=+1%} 늘어납니다.'},
-  {id:'critStreak',tree:'storm',name:'연속 치명',tier:'silver',vals:{hits:2,windowMs:1000,durationMs:2000,damage:.1},description:'{text=1초 안에} {crit}가 {text=2번 적중}하면 2초 동안 주는 피해가 {damage=+10%} 늘어납니다.'},
+  {id:'overCrit',tree:'lance',name:'과잉 치명',tier:'gold',vals:{chance:.15,damage:.5},description:'검 치명타 확률이 {swordCrit=+15%} 높아집니다. {crit} {text=확률이 100%를 넘으면} {text=초과한 1%마다} 치명타 피해가 {critDmg=+1%} 늘어납니다.'},
+  {id:'critStreak',tree:'storm',name:'연속 치명',tier:'silver',vals:{allChance:.1,hits:2,windowMs:1000,durationMs:2000,damage:.1},description:'치명타 확률이 {crit=+10%} 높아집니다. {text=1초 안에} {crit}가 {text=2번 적중}하면 2초 동안 주는 피해가 {damage=+10%} 늘어납니다.'},
   {id:'steadyDeal',tree:'titan',name:'안정적 딜',tier:'prismatic',vals:{damage:1.25},description:'{crit}가 {text=터지지 않는 대신} 주는 모든 피해가 {damage=1.25배}로 늘어납니다.'},
   {id:'gamblerSword',tree:'storm',name:'도박사의 검',tier:'prismatic',vals:{min:.5,max:2},description:'{text=검이 적중할 때마다} 검 피해가 {sword=0.5~2배} 사이에서 {text=무작위로 정해집니다}.'},
   {id:'comboMaster',tree:'storm',name:'콤보 마스터',tier:'gold',vals:{windowMs:1500,radius:170,power:1.1,intervalMs:2000},description:'같은 적을 1.5초 안에 {text=검·스킬·주문으로 모두 맞히면} 주변에 {atk=110%} 피해를 줍니다(2초마다).'},
   {id:'exposeWeakness',tree:'lance',name:'약점 노출',tier:'silver',vals:{durationMs:3000,damage:.075},description:'{text=적에게 처음 피해를 주면} 3초 동안 그 적이 받는 피해가 {def=+7.5%} 늘어납니다.'},
   {id:'chargeBreaker',tree:'resolve',name:'돌진 파괴자',tier:'silver',vals:{damage:.3,intervalMs:3000},description:'돌진 중인 적을 검으로 맞히면 돌진을 끊고 그 적중의 피해가 {sword=+30%} 늘어납니다. 같은 적에게는 3초에 한 번 발동합니다.'},
-  {id:'critChainBlast',tree:'storm',name:'연쇄 치명 폭발',tier:'gold',vals:{power:.2,max:5,radius:110,gapMs:150},description:'{crit}로 적을 처치하면 그 적에게 맞힌 {crit} {text=횟수만큼 작은 폭발이 연달아} 터져 {atk=20%} 피해를 줍니다. {text=최대 5번}까지 터집니다.'},
+  {id:'critChainBlast',tree:'storm',name:'연쇄 치명 폭발',tier:'gold',vals:{allChance:.15,power:.2,max:5,radius:110,gapMs:150},description:'치명타 확률이 {crit=+15%} 높아집니다. {crit}로 적을 처치하면 그 적에게 맞힌 {crit} {text=횟수만큼 작은 폭발이 연달아} 터져 {atk=20%} 피해를 줍니다. {text=최대 5번}까지 터집니다.'},
   {id:'quantumStrike',tree:'lance',name:'양자 타격',tier:'transcendent',vals:{power:.63},description:'검의 공격 한 번이 각각 {atk=63%} {text=두 번의 적중으로 나뉩니다}. {text=각 적중이 적중 효과를 한 번씩} 발동시킵니다.'},
   {id:'deadlyReflect',tree:'resolve',name:'치명적 반사',tier:'silver',needsAugment:['parry','mirrorGuard','parryShotReflect','headwindReflect','reflexSplit','magnetMan','shotBetrayal','shotTreason','dimShield'],orKit:['blink'],vals:{},description:'내가 {text=되돌려 보낸 적 투사체는 확정} {crit}가 터집니다.'},
   {id:'anchorBlast',tree:'resolve',name:'생명의 닻 폭발',tier:'gold',needsAugment:'lifeAnchor',vals:{power:1.5,radius:200},description:'\'생명의 닻\'으로 살아날 때 원래 자리와 닻 자리에서 폭발이 일어나 각각 {atk=150%} 피해를 줍니다.'},
@@ -266,7 +266,7 @@ const AUGMENTS = [
   {id:'levelReset',tree:'storm',name:'레벨업 쿨초기화',tier:'gold',vals:{},description:'{text=레벨이 오를 때마다} 모든 스킬의 남은 {cd} {text=초기화}.'},
   {id:'frostShatter',tree:'storm',name:'빙결 쇄빙',tier:'silver',vals:{power:.6,radius:160},description:'얼어붙은 적에게 {crit}가 적중하면 얼음이 부서지며 주변 적에게 {atk=60%} 피해를 줍니다. 같은 적에게 빙결마다 한 번 발동합니다.'},
   {id:'chaosAmp',tree:'storm',name:'혼돈의 증폭',tier:'prismatic',vals:{per:.15,max:.45},description:'적에게 걸린 {text=상태 이상 종류 하나당} 그 적이 받는 피해가 {def=+15%} 늘어납니다(최대 +45%).'},
-  {id:'dice',tree:'skill',name:'주사위',tier:'gold',vals:{extra:1},description:'증강 선택마다 {text=카드 1장을 한 번 더} 다시 뽑을 수 있습니다.'},
+  {id:'dice',tree:'skill',name:'주사위',tier:'gold',vals:{extra:1},description:'증강 선택마다 {text=각 카드를 한 번씩 더} 다시 뽑을 수 있습니다.'},
   {id:'fateScale',tree:'skill',name:'운명의 저울',tier:'silver',vals:{uses:1},description:'{text=다음 일반 증강 선택 1회}에서 {text=골드 이상의 등급만} 나옵니다.'},
   {id:'timeStop',tree:'storm',name:'시간 정지',tier:'prismatic',vals:{intervalMs:25000,durationMs:2000,radiusScale:2},description:'25초마다 2초 동안 기본 {len=2배} 이내에 있는 {text=적과 적 투사체가 멈춥니다}. {text=나는 움직이고 공격할 수 있습니다}.'},
   {id:'gravityFlip',tree:'titan',name:'중력 반전',tier:'prismatic',vals:{intervalMs:10000,radius:380,delayMs:500,power:1.3,push:900,pull:900},description:'10초마다 주변 적을 {text=한 점으로 모았다가 0.5초 뒤 바깥으로 날려 보내며} {atk=130%} 피해를 줍니다.'},
@@ -278,7 +278,7 @@ const AUGMENTS = [
   {id:'anomalyTamer',tree:'resolve',name:'변칙 길들이기',tier:'transcendent',vals:{durationMs:15000,max:3,hpScale:.5,attackEvery:650,attackPower:1,followRange:500,tauntRange:135},description:'{text=변칙 개체를 처치}하면 원래 최대 체력의 50%를 지닌 아군으로 되살아나 15초 동안 적과 싸웁니다(최대 3마리). 아군의 변칙 효과가 적에게 적용됩니다.'},
   {id:'wizard',tree:'skill',name:'마법사 전직',tier:'transcendent',vals:{length:.5,cooldownCut:.2,damage:1.35},description:'검이 {len=0.5배}로 짧아지는 대신 {text=모든 스킬과 주문의} 재사용 대기시간이 {cd=20%} 감소하고 스킬 피해가 {damage=1.35배}로 늘어납니다.'},
   {id:'bombMania',tree:'storm',name:'폭탄광',tier:'prismatic',vals:{intervalMs:5000,delayMs:1500,power:1.75,radius:150},description:'5초마다 {text=내 자리에 폭탄을 설치하고}, 폭탄은 1.5초 뒤 터져 주변에 {atk=175%} 피해를 줍니다.'},
-  {id:'waveShot',tree:'lance',name:'파동 발사',tier:'prismatic',vals:{intervalMs:8000,power:2,length:2400,width:80},description:'8초마다 이동 방향으로 {text=맵 끝까지 날아가는 검기 파동을 쏴} 닿은 적에게 {atk=200%} 피해를 줍니다.'},
+  {id:'waveShot',tree:'lance',name:'파동 발사',tier:'prismatic',vals:{intervalMs:8000,power:2,length:2400,width:80,speed:3000},description:'8초마다 이동 방향으로 {text=앞으로 나아가는 검기를 쏴} 닿은 적마다 {atk=200%} 피해를 한 번 줍니다.'},
   {id:'meteorFall',tree:'storm',name:'유성 낙하',tier:'prismatic',vals:{intervalMs:6000,power:2,radius:130,delayMs:800,range:900,cluster:260},description:'6초마다 {text=적이 가장 많이 모인 곳에 유성이 떨어져} {atk=200%} 피해를 줍니다.'},
   {id:'tauntFlag',tree:'resolve',name:'도발의 깃발',tier:'gold',vals:{intervalMs:15000,durationMs:5000,radius:420,power:.15,cap:1.5,blastRadius:220,reach:200},description:'15초마다 깃발을 꽂아 5초간 {text=주변 적을 유인합니다}. 깃발이 사라지면 {text=모인 적 하나당} {atk=15%} 피해를 주는 폭발을 일으킵니다(최대 공격력의 150%).'},
   {id:'duelArena',tree:'resolve',name:'결투의 장',tier:'gold',vals:{radiusScale:2,damageCut:.1,sightRange:760},description:'{text=보스·정예와 처음 만나면} 기본 검 길이의 2배 범위에 결계가 생깁니다. 적이 살아 있는 동안 결계 안에서 피해를 {guard=10%} 방어합니다.'},
@@ -294,14 +294,14 @@ const AUGMENTS = [
   {id:'fanBlade',tree:'storm',name:'선풍기',tier:'transcendent',vals:{spin:2.5,length:.8},description:'검이 {spin=2.5배} 빨리 도는 대신 {len=-20%} 짧아집니다.'},
   {id:'bodyBlade',tree:'resolve',name:'내가 곧 검이다',tier:'transcendent',vals:{power:.55,intervalMs:300,movement:.1},description:'검이 몸의 칼날로 바뀝니다. {text=충돌 피해를 막고 부딪힌 적에게} 0.3초마다 {atk=55%} 피해를 줍니다. {speed=+10%} 빨라집니다.'},
   {id:'splitClones',tree:'storm',name:'무한 분열 검',tier:'transcendent',vals:{durationMs:1000,power:.15,max:12,scale:.6},description:'검으로 적을 맞히면 {text=그 자리에 1초간} {atk=15%} 피해를 주는 복제 검을 남깁니다(최대 12자루). {text=복제 검은 복제되지 않습니다}.'},
-  {id:'reverseTwin',tree:'storm',name:'역방향 쌍둥이',tier:'transcendent',vals:{count:3,power:.25,crossPower:.5,crossWindowMs:250,crossIntervalMs:600},description:'같은 크기의 검 3자루가 {text=반대로 돌며} 각각 {atk=25%} 피해를 줍니다. 다른 검과 엇갈릴 때 {text=사이의 적에게} {atk=50%} 피해를 줍니다(적마다 0.6초).'},
+  {id:'reverseTwin',tree:'storm',name:'역방향 쌍둥이',tier:'transcendent',vals:{count:3,power:.25,crossPower:.5,crossWindowMs:250,crossIntervalMs:600},description:'같은 크기의 검 3자루가 {text=반대로 돌며} 각각 {atk=25%} 피해를 줍니다. 반대로 도는 검과 기존 검이 {text=0.25초 안에 같은 적을 맞히면} {atk=50%} 추가 피해를 줍니다(적마다 0.6초).'},
   {id:'rubberBlade',tree:'storm',name:'고무줄 검',tier:'transcendent',vals:{orbit:3,damage:1.5,fullSpeed:420},description:'{text=빠르게 움직일수록 검이 원심력으로 몸에서 멀어져} 궤도가 최대 3배까지 넓어지고, 멀어진 만큼 검 {sword=1.5배}까지 증가합니다.'},
   {id:'gravityGod',tree:'titan',name:'중력 검신',tier:'prismatic',vals:{pullMs:500,spin:.8,range:760,pull:520},description:'검이 한 바퀴 돌 때마다 화면 안의 일반 적과 경험치 결정을 0.5초 동안 검 궤도 쪽으로 끌어당깁니다. 대신 검이 {spin=-20%} 느리게 돕니다.'},
   {id:'bladeWalk',tree:'lance',name:'검의 산책',tier:'prismatic',vals:{intervalMs:12000,durationMs:5000,damage:1.5,range:620,cluster:170},description:'12초마다 검이 몸을 떠나 5초 동안 {text=적이 가장 많은 곳으로 가서} {sword=1.5배}로 베고 돌아옵니다. {text=그동안 나는 검 없이 움직입니다}.'},
   {id:'bladeShards',tree:'storm',name:'칼날의 비',tier:'transcendent',vals:{intervalMs:200,power:.1,range:280,speed:640,radius:18},description:'{text=검이 도는 동안 0.2초마다 네 방향으로 검 파편을 흩뿌려} {atk=10%} 피해를 줍니다. 같은 적은 한 번에 파편 하나의 피해만 받습니다.'},
   {id:'planetSystem',tree:'storm',name:'공전 행성계',tier:'transcendent',vals:{planets:3,moons:2,planetPower:.2,moonPower:.075,planetScale:.42,moonScale:.26,planetOrbit:.62,moonOrbit:.3},description:'몸 주위에 작은 검 3자루가 돌고, {text=각 검 주위에 더 작은 검 2자루가 돕니다}. 각각 {atk=20%}, {atk=7.5%} 피해를 줍니다.'},
   {id:'eraserSword',tree:'lance',name:'지우개 검',tier:'transcendent',vals:{intervalMs:250,durationMs:1000,damage:.15,max:3,reach:1.5},description:'검 길이의 1.5배 범위 안에 있는 {text=적 투사체·장판·말뚝·알을 0.25초마다 하나씩 지웁니다}. {text=지울 때마다} 1초간 검 피해가 {sword=+15%} 늘어납니다(최대 +45%).'},
-  {id:'mirrorGiant',tree:'titan',name:'거울 세계의 검',tier:'prismatic',vals:{power:1,length:2.4,width:90,delayMs:250},description:'검이 한 바퀴 돌 때마다 {text=화면 반대편 대칭 위치에 거대 검이 나타나} 한 번 베어 {atk=100%} 피해를 줍니다.'},
+  {id:'mirrorGiant',tree:'titan',name:'거울 세계의 검',tier:'prismatic',vals:{power:1,length:2.4,width:90,delayMs:250},description:'검이 한 바퀴 돌 때마다 {text=나를 기준으로 검 반대편에 거대 검이 나타나} 한 번 베어 {atk=100%} 피해를 줍니다.'},
   {id:'reflexSplit',tree:'lance',name:'반사 신경 1000%',tier:'transcendent',vals:{count:3,power:.75,spread:.4,speed:560,flightMs:1300},description:'검으로 적 투사체를 치면 {text=3개로 갈라져 적에게 되돌아갑니다}. 갈라진 투사체마다 {atk=75%} 피해를 줍니다.'},
   {id:'blackHoleTip',tree:'lance',name:'블랙홀 칼끝',tier:'transcendent',vals:{durationMs:2000,intervalMs:250,power:.3,radius:210,pull:160,pullMs:50,cooldownMs:4000},description:'{text=검 끝으로 적을 처치하면 그 자리에 2초 동안 블랙홀이 열려} 주변 적을 빨아들이고 0.25초마다 {atk=30%} 피해를 줍니다(4초에 한 번).'},
   {id:'lightTrail',tree:'lance',name:'빛의 궤적',tier:'transcendent',vals:{durationMs:2000,power:.75,intervalMs:1000,width:46,segmentMs:120},description:'{text=검이 스친 자리에 2초 동안 빛의 선이 남습니다}. 빛의 선을 밟은 적에게 {atk=75%} 피해를 주며, 같은 적에게는 1초에 한 번 적용됩니다.'},
@@ -310,28 +310,28 @@ const AUGMENTS = [
   {id:'nukeChain',tree:'storm',name:'핵폭발 연쇄',tier:'transcendent',vals:{power:1,radius:110,scale:1.3,chains:3},description:'처치한 적이 폭발해 주변에 {atk=100%} 피해를 줍니다. {text=폭발로 적을 처치하면 크기와 피해를 1.3배씩 키워} 최대 3번 이어집니다.'},
   {id:'damageCompound',tree:'titan',name:'피해량 복리',tier:'transcendent',vals:{step:1.075,max:1.75,windowMs:1000},description:'{text=같은 적을 1초 안에} 다시 맞힐 때마다 그 적에게 주는 피해에 1.075배를 곱합니다({text=최대 1.75배}). 1초간 못 맞히면 초기화됩니다.'},
   {id:'deathDomino',tree:'titan',name:'죽음의 도미노',tier:'prismatic',vals:{intervalMs:1500,range:900},description:'적을 처치하면 {text=체력이 가장 적은 다른 일반 적도 처치}합니다(1.5초마다).'},
-  {id:'heavenSmite',tree:'titan',name:'천벌',tier:'transcendent',vals:{intervalMs:3000,hp:.12,bossPower:4,range:900,delayMs:350,radius:60},description:'3초마다 화면에서 {hp}이 {text=가장 많은 적에게 황금 검}이 떨어져 최대 {hp=12%} 피해를 줍니다(보스는 {atk=400%}까지).'},
-  {id:'doomRoulette',tree:'storm',name:'파멸의 룰렛',tier:'transcendent',vals:{intervalMs:5000,min:.05,max:2.5,range:900,targets:40},description:'5초마다 {text=화면 안 모든 적에게} {atk=5~250%} 사이 {text=무작위 피해를 줍니다}.'},
+  {id:'heavenSmite',tree:'titan',name:'천벌',tier:'transcendent',vals:{intervalMs:3000,hp:.12,bossPower:4,range:900,delayMs:350,radius:60},description:'3초마다 주변에서 최대 {hp}이 {text=가장 높은 적에게 황금 검}이 떨어져 그 적의 최대 {hp=12%}만큼 피해를 줍니다(보스는 {atk=400%}까지).'},
+  {id:'doomRoulette',tree:'storm',name:'파멸의 룰렛',tier:'transcendent',vals:{intervalMs:5000,min:.05,max:2.5,range:900,targets:40},description:'5초마다 {text=가까운 적 최대 40명에게 각각} {atk=5~250%} 사이 {text=무작위 피해를 줍니다}.'},
   {id:'painEcho',tree:'resolve',name:'고통의 메아리',tier:'transcendent',vals:{share:.15,delayMs:1000,echoes:3,max:240},description:'적에게 준 피해의 15%가 {text=1초, 2초, 3초 뒤에 각각 다시 들어갑니다}. {text=메아리 피해로는 다시 발동하지 않습니다}.'},
   {id:'bossPunch',tree:'titan',name:'보스 원펀맨',tier:'gold',vals:{max:50,power:.15},description:'일반 적을 처치할 때마다 {text=힘을 모읍니다}(최대 50회). {text=보스를 처음 맞히면 모은 힘을 모두 써서} 처치한 적 하나당 {atk=15%} 피해를 더 줍니다.'},
   {id:'bloodStorm',tree:'titan',name:'피의 폭풍',tier:'prismatic',vals:{targets:3,range:320,intervalMs:1000,bleed:.25},description:'{text=출혈 중인 적을 때리면 주변 적 최대 3명에게 같은 출혈을 옮깁니다}(1초에 한 번). 출혈 피해가 {damage=+25%} 늘어납니다.'},
   {id:'cooldownDecor',tree:'skill',name:'쿨타임은 장식',tier:'transcendent',vals:{cooldownCut:.275,kickDist:95,kickMs:120},description:'모든 스킬의 재사용 대기시간이 {cd=27.5%} 감소하는 대신 {text=스킬을 쓸 때마다 이동 방향으로 짧게 튕겨 나갑니다}. {text=튕기는 동안 무적입니다}.'},
   {id:'volleyCast',tree:'skill',name:'일제 사격',tier:'transcendent',vals:{damage:.25,intervalMs:2000,maxExtra:4},description:'스킬을 쓰면 사거리와 관계없이 {text=준비된 다른 스킬이 같은 방향으로 최대 4개 함께 나갑니다}. 함께 나간 스킬은 {damage=+25%} 피해를 줍니다(2초마다).'},
   {id:'cloneMastery',tree:'lance',name:'분신술 극의',tier:'transcendent',needsMove:true,vals:{count:4,durationMs:3000,power:.35,offset:90,max:4},description:'이동 스킬이나 돌격을 쓸 때마다 {text=사방에 분신 4명이 나타나} 3초 동안 {atk=35%} 피해를 주며 싸웁니다({text=최대 4명}).'},
-  {id:'bossSummonTicket',tree:'skill',name:'보스 소환권',tier:'transcendent',vals:{rewards:2},description:'{text=즉시 무작위 보스 1마리가 나타납니다}. 그 보스를 처치하면 {text=자수정 이상 증강 선택을 2회 얻습니다}.'},
+  {id:'bossSummonTicket',tree:'skill',name:'보스 소환권',tier:'transcendent',vals:{rewards:2},description:'{text=보스전이 비어 있을 때 무작위 보스 1마리를 소환합니다}. 그 보스를 처치하면 {text=자수정 이상 증강 선택을 2회 얻습니다}.'},
   {id:'giantEvolution',tree:'titan',name:'거인화 3단 변신',tier:'transcendent',vals:{size:.04,damage:.025,maxStacks:15},description:'{text=레벨이 오를 때마다} 몸과 검 크기가 4%, 주는 피해가 {damage=+2.5%} 늘어납니다({text=최대 15회 중첩}).'},
   {id:'antBody',tree:'resolve',name:'개미 군단화',tier:'transcendent',vals:{bodyScale:.34,movement:.25},description:'{text=몸 크기가 1/3}로 줄어들고 {speed=+25%} 빨라집니다. {len}는 {text=줄어들지 않습니다}.'},
   {id:'allyConvert',tree:'storm',name:'적 아군화',tier:'gold',vals:{chance:.15,durationMs:10000,power:.3,intervalMs:900,radius:110,max:3},description:'일반 적을 처치하면 15% 확률로 그 자리에 {text=영혼 인형이 10초 동안 남아} 주변 적에게 0.9초마다 {atk=30%} 피해를 줍니다(최대 3개).'},
-  {id:'miniBossFriend',tree:'titan',name:'보스 친구',tier:'prismatic',vals:{intervalMs:30000,durationMs:10000,everyMs:1000,power:.75,radius:180,offset:90},description:'30초마다 10초 동안 {text=아군 미니 검성이 나타나 나를 따라다니며} 1초마다 주변 적에게 {atk=75%} 피해를 줍니다.'},
-  {id:'pacifistCounter',tree:'resolve',name:'무결의 역습',tier:'prismatic',vals:{quietMs:5000,intervalMs:10000,power:2.5,range:900,maxTargets:35},description:'5초 동안 {text=피해를 받지 않고 움직이면} 화면 안 모든 적에게 {atk=250%} 피해를 줍니다(10초마다).'},
+  {id:'miniBossFriend',tree:'titan',name:'보스 친구',tier:'prismatic',vals:{intervalMs:30000,durationMs:10000,pursuit:900,moveSpeed:520,recoveryMs:950,slash:{len:220,spread:130*Math.PI/180,power:1.1,windup:250},dash:{len:400,width:46,power:1.45,windup:300,speed:900},wave:{len:520,width:32,power:1.1,speed:620,spread:22*Math.PI/180}},description:'30초마다 10초 동안 {text=아군 미니 검성이 적을 추격합니다}. {text=부채꼴 참격} {atk=110%}, {text=발도 돌진} {atk=145%}, {text=3갈래 검기} {atk=110%}{text=를 번갈아 사용합니다. 한 번의 검기 발사에 같은 적은 한 번만 맞습니다.}'},
+  {id:'pacifistCounter',tree:'resolve',name:'무결의 역습',tier:'prismatic',vals:{quietMs:5000,intervalMs:10000,power:2.5,range:900,maxTargets:35},description:'5초 동안 {text=피해를 받지 않은 상태에서 움직이면} 가까운 적 최대 35명에게 {atk=250%} 피해를 줍니다(10초마다).'},
   {id:'bodyBashKing',tree:'titan',name:'몸통 박치기 왕',tier:'transcendent',vals:{speedRatio:.85,power:.75,push:1000,intervalMs:600},description:'{text=최고 속도의 85% 이상으로 움직일 때} 적과 부딪히면 충돌 피해를 막고, 적에게 {atk=75%} 피해를 주며 밀쳐냅니다(적마다 0.6초).'},
   {id:'magnetMan',tree:'resolve',name:'자석 인간',tier:'transcendent',vals:{radius:130,max:4,orbitMs:700,power:.75,speed:650,flightMs:1400},description:'내 주위 자기장이 {text=적 투사체를 최대 4개까지 붙잡아} 0.7초 동안 회전시킨 뒤 {text=가장 가까운 적에게 날려} {atk=75%} 피해를 줍니다.'},
   {id:'glassCannonApex',tree:'titan',name:'유리 대포의 극치',tier:'transcendent',vals:{hpScale:.25,wardIntervalMs:3000,damage:2},description:'최대 {hp=25%}로 {text=줄어드는 대신} {text=3초마다 공격 1회를 막는 방어막}을 얻고 주는 모든 피해가 {damage=2배}로 늘어납니다.'},
-  {id:'selfDestruct',tree:'titan',name:'자폭 버튼',tier:'prismatic',vals:{hpBelow:.2,power:4,intervalMs:25000,range:900,maxTargets:35},description:'{hp} 20% 이하일 때 주문을 쓰면 {hp} {text=1을 남기고 자폭해} 화면 안 모든 적에게 {atk=400%} 피해를 줍니다(25초마다).'},
+  {id:'selfDestruct',tree:'titan',name:'자폭 버튼',tier:'prismatic',vals:{hpBelow:.2,power:4,intervalMs:25000,range:900,maxTargets:35},description:'{hp} 20% 이하일 때 주문을 쓰면 {hp} {text=1을 남기고 자폭해} 가까운 적 최대 35명에게 {atk=400%} 피해를 줍니다(25초마다).'},
   {id:'augmentCopier',tree:'skill',name:'증강 복사기',tier:'gold',vals:{copies:1},description:'{text=보유한 중첩 가능 증강 중 무작위 1개를 한 번 더 얻습니다}. 중첩 가능한 증강이 없으면 무작위 골드 증강 1개를 얻습니다.'},
   {id:'gamblerChest',tree:'skill',name:'도박사의 상자',tier:'prismatic',vals:{intervalMs:20000,durationMs:15000,heal:.25,damage:.5,buffMs:10000,xpShare:.25,spawnDist:260},description:'20초마다 근처에 상자가 나타납니다. 열면 {text=체력 25% 회복, 10초간 주는 피해 +50%, 다음 레벨에 필요한 경험치의 25% 중 하나}를 얻습니다.'},
-  {id:'lilliput',tree:'titan',name:'소인국',tier:'prismatic',vals:{sizeScale:.5,slow:.85,knockback:2},description:'{text=모든 적의 크기가 절반이 되고} {slow=15%} 느려집니다. 적에게 주는 {text=밀쳐내기가 2배}가 됩니다.'},
-  {id:'brobdingnag',tree:'resolve',name:'거인국',tier:'gold',vals:{sizeScale:1.5,xp:1.5,enemyHp:1.2},description:'{text=모든 적 크기 1.5배}, 적 {hp=+20%} 대신 {text=경험치 획득량 1.5배}.'},
+  {id:'lilliput',tree:'titan',name:'소인국',tier:'prismatic',vals:{sizeScale:.5,slow:.85,knockback:2},description:'{text=일반 적과 정예의 크기가 절반}이 됩니다. 적이 {slow=15%} 느려집니다. 적에게 주는 {text=밀쳐내기가 2배}가 됩니다.'},
+  {id:'brobdingnag',tree:'resolve',name:'거인국',tier:'gold',vals:{sizeScale:1.5,xp:1.5,enemyHp:1.2},description:'{text=일반 적과 정예의 크기가 1.5배}, 보스를 포함한 적의 {hp=+20%} 대신 {text=경험치 획득량 1.5배}.'},
   {id:'endlessLevelUp',tree:'skill',name:'무한 레벨업',tier:'transcendent',vals:{xp:2,statScale:.7},description:'{text=경험치 획득량 2배 대신} 레벨업으로 오르는 {hp}과 {atk} 30% 감소.'},
   {id:'speedrunMode',tree:'storm',name:'스피드런',tier:'gold',vals:{movement:.25,spin:.25,enemySpeed:1.25,xp:1.5},description:'내 {speed=+25%}, {spin=+25%}, 적 {speed=1.25배}, {text=경험치 획득량 1.5배}.'},
   {id:'creatorGift',tree:'skill',name:'제작자의 선물',tier:'transcendent',vals:{damagePerSilver:.075,spinPerSilver:.075,maxSilver:10},description:'보유한 {text=실버 증강 1개당} 주는 피해가 {damage=+7.5%} 늘고 검이 {spin=+7.5%} 빨리 돕니다({text=최대 10개 적용}).'},
@@ -347,7 +347,7 @@ const AUGMENTS = [
   {id:'tipFishing',tree:'lance',name:'칼끝 낚시',tier:'prismatic',vals:{max:3,durationMs:2000,damage:1.5,pullSpeed:420},description:'검 끝에 맞은 일반 적 최대 3명이 2초 동안 내 이동을 따라 끌려다니며, 그동안 {def=1.5배} 피해를 받습니다.'},
   {id:'resonanceBell',tree:'resolve',name:'공명 종소리',tier:'transcendent',vals:{hits:10,bossDelayMs:1000,range:900,icdMs:2000},description:'{text=검이 10번 적중하면} 화면 안 일반·정예 적의 공격 준비를 끊습니다. {text=보스의 공격 예고는 1초 길어집니다}(2초마다).'},
   {id:'laserPointer',tree:'lance',name:'레이저 포인터',tier:'transcendent',vals:{intervalMs:200,power:.2,len:950,width:24},description:'{text=검 끝에서 화면 끝까지 레이저가 뻗어}, 닿은 적에게 0.2초마다 {atk=20%} 피해를 줍니다.'},
-  {id:'swordChorus',tree:'storm',name:'검들의 합창',tier:'prismatic',needsAugment:['extraBlade','bladeStorm'],vals:{minExtra:3,intervalMs:10000,durationMs:2000,power:2.25,lengthScale:3},description:'{text=추가 검이 3자루 이상이면} 10초마다 2초 동안 합체해 {text=거대한 빛의 검 1자루로} 한 바퀴 돌며 {atk=225%} 피해를 줍니다.'},
+  {id:'swordChorus',tree:'storm',name:'검들의 합창',tier:'prismatic',vals:{minExtra:3,intervalMs:10000,durationMs:2000,power:2.25,lengthScale:3},description:'{text=추가 검이 3자루 이상이면} 10초마다 2초 동안 합체해 {text=거대한 빛의 검 1자루로} 한 바퀴 돌며 {atk=225%} 피해를 줍니다.'},
   {id:'zeroGravitySpin',tree:'storm',name:'무중력 회전',tier:'transcendent',vals:{damage:.4,rx:180,ry:110,speed:2.4},description:'검이 {text=몸에 붙지 않고 내 주위를 8자 궤도로 날아다니며 돕니다}. 검 피해가 {sword=+40%} 늘어납니다.'},
   {id:'fireworkBlade',tree:'storm',name:'폭죽 칼날',tier:'gold',vals:{power:.5,radius:130,stunMs:500,slow:.7,slowMs:2000,bleed:.13,bleedMs:2000},description:'검으로 적을 처치하면 {text=폭죽이 터져 주변에} {atk=50%} 피해를 줍니다. 0.5초 기절, 2초간 {slow=30%}, 2초간 매초 {atk=13%} 출혈 중 {text=하나도 적용합니다}.'},
   {id:'snowballSword',tree:'titan',name:'눈덩이 검',tier:'prismatic',vals:{length:.04,max:.5},description:'{text=검으로 적을 처치할 때마다} 검이 {len=+4%} 길어집니다(최대 +50%). {text=피해를 받으면 원래 크기로 돌아갑니다}.'},
@@ -444,8 +444,8 @@ const AUGMENTS = [
   {id:'angleLockSpin',tree:'storm',name:'회전 각도 고정',tier:'gold',vals:{stillSpeed:20,maxTurns:3,burstSpeed:3},description:'{text=가만히 있으면} 검도 멈추고 회전력을 모읍니다(최대 3바퀴). {text=다시 움직이면} 모아 둔 바퀴를 3배 빠르게 돕니다.'},
   {id:'moonBlade',tree:'storm',name:'달의 검',tier:'prismatic',vals:{intervalMs:8000,durationMs:2000,everyMs:250,power:.3,radius:200},description:'8초마다 2초 동안 {text=검이 보름달처럼 원형으로 펼쳐져} 주변 적에게 0.25초마다 {atk=30%} 피해를 줍니다.'},
   {id:'shotAbsorbBlade',tree:'titan',name:'투사체 흡수 검',tier:'silver',needsAugment:['parry','reflexSplit','eraserSword'],vals:{length:.025,max:5,durationMs:2000},description:'검으로 {text=적 투사체를 쳐내거나 지울 때마다} 2초 동안 검이 {len=+2.5%} 길어집니다(최대 +12.5%).'},
-  {id:'trinityBlades',tree:'titan',name:'삼위일체 검',tier:'prismatic',needsAugment:'bladeStorm',vals:{minExtra:2,everyMs:5000,windupMs:400,reachScale:2.6,power:1,stunMs:1000},description:'{text=추가 검이 2자루 이상이면} 5초마다 {text=세 검이 내게서 멀리 뻗어 큰 정삼각형을 이룹니다}. 삼각형 안의 적은 {atk=100%} 피해를 받고 {text=1초간 기절합니다}.'},
-  {id:'constellationLink',tree:'storm',name:'별자리 연결',tier:'prismatic',needsAugment:['bladeStorm','rainbowKing'],vals:{minExtra:3,everyMs:400,power:.2,width:32},description:'추가 검이 3자루 이상이면 {text=검과 검 사이에 빛의 선이 이어져}, 닿은 적에게 0.4초마다 {atk=20%} 피해를 줍니다.'},
+  {id:'trinityBlades',tree:'titan',name:'삼위일체 검',tier:'prismatic',vals:{minExtra:2,everyMs:5000,windupMs:400,reachScale:2.6,power:1,stunMs:1000},description:'{text=추가 검이 2자루 이상이면} 5초마다 {text=세 검이 내게서 멀리 뻗어 큰 정삼각형을 이룹니다}. 삼각형 안의 적은 {atk=100%} 피해를 받고 {text=1초간 기절합니다}.'},
+  {id:'constellationLink',tree:'storm',name:'별자리 연결',tier:'prismatic',vals:{minExtra:3,everyMs:400,power:.2,width:32},description:'추가 검이 3자루 이상이면 {text=검과 검 사이에 빛의 선이 이어져}, 닿은 적에게 0.4초마다 {atk=20%} 피해를 줍니다.'},
   {id:'suicideSatellite',tree:'titan',name:'자폭 위성',tier:'gold',needsAugment:['extraBlade','bladeStorm'],vals:{intervalMs:8000,regenMs:4000,power:2,radius:140,range:700,speed:720},description:'8초마다 {text=추가 검 1자루가 가장 강한 적에게 날아가 자폭해} 주변에 {atk=200%} 피해를 주고, 4초 뒤 다시 생깁니다.'},
   {id:'shieldSatellite',tree:'resolve',name:'방패 위성',tier:'gold',needsAugment:['extraBlade','bladeStorm'],vals:{cooldownMs:800},description:'{text=추가 검 1자루가 방패로 바뀌어} 닿는 적 투사체를 막아 지웁니다(0.8초마다).'},
   {id:'accelSatellite',tree:'storm',name:'가속 위성',tier:'prismatic',needsAugment:['extraBlade','bladeStorm'],vals:{durationMs:500,spin:.3,overlapDeg:12},description:'검의 절반이 번갈아 반대 방향으로 돌며, {text=서로 반대로 도는 검이 겹칠 때마다} 0.5초 동안 검이 {spin=+30%} 빨리 돕니다.'},
@@ -586,7 +586,7 @@ const AUGMENTS = [
   {id:'titanSteps',tree:'titan',name:'거인의 발걸음',tier:'prismatic',needsAugment:'titanForm',vals:{intervalMs:750,power:0.33,radius:170,push:650},description:'\'거인화\' {text=상태로 움직이는 동안} 0.75초마다 {text=발밑에 충격파가 일어나} 주변 적에게 {atk=33%} 피해를 주고 밀쳐냅니다.'},
   {id:'aimedParry',tree:'resolve',name:'조준 반사',tier:'gold',needsAugment:'parry',vals:{maxHits:3,homing:6,range:750},description:'\'반사\'한 투사체가 {text=체력이 가장 많은 적을 쫓습니다}(보스 우선). {text=최대 3명을 관통합니다}.'},
   {id:'tipBindGravity',tree:'lance',name:'검 끝 포박',tier:'prismatic',needsAugment:'gravity',vals:{damage:0.15},description:'\'중력장\' 안의 적을 검으로 때리면 {text=항상 칼끝으로 맞힌 것으로 처리하고} {sword=+15%} 피해를 줍니다.'},
-  {id:'bladeCorridor',tree:'storm',name:'검의 회랑',tier:'transcendent',needsAugment:'bladeStorm',vals:{spinPerBlade:0.04,damagePerBlade:0.04,maxBlades:8,minBlades:4,intervalMs:3000,lengthScale:1.6,burstMs:1000},description:'몸 주위를 도는 검마다 회전 속도와 주는 피해가 4%씩 늘어납니다(최대 +32%). {text=4자루 이상이면} {text=3초마다 1초간 모든 검이} {len=1.6배} 길어집니다.'},
+  {id:'bladeCorridor',tree:'storm',name:'검의 회랑',tier:'transcendent',needsAugment:['extraBlade','bladeStorm','rainbowKing','vitalSplit'],vals:{spinPerBlade:0.04,damagePerBlade:0.04,maxBlades:8,minBlades:4,intervalMs:3000,lengthScale:1.6,burstMs:1000},description:'몸 주위를 도는 검마다 회전 속도와 주는 피해가 4%씩 늘어납니다(최대 +32%). {text=4자루 이상이면} {text=3초마다 1초간 모든 검이} {len=1.6배} 길어집니다.'},
   {id:'frozenGarden',tree:'storm',name:'멈춘 정원',tier:'transcendent',needsAugment:'timeGarden',vals:{intervalMs:14000,slow:0.2,share:0.5,cap:4},description:'\'시간 정원\'이 14초마다 열려 안의 적과 투사체를 {slow=80%} 늦춥니다. {text=정원이 닫힐 때 안에 있는 적에게} {text=정원에서 받은 피해의 50%를 다시 줍니다}(적마다 최대 {atk=400%}).'},
   {id:'criticalMass',tree:'titan',name:'임계 질량',tier:'transcendent',needsAugment:'chainReaction',vals:{maxGen:6,radiusStep:0.15,power:0.5,maxPerFrame:12},description:'\'연쇄 폭발\'로 쓰러진 적은 {text=최대 6단계까지 다시 폭발하며} 단계마다 {range}가 +15% 커집니다. 이어지는 폭발은 {atk=50%} 피해를 줍니다.'},
   {id:'silentStorm',tree:'storm',name:'고요한 폭풍',tier:'gold',needsAll:['top','runner'],vals:{graceMs:1500,decayMs:3000,damage:0.15},description:'{text=움직여도} \'팽이\'와 \'질주 칼날\' 효과가 1.5초간 최대치로 유지되고 {text=3초에 걸쳐 사라집니다}. 유지되는 동안 검 피해가 {sword=+15%} 늘어납니다.'},
@@ -626,7 +626,7 @@ const GAMBLER_HIDDEN_ID = '__gambler_hidden__';
 const LEARN_CARDS = SKILLS.map(s=>({id:LEARN_PREFIX+s.id,learn:s.id,tree:'skill',name:s.name,tier:'silver',description:s.description}));
 // Cards that only made sense with QWER keys or skill charges. Kept for old
 // runs and the Lab, never offered.
-const RETIRED = new Set(['turretBlast','turretSwordMerge','sweepAll','wallBang','giantGem','bloodSpellCast','refluxCyclone','centripetal','vacuumSpin','gravityGod','tipFishing','anchorHook','danceTime','auraFishingLine','rootedTop','boomerangPull','parryTaunt','vortexEye','slamPullRim','cycloneTail','eyeOfTyphoon','twin','dashCharge','lastCharge','wallNet','needleReload','xR02','magnetLeap','bloodiedBlade','oathReturn','oathReflect','healSiphon','healerSteal','cloneSight','decoyBackfire','centipedeCut','segmentCut','shieldBreaker','summonerSilence','pullStake','lifeLink','frostShatter','comboRhythm','anchorBlast','chargeBreaker','chargeSnipe','anchorHook','elementReverse','teleportStrike','bloodCraver','mirrorRoom','critInversion','critBlessing','xpBomb','blinkReturn','blinkCharge','decoySwap','perfectTiming','twinBladeMerge','reverseConfuse','slamInterrupt','reverseRewind','turretTeleport','glance','parryPerfectBeat','comboSawWall','wallShotBoost','emergencyBrake','carvedX','igniteFusion','leapSlam','slamPullRim','vortexEye','beatWalk','afterimage','hookStep','houndDash','parryTaunt','shotConductor','magicBullet','mobileZone','zoneDetonate','slowReverse','summonBoost','hazardReversal','smiteStep','decoyMagnet']);
+const RETIRED = new Set(['bodyBlade','bladeStorm','turretBlast','turretSwordMerge','sweepAll','wallBang','giantGem','bloodSpellCast','refluxCyclone','centripetal','vacuumSpin','gravityGod','tipFishing','anchorHook','danceTime','auraFishingLine','rootedTop','boomerangPull','parryTaunt','vortexEye','slamPullRim','cycloneTail','eyeOfTyphoon','twin','dashCharge','lastCharge','wallNet','needleReload','xR02','magnetLeap','bloodiedBlade','oathReturn','oathReflect','healSiphon','healerSteal','cloneSight','decoyBackfire','centipedeCut','segmentCut','shieldBreaker','summonerSilence','pullStake','lifeLink','frostShatter','comboRhythm','anchorBlast','chargeBreaker','chargeSnipe','anchorHook','elementReverse','teleportStrike','bloodCraver','mirrorRoom','critInversion','critBlessing','xpBomb','blinkReturn','blinkCharge','decoySwap','perfectTiming','twinBladeMerge','reverseConfuse','slamInterrupt','reverseRewind','turretTeleport','glance','parryPerfectBeat','comboSawWall','wallShotBoost','emergencyBrake','carvedX','igniteFusion','leapSlam','slamPullRim','vortexEye','beatWalk','afterimage','hookStep','houndDash','parryTaunt','shotConductor','magicBullet','mobileZone','zoneDetonate','slowReverse','summonBoost','hazardReversal','smiteStep','decoyMagnet']);
 AUGMENTS.push(
   {id:'skillSlots6',tree:'skill',name:'여섯 갈래 검술',tier:'prismatic',vals:{cap:6},description:'{text=스킬을 최대 6개까지 얻을 수 있습니다}.'},
   {id:'skillSlots8',tree:'skill',name:'여덟 갈래 검술',tier:'transcendent',vals:{cap:8},description:'{text=스킬을 최대 8개까지 얻을 수 있습니다}.'},
@@ -750,6 +750,7 @@ function available(a,owned,loadout) {
   if (hasOfferConflict(a,owned||[])) return false;
   if (a.needsAugment && ![].concat(a.needsAugment).some(id=>(owned||[]).includes(id))&&!(a.orKit||[]).some(id=>kit.includes(id))) return false;
   if (a.needsAll && !a.needsAll.every(id=>(owned||[]).includes(id))) return false;
+  if (a.vals?.minExtra && modifiers(owned).extraBlades<a.vals.minExtra) return false;
   if (a.vals?.minSwordCrit && modifiers(owned).swordCrit + Number.EPSILON < a.vals.minSwordCrit) return false;
   if (a.id==='bladeSlide'&&rank(owned,'length')<3) return false;
   if (a.needsMove && !kit.some(id=>MOVERS.includes(id))) return false;
@@ -764,7 +765,7 @@ const MOVERS=['dash','blink','markShot'];
 // Status reactions only show up once the kit or an owned augment can apply that status.
 const STATUS_SOURCES={
   stun:['smiteStun','slamLaunch','thrust','crossScar','iaido','freezeWave','critShock','shardMail','sharpTip','chainCollision','preemptiveBump','levelShock','rpsSword','godParry','discoBall','dogWalk','bowlingBall','iceSlide','invulnBell','wallRebound','shadowTrap','goblinClub','wallIntercept','xQ07','horizon','reverseKnockStun','iaidoSpiritBomb','slamInterrupt','russianNeedles','wallPinStun','earthPlant','thousandSpears','comboThrustDash','comboIaidoDash','absoluteZero','elementalist','fireworkBlade','trapReversal','hammerThrow'],
-  slow:['wallChill','slam','sawThrow','exhaust','markShot','freezeWave','gravity','relentless','lilliput','sonicBlast','enemyClash','absoluteZero','frozenGarden','xW02','xE02','xD04','xD05','xF03','iaidoTimeSlow','bladeRain','frostMail','escape','corpseFrost','crescent','comboBlinkSlam','timeGarden','frostlet','fireworkBlade','rainbowPrismBlade','chrono','speedSwitch','elementalist'],
+  slow:['wallChill','endlessScabbard','slam','sawThrow','exhaust','markShot','freezeWave','gravity','relentless','lilliput','sonicBlast','enemyClash','absoluteZero','frozenGarden','xW02','xE02','xD04','xD05','xF03','iaidoTimeSlow','bladeRain','frostMail','escape','corpseFrost','crescent','comboBlinkSlam','timeGarden','frostlet','fireworkBlade','rainbowPrismBlade','chrono','speedSwitch','elementalist'],
   burn:['ignite','wispEscort','emberBloom','elementalist','rainbowPrismBlade','frictionHeat'],
   bleed:['crossScar','bleedingEdge','giantCactus','catSpirit','xQ02','sawBleed','bloodSword','fireworkBlade','rainbowPrismBlade','vitalSplit'],
   lightning:['smite','lightning','stormLord','stormMath','elementalist','staticCharge','slotMachine','blinkLightning','eraOfSmite','rainbowPrismBlade'],
@@ -1074,7 +1075,7 @@ function modifiers(owned) {
   const convertedCrit=has('critConversion'),steady=has('steadyDeal');
   const collected=has('collectorDream')?Math.min(v('collectorDream').max,skipped):0;
   const allCritChance=steady?0:v('keenEye').allChance*n('keenEye')+
-    ['critChain','criticalOpening','bloodPrice'].reduce((sum,id)=>sum+(has(id)?v(id).allChance:0),0)+(convertedCrit?swordCrit:0);
+    ['critChain','criticalOpening','bloodPrice','critStreak','critChainBlast'].reduce((sum,id)=>sum+(has(id)?v(id).allChance:0),0)+(convertedCrit?swordCrit:0);
   const sCounts=synergyCounts(list);
   const synergy={};
   for (let i=0;i<SYNERGIES.length;i++) {
@@ -1205,7 +1206,7 @@ function incomingDamageScale(p) {
     +Number(!!skill.twin)+Number(!!(skill.giant&&mod.own.xW01))
     +(mod.own.nebula&&skill.nebula?AUGMENT_VALS.nebula.count:0)
     +(mod.own.kingsMarch&&skill.kingsMarch?AUGMENT_VALS.kingsMarch.count:0)
-    +Number(!!(mod.own.rainbowKing&&skill.giantRainbow))-Number(!!skill.boomerang);
+    +Number(!!(mod.own.rainbowKing&&skill.giantRainbow));
   return mod.damageTaken*Math.max(0,1-blades*AUGMENT_VALS.ironOrbit.reduction);
 }
 function resolveDamage(p,amount,now) {
