@@ -1856,6 +1856,7 @@ function drawHoundBlades(ctx,owner,x,y,time,reduced){
 // boomerang. `origin` is the world point at the centre of the view.
 function drawDetachedBlades(ctx,me,origin,size,time,reduced){
   const augments=weaponAugments(me.augments||[]);
+  const turretBond=(me.augments||[]).includes('turretBond');
   for(const c of me.blades||[]){
     if(c.x==null||c.houndPhase)continue;
     const x=size.width/2+c.x-origin.x,y=size.height/2+c.y-origin.y,kind=c.blade.includes('/')?c.blade.split('/')[1].split('-')[0]:c.blade.split('-')[0];
@@ -1889,6 +1890,14 @@ function drawDetachedBlades(ctx,me,origin,size,time,reduced){
       ctx.restore();continue;
     }
     if(kind==='turret'){
+      const dx=me.pos.x-c.x,dy=me.pos.y-c.y,distance=Math.hypot(dx,dy);
+      if(turretBond&&distance<=AUGMENT_VALS.turretBond.radius){
+        ctx.save();
+        ctx.strokeStyle='#ffd27b';ctx.lineWidth=2;
+        if(!reduced){ctx.setLineDash([6,5]);ctx.lineDashOffset=-Math.floor(time/80)%11;}
+        ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(dx,dy);ctx.stroke();
+        ctx.restore();
+      }
       if(Number.isFinite(c.until)){
         const dur=c.duration||6000,life=Math.max(0,Math.min(1,(c.until-time)/dur));
         circle(ctx,0,0,24,'rgba(130,225,210,.12)','rgba(130,225,210,.25)',1.5);
@@ -4355,6 +4364,28 @@ function feedback(ctx,camera,width,height,time,reduced){
       paintProcessedEffect(ctx,'bleedDroplet',x+(reduced?0:Math.sin(fx.seed)*elapsed/30),y+(reduced?0:elapsed/25),18,0,{variant,reduced});
     }
     if(fx.type==='kill'&&elapsed<KILL_BURST_MS)drawKillBurst(ctx,fx,x,y,elapsed,reduced);
+    if((fx.type==='aftershock'||fx.type==='quake')&&elapsed<450){
+      const radius=fx.r||AUGMENT_VALS[fx.type].radius,fade=1-elapsed/450;
+      paintProcessedEffect(ctx,'gatekeeperSlam',x,y,radius*2,elapsed,{left:450-elapsed,reduced});
+      circle(ctx,x,y,radius,null,`rgba(197,238,255,${.65*fade})`,2);
+    }
+    if(fx.type==='corpseBlast'&&elapsed<480){
+      paintProcessedEffect(ctx,'bombExplosion',x,y,fx.r*2,elapsed,{left:480-elapsed,reduced});
+      circle(ctx,x,y,fx.r,null,`rgba(246,194,138,${.65*(1-elapsed/480)})`,2);
+    }
+    if(fx.type==='resonanceBell'&&elapsed<500){
+      ctx.save();ctx.translate(x,y);
+      drawResonanceRipple(ctx,{r:fx.r||AUGMENT_VALS.resonanceBell.range,armIn:-elapsed,left:500-elapsed},reduced);
+      paintProcessedEffect(ctx,'invulnBell',0,-24,48,elapsed,{left:500-elapsed,reduced});
+      ctx.restore();
+    }
+    if(fx.type==='flashSlash'&&elapsed<260){
+      const angle=fx.slashAngle||0;
+      paintProcessedEffect(ctx,'spaceRiftSlash',x,y,92,elapsed,{angle:-angle-Math.PI/2,left:260-elapsed,reduced});
+    }
+    if(fx.type==='battleRhythm'&&elapsed<360){
+      paintProcessedEffect(ctx,'criticalImpact',x,y-35,46,elapsed,{left:360-elapsed,reduced});
+    }
     if(!reduced){
       if(['level','shockwave','shield'].includes(fx.type)&&!(fx.bladeContact&&fx.type==='shield')){
         const duration=fx.type==='shockwave'?450:650;
@@ -4371,11 +4402,6 @@ function feedback(ctx,camera,width,height,time,reduced){
           circle(ctx,x,y,70*snap,null,`rgba(255,250,210,${.95*(1-t)})`,5*(1-snap)+1);
         }
         for(let i=0;i<8;i++){const a=(fx.seed||0)+i*TAU/8;ctx.strokeStyle=`rgba(200,160,90,${.7*(1-t)})`;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+Math.cos(a)*30,y+Math.sin(a)*30);ctx.lineTo(x+Math.cos(a+.12)*150*snap,y+Math.sin(a+.12)*150*snap);ctx.lineTo(x+Math.cos(a-.05)*250*snap,y+Math.sin(a-.05)*250*snap);ctx.stroke();}
-      }
-      if(fx.type==='aftershock'&&elapsed<450){
-        // Plain translucent yellow disc that spreads out to the full hit radius, then fades.
-        const t=elapsed/450,ease=1-(1-t)*(1-t),R=AUGMENT_VALS.aftershock.radius;
-        circle(ctx,x,y,R*(.2+.8*ease),`rgba(255,220,70,${.3*(1-t)})`,`rgba(255,235,120,${.85*(1-t)})`,3*(1-t)+1);
       }
       if(fx.type==='exhaust'&&elapsed<EXHAUST_FX_MS){
         const t=elapsed/EXHAUST_FX_MS,fade=1-t,fy=y+18;

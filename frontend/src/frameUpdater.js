@@ -200,6 +200,7 @@ export function hitEffect(hit){
   if(hit.deflect&&!hit.damage)return addEffect('deflect',hit,'');
   if(hit.lightning)addEffect('lightning',{...hit,fromX:hit.fromX,fromY:hit.fromY},'');
   if(hit.shard)addEffect('shard',{...hit,fromX:hit.fromX,fromY:hit.fromY},'');
+  if(hit.aug==='flashSlash')addEffect('flashSlash',hit,'');
   if(hit.shockwave)return addEffect('shockwave',hit,'');
   if(hit.bleed)addEffect('bleed',hit,'');
   else if(hit.crit)addEffect('critical',hit,'');

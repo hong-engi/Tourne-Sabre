@@ -32208,7 +32208,7 @@
         "role": "style"
       }
     ],
-    "reference_context": "여진 · 지각 붕괴 발동에 사용할 지면 파열 그림입니다. 참고판의 기사는 화면 기준 크기와 사용 맥락을 보여 줍니다.",
+    "reference_context": "상단 장면은 게임 픽셀 소재로 재구성한 판정 참고판입니다. 여진은 착지점 반경 170, 지각 붕괴는 칼끝 적중점 반경 110입니다(기본값).",
     "reason": "증강 이펙트 보강 · 원·원반으로만 그려지는 지면 충격을 흙과 돌 파편으로 읽히게 합니다.",
     "frames_description": [
       "중앙의 작은 황토색 쐐기 균열",
@@ -32218,7 +32218,8 @@
     ],
     "prompt": "prompts/386-augment-aftershock-earth-fracture.txt",
     "reference": "references/386-augment-aftershock-earth-fracture.png",
-    "status": "미제작"
+    "status": "미제작",
+    "reference_pinned": true
   },
   {
     "id": "387-augment-corpse-chain-burst",
@@ -32267,7 +32268,7 @@
         "role": "style"
       }
     ],
-    "reference_context": "시체 폭발 · 연쇄 폭발 · 핵폭발 연쇄 발동에 사용할 처치 연쇄 폭발 그림입니다. 참고판의 기사는 화면 기준 크기와 사용 맥락을 보여 줍니다.",
+    "reference_context": "상단 장면은 게임 스프라이트로 재구성한 판정 참고판입니다. 시체 폭발 기본 반경 120, 연쇄 폭발 130, 핵폭발 연쇄는 110으로 시작해 1.3배씩 커집니다.",
     "reason": "증강 이펙트 보강 · 보라색 외곽선으로만 표시되는 처치 폭발에 중심과 폭발 방향을 줍니다. 연쇄 단계별 크기는 게임에서 조절합니다.",
     "frames_description": [
       "바닥 중심의 작은 자주색 불씨",
@@ -32277,7 +32278,8 @@
     ],
     "prompt": "prompts/387-augment-corpse-chain-burst.txt",
     "reference": "references/387-augment-corpse-chain-burst.png",
-    "status": "미제작"
+    "status": "미제작",
+    "reference_pinned": true
   },
   {
     "id": "388-augment-gravity-collapse-burst",
@@ -32326,7 +32328,7 @@
         "role": "style"
       }
     ],
-    "reference_context": "중심 붕괴 · 포탑 중력장 · 중력 우물 발동에 사용할 중력장 소멸 폭발 그림입니다. 참고판의 기사는 화면 기준 크기와 사용 맥락을 보여 줍니다.",
+    "reference_context": "상단 장면은 게임 픽셀 소재로 재구성한 판정 참고판입니다. 포탑과 우물의 종료 폭발은 반경 240입니다(기본값). 중심 붕괴는 밀쳐낸 대상 목록을 공격합니다.",
     "reason": "증강 이펙트 보강 · 중력장 끝 폭발은 얇은 원으로 끝납니다. 안으로 붕괴한 뒤 튕기는 운동을 별도 그림으로 보여 줍니다.",
     "frames_description": [
       "부스러기가 중심으로 달려드는 역소용돌이",
@@ -32336,7 +32338,8 @@
     ],
     "prompt": "prompts/388-augment-gravity-collapse-burst.txt",
     "reference": "references/388-augment-gravity-collapse-burst.png",
-    "status": "미제작"
+    "status": "미제작",
+    "reference_pinned": true
   },
   {
     "id": "389-augment-blink-landing-surge",
@@ -32739,7 +32742,7 @@
         "role": "style"
       }
     ],
-    "reference_context": "과잉 살상 · 치명 연쇄 발동에 사용할 검 피해 전이 그림입니다. 참고판의 기사는 화면 기준 크기와 사용 맥락을 보여 줍니다.",
+    "reference_context": "상단 장면은 게임 픽셀 소재로 재구성한 판정 참고판입니다. 과잉 살상은 거리 제한 없이 가까운 적 최대 둘, 치명 연쇄는 적 타격 범위가 반경 200에 겹치는 대상 최대 둘입니다.",
     "reason": "증강 이펙트 보강 · 검 피해 전이가 벼락과 똑같이 보입니다. 베인 자국에서 옆 적으로 넘어가는 칼날 잔광을 씁니다.",
     "frames_description": [
       "왼쪽에서 사선으로 튀는 백금색 쇳조각",
@@ -32749,7 +32752,8 @@
     ],
     "prompt": "prompts/395-augment-crit-damage-transfer.txt",
     "reference": "references/395-augment-crit-damage-transfer.png",
-    "status": "미제작"
+    "status": "미제작",
+    "reference_pinned": true
   },
   {
     "id": "396-augment-flex-blade-echo",
@@ -33146,7 +33150,7 @@
         "role": "style"
       }
     ],
-    "reference_context": "공명 종소리 발동에 사용할 종소리 공명 그림입니다. 참고판의 기사는 화면 기준 크기와 사용 맥락을 보여 줍니다.",
+    "reference_context": "상단은 게임 스프라이트로 재구성한 참고판입니다. 기사 중심 기본 반경 900에서 적의 몸체가 범위와 겹치면 적용합니다. 일반·정예의 공격 준비를 끊고 보스 예고를 1초 늘립니다.",
     "reason": "증강 이펙트 보강 · 폭탄 그림을 빌려 쓰는 종소리를 차분한 금빛 공명으로 읽히게 합니다.",
     "frames_description": [
       "가운데 짧고 묵직한 황동색 울림",
@@ -33156,7 +33160,8 @@
     ],
     "prompt": "prompts/402-augment-resonance-bell-wave.txt",
     "reference": "references/402-augment-resonance-bell-wave.png",
-    "status": "미제작"
+    "status": "미제작",
+    "reference_pinned": true
   },
   {
     "id": "403-augment-orbit-blade-wave",
@@ -33969,7 +33974,7 @@
         "role": "style"
       }
     ],
-    "reference_context": "섬광 일섬 발동에 사용할 지연 일섬 그림입니다. 참고판의 기사는 화면 기준 크기와 사용 맥락을 보여 줍니다.",
+    "reference_context": "상단은 게임 스프라이트로 재구성한 참고판입니다. 돌진에 맞은 적만 0.5초 뒤 현재 위치에서 한 번 더 맞습니다. 지연 타격의 별도 범위나 추가 대상은 없습니다.",
     "reason": "증강 이펙트 보강 · 지연 뒤 추가 피해가 수치로만 보이는 순간에 들어갈 짧은 검광입니다.",
     "frames_description": [
       "왼쪽에 아주 가는 흰 검집 섬광",
@@ -33979,7 +33984,8 @@
     ],
     "prompt": "prompts/416-augment-flash-iaido-followup.txt",
     "reference": "references/416-augment-flash-iaido-followup.png",
-    "status": "미제작"
+    "status": "미제작",
+    "reference_pinned": true
   },
   {
     "id": "417-augment-needle-special-tip",

@@ -1125,7 +1125,8 @@ class EnemyArena {
     return amount;
   }
   conditionalCrit(player,mod,e,now) {
-    const opening=mod.own.criticalOpening&&(e.stunUntil>now||e.skSlowUntil>now||e.exhaustUntil>now)?V.criticalOpening.chance:0;
+    const slowed=(e.skSlowUntil>now&&e.skSlow<1)||e.exhaustUntil>now||e.fieldSlowed||(e.overheated&&e.burnUntil>now);
+    const opening=mod.own.criticalOpening&&(e.stunUntil>now||slowed)?V.criticalOpening.chance:0;
     const missing=player.hpmax>0?Math.max(0,1-player.hp/player.hpmax):0;
     const sk=this.attackState.get(String(player._id))?.sk;
     const persist=(mod.own.persistentAim&&sk&&sk.persistCrit)||0;
@@ -1200,16 +1201,6 @@ class EnemyArena {
     }
     const killer=credit&&this.playerInfo.get(credit),mod=killer?modifiers(killer.augments):null;
     if (mod?.own.anomalyTamer&&info.flags?.aug!=='anomalyTamer') this.tameVariant(e,killer,now);
-    if (mod?.own.battleRhythm) {
-      const state=this.combatState(credit,killer.lv),v=V.battleRhythm;
-      const kills=(state.battleRhythmKills||[]).filter(k=>now-k.at<=v.windowMs&&k.id!==e.id);
-      kills.push({at:now,id:e.id});
-      if (kills.length>=v.kills) {
-        state.battleRhythmUntil=now+v.durationMs;
-        kills.length=0;
-      }
-      state.battleRhythmKills=kills;
-    }
     const summoned=/(^|\/)(turret|clone)-\d+/.test(String(info.blade||(info.flags&&info.flags.blade)||'')),boost=mod?.own.summonBoost&&summoned?1+V.summonBoost.power:1;
     info={...info,killBoost:boost};
     // A bomber cut down before its fuse runs out is defused: no blast.
@@ -1263,7 +1254,7 @@ class EnemyArena {
       const dScale=demo>=2?mod.explosionDamageScale:1,rScale=demo>=2?mod.explosionRadiusScale:1;
       const pwr=(chainGen>1?(mod.own.criticalMass?V.criticalMass.power:V.chainReaction.secondPower):V.chainReaction.power)*boost,rad=Math.round(V.chainReaction.radius*rScale*(chainGen>1&&mod.own.criticalMass?1+(chainGen-1)*V.criticalMass.radiusStep:1));
       const amount=Math.round(stats(killer.lv||1,killer.augments,killer.difficulty,killer.mode==='pvp').damage*mod.damageScale*pwr*dScale);
-      if (r) r.hits.push({id:`${e.id}-chain`,x:e.x,y:e.y,damage:0,burst:'corpse'});
+      if (r) r.hits.push({id:`${e.id}-chain`,x:e.x,y:e.y,damage:0,burst:'corpseBlast',r:rad});
       for (const other of [...this.enemies]) if (other!==e && other.hp>0 && Math.hypot(other.x-e.x,other.y-e.y)<rad+other.r) {
         this.damageEnemy(other,amount,credit,{flags:{shock:true,aug:`chain${chainGen}`}},now);
         if (demo>=4&&other.hp>0) this.applyDemoHit(other,{owner:credit},mod,now);
@@ -1275,7 +1266,7 @@ class EnemyArena {
       const demo=mod.synergy?.demolitionist||0,dScale=demo>=2?mod.explosionDamageScale:1,rScale=demo>=2?mod.explosionRadiusScale:1;
       const rad=Math.round(V.corpseBomb.radius*rScale);
       const amount=Math.round(stats(killer.lv||1,killer.augments,killer.difficulty,killer.mode==='pvp').damage*mod.damageScale*mod.corpseBomb*boost*dScale);
-      if (r) r.hits.push({id:e.id,x:e.x,y:e.y,damage:0,burst:'corpse'});
+      if (r) r.hits.push({id:e.id,x:e.x,y:e.y,damage:0,burst:'corpseBlast',r:rad});
       for (const other of this.enemies) if (other!==e && other.hp>0 && Math.hypot(other.x-e.x,other.y-e.y)<rad) {
         this.damageEnemy(other,amount,credit,{flags:{shock:true,aug:'corpse'}},now);
         if (demo>=4&&other.hp>0) this.applyDemoHit(other,{owner:credit},mod,now);
@@ -2754,6 +2745,7 @@ class EnemyArena {
       if (mod.synergy?.summoner>=9) {sk.summonPoses=sumPoses;sk.summonPosesAt=now;}
     }
     if (mod.own.lightTrail) this.lightSegment(player,state,mod,blades,now);
+    const bondedTurrets=new Set();
     if (mod.own.lifeLink || kitFor(player).includes('turret') || (state.sk && state.sk.liveTurrets && state.sk.liveTurrets.length)) {
       const pts=[],seenTurrets=new Map();
       for (const [name,poses] of blades) {
@@ -2761,6 +2753,7 @@ class EnemyArena {
         if (q&&Number.isFinite(q.x)&&Number.isFinite(q.y)) {
           pts.push({x:q.x,y:q.y});
           seenTurrets.set(name,{x:q.x,y:q.y});
+          if (mod.own.turretBond&&Math.hypot(q.x-player.x,q.y-player.y)<=V.turretBond.radius) bondedTurrets.add(name);
         }
       }
       if (mod.own.lifeLink) this.sk(state).turrets={at:now,pts};
@@ -2813,6 +2806,8 @@ class EnemyArena {
       const tip=tipBlade&&(localY<weapon.tipY+visibleLength*(mod.own.tipMastery?V.tipMastery.tipZone:.2)||(mod.own.dualTip&&handleAt(V.dualTip.portion))||(mod.own.tipBindGravity&&mod.gravity&&distance<V.gravity.radius+e.r));
       const handle=mod.own.handleStrike&&handleAt(V.handleStrike.portion);
       let factor=caster?(turret?TURRET_DAMAGE*endlessFactor(mod)*(mod.own.workshopHeart?1+V.workshopHeart.bonus:1):1)*(turret&&(skill.thrust||skill.dash||skill.giant)?V.turretCommand.skillPower:1)*(skill.thrust ? skillDefs.thrust.damageScale*mod.pierce : skill.dash ? skillDefs.dash.damageScale*mod.momentumDamage : skill.giant ? skillDefs.giant.damageScale : 1):pose.power;
+      if (blade==='main'&&bondedTurrets.size) factor*=1+V.turretBond.knightDamage;
+      if (turret&&bondedTurrets.has(blade)) factor*=1+V.turretBond.turretDamage;
       if (caster && skill.twin && kitFor(player).includes('twinBlade')) factor*=mod.own.twinBladeMerge?V.twinBladeMerge.damageScale:mod.twinScale||(skillDefs.twinBlade.damageScale??1);
       if (caster&&skill.whirl&&!skill.thrust&&!skill.dash) factor*=skillDefs.reverse.damageScale*(mod.own.merryGoRound?V.merryGoRound.damageScale:1);
       if (caster&&mod.top) factor*=1+Math.max(0,Math.min(1,Number(skill.top)||0))*V.top.bonus;
@@ -2999,6 +2994,16 @@ class EnemyArena {
       if (landed&&breaker&&hitTarget.hp>0&&hitTarget.tier!=='boss'&&hitTarget.tier!=='elite') this.cancelDash(hitTarget,now);
       if (landed&&caster&&mod.own.sweepAll&&(skill.thrust||skill.dash)) this.sweepCount(this.sk(ownerState),skill.thrust?'thrust':'dash',skill.thrust?pose.thrustToken:pose.dashToken,[hitTarget],now);
       if (landed&&sword&&mod.own.decisiveHit) ownerState.decisiveHits=guaranteed?0:(ownerState.decisiveHits||0)+1;
+      if (landed>0&&sword&&mod.own.battleRhythm) {
+        const v=V.battleRhythm,hits=(ownerState.battleRhythmHits||[]).filter(at=>now-at<=v.windowMs);
+        hits.push(now);
+        if (hits.length>=v.hits) {
+          if (!(ownerState.battleRhythmUntil>now)) this.reward(id).hits.push({id:`rhythm-${++this.sequence}`,x:player.x,y:player.y,damage:0,burst:'battleRhythm'});
+          ownerState.battleRhythmUntil=now+v.durationMs;
+          hits.length=0;
+        }
+        ownerState.battleRhythmHits=hits;
+      }
       if (landed&&solid&&mod.own.centripetal&&e.hp>0&&!(TYPES[e.type].fixed||e.fixed)&&e.type!=='segment') {
         const gapX=origin.x-e.x,gapY=origin.y-e.y,gap=Math.hypot(gapX,gapY)||1;
         const step=Math.min(pose.sw_h*V.centripetal.pull*this.domScale(id,mod)*(e.tier==='boss'?.35:1),Math.max(0,gap-(player.r||25)-(e.r||0)));
@@ -3058,7 +3063,7 @@ class EnemyArena {
       }
       if (basicSword&&landed>0&&e.hp>0&&invMass>0&&!DASH_PHASES.has(e.phase)) {
         const massScale=invMass<1?Math.sqrt(invMass):invMass;
-        const push=PLAYER_BASE.knockback*massScale*(mod.own.halfGreatsword?V.halfGreatsword.knockback:1);
+        const push=PLAYER_BASE.knockback*massScale*(mod.own.halfGreatsword?V.halfGreatsword.knockback:1)*(mod.own.heavySwing?V.heavySwing.pushScale:1);
         e.pushVx=(e.pushVx||0)+dx/distance*push;
         e.pushVy=(e.pushVy||0)+dy/distance*push;
         if(e.phase==='hunt'&&e.tier!=='boss')e.basicSwordRecoilUntil=now+BASIC_SWORD_RECOIL_MS;
@@ -3116,7 +3121,7 @@ class EnemyArena {
         if (mod.own.thunderLedger) state.stormHits+=targets.length;
       }
       if (caster && mod.quake && skill.giant && tip) {
-        this.reward(id).hits.push({id:e.id,x:at.x,y:at.y,damage:0,shockwave:true});
+        this.reward(id).hits.push({id:e.id,x:at.x,y:at.y,r:V.quake.radius,damage:0,burst:'quake'});
         this.enemies.forEach(other=>{
           if (other.id!==e.id && other.hp>0 && Math.hypot(other.x-at.x,other.y-at.y)<V.quake.radius) this.damageEnemy(other,Math.round(base*V.quake.power),id,{flags:{shock:true}},now);
         });
@@ -3432,7 +3437,7 @@ class EnemyArena {
     if (depth>v.chains) return;
     const demo=mod.synergy?.demolitionist||0,dScale=demo>=2?mod.explosionDamageScale:1,rScale=demo>=2?mod.explosionRadiusScale:1;
     const k=v.scale**depth,radius=v.radius*k*rScale,amount=Math.round(stats(killer.lv||1,killer.augments,killer.difficulty,killer.mode==='pvp').damage*mod.damageScale*v.power*k*boost*dScale),r=this.reward(credit);
-    if (r) r.hits.push({id:`${e.id}-nuke`,x:e.x,y:e.y,damage:0,burst:'corpse'});
+    if (r) r.hits.push({id:`${e.id}-nuke`,x:e.x,y:e.y,damage:0,burst:'corpseBlast',r:radius});
     for (const other of [...this.enemies]) if (other!==e&&other.hp>0&&Math.hypot(other.x-e.x,other.y-e.y)<radius+other.r) {
       this.damageEnemy(other,amount,credit,{critRolled:true,flags:{shock:true,aug:'nuke',nuke:depth}},now);
       if (demo>=4&&other.hp>0) this.applyDemoHit(other,{owner:credit},mod,now);
@@ -3555,7 +3560,7 @@ class EnemyArena {
     const radius=spec.radius*(charged?V.chargedSlam.radiusScale:1)*(isSlam&&mod.own.wideSlam?1+V.wideSlam.radius:1);
     const reach=demo>=2?Math.round(radius*rScale):radius,power=(follow?V.followingAftershock.power:spec.power)*(charged?V.chargedSlam.damageScale:1)*dScale;
     let hits=0;
-    this.reward(id).hits.push({id:burst.kind,x:burst.x,y:burst.y,damage:0,burst:burst.kind,...(isSlam&&mod.own.xR03?{center:true}:{})});
+    this.reward(id).hits.push({id:burst.kind,x:burst.x,y:burst.y,r:reach,damage:0,burst:burst.kind,...(isSlam&&mod.own.xR03?{center:true}:{})});
     for (const e of [...this.enemies]) {
       if (!(e.hp>0)) continue;
       const dx=e.x-burst.x,dy=e.y-burst.y,distance=Math.hypot(dx,dy);

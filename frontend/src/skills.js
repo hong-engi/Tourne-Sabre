@@ -1287,7 +1287,6 @@ export function updateWeapon(player,now,dt,serverTime=Date.now()) {
   while (s.aftershocks.length && now>=s.aftershocks[0].at) {
     const {x,y}=s.aftershocks.shift();
     s.bursts.push({kind:'aftershock',x,y});
-    s.events.push(mod.own.followingAftershock?{type:'aftershock',x:player.pos.x,y:player.pos.y}:{type:'aftershock',x,y});
   }
   player.hpCapRatio=mod.hpCapRatio;
   player.combatState={giant,fast,thrust,whirl,whirlLast:whirl&&!!mod.own.xQ01&&!mod.own.merryGoRound&&now-(s.castAt.reverse??now)>=revTotalMs-revMs,ghost:ghost||book.phase,ignite,bloodFuel:now<(s.spellUntil.bloodFuel||0),aoeStore:mod.own.aoeAbsorb?s.aoeStore||0:0,twin,dash:dashing,reverseToken:s.reverseToken,dashInvulnerable,top:mod.top?Math.round(s.topCharge*100)/100:0,primed,rootedTop:!!(mod.own.rootedTop&&topStill&&(s.topHoldMs||0)>=V.rootedTop.holdMs),stepOff,rainbow:!!(mod.own.rainbowKing||mod.own.rainbowPrismBlade),tipGlow:!!(mod.tip||mod.quake||mod.own.critTip||mod.own.tipWatch),...aug.flags,...(mod.own.focusArc&&s.edge?{edge:true}:{})};
@@ -1418,6 +1417,11 @@ export function updateWeapon(player,now,dt,serverTime=Date.now()) {
       const orbitR=mod.own.turretSwordMerge?Math.max(v.orbitRadius,155):v.orbitRadius;
       const tx=player.pos.x+Math.cos(a)*orbitR,ty=player.pos.y+Math.sin(a)*orbitR,gap=Math.hypot(tx-t.x,ty-t.y),step=Math.min(gap,v.followSpeed*dt*Math.max(1,gap/orbitR));
       if (gap>1) {t.x+=(tx-t.x)/gap*step;t.y+=(ty-t.y)/gap*step;}
+    } else if (mod.own.turretMarch&&!chased&&distFromOwner>V.turretMarch.stopRadius) {
+      const v=V.turretMarch;
+      const step=Math.min(distFromOwner-v.stopRadius,v.moveSpeed*dt)/distFromOwner;
+      t.x+=(player.pos.x-t.x)*step;
+      t.y+=(player.pos.y-t.y)*step;
     }
     copy.augments=player.augments;copy.hp=player.hp;copy.lv=player.lv;
     copy.skills.bloodlust=[...s.bloodlust];

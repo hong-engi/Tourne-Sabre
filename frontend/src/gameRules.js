@@ -47,18 +47,18 @@ const DEFAULT_STACK = 3;
 const AUGMENTS = [
   {id:'lightWrist',tree:'storm',name:'가벼운 손목',tier:'silver',vals:{movement:.1,conversion:.5,maxSpin:.15},description:'{speed=+10%} 빨라집니다. 늘어난 {speed}의 {text=절반만큼 검이 빨리 돌며}, 최대 {spin=+15%}까지 빨라집니다.'},
   {id:'bloodiedBlade',tree:'titan',name:'피 묻은 칼날',tier:'silver',vals:{length:.05,durationMs:4000,maxStacks:5},description:'적을 처치할 때마다 4초 동안 검이 {len=+5%} 길어집니다. 최대 5회 중첩됩니다.'},
-  {id:'heavySwing',tree:'titan',name:'묵직한 한 방',tier:'silver',vals:{spinCut:.075,damage:.15},description:'검 회전이 {spin=-7.5%} 느려지는 대신 검 피해가 {sword=+15%} 늘어납니다.'},
+  {id:'heavySwing',tree:'titan',name:'묵직한 한 방',tier:'silver',vals:{spinCut:.075,damage:.15,pushScale:1.6},description:'검 회전이 {spin=-7.5%} 느려지는 대신 검 피해가 {sword=+15%} 늘어납니다. {text=기본 회전 검에 맞은 적을 60% 더 세게 밀어냅니다}.'},
   {id:'ironOrbit',tree:'resolve',name:'철벽 궤도',tier:'gold',vals:{reduction:.03},description:'{text=내 주위를 도는 검 1자루당} 피해를 {guard=3%} 방어합니다.'},
   {id:'closeCombat',tree:'titan',name:'초근접 전투',tier:'silver',vals:{scale:1.25},description:'{text=검의 안쪽 절반으로} 적을 맞히면 {sword=1.25배} 피해를 줍니다.'},
   {id:'overloadSpin',tree:'storm',name:'과부하 회전',tier:'gold',vals:{spin:.07},description:'{text=재사용 대기 중인 스킬 1개당} 검이 {spin=+7%} 빨리 돕니다.'},
-  {id:'decisiveHit',tree:'titan',name:'확정된 일격',tier:'silver',vals:{hits:8},description:'{text=검이 8번 적중할 때마다} 다음 검 적중이 {crit=치명타}로 들어갑니다.'},
-  {id:'criticalOpening',tree:'titan',name:'치명적 틈새',tier:'gold',vals:{chance:.15},description:'{text=기절하거나 느려진 적}에게는 치명타 확률이 {crit=+15%} 높아집니다.'},
+  {id:'decisiveHit',tree:'titan',name:'확정된 일격',tier:'silver',vals:{hits:8,chance:.05},description:'검 치명타 확률이 {swordCrit=+5%} 높아집니다. {text=검이 8번 적중할 때마다} 다음 검 적중이 {crit=치명타}로 들어갑니다.'},
+  {id:'criticalOpening',tree:'titan',name:'치명적 틈새',tier:'gold',vals:{chance:.15,allChance:.05},description:'치명타 확률이 {crit=+5%} 높아집니다. {text=기절하거나 느려진 적}에게는 치명타 확률이 {crit=+15%} 더 높아집니다.'},
   {id:'bleedingEdge',tree:'titan',name:'핏빛 칼날',tier:'gold',vals:{chance:.075,power:.15,durationMs:3000},description:'{swordCrit=+7.5%}. 검 {crit}에 맞은 적은 {text=3초 동안 매초} {atk=15%}에 해당하는 {text=출혈 피해}를 받습니다.'},
   {id:'critHarvest',tree:'storm',name:'치명타 수확',tier:'silver',vals:{chance:.15,refundMs:150},description:'{swordCrit=+15%}를 얻습니다. \n{swordCrit=}가 적중하면 {cd}가 {text=가장 많이 남은 스킬}이 {cd=-0.15초} 줄어듭니다.'},
   {id:'overkill',tree:'titan',name:'과잉 살상',tier:'prismatic',vals:{power:.35,targets:2},description:'적을 처치할 때 {text=초과 피해의 35%}를 {text=가장 가까운 적 최대 2명}에게 나눠 줍니다. 튕긴 피해는 이 효과를 다시 발동시키지 않습니다.'},
   {id:'deathSentence',tree:'titan',name:'사형 선고',tier:'silver',vals:{hpBelow:.5,damage:1.25},description:'{hp} {text=50% 이하인 보스나 정예}에게 {damage=1.25배} 피해를 줍니다.'},
-  {id:'battleRhythm',tree:'titan',name:'전투의 리듬',tier:'gold',vals:{windowMs:3000,kills:3,durationMs:4000,damage:.15},description:'{text=3초 안에 서로 다른 적 3명을 처치}하면 4초 동안 주는 피해가 {damage=+15%} 늘어납니다.'},
-  {id:'bloodPrice',tree:'titan',name:'피의 대가',tier:'gold',vals:{hpStep:.1,chance:.02},description:'잃은 {hp} {text=10%마다} 치명타 확률이 {crit=+2%} 높아집니다.'},
+  {id:'battleRhythm',tree:'titan',name:'전투의 리듬',tier:'gold',vals:{windowMs:5000,hits:3,durationMs:4000,damage:.15},description:'{text=5초 안에 검을 3번 적중시키면} 4초 동안 주는 피해가 {damage=+15%} 늘어납니다. 같은 적을 계속 맞혀도 발동합니다.'},
+  {id:'bloodPrice',tree:'titan',name:'피의 대가',tier:'gold',vals:{hpStep:.1,chance:.02,allChance:.05},description:'치명타 확률이 {crit=+5%} 높아집니다. 잃은 {hp} {text=10%마다} 치명타 확률이 {crit=+2%} 더 높아집니다.'},
   {id:'spin',tree:'storm',name:'날쌘 궤도',tier:'silver',stack:true,max:99,vals:{speed:.15},description:'검이 {spin=+15%} 빨리 돕니다.'},
   {id:'haste',tree:'storm',name:'신속한 시전',tier:'silver',stack:true,max:99,vals:{cooldownCut:.05},description:'모든 스킬의 재사용 대기시간이 {cd=5%} 감소합니다.'},
   {id:'top',tree:'storm',name:'팽이',tier:'silver',vals:{bonus:.5,stillSpeed:20,rampMs:1500,decayMs:5000},description:'{text=가만히 서 있으면} 1.5초에 걸쳐 {text=검 회전과 주는 피해가 1.5배}로 늘어납니다. 움직이면 5초에 걸쳐 사라집니다.'},
@@ -83,7 +83,7 @@ const AUGMENTS = [
   {id:'pursuit',tree:'lance',name:'추격 찌르기',tier:'silver',requires:'thrust',vals:{cooldownCut:.05,durationMs:3000,movement:1.5},description:'\'찌르기\'를 쓰면 {text=3초 동안} {speed=1.5배} 빨라집니다. 찌르기의 재사용 대기시간이 {cd=5%} 감소합니다.'},
   {id:'pursuitDash',tree:'lance',name:'추격 돌진',tier:'silver',requires:'dash',vals:{cooldownCut:.05,durationMs:3000,movement:1.5},description:'\'돌진 베기\'를 쓰면 {text=3초 동안} {speed=1.5배} 빨라집니다. 돌진 베기의 재사용 대기시간이 {cd=5%} 감소합니다.'},
   {id:'execute',tree:'lance',name:'처형',tier:'silver',requires:'thrust',vals:{charges:1,refundPct:.3},description:'\'찌르기\'로 {text=적을 처치할 때마다} 찌르기의 남은 재사용 대기시간이 {cd=30%} 감소합니다.'},
-  {id:'riposte',tree:'lance',name:'반격',tier:'silver',vals:{taken:.75,cooldownMs:5000,windowMs:1000,damage:1.5},description:'{text=적에게 맞는 순간} 그 피해를 {guard=25%} 방어하고 {text=1초 동안} {damage=1.5배} 피해를 줍니다. 5초마다 발동할 수 있습니다.'},
+  {id:'riposte',tree:'lance',name:'반격',tier:'silver',vals:{taken:.75,cooldownMs:5000,windowMs:1000,damage:1.5},description:'{text=적에게 맞는 순간} 그 피해를 {guard=25%} 방어하고 {text=1초 동안 내 기본 검과 검 포탑의 기본 검으로} {sword=1.5배} 피해를 줍니다. 5초마다 발동할 수 있습니다.'},
   {id:'spoils',tree:'resolve',name:'전리품',tier:'silver',vals:{shield:.01,max:.1,ms:5000},description:'{text=적을 처치할 때마다} 5초 동안 {shield=1%}를 얻습니다({text=최대 10%}).'},
   {id:'thorns',tree:'resolve',name:'가시 갑옷',tier:'gold',vals:{power:.75,contactTaken:.2,contactKnockback:.2},description:'{text=적과 부딪히면} 충돌 피해를 {guard=80%} 방어하고 {text=80% 덜 밀려납니다}. 부딪힌 적에게 {atk=75%} 피해를 되돌려 줍니다.'},
   {id:'untouchable',tree:'resolve',name:'불가침',tier:'gold',vals:{gap:5},description:'{text=돌진 중인 적을 제외}하면 적을 밀어내 간격을 유지하고, 서로 {text=접촉 피해를 주고받지 않습니다}.'},
@@ -96,7 +96,7 @@ const AUGMENTS = [
   {id:'critEdge',tree:'lance',name:'치명 검식',tier:'silver',vals:{chance:.1},description:'검 치명타 확률이 {swordCrit=+10%} 높아집니다.'},
   {id:'keenEye',tree:'lance',name:'날카로운 눈',tier:'silver',stack:true,max:3,vals:{allChance:.05},description:'모든 피해 치명타 확률이 {crit=+5%} 높아집니다.'},
   {id:'heavyCrit',tree:'titan',name:'급소 가격',tier:'silver',vals:{chance:.05,critDamage:.13},description:'검 치명타 확률이 {swordCrit=+5%} 높아지고 치명타 피해가 {critDmg=+13%} 늘어납니다.'},
-  {id:'critTip',tree:'lance',name:'칼끝 급소',tier:'silver',vals:{chance:.15},description:'{text=칼날 끝부분으로} 적을 맞히면 검 치명타 확률이 {swordCrit=+15%} 높아집니다.'},
+  {id:'critTip',tree:'lance',name:'칼끝 급소',tier:'silver',vals:{chance:.15,baseChance:.05},description:'검 치명타 확률이 {swordCrit=+5%} 높아집니다. {text=칼날 끝부분으로} 적을 맞히면 검 치명타 확률이 {swordCrit=+15%} 더 높아집니다.'},
   {id:'critThrust',tree:'lance',name:'정밀 찌르기',tier:'gold',requires:'thrust',vals:{cooldownCut:.3},description:'\'찌르기\'가 {text=확정} {crit}로 들어갑니다. 찌르기의 재사용 대기시간이 {cd=30%} 감소합니다.'},
   {id:'breather',tree:'resolve',name:'숨 고르기',tier:'silver',vals:{regen:.03},description:'{text=체력 재생이 3배}가 됩니다.'},
   
@@ -626,7 +626,7 @@ const GAMBLER_HIDDEN_ID = '__gambler_hidden__';
 const LEARN_CARDS = SKILLS.map(s=>({id:LEARN_PREFIX+s.id,learn:s.id,tree:'skill',name:s.name,tier:'silver',description:s.description}));
 // Cards that only made sense with QWER keys or skill charges. Kept for old
 // runs and the Lab, never offered.
-const RETIRED = new Set(['sweepAll','wallBang','giantGem','bloodSpellCast','refluxCyclone','centripetal','vacuumSpin','gravityGod','tipFishing','anchorHook','danceTime','auraFishingLine','rootedTop','boomerangPull','parryTaunt','vortexEye','slamPullRim','cycloneTail','eyeOfTyphoon','twin','dashCharge','lastCharge','wallNet','needleReload','xR02','magnetLeap','bloodiedBlade','oathReturn','oathReflect','healSiphon','healerSteal','cloneSight','decoyBackfire','centipedeCut','segmentCut','shieldBreaker','summonerSilence','pullStake','lifeLink','frostShatter','comboRhythm','anchorBlast','chargeBreaker','chargeSnipe','anchorHook','elementReverse','teleportStrike','bloodCraver','mirrorRoom','critInversion','critBlessing','xpBomb','blinkReturn','blinkCharge','decoySwap','perfectTiming','twinBladeMerge','reverseConfuse','slamInterrupt','reverseRewind','turretTeleport','glance','parryPerfectBeat','comboSawWall','wallShotBoost','emergencyBrake','carvedX','igniteFusion','leapSlam','slamPullRim','vortexEye','beatWalk','afterimage','hookStep','houndDash','parryTaunt','shotConductor','magicBullet','mobileZone','zoneDetonate','slowReverse','summonBoost','hazardReversal','smiteStep','decoyMagnet']);
+const RETIRED = new Set(['turretBlast','turretSwordMerge','sweepAll','wallBang','giantGem','bloodSpellCast','refluxCyclone','centripetal','vacuumSpin','gravityGod','tipFishing','anchorHook','danceTime','auraFishingLine','rootedTop','boomerangPull','parryTaunt','vortexEye','slamPullRim','cycloneTail','eyeOfTyphoon','twin','dashCharge','lastCharge','wallNet','needleReload','xR02','magnetLeap','bloodiedBlade','oathReturn','oathReflect','healSiphon','healerSteal','cloneSight','decoyBackfire','centipedeCut','segmentCut','shieldBreaker','summonerSilence','pullStake','lifeLink','frostShatter','comboRhythm','anchorBlast','chargeBreaker','chargeSnipe','anchorHook','elementReverse','teleportStrike','bloodCraver','mirrorRoom','critInversion','critBlessing','xpBomb','blinkReturn','blinkCharge','decoySwap','perfectTiming','twinBladeMerge','reverseConfuse','slamInterrupt','reverseRewind','turretTeleport','glance','parryPerfectBeat','comboSawWall','wallShotBoost','emergencyBrake','carvedX','igniteFusion','leapSlam','slamPullRim','vortexEye','beatWalk','afterimage','hookStep','houndDash','parryTaunt','shotConductor','magicBullet','mobileZone','zoneDetonate','slowReverse','summonBoost','hazardReversal','smiteStep','decoyMagnet']);
 AUGMENTS.push(
   {id:'skillSlots6',tree:'skill',name:'여섯 갈래 검술',tier:'prismatic',vals:{cap:6},description:'{text=스킬을 최대 6개까지 얻을 수 있습니다}.'},
   {id:'skillSlots8',tree:'skill',name:'여덟 갈래 검술',tier:'transcendent',vals:{cap:8},description:'{text=스킬을 최대 8개까지 얻을 수 있습니다}.'},
@@ -1069,11 +1069,12 @@ function modifiers(owned) {
   // v: an augment's own coefficients (its `vals`, editable in the Lab).
   // cut: each stack of a cooldownCut augment multiplies by (1 - cut).
   const v=id=>AUGMENT_VALS[id],cut=id=>(1-v(id).cooldownCut)**n(id),scale=(id,key)=>has(id)?v(id)[key]:1;
-  const swordCrit=v('critEdge').chance*n('critEdge')+
-    ['heavyCrit','critBurst','critLord','critShock','critHeal','weakSpot','bleedingEdge','critHarvest','overCrit','rapierForm'].reduce((sum,id)=>sum+(has(id)?v(id).chance:0),0);
+  const swordCrit=v('critEdge').chance*n('critEdge')+(has('critTip')?v('critTip').baseChance:0)+
+    ['heavyCrit','critBurst','critLord','critShock','critHeal','weakSpot','bleedingEdge','critHarvest','overCrit','rapierForm','decisiveHit'].reduce((sum,id)=>sum+(has(id)?v(id).chance:0),0);
   const convertedCrit=has('critConversion'),steady=has('steadyDeal');
   const collected=has('collectorDream')?Math.min(v('collectorDream').max,skipped):0;
-  const allCritChance=steady?0:v('keenEye').allChance*n('keenEye')+(has('critChain')?v('critChain').allChance:0)+(convertedCrit?swordCrit:0);
+  const allCritChance=steady?0:v('keenEye').allChance*n('keenEye')+
+    ['critChain','criticalOpening','bloodPrice'].reduce((sum,id)=>sum+(has(id)?v(id).allChance:0),0)+(convertedCrit?swordCrit:0);
   const sCounts=synergyCounts(list);
   const synergy={};
   for (let i=0;i<SYNERGIES.length;i++) {

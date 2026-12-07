@@ -657,7 +657,7 @@ const methods={
       for (const t of kept) if (now>=(t.nextSlamAt||0)) {
         t.nextSlamAt=now+v.intervalMs;
         const c=this.ctxAt(player,id,sk,mod,now,t,0,-1);
-        this.addZone(c,'turret',{look:'turret',shape:'circle',at:'self',r:v.radius,power:v.power,tag:'slam'});
+        this.addZone(c,'turret',{look:'turretDrop',shape:'circle',at:'self',r:v.radius,power:v.power,tag:'slam'});
       }
     }
     if (mod.own.turretLink&&kept.length>=2&&now>=(sk.nextTurretLinkAt||0)) {
@@ -667,7 +667,7 @@ const methods={
         const ti=kept[i],tj=kept[j],dx=tj.x-ti.x,dy=tj.y-ti.y,len=Math.hypot(dx,dy);
         if (len>1) {
           const c=this.ctxAt(player,id,sk,mod,now,ti,dx/len,dy/len);
-          this.addZone(c,'turret',{look:'turret',shape:'line',at:'self',len,w:v.width,power:v.power,last:v.intervalMs,tag:'link'});
+          this.addZone(c,'turret',{look:'lightningLink',shape:'line',at:'self',len,w:v.width,power:v.power,last:v.intervalMs,tag:'link'});
         }
       }
     }
@@ -3250,7 +3250,7 @@ const methods={
       if (bosses.has(h.sourceId)&&!h.bellDelayed) {h.bellDelayed=true;h.armAt+=v.bossDelayMs;h.until+=v.bossDelayMs;}
       return true;
     });
-    this.reward(id).hits.push({id:`bell-${++this.sequence}`,x:player.x,y:player.y,damage:0,burst:'crit'});
+    this.reward(id).hits.push({id:`bell-${++this.sequence}`,x:player.x,y:player.y,damage:0,burst:'resonanceBell',r:v.range});
   },
   // 도박사의 상자: opening one gives a random pick of heal, damage buff or experience.
   openChest(p,now,orb){
