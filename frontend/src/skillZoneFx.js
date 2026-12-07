@@ -1783,9 +1783,15 @@
   def('windPath',reuse({line:windLine}));
   def('emergencyBrake',reuse({boom:{key:'bombExplosion',filter:'hue-rotate(190deg) saturate(.55) brightness(1.35)'}}));
   def('overflowingCup',{tint:VIOLET,draw:circleOnly(instantDisc)});
-  def('eraOfIaido eraOfCross',{draw:plain});
-  def('titanSteps',reuse({boom:{key:'gatekeeperSlam'}}));
-  def('cannonCorpse',reuse({boom:{key:'bombExplosion'}}));
+  def('eraOfIaido eraOfCross tipMastery',{draw:plain});
+  def('titanSteps',{tint:GOLD,draw:circleOnly(instantDisc)});
+  def('cannonCorpse',{tint:'255,140,120',draw:circleOnly(instantDisc)});
+  def('cannonCorpseFlight',{draw:circleOnly(q=>{
+    const {ctx,r,z,reduced}=q;
+    const spin=(z.angle||0)+(reduced?0:q.t.active/55);
+    if (!q.paintArt?.(ctx,z.corpseType,0,0,r*2,spin,.9)) q.paintArt?.(ctx,'skeleton',0,0,r*2,spin,.9);
+    arc(ctx,r,0,TAU,q.ink(.48),1.5);
+  })});
   def('turretBlast',reuse({boom:{key:'bombExplosion'}}));
   def('slashArc',reuse({line:function(q,f){slashArcLine(q,f,false);}}));
   def('rewindSlash',reuse({line:function(q,f){slashArcLine(q,f,true);}}));
@@ -1840,6 +1846,7 @@
   def('bladeRain',{draw:circleOnly(bladeRainCircle)});
   def('gravityWell turretWell',{tint:VIOLET,draw:circleOnly(wellCircle)});
   def('wellEnd',{tint:VIOLET,draw:generic});
+  def('gravityTargetEnd doomReserve',{tint:VIOLET,draw:circleOnly(instantDisc)});
   def('sanctuary',{draw:circleOnly(sanctuaryCircle)});
   def('timeGarden',{draw:circleOnly(function(q){gardenCircle(q,false);})});
   def('warBanner',{draw:circleOnly(function(q){gardenCircle(q,true);})});
@@ -2014,8 +2021,8 @@
   def('oathReturn',{tint:GOLD,draw:circleOnly(boomArt('smiteImpact',{filter:'hue-rotate(180deg) saturate(1.6)'}))});
   def('shieldRetort',{draw:circleOnly(boomArt('staggerMark'))});
   def('elementReverse',{draw:circleOnly(boomArt('elementalReaction',{group:3}))});
-  def('thermalShock',{draw:circleOnly(boomArt('elementalReaction',{group:1}))});
-  def('harvestFestival',{draw:circleOnly(boomArt('fireworkBurst'))});
+  def('thermalShock',{tint:'255,165,100',draw:circleOnly(instantDisc)});
+  def('harvestFestival',{tint:GOLD,draw:circleOnly(instantDisc)});
   def('iceShatter',{tint:FROST,draw:circleOnly(boomArt('glassShatter'))});
   def('crackedEarth',{tint:'255,190,120',draw:circleOnly(crackCircle)});
   def('quakeGiant',{draw:circleOnly(quakeRing)});

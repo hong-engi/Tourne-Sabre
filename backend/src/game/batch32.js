@@ -64,7 +64,7 @@ const methods={
     }
     if (own.doomReserve&&(e.tier==='boss'||e.tier==='elite')&&this.icd(sk,'doom',V.doomReserve.intervalMs,now)) {
       const v=V.doomReserve;
-      this.demoBlast(zone(this,id,'doom',e.x,e.y,now,this.skillBase(player,mod,sk,now),{look:'doom',r:v.radius,armAt:now+v.delayMs,nextAt:now+v.delayMs,until:now+v.delayMs+300,power:v.power,warn:true}),now);
+      this.demoBlast(zone(this,id,'doom',e.x,e.y,now,this.skillBase(player,mod,sk,now),{look:'doomReserve',r:v.radius,armAt:now+v.delayMs,nextAt:now+v.delayMs,until:now+v.delayMs+300,power:v.power,warn:true}),now);
     }
     return factor;
   },
@@ -148,7 +148,7 @@ const methods={
         sk.icd.gravityTarget=now+every(v.intervalMs);
         const ctx=ctxFor(at);
         this.addZone(ctx,'gravityWell',{...V.gravityWell.well,look:'gravityWell'});
-        this.demoBlast(this.addZone(ctx,'gravityWell',{...V.gravityWell.blast,look:'wellEnd'}),now);
+        this.demoBlast(this.addZone(ctx,'gravityWell',{...V.gravityWell.blast,look:'gravityTargetEnd'}),now);
       }
     }
     if (own.overflowingCup&&p.overflowPool>0) {
@@ -203,12 +203,18 @@ const methods={
       } else if (z.sanctum&&z.skill==='sanctuary'&&!z.tag) {
         const o=byId.get(z.owner);
         if (!owns(o,'sanctuaryFence')) continue;
-        const v=V.sanctuaryFence;
+        const v=V.sanctuaryFence,previous=z.fenceOutside,outside=new Set();
+        z.fenceOutside=outside;
         let sk=null,mod=null;
         for (const e of this.enemies) {
-          if (!foe(e)||now<(e.fenceCd||0)||near(e,z)>=z.r+(e.r||0)) continue;
+          if (!foe(e)) continue;
+          if (near(e,z)>=z.r+(e.r||0)) {
+            outside.add(e.id);
+            continue;
+          }
+          if (!previous?.has(e.id)||now<(e.fenceCd||0)) continue;
           const st=this.attackState.get(z.owner);
-          if (!st||!st.sk) break;
+          if (!st||!st.sk) continue;
           if (!sk) {sk=st.sk;mod=modifiers(o.augments);}
           e.fenceCd=now+v.cooldownMs;
           this.damageEnemy(e,Math.max(1,Math.round(this.skillBase(o,mod,sk,now)*v.power)),z.owner,{flags:{aug:'sanctuaryFence',fromX:z.x,fromY:z.y}},now);

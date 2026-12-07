@@ -39822,5 +39822,831 @@
     "reference": "references/511-blade-slide-contact.png",
     "status": "미제작",
     "reference_pinned": true
+  },
+  {
+    "id": "512-gravity-target-collapse",
+    "name": "끌어당길 자리 · 중력 우물 붕괴",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 220,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/batch32.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "effects/126-space-rift-slash-pixel-redraw.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "effects/126-space-rift-slash-pixel-redraw.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "최근 스킬 적중 좌표 또는 가장 가까운 적의 좌표에 3초 동안 중력 우물이 생깁니다. 종료와 동시에 그 자리에 반경 240 전체가 110%로 맞습니다. 중심과 경계가 첫 프레임에 함께 나타납니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "코드 발동과 같은 최초 프레임",
+      "크기와 중심을 유지하는 잔광",
+      "일부 픽셀만 남음",
+      "같은 판정 범위 안에서 사라짐"
+    ],
+    "prompt": "prompts/512-gravity-target-collapse.txt",
+    "reference": "references/512-gravity-target-collapse.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "513-sanctuary-fence-contact",
+    "name": "성역의 울타리 · 경계 접촉",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 220,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/batch32.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "skills/time-garden.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "skills/time-garden.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "수호 성역 반경 160의 바깥에서 몸이 경계를 넘어온 그 적만 피해 30%를 받고 바깥으로 밀립니다. 같은 적은 1초 제한입니다. 울타리 전체가 공격하는 그림 대신 닿은 경계만 빛납니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "코드 발동과 같은 최초 프레임",
+      "크기와 중심을 유지하는 잔광",
+      "일부 픽셀만 남음",
+      "같은 판정 범위 안에서 사라짐"
+    ],
+    "prompt": "prompts/513-sanctuary-fence-contact.txt",
+    "reference": "references/513-sanctuary-fence-contact.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "514-execution-preview-trigger",
+    "name": "처형 예고 · 집행 원의 즉발 폭발",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 250,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/batch32.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "effects/315-swordsaint-reverse-slash.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "effects/315-swordsaint-reverse-slash.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "반경 190의 집행 원은 1.4초 예고 뒤 같은 순간에 전 영역을 공격합니다. 기본 210%, 체력 30% 이하 75% 추가. 예고 중 밀어 넣은 적은 추가 75%를 받습니다. 원의 중심과 경계가 첫 폭발 프레임부터 일치해야 합니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "코드 발동과 같은 최초 프레임",
+      "크기와 중심을 유지하는 잔광",
+      "일부 픽셀만 남음",
+      "같은 판정 범위 안에서 사라짐"
+    ],
+    "prompt": "prompts/514-execution-preview-trigger.txt",
+    "reference": "references/514-execution-preview-trigger.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "515-doom-reserve-impact",
+    "name": "파국 예약 · 예약된 폭발",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 260,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/batch32.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "effects/126-space-rift-slash-pixel-redraw.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "effects/126-space-rift-slash-pixel-redraw.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "정예나 보스의 피격 당시 위치에 3초 예고합니다. 기본 반경 240 전체가 같은 순간 200% 피해를 받습니다. 살아 움직이는 보스를 추적하는 그림은 그리지 않습니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "코드 발동과 같은 최초 프레임",
+      "크기와 중심을 유지하는 잔광",
+      "일부 픽셀만 남음",
+      "같은 판정 범위 안에서 사라짐"
+    ],
+    "prompt": "prompts/515-doom-reserve-impact.txt",
+    "reference": "references/515-doom-reserve-impact.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "516-titan-steps-stomp",
+    "name": "거인의 발걸음 · 발구름 충격",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 220,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/batch32.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "effects/07-gatekeeper-slam.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "effects/07-gatekeeper-slam.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "움직이는 기사 발밑 반경 170 전체가 한 번에 33%로 적중하고 밀칩니다. 발구름 시작과 원의 가장자리를 첫 프레임에 함께 표현합니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "코드 발동과 같은 최초 프레임",
+      "크기와 중심을 유지하는 잔광",
+      "일부 픽셀만 남음",
+      "같은 판정 범위 안에서 사라짐"
+    ],
+    "prompt": "prompts/516-titan-steps-stomp.txt",
+    "reference": "references/516-titan-steps-stomp.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "517-tip-bind-contact",
+    "name": "검 끝 포박 · 중력장 속 검 접촉",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 180,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/batch32.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "effects/315-swordsaint-reverse-slash.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "effects/315-swordsaint-reverse-slash.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "중력장 반경 320에 몸이 닿고 실제 검에 맞은 대상만 칼끝 보너스 및 검 피해 +15%를 받습니다. 대상 몸의 접촉에만 짧은 중력 결을 보이며 중력장 전역을 공격하는 그림은 없습니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "코드 발동과 같은 최초 프레임",
+      "크기와 중심을 유지하는 잔광",
+      "일부 픽셀만 남음",
+      "같은 판정 범위 안에서 사라짐"
+    ],
+    "prompt": "prompts/517-tip-bind-contact.txt",
+    "reference": "references/517-tip-bind-contact.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "518-frozen-garden-release",
+    "name": "멈춘 정원 · 피해가 되돌아오는 순간",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 250,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/batch33.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "skills/time-garden.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "skills/time-garden.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "기본 반경 220. 5초 뒤 정원이 닫힐 때 아직 몸이 원에 닿고, 정원에서 실제 피해가 기록된 대상에만 받은 피해의 50%가 돌아옵니다. 원판 공격 대신 기록된 몸에 동시 섬광을 그립니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "코드 발동과 같은 최초 프레임",
+      "크기와 중심을 유지하는 잔광",
+      "일부 픽셀만 남음",
+      "같은 판정 범위 안에서 사라짐"
+    ],
+    "prompt": "prompts/518-frozen-garden-release.txt",
+    "reference": "references/518-frozen-garden-release.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "519-critical-mass-detonation",
+    "name": "임계 질량 · 커지는 연쇄 폭발",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 220,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/enemies.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "effects/126-space-rift-slash-pixel-redraw.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "effects/126-space-rift-slash-pixel-redraw.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "시체 위치별로 1단계 기본 반경 130·100%, 2~6단계 기본 반경 150~228·50%입니다. 매 폭발 크기는 코드를 따릅니다. 바깥 경계까지 첫 적중 프레임에 동시에 나타납니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "코드 발동과 같은 최초 프레임",
+      "크기와 중심을 유지하는 잔광",
+      "일부 픽셀만 남음",
+      "같은 판정 범위 안에서 사라짐"
+    ],
+    "prompt": "prompts/519-critical-mass-detonation.txt",
+    "reference": "references/519-critical-mass-detonation.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "520-tip-mastery-followup",
+    "name": "칼끝의 극의 · 적 뒤의 즉발 섬광",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 230,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/batch33.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "effects/315-swordsaint-reverse-slash.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "effects/315-swordsaint-reverse-slash.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "칼끝 치명타를 맞은 적의 몸에서 뒤쪽으로 길이 260, 폭 44의 영역이 같은 순간 열립니다. 최초 적중 대상은 제외하고 그 뒤 가장 가까운 한 명만 30%를 맞습니다. 진행하는 투사체를 그리지 않습니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "코드 발동과 같은 최초 프레임",
+      "크기와 중심을 유지하는 잔광",
+      "일부 픽셀만 남음",
+      "같은 판정 범위 안에서 사라짐"
+    ],
+    "prompt": "prompts/520-tip-mastery-followup.txt",
+    "reference": "references/520-tip-mastery-followup.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "521-thermal-shock-impact",
+    "name": "온도차 · 열충격 폭발",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 230,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/batch33.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "effects/126-space-rift-slash-pixel-redraw.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "effects/126-space-rift-slash-pixel-redraw.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "화상과 둔화가 겹친 적을 중심으로 반경 160 전체에 75%가 동시에 적중합니다. 냉기와 열로 안과 경계를 표현하고 첫 프레임 뒤에는 같은 자리에서 옅어집니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "코드 발동과 같은 최초 프레임",
+      "크기와 중심을 유지하는 잔광",
+      "일부 픽셀만 남음",
+      "같은 판정 범위 안에서 사라짐"
+    ],
+    "prompt": "prompts/521-thermal-shock-impact.txt",
+    "reference": "references/521-thermal-shock-impact.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "522-harvest-festival-crystal",
+    "name": "수확제 · 결정의 즉발 파편",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 200,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/batch33.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "effects/89-coin-burst.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "effects/89-coin-burst.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "검으로 줍는 경험치 결정 위치의 반경 140이 같은 순간 20% 피해를 줍니다. 첫 프레임에 전역의 반짝임을 표시합니다. 기사 중심 그림이나 진행하며 닿는 폭발로 그리지 않습니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "코드 발동과 같은 최초 프레임",
+      "크기와 중심을 유지하는 잔광",
+      "일부 픽셀만 남음",
+      "같은 판정 범위 안에서 사라짐"
+    ],
+    "prompt": "prompts/522-harvest-festival-crystal.txt",
+    "reference": "references/522-harvest-festival-crystal.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "523-cannon-corpse-flight",
+    "name": "포탄 시체 · 날아가는 몸",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 400,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/batch33.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "skeleton.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "처치된 적의 기존 몸 스프라이트가 시속이 아닌 초당 840 게임 단위로 최대 340 이동합니다. 몸 반경은 죽은 적의 반경이며 몸끼리 최초로 닿는 순간 그 적에게 40% 피해와 별도 폭발이 발생합니다. 먼지와 꼬리에는 피해가 없습니다. 몸 스프라이트를 새로 만들 필요 없이 접촉 반경을 드러내는 회전 잔상을 제작합니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "가장자리가 읽히는 기본 프레임",
+      "같은 경계 안에서 픽셀이 바뀜",
+      "같은 배치, 강조점 밝아짐",
+      "첫 장으로 자연스럽게 돌아가는 밝기"
+    ],
+    "prompt": "prompts/523-cannon-corpse-flight.txt",
+    "reference": "references/523-cannon-corpse-flight.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "524-cannon-corpse-blast",
+    "name": "포탄 시체 · 몸이 닿아 터지는 폭발",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 230,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/skillEngine.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "effects/126-space-rift-slash-pixel-redraw.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "effects/126-space-rift-slash-pixel-redraw.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "날아간 몸의 중심을 따라가다 적 몸과 처음 닿은 지점에서 기본 반경 140 전체가 125%로 즉시 맞습니다. 몸이 사거리를 다 가도록 접촉하지 못하면 폭발이 없습니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "코드 발동과 같은 최초 프레임",
+      "크기와 중심을 유지하는 잔광",
+      "일부 픽셀만 남음",
+      "같은 판정 범위 안에서 사라짐"
+    ],
+    "prompt": "prompts/524-cannon-corpse-blast.txt",
+    "reference": "references/524-cannon-corpse-blast.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "525-tri-blade-target",
+    "name": "삼각 검진 · 같은 기사의 세 검 적중",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 200,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/batch33.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "effects/315-swordsaint-reverse-slash.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "effects/315-swordsaint-reverse-slash.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "같은 기사 소유의 서로 다른 검 세 자루가 1.5초 안에 맞힌 적만 세 번째 접촉 순간 75%를 받습니다. 몸에 세 겹의 짧은 칼날 표식을 그립니다. 적들 사이를 잇거나 삼각형 내부를 공격하지 않습니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "코드 발동과 같은 최초 프레임",
+      "크기와 중심을 유지하는 잔광",
+      "일부 픽셀만 남음",
+      "같은 판정 범위 안에서 사라짐"
+    ],
+    "prompt": "prompts/525-tri-blade-target.txt",
+    "reference": "references/525-tri-blade-target.png",
+    "status": "미제작",
+    "reference_pinned": true
   }
 ]

@@ -1248,7 +1248,7 @@ class EnemyArena {
       if (this.chainFrame!==now) {this.chainFrame=now;this.chainCount=0;}
       chainOk=++this.chainCount<=V.criticalMass.maxPerFrame;
     }
-    const cannon=mod&&mod.own.cannonCorpse&&!generated&&info.sword&&this.batch33Corpse(e,credit,killer,mod,info,now,r);
+    const cannon=mod&&mod.own.cannonCorpse&&!generated&&info.sword&&this.batch33Corpse(e,credit,killer,mod,info,now);
     if (chainOk) {
       const second=chainGen>1,demo=mod.synergy?.demolitionist||0;
       const dScale=demo>=2?mod.explosionDamageScale:1,rScale=demo>=2?mod.explosionRadiusScale:1;
@@ -2272,8 +2272,14 @@ class EnemyArena {
         }
       } else {
         s.hitIds=s.hitIds||[];
-        for (const e of this.enemies) {
-          if (e.hp<=0 || s.hitIds.includes(e.id) || !touches(e,e.r)) continue;
+        const targets=s.aimedParry
+          ? this.enemies.filter(e=>e.hp>0&&!s.hitIds.includes(e.id))
+            .map(e=>({e,at:hitTime(e,e.r)})).filter(row=>row.at!==null)
+            .sort((a,b)=>a.at-b.at).map(row=>row.e)
+          : this.enemies;
+        for (const e of targets) {
+          if (s.aimedParry&&s.hitIds.length>=s.aimedParry) break;
+          if (e.hp<=0||s.hitIds.includes(e.id)||(!s.aimedParry&&!touches(e,e.r))) continue;
           s.hitIds.push(e.id);
           const crit=s.crit&&modifiers((this.playerInfo.get(String(s.sourceId))||{}).augments);
           const critical=crit&&!crit.own.steadyDeal;
@@ -2284,6 +2290,7 @@ class EnemyArena {
             if(e.hp>0)bestiary.slagHitsForge(e,now);
           }
         }
+        if (s.aimedParry&&s.hitIds.length>=s.aimedParry) s.until=0;
       }
     }
     this.projectiles=this.projectiles.filter(s=>now<s.until&&Math.abs(s.x)<3000&&Math.abs(s.y)<3000);
@@ -3755,7 +3762,7 @@ class EnemyArena {
       tamedVariants:this.tamedVariantRows(now),
       skillZones:this.zones.filter(z=>!z.hideScarStroke&&(z.power>0||z.fx||z.status||z.pull||z.sanctum||z.banner||z.portal||z.crack||(z.look==='concaveMirror'&&z.until>now))).map(z=>{const row=compactObj({id:z.id,owner:z.owner,skill:z.skill,look:zoneLook(z),kind:z.shape,x:z.x,y:z.y,r:z.r,ring:z.ring,angle:z.angle??(z.flight&&z.dirX!=null?Math.atan2(z.dirY,z.dirX):undefined),length:z.len,width:z.w,spread:z.spread,
         age:Math.round(now-z.born),every:z.every,tag:z.tag,ticks:z.look==='gale'?V.reverseGale.ticks:undefined,bladeAngle:z.bladeAngle,spinDirection:z.spinDirection,armIn:Math.round(z.armAt-now),left:Math.round(z.until-now),warn:!!z.warn,support:!!(z.sanctum||z.banner),red:!!z.red,
-        mine:!!z.mine,moving:!!(z.flight&&!z.landed),impactAge:z.impactAt!=null?Math.max(0,Math.round(now-z.impactAt)):undefined,umbrella:z.umbrellaUntil>now?1:undefined,outline:z.outline,
+        mine:!!z.mine,moving:!!(z.flight&&!z.landed),impactAge:z.impactAt!=null?Math.max(0,Math.round(now-z.impactAt)):undefined,umbrella:z.umbrellaUntil>now?1:undefined,outline:z.outline,corpseType:z.corpseType,
         echo:z.echo||null,follow:(z.follow||z.followOwner&&now>=z.armAt)&&!z.drift&&!z.flight?1:undefined,...(z.echo||z.look==='lob'?{castX:z.castX,castY:z.castY}:{})});if(z.echo)row.echoLead=!!z.echoLead;const speed=z.flight&&!z.landed?z.flight.speed:z.drift;if(speed&&z.dirX!=null&&!row.follow){row.vx=wire(z.dirX*speed/1000);row.vy=wire(z.dirY*speed/1000);if(z.flight&&!z.landed)row.moveLeft=Math.round((z.flight.range-z.flight.traveled)/speed*1000);else if(z.travelLeft!==undefined){row.moveLeft=Math.round(z.travelLeft/speed*1000);if(now<z.armAt){delete row.vx;delete row.vy;}}}else if(!row.follow){const m=wireVelocity(z,z.x,z.y,now);if(m){row.vx=wire(m.vx);row.vy=wire(m.vy);}}return row;})
         .concat((this.boulders||[]).map((b,i)=>{const v=V.giantBoulder;return {id:`boulder-${b.id||i}`,owner:b.owner,skill:'giantBoulder',look:'boulderRoll',kind:'circle',tag:'giantBoulder',renderOnly:1,x:wire(b.x),y:wire(b.y),r:v.radius,moving:1,vx:wire(b.dx*v.speed/1000),vy:wire(b.dy*v.speed/1000),age:Math.max(0,Math.round(now-(b.born||now))),left:Math.max(0,Math.round((v.range-b.traveled)/v.speed*1000))};}))
         .concat((this.renderZones||[]).filter(z=>z.until>now).map(z=>compactObj({id:z.id,owner:z.owner,skill:z.skill,look:zoneLook(z),kind:z.kind||'circle',tag:z.tag,renderOnly:1,x:z.x,y:z.y,r:z.r,age:Math.max(0,Math.round(now-z.born)),armIn:z.armAt==null?undefined:Math.round(z.armAt-now),left:Math.max(0,Math.round(z.until-now)),variant:z.variant,follow:z.follow?1:undefined})))

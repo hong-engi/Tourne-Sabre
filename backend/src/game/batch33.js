@@ -87,42 +87,37 @@ const methods={
   // 칼끝의 극의: a tip crit sends a slash through the enemy to the first one behind it.
   batch33TipSlash(player,id,e,base,dx,dy,now){
     const v=V.tipMastery;
-    zone(this,id,'tipMastery',e.x,e.y,now,base,{look:'slashArc',shape:'line',angle:Math.atan2(dy,dx),len:v.len,w:v.width,power:v.power,first:true,once:true,hitIds:new Set([e.id]),until:now+320,tag:'tipSlash'});
+    zone(this,id,'tipMastery',e.x,e.y,now,base,{look:'tipMastery',shape:'line',angle:Math.atan2(dy,dx),len:v.len,w:v.width,power:v.power,first:true,once:true,hitIds:new Set([e.id]),until:now+320,tag:'tipSlash'});
   },
   // 삼각 검진: three different swords on one enemy within the window pay a bonus hit.
   batch33Tri(e,blade,id,mod,base,now){
     const name=blade.split('/').pop();
     if (!/^(main|back|twin|storm-\d+)$/.test(name)) return;
-    const v=V.triBladeFormation,seen=e.triSeen||(e.triSeen={});
-    seen[name]=now;
-    let n=0;
-    for (const k of Object.keys(seen)) {
-      if (now-seen[k]>v.windowMs) delete seen[k];
-      else n++;
+    const v=V.triBladeFormation,byOwner=e.triSeen||(e.triSeen=new Map());
+    let state=byOwner.get(id);
+    if (!state) {
+      state={seen:new Map(),readyAt:0};
+      byOwner.set(id,state);
     }
-    if (n<3||now<(e.triCd||0)) return;
-    e.triCd=now+v.cooldownMs;e.triSeen={};
+    state.seen.set(name,now);
+    for (const [key,at] of state.seen) {
+      if (now-at>v.windowMs) state.seen.delete(key);
+    }
+    if (state.seen.size<3||now<state.readyAt) return;
+    state.seen.clear();
+    state.readyAt=now+v.cooldownMs;
     this.damageEnemy(e,Math.max(1,Math.round(base*v.bonusPower)),id,{flags:{aug:'triBladeFormation',fromX:e.x,fromY:e.y}},now);
   },
-  // 포탄 시체: a sword kill flies on along the blow, hurts what it passes and blasts at the first enemy it meets.
-  batch33Corpse(e,credit,killer,mod,info,now,r){
-    const dx0=info.nx||0,dy0=info.ny||0,d0=Math.hypot(dx0,dy0);
-    if (!(d0>0)||!killer) return false;
-    const v=V.cannonCorpse,dx=dx0/d0,dy=dy0/d0,sk=this.sk(this.combatState(credit,killer.lv||1));
-    let travel=v.range;
-    const width=(e.r||20);
-    for (const o of this.enemies) {
-      if (o===e||!foe(o)) continue;
-      const ox=o.x-e.x,oy=o.y-e.y,along=ox*dx+oy*dy,side=Math.abs(-ox*dy+oy*dx),reach=(o.r||20)+width;
-      if (along<=0||side>=reach||along-reach>v.range) continue;
-      const t=Math.max(0,along-Math.sqrt(reach*reach-side*side));
-      if (t<travel) travel=t;
-    }
-    const base=this.skillBase(killer,mod,sk,now),delay=Math.round(travel/v.speed*1000);
-    zone(this,credit,'cannonCorpse',e.x,e.y,now,base,{look:'cannonCorpse',shape:'line',angle:Math.atan2(dy,dx),len:Math.max(1,travel),w:width*2,power:v.pathPower,once:true,hitIds:new Set([e.id]),until:now+delay+300,armAt:now+Math.min(delay,200),nextAt:now+Math.min(delay,200),tag:'corpseShell'});
-    const at={x:e.x+dx*travel,y:e.y+dy*travel};
-    if (r) r.hits.push({id:`${e.id}-shell`,x:e.x,y:e.y,damage:0,burst:'corpse'});
-    this.boom(credit,'cannonCorpse',at,v.radius,v.blastPower,now,{look:'cannonCorpse',armAt:now+delay,nextAt:now+delay,until:now+delay+300,tag:'corpseShell'});
+  // 포탄 시체: the body travels until its first physical contact.
+  batch33Corpse(e,credit,killer,mod,info,now){
+    const dx=info.nx||0,dy=info.ny||0,d=Math.hypot(dx,dy);
+    if (!(d>0)||!killer) return false;
+    const v=V.cannonCorpse,sk=this.sk(this.combatState(credit,killer.lv||1));
+    zone(this,credit,'cannonCorpse',e.x,e.y,now,this.skillBase(killer,mod,sk,now),{
+      look:'cannonCorpseFlight',corpseType:e.type,r:e.r||20,dirX:dx/d,dirY:dy/d,
+      power:v.pathPower,until:now+Math.ceil(v.range/v.speed*1000)+100,
+      flight:{range:v.range,speed:v.speed,traveled:0},skipIds:new Set([e.id]),
+    });
     return true;
   },
   // 처형인의 눈: marks the weakest normal and elite enemies near an execution.
@@ -204,14 +199,14 @@ const methods={
       const v=V.frozenGarden;
       for (const [eid,sum] of z.gardenPool) {
         const e=this.byId(eid);
-        if (!e||!foe(e)) continue;
+        if (!e||!foe(e)||near(e,z)>=z.r+(e.r||0)) continue;
         this.damageEnemy(e,Math.max(1,Math.round(Math.min(z.base*v.cap,sum*v.share))),z.owner,{flags:{aug:'frozenGarden',fromX:z.x,fromY:z.y}},now);
       }
       return false;
     });
   },
 };
-const SERVER_KEYS=['triSeen','triCd','ledgerBy','ledgerUntil','ledgerCd','thermalCd','trampleCd','execMarkBy'];
+const SERVER_KEYS=['triSeen','ledgerBy','ledgerUntil','ledgerCd','thermalCd','trampleCd','execMarkBy'];
 function install(Arena,serverOnly){
   Object.assign(Arena.prototype,methods);
   for (const k of SERVER_KEYS) serverOnly.add(k);

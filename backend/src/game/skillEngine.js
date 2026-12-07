@@ -1431,6 +1431,17 @@ const methods={
             if (!collided) {z.until=now;continue;}
             z.impactAt=now;
           }
+          if(z.skill==='cannonCorpse'){
+            if (collided&&hitE&&owner) {
+              const v=V.cannonCorpse;
+              this.damageEnemy(hitE,Math.max(1,Math.round(z.base*z.power)),z.owner,{
+                nx:z.dirX,ny:z.dirY,flags:{aug:'cannonCorpse',fromX:z.x,fromY:z.y},
+              },now);
+              this.boom(z.owner,'cannonCorpse',z,v.radius,v.blastPower,now,{base:z.base,look:'cannonCorpse',tag:'corpseShell'});
+            }
+            z.until=now;
+            continue;
+          }
         }
         else continue;
       }
