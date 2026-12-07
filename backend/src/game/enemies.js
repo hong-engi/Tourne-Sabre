@@ -2944,6 +2944,11 @@ class EnemyArena {
       if (sword&&mod.own.parryRage&&now<(ownerState.sk?.parryRageUntil||0)) factor*=1+(ownerState.sk.parryRage||0)*V.parryRage.damage;
       if (sword&&mod.own.stepOffBlade&&skill.stepOff===true) factor*=1+V.stepOffBlade.damage;
       const hook={now,main,tip,sword,angle:pose.sw_angle,thrust:!!skill.thrust,token:pose.thrustToken,phase:pose.thrustPhase,inner:main&&localY>-player.r-pose.sw_r+pose.sw_h*.25,base,skill,extra:0,after:[]};
+      if (mod.own.bladeSlide&&blade==='main'&&handleAt(.5)) {
+        hook.slideContact=true;
+        hook.bladeContact=bladeContact;
+        hook.slideInvMass=e.fixed||TYPES[e.type].fixed||e.part||e.type==='segment'?0:1/Math.max(.5,e.mass||TYPES[e.type].mass||1);
+      }
       factor*=this.strikeHooks(player,state,mod,e,hook);
       let fanCombo,fanPrevious,fanMult=1;
       if (pose.fanTravel!==undefined) {
@@ -2986,7 +2991,7 @@ class EnemyArena {
         fanCombo.blades.set(blade,{pose,mult:fanMult});
         fanCombo.latest=pose.fanTravel;
       }
-      hook.after.forEach(fn=>fn());
+      hook.after.forEach(fn=>fn(landed));
       if (landed&&blade==='main'&&hitTarget.hp>0&&mod.synergy?.summoner>=6) {hitTarget.commandMarkUntil=now+3000;hitTarget.commandMarkBy=id;}
       if (landed&&main&&mod.synergy?.spinManiac>=4&&(mod.own.chainsawMode||mod.own.focusArc)) {
         const sk=this.sk(ownerState);

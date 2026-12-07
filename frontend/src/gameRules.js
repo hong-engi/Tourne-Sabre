@@ -573,7 +573,7 @@ const AUGMENTS = [
   {id:'unlimitedBladeWorks',tree:'lance',name:'무한의 검제',tier:'transcendent',vals:{intervalMs:15000,durationMs:4000,everyMs:120,power:.3,range:680,speed:900,radius:14,spread:180},description:'15초마다 4초 동안 {text=공격할 적의 반대편에서 검이 쏟아져} 0.12초마다 {text=가까운 적에게 날아가} {atk=30%} 피해를 줍니다.'},
   {id:'oneStrikeKill',tree:'lance',name:'일격 필살',tier:'prismatic',vals:{intervalMs:10000,bossPower:2.5},description:'10초마다 다음 주검 적중 1회가 {text=일반 적은 즉시 처치하고} {text=보스와 정예에게는} {atk=250%} 추가 피해를 줍니다.'},
   {id:'billiardKnockback',tree:'titan',name:'부딪히는 몸',tier:'gold',needsAugment:'knockback',vals:{power:0.5,stunMs:500,minSpeed:60,windowMs:1500},description:'\'중량\'으로 밀쳐낸 적이 {text=벽이나 다른 적과 처음 부딪히면} {atk=50%} 피해를 주고 0.5초 동안 기절시킵니다(다른 적과 부딪히면 {text=둘 다 적용}).'},
-  {id:'bladeSlide',tree:'titan',name:'칼날 미끄럼',tier:'prismatic',needsAugment:'length',vals:{minLength:2,damage:0.1,cooldownMs:1200,push:260},description:'검이 {text=기본 길이의 2배 이상}일 때 {text=안쪽 절반}으로 맞히면 즉시 다시 베고 적을 칼끝 방향으로 밀칩니다(보스는 밀치지 않음). 두 번째 적중의 검 피해가 {sword=+10%} 늘어납니다(적마다 1.2초).'},
+  {id:'bladeSlide',tree:'titan',name:'칼날 미끄럼',tier:'prismatic',vals:{damage:0.1,cooldownMs:1200,push:260},description:'주검의 {text=안쪽 절반}으로 적을 맞히면 즉시 {sword=기본 검 피해 110%}로 다시 베고 칼끝 방향으로 밀칩니다. 고정된 적은 제자리에서 피해를 받습니다(적마다 1.2초).'},
   {id:'uncooledBlood',tree:'storm',name:'식지 않는 피',tier:'silver',needsAugment:'bloodlust',vals:{decayMs:1000,damage:0.1},description:'\'피의 갈증\'이 끝날 때 {text=중첩이 한꺼번에 사라지지 않고} {text=1초마다 1중첩씩 줄어듭니다}. 5중첩일 때는 검 피해가 {sword=+10%} 늘어납니다.'},
   {id:'overflowingCup',tree:'resolve',name:'넘치는 잔',tier:'gold',needsAugment:'vampLord',vals:{intervalMs:1000,share:1.5,cap:3,radius:220},description:'\'흡혈 군주\'의 보호막이 최대일 때 {text=보호막에 담기지 않은 변환량을 1초간 모아}, {text=주변 적에게 모은 양의 150%를 피해로 줍니다}(최대 {atk=300%}).'},
   {id:'electrified',tree:'storm',name:'대전',tier:'gold',needsAugment:'lightning',vals:{durationMs:2000,everyMs:500,power:0.2,range:240,maxPairs:6},description:'번개 피해를 받은 적은 2초간 전기를 띱니다. {text=0.5초마다 가까운 적끼리 최대 6쌍}을 연결해 {text=번개 선에 닿은 적}에게 {atk=20%} 피해를 줍니다.'},
@@ -752,7 +752,6 @@ function available(a,owned,loadout) {
   if (a.needsAll && !a.needsAll.every(id=>(owned||[]).includes(id))) return false;
   if (a.vals?.minExtra && modifiers(owned).extraBlades<a.vals.minExtra) return false;
   if (a.vals?.minSwordCrit && modifiers(owned).swordCrit + Number.EPSILON < a.vals.minSwordCrit) return false;
-  if (a.id==='bladeSlide'&&rank(owned,'length')<3) return false;
   if (a.needsMove && !kit.some(id=>MOVERS.includes(id))) return false;
   if (a.needsStatus && !a.needsStatus.every(k=>STATUS_SOURCES[k].some(id=>kit.includes(id)||(owned||[]).includes(id)))) return false;
   return rank(owned,a.id)<stackMax(a) && (!a.requires || [].concat(a.requires).some(id=>kit.includes(id)));

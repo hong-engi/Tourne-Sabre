@@ -41,21 +41,25 @@ const methods={
     if (!ctx.sword) return factor;
     if (own.uncooledBlood&&ctx.skill&&ctx.skill.bloodMax===true) factor*=1+V.uncooledBlood.damage;
     if (own.tipBindGravity&&mod.gravity&&near(e,player)<V.gravity.radius+(e.r||0)) factor*=1+V.tipBindGravity.damage;
-    if (own.bladeSlide&&ctx.main&&ctx.inner&&!ctx.tip&&mod.length>=V.bladeSlide.minLength&&now>=(e.slideCd||0)) {
+    if (own.bladeSlide&&ctx.slideContact&&now>=(e.slideCd?.get(id)||0)) {
       const v=V.bladeSlide;
-      e.slideCd=now+v.cooldownMs;
       const dx=-Math.sin(ctx.angle),dy=-Math.cos(ctx.angle);
       let f=1+v.damage;
       if (mod.tip) f*=V.tip.damage;
       if (own.maceTip) f*=1+V.maceTip.damage;
       if (own.twinTip) f*=V.twinTip.power;
-      ctx.after.push(()=>{
-        if (!(e.hp>0)) return;
-        if (e.tier!=='boss'&&!e.fixed&&!e.part) {
-          const k=v.push*this.domScale(id,mod)/Math.max(.5,e.mass||1);
-          e.pushVx=(e.pushVx||0)+dx*k;e.pushVy=(e.pushVy||0)+dy*k;this.markDom(e,id,now+300,mod);
+      ctx.after.push(landed=>{
+        if (!landed||e.hp<=0) return;
+        const cooldowns=e.slideCd||(e.slideCd=new Map());
+        cooldowns.set(id,now+v.cooldownMs);
+        if (ctx.slideInvMass>0) {
+          const k=v.push*this.domScale(id,mod)*ctx.slideInvMass;
+          e.pushVx=(e.pushVx||0)+dx*k;e.pushVy=(e.pushVy||0)+dy*k;
+          this.markDom(e,id,now+300,mod);
         }
-        this.damageEnemy(e,Math.max(1,Math.round(ctx.base*f)),id,{sword:true,tip:true,nx:dx,ny:dy,flags:{aug:'bladeSlide'}},now);
+        this.damageEnemy(e,Math.max(1,Math.round(ctx.base*f)),id,{
+          sword:true,tip:true,nx:dx,ny:dy,flags:{aug:'bladeSlide',bladeContact:ctx.bladeContact},
+        },now);
       });
     }
     if (own.doomReserve&&(e.tier==='boss'||e.tier==='elite')&&this.icd(sk,'doom',V.doomReserve.intervalMs,now)) {
