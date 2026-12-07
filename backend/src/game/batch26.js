@@ -165,7 +165,7 @@ const methods={
     const v=V.brinkRoar,h=H(p),hp=p.hp||0,cd=sk.roarAt||(sk.roarAt=[0,0,0]);
     let roared=false;
     [V.berserk.hp1,V.berserk.hp2,V.berserk.hp3].forEach((t,i)=>{
-      if (hp>h*t&&hp-amount<=h*t&&now>=cd[i]) {cd[i]=now+v.cooldownMs;roared=true;}
+      if (hp>=h*t&&hp-amount<h*t&&now>=cd[i]) {cd[i]=now+v.cooldownMs;roared=true;}
     });
     if (!roared) return;
     sk.roarUntil=now+v.durationMs;

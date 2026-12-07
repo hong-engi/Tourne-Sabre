@@ -1423,6 +1423,7 @@ const methods={
         if(collided&&hitE&&this.batch25SawBounce(z,hitE,owner,now))continue;
         if(collided||flight.traveled>=flight.range){
           z.landed=true;z.landedAt=now;z.nextAt=now;z.until=now+(flight.landMs??z.landMs??1200);
+          if(z.skill==='satelliteThrow')z.impactAt=now;
           if(z.skill==='bombCourier'){
             if (!collided) {z.until=now;continue;}
             z.impactAt=now;
@@ -1467,6 +1468,7 @@ const methods={
         if (spd>1) stepEvery=Math.max(40,Math.round(stepEvery/spd));
       }
       z.ticksLeft--;z.nextAt+=stepEvery;
+      if(z.look==='allyStake')z.impactAt=now;
       if(z.ticksLeft===1&&z.flight?.landMs!=null)z.nextAt=z.until;
       this.fireZone(z,owner,now);
     }
@@ -2121,7 +2123,6 @@ const methods={
       amount=amount*(1-dr);
       if (own.toughen&&this.icd(sk,'toughen',own.counterRhythm?V.counterRhythm.cooldownMs:V.toughen.intervalMs,now)) sk.toughUntil=now+V.toughen.durationMs;
       amount=Math.round(amount);
-      this.batch26Roar(p,id,sk,mod,amount,now);
       if (own.lifeLink&&amount>0) amount-=this.linkShare(p,id,sk,amount,now);
       if (own.damageSpread&&amount>0) {
         const v=V.damageSpread,limit=Math.round(h*v.hpShare);
@@ -2180,6 +2181,10 @@ const methods={
       if (shield>0&&amount>0) {sk.absorbed=(sk.absorbed||0)+Math.round(amount*rules.incomingDamageScale(p));this.onResolveBlock(id,sk,mod,now);}
       if (shield>0&&amount>0&&!(p.invulnerableUntil>now)&&Math.round(amount*rules.incomingDamageScale(p))>=shield) this.shieldBroke(p,id,sk,mod,now);
       const hpLoss=shield>0?0:amount;
+      if (own.brinkRoar&&hpLoss>0) {
+        const hpAfter=rules.resolveDamage(p,hpLoss,now).hp;
+        this.batch26Roar(p,id,sk,mod,(p.hp||0)-hpAfter,now);
+      }
       if (own.quickAid&&hpLoss>0) sk.aid={amount:hpLoss,until:now+V.quickAid.windowMs};
       if (hpLoss>0&&(own.grudge||own.bloodShield)) {
         const before=p.hp||0,after=before-hpLoss;

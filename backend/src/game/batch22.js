@@ -153,7 +153,7 @@ const methods={
       }
       if (own.driftSpark) {
         const v=V.driftSpark,deg=sampleTurn(m.drift,p,now,v.stepMs,v.minMove);
-        if (deg!==null&&deg>=v.minDeg&&this.icd(sk,'driftSpark',v.intervalMs,now)) this.boom(id,'driftSpark',{x:p.x,y:p.y},v.radius,v.power,now,{look:'emberBloom',tag:'drift'});
+        if (deg!==null&&deg>=v.minDeg&&this.icd(sk,'driftSpark',v.intervalMs,now)) this.boom(id,'driftSpark',{x:p.x,y:p.y},v.radius,v.power,now,{look:'driftSpark',tag:'drift'});
       }
       if (own.tightrope&&moving&&now>=(sk.icd.tightrope||0)) {
         const v=V.tightrope,list=this.enemies.filter(e=>foe(e)&&near(e,p)<v.nearRange+e.r).slice(0,10);
@@ -164,7 +164,7 @@ const methods={
         }
         if (gap) {
           sk.icd.tightrope=now+v.intervalMs;
-          sk.buffs=sk.buffs.filter(b=>b.until>now).concat({dmg:v.damage,steal:0,until:now+v.durationMs});
+          sk.buffs=sk.buffs.filter(b=>b.until>now&&!b.tightrope).concat({dmg:v.damage,steal:0,until:now+v.durationMs,tightrope:true});
         }
       }
       if (own.turretTeleport&&moving&&now>=(sk.icd.turretTeleport||0)&&sk.liveTurrets&&sk.liveTurrets.length) {
@@ -236,9 +236,10 @@ const methods={
     sk.icd.floorDrawing=now+v.intervalMs;
     m.pts=[];
     const amount=Math.max(1,Math.round(base()*v.power));
-    for (const e of this.enemies.filter(x=>foe(x)&&near(x,c)<reach+x.r&&inPoly(poly,x.x,x.y)).slice(0,40))
+    for (const e of this.enemies.filter(x=>foe(x)&&near(x,c)<reach+x.r&&inPoly(poly,x.x,x.y)).slice(0,v.targets))
       this.damageEnemy(e,amount,id,{flags:{aug:'floorDrawing',fromX:c.x,fromY:c.y}},now);
-    zone(this,id,'floorDrawing',c.x,c.y,now,0,{look:'floorDrawing',r:Math.round(reach),status:{},ticksLeft:0,until:now+500,tag:'floorDraw'});
+    const outline=poly.flatMap(q=>[q.x-c.x,q.y-c.y]);
+    zone(this,id,'floorDrawing',c.x,c.y,now,0,{look:'floorDrawing',r:Math.ceil(reach),outline,status:{},ticksLeft:0,until:now+500,tag:'floorDraw'});
   },
   // Sword contact with the barrel and the bell.
   batch22Props(player,weapons,now){

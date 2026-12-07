@@ -37103,5 +37103,477 @@
     "reference": "references/465-invuln-bell-ring.png",
     "status": "미제작",
     "reference_pinned": true
+  },
+  {
+    "id": "466-ally-stake-contact",
+    "name": "아군 말뚝 · 전체 반경 충격",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 220,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/batch22.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "skills/war-banner.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사 · 발동 위치",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "해골 · 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "skills/war-banner.png",
+        "label": "기존 픽셀 질감",
+        "role": "style"
+      }
+    ],
+    "reference_context": "말뚝 중심의 기본 반경 170이 한 프레임에 30% 피해와 밀치기를 적용합니다. 설치와 별개로 2초마다 울립니다. 첫 프레임에 전체 원판에서 바닥이 반응합니다.",
+    "reason": "현재 플레이 중 임시 도형이나 공용 소재를 쓰는 발동에 전용 이펙트를 제작합니다.",
+    "frames_description": [
+      "최초 프레임부터 영향 영역의 끝까지 보이는 순간 효과",
+      "닿는 부분과 경계에서 약해지는 빛",
+      "닿은 범위 안에 남는 짧은 파편",
+      "같은 범위에서 옅어지는 잔광"
+    ],
+    "prompt": "prompts/466-ally-stake-contact.txt",
+    "reference": "references/466-ally-stake-contact.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "467-floor-drawing-fill",
+    "name": "바닥 그림 · 닫힌 경로 타격",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 500,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/batch22.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "skills/time-garden.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사 · 발동 위치",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "해골 · 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "skills/time-garden.png",
+        "label": "기존 픽셀 질감",
+        "role": "style"
+      }
+    ],
+    "reference_context": "기사가 5초 안에 경로를 닫으면 그 순간 실제 다각형 내부 전체가 맞습니다. 예시 모양은 하나일 뿐이며, 오목하거나 교차하는 도형에 적용할 수 있도록 바닥 타일과 짧은 가장자리 장식을 별개로 사용합니다.",
+    "reason": "현재 플레이 중 임시 도형이나 공용 소재를 쓰는 발동에 전용 이펙트를 제작합니다.",
+    "frames_description": [
+      "도형 전체에 적용할 수 있는 반복 지면 발광 타일과 가는 경계 점광",
+      "같은 크기로 빛나는 발광 타일과 경계",
+      "형태가 유지되며 줄어드는 밝기",
+      "타일·경계 안에서 잔광이 소멸"
+    ],
+    "prompt": "prompts/467-floor-drawing-fill.txt",
+    "reference": "references/467-floor-drawing-fill.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "468-shadow-trap-contact",
+    "name": "그림자 덫 · 접촉할 때 닫히는 집게",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 230,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/batch22.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "skills/afterimage.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사 · 발동 위치",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "해골 · 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "skills/afterimage.png",
+        "label": "기존 픽셀 질감",
+        "role": "style"
+      }
+    ],
+    "reference_context": "준비 이펙트 408과 별도로, 중심에서 반경 65에 적 몸이 닿으면 발동합니다. 첫 적 한 명만 1.5초 속박합니다. 준비 단계 외형과 닫힘 방향이 이어지게 만듭니다. 피해는 없습니다.",
+    "reason": "현재 플레이 중 임시 도형이나 공용 소재를 쓰는 발동에 전용 이펙트를 제작합니다.",
+    "frames_description": [
+      "최초 프레임부터 영향 영역의 끝까지 보이는 순간 효과",
+      "닿는 부분과 경계에서 약해지는 빛",
+      "닿은 범위 안에 남는 짧은 파편",
+      "같은 범위에서 옅어지는 잔광"
+    ],
+    "prompt": "prompts/468-shadow-trap-contact.txt",
+    "reference": "references/468-shadow-trap-contact.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "469-drift-spark-contact",
+    "name": "드리프트 · 꺾는 발과 바닥 마찰",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 220,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/batch22.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "sabre.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사 · 발동 위치",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "해골 · 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "sabre.png",
+        "label": "기존 픽셀 질감",
+        "role": "style"
+      }
+    ],
+    "reference_context": "90도 이상 꺾을 때 기사 중심 반경 150 전체가 공격력 25%로 동시에 맞습니다. 발끝이 방향을 바꾸는 불꽃과 바닥 마찰을 첫 프레임에 경계까지 보여 줍니다.",
+    "reason": "현재 플레이 중 임시 도형이나 공용 소재를 쓰는 발동에 전용 이펙트를 제작합니다.",
+    "frames_description": [
+      "최초 프레임부터 영향 영역의 끝까지 보이는 순간 효과",
+      "닿는 부분과 경계에서 약해지는 빛",
+      "닿은 범위 안에 남는 짧은 파편",
+      "같은 범위에서 옅어지는 잔광"
+    ],
+    "prompt": "prompts/469-drift-spark-contact.txt",
+    "reference": "references/469-drift-spark-contact.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "470-clone-swap-escape",
+    "name": "분신 스왑 · 출발과 도착 잔상",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 400,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/batch22.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "skills/afterimage.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사 · 발동 위치",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "해골 · 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "skills/afterimage.png",
+        "label": "기존 픽셀 질감",
+        "role": "style"
+      }
+    ],
+    "reference_context": "피해를 무시하고 남은 분신 중 적에게 가장 먼 분신 자리로 즉시 이동합니다. 출발의 짧은 잔상과 도착의 빛이 같은 순간 보이고 0.4초 무적과 함께 사라집니다. 이동 경로에는 공격이 없습니다.",
+    "reason": "현재 플레이 중 임시 도형이나 공용 소재를 쓰는 발동에 전용 이펙트를 제작합니다.",
+    "frames_description": [
+      "짧은 출발 잔상과 도착점의 첫 점광",
+      "도착점 중심으로 얇은 별조각",
+      "동일 자리에서 옅어지는 빛",
+      "얇은 잔광만 남음"
+    ],
+    "prompt": "prompts/470-clone-swap-escape.txt",
+    "reference": "references/470-clone-swap-escape.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "471-satellite-throw-contact",
+    "name": "위성 투창 · 검 도착과 충격 범위",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 230,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/batch26.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "sabre.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사 · 발동 위치",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "해골 · 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "sabre.png",
+        "label": "기존 픽셀 질감",
+        "role": "style"
+      }
+    ],
+    "reference_context": "검은 원형 반경 42의 빛과 함께 전진합니다. 원과 적 몸이 닿거나 비행이 끝나면 바로 그 자리의 같은 반경 전체가 90%로 한 번 맞습니다. 기존 379의 원본은 참고해도 되며 해당 요청의 반경 80 대신 42를 따릅니다.",
+    "reason": "현재 플레이 중 임시 도형이나 공용 소재를 쓰는 발동에 전용 이펙트를 제작합니다.",
+    "frames_description": [
+      "최초 프레임부터 영향 영역의 끝까지 보이는 순간 효과",
+      "닿는 부분과 경계에서 약해지는 빛",
+      "닿은 범위 안에 남는 짧은 파편",
+      "같은 범위에서 옅어지는 잔광"
+    ],
+    "prompt": "prompts/471-satellite-throw-contact.txt",
+    "reference": "references/471-satellite-throw-contact.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "472-brink-roar-contact",
+    "name": "벼랑 끝 포효 · 위기에서 밀쳐내는 포효",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 220,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/batch26.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "effects/resonance-ripple-animation.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사 · 발동 위치",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "해골 · 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "effects/resonance-ripple-animation.png",
+        "label": "기존 픽셀 질감",
+        "role": "style"
+      }
+    ],
+    "reference_context": "체력 기준선을 넘는 타격 직후 기사 중심 반경 260 안에서 즉시 밀쳐냅니다. 피해는 없으며 반경 끝까지 첫 프레임에 무게감이 보여야 합니다. 2초 피해 방어는 짧은 몸체 표시로 따로 표현합니다.",
+    "reason": "현재 플레이 중 임시 도형이나 공용 소재를 쓰는 발동에 전용 이펙트를 제작합니다.",
+    "frames_description": [
+      "최초 프레임부터 영향 영역의 끝까지 보이는 순간 효과",
+      "닿는 부분과 경계에서 약해지는 빛",
+      "닿은 범위 안에 남는 짧은 파편",
+      "같은 범위에서 옅어지는 잔광"
+    ],
+    "prompt": "prompts/472-brink-roar-contact.txt",
+    "reference": "references/472-brink-roar-contact.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "473-phoenix-feather-rebirth",
+    "name": "불사조의 깃털 · 부활과 짧은 무적",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1000,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/batch27.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "effects/phoenix.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사 · 발동 위치",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "해골 · 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "effects/phoenix.png",
+        "label": "기존 픽셀 질감",
+        "role": "style"
+      }
+    ],
+    "reference_context": "죽을 피해를 받고 카드 한 장을 소모한 순간 기사 위치에서 깃털이 터지고 25% 체력으로 되살아납니다. 발생과 1초 무적을 보여 주는 몸체 연출입니다. 공격이나 범위는 없습니다.",
+    "reason": "현재 플레이 중 임시 도형이나 공용 소재를 쓰는 발동에 전용 이펙트를 제작합니다.",
+    "frames_description": [
+      "몸의 양옆에서 금적색 깃털이 치솟는 부활 순간",
+      "위로 향한 깃털과 기사 몸 뒤의 짧은 백색광",
+      "몸 가까이에서 옅어지는 불티",
+      "몸 주변의 마지막 깃털이 사라짐"
+    ],
+    "prompt": "prompts/473-phoenix-feather-rebirth.txt",
+    "reference": "references/473-phoenix-feather-rebirth.png",
+    "status": "미제작",
+    "reference_pinned": true
   }
 ]

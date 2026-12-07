@@ -258,8 +258,7 @@
 
   function allyStakeProp(q){
     const ctx=q.ctx,z=q.z,t=q.t,r=q.r;
-      const beat=z.every?((Math.max(0,t.active)%z.every)/z.every):0;
-      arc(ctx,r*beat,0,TAU,'rgba(255,225,150,'+(.7*(1-beat))+')',3);
+      if(z.impactAge!=null)instantDisc(q);
       arc(ctx,r,0,TAU,'rgba(255,225,150,.18)',1);
       ctx.beginPath();ctx.moveTo(-9,10);ctx.lineTo(0,-34);ctx.lineTo(9,10);ctx.closePath();ctx.fillStyle='#b78b52';ctx.fill();ctx.strokeStyle='#4d3418';ctx.lineWidth=2;ctx.stroke();
       line(ctx,-13,10,13,10,'#4d3418',3);
@@ -317,7 +316,7 @@
   function ringBurstDraw(q,o){
     const ctx=q.ctx,z=q.z,t=q.t,r=q.r,ink=q.ink,reduced=q.reduced,paintFx=q.paintFx;o=o||{};
       // Arrival bursts, execution, embers, well detonation and general blast rings.
-      const expand=reduced?1:clamp(t.active/180);
+      const expand=reduced||o.instant?1:clamp(t.active/180);
       if(o.rainbow){
         const hue=reduced?40:Math.round((t.active*.6)%360);
         arc(ctx,r*expand,0,TAU,`hsla(${hue},95%,68%,.85)`,3.5);
@@ -894,6 +893,12 @@
       }
   }
 
+  function instantDisc(q){
+    const life=1-clamp(q.t.active/220),ctx=q.ctx;
+    ctx.beginPath();ctx.arc(0,0,q.r,0,TAU);ctx.fillStyle=q.ink(.16*life);ctx.fill();
+    arc(ctx,q.r,0,TAU,q.ink(.68*life),2);
+  }
+
   function boomerangCircle(q){
     const ctx=q.ctx,z=q.z,t=q.t,r=q.r,ink=q.ink,reduced=q.reduced,paintArt=q.paintArt;
       ctx.rotate(z.angle||0);
@@ -1354,7 +1359,9 @@
   function flyingSabre(q){
     if(!q.z.moving)return standard(q);
     const ctx=q.ctx;
-    ctx.save();ctx.rotate(q.z.angle||0);
+    ctx.save();
+    if(q.z.look==='satelliteThrow')arc(ctx,q.r,0,TAU,q.ink(.55),2);
+    ctx.rotate(q.z.angle||0);
     blade(q,-23,46,1);
     ctx.restore();
     return true;
@@ -1418,6 +1425,15 @@
     q.paintArt?.(ctx,'crescent',0,0,size,0,1,0,1,size*.42);
     line(ctx,-r*.8,0,r*.8,0,'rgba(240,255,255,.9)',2.5*(1-p)+.5);
     ctx.restore();
+  }
+  function floorDrawing(q){
+    const {ctx,z,t,ink}=q,outline=z.outline;
+    if(!outline||outline.length<6)return;
+    ctx.beginPath();ctx.moveTo(outline[0],outline[1]);
+    for(let j=2;j<outline.length;j+=2)ctx.lineTo(outline[j],outline[j+1]);
+    ctx.closePath();
+    ctx.fillStyle=ink(.24*(1-t.progress));ctx.fill('evenodd');
+    ctx.strokeStyle=ink(.8*(1-t.progress));ctx.lineWidth=2.5;ctx.stroke();
   }
   // 삼위일체 검: three blades shoot out from the knight to the corners of a big triangle, then it flashes.
   function trinityTriangle(q){
@@ -1851,11 +1867,7 @@
   def('wispEscort',{tint:ORANGE,draw:circleOnly(wispCircle)});
   def('magicalGirl',{tint:'255,155,210',draw:circleOnly(function(q){magicalGirlCircle(q,false);})});
   def('magicalGirlHeart',{tint:'255,155,210',draw:circleOnly(function(q){magicalGirlCircle(q,true);})});
-  def('sonicBlast',{draw:circleOnly(q=>{
-    const life=1-clamp(q.t.active/220),ctx=q.ctx;
-    ctx.beginPath();ctx.arc(0,0,q.r,0,TAU);ctx.fillStyle=q.ink(.16*life);ctx.fill();
-    arc(ctx,q.r,0,TAU,q.ink(.68*life),2);
-  })});
+  def('sonicBlast',{draw:circleOnly(instantDisc)});
   def('highwayDash',{draw:circleOnly(sonicCircle)});
   def('boomerangSplit',{draw:circleOnly(boomerangCircle)});
   def('shardMail bladeShards giantShatter',{draw:circleOnly(shardCircle)});
@@ -1906,6 +1918,10 @@
   def('bombCourier',{tint:ORANGE,draw:circleOnly(function(q){meteorCircle(q,true);})});
   def('rainbowKing',{draw:circleOnly(function(q){ringBurstDraw(q,{rainbow:true});})});
   def('emberBloom',{tint:ORANGE,draw:circleOnly(function(q){ringBurstDraw(q,{art:'emberBloom',rayW:4});})});
+  def('driftSpark',{tint:ORANGE,draw:circleOnly(q=>{
+    instantDisc(q);
+    ringBurstDraw(q,{art:'emberBloom',rayW:4,instant:true});
+  })});
   def('emberField',{tint:ORANGE,draw:circleOnly(emberFieldCircle)});
   def('execCircle',{warnExtra:execCircleWarnExtra,draw:circleOnly(function(q){ringBurstDraw(q,{art:'executionCross',cross:true});})});
 
@@ -1967,7 +1983,10 @@
   def('echoReverse',{draw:circleOnly(reverseSweep)});
   def('echoMark',{tint:VIOLET,draw:circleOnly(function(q){portalCircle(q,true);})});
   def('suicideSatellite',{raw:flyingSabre,draw:circleOnly(boomArt('bombExplosion'))});
-  def('satelliteThrow',{raw:flyingSabre,draw:circleOnly(boomArt('criticalImpact'))});
+  def('satelliteThrow',{raw:flyingSabre,draw:circleOnly(q=>{
+    instantDisc(q);
+    q.paintFx?.(q.ctx,'criticalImpact',0,0,q.r*2,q.t.active,{left:q.z.left,reduced:q.reduced});
+  })});
   def('barrelBlast killChain critChainBlast anchorBlast tauntFlag',{tint:ORANGE,draw:circleOnly(boomArt('bombExplosion'))});
   def('crossBurst',{tint:'255,135,158',draw:circleOnly(boomArt('bombExplosion',{filter:'hue-rotate(-30deg) saturate(1.5)'}))});
   def('twinCross carvedX',{draw:circleOnly(boomArt('executionCross'))});
@@ -1979,7 +1998,7 @@
   def('accelOverload tempestEye',{draw:circleOnly(boomArt('bladeTempest'))});
   def('reverseOrbit',{draw:circleOnly(boomArt('maestroDrumImpact',{filter:'hue-rotate(150deg)'}))});
   def('comboMaster',{draw:circleOnly(boomArt('maestroDrumImpact'))});
-  def('floorDrawing',{tint:GOLD,draw:circleOnly(boomArt('smiteImpact'))});
+  def('floorDrawing',{tint:GOLD,draw:floorDrawing});
   def('oathReturn',{tint:GOLD,draw:circleOnly(boomArt('smiteImpact',{filter:'hue-rotate(180deg) saturate(1.6)'}))});
   def('shieldRetort',{draw:circleOnly(boomArt('staggerMark'))});
   def('elementReverse',{draw:circleOnly(boomArt('elementalReaction',{group:3}))});
@@ -1998,7 +2017,7 @@
   def('shadowSoul',{tint:VIOLET,draw:circleOnly(function(q){spiritCircle(q,1);})});
   def('ghostRampage',{tint:VIOLET,draw:circleOnly(function(q){spiritCircle(q,3);})});
   def('poisonCloud',{tint:'170,120,220',draw:circleOnly(poisonCloud)});
-  def('brinkRoar',{tint:'255,140,120',draw:circleOnly(sonicCircle)});
+  def('brinkRoar',{tint:'255,140,120',draw:circleOnly(instantDisc)});
   def('exhaustRing',{tint:'190,170,255',draw:circleOnly(function(q){gravityFlipCircle(q,true);})});
 
   // 검벽: one continuous, gently bowed wind wall (no separate blades). Thick
