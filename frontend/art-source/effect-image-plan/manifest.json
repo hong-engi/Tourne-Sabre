@@ -37575,5 +37575,713 @@
     "reference": "references/473-phoenix-feather-rebirth.png",
     "status": "미제작",
     "reference_pinned": true
+  },
+  {
+    "id": "474-skill-echo-mark",
+    "name": "스킬 궤적 저장 · 공격이 돌아올 자리",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 5000,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/batch27.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "skills/afterimage.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "skills/afterimage.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "시전 위치의 반경 36 표식을 5초 동안 유지합니다. 터질 때는 복제된 공격의 범위를 그대로 쓰며, 보조 그림은 시전 원점에만 표시합니다. 그림의 예는 즉시 타격하는 기본 역회전 반경 170과 찌르기 길이 255·폭 44입니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "가장자리가 읽히는 기본 프레임",
+      "같은 경계 안에서 픽셀이 바뀜",
+      "같은 배치, 강조점 밝아짐",
+      "첫 장으로 자연스럽게 돌아가는 밝기"
+    ],
+    "prompt": "prompts/474-skill-echo-mark.txt",
+    "reference": "references/474-skill-echo-mark.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "475-boss-transform-form",
+    "name": "보스 변신 · 거대해진 기사 실루엣",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 8000,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/batch28.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "effects/339-gatekeeper-shield-rush-front.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "effects/339-gatekeeper-shield-rush-front.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "8초 동안 기사 몸과 검의 치수가 2배입니다. 몸 뒤에 붙는 픽셀 갑주 광택과 투구 꼭대기의 표시가 유지됩니다. 칼날 바깥으로 공격 범위를 암시하지 않습니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "가장자리가 읽히는 기본 프레임",
+      "같은 경계 안에서 픽셀이 바뀜",
+      "같은 배치, 강조점 밝아짐",
+      "첫 장으로 자연스럽게 돌아가는 밝기"
+    ],
+    "prompt": "prompts/475-boss-transform-form.txt",
+    "reference": "references/475-boss-transform-form.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "476-mini-game-ring",
+    "name": "미니 게임 · 몸에 닿아 줍는 세 고리",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 5000,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/batch28.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "skills/time-garden.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "skills/time-garden.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "각 고리는 실제 반경 52, 기본 배치 반경 220이며 몸이 고리에 닿으면 사라집니다. 5초 안에 세 개를 다 통과하면 초기화됩니다. 화살표, 글자나 피해 표시 없이 세 고리가 하나의 목표라는 형태가 필요합니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "가장자리가 읽히는 기본 프레임",
+      "같은 경계 안에서 픽셀이 바뀜",
+      "같은 배치, 강조점 밝아짐",
+      "첫 장으로 자연스럽게 돌아가는 밝기"
+    ],
+    "prompt": "prompts/476-mini-game-ring.txt",
+    "reference": "references/476-mini-game-ring.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "477-roulette-result",
+    "name": "랜덤 버프 룰렛 · 멈춘 결과 표식",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 880,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/batch28.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "effects/215-fate-coin-flip.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "effects/215-fate-coin-flip.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "회전 검, 공격 피해, 이동 속도, 무적을 실루엣으로 구분합니다. 2×2 시트의 각 셀은 다른 결과로, 한 번에 선택된 셀 하나를 몸 위에 띄웁니다. 공격 범위가 아닙니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "첫 번째 효과 문양",
+      "두 번째 효과 문양",
+      "세 번째 효과 문양",
+      "네 번째 효과 문양"
+    ],
+    "prompt": "prompts/477-roulette-result.txt",
+    "reference": "references/477-roulette-result.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "478-mini-me-partner",
+    "name": "미니 나 · 반대편 검의 작은 기사",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 420,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/batch28.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "sabre.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "sabre.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "기사의 반대편에 작은 기사가 있는 듯 보이는 몸체 그림입니다. 현재 검은 기본 거리 75 기준으로 반대편에 있고 검 길이·폭은 0.4배, 피해는 40%입니다. 새 몸 장식에는 충돌·피해가 없고, 피해는 참고판의 작은 검만 줍니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "가장자리가 읽히는 기본 프레임",
+      "같은 경계 안에서 픽셀이 바뀜",
+      "같은 배치, 강조점 밝아짐",
+      "첫 장으로 자연스럽게 돌아가는 밝기"
+    ],
+    "prompt": "prompts/478-mini-me-partner.txt",
+    "reference": "references/478-mini-me-partner.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "479-blood-lottery-jackpot",
+    "name": "피의 복권 · 회복 당첨의 신호",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 800,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/batch28.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "effects/89-coin-burst.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "effects/89-coin-burst.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "처치 후 0.5% 당첨 즉시 기사에게 최대 체력 50% 회복과 3초 무적이 생깁니다. 짧은 붉고 금빛인 당첨 신호입니다. 경험치 결정 6개는 별도 게임 객체, 공격 판정은 없습니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "코드 발동과 같은 최초 프레임",
+      "크기와 중심을 유지하는 잔광",
+      "일부 픽셀만 남음",
+      "같은 판정 범위 안에서 사라짐"
+    ],
+    "prompt": "prompts/479-blood-lottery-jackpot.txt",
+    "reference": "references/479-blood-lottery-jackpot.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "480-skill-copier-origin",
+    "name": "스킬 복사기 · 뒤쪽 재시전 원점",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 280,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/batch28.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "skills/afterimage.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "skills/afterimage.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "마지막 스킬의 시전 방향에서 240 뒤쪽이 복제 원점입니다. 재시전된 스킬의 실제 범위와 기존 공격 그림은 따로 재생됩니다. 추가 그림에는 순간 원점 잔상만 그리고 이동선이나 별도 피해 범위는 그리지 않습니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "코드 발동과 같은 최초 프레임",
+      "크기와 중심을 유지하는 잔광",
+      "일부 픽셀만 남음",
+      "같은 판정 범위 안에서 사라짐"
+    ],
+    "prompt": "prompts/480-skill-copier-origin.txt",
+    "reference": "references/480-skill-copier-origin.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "481-fate-coin-outcome",
+    "name": "운명의 동전 · 앞면과 뒷면",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 720,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/batch28.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "effects/215-fate-coin-flip.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "effects/215-fate-coin-flip.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "현재 던지는 동전은 결과를 보여 주지 않습니다. 앞면의 칼과 뒷면의 방패 문양을 실루엣으로 구분합니다. 셀 1과 2는 동전이 세워진 중간 프레임, 셀 3은 칼 앞면, 셀 4는 방패 뒷면입니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "세로로 세워진 동전",
+      "회전하는 동전의 얇은 측면",
+      "앞면의 칼 문양",
+      "뒷면의 방패 문양"
+    ],
+    "prompt": "prompts/481-fate-coin-outcome.txt",
+    "reference": "references/481-fate-coin-outcome.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "482-shadow-legion-pulse",
+    "name": "그림자 군단 · 영혼마다 고정 원판 타격",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 220,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/batch28.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "skills/afterimage.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "skills/afterimage.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "영혼 각각이 반경 140 원판을 1초마다 공격합니다. 겹치는 영혼의 원판은 서로 독립해서 맞습니다. 첫 타격 프레임에 전체 원판이 동시에 밝아지고 나머지는 그 자리에서 사라집니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "코드 발동과 같은 최초 프레임",
+      "크기와 중심을 유지하는 잔광",
+      "일부 픽셀만 남음",
+      "같은 판정 범위 안에서 사라짐"
+    ],
+    "prompt": "prompts/482-shadow-legion-pulse.txt",
+    "reference": "references/482-shadow-legion-pulse.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "483-cat-spirit-tip-hit",
+    "name": "고양이 소환 · 검끝에서 즉시 할퀴기",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 230,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/batch28.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "effects/41-cat-paw-slam.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "effects/41-cat-paw-slam.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "현재 주검의 실제 칼끝이 중심입니다. 반경 85 전체가 한 번에 맞고 출혈을 겁니다. 위에서 내려오는 발은 쓰지 않고 첫 프레임부터 원판의 가장자리에 할퀸 부분이 보입니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "코드 발동과 같은 최초 프레임",
+      "크기와 중심을 유지하는 잔광",
+      "일부 픽셀만 남음",
+      "같은 판정 범위 안에서 사라짐"
+    ],
+    "prompt": "prompts/483-cat-spirit-tip-hit.txt",
+    "reference": "references/483-cat-spirit-tip-hit.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "484-endless-trail-ground",
+    "name": "무한 궤적 · 남은 발자국의 접촉 폭",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 1000,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/batch28.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "skills/reverse.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "skills/reverse.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "바닥 점 하나는 반경 42이며 보통 55 간격으로 겹칩니다. 빠른 이동으로 찍힌 점 사이에 빈틈이 있으면 그립니다. 각 점은 3초 동안 유지되고 250ms마다 확인하며, 한 적의 재적중 간격은 1초입니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "가장자리가 읽히는 기본 프레임",
+      "같은 경계 안에서 픽셀이 바뀜",
+      "같은 배치, 강조점 밝아짐",
+      "첫 장으로 자연스럽게 돌아가는 밝기"
+    ],
+    "prompt": "prompts/484-endless-trail-ground.txt",
+    "reference": "references/484-endless-trail-ground.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "485-chaos-blade-mode",
+    "name": "혼돈의 검 · 네 변화의 구분",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 700,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/batch28.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "sabre.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "sabre.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "장검, 회전 가속, 반대편 추가 검, 확정 치명타 중 하나가 3초간 선택됩니다. 셀마다 다른 상징이며 다섯 번째 효과나 추가 피해 범위를 그리지 않습니다. 칼날 치수와 위치는 게임에서 바뀝니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "첫 번째 효과 문양",
+      "두 번째 효과 문양",
+      "세 번째 효과 문양",
+      "네 번째 효과 문양"
+    ],
+    "prompt": "prompts/485-chaos-blade-mode.txt",
+    "reference": "references/485-chaos-blade-mode.png",
+    "status": "미제작",
+    "reference_pinned": true
   }
 ]

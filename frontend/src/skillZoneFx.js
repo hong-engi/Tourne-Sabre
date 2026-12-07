@@ -257,7 +257,7 @@
   }
 
   function allyStakeProp(q){
-    const ctx=q.ctx,z=q.z,t=q.t,r=q.r;
+    const ctx=q.ctx,z=q.z,r=q.r;
       if(z.impactAge!=null)instantDisc(q);
       arc(ctx,r,0,TAU,'rgba(255,225,150,.18)',1);
       ctx.beginPath();ctx.moveTo(-9,10);ctx.lineTo(0,-34);ctx.lineTo(9,10);ctx.closePath();ctx.fillStyle='#b78b52';ctx.fill();ctx.strokeStyle='#4d3418';ctx.lineWidth=2;ctx.stroke();
@@ -1957,7 +1957,11 @@
   def('bell',{prop:bellProp,draw:generic});
   def('bellRing',{prop:bellRingProp,draw:generic});
   def('jumpPad',{prop:padProp,bigPad:false,draw:generic});
-  def('giantPad miniRing',{prop:padProp,bigPad:true,draw:generic});
+  def('giantPad',{prop:padProp,bigPad:true,draw:generic});
+  def('miniRing',{tint:GOLD,draw:circleOnly(q=>{
+    arc(q.ctx,q.r,0,TAU,q.ink(.85),3);
+    arc(q.ctx,q.r-6,0,TAU,q.ink(.42),1);
+  })});
   def('shadowTrap',{prop:shadowTrapProp,draw:generic});
   def('campfire',{prop:campfireProp,draw:generic});
   def('powerZone',{prop:powerZoneProp,draw:generic});
@@ -1970,17 +1974,16 @@
   def('lightningLink',{tint:'255,236,140',draw:kinds(boltLine)});
   def('chainBlade',{draw:kinds(chainLine)});
   def('swordLine',{draw:kinds(plantedSwords)});
-  def('spinBoomerang echoBoomerang',{draw:kinds(boomerangLine)});
+  def('spinBoomerang',{draw:kinds(boomerangLine)});
   def('glassShard',{draw:kinds(shardLine)});
   def('rearGuard',{draw:kinds(function(q,f){thrustLine(q,f,false);})});
   def('lightTrail',{tint:GOLD,draw:kinds(glowLine)});
   def('dashPathEcho',{tint:'165,200,255',draw:kinds(function(q,f){slashArcLine(q,f,false);})});
   def('turretWarp',{tint:VIOLET,draw:kinds(function(q,f){spaceLine(q,f,true);})});
-  def('echoThrust',{draw:kinds(function(q,f){thrustLine(q,f,false);})});
-  def('echoDash',{draw:kinds(null,crescentCone,null)});
+  def('echoThrust echoBoomerang echoDash',{tint:VIOLET,raw:plain});
   def('suddenStop',{tint:FROST,draw:kinds(null,crescentCone,null)});
   def('retreatGust',{draw:kinds(null,gustCone)});
-  def('echoReverse',{draw:circleOnly(reverseSweep)});
+  def('echoReverse catSpirit',{tint:VIOLET,draw:circleOnly(instantDisc)});
   def('echoMark',{tint:VIOLET,draw:circleOnly(function(q){portalCircle(q,true);})});
   def('suicideSatellite',{raw:flyingSabre,draw:circleOnly(boomArt('bombExplosion'))});
   def('satelliteThrow',{raw:flyingSabre,draw:circleOnly(q=>{
@@ -2013,8 +2016,15 @@
   def('sentryTurret',{draw:circleOnly(function(q){arc(q.ctx,q.r,0,TAU,q.ink(.25),1.5);turretEra(q);})});
   def('sawSkate',{draw:circleOnly(sawCircle)});
   def('bladeVortex',{draw:circleOnly(vortexCircle)});
-  def('endlessTrail',{draw:circleOnly(glowDot)});
-  def('shadowSoul',{tint:VIOLET,draw:circleOnly(function(q){spiritCircle(q,1);})});
+  def('endlessTrail',{draw:circleOnly(q=>{
+    glowDot(q);
+    arc(q.ctx,q.r,0,TAU,q.ink(.28),1);
+  })});
+  def('shadowSoul',{tint:VIOLET,draw:circleOnly(q=>{
+    spiritCircle(q,1);
+    arc(q.ctx,q.r,0,TAU,q.ink(.32),1);
+    if(q.z.impactAge!=null)instantDisc(q);
+  })});
   def('ghostRampage',{tint:VIOLET,draw:circleOnly(function(q){spiritCircle(q,3);})});
   def('poisonCloud',{tint:'170,120,220',draw:circleOnly(poisonCloud)});
   def('brinkRoar',{tint:'255,140,120',draw:circleOnly(instantDisc)});

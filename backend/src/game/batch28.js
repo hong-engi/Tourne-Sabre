@@ -1,5 +1,6 @@
 // Augment batch 28 (Gemini spec 15): installed onto EnemyArena beside batch27.js.
 const rules=require('../../../frontend/src/gameRules');
+const {preparePlayerAttackWeapon}=require('../../../frontend/src/playerWeaponGeometry');
 const V=rules.AUGMENT_VALS;
 const {modifiers}=rules;
 const SERVER_SPELLS=new Set(['heal','barrier','ignite','exhaust','smite']);
@@ -226,9 +227,10 @@ const methods={
         put(this,id,'shadowLegion',p.x+Math.cos(a)*v.orbit,p.y+Math.sin(a)*v.orbit,now,ctx.base,{look:'shadowSoul',r:v.radius,every:v.everyMs,ticksLeft:Math.max(1,Math.round(v.durationMs/v.everyMs)),until:now+v.durationMs+250,power:v.power,tag:'soul'});
       }
     });
-    if (own.catSpirit&&Number.isFinite(p.sw_angle)) timed('catSpirit',V.catSpirit.intervalMs,ctx=>{
-      const v=V.catSpirit,reach=(p.r||25)+(p.sw_r||0)+(p.sw_h||0)/2,dx=-Math.sin(p.sw_angle),dy=-Math.cos(p.sw_angle);
-      put(this,id,'catSpirit',p.x+dx*reach,p.y+dy*reach,now,ctx.base,{look:'catPunch',r:v.radius,power:v.power,status:{bleed:[v.bleed,v.bleedMs]},tag:'claw'});
+    if (own.catSpirit&&Number.isFinite(p.sw_angle)&&Number.isFinite(p.sw_r)&&p.sw_w>0&&p.sw_h>0&&!p.skillState?.mainHidden) timed('catSpirit',V.catSpirit.intervalMs,ctx=>{
+      const v=V.catSpirit,weapon=preparePlayerAttackWeapon(p,p,'main',own);
+      const x=weapon.x+weapon.s*weapon.tipY,y=weapon.y+weapon.c*weapon.tipY;
+      put(this,id,'catSpirit',x,y,now,ctx.base,{look:'catSpirit',r:v.radius,power:v.power,status:{bleed:[v.bleed,v.bleedMs]},tag:'claw'});
     });
     if (own.chaosBlade) timed('chaosBlade',V.chaosBlade.intervalMs,()=>{
       const v=V.chaosBlade,mode=Math.floor(this.random()*4);

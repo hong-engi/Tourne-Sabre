@@ -234,7 +234,9 @@ const methods={
         }
       }
     }
+    const echoSequence=mod.own.skillEchoMark&&QWER.has(spellId)&&!copy&&!ctx.source?this.sequence:null;
     if (spec) for (const f of this.batch29Fx(ctx,spellId,this.batch26Fx(ctx,spellId,this.batch25Fx(ctx,spellId,this.batch24Fx(ctx,spellId,spec))))) this.applyFx(ctx,spellId,f,spec);
+    if (echoSequence!==null) ctx.echoZones=this.zones.filter(z=>z.owner===id&&z.skill===spellId&&z.power>0&&!z.copy&&Number(z.id.slice(2))>echoSequence);
     if(spellId==='dash'&&scale===1){
       const until=now+mod.dashInvulnerable;
       this.invulnerableUntil.set(id,Math.max(this.invulnerableUntil.get(id)||0,until));
@@ -1468,7 +1470,7 @@ const methods={
         if (spd>1) stepEvery=Math.max(40,Math.round(stepEvery/spd));
       }
       z.ticksLeft--;z.nextAt+=stepEvery;
-      if(z.look==='allyStake')z.impactAt=now;
+      if(z.look==='allyStake'||z.look==='shadowSoul')z.impactAt=now;
       if(z.ticksLeft===1&&z.flight?.landMs!=null)z.nextAt=z.until;
       this.fireZone(z,owner,now);
     }
@@ -1735,13 +1737,13 @@ const methods={
     for (const e of this.enemies) {
       if (e.hp<=0) continue;
       if (e.bleeds&&e.bleeds.length) {
-        e.bleeds=e.bleeds.filter(b=>b.until>now);
         for (const b of e.bleeds) {
           if (now>=b.nextTick&&b.nextTick<=b.until) {
             b.nextTick+=this.dotGap(e,b.by,now);
             this.damageEnemy(e,b.dmg,b.by,{flags:{bleed:true}},now);
           }
         }
+        e.bleeds=e.bleeds.filter(b=>b.until>now);
         e.bleedUntil=e.bleeds.length?Math.max(...e.bleeds.map(b=>b.until)):0;
         e.bleedDamage=e.bleeds.reduce((s,b)=>s+b.dmg,0);
         continue;

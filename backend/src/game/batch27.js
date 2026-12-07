@@ -92,7 +92,7 @@ const methods={
     const {sk,now,id}=ctx,v=V.skillEchoMark;
     sk.echoMarks=(sk.echoMarks||[]).filter(t=>t>now);
     if (sk.echoMarks.length>=v.max) return;
-    const attack=this.zones.filter(z=>z.owner===id&&z.born===now&&z.power>0&&!z.copy);
+    const attack=ctx.echoZones||[];
     const mod=ctx.mod,meta={copy:true,follow:false,aug:true};
     if (attack.length) {
       const snaps=attack.map(z=>Object.assign({},z));
