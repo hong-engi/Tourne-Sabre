@@ -47,6 +47,7 @@ Tourne-Sabre Effect Image Plan → Gemini 웹 자동화 스크립트
 
 옵션 (chatgpt-batch.js와 같음):
   --dry-run                실행하지 않고 처리 대상 목록만 출력
+  --check                  브라우저 없이 Web UI 등록 필드·파일 검사
   --only <id1,id2,...>     지정한 ID만 처리
   --priority <A,B,C>       우선순위 필터
   --status <상태>          manifest 상태 필터 (기본값: 미제작)

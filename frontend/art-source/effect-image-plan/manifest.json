@@ -48436,5 +48436,1580 @@
     "prompt": "prompts/652-meta-contracts-skin-icons.txt",
     "reference": "references/652-meta-contracts-skin-icons.png",
     "status": "미제작"
+  },
+  {
+    "id": "653-unlock-diff-easy",
+    "name": "스킬트리 아이콘 · 쉬움 모드 개방",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      16,
+      16
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 0,
+    "sheet_size": [
+      16,
+      16
+    ],
+    "source_request_size": [
+      512,
+      512
+    ],
+    "sources": [
+      "frontend/src/metaTree.js (META_NODES · unlock_diff_easy)",
+      "frontend/src/MetaTreeModal.js"
+    ],
+    "art_references": [
+      "variants/331-variant-icon-shield.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "variants/331-variant-icon-shield.png",
+        "label": "방패의 테두리와 중심",
+        "role": "style"
+      }
+    ],
+    "reference_context": "성흔 창의 어두운 별자리 배경 위 팔각 노드 중앙에 표시하는 아이콘입니다. 파란 방패와 새싹 문양이 합쳐진 쉬움 난이도 해금 심볼.",
+    "reason": "영구 스킬트리 별자리 노드 '쉬움 모드 개방' 전용 픽셀 아이콘",
+    "frames_description": [
+      "파란 방패와 새싹 문양이 합쳐진 쉬움 난이도 해금 심볼."
+    ],
+    "prompt": "prompts/653-unlock-diff-easy.txt",
+    "reference": "references/653-unlock-diff-easy.png",
+    "status": "미제작"
+  },
+  {
+    "id": "654-b1-hp",
+    "name": "스킬트리 아이콘 · 강철 체격",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      16,
+      16
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 0,
+    "sheet_size": [
+      16,
+      16
+    ],
+    "source_request_size": [
+      512,
+      512
+    ],
+    "sources": [
+      "frontend/src/metaTree.js (META_NODES · b1_hp)",
+      "frontend/src/MetaTreeModal.js"
+    ],
+    "art_references": [
+      "skills/iron-stance.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "skills/iron-stance.png",
+        "label": "강철 방패의 명암",
+        "role": "style"
+      }
+    ],
+    "reference_context": "성흔 창의 어두운 별자리 배경 위 팔각 노드 중앙에 표시하는 아이콘입니다. 강철 테두리의 녹색/은색 심장 방패 심볼.",
+    "reason": "영구 스킬트리 별자리 노드 '강철 체격' 전용 픽셀 아이콘",
+    "frames_description": [
+      "강철 테두리의 녹색/은색 심장 방패 심볼."
+    ],
+    "prompt": "prompts/654-b1-hp.txt",
+    "reference": "references/654-b1-hp.png",
+    "status": "미제작"
+  },
+  {
+    "id": "655-b1-atk",
+    "name": "스킬트리 아이콘 · 예리한 칼날",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      16,
+      16
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 0,
+    "sheet_size": [
+      16,
+      16
+    ],
+    "source_request_size": [
+      512,
+      512
+    ],
+    "sources": [
+      "frontend/src/metaTree.js (META_NODES · b1_atk)",
+      "frontend/src/MetaTreeModal.js"
+    ],
+    "art_references": [
+      "skills/iaido.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "skills/iaido.png",
+        "label": "짧고 날카로운 칼날",
+        "role": "style"
+      }
+    ],
+    "reference_context": "성흔 창의 어두운 별자리 배경 위 팔각 노드 중앙에 표시하는 아이콘입니다. 날카롭게 빛나는 강철 단검 칼날 심볼.",
+    "reason": "영구 스킬트리 별자리 노드 '예리한 칼날' 전용 픽셀 아이콘",
+    "frames_description": [
+      "날카롭게 빛나는 강철 단검 칼날 심볼."
+    ],
+    "prompt": "prompts/655-b1-atk.txt",
+    "reference": "references/655-b1-atk.png",
+    "status": "미제작"
+  },
+  {
+    "id": "656-b1-length",
+    "name": "스킬트리 아이콘 · 장검 수련",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      16,
+      16
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 0,
+    "sheet_size": [
+      16,
+      16
+    ],
+    "source_request_size": [
+      512,
+      512
+    ],
+    "sources": [
+      "frontend/src/metaTree.js (META_NODES · b1_length)",
+      "frontend/src/MetaTreeModal.js"
+    ],
+    "art_references": [
+      "sabre.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "sabre.png",
+        "label": "길게 뻗은 검 실루엣",
+        "role": "style"
+      }
+    ],
+    "reference_context": "성흔 창의 어두운 별자리 배경 위 팔각 노드 중앙에 표시하는 아이콘입니다. 길게 뻗은 장검 실루엣 심볼.",
+    "reason": "영구 스킬트리 별자리 노드 '장검 수련' 전용 픽셀 아이콘",
+    "frames_description": [
+      "길게 뻗은 장검 실루엣 심볼."
+    ],
+    "prompt": "prompts/656-b1-length.txt",
+    "reference": "references/656-b1-length.png",
+    "status": "미제작"
+  },
+  {
+    "id": "657-unlock-skills-tactical",
+    "name": "스킬트리 아이콘 · 전술 검술서",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      16,
+      16
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 0,
+    "sheet_size": [
+      16,
+      16
+    ],
+    "source_request_size": [
+      512,
+      512
+    ],
+    "sources": [
+      "frontend/src/metaTree.js (META_NODES · unlock_skills_tactical)",
+      "frontend/src/MetaTreeModal.js"
+    ],
+    "art_references": [
+      "skills/turret.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "skills/turret.png",
+        "label": "전술 검술의 검과 기계 장식",
+        "role": "style"
+      }
+    ],
+    "reference_context": "성흔 창의 어두운 별자리 배경 위 팔각 노드 중앙에 표시하는 아이콘입니다. 검과 톱니바퀴가 그려진 청동 전술 검술서.",
+    "reason": "영구 스킬트리 별자리 노드 '전술 검술서' 전용 픽셀 아이콘",
+    "frames_description": [
+      "검과 톱니바퀴가 그려진 청동 전술 검술서."
+    ],
+    "prompt": "prompts/657-unlock-skills-tactical.txt",
+    "reference": "references/657-unlock-skills-tactical.png",
+    "status": "미제작"
+  },
+  {
+    "id": "658-unlock-skills-arcane",
+    "name": "스킬트리 아이콘 · 비전 검술서",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      16,
+      16
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 0,
+    "sheet_size": [
+      16,
+      16
+    ],
+    "source_request_size": [
+      512,
+      512
+    ],
+    "sources": [
+      "frontend/src/metaTree.js (META_NODES · unlock_skills_arcane)",
+      "frontend/src/MetaTreeModal.js"
+    ],
+    "art_references": [
+      "augments/289-augment-hud-wild-card-spell.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "augments/289-augment-hud-wild-card-spell.png",
+        "label": "보라색 마법 문양",
+        "role": "style"
+      }
+    ],
+    "reference_context": "성흔 창의 어두운 별자리 배경 위 팔각 노드 중앙에 표시하는 아이콘입니다. 보라빛 룬이 새겨진 비전 검술서.",
+    "reason": "영구 스킬트리 별자리 노드 '비전 검술서' 전용 픽셀 아이콘",
+    "frames_description": [
+      "보라빛 룬이 새겨진 비전 검술서."
+    ],
+    "prompt": "prompts/658-unlock-skills-arcane.txt",
+    "reference": "references/658-unlock-skills-arcane.png",
+    "status": "미제작"
+  },
+  {
+    "id": "659-unlock-start-skill-pick",
+    "name": "스킬트리 아이콘 · 시작 검술 지정",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      16,
+      16
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 0,
+    "sheet_size": [
+      16,
+      16
+    ],
+    "source_request_size": [
+      512,
+      512
+    ],
+    "sources": [
+      "frontend/src/metaTree.js (META_NODES · unlock_start_skill_pick)",
+      "frontend/src/MetaTreeModal.js"
+    ],
+    "art_references": [
+      "skills/twin-blade.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "skills/twin-blade.png",
+        "label": "엇갈린 두 검의 구도",
+        "role": "style"
+      }
+    ],
+    "reference_context": "성흔 창의 어두운 별자리 배경 위 팔각 노드 중앙에 표시하는 아이콘입니다. 왕관과 교차 검이 그려진 시작 검술 선택 인장.",
+    "reason": "영구 스킬트리 별자리 노드 '시작 검술 지정' 전용 픽셀 아이콘",
+    "frames_description": [
+      "왕관과 교차 검이 그려진 시작 검술 선택 인장."
+    ],
+    "prompt": "prompts/659-unlock-start-skill-pick.txt",
+    "reference": "references/659-unlock-start-skill-pick.png",
+    "status": "미제작"
+  },
+  {
+    "id": "660-unlock-diff-hard",
+    "name": "스킬트리 아이콘 · 하드 모드 개방",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      16,
+      16
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 0,
+    "sheet_size": [
+      16,
+      16
+    ],
+    "source_request_size": [
+      512,
+      512
+    ],
+    "sources": [
+      "frontend/src/metaTree.js (META_NODES · unlock_diff_hard)",
+      "frontend/src/MetaTreeModal.js"
+    ],
+    "art_references": [
+      "skills/exec-circle.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "skills/exec-circle.png",
+        "label": "해골 문양의 대비",
+        "role": "style"
+      }
+    ],
+    "reference_context": "성흔 창의 어두운 별자리 배경 위 팔각 노드 중앙에 표시하는 아이콘입니다. 금빛 뿔이 달린 하드 난이도 해골 문양.",
+    "reason": "영구 스킬트리 별자리 노드 '하드 모드 개방' 전용 픽셀 아이콘",
+    "frames_description": [
+      "금빛 뿔이 달린 하드 난이도 해골 문양."
+    ],
+    "prompt": "prompts/660-unlock-diff-hard.txt",
+    "reference": "references/660-unlock-diff-hard.png",
+    "status": "미제작"
+  },
+  {
+    "id": "661-unlock-boss-mid",
+    "name": "스킬트리 아이콘 · 성채와 무대",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      16,
+      16
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 0,
+    "sheet_size": [
+      16,
+      16
+    ],
+    "source_request_size": [
+      512,
+      512
+    ],
+    "sources": [
+      "frontend/src/metaTree.js (META_NODES · unlock_boss_mid)",
+      "frontend/src/MetaTreeModal.js"
+    ],
+    "art_references": [
+      "maestro.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "maestro.png",
+        "label": "잔향 악단장의 색과 장식",
+        "role": "style"
+      }
+    ],
+    "reference_context": "성흔 창의 어두운 별자리 배경 위 팔각 노드 중앙에 표시하는 아이콘입니다. 쌍둥이 검과 음표가 교차한 보스 해금 인장.",
+    "reason": "영구 스킬트리 별자리 노드 '성채와 무대' 전용 픽셀 아이콘",
+    "frames_description": [
+      "쌍둥이 검과 음표가 교차한 보스 해금 인장."
+    ],
+    "prompt": "prompts/661-unlock-boss-mid.txt",
+    "reference": "references/661-unlock-boss-mid.png",
+    "status": "미제작"
+  },
+  {
+    "id": "662-b1-boss-bounty",
+    "name": "스킬트리 아이콘 · 승전의 보물",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      16,
+      16
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 0,
+    "sheet_size": [
+      16,
+      16
+    ],
+    "source_request_size": [
+      512,
+      512
+    ],
+    "sources": [
+      "frontend/src/metaTree.js (META_NODES · b1_boss_bounty)",
+      "frontend/src/MetaTreeModal.js"
+    ],
+    "art_references": [
+      "augment-gem.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "augment-gem.png",
+        "label": "보석의 반짝이는 각면",
+        "role": "style"
+      }
+    ],
+    "reference_context": "성흔 창의 어두운 별자리 배경 위 팔각 노드 중앙에 표시하는 아이콘입니다. 보석이 넘치는 황금 보물 상자 심볼.",
+    "reason": "영구 스킬트리 별자리 노드 '승전의 보물' 전용 픽셀 아이콘",
+    "frames_description": [
+      "보석이 넘치는 황금 보물 상자 심볼."
+    ],
+    "prompt": "prompts/662-b1-boss-bounty.txt",
+    "reference": "references/662-b1-boss-bounty.png",
+    "status": "미제작"
+  },
+  {
+    "id": "663-unlock-boss-late",
+    "name": "스킬트리 아이콘 · 폭풍과 철갑",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      16,
+      16
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 0,
+    "sheet_size": [
+      16,
+      16
+    ],
+    "source_request_size": [
+      512,
+      512
+    ],
+    "sources": [
+      "frontend/src/metaTree.js (META_NODES · unlock_boss_late)",
+      "frontend/src/MetaTreeModal.js"
+    ],
+    "art_references": [
+      "stormray.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "stormray.png",
+        "label": "폭풍 가오리의 윤곽",
+        "role": "style"
+      }
+    ],
+    "reference_context": "성흔 창의 어두운 별자리 배경 위 팔각 노드 중앙에 표시하는 아이콘입니다. 번개 가오리와 철갑 껍질이 겹친 후기 보스 인장.",
+    "reason": "영구 스킬트리 별자리 노드 '폭풍과 철갑' 전용 픽셀 아이콘",
+    "frames_description": [
+      "번개 가오리와 철갑 껍질이 겹친 후기 보스 인장."
+    ],
+    "prompt": "prompts/663-unlock-boss-late.txt",
+    "reference": "references/663-unlock-boss-late.png",
+    "status": "미제작"
+  },
+  {
+    "id": "664-b1-last-stand",
+    "name": "스킬트리 아이콘 · 최후의 보루",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      16,
+      16
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 0,
+    "sheet_size": [
+      16,
+      16
+    ],
+    "source_request_size": [
+      512,
+      512
+    ],
+    "sources": [
+      "frontend/src/metaTree.js (META_NODES · b1_last_stand)",
+      "frontend/src/MetaTreeModal.js"
+    ],
+    "art_references": [
+      "skills/fortress.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "skills/fortress.png",
+        "label": "단단한 방패 외곽선",
+        "role": "style"
+      }
+    ],
+    "reference_context": "성흔 창의 어두운 별자리 배경 위 팔각 노드 중앙에 표시하는 아이콘입니다. 부서지지 않는 불굴의 방패와 붉은 불꽃 심볼.",
+    "reason": "영구 스킬트리 별자리 노드 '최후의 보루' 전용 픽셀 아이콘",
+    "frames_description": [
+      "부서지지 않는 불굴의 방패와 붉은 불꽃 심볼."
+    ],
+    "prompt": "prompts/664-b1-last-stand.txt",
+    "reference": "references/664-b1-last-stand.png",
+    "status": "미제작"
+  },
+  {
+    "id": "665-b2-speed",
+    "name": "스킬트리 아이콘 · 경쾌한 보법",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      16,
+      16
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 0,
+    "sheet_size": [
+      16,
+      16
+    ],
+    "source_request_size": [
+      512,
+      512
+    ],
+    "sources": [
+      "frontend/src/metaTree.js (META_NODES · b2_speed)",
+      "frontend/src/MetaTreeModal.js"
+    ],
+    "art_references": [
+      "synergies/61-synergy-speed-demon.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "synergies/61-synergy-speed-demon.png",
+        "label": "빠른 이동을 나타내는 잔상",
+        "role": "style"
+      }
+    ],
+    "reference_context": "성흔 창의 어두운 별자리 배경 위 팔각 노드 중앙에 표시하는 아이콘입니다. 바람 날개가 달린 민트색 장화 심볼.",
+    "reason": "영구 스킬트리 별자리 노드 '경쾌한 보법' 전용 픽셀 아이콘",
+    "frames_description": [
+      "바람 날개가 달린 민트색 장화 심볼."
+    ],
+    "prompt": "prompts/665-b2-speed.txt",
+    "reference": "references/665-b2-speed.png",
+    "status": "미제작"
+  },
+  {
+    "id": "666-b2-spin",
+    "name": "스킬트리 아이콘 · 가속 손목",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      16,
+      16
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 0,
+    "sheet_size": [
+      16,
+      16
+    ],
+    "source_request_size": [
+      512,
+      512
+    ],
+    "sources": [
+      "frontend/src/metaTree.js (META_NODES · b2_spin)",
+      "frontend/src/MetaTreeModal.js"
+    ],
+    "art_references": [
+      "skills/crescent.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "skills/crescent.png",
+        "label": "검이 남기는 곡선 궤적",
+        "role": "style"
+      }
+    ],
+    "reference_context": "성흔 창의 어두운 별자리 배경 위 팔각 노드 중앙에 표시하는 아이콘입니다. 회전하는 검의 원형 궤적 화살표 심볼.",
+    "reason": "영구 스킬트리 별자리 노드 '가속 손목' 전용 픽셀 아이콘",
+    "frames_description": [
+      "회전하는 검의 원형 궤적 화살표 심볼."
+    ],
+    "prompt": "prompts/666-b2-spin.txt",
+    "reference": "references/666-b2-spin.png",
+    "status": "미제작"
+  },
+  {
+    "id": "667-b2-haste",
+    "name": "스킬트리 아이콘 · 신속 순환",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      16,
+      16
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 0,
+    "sheet_size": [
+      16,
+      16
+    ],
+    "source_request_size": [
+      512,
+      512
+    ],
+    "sources": [
+      "frontend/src/metaTree.js (META_NODES · b2_haste)",
+      "frontend/src/MetaTreeModal.js"
+    ],
+    "art_references": [
+      "skills/time-shell.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "skills/time-shell.png",
+        "label": "시간을 나타내는 장식과 빛",
+        "role": "style"
+      }
+    ],
+    "reference_context": "성흔 창의 어두운 별자리 배경 위 팔각 노드 중앙에 표시하는 아이콘입니다. 빠르게 흐르는 민트빛 모래시계 심볼.",
+    "reason": "영구 스킬트리 별자리 노드 '신속 순환' 전용 픽셀 아이콘",
+    "frames_description": [
+      "빠르게 흐르는 민트빛 모래시계 심볼."
+    ],
+    "prompt": "prompts/667-b2-haste.txt",
+    "reference": "references/667-b2-haste.png",
+    "status": "미제작"
+  },
+  {
+    "id": "668-unlock-spells-tactical",
+    "name": "스킬트리 아이콘 · 전술 주문서",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      16,
+      16
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 0,
+    "sheet_size": [
+      16,
+      16
+    ],
+    "source_request_size": [
+      512,
+      512
+    ],
+    "sources": [
+      "frontend/src/metaTree.js (META_NODES · unlock_spells_tactical)",
+      "frontend/src/MetaTreeModal.js"
+    ],
+    "art_references": [
+      "skills/freeze-wave.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "skills/freeze-wave.png",
+        "label": "얼음 룬의 밝은 윤곽",
+        "role": "style"
+      }
+    ],
+    "reference_context": "성흔 창의 어두운 별자리 배경 위 팔각 노드 중앙에 표시하는 아이콘입니다. 번개와 얼음 룬이 그려진 전술 주문서.",
+    "reason": "영구 스킬트리 별자리 노드 '전술 주문서' 전용 픽셀 아이콘",
+    "frames_description": [
+      "번개와 얼음 룬이 그려진 전술 주문서."
+    ],
+    "prompt": "prompts/668-unlock-spells-tactical.txt",
+    "reference": "references/668-unlock-spells-tactical.png",
+    "status": "미제작"
+  },
+  {
+    "id": "669-b2-crit-chance",
+    "name": "스킬트리 아이콘 · 급소 포착",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      16,
+      16
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 0,
+    "sheet_size": [
+      16,
+      16
+    ],
+    "source_request_size": [
+      512,
+      512
+    ],
+    "sources": [
+      "frontend/src/metaTree.js (META_NODES · b2_crit_chance)",
+      "frontend/src/MetaTreeModal.js"
+    ],
+    "art_references": [
+      "skills/mark-shot.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "skills/mark-shot.png",
+        "label": "중심을 향하는 조준 표식",
+        "role": "style"
+      }
+    ],
+    "reference_context": "성흔 창의 어두운 별자리 배경 위 팔각 노드 중앙에 표시하는 아이콘입니다. 급소를 겨냥한 날카로운 십자 조준점과 별.",
+    "reason": "영구 스킬트리 별자리 노드 '급소 포착' 전용 픽셀 아이콘",
+    "frames_description": [
+      "급소를 겨냥한 날카로운 십자 조준점과 별."
+    ],
+    "prompt": "prompts/669-b2-crit-chance.txt",
+    "reference": "references/669-b2-crit-chance.png",
+    "status": "미제작"
+  },
+  {
+    "id": "670-b2-crit-dmg",
+    "name": "스킬트리 아이콘 · 치명 증폭",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      16,
+      16
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 0,
+    "sheet_size": [
+      16,
+      16
+    ],
+    "source_request_size": [
+      512,
+      512
+    ],
+    "sources": [
+      "frontend/src/metaTree.js (META_NODES · b2_crit_dmg)",
+      "frontend/src/MetaTreeModal.js"
+    ],
+    "art_references": [
+      "synergies/57-synergy-crit.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "synergies/57-synergy-crit.png",
+        "label": "치명타와 날카로운 섬광",
+        "role": "style"
+      }
+    ],
+    "reference_context": "성흔 창의 어두운 별자리 배경 위 팔각 노드 중앙에 표시하는 아이콘입니다. 폭발하는 붉은/금빛 치명타 파편 심볼.",
+    "reason": "영구 스킬트리 별자리 노드 '치명 증폭' 전용 픽셀 아이콘",
+    "frames_description": [
+      "폭발하는 붉은/금빛 치명타 파편 심볼."
+    ],
+    "prompt": "prompts/670-b2-crit-dmg.txt",
+    "reference": "references/670-b2-crit-dmg.png",
+    "status": "미제작"
+  },
+  {
+    "id": "671-unlock-tier-transcendent",
+    "name": "스킬트리 아이콘 · 초월의 서",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      16,
+      16
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 0,
+    "sheet_size": [
+      16,
+      16
+    ],
+    "source_request_size": [
+      512,
+      512
+    ],
+    "sources": [
+      "frontend/src/metaTree.js (META_NODES · unlock_tier_transcendent)",
+      "frontend/src/MetaTreeModal.js"
+    ],
+    "art_references": [
+      "transcendent-frame.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "transcendent-frame.png",
+        "label": "초월 등급의 색과 빛",
+        "role": "style"
+      }
+    ],
+    "reference_context": "성흔 창의 어두운 별자리 배경 위 팔각 노드 중앙에 표시하는 아이콘입니다. 무지개빛 초월 다이아몬드가 박힌 고서.",
+    "reason": "영구 스킬트리 별자리 노드 '초월의 서' 전용 픽셀 아이콘",
+    "frames_description": [
+      "무지개빛 초월 다이아몬드가 박힌 고서."
+    ],
+    "prompt": "prompts/671-unlock-tier-transcendent.txt",
+    "reference": "references/671-unlock-tier-transcendent.png",
+    "status": "미제작"
+  },
+  {
+    "id": "672-unlock-variant-t1",
+    "name": "스킬트리 아이콘 · 원소 변칙 생태",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      16,
+      16
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 0,
+    "sheet_size": [
+      16,
+      16
+    ],
+    "source_request_size": [
+      512,
+      512
+    ],
+    "sources": [
+      "frontend/src/metaTree.js (META_NODES · unlock_variant_t1)",
+      "frontend/src/MetaTreeModal.js"
+    ],
+    "art_references": [
+      "skills/ember-bloom.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "skills/ember-bloom.png",
+        "label": "불꽃 방울의 윤곽",
+        "role": "style"
+      }
+    ],
+    "reference_context": "성흔 창의 어두운 별자리 배경 위 팔각 노드 중앙에 표시하는 아이콘입니다. 불·얼음·독 3원소 방울이 모인 변칙 플라스크.",
+    "reason": "영구 스킬트리 별자리 노드 '원소 변칙 생태' 전용 픽셀 아이콘",
+    "frames_description": [
+      "불·얼음·독 3원소 방울이 모인 변칙 플라스크."
+    ],
+    "prompt": "prompts/672-unlock-variant-t1.txt",
+    "reference": "references/672-unlock-variant-t1.png",
+    "status": "미제작"
+  },
+  {
+    "id": "673-unlock-diff-superhard",
+    "name": "스킬트리 아이콘 · 슈퍼하드 개방",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      16,
+      16
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 0,
+    "sheet_size": [
+      16,
+      16
+    ],
+    "source_request_size": [
+      512,
+      512
+    ],
+    "sources": [
+      "frontend/src/metaTree.js (META_NODES · unlock_diff_superhard)",
+      "frontend/src/MetaTreeModal.js"
+    ],
+    "art_references": [
+      "skills/phoenix.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "skills/phoenix.png",
+        "label": "주황색 불꽃의 점층",
+        "role": "style"
+      }
+    ],
+    "reference_context": "성흔 창의 어두운 별자리 배경 위 팔각 노드 중앙에 표시하는 아이콘입니다. 주황색 불꽃이 타오르는 슈퍼하드 해골 문양.",
+    "reason": "영구 스킬트리 별자리 노드 '슈퍼하드 개방' 전용 픽셀 아이콘",
+    "frames_description": [
+      "주황색 불꽃이 타오르는 슈퍼하드 해골 문양."
+    ],
+    "prompt": "prompts/673-unlock-diff-superhard.txt",
+    "reference": "references/673-unlock-diff-superhard.png",
+    "status": "미제작"
+  },
+  {
+    "id": "674-unlock-variant-t2",
+    "name": "스킬트리 아이콘 · 이공간 변칙 생태",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      16,
+      16
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 0,
+    "sheet_size": [
+      16,
+      16
+    ],
+    "source_request_size": [
+      512,
+      512
+    ],
+    "sources": [
+      "frontend/src/metaTree.js (META_NODES · unlock_variant_t2)",
+      "frontend/src/MetaTreeModal.js"
+    ],
+    "art_references": [
+      "variants/329-variant-icon-rift.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "variants/329-variant-icon-rift.png",
+        "label": "균열 중앙의 색과 실루엣",
+        "role": "style"
+      }
+    ],
+    "reference_context": "성흔 창의 어두운 별자리 배경 위 팔각 노드 중앙에 표시하는 아이콘입니다. 균열과 그림자가 소용돌이치는 이공간 오브.",
+    "reason": "영구 스킬트리 별자리 노드 '이공간 변칙 생태' 전용 픽셀 아이콘",
+    "frames_description": [
+      "균열과 그림자가 소용돌이치는 이공간 오브."
+    ],
+    "prompt": "prompts/674-unlock-variant-t2.txt",
+    "reference": "references/674-unlock-variant-t2.png",
+    "status": "미제작"
+  },
+  {
+    "id": "675-unlock-diff-hell",
+    "name": "스킬트리 아이콘 · 지옥 개방",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      16,
+      16
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 0,
+    "sheet_size": [
+      16,
+      16
+    ],
+    "source_request_size": [
+      512,
+      512
+    ],
+    "sources": [
+      "frontend/src/metaTree.js (META_NODES · unlock_diff_hell)",
+      "frontend/src/MetaTreeModal.js"
+    ],
+    "art_references": [
+      "skills/blood-seal.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "skills/blood-seal.png",
+        "label": "진홍색 봉인 문양",
+        "role": "style"
+      }
+    ],
+    "reference_context": "성흔 창의 어두운 별자리 배경 위 팔각 노드 중앙에 표시하는 아이콘입니다. 진홍색 핏빛 뿔이 돋은 지옥 난이도 해골 문양.",
+    "reason": "영구 스킬트리 별자리 노드 '지옥 개방' 전용 픽셀 아이콘",
+    "frames_description": [
+      "진홍색 핏빛 뿔이 돋은 지옥 난이도 해골 문양."
+    ],
+    "prompt": "prompts/675-unlock-diff-hell.txt",
+    "reference": "references/675-unlock-diff-hell.png",
+    "status": "미제작"
+  },
+  {
+    "id": "676-unlock-contracts",
+    "name": "스킬트리 아이콘 · 고난도 계약판",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      16,
+      16
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 0,
+    "sheet_size": [
+      16,
+      16
+    ],
+    "source_request_size": [
+      512,
+      512
+    ],
+    "sources": [
+      "frontend/src/metaTree.js (META_NODES · unlock_contracts)",
+      "frontend/src/MetaTreeModal.js"
+    ],
+    "art_references": [
+      "variants/329-variant-icon-rift.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "variants/329-variant-icon-rift.png",
+        "label": "계약 석판의 각진 외곽",
+        "role": "style"
+      }
+    ],
+    "reference_context": "성흔 창의 어두운 별자리 배경 위 팔각 노드 중앙에 표시하는 아이콘입니다. 붉은 밀랍 인장이 찍힌 고난도 계약 석판.",
+    "reason": "영구 스킬트리 별자리 노드 '고난도 계약판' 전용 픽셀 아이콘",
+    "frames_description": [
+      "붉은 밀랍 인장이 찍힌 고난도 계약 석판."
+    ],
+    "prompt": "prompts/676-unlock-contracts.txt",
+    "reference": "references/676-unlock-contracts.png",
+    "status": "미제작"
+  },
+  {
+    "id": "677-b3-magnet-jackpot",
+    "name": "스킬트리 아이콘 · 자석 수집가",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      16,
+      16
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 0,
+    "sheet_size": [
+      16,
+      16
+    ],
+    "source_request_size": [
+      512,
+      512
+    ],
+    "sources": [
+      "frontend/src/metaTree.js (META_NODES · b3_magnet_jackpot)",
+      "frontend/src/MetaTreeModal.js"
+    ],
+    "art_references": [
+      "skills/magnet-leap.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "skills/magnet-leap.png",
+        "label": "자석의 두 극과 인력",
+        "role": "style"
+      }
+    ],
+    "reference_context": "성흔 창의 어두운 별자리 배경 위 팔각 노드 중앙에 표시하는 아이콘입니다. 에메랄드 결정을 끌어당기는 U자형 자석 심볼.",
+    "reason": "영구 스킬트리 별자리 노드 '자석 수집가' 전용 픽셀 아이콘",
+    "frames_description": [
+      "에메랄드 결정을 끌어당기는 U자형 자석 심볼."
+    ],
+    "prompt": "prompts/677-b3-magnet-jackpot.txt",
+    "reference": "references/677-b3-magnet-jackpot.png",
+    "status": "미제작"
+  },
+  {
+    "id": "678-unlock-variant-golden",
+    "name": "스킬트리 아이콘 · 황금 개체 출현",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      16,
+      16
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 0,
+    "sheet_size": [
+      16,
+      16
+    ],
+    "source_request_size": [
+      512,
+      512
+    ],
+    "sources": [
+      "frontend/src/metaTree.js (META_NODES · unlock_variant_golden)",
+      "frontend/src/MetaTreeModal.js"
+    ],
+    "art_references": [
+      "variants/330-variant-icon-golden.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "variants/330-variant-icon-golden.png",
+        "label": "황금 변칙 개체의 표식",
+        "role": "style"
+      }
+    ],
+    "reference_context": "성흔 창의 어두운 별자리 배경 위 팔각 노드 중앙에 표시하는 아이콘입니다. 황금빛으로 빛나는 도주 슬라임/보석 개체 심볼.",
+    "reason": "영구 스킬트리 별자리 노드 '황금 개체 출현' 전용 픽셀 아이콘",
+    "frames_description": [
+      "황금빛으로 빛나는 도주 슬라임/보석 개체 심볼."
+    ],
+    "prompt": "prompts/678-unlock-variant-golden.txt",
+    "reference": "references/678-unlock-variant-golden.png",
+    "status": "미제작"
+  },
+  {
+    "id": "679-b3-xp-golden",
+    "name": "스킬트리 아이콘 · 황금 추적자",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      16,
+      16
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 0,
+    "sheet_size": [
+      16,
+      16
+    ],
+    "source_request_size": [
+      512,
+      512
+    ],
+    "sources": [
+      "frontend/src/metaTree.js (META_NODES · b3_xp_golden)",
+      "frontend/src/MetaTreeModal.js"
+    ],
+    "art_references": [
+      "effects/82-treasure-map-mark.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "effects/82-treasure-map-mark.png",
+        "label": "목표를 추적하는 전장 표식",
+        "role": "style"
+      }
+    ],
+    "reference_context": "성흔 창의 어두운 별자리 배경 위 팔각 노드 중앙에 표시하는 아이콘입니다. 황금 나침반과 경험치 별이 합쳐진 추적자 심볼.",
+    "reason": "영구 스킬트리 별자리 노드 '황금 추적자' 전용 픽셀 아이콘",
+    "frames_description": [
+      "황금 나침반과 경험치 별이 합쳐진 추적자 심볼."
+    ],
+    "prompt": "prompts/679-b3-xp-golden.txt",
+    "reference": "references/679-b3-xp-golden.png",
+    "status": "미제작"
+  },
+  {
+    "id": "680-unlock-field-events",
+    "name": "스킬트리 아이콘 · 전장 돌발 이벤트",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      16,
+      16
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 0,
+    "sheet_size": [
+      16,
+      16
+    ],
+    "source_request_size": [
+      512,
+      512
+    ],
+    "sources": [
+      "frontend/src/metaTree.js (META_NODES · unlock_field_events)",
+      "frontend/src/MetaTreeModal.js"
+    ],
+    "art_references": [
+      "skills/war-banner.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "skills/war-banner.png",
+        "label": "전장 깃발의 형태",
+        "role": "style"
+      }
+    ],
+    "reference_context": "성흔 창의 어두운 별자리 배경 위 팔각 노드 중앙에 표시하는 아이콘입니다. 전장 깃발과 번개 표식이 그려진 돌발 이벤트 심볼.",
+    "reason": "영구 스킬트리 별자리 노드 '전장 돌발 이벤트' 전용 픽셀 아이콘",
+    "frames_description": [
+      "전장 깃발과 번개 표식이 그려진 돌발 이벤트 심볼."
+    ],
+    "prompt": "prompts/680-unlock-field-events.txt",
+    "reference": "references/680-unlock-field-events.png",
+    "status": "미제작"
+  },
+  {
+    "id": "681-unlock-synergy-fortune",
+    "name": "스킬트리 아이콘 · 도박과 장난감",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      16,
+      16
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 0,
+    "sheet_size": [
+      16,
+      16
+    ],
+    "source_request_size": [
+      512,
+      512
+    ],
+    "sources": [
+      "frontend/src/metaTree.js (META_NODES · unlock_synergy_fortune)",
+      "frontend/src/MetaTreeModal.js"
+    ],
+    "art_references": [
+      "augments/258-augment-hud-dice-sword.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "augments/258-augment-hud-dice-sword.png",
+        "label": "주사위의 각면과 눈",
+        "role": "style"
+      }
+    ],
+    "reference_context": "성흔 창의 어두운 별자리 배경 위 팔각 노드 중앙에 표시하는 아이콘입니다. 주사위와 태엽 장난감이 겹친 행운 시너지 서적.",
+    "reason": "영구 스킬트리 별자리 노드 '도박과 장난감' 전용 픽셀 아이콘",
+    "frames_description": [
+      "주사위와 태엽 장난감이 겹친 행운 시너지 서적."
+    ],
+    "prompt": "prompts/681-unlock-synergy-fortune.txt",
+    "reference": "references/681-unlock-synergy-fortune.png",
+    "status": "미제작"
+  },
+  {
+    "id": "682-b3-synergy-focus",
+    "name": "스킬트리 아이콘 · 시너지 집중",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      16,
+      16
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 0,
+    "sheet_size": [
+      16,
+      16
+    ],
+    "source_request_size": [
+      512,
+      512
+    ],
+    "sources": [
+      "frontend/src/metaTree.js (META_NODES · b3_synergy_focus)",
+      "frontend/src/MetaTreeModal.js"
+    ],
+    "art_references": [
+      "skills/gravity-well.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "skills/gravity-well.png",
+        "label": "중심으로 빛이 모이는 구도",
+        "role": "style"
+      }
+    ],
+    "reference_context": "성흔 창의 어두운 별자리 배경 위 팔각 노드 중앙에 표시하는 아이콘입니다. 세 갈래 빛이 하나로 모이는 시너지 렌즈 심볼.",
+    "reason": "영구 스킬트리 별자리 노드 '시너지 집중' 전용 픽셀 아이콘",
+    "frames_description": [
+      "세 갈래 빛이 하나로 모이는 시너지 렌즈 심볼."
+    ],
+    "prompt": "prompts/682-b3-synergy-focus.txt",
+    "reference": "references/682-b3-synergy-focus.png",
+    "status": "미제작"
+  },
+  {
+    "id": "683-unlock-synergy-chaos",
+    "name": "스킬트리 아이콘 · 변칙과 만화경",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      16,
+      16
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 0,
+    "sheet_size": [
+      16,
+      16
+    ],
+    "source_request_size": [
+      512,
+      512
+    ],
+    "sources": [
+      "frontend/src/metaTree.js (META_NODES · unlock_synergy_chaos)",
+      "frontend/src/MetaTreeModal.js"
+    ],
+    "art_references": [
+      "augments/246-augment-hud-chaos-blade.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "augments/246-augment-hud-chaos-blade.png",
+        "label": "뒤틀린 마력과 색조",
+        "role": "style"
+      }
+    ],
+    "reference_context": "성흔 창의 어두운 별자리 배경 위 팔각 노드 중앙에 표시하는 아이콘입니다. 뒤틀린 소용돌이와 만화경 별이 그려진 혼돈 서적.",
+    "reason": "영구 스킬트리 별자리 노드 '변칙과 만화경' 전용 픽셀 아이콘",
+    "frames_description": [
+      "뒤틀린 소용돌이와 만화경 별이 그려진 혼돈 서적."
+    ],
+    "prompt": "prompts/683-unlock-synergy-chaos.txt",
+    "reference": "references/683-unlock-synergy-chaos.png",
+    "status": "미제작"
+  },
+  {
+    "id": "684-b3-lucky-reroll",
+    "name": "스킬트리 아이콘 · 행운의 새로고침",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      16,
+      16
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 0,
+    "sheet_size": [
+      16,
+      16
+    ],
+    "source_request_size": [
+      512,
+      512
+    ],
+    "sources": [
+      "frontend/src/metaTree.js (META_NODES · b3_lucky_reroll)",
+      "frontend/src/MetaTreeModal.js"
+    ],
+    "art_references": [
+      "augments/258-augment-hud-dice-sword.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "augments/258-augment-hud-dice-sword.png",
+        "label": "주사위의 각진 실루엣",
+        "role": "style"
+      }
+    ],
+    "reference_context": "성흔 창의 어두운 별자리 배경 위 팔각 노드 중앙에 표시하는 아이콘입니다. 금빛 화살표가 도는 행운의 주사위 심볼.",
+    "reason": "영구 스킬트리 별자리 노드 '행운의 새로고침' 전용 픽셀 아이콘",
+    "frames_description": [
+      "금빛 화살표가 도는 행운의 주사위 심볼."
+    ],
+    "prompt": "prompts/684-b3-lucky-reroll.txt",
+    "reference": "references/684-b3-lucky-reroll.png",
+    "status": "미제작"
+  },
+  {
+    "id": "685-b3-ban-extra",
+    "name": "스킬트리 아이콘 · 선택과 배제",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      16,
+      16
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 0,
+    "sheet_size": [
+      16,
+      16
+    ],
+    "source_request_size": [
+      512,
+      512
+    ],
+    "sources": [
+      "frontend/src/metaTree.js (META_NODES · b3_ban_extra)",
+      "frontend/src/MetaTreeModal.js"
+    ],
+    "art_references": [
+      "augments/284-augment-hud-scratch-ticket.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "augments/284-augment-hud-scratch-ticket.png",
+        "label": "카드의 사각 외곽과 문양",
+        "role": "style"
+      }
+    ],
+    "reference_context": "성흔 창의 어두운 별자리 배경 위 팔각 노드 중앙에 표시하는 아이콘입니다. 붉은 X 표식과 추가 카드 슬롯이 겹친 배제 심볼.",
+    "reason": "영구 스킬트리 별자리 노드 '선택과 배제' 전용 픽셀 아이콘",
+    "frames_description": [
+      "붉은 X 표식과 추가 카드 슬롯이 겹친 배제 심볼."
+    ],
+    "prompt": "prompts/685-b3-ban-extra.txt",
+    "reference": "references/685-b3-ban-extra.png",
+    "status": "미제작"
+  },
+  {
+    "id": "686-b3-fate-surge",
+    "name": "스킬트리 아이콘 · 운명의 가호",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      16,
+      16
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 0,
+    "sheet_size": [
+      16,
+      16
+    ],
+    "source_request_size": [
+      512,
+      512
+    ],
+    "sources": [
+      "frontend/src/metaTree.js (META_NODES · b3_fate_surge)",
+      "frontend/src/MetaTreeModal.js"
+    ],
+    "art_references": [
+      "augments/289-augment-hud-wild-card-spell.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "augments/289-augment-hud-wild-card-spell.png",
+        "label": "운명을 나타내는 보라색 마력",
+        "role": "style"
+      }
+    ],
+    "reference_context": "성흔 창의 어두운 별자리 배경 위 팔각 노드 중앙에 표시하는 아이콘입니다. 보라빛 운명의 별과 상승 화살표 심볼.",
+    "reason": "영구 스킬트리 별자리 노드 '운명의 가호' 전용 픽셀 아이콘",
+    "frames_description": [
+      "보라빛 운명의 별과 상승 화살표 심볼."
+    ],
+    "prompt": "prompts/686-b3-fate-surge.txt",
+    "reference": "references/686-b3-fate-surge.png",
+    "status": "미제작"
+  },
+  {
+    "id": "687-b3-double-pick",
+    "name": "스킬트리 아이콘 · 더블 찬스",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      16,
+      16
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 0,
+    "sheet_size": [
+      16,
+      16
+    ],
+    "source_request_size": [
+      512,
+      512
+    ],
+    "sources": [
+      "frontend/src/metaTree.js (META_NODES · b3_double_pick)",
+      "frontend/src/MetaTreeModal.js"
+    ],
+    "art_references": [
+      "augments/284-augment-hud-scratch-ticket.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "augments/284-augment-hud-scratch-ticket.png",
+        "label": "카드 모서리와 종이 명암",
+        "role": "style"
+      }
+    ],
+    "reference_context": "성흔 창의 어두운 별자리 배경 위 팔각 노드 중앙에 표시하는 아이콘입니다. 금빛으로 빛나는 겹쳐진 카드 2장 심볼.",
+    "reason": "영구 스킬트리 별자리 노드 '더블 찬스' 전용 픽셀 아이콘",
+    "frames_description": [
+      "금빛으로 빛나는 겹쳐진 카드 2장 심볼."
+    ],
+    "prompt": "prompts/687-b3-double-pick.txt",
+    "reference": "references/687-b3-double-pick.png",
+    "status": "미제작"
   }
 ]

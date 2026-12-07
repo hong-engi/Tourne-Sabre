@@ -10,10 +10,12 @@ const REPO_ROOT = path.resolve(__dirname, '..', '..');
 const PLAN_DIR = path.join(REPO_ROOT, 'frontend', 'art-source', 'effect-image-plan');
 const MANIFEST_PATH = path.join(PLAN_DIR, 'manifest.json');
 const SOURCES_DIR = path.join(PLAN_DIR, 'sources');
+const SAFE_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 function parseArgs(argv, defaults, extraOptions = {}) {
   const opts = {
     dryRun: false,
+    check: false,
     only: [],
     priorities: [],
     status: '미제작',
@@ -58,6 +60,9 @@ function parseArgs(argv, defaults, extraOptions = {}) {
         break;
       case '--dry-run':
         opts.dryRun = true;
+        break;
+      case '--check':
+        opts.check = true;
         break;
       case '--only':
         opts.only.push(...next().split(',').map((s) => s.trim()).filter(Boolean));
@@ -156,13 +161,78 @@ function markSourceReceived(id) {
   fs.renameSync(staged, MANIFEST_PATH);
 }
 
+function fileExists(filePath) {
+  return fs.statSync(filePath, { throwIfNoEntry: false })?.isFile() === true;
+}
+
+function batchFiles(item) {
+  if (typeof item.id !== 'string' || !SAFE_ID.test(item.id)) {
+    throw new Error('올바른 id가 필요합니다.');
+  }
+  const prompt = `prompts/${item.id}.txt`;
+  if (item.prompt !== prompt) throw new Error(`prompt에 ${prompt} 경로가 필요합니다.`);
+  const promptPath = path.join(PLAN_DIR, prompt);
+  if (!fileExists(promptPath)) throw new Error(`prompt 파일 없음: ${prompt}`);
+  if (!fs.readFileSync(promptPath, 'utf8').trim()) throw new Error(`prompt 파일이 비어 있습니다: ${prompt}`);
+
+  const animationPath = originalPath(item);
+  if ((item.animation_source !== undefined || item.attach_reference === false) && !animationPath) {
+    throw new Error(`animation_source 원본 없음 또는 경로 오류: ${item.animation_source ?? '(누락)'}`);
+  }
+
+  let refPath = null;
+  if (item.attach_reference !== false) {
+    if (typeof item.reference !== 'string' || !/^references\/[a-z0-9-]+\.png$/.test(item.reference)) {
+      throw new Error(`reference에 references/${item.id}.png 경로가 필요합니다.`);
+    }
+    refPath = path.join(PLAN_DIR, item.reference);
+    if (!fileExists(refPath)) throw new Error(`reference 파일 없음: ${item.reference}`);
+  }
+  return { promptPath, refPath, animationPath };
+}
+
+function checkRegistration(item) {
+  const errors = [];
+  for (const key of ['name', 'asset_type', 'status', 'reason', 'mode', 'priority']) {
+    if (typeof item[key] !== 'string' || !item[key].trim()) errors.push(`${key} 누락`);
+  }
+  const positiveInteger = (value) => Number.isInteger(value) && value > 0;
+  const dimensions = (size) => Array.isArray(size) && size.length === 2 && size.every(positiveInteger);
+  for (const key of ['frame_size', 'sheet_size', 'source_request_size']) {
+    if (!dimensions(item[key])) errors.push(`${key}에 양의 정수 크기 두 개가 필요합니다.`);
+  }
+  const { frames, columns, rows, frame_size: cell, sheet_size: sheet } = item;
+  if (![frames, columns, rows].every(positiveInteger) || frames > columns * rows) {
+    errors.push('frames, columns, rows의 시트 배열이 올바르지 않습니다.');
+  } else if (dimensions(cell) && dimensions(sheet) &&
+             (sheet[0] !== cell[0] * columns || sheet[1] !== cell[1] * rows)) {
+    errors.push('sheet_size가 셀 크기 및 행·열 수와 다릅니다.');
+  }
+  if (!Array.isArray(item.frames_description) || !item.frames_description.some(text => typeof text === 'string' && text.trim())) {
+    errors.push('frames_description 누락');
+  }
+  if (item.attach_reference !== false || item.reference !== undefined) {
+    const reference = `references/${item.id}.png`;
+    if (item.reference !== reference || !fileExists(path.join(PLAN_DIR, reference))) {
+      errors.push(`Web UI reference 경로 또는 파일 확인: ${reference}`);
+    }
+  }
+  if (errors.length) throw new Error(errors.join(' / '));
+}
+
 function selectTargets(manifest, opts) {
   const onlySet = new Set(opts.only);
   const prioritySet = new Set(opts.priorities);
   const selected = [];
   const skippedExisting = [];
+  const invalid = [];
+  const seen = new Set();
 
-  for (const item of manifest) {
+  for (const [index, item] of manifest.entries()) {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) {
+      invalid.push(`manifest.json 항목 ${index + 1}: 객체가 필요합니다.`);
+      continue;
+    }
     if (onlySet.size > 0 && !onlySet.has(item.id)) continue;
     if (prioritySet.size > 0 && !prioritySet.has(String(item.priority || '').toUpperCase())) continue;
 
@@ -170,35 +240,33 @@ function selectTargets(manifest, opts) {
       if (item.status !== opts.status) continue;
     }
 
-    const promptPath = path.join(PLAN_DIR, item.prompt);
-    const refPath = path.join(PLAN_DIR, item.reference);
-    const animationPath = item.animation_source
-      ? originalPath(item, PLAN_DIR, path.join(REPO_ROOT, 'frontend', 'src', 'assets', 'pixel'))
-      : null;
+    let files;
+    try {
+      if (seen.has(item.id)) throw new Error('중복 id');
+      seen.add(item.id);
+      files = batchFiles(item);
+      if (opts.check) checkRegistration(item);
+    } catch (error) {
+      invalid.push(`${item.id ?? `manifest.json 항목 ${index + 1}`}: ${error.message}`);
+      continue;
+    }
+
     const outputPath = path.join(SOURCES_DIR, `${item.id}.png`);
-
-    if (!fs.existsSync(promptPath)) {
-      console.warn(`[건너뜀] 프롬프트 파일 없음: ${item.id} (${promptPath})`);
-      continue;
-    }
-    if (item.attach_reference !== false && !fs.existsSync(refPath)) {
-      console.warn(`[건너뜀] 레퍼런스 파일 없음: ${item.id} (${refPath})`);
-      continue;
-    }
-    if (item.animation_source && !animationPath) {
-      throw new Error(`필수 원본 이미지를 찾거나 허용 경로로 확인하지 못했습니다: ${item.id} (${item.animation_source})`);
-    }
-
-    if (!opts.overwrite && !opts.sendOnly && fs.existsSync(outputPath)) {
+    if (!opts.check && !opts.overwrite && !opts.sendOnly && fs.existsSync(outputPath)) {
       skippedExisting.push(item.id);
       continue;
     }
 
-    selected.push({ item, promptPath, refPath, animationPath, outputPath });
-    if (selected.length >= opts.limit) break;
+    selected.push({ item, ...files, outputPath });
+    if (!opts.check && selected.length >= opts.limit) break;
   }
 
-  return { selected, skippedExisting };
+  if (opts.check) {
+    for (const id of onlySet) {
+      if (!seen.has(id)) invalid.push(`${id}: 검사할 항목을 찾을 수 없습니다.`);
+    }
+  }
+  return { selected, skippedExisting, invalid };
 }
 
 function attachmentPaths(entry) {
@@ -368,7 +436,13 @@ async function openBrowser(opts, siteOrigin) {
 
 async function runBatch(opts, site) {
   const manifest = loadManifest();
-  const { selected, skippedExisting } = selectTargets(manifest, opts);
+  const { selected, skippedExisting, invalid } = selectTargets(manifest, opts);
+  if (opts.check) {
+    if (invalid.length) throw new Error(`등록 검사 실패 (${invalid.length}건)\n${invalid.join('\n')}`);
+    console.log(`등록 검사 통과: ${selected.length}개`);
+    return;
+  }
+  for (const error of invalid) console.warn(`[잘못된 항목 건너뜀] ${error}`);
 
   console.log(`대상 항목: ${selected.length}개 (이미 sources에 있어 건너뜀: ${skippedExisting.length}개)`);
   for (let i = 0; i < selected.length; i += 1) {
@@ -381,6 +455,7 @@ async function runBatch(opts, site) {
   }
 
   if (selected.length === 0) {
+    if (invalid.length) throw new Error('처리할 수 있는 항목이 없습니다.');
     console.log('처리할 항목이 없습니다.');
     return;
   }

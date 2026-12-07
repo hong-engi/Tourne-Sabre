@@ -25,6 +25,8 @@ Clipboard image writing requires a browser that supports `ClipboardItem` for `im
 
 ## Check
 
+새 목록 항목이나 수정한 항목은 등록을 마치기 전에 `node tools/effect-images/chatgpt-batch.js --check --only <ID1,ID2,...>`로 검사합니다. `--only`를 생략하면 기본 생성 대상인 `미제작` 항목을 검사합니다. 검사 실패 시 해당 ID와 오류를 출력하고 종료 코드 1을 반환합니다. ChatGPT·Gemini 배치를 실행할 때 첨부 경로가 잘못된 항목은 ID를 표시하고 건너뜁니다.
+
 ```sh
 node --test tools/effect-images/server.test.js
 node --check tools/effect-images/server.js
