@@ -20,8 +20,7 @@ function tutorialPickCount(augments) {
 
 function createRecord(player) {
   const id = String(player.id ?? player._id);
-  const difficulty = rules.normalizeDifficulty(player.difficulty ?? player.hard);
-  const keepClientHP = difficulty === 'hard';
+  const requestedDifficulty = rules.normalizeDifficulty(player.difficulty ?? player.hard);
   const restoring = player.rejoin === true;
   const augments = restoring && Array.isArray(player.augments) ? [...player.augments] : [];
   const loadout = restoring
@@ -31,6 +30,8 @@ function createRecord(player) {
   const level = Math.max(1, Number(player.lv) || 1);
   const metaEnabled = player.mode !== 'pvp' && player.tutorial !== true && !(player.dps && player.dps.disableMeta);
   const meta = rules.META.compileMeta(player.metaState, metaEnabled);
+  const difficulty = restoring || rules.META.isDifficultyUnlocked(meta, requestedDifficulty) ? requestedDifficulty : 'normal';
+  const keepClientHP = difficulty === 'hard';
   rules.setExtras(augments, { meta, banned: [] });
   const baseHP = rules.stats(level, augments, difficulty, false, meta).hpmax;
   const hpmax = keepClientHP ? Number(player.hpmax) || baseHP : baseHP;

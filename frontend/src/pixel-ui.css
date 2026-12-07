@@ -390,6 +390,8 @@ h1 em { font-style: normal; }
 @property --frame { syntax: '<color>'; inherits: true; initial-value: transparent; }
 /* 난이도 버튼을 고르면 바탕·글자·테두리가 서서히 켜지고 꺼진다. */
 .lobby-difficulty .settings-option { transition: --frame .4s ease, background-color .4s ease, color .4s ease; }
+.lobby-difficulty .settings-option[aria-disabled='true'] { opacity: .65; cursor: not-allowed; }
+.difficulty-lock { position: absolute; top: -5px; right: 0; color: #dbc486; }
 .lobby-difficulty-item { position: relative; display: inline-flex; flex: 1 1 0; min-width: 0; }
 /* 난이도 설명 말풍선: 호버(터치는 누른 버튼) 위에 겹쳐 띄워 입장 버튼을 가리지 않고 카드 크기도 바꾸지 않는다. */
 .lobby-difficulty-note {

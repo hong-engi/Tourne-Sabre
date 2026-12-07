@@ -1,17 +1,31 @@
-/* Lobby coin counter and the secret-code coin shower (CoinShower.js). */
-.coin-counter {
+/* Lobby wallet and the secret-code coin shower (CoinShower.js). */
+.lobby-currencies {
   position: absolute;
   bottom: calc(100% + 6px);
   left: 0;
+  right: 0;
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 4px 8px;
+  background: #0d1d16;
+  box-shadow: 0 0 0 2px #22c55e;
+}
+.lobby-card-entering .lobby-currencies { display: none; }
+.lobby-currencies .shard-counter { padding: 0; background: transparent; box-shadow: none; }
+.coin-counter {
   display: flex;
   align-items: center;
   gap: 5px;
   color: #dbc486;
-  font: 700 18px/1 var(--font-pixel);
-  pointer-events: none;
+  font: 700 12px/1 var(--font-pixel);
   image-rendering: pixelated;
 }
-.lobby-card-entering .coin-counter { display: none; }
 .coin-counter-icon { flex: none; width: 16px; height: 16px; }
 .coin-counter-value { display: inline-block; min-width: 1ch; font-variant-numeric: tabular-nums; }
 .coin-counter-bump { animation: coin-counter-bump 420ms ease-out; }

@@ -31,6 +31,8 @@ import sabreSprite from './assets/pixel/sabre.png';
 import VersionHistory from './VersionHistory';
 import {dotHealthBands} from './debuffFx';
 const {offerCount,xpForLevel}=require('./gameRules');
+const {compileMeta,isDifficultyUnlocked}=require('./metaTree');
+const {getMetaState,subscribeMeta}=require('./metaStore');
 function formatRunShards(run) { return run && run.runShards > 0 ? ` / 결정 +${run.runShards}` : ''; }
 const LOW_SPEC_KEY = 'tourne-sabre-low-spec-mode';
 
@@ -191,7 +193,14 @@ export default function App({dpsPractice = false}) {
   const detectedTouch = useDetectedTouch();
   const [touchOverride, setTouchOverride] = useState(() => { const m = loadControlMode(); return m ? m === 'touch' : null; });
   const [touchMoveMode, setTouchMoveModeState] = useState(loadTouchMoveMode);
-  const [difficulty, setDifficultyState] = useState(loadDifficulty);
+  const [preferredDifficulty, setDifficultyState] = useState(loadDifficulty);
+  const [meta, setMeta] = useState(() => compileMeta(getMetaState()));
+  const difficulty = isDifficultyUnlocked(meta, preferredDifficulty) ? preferredDifficulty : 'normal';
+  useEffect(() => {
+    const unsubscribe = subscribeMeta(next => setMeta(compileMeta(next.metaState)));
+    setMeta(compileMeta(getMetaState()));
+    return unsubscribe;
+  }, []);
   const [lowSpec, setLowSpecState] = useState(loadLowSpec);
   const setDifficulty = useCallback(value => { setDifficultyState(value); saveDifficulty(value); }, []);
   const setLowSpec = useCallback(on => { setLowSpecState(on); saveLowSpec(on); }, []);
@@ -413,8 +422,10 @@ export default function App({dpsPractice = false}) {
     <Canvas myref={myref} onStatus={onStatus} lowSpec={lowSpec}/>
     {!active && dpsPractice && <DpsLobby result={lastRun} connected={connected} transportError={transportError} onJoin={joinDps}/>}
     {!active && !dpsPractice && <div className={`lobby-layer${lastRun ? ' lobby-layer-results' : ''}`}><div className={`lobby-columns${scoreboardOpen ? ' lobby-columns-open' : ''}`} data-lobby-difficulty={difficulty}><section ref={lobbyCard} className={`lobby-card${settingsOpen ? ' lobby-card-settings' : ''}`} aria-label={settingsOpen ? '설정' : lastRun ? 'Reign Ended' : 'Tourne Sabre'}>
-      {account.coinsReady && <CoinCounter/>}
-      <ShardCounter/>
+      {account.coinsReady && <div className="lobby-currencies" role="group" aria-label="보유 재화">
+        <CoinCounter/>
+        <ShardCounter/>
+      </div>}
       {!settingsOpen && <>
         {lastRun ? <>{emblem}<h1 id="lobby-title">Reign Ended</h1></> : (
           <h1 id="lobby-title" className="lobby-wordmark" aria-label="TOURNE SABRE">{emblem}<span>TOURNE SABRE</span></h1>
@@ -431,7 +442,7 @@ export default function App({dpsPractice = false}) {
             onClick={() => openAccountMenu.current?.()}>Google로 기록 저장</button>
         </div>}
         {!connected && transportError && <p role="alert">로컬 게임을 시작할 수 없습니다: {transportError}</p>}
-        <DifficultySelector difficulty={difficulty} onChange={setDifficulty}/>
+        <DifficultySelector difficulty={difficulty} unlockedDifficulties={meta.unlockedDifficulties} onChange={setDifficulty}/>
       </>}
       <Textbox nickname={nickname} disabled={!connected} difficulty={difficulty} emblemRef={lobbyEmblem} firstTutorial={!tutorialCompleted} onJoin={joinRun}
         renderSettings={settingsOpen ? tutorialAction => <SettingsMenu key={account.id} onBack={() => changeLobbyView(false)}

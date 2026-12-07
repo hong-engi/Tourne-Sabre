@@ -496,8 +496,8 @@ h1 em { font-weight: 400; color: #bdd2a7; }
 
 /* ---------- lobby scoreboard ---------- */
 .lobby-columns { display: grid; grid-template-columns: 438px auto 0; margin: auto 0; max-width: 100%; }
-/* 화면이 낮아 로비가 스크롤될 때도 카드 위의 코인이 잘리지 않게 한다. */
-.lobby-columns:not(:has(.lobby-card-entering)) { padding-top: 24px; }
+/* 화면이 낮아 로비가 스크롤될 때도 카드 위의 재화가 잘리지 않게 한다. */
+.lobby-columns:not(:has(.lobby-card-entering)) { padding-top: 32px; }
 .lobby-columns > .lobby-card { grid-area: 1 / 1; width: 100%; margin: 0; }
 .lobby-columns > .lobby-dock {
   grid-area: 2 / 1; grid-template-columns: none;

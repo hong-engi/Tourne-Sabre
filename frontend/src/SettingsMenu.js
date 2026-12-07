@@ -84,10 +84,11 @@ function pickNormalQuip(previous) {
 }
 
 // 난이도 설명은 마우스를 올리면 말풍선으로 뜨고, 터치에서는 누를 때 고르면서 띄운 뒤 바깥을 누르면 닫는다.
-export function DifficultySelector({difficulty, onChange, disabled = false}) {
+export function DifficultySelector({difficulty, unlockedDifficulties, onChange, disabled = false}) {
   const root = useRef(null);
   const pointerType = useRef('mouse');
   const [hovered, setHovered] = useState(null);
+  const [focused, setFocused] = useState(null);
   const [tapped, setTapped] = useState(null);
   useEffect(() => {
     if (!tapped) return undefined;
@@ -95,7 +96,7 @@ export function DifficultySelector({difficulty, onChange, disabled = false}) {
     document.addEventListener('pointerdown', close);
     return () => document.removeEventListener('pointerdown', close);
   }, [tapped]);
-  const shown = hovered || tapped;
+  const shown = hovered || tapped || focused;
   const quip = useRef(null);
   const quipFor = useRef(null);
   if (shown !== quipFor.current) {
@@ -107,20 +108,27 @@ export function DifficultySelector({difficulty, onChange, disabled = false}) {
   return <div ref={root} className="lobby-difficulty">
     <div className="settings-segment" role="radiogroup" aria-label="난이도">
       {Object.entries(DIFFICULTY_LABELS).map(([value, label]) => {
-        const note = value === 'normal' ? normalNote : DIFFICULTY_NOTES[value];
+        const locked = unlockedDifficulties ? !unlockedDifficulties.includes(value) : false;
+        const note = locked ? '스킬트리에서 이 난이도를 해금할 수 있습니다.'
+          : value === 'normal' ? normalNote : DIFFICULTY_NOTES[value];
         return <span key={value} className="lobby-difficulty-item">
           <button type="button" role="radio" aria-checked={difficulty === value} disabled={disabled}
+            aria-disabled={locked || undefined}
             data-difficulty={value}
             aria-describedby={note && shown === value ? `difficulty-note-${value}` : undefined}
             className={`settings-option${difficulty === value ? ' settings-option-on' : ''}`}
             onPointerDown={event => { pointerType.current = event.pointerType; }}
             onPointerEnter={event => { if (event.pointerType === 'mouse') setHovered(value); }}
             onPointerLeave={event => { if (event.pointerType === 'mouse') setHovered(current => current === value ? null : current); }}
+            onFocus={event => { if (event.currentTarget.matches(':focus-visible')) setFocused(value); }}
+            onBlur={() => setFocused(null)}
             onClick={() => {
-              onChange(value);
+              if (!locked) onChange(value);
               setTapped(pointerType.current === 'mouse' ? null : value);
               pointerType.current = 'mouse';
-            }}>{label}</button>
+            }}>{label}{locked && <svg className="difficulty-lock" width="9" height="9" viewBox="0 0 9 9" aria-hidden="true">
+              <path fill="currentColor" d="M3 1h3v1h1v2h1v4H1V4h1V2h1zm0 3h3V2H3z" fillRule="evenodd"/>
+            </svg>}</button>
           {note && shown === value &&
             <span id={`difficulty-note-${value}`} role="tooltip" className="lobby-difficulty-note" data-difficulty={value}>{note}</span>}
         </span>;
