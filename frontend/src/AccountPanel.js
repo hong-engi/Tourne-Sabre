@@ -12,7 +12,7 @@ async function accountRequest(path = '', method = 'GET', body) {
   const response = await fetch(ACCOUNT_PATH + path, {
     method,
     credentials: 'same-origin',
-    keepalive: path === '/best',
+    keepalive: path === '/best' || path === '/nickname',
     headers: body ? {'Content-Type': 'application/json'} : undefined,
     body: body ? JSON.stringify(body) : undefined,
   });
@@ -39,12 +39,14 @@ function applyScores(account) {
   for (const difficulty of DIFFICULTIES) savePersonalBest(difficulty, account.best[difficulty], account.id);
 }
 
-export function useAccount(enabled) {
+export function useAccount(enabled, guestNickname) {
   const [config, setConfig] = useState(null);
   const [coinsReady, setCoinsReady] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [syncError, setSyncError] = useState(false);
+  const [savingNickname, setSavingNickname] = useState(false);
+  const [nicknameErrorId, setNicknameErrorId] = useState(null);
   const [, refreshRecords] = useState(0);
   const currentId = useRef(null);
 
@@ -53,7 +55,7 @@ export function useAccount(enabled) {
       const status = await accountRequest();
       if (status.account) applyScores(status.account);
       currentId.current = status.account?.id ?? null;
-      setConfig(status);
+      setConfig({...status, nickname: status.account?.nickname ?? null});
       setError('');
     } catch {
       setCoinsReady(true);
@@ -93,6 +95,7 @@ export function useAccount(enabled) {
   }, [load]);
 
   const id = config?.account?.id ?? null;
+  const nickname = config?.nickname ?? null;
   const loaded = config !== null;
   const coinAccount = config?.account;
   useEffect(() => {
@@ -113,6 +116,33 @@ export function useAccount(enabled) {
     };
   }, [id, sync]);
 
+  const writeNickname = useCallback(async (accountId, value, ifUnset) => {
+    const saved = await accountRequest('/nickname', 'PUT', {accountId, nickname: value, ifUnset});
+    if (currentId.current !== accountId) return;
+    setConfig(previous => {
+      if (previous?.account?.id !== accountId || (ifUnset && previous.nickname !== null)) return previous;
+      return {...previous, nickname: saved.nickname};
+    });
+  }, []);
+
+  useEffect(() => {
+    if (id && nickname === null && guestNickname) {
+      writeNickname(id, guestNickname, true).catch(() => {});
+    }
+  }, [id, nickname, guestNickname, writeNickname]);
+
+  const saveNickname = async value => {
+    setSavingNickname(true);
+    setNicknameErrorId(null);
+    try {
+      await writeNickname(id, value, false);
+    } catch {
+      if (currentId.current === id) setNicknameErrorId(id);
+    } finally {
+      setSavingNickname(false);
+    }
+  };
+
   const signIn = useCallback(async credential => {
     setBusy(true);
     setError('');
@@ -120,7 +150,8 @@ export function useAccount(enabled) {
       const {account} = await accountRequest('/google', 'POST', {credential});
       applyScores(account);
       currentId.current = account.id;
-      setConfig(previous => ({...previous, account}));
+      setNicknameErrorId(null);
+      setConfig(previous => ({...previous, account, nickname: account.nickname ?? null}));
     } catch {
       await load();
       setError('Google 로그인에 실패했습니다. 다시 시도해 주세요.');
@@ -135,7 +166,7 @@ export function useAccount(enabled) {
     try {
       await accountRequest('/logout', 'POST');
       currentId.current = null;
-      setConfig(previous => ({...previous, account: null, nonce: null}));
+      setConfig(previous => ({...previous, account: null, nickname: null, nonce: null}));
       await load();
     } catch {
       setError('로그아웃에 실패했습니다. 다시 시도해 주세요.');
@@ -150,7 +181,10 @@ export function useAccount(enabled) {
     return improved;
   };
 
-  return {config, id, coinsReady, busy, error, syncError, signIn, signOut, retry: id ? () => sync(id) : load, saveBest};
+  return {
+    config, id, coinsReady, busy, error, syncError, signIn, signOut, retry: id ? () => sync(id) : load, saveBest,
+    nickname, saveNickname, savingNickname, nicknameSaveFailed: !!id && nicknameErrorId === id,
+  };
 }
 
 function loadGoogle() {

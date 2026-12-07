@@ -6,6 +6,7 @@ const { PVE_DIFFICULTIES } = require('../../../frontend/src/gameRules');
 const difficulties = Object.keys(PVE_DIFFICULTIES);
 const accountSchema = new mongoose.Schema({
   _id: String,
+  nickname: String,
   best: { type: Map, of: Number, default: undefined },
   coins: Number,
   createdAt: Date,
@@ -32,7 +33,12 @@ function tokenHash(token) {
 }
 
 function publicAccount(account) {
-  return account ? { id: account._id, best: account.best || {}, coins: Math.max(0, account.coins || 0) } : null;
+  return account ? {
+    id: account._id,
+    nickname: account.nickname ?? null,
+    best: account.best || {},
+    coins: Math.max(0, account.coins || 0),
+  } : null;
 }
 
 function accountRoutes({ clientId = process.env.GOOGLE_CLIENT_ID, origin = process.env.GOOGLE_LOGIN_ORIGIN } = {}) {
@@ -100,6 +106,21 @@ function accountRoutes({ clientId = process.env.GOOGLE_CLIENT_ID, origin = proce
     res.clearCookie(nonceCookie, cookieOptions);
     res.cookie(sessionCookie, token, { ...cookieOptions, maxAge: SESSION_MS });
     res.json({ account: publicAccount(account) });
+  }));
+
+  router.put('/nickname', run(async (req, res) => {
+    const session = await currentSession(req);
+    if (!session) return res.status(401).end();
+    if (session.accountId !== req.body?.accountId) return res.status(409).end();
+    const nickname = typeof req.body.nickname === 'string' ? req.body.nickname.trim() : '';
+    if (!nickname || nickname.length > 18) return res.status(400).end();
+
+    const filter = { _id: session.accountId };
+    if (req.body.ifUnset === true) filter.nickname = null;
+    const updated = await Account.findOneAndUpdate(filter, { $set: { nickname } }, { new: true }).lean();
+    const account = updated || await Account.findById(session.accountId).lean();
+    if (!account) return res.status(401).end();
+    res.json({ nickname: account.nickname });
   }));
 
   router.put('/best', run(async (req, res) => {

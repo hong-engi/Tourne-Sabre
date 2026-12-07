@@ -192,9 +192,13 @@ export function ModeRecommendation({kind, onEnable, onSkip}) {
   </section>;
 }
 
-export default function SettingsMenu({onBack, nickname, onNicknameChange, lowSpec = false, onLowSpecChange, controlMode, onControlModeChange, touchMoveMode = 'joystick', onTouchMoveModeChange, spellAuto, onSpellAutoChange, recommendations = [], onDismissRecommendation, tutorialAction}) {
+export default function SettingsMenu({onBack, nickname, onNicknameChange, nicknameSaved = true, savingNickname, nicknameSaveFailed,
+  lowSpec = false, onLowSpecChange, controlMode, onControlModeChange, touchMoveMode = 'joystick', onTouchMoveModeChange,
+  spellAuto, onSpellAutoChange, recommendations = [], onDismissRecommendation, tutorialAction}) {
   const [nicknameDraft, setNicknameDraft] = useState(nickname);
+  useEffect(() => setNicknameDraft(nickname), [nickname]);
   const trimmedNickname = nicknameDraft?.trim();
+  const canSaveNickname = trimmedNickname && (!nicknameSaved || trimmedNickname !== nickname) && !savingNickname;
   const recommended = new Set(recommendations);
   const tracker = useRef(null);
   if (!tracker.current) tracker.current = createSecretTracker();
@@ -224,15 +228,17 @@ export default function SettingsMenu({onBack, nickname, onNicknameChange, lowSpe
       onSkip={() => onDismissRecommendation?.(kind)}/>) }
     {onNicknameChange && <form className="settings-nickname" onSubmit={event => {
       event.preventDefault();
-      if (!trimmedNickname || trimmedNickname === nickname) return;
+      if (!canSaveNickname) return;
       onNicknameChange(trimmedNickname);
       setNicknameDraft(trimmedNickname);
     }}>
       <label className="settings-label" htmlFor="player-name">닉네임</label>
       <div className="settings-nickname-controls">
-        <input id="player-name" maxLength={18} value={nicknameDraft} onChange={event => setNicknameDraft(event.target.value)} autoComplete="off"/>
-        <button type="submit" className="settings-option" disabled={!trimmedNickname || trimmedNickname === nickname}>저장</button>
+        <input id="player-name" maxLength={18} value={nicknameDraft} onChange={event => setNicknameDraft(event.target.value)}
+          disabled={savingNickname} autoComplete="off"/>
+        <button type="submit" className="settings-option" disabled={!canSaveNickname}>{savingNickname ? '저장 중…' : '저장'}</button>
       </div>
+      {nicknameSaveFailed && <span role="alert">닉네임을 저장하지 못했습니다. 다시 시도해 주세요.</span>}
     </form>}
     {onLowSpecChange && <button type="button" className={`setting-toggle${lowSpec ? ' setting-on' : ''}${recommended.has('lowSpec') ? ' settings-recommended' : ''}`}
       data-secret="low" role="switch" aria-checked={lowSpec} aria-describedby={recommended.has('lowSpec') ? 'mode-recommendation-lowSpec' : undefined}

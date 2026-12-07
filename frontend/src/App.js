@@ -145,10 +145,12 @@ function CombatVitals({hud, level, xpFloor, xpNext, xpProgress, recordNotice}) {
 
 export default function App({dpsPractice = false}) {
   const myref = useRef({});
-  const account = useAccount(!dpsPractice);
-  const [nickname, setNickname] = useState(() => dpsPractice ? '' : loadNickname());
+  const [guestNickname, setGuestNickname] = useState(() => dpsPractice ? '' : loadNickname());
+  const account = useAccount(!dpsPractice, guestNickname);
+  const nickname = account.nickname ?? guestNickname;
   const changeNickname = value => {
-    setNickname(value);
+    if (account.id) return account.saveNickname(value);
+    setGuestNickname(value);
     saveNickname(value);
   };
   const recordAttempt = useRef(null);
@@ -424,11 +426,12 @@ export default function App({dpsPractice = false}) {
         <DifficultySelector difficulty={difficulty} onChange={setDifficulty}/>
       </>}
       <Textbox nickname={nickname} disabled={!connected} difficulty={difficulty} emblemRef={lobbyEmblem} firstTutorial={!hasSeenTutorial} onJoin={joinRun}
-        renderSettings={settingsOpen ? tutorialAction => <SettingsMenu onBack={() => changeLobbyView(false)}
+        renderSettings={settingsOpen ? tutorialAction => <SettingsMenu key={account.id} onBack={() => changeLobbyView(false)}
           recommendations={recommendations} onDismissRecommendation={dismissRecommendation}
           lowSpec={lowSpec} onLowSpecChange={setLowSpec} controlMode={touchMode ? 'touch' : 'keyboard'} onControlModeChange={setControlMode}
           touchMoveMode={touchMoveMode} onTouchMoveModeChange={setTouchMoveMode} spellAuto={spellAuto} onSpellAutoChange={setSpellAuto}
-          nickname={nickname} onNicknameChange={changeNickname}
+          nickname={nickname} onNicknameChange={changeNickname} nicknameSaved={!account.id || account.nickname !== null}
+          savingNickname={account.savingNickname} nicknameSaveFailed={account.nicknameSaveFailed}
           tutorialAction={tutorialAction?.(() => changeLobbyView(false, false))}/> : undefined}/>
     </section>
     <nav className="lobby-dock" aria-label="메인 메뉴">
