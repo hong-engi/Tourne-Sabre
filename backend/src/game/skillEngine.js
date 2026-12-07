@@ -254,6 +254,7 @@ const methods={
     this.batch17Cast(ctx,spellId);
     this.batch18Cast(ctx,spellId);
     this.skillEchoes(ctx,spellId,spec);
+    if (!copy&&!ctx.source&&SPELL_IDS.has(spellId)&&!SERVER_SPELLS.has(spellId)&&kit.includes(spellId)) this.batch29Spell(ctx,spellId);
     if (mod.own.skillCopy&&!QWER.has(spellId)&&!SERVER_SPELLS.has(spellId)) this.copyLast(player,state,mod,sk,now);
   },
   perfectTimed(sk,skill,cooldown,now){

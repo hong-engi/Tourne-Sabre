@@ -38283,5 +38283,772 @@
     "reference": "references/485-chaos-blade-mode.png",
     "status": "미제작",
     "reference_pinned": true
+  },
+  {
+    "id": "486-bluff-guard-proc",
+    "name": "허세 방어 · 막아낸 순간",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 240,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/batch29.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "effects/339-gatekeeper-shield-rush-front.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "effects/339-gatekeeper-shield-rush-front.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "피해를 막은 위치는 기사 중심입니다. 20% 성공 시 피해 차단과 최대 체력 6% 보호막, 실패 시 이동 가속을 나타냅니다. 공격은 없습니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "코드 발동과 같은 최초 프레임",
+      "크기와 중심을 유지하는 잔광",
+      "일부 픽셀만 남음",
+      "같은 판정 범위 안에서 사라짐"
+    ],
+    "prompt": "prompts/486-bluff-guard-proc.txt",
+    "reference": "references/486-bluff-guard-proc.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "487-scratch-ticket-stone",
+    "name": "즉석 복권 · 표식이 새겨진 돌",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 480,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/batch29.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "sabre.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "sabre.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "돌 중심 반경 12가 전진해 실제로 닿은 적에게 30% 피해를 줍니다. 최고 거리 기본 460, 속도 620입니다. 돌 몸체를 중심에 놓고 뒤로 먼지 꼬리가 남아도 거기에 판정은 없습니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "가장자리가 읽히는 기본 프레임",
+      "같은 경계 안에서 픽셀이 바뀜",
+      "같은 배치, 강조점 밝아짐",
+      "첫 장으로 자연스럽게 돌아가는 밝기"
+    ],
+    "prompt": "prompts/487-scratch-ticket-stone.txt",
+    "reference": "references/487-scratch-ticket-stone.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "488-scratch-ticket-wave",
+    "name": "즉석 복권 · 긁어낸 복권의 충격파",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 230,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/batch29.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "effects/89-coin-burst.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "effects/89-coin-burst.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "시전점 중심 반경 170 전체가 동시에 55% 피해를 받습니다. 첫 프레임에 경계를 포함한 종이와 가루를 보여 줍니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "코드 발동과 같은 최초 프레임",
+      "크기와 중심을 유지하는 잔광",
+      "일부 픽셀만 남음",
+      "같은 판정 범위 안에서 사라짐"
+    ],
+    "prompt": "prompts/488-scratch-ticket-wave.txt",
+    "reference": "references/488-scratch-ticket-wave.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "489-double-or-nothing-streak",
+    "name": "더블 오어 낫싱 · 연승·실패 표시",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 800,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/batch29.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "effects/215-fate-coin-flip.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "effects/215-fate-coin-flip.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "5초마다 결과가 갱신됩니다. 연승은 누적 1–4, 실패는 다음 5초입니다. 동전 둘과 깨진 동전으로 결과를 구분하며 공격 범위는 추가하지 않습니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "첫 번째 효과 문양",
+      "두 번째 효과 문양",
+      "세 번째 효과 문양",
+      "네 번째 효과 문양"
+    ],
+    "prompt": "prompts/489-double-or-nothing-streak.txt",
+    "reference": "references/489-double-or-nothing-streak.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "490-slot-machine-reels",
+    "name": "슬롯머신 · 세 창의 픽셀 기호",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 520,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/batch29.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "effects/215-fate-coin-flip.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "effects/215-fate-coin-flip.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "세 번의 스킬 시전으로 세 창이 돌아갑니다. 셀은 검, 번개, 심장, 빈 회전 창 기호 네 개입니다. 똑같은 두 개와 세 개의 배치를 코드는 따로 조합합니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "첫 번째 효과 문양",
+      "두 번째 효과 문양",
+      "세 번째 효과 문양",
+      "네 번째 효과 문양"
+    ],
+    "prompt": "prompts/490-slot-machine-reels.txt",
+    "reference": "references/490-slot-machine-reels.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "491-slot-machine-lightning",
+    "name": "슬롯머신 · 맞은 적에게 내리치는 번개",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 200,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/batch29.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "effects/315-swordsaint-reverse-slash.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "effects/315-swordsaint-reverse-slash.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "시전자 주변 적 중심 거리 460 미만 중 가까운 적 4명(80%) 또는 8명(180%)만 고릅니다. 선택된 각각의 몸에 동시에 직접 떨어집니다. 바닥 460 원 자체가 타격하는 그림은 쓰지 않습니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "코드 발동과 같은 최초 프레임",
+      "크기와 중심을 유지하는 잔광",
+      "일부 픽셀만 남음",
+      "같은 판정 범위 안에서 사라짐"
+    ],
+    "prompt": "prompts/491-slot-machine-lightning.txt",
+    "reference": "references/491-slot-machine-lightning.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "492-golden-coin-edge",
+    "name": "황금 양면 동전 · 모서리로 서기",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 720,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/batch29.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "effects/215-fate-coin-flip.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "effects/215-fate-coin-flip.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "앞면·뒷면·모서리 결과를 실루엣으로 구분합니다. 모서리가 서면 두 효과와 2초 초기화가 함께 나타납니다. 공격 범위는 없습니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "코드 발동과 같은 최초 프레임",
+      "크기와 중심을 유지하는 잔광",
+      "일부 픽셀만 남음",
+      "같은 판정 범위 안에서 사라짐"
+    ],
+    "prompt": "prompts/492-golden-coin-edge.txt",
+    "reference": "references/492-golden-coin-edge.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "493-cursed-dice-roll",
+    "name": "저주받은 20면체 · 굴림과 정지",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 750,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/batch29.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "effects/215-fate-coin-flip.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "effects/215-fate-coin-flip.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "현재 결과 숫자는 게임에서 표시합니다. 움직이는 세 면과 결과 표시를 받치는 정지 프레임을 제작합니다. 주사위 자체가 닿아 공격하지 않습니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "코드 발동과 같은 최초 프레임",
+      "크기와 중심을 유지하는 잔광",
+      "일부 픽셀만 남음",
+      "같은 판정 범위 안에서 사라짐"
+    ],
+    "prompt": "prompts/493-cursed-dice-roll.txt",
+    "reference": "references/493-cursed-dice-roll.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "494-high-roller-xp-jackpot",
+    "name": "하이 롤러 · 경험치 세 배",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 650,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "frontend/src/frameUpdater.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "effects/89-coin-burst.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "effects/89-coin-burst.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "경험치 세 배는 상태 보상입니다. 기사 위치에 짧게 보일 전용 점광을 제작합니다. 피해·폭발 반경은 없습니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "코드 발동과 같은 최초 프레임",
+      "크기와 중심을 유지하는 잔광",
+      "일부 픽셀만 남음",
+      "같은 판정 범위 안에서 사라짐"
+    ],
+    "prompt": "prompts/494-high-roller-xp-jackpot.txt",
+    "reference": "references/494-high-roller-xp-jackpot.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "495-joker-spell-blast",
+    "name": "조커 주문 · 폭발과 밀치기",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 250,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/batch29.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "effects/126-space-rift-slash-pixel-redraw.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "effects/126-space-rift-slash-pixel-redraw.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "폭발 결과의 원판 반경은 210, 피해 120%와 밀치기가 같은 순간입니다. 첫 프레임부터 실루엣이 원판 경계에 닿습니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "코드 발동과 같은 최초 프레임",
+      "크기와 중심을 유지하는 잔광",
+      "일부 픽셀만 남음",
+      "같은 판정 범위 안에서 사라짐"
+    ],
+    "prompt": "prompts/495-joker-spell-blast.txt",
+    "reference": "references/495-joker-spell-blast.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "496-casino-royale-rule",
+    "name": "카지노 로얄 · 네 규칙 카드",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 950,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/batch29.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "effects/215-fate-coin-flip.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "effects/215-fate-coin-flip.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "황금 타임, 올인 광풍, 블랙잭 처형, 파산 위기를 네 개의 문양으로 구분합니다. 카드 자체에는 공격 판정이 없습니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "첫 번째 효과 문양",
+      "두 번째 효과 문양",
+      "세 번째 효과 문양",
+      "네 번째 효과 문양"
+    ],
+    "prompt": "prompts/496-casino-royale-rule.txt",
+    "reference": "references/496-casino-royale-rule.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "497-casino-bust-survival",
+    "name": "카지노 로얄 · 파산 생존 충격",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 250,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/batch29.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "effects/89-coin-burst.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "effects/89-coin-burst.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "파산 중 5초간 맞지 않았을 때 기사 중심 기본 반경 300이 같은 순간 300%로 맞고 기사는 20% 회복합니다. 이펙트는 접촉을 지연시키지 않습니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "코드 발동과 같은 최초 프레임",
+      "크기와 중심을 유지하는 잔광",
+      "일부 픽셀만 남음",
+      "같은 판정 범위 안에서 사라짐"
+    ],
+    "prompt": "prompts/497-casino-bust-survival.txt",
+    "reference": "references/497-casino-bust-survival.png",
+    "status": "미제작",
+    "reference_pinned": true
+  },
+  {
+    "id": "498-jackpot-overdrive-blast",
+    "name": "잭팟 폭주 · 적중 위치 폭발",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 240,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "sources": [
+      "backend/src/game/batch29.js",
+      "frontend/src/skillZoneFx.js"
+    ],
+    "art_references": [
+      "effects/89-coin-burst.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "기사와 배치 기준",
+        "role": "caster"
+      },
+      {
+        "path": "skeleton.png",
+        "label": "실제 판정 비교",
+        "role": "target"
+      },
+      {
+        "path": "effects/89-coin-burst.png",
+        "label": "현재 게임 소재",
+        "role": "style"
+      }
+    ],
+    "reference_context": "잭팟이 당첨된 적의 중심에서 반경 180 전역이 같은 순간 120%로 맞습니다. 추가 이동체나 사거리 선은 없습니다.",
+    "reason": "현재 임시 도형·공용 소재 또는 효과 표시가 없는 부분에 전용 효과를 요청합니다.",
+    "frames_description": [
+      "코드 발동과 같은 최초 프레임",
+      "크기와 중심을 유지하는 잔광",
+      "일부 픽셀만 남음",
+      "같은 판정 범위 안에서 사라짐"
+    ],
+    "prompt": "prompts/498-jackpot-overdrive-blast.txt",
+    "reference": "references/498-jackpot-overdrive-blast.png",
+    "status": "미제작",
+    "reference_pinned": true
   }
 ]

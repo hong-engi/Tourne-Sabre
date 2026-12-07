@@ -132,7 +132,8 @@ export function castClassic(player,id,now,from,lastCharge,passiveReverse){
     return;
   }
   const own=modifiers(player.augments).own;
-  if(id!=='dash'&&id!=='blink'&&!CAST_HOOKS.some(k=>own[k]))return;
+  const gambleHook=(own.slotMachine&&SKILLS.some(s=>s.id===id))||(own.wildCardSpell&&SPELLS.some(s=>s.id===id));
+  if(id!=='dash'&&id!=='blink'&&!gambleHook&&!CAST_HOOKS.some(k=>own[k]))return;
   pushBurst(player,'cast',id,id==='boomerang'&&player.skills.boomWild?{wild:player.skills.boomWild}:id==='turret'&&player.skills.lastTurretId?{turretId:player.skills.lastTurretId}:(lastCharge?{lastCharge:true}:{}),from);
 }
 // A straight dash along the facing (돌격).
@@ -499,6 +500,10 @@ export function applyBookResult(player,result,now){
   if(f.synRealityGlitch)b.buffs.push({length:1.25,until:now+f.synRealityGlitch});
   if(f.risingFervor!==undefined)s.fervorStacks=f.risingFervor;
   const gFx=s.gambleFx||(s.gambleFx=[]);
+  if(f.wildCardSpell?.kind==='free'&&(f.wildCardSpell.id==='ghost'||f.wildCardSpell.id==='ignite')){
+    const spell=SPELLS.find(x=>x.id===f.wildCardSpell.id);
+    if(spell)s.spellUntil[spell.id]=Math.max(s.spellUntil[spell.id]||0,now+spell.duration);
+  }
   if(f.slotMachine)gFx.push({kind:'slot',data:f.slotMachine,until:now+1500});
   if(f.cursedDice)gFx.push({kind:'d20',roll:f.cursedDice.roll,until:now+1400});
   if(f.goldenCoinFlip)gFx.push({kind:'coin',mode:f.goldenCoinFlip.mode,until:now+1300});

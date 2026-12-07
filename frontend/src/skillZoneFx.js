@@ -1925,10 +1925,12 @@
   def('emberField',{tint:ORANGE,draw:circleOnly(emberFieldCircle)});
   def('execCircle',{warnExtra:execCircleWarnExtra,draw:circleOnly(function(q){ringBurstDraw(q,{art:'executionCross',cross:true});})});
 
-  def('xpBomb anvilDrop synFateDice casinoRoyale jackpotOverdrive risingFervor scratchTicket',{tint:GOLD,draw:generic});
+  def('xpBomb anvilDrop synFateDice casinoRoyale risingFervor',{tint:GOLD,draw:generic});
+  def('scratchTicket casinoBustBlast jackpotOverdrive',{tint:GOLD,draw:circleOnly(instantDisc)});
   def('doom',{tint:VIOLET,draw:generic});
   def('synToyBox',{tint:'244,114,182',draw:generic});
-  def('synAnomalyGlitch wildCardSpell',{tint:'168,85,247',draw:generic});
+  def('synAnomalyGlitch',{tint:'168,85,247',draw:generic});
+  def('wildCardSpell',{tint:VIOLET,draw:circleOnly(instantDisc)});
   def('synCartoon synCartoonFever',{tint:ORANGE2,draw:generic});
   def('elementalistFire',{tint:ORANGE,draw:generic});
   def('elementalistVine',{tint:GREEN,draw:generic});
@@ -1980,7 +1982,7 @@
   def('lightTrail',{tint:GOLD,draw:kinds(glowLine)});
   def('dashPathEcho',{tint:'165,200,255',draw:kinds(function(q,f){slashArcLine(q,f,false);})});
   def('turretWarp',{tint:VIOLET,draw:kinds(function(q,f){spaceLine(q,f,true);})});
-  def('echoThrust echoBoomerang echoDash',{tint:VIOLET,raw:plain});
+  def('echoThrust echoBoomerang echoDash',{tint:VIOLET,draw:plain});
   def('suddenStop',{tint:FROST,draw:kinds(null,crescentCone,null)});
   def('retreatGust',{draw:kinds(null,gustCone)});
   def('echoReverse catSpirit',{tint:VIOLET,draw:circleOnly(instantDisc)});

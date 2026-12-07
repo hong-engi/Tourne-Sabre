@@ -1,6 +1,8 @@
 const rules = require('../../../frontend/src/gameRules');
 const V = rules.AUGMENT_VALS;
-const { SPELLS } = rules;
+const { SKILLS, SPELLS } = rules;
+const SKILL_IDS = new Set(SKILLS.map(s => s.id));
+const SERVER_SPELLS = new Set(['heal', 'ignite', 'exhaust', 'smite']);
 
 function near(a, b) {
   return Math.hypot((a.x || 0) - (b.x || 0), (a.y || 0) - (b.y || 0));
@@ -12,7 +14,7 @@ exports.install = function(EnemyArena) {
       const { mod, sk, now } = ctx;
       const own = mod.own || {};
       let out = fxList;
-      if (own.scratchTicket && !ctx.copy && !ctx.source && this.icd(sk, 'scratchTicket', V.scratchTicket.intervalMs, now)) {
+      if (own.scratchTicket && SKILL_IDS.has(skill) && !ctx.copy && !ctx.source && this.icd(sk, 'scratchTicket', V.scratchTicket.intervalMs, now)) {
         const v = V.scratchTicket;
         const jackpotChance = this.luckChance(mod, 0.05);
         const waveChance = this.luckChance(mod, v.waveChance);
@@ -73,7 +75,7 @@ exports.install = function(EnemyArena) {
       if (!ctx.copy && !ctx.source && (mod.synergy?.anomaly || 0) >= 4) {
         sk.lastAnomalyCtx = { at: now, x: ctx.pos.x, y: ctx.pos.y, dx: ctx.dx, dy: ctx.dy, shape: 'circle', r: 165 };
       }
-      if (own.slotMachine && !ctx.copy && !ctx.source) {
+      if (own.slotMachine && SKILL_IDS.has(skill) && !ctx.copy && !ctx.source) {
         const v = V.slotMachine;
         sk.slotCount = (sk.slotCount || 0) + 1;
         if (sk.slotCount >= v.casts) {
@@ -136,33 +138,35 @@ exports.install = function(EnemyArena) {
       const r = this.random();
       if (r < freeChance) {
         const equipped = new Set(ctx.player.spells || []);
-        const pool = SPELLS.filter(s => s.id !== 'blink' && !equipped.has(s.id));
+        const pool = SPELLS.filter(s => s.id !== 'blink' && !equipped.has(s.id) && !(s.pveOnly && this.mode === 'pvp'));
         if (pool.length) {
           const pick = pool[Math.floor(this.random() * pool.length)];
           sk.flags.wildCardSpell = { kind: 'free', id: pick.id };
-          const d = SPELLS.find(s => s.id === pick.id);
-          if (d && ['heal', 'barrier', 'ghost', 'ignite', 'exhaust', 'smite'].includes(pick.id)) {
-            if (pick.id === 'barrier') this.giveShield(ctx, (ctx.player.hpmax || 100) * 0.25, 6000, 'wildCardSpell');
-            else if (pick.id === 'heal') sk.pendingHeal = (sk.pendingHeal || 0) + Math.round((ctx.player.hpmax || 100) * 0.15 * mod.healScale);
-            else if (pick.id === 'smite') {
-              const t = this.enemies.filter(e => e.hp > 0 && !e.part && near(e, ctx.player) < 420).sort((a, b) => near(a, ctx.player) - near(b, ctx.player))[0];
-              if (t) this.damageEnemy(t, Math.max(1, Math.round(ctx.base * 1.2)), ctx.id, { flags: { smite: true, fromX: ctx.player.x, fromY: ctx.player.y } }, now);
-            } else {
-              this.boom(ctx.id, 'wildCardSpell', ctx.pos, 180, 0.8, now, {look:'wildCardSpell', tag: 'jokerSpell' });
+          if (SERVER_SPELLS.has(pick.id)) {
+            const refund = sk.spellRefund;
+            this.castSpell(ctx.player, pick.id, now);
+            sk.spellRefund = refund;
+          } else if (pick.id === 'slam') {
+            this.boom(ctx.id, 'wildCardSpell', ctx.pos, pick.radius, pick.power * v.freeScale, now, {
+              look: 'wildCardSpell', push: pick.push, status: {slow: [pick.slow, pick.slowMs]},
+            });
+          } else if (rules.specFor(pick.id)) {
+            const previous = sk.rouletteNow;
+            sk.rouletteNow = pick.id;
+            try {
+              this.castSkill(ctx.player, ctx.state, mod, {kind: 'cast', id: pick.id,
+                x: ctx.pos.x, y: ctx.pos.y, ox: ctx.pos.x, oy: ctx.pos.y, dx: ctx.dx, dy: ctx.dy, copy: true}, now, v.freeScale);
+            } finally {
+              sk.rouletteNow = previous;
             }
-          } else {
-            this.castSkill(ctx.player, ctx.state, mod, { kind: 'cast', id: pick.id, x: ctx.pos.x, y: ctx.pos.y, ox: ctx.pos.x, oy: ctx.pos.y, dx: ctx.dx, dy: ctx.dy, copy: true }, now, v.freeScale);
           }
         }
       } else if (r < freeChance + refundChance) {
         const spDef = SPELLS.find(s => s.id === spellId);
         const cd = (spDef?.cooldown || 15000) * (mod.spellCooldown || 1);
-        this.shaveCooldowns(ctx, Math.round(cd * v.refundCut), spellId);
+        this.shaveCooldowns(ctx, Math.round(cd * v.refundCut));
         sk.flags.wildCardSpell = { kind: 'refund', id: spellId };
       } else {
-        const spDef = SPELLS.find(s => s.id === spellId);
-        const cd = (spDef?.cooldown || 15000) * (mod.spellCooldown || 1);
-        sk.spellRefund = { id: spellId, addMs: Math.round(cd * v.penaltyAdd) };
         this.zones.push({ id: `z-${++this.sequence}`, owner: ctx.id, skill: 'wildCardSpell',look:'wildCardSpell', tag: 'jokerBlast', shape: 'circle', x: ctx.pos.x, y: ctx.pos.y, r: v.blastRadius, born: now, armAt: now, nextAt: now, ticksLeft: 1, until: now + 320, power: v.blastPower, push: v.blastPush, base: ctx.base, hitIds: new Set(), aug: true, isExplosion: true });
         sk.flags.wildCardSpell = { kind: 'blast', id: spellId };
       }
@@ -217,7 +221,7 @@ exports.install = function(EnemyArena) {
           sk.casino.settled = true;
           if (!sk.casino.hit) {
             const v = V.casinoRoyale;
-            this.boom(id, 'casinoRoyale', { x: p.x, y: p.y }, v.bustSurviveRadius, v.bustSurvivePower, now, {look:'goldJackpot', tag: 'goldJackpot' });
+            this.boom(id, 'casinoRoyale', { x: p.x, y: p.y }, v.bustSurviveRadius, v.bustSurvivePower, now, {look:'casinoBustBlast', tag: 'goldJackpot' });
             sk.pendingHeal = (sk.pendingHeal || 0) + Math.round((p.hpmax || 100) * v.bustSurviveHeal * mod.healScale);
             sk.flags.casinoSurvive = 1;
           }
@@ -269,7 +273,7 @@ exports.install = function(EnemyArena) {
       if (!sk) return { amount, info };
       const own = mod.own || {};
 
-      if (own.doubleOrNothing) {
+      if (own.doubleOrNothing && info.sword) {
         const v = V.doubleOrNothing;
         if (now < (sk.donBustUntil || 0)) amount = Math.round(amount * v.bustDamage);
         else if ((sk.donWins || 0) > 0) amount = Math.round(amount * (1 + sk.donWins * v.damageStep));
@@ -337,8 +341,7 @@ exports.install = function(EnemyArena) {
           if (this.random() < chance) {
             sk.jackpotIcdAt = now + icdMs;
             amount = Math.round(amount * v.damage);
-            const base = this.skillBase(attacker, mod, sk, now);
-            this.boom(credit, 'jackpotOverdrive', e, v.blastRadius, v.blastPower, now, {look:'goldJackpot', tag: 'goldJackpot' });
+            this.boom(credit, 'jackpotOverdrive', e, v.blastRadius, v.blastPower, now, {look:'jackpotOverdrive', tag: 'goldJackpot' });
             if (fever) {
               const ctx = { player: attacker, id: credit, state: st, sk, mod, now };
               this.shaveCooldowns(ctx, v.feverRefundMs);
