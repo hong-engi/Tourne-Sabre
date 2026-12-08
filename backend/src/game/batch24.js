@@ -84,14 +84,13 @@ const methods={
       const len=own.piercingNeedles?Math.round(v.len*V.piercingNeedles.lenScale):v.len;
       for (const pt of centers) for (let i=0;i<v.count;i++) add('crossNeedleBurst',{look:'needleRain',shape:'line',at:'self',len,w:v.width,power:v.power*dmgMult,tag:'crossNeedle'},{x:pt.x,y:pt.y,angle:base+i*Math.PI*2/v.count,pierce:!!own.piercingNeedles});
     }
-    if (skill==='needleRain'&&own.returningNeedles&&!ctx.downpour) {
-      const v=V.returningNeedles,base=Math.atan2(ctx.dy,ctx.dx);
+    if (skill==='needleRain'&&ctx.needleShots) {
+      const v=V.returningNeedles;
       const dmgMult=(own.heavyNeedles?1+V.heavyNeedles.damage:1)*(own.homingNeedles?1+V.homingNeedles.damage:1);
       const backPower=Math.round(v.power*dmgMult*1000)/1000;
-      for (const f of rules.specFor('needleRain',Object.keys(own)).fx) {
-        if (f.t!=='hit'||!f.len) continue;
-        const a=base+(f.angle||0);
-        this.addZone(ctx,'needleRain',{look:'needleRain',shape:'line',at:'self',len:f.len,w:f.w,delay:(f.delay||0)+v.delayMs,power:backPower,tag:'needleBack'},{aug:true,x:ctx.pos.x+Math.cos(a)*f.len,y:ctx.pos.y+Math.sin(a)*f.len,angle:a+Math.PI});
+      for (const z of ctx.needleShots) {
+        z.returnNeedle=this.addZone(ctx,'needleRain',{look:'needleRain',shape:'line',at:'self',len:z.len,w:z.w,delay:z.armAt-now+v.delayMs,power:backPower,tag:'needleBack'},
+          {aug:true,outboundId:z.id,x:z.x+Math.cos(z.angle)*z.len,y:z.y+Math.sin(z.angle)*z.len,angle:z.angle+Math.PI});
       }
     }
   },

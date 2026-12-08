@@ -2048,9 +2048,11 @@
     const {ctx,z,ink,paintArt}=q,w=z.width||44;
     ctx.rotate(z.angle||0);
     const bladeLength=54;
-    if(z.red&&z.tag==='needle4'&&q.paintFx?.(ctx,'lastNeedleFlight',-bladeLength/2,0,bladeLength*96/86,q.t.active,{reduced:q.reduced}))return true;
     line(ctx,0,-w/2,0,w/2,ink(.42),2);
-    if(z.red||!paintArt?.(ctx,'sabre',-bladeLength/2,0,w*.35,Math.PI/2,.92,0,1,bladeLength))
+    const drawn=z.red
+      ?paintArt?.(ctx,'lastNeedle',-(bladeLength+8)/2,0,22,Math.PI/2,.95,0,1,bladeLength+8,true)
+      :paintArt?.(ctx,'sabre',-bladeLength/2,0,w*.35,Math.PI/2,.92,0,1,bladeLength,true);
+    if(!drawn)
       sword(ctx,-bladeLength,0,Math.PI/2,bladeLength,ink(.95));
     return true;
   }});

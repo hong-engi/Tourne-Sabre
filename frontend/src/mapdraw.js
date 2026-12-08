@@ -1738,14 +1738,19 @@ function hazardShape(ctx,h,radius){
 // never read as enemy warnings. Support fields (sanctuary, banner) are green.
 // `me` centres the view; `hero` owns the zones (the Lab passes its own
 // camera, zone list and knight).
-function paintEffectArt(ctx,key,x,y,width,angle,alpha,frame=0,frames=1,height=width) {
+function paintEffectArt(ctx,key,x,y,width,angle,alpha,frame=0,frames=1,height=width,pixel=false) {
   const image=sprites[key];
   if(!image?.complete||!image.naturalWidth)return false;
   ctx.save();
   ctx.translate(x,y);
   ctx.rotate(angle);
   ctx.globalAlpha*=alpha;
-  sprite(ctx,key,-width/2,-height/2,width,height,frame,frames);
+  if(pixel){
+    const scale=Math.min(width/image.naturalWidth,height/image.naturalHeight);
+    const w=image.naturalWidth*scale,h=image.naturalHeight*scale;
+    ctx.imageSmoothingEnabled=false;
+    ctx.drawImage(image,-w/2,-h/2,w,h);
+  }else sprite(ctx,key,-width/2,-height/2,width,height,frame,frames);
   ctx.restore();
   return true;
 }

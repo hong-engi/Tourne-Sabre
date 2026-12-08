@@ -46701,7 +46701,7 @@
         384,
         96
       ],
-      "status": "게임 연결 완료 · 빌드 확인",
+      "status": "가공 완료 · 게임 미사용",
       "source": "sources/636-last-needle-flight.png"
     },
     "runtime": {
@@ -46709,7 +46709,7 @@
       "asset": "frontend/src/assets/pixel/effects/636-last-needle-flight.png",
       "renderer": "frontend/src/skillZoneFx.js",
       "trigger": "마지막 바늘이 적용된 붉은 마지막 검의 비행",
-      "connected": true
+      "connected": false
     }
   },
   {

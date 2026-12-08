@@ -23,7 +23,7 @@ function roll(z,now,extra){
 const methods={
   // 유도 바늘 / 바늘비 집중: every needle picks its target when it fires, keeping its own fan offset.
   batch25Zone(z,ctx,f){
-    if (z.skill!=='needleRain'||ctx.source||!f.len||!ctx.mod) return;
+    if (z.skill!=='needleRain'||z.tag==='needleBack'||ctx.source||!f.len||!ctx.mod) return;
     const own=ctx.mod.own;
     if (!own.homingNeedles&&!own.needleFocus) return;
     z.autoAim=Math.max(own.homingNeedles?V.homingNeedles.range:0,own.needleFocus?(f.len||420):0);

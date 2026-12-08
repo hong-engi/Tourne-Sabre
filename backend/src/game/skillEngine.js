@@ -380,6 +380,11 @@ const methods={
     const {player,sk,now,mod}=ctx,h=H(player);
     if (f.t==='hit') {
       const sweep=f.skate&&!ctx.source&&!ctx.copy;
+      if (skill==='needleRain'&&f.look==='needleRain'&&f.shape==='line'&&f.at==='self') {
+        const needle=this.addZone(ctx,skill,f,{followOwner:!ctx.source&&!ctx.copy});
+        if (mod.own.returningNeedles) (ctx.needleShots||(ctx.needleShots=[])).push(needle);
+        return needle;
+      }
       return this.addZone(ctx,skill,f,sweep?{sweepOwner:true,rehitMs:f.every,until:now+f.last}:undefined);
     }
     if (f.t==='shield') {const ms=skill==='bladeVeil'&&ctx.mod.own.barrierReflector?Math.round(f.ms*V.barrierReflector.durationScale):f.ms;const sc=skill==='bladeVeil'&&ctx.mod.own.veilCitadelStorm?V.veilCitadelStorm.shieldScale:1;this.giveShield(ctx,f.pct*h*sc,ms,f.src);return;}
@@ -1548,7 +1553,7 @@ const methods={
       if (echo) {
         const echoKind=own.timeSplitter?'timeSplitter':'echoArt';
         const lead=attackZones.find(z=>!z.hideScarStroke);
-        attackZones.forEach(z=>this.zones.push(Object.assign({},z,{id:`z-${++this.sequence}`,armAt:z.armAt+600,nextAt:z.nextAt+600,until:z.until+600,power:z.power*echo,hitIds:new Set(),copy:true,follow:false,echo:echoKind,echoLead:z===lead,castX:ctx.pos.x,castY:ctx.pos.y})));
+        attackZones.forEach(z=>this.zones.push(Object.assign({},z,{id:`z-${++this.sequence}`,armAt:z.armAt+600,nextAt:z.nextAt+600,until:z.until+600,power:z.power*echo,hitIds:new Set(),copy:true,follow:false,followOwner:z.needleFlight?false:z.followOwner,echo:echoKind,echoLead:z===lead,castX:ctx.pos.x,castY:ctx.pos.y})));
       }
     } else if (isQ&&own.timeSplitter) {
       const a=Math.atan2(ctx.dy,ctx.dx),echoMeta={copy:true,follow:false,echo:'timeSplitter',echoLead:true,castX:ctx.pos.x,castY:ctx.pos.y};
@@ -1650,10 +1655,24 @@ const methods={
       }
       if (z.needleFlight&&z.travelLeft===undefined) {
         if (now<z.armAt) continue;
+        const back=z.returnNeedle?.outboundId===z.id?z.returnNeedle:null;
+        if (!owner||(z.followOwner&&owner.hp<=0)) {
+          if (back) back.until=now;
+          z.until=now;
+          continue;
+        }
+        if (z.followOwner) {z.x=owner.x;z.y=owner.y;z.followOwner=false;}
         if (z.autoAim&&!z.aimed) this.aimZone(z,owner);
-        z.look='needleFlight';z.followOwner=false;z.armAt=now;
+        z.look='needleFlight';z.armAt=now;
         z.travelLeft=z.len;z.len=0;z.drift=2300;
         z.dirX=Math.cos(z.angle);z.dirY=Math.sin(z.angle);
+        if (back) {
+          back.x=z.x+z.dirX*z.travelLeft;
+          back.y=z.y+z.dirY*z.travelLeft;
+          back.angle=z.angle+Math.PI;
+          back.armAt=back.nextAt=now+V.returningNeedles.delayMs;
+          back.until=back.armAt+250;
+        }
         z.until=now+Math.ceil(z.travelLeft/z.drift*1000);
       }
       if (z.travelLeft!==undefined) {
