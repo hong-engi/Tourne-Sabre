@@ -111,22 +111,18 @@ function nodeSizeClass(node) {
   return 'size-sm';
 }
 
-function NodeGlyph({ id, category, size = 16 }) {
-  if (id && META_NODE_ICONS[id]) {
+function NodeGlyph({ id, category, size }) {
+  const icon = META_NODE_ICONS[id];
+  if (icon) {
     return (
-      <img
-        src={META_NODE_ICONS[id]}
-        width={size}
-        height={size}
-        className="meta-node-icon"
-        alt=""
-        aria-hidden="true"
-      />
+      <svg width={size} height={size} viewBox={icon.viewBox} className="meta-node-icon" aria-hidden="true">
+        <image href={icon.url} width="16" height="16" />
+      </svg>
     );
   }
   if (category === 'stat') {
     return (
-      <svg width={size} height={size} viewBox="0 0 14 14" aria-hidden="true" shapeRendering="crispEdges">
+      <svg width={size} height={size} viewBox="1.75 1.75 10.5 10.5" aria-hidden="true" shapeRendering="crispEdges">
         <rect x="6" y="2" width="2" height="10" fill="currentColor" />
         <rect x="2" y="6" width="10" height="2" fill="currentColor" />
       </svg>
@@ -134,7 +130,7 @@ function NodeGlyph({ id, category, size = 16 }) {
   }
   if (category === 'crit') {
     return (
-      <svg width={size} height={size} viewBox="0 0 14 14" aria-hidden="true" shapeRendering="crispEdges">
+      <svg width={size} height={size} viewBox="0.75 0.75 12.5 12.5" aria-hidden="true" shapeRendering="crispEdges">
         <rect x="6" y="1" width="2" height="12" fill="currentColor" />
         <rect x="1" y="6" width="12" height="2" fill="currentColor" />
         <rect x="4" y="4" width="6" height="6" fill="currentColor" />
@@ -143,7 +139,7 @@ function NodeGlyph({ id, category, size = 16 }) {
   }
   if (category === 'unlock_boss' || category === 'unlock_difficulty') {
     return (
-      <svg width={size} height={size} viewBox="0 0 14 14" aria-hidden="true" shapeRendering="crispEdges">
+      <svg width={size} height={size} viewBox="0.5 0.5 13 13" aria-hidden="true" shapeRendering="crispEdges">
         <rect x="3" y="2" width="8" height="7" fill="currentColor" />
         <rect x="4" y="9" width="2" height="3" fill="currentColor" />
         <rect x="8" y="9" width="2" height="3" fill="currentColor" />
@@ -152,7 +148,7 @@ function NodeGlyph({ id, category, size = 16 }) {
   }
   if (category === 'unlock_skill' || category === 'unlock_augment' || category === 'unlock_variant') {
     return (
-      <svg width={size} height={size} viewBox="0 0 14 14" aria-hidden="true" shapeRendering="crispEdges">
+      <svg width={size} height={size} viewBox="0.5 0.5 13 13" aria-hidden="true" shapeRendering="crispEdges">
         <rect x="3" y="2" width="8" height="10" fill="currentColor" />
         <rect x="5" y="4" width="4" height="2" fill="#070d12" />
         <rect x="5" y="8" width="4" height="2" fill="#070d12" />
@@ -160,7 +156,7 @@ function NodeGlyph({ id, category, size = 16 }) {
     );
   }
   return (
-    <svg width={size} height={size} viewBox="0 0 14 14" aria-hidden="true" shapeRendering="crispEdges">
+    <svg width={size} height={size} viewBox="0.75 0.75 12.5 12.5" aria-hidden="true" shapeRendering="crispEdges">
       <rect x="6" y="1" width="2" height="12" fill="currentColor" />
       <rect x="3" y="4" width="8" height="6" fill="currentColor" />
     </svg>
@@ -352,8 +348,7 @@ function PixelResetIcon() {
 
 const NODE_SIZES = { 'size-sm': 36, 'size-md': 42, 'size-lg': 50 };
 const NODE_FRAME_INSET = 6;
-// 16px 아이콘의 실제 그림은 대체로 가운데 10px에 모여 있다.
-const NODE_GLYPH_SCALE = 16 / 10;
+const NODE_GLYPH_INSET = NODE_FRAME_INSET + 1;
 const GUIDE_LINES = [
   { x1: 500, y1: 590, x2: 265, y2: 0, color: '#223540', dash: [1, 2] },
   { x1: 500, y1: 590, x2: 735, y2: 0, color: '#223540', dash: [1, 2] },
@@ -596,7 +591,7 @@ export default function MetaTreeModal({ onClose, view = 'tree' }) {
                             <NodeGlyph
                               id={node.id}
                               category={node.category}
-                              size={Math.round((NODE_SIZES[sizeClass] - 2 * NODE_FRAME_INSET) * NODE_GLYPH_SCALE)}
+                              size={NODE_SIZES[sizeClass] - 2 * NODE_GLYPH_INSET}
                             />
                           </span>
                         </>
