@@ -1,4 +1,4 @@
-import React,{useEffect,useRef,useState} from 'react';
+import React,{useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {drawEffectSample,loadEffectSampleSprites} from './mapdraw';
 import {drawPixelEffectSample,EFFECT_SAMPLE_ART,EFFECT_SAMPLE_GROUPS,EFFECT_SAMPLES,EFFECT_SAMPLE_SIZE} from './effectSamples';
 import './EffectComparison.css';
@@ -37,7 +37,7 @@ export default function EffectComparison(){
     return ()=>{mounted=false;};
   },[]);
 
-  useEffect(()=>{
+  useLayoutEffect(()=>{
     const sizeScale=Math.max(1,Math.min(3,window.devicePixelRatio||1));
     const panels=PANELS.map(panel=>{
       const canvas=panel.id==='before'?before.current:after.current;
@@ -67,11 +67,17 @@ export default function EffectComparison(){
     if(!playing)return;
     let animation,previous=null,displayedAt=0;
     const animate=stamp=>{
-      const delta=previous===null?0:Math.min(80,stamp-previous);
-      previous=stamp;
-      currentTime.current=(currentTime.current+delta*speed)%sample.duration;
-      render();
-      if(stamp-displayedAt>=50){setTime(currentTime.current);displayedAt=stamp;}
+      if(previous===null)previous=stamp;
+      const delta=stamp-previous;
+      if(delta>=30){
+        previous=stamp;
+        currentTime.current=(currentTime.current+Math.min(100,delta)*speed)%sample.duration;
+        render();
+        if(stamp-displayedAt>=64){
+          setTime(currentTime.current);
+          displayedAt=stamp;
+        }
+      }
       animation=requestAnimationFrame(animate);
     };
     animation=requestAnimationFrame(animate);
@@ -84,12 +90,16 @@ export default function EffectComparison(){
   }
 
   function select(next){
+    seek(next.initial||0);
+    setSample(next);
     if(next===sample)return;
     const url=new URL(window.location.href);
     url.searchParams.set('effect',next.id);
-    window.history.replaceState(window.history.state,'',url);
-    seek(next.initial||0);
-    setSample(next);
+    try{
+      window.history.replaceState(window.history.state,'',url);
+    }catch{
+      // The preview still switches when an embedded browser blocks history updates.
+    }
   }
 
   function togglePlaying(){

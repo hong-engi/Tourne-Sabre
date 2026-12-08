@@ -1,6 +1,6 @@
 import {drawNativeEffectSampleSprite as sprite} from './mapdraw';
 
-const TAU=Math.PI*2,CELL=3;
+const TAU=Math.PI*2,CELL=3,WINDUP_MS=1400,TRAIL_RADIUS=30,TRAIL_FADE_MS=1400;
 const clamp=value=>Math.max(0,Math.min(1,value));
 const ink=(rgb,alpha)=>`rgba(${rgb},${clamp(alpha)})`;
 const WARM='255,120,80',ICE='150,215,255';
@@ -9,8 +9,8 @@ export const EFFECT_SAMPLE_SIZE={width:400,height:248};
 export const EFFECT_SAMPLE_ART=['art398','localFlame','poisonBubble','art703','art704','art696','art700','emberBloom','art678','electrifiedMark'];
 export const EFFECT_SAMPLE_GROUPS=[['shape','기본 도형'],['element','속성 이펙트'],['skill','스킬·증강']];
 
-function warning(shape){
-  return time=>({hazards:[{...shape,harmful:true,total:1400,armIn:1400-time,left:2200-time}]});
+function warning(shape,duration=2200){
+  return time=>({hazards:[{...shape,harmful:true,total:WINDUP_MS,armIn:WINDUP_MS-time,left:duration-time}]});
 }
 function field(shape,duration){
   return time=>({hazards:[{...shape,total:0,armIn:-time,left:duration-time}]});
@@ -31,21 +31,21 @@ function frostTrail(time,count){
       const travel=(born/12+row*37)%(distance*2);
       const x=Math.round(46+col*distance+Math.min(travel,distance*2-travel));
       const y=Math.round(124+(row-(rows-1)/2)*44+Math.sin(i*.43+lane)*12);
-      hazards.push({kind:'circle',style:'frost',vfx:'frost',x,y,r:30,armIn:-age,left:2600-age});
+      hazards.push({kind:'circle',style:'frost',vfx:'frost',x,y,r:TRAIL_RADIUS,armIn:-age,left:2600-age});
     }
   }
-  return {hazards};
+  return {hazards,trail:true};
 }
 
 export const EFFECT_SAMPLES=[
   {id:'line',group:'shape',label:'직선',duration:2200,frame:warning({kind:'line',...AIM,bar:true}),detail:'직사각형 예고의 폭과 충전 진행을 픽셀 격자에 맞춥니다.'},
-  {id:'arrow',group:'shape',label:'화살표',duration:2200,frame:warning({kind:'line',...AIM,arrow:true}),detail:'같은 사거리와 방향을 유지하고 화살촉을 계단형 픽셀로 그립니다.'},
+  {id:'arrow',group:'shape',label:'화살표',duration:WINDUP_MS,frame:warning({kind:'line',...AIM,width:56,arrow:true},WINDUP_MS),detail:'돌진 예고를 비교합니다. 픽셀 시안은 화살촉과 안쪽 면이 함께 밝아집니다.'},
   {id:'circle',group:'shape',label:'원',duration:2200,frame:warning({kind:'circle',...CENTER,r:79}),detail:'반경을 그대로 두고 원의 바깥 윤곽을 픽셀 격자에서 만듭니다.'},
   {id:'ring',group:'shape',label:'고리',duration:2200,frame:warning({kind:'ring',...CENTER,from:76,to:76,band:26,gapAngle:-.18,gapSize:.72,gapCount:2}),detail:'안팎의 경계와 고리에서 비어 있는 방향을 함께 표시합니다.'},
   {id:'cone',group:'shape',label:'부채꼴',duration:2200,frame:warning({kind:'cone',...AIM,spread:.78}),detail:'부채꼴의 사거리와 벌어진 각도를 같은 격자에 맞춥니다.'},
-  {id:'frost-trail',group:'element',label:'냉기 경로',duration:5200,initial:2380,frame:frostTrail,detail:'220ms마다 장판이 생겨 2.6초간 남습니다. 오른쪽은 원형 윤곽을 재사용하고 파편을 결정 애니메이션으로 통일합니다.'},
-  {id:'frost-field',group:'element',label:'냉기 장판',duration:2600,frame:field({kind:'circle',...CENTER,r:75,style:'frost'},2600),detail:'서리가 깔리는 범위, 결정의 애니메이션과 마지막 페이드를 비교합니다.'},
-  {id:'flame',group:'element',label:'불꽃 장판',duration:2400,frame:field({kind:'circle',...CENTER,r:74,style:'fire'},2400),detail:'장판의 밝기 변화와 기존 픽셀 불꽃 프레임을 유지합니다.'},
+  {id:'frost-trail',group:'element',label:'냉기 경로',duration:5200,initial:2380,frame:frostTrail,detail:'겹친 경로는 테두리 없이 같은 색으로 이어집니다. 사라지기 1.4초 전부터 서서히 옅어집니다.'},
+  {id:'frost-field',group:'element',label:'냉기 장판',duration:2600,frame:field({kind:'circle',...CENTER,r:75,style:'frost'},2600),detail:'가운데에서 여섯 방향으로 뻗은 큰 눈 결정이 장판 위에 그대로 유지됩니다.'},
+  {id:'flame',group:'element',label:'불꽃 장판',duration:2400,frame:field({kind:'circle',...CENTER,r:74,style:'fire'},2400),detail:'그을린 바닥 사이로 불길이 이어지고 가운데에서 불꽃이 솟습니다.'},
   {id:'fire-jet',group:'element',label:'화염 분사',duration:2450,frame:field({kind:'cone',...AIM,spread:.82,style:'fire'},2450),detail:'안쪽 그라데이션을 세 가지 픽셀 색으로 표현하고 분사 범위는 같은 각도로 표시합니다.'},
   {id:'poison',group:'element',label:'독 장판',duration:2600,frame:field({kind:'circle',...CENTER,r:75,style:'poison'},2600),detail:'원형 독 장판과 떠오르는 거품을 같은 위치와 시간으로 비교합니다.'},
   {id:'iaido',group:'skill',label:'발도',duration:1200,frame:zone('iaido',{kind:'line',...AIM},1200,600),detail:'준비 중 차오르는 선과 발동 직후의 베기 궤적을 비교합니다.'},
@@ -57,9 +57,9 @@ export const EFFECT_SAMPLES=[
 ];
 
 const masks=new Map();
-function shapeMask(h,phase){
+function shapeMask(h){
   const {kind,r=0,from=0,band=0,length=0,width=0,arrow,spread=0,gapSize=0,gapAngle=0,gapCount=1}=h;
-  const key=[kind,r,from,band,length,width,!!arrow,spread,gapSize,gapAngle,gapCount,phase].join(':');
+  const key=[kind,r,from,band,length,width,!!arrow,spread,gapSize,gapAngle,gapCount].join(':');
   if(masks.has(key))return masks.get(key);
   const outer=kind==='ring'?from+band/2:r;
   const inner=Math.max(0,from-band/2);
@@ -88,12 +88,7 @@ function shapeMask(h,phase){
       const inside=x<lastX&&contains(cx,cy);
       if(inside)fillStart=fillStart??x;
       else if(fillStart!==null){fill.rect(fillStart,y,x-fillStart,CELL);fillStart=null;}
-      let onEdge=inside&&!(contains(cx-CELL,cy)&&contains(cx+CELL,cy)&&contains(cx,cy-CELL)&&contains(cx,cy+CELL));
-      if(onEdge&&phase>=0){
-        const along=kind==='circle'||kind==='ring'?Math.atan2(cy,cx)*outer+TAU*outer:
-          cx<CELL*2||cx>length-CELL*2?Math.abs(cy):cx;
-        onEdge=Math.floor(along/CELL+phase)%5<3;
-      }
+      const onEdge=inside&&!(contains(cx-CELL,cy)&&contains(cx+CELL,cy)&&contains(cx,cy-CELL)&&contains(cx,cy+CELL));
       if(onEdge)edgeStart=edgeStart??x;
       else if(edgeStart!==null){edge.rect(edgeStart,y,x-edgeStart,CELL);edgeStart=null;}
     }
@@ -103,8 +98,8 @@ function shapeMask(h,phase){
   return mask;
 }
 
-function shape(ctx,h,fill,edge,phase=-1){
-  const paths=shapeMask(h,phase);
+function shape(ctx,h,fill,edge){
+  const paths=shapeMask(h);
   if(fill){ctx.fillStyle=fill;ctx.fill(paths.fill);}
   if(edge){ctx.fillStyle=edge;ctx.fill(paths.edge);}
 }
@@ -115,26 +110,158 @@ function pixelRect(ctx,x,y,w,h,color){
   ctx.fillRect(left,top,Math.max(CELL,Math.round((x+w-left)/CELL)*CELL),Math.max(CELL,Math.round((y+h-top)/CELL)*CELL));
 }
 
-function frost(ctx,h,reduced){
-  const fade=clamp(h.left/900),seed=(h.x*13+h.y*7)%100;
-  shape(ctx,h,ink(ICE,.15*fade),ink('175,230,255',.58*fade));
-  for(let i=0;i<3;i++){
-    const a=seed+i*2.1,d=h.r*(.25+i*.19);
-    sprite(ctx,'art398',Math.round(Math.cos(a)*d),Math.round(Math.sin(a)*d),h.r*.46,-h.armIn+i*140,{reduced,alpha:.48*fade});
-  }
+const TRAIL_LEVELS=32;
+const trailColumns=Math.ceil(EFFECT_SAMPLE_SIZE.width/CELL);
+const trailRows=Math.ceil(EFFECT_SAMPLE_SIZE.height/CELL);
+const trailCoverage=new Uint8Array(trailColumns*trailRows);
+const trailHalfRows=Array.from({length:2*TRAIL_RADIUS/CELL},(_,i)=>{
+  const y=(i+.5)*CELL-TRAIL_RADIUS;
+  return Math.round(Math.sqrt(TRAIL_RADIUS**2-y*y)/CELL);
+});
+
+function addPixelRun(paths,level,start,end,row){
+  if(!paths[level])paths[level]=new Path2D();
+  paths[level].rect(start*CELL,row*CELL,(end-start)*CELL,CELL);
 }
 
-function flame(ctx,h,time,reduced){
-  const fade=clamp(h.left/700),pulse=reduced?.5:.5+.5*Math.sin(time/75);
-  const seed=Math.abs(Math.round(h.x*11+h.y*17))%100;
-  if(h.kind==='circle'){
-    shape(ctx,h,ink('255,125,45',(.19+.05*pulse)*fade),ink('255,166,90',.68*fade));
-    for(let i=0;i<(reduced?2:5);i++){
-      const a=seed+i*1.26,d=h.r*(.25+(i%3)*.22);
-      sprite(ctx,'localFlame',Math.cos(a)*d,Math.sin(a)*d-8,32,time+i*70,{reduced,alpha:.8*fade});
+function frostTrailCoverage(ctx,hazards){
+  trailCoverage.fill(0);
+  for(const {x,y,left} of hazards){
+    const level=Math.round(TRAIL_LEVELS*clamp(left/TRAIL_FADE_MS));
+    if(level===0)continue;
+    const center=Math.round(x/CELL),top=Math.round((y-TRAIL_RADIUS)/CELL);
+    for(let i=0;i<trailHalfRows.length;i++){
+      const row=top+i;
+      if(row<0||row>=trailRows)continue;
+      const offset=row*trailColumns,half=trailHalfRows[i];
+      const start=Math.max(0,center-half),end=Math.min(trailColumns,center+half);
+      // Keep the freshest coverage in each cell so overlaps never brighten.
+      for(let col=start;col<end;col++){
+        const index=offset+col;
+        if(level>trailCoverage[index])trailCoverage[index]=level;
+      }
     }
-    return;
   }
+
+  const paths=[];
+  for(let row=0;row<trailRows;row++){
+    let previous=0,start=0;
+    for(let col=0;col<=trailColumns;col++){
+      const level=col===trailColumns?0:trailCoverage[row*trailColumns+col];
+      if(level===previous)continue;
+      if(previous)addPixelRun(paths,previous,start,col,row);
+      start=col;
+      previous=level;
+    }
+  }
+  paths.forEach((path,level)=>{
+    ctx.fillStyle=ink('112,189,234',.56*level/TRAIL_LEVELS);
+    ctx.fill(path);
+  });
+}
+
+function rasterPalette(radius,levelAt){
+  const paths=[],extent=Math.ceil(radius/CELL);
+  for(let row=-extent;row<extent;row++){
+    const y=(row+.5)*CELL/radius;
+    let previous=0,start=-extent;
+    for(let col=-extent;col<=extent;col++){
+      const level=col===extent?0:levelAt((col+.5)*CELL/radius,y);
+      if(level===previous)continue;
+      if(previous)addPixelRun(paths,previous,start,col,row);
+      start=col;
+      previous=level;
+    }
+  }
+  return paths;
+}
+
+function paintPalette(ctx,paths,colors){
+  paths.forEach((path,level)=>{
+    ctx.fillStyle=colors[level-1];
+    ctx.fill(path);
+  });
+}
+
+const crystals=new Map();
+const ICE_COLORS=['#30638780','#579cce','#98ddf8','#e5faff'];
+function frostField(ctx,h){
+  if(!crystals.has(h.r)){
+    const arms=[];
+    for(let i=0;i<6;i++){
+      const angle=-Math.PI/2+i*TAU/6;
+      arms.push([Math.cos(angle),Math.sin(angle)]);
+    }
+    crystals.set(h.r,rasterPalette(h.r,(x,y)=>{
+      const distance=Math.hypot(x,y);
+      if(distance<.08)return 4;
+      let nearest=Infinity;
+      for(const [dx,dy] of arms){
+        const forward=x*dx+y*dy,across=Math.abs(y*dx-x*dy);
+        if(forward<0)continue;
+        if(forward<=.92)nearest=Math.min(nearest,across+.045*forward);
+        if(forward>=.35&&forward<=.58&&across<.25){
+          nearest=Math.min(nearest,Math.abs(across-(forward-.35)*1.05)+.032);
+        }
+        if(forward>=.61&&forward<=.78&&across<.16){
+          nearest=Math.min(nearest,Math.abs(across-(forward-.61)*.9)+.048);
+        }
+      }
+      const innerRim=Math.abs(distance-.16)<.025;
+      if(innerRim||nearest<.047)return 4;
+      if(nearest<.08)return 3;
+      if(nearest<.108)return 2;
+      return distance<.74+.09*Math.cos(Math.atan2(y,x)*6)?1:0;
+    }));
+  }
+  ctx.globalAlpha*=clamp(h.left/550);
+  paintPalette(ctx,crystals.get(h.r),ICE_COLORS);
+}
+
+const FIRE_COLORS=['#421b247c','#6b251bbb','#a82d18e6','#df4a14','#ff7818','#ffae27','#ffde67','#fff2b4'];
+const FIRE_TONGUES=[
+  // Horizontal center, base height, height, and half-width in units of the radius.
+  [-.53,.10,.65,.19],[-.35,.29,.83,.28],[-.13,.34,1.10,.31],
+  [.10,.29,.90,.33],[.35,.28,1.02,.25],[.53,.10,.65,.21],[.04,.02,.92,.27],
+];
+const FIRE_FRAMES=10,FIRE_FRAME_MS=100;
+const fireFields=new Map();
+function fireField(ctx,h,reduced){
+  const age=-h.armIn;
+  const frame=reduced?2:Math.floor(age/FIRE_FRAME_MS)%FIRE_FRAMES;
+  const cacheKey=`${h.r}:${frame}`;
+  if(!fireFields.has(cacheKey)){
+    const phase=frame/FIRE_FRAMES*TAU;
+    const tongues=FIRE_TONGUES.map(([x,base,height,width],i)=>({
+      x,base,width,height:height*(.92+.13*Math.sin(phase*2+i*2.5)),
+      bend:.12*Math.sin(phase+i*2.1),wave:phase+i*.95,
+    }));
+    fireFields.set(cacheKey,rasterPalette(h.r,(x,y)=>{
+      const distance=Math.hypot(x,y);
+      if(distance>.99)return 0;
+      const angle=Math.atan2(y,x);
+      const rim=.82+.09*Math.sin(angle*7)+.06*Math.cos(angle*11+1.5);
+      const vein=Math.pow(Math.abs(Math.cos(angle*4+distance*6+Math.sin(angle*3+distance*13))),11);
+      const heat=Math.max(0,1-distance/rim);
+      let glow=distance<rim?.10+heat*.15+vein*(.22+.30*heat)*(.83+.17*Math.sin(phase+distance*5)):0;
+      for(const {x:origin,base,height,width,bend,wave} of tongues){
+        const rise=(base-y)/height;
+        if(rise<0||rise>=1)continue;
+        const half=width*Math.pow(1-rise,.66)*(.67+.28*Math.sin(Math.PI*rise));
+        const wavering=(bend+.07*Math.sin(wave+rise*8))*rise;
+        const edge=Math.abs(x-origin-wavering)/half;
+        if(edge<1)glow=Math.max(glow,(.54+.48*(1-edge))*(1-.27*rise));
+      }
+      return Math.min(FIRE_COLORS.length,Math.ceil(glow*FIRE_COLORS.length));
+    }));
+  }
+  ctx.globalAlpha*=clamp(h.left/520);
+  paintPalette(ctx,fireFields.get(cacheKey),FIRE_COLORS);
+}
+
+function fireJet(ctx,h,time,reduced){
+  const fade=clamp(h.left/700);
+  const seed=Math.abs(Math.round(h.x*11+h.y*17))%100;
   const growth=reduced?1:1-Math.pow(1-clamp(-h.armIn/350),2);
   shape(ctx,h,null,ink('255,189,124',.62+.3*fade));
   if(!growth)return;
@@ -153,12 +280,14 @@ function flame(ctx,h,time,reduced){
 function pixelHazard(ctx,h,time,reduced){
   ctx.save();ctx.translate(h.x,h.y);ctx.rotate(h.angle||0);
   if(h.armIn>0){
-    const charge=clamp(1-h.armIn/h.total),phase=reduced?0:Math.floor(time/120)%5;
-    shape(ctx,h,ink(WARM,.08+.20*charge),ink('255,178,139',.6+.34*charge),phase);
+    const charge=clamp(1-h.armIn/h.total),pulse=reduced?.65:.5-.5*Math.cos(TAU*time/880);
+    shape(ctx,h,ink(WARM,.07+.13*charge+.11*pulse),ink('255,178,139',.42+.17*charge+.32*pulse));
     if(h.bar&&charge>0)pixelRect(ctx,0,-h.width/2,h.length*charge,h.width,ink('255,178,139',.42));
-  }else if(h.style==='frost')frost(ctx,h,reduced);
-  else if(h.style==='fire')flame(ctx,h,time,reduced);
-  else if(h.style==='poison'){
+  }else if(h.style==='frost')frostField(ctx,h);
+  else if(h.style==='fire'){
+    if(h.kind==='circle')fireField(ctx,h,reduced);
+    else fireJet(ctx,h,time,reduced);
+  }else if(h.style==='poison'){
     const fade=clamp(h.left/900),seed=Math.abs(Math.round(h.x*13+h.y*7))%100;
     shape(ctx,h,ink('150,85,200',.20*fade),ink('195,135,235',.58*fade));
     for(let i=0;i<(reduced?2:6);i++){
@@ -229,8 +358,9 @@ function pixelZone(ctx,z,reduced){
   ctx.restore();
 }
 
-export function drawPixelEffectSample(ctx,{hazards=[],zones=[],walls=[]},time,reduced){
-  for(const h of hazards)pixelHazard(ctx,h,time,reduced);
+export function drawPixelEffectSample(ctx,{hazards=[],zones=[],walls=[],trail=false},time,reduced){
+  if(trail)frostTrailCoverage(ctx,hazards);
+  else for(const h of hazards)pixelHazard(ctx,h,time,reduced);
   for(const z of zones)pixelZone(ctx,z,reduced);
   for(const w of walls){
     ctx.save();ctx.translate(w.x,w.y);ctx.rotate(w.angle);
