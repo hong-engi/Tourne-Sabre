@@ -71,7 +71,7 @@ const META_NODES = [
   { id: 'b3_double_pick', branch: 'fortune', subBranch: 'offer_dopamine', name: '더블 찬스', category: 'mechanic', maxRank: 4, costs: [{ essences: 3 }, { essences: 4 }, { essences: 6 }, { essences: 7 }], vals: { doublePickChancePerRank: 0.025 }, description: '레벨업 증강 제안 시 {text=2.5%} 확률로 같은 선택지에서 증강을 {text=2장} 고를 수 있습니다.', requires: ['b3_ban_extra'], toggleableInLobby: false },
   { id: 'unlock_transcendent_fortune', branch: 'fortune', subBranch: 'offer_dopamine', name: '비전 스킬의 초월', category: 'unlock_augment', maxRank: 1, costs: [{ seals: 6, essences: 3 }], vals: { unlockGroup: 'transcendent_fortune', transcendentTrees: ['skill'] }, description: '{text=스킬} 계열의 {text=초월 등급} 증강이 선택지와 등급 승격에서 등장하도록 해금합니다.', requires: ['b3_synergy_focus', 'b3_ban_extra'], toggleableInLobby: true },
 
-  { id: 'core_sword_heart', branch: 'core', subBranch: 'core', name: '검심', category: 'mechanic', maxRank: 1, costs: [{}], vals: { mainPower: 0.7, twinPower: 0.7 }, description: '{text=쌍검 각성}: 반대편에 두 번째 검이 함께 돕니다. 대신 두 검의 피해가 각각 {sword=70%}로 줄어듭니다.', requires: [], requiresAllMax: true, toggleableInLobby: true },
+  { id: 'core_sword_heart', branch: 'core', subBranch: 'core', name: '기원의 별', category: 'mechanic', maxRank: 1, costs: [{}], vals: { mainPower: 0.7, twinPower: 0.7 }, description: '{text=쌍검 각성}: 반대편에 두 번째 검이 함께 돕니다. 대신 두 검의 피해가 각각 {sword=70%}로 줄어듭니다.', requires: [], requiresAllMax: true, toggleableInLobby: true },
 ];
 
 const META_CONTRACTS = [

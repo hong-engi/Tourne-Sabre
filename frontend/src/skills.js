@@ -607,7 +607,6 @@ export function activate(player,code,now,passiveReverse=false) {
   }
   return id;
 }
-const TURRET_GAP_MS=500;
 const maxTurrets=mod=>1+(mod.turretTwin?Math.max(1,(V.turretTwin.turrets||2)-1):0)+(mod.own.turretLegion?Math.max(1,(V.turretLegion.max||4)-1):mod.own.endlessTurret?Math.max(1,(V.endlessTurret.max||2)-1):0)+(mod.own.turretGate?V.turretGate.max-1:0);
 function castTurretCommand(t,player,code,now){
   t.copy.augments=player.augments;
@@ -646,7 +645,7 @@ function activateSkill(player,code,now,passiveReverse=false) {
   recharge(player,now);
   const dashStock=id==='dash'&&mod.own.dashCharge&&!player.noCooldown?dashCharges(player,now):null;
   if (dashStock) s.cooldowns.dash=dashStock.left>0?0:dashStock.next;
-  let lastCharge=false;
+  let lastCharge=false,turretRoom=false;
   // X-R02: pressing the turret key while one stands calls it back.
   if (id==='turret' && (now<(s.cooldowns.turret||0) || player.noCooldown)) {
     if (leapToTurret(player,now)) return 'turretLeap';
@@ -663,13 +662,13 @@ function activateSkill(player,code,now,passiveReverse=false) {
     s.thrustAngle=player.sw_angle;s.thrustToken=(s.thrustToken||0)+1;
   } else if (!passiveReverse) {
     if(!player.noCooldown && now<(s.cooldowns[id] || 0))return false;
-    // Turrets go down one after another until the cap is reached; the last one starts
-    // the cooldown, which (as with a single turret) runs once it stops standing.
+    // Turrets wait the normal cooldown until the cap is reached; the last one starts
+    // duration + cooldown, and all waiting turrets begin their duration together.
     const turretBaseDur=skill.duration+(mod.turretTwin?V.turretTwin.durationMs:0)+(mod.own.turretGate?V.turretGate.durationMs:0);
     const endless=mod.own.endlessTurret||mod.own.turretLegion;
-    const turretRoom=id==='turret'&&(s.turrets||[]).filter(t=>t.until>now).length+1<maxTurrets(mod);
+    turretRoom=id==='turret'&&(s.turrets||[]).filter(t=>t.until>now).length+1<maxTurrets(mod);
     const lead=id==='turret'?(endless?0:turretBaseDur):dur;
-    s.cooldowns[id]=player.noCooldown?0:turretRoom?now+TURRET_GAP_MS:now+lead+cooldownOf(player,id);
+    s.cooldowns[id]=player.noCooldown?0:turretRoom?now+cooldownOf(player,id):now+lead+cooldownOf(player,id);
     if (dashStock) {
       if (dashStock.left===V.dashCharge.charges) dashStock.next=now+dur+cooldownOf(player,'dash');
       dashStock.left--;s.cooldowns.dash=dashStock.left>0?0:dashStock.next;lastCharge=dashStock.left===0;
@@ -686,7 +685,7 @@ function activateSkill(player,code,now,passiveReverse=false) {
   if (id==='turret') {s.turretSeq=(s.turretSeq+1)%1000;s.lastTurretId=`turret-${s.turretSeq}`;}
   castClassic(player,id,now,at,lastCharge,passiveReverse);
   s.castAt[id]=now;
-  s.until[id]=now+durationOf(player,id,now);
+  s.until[id]=id==='turret'&&turretRoom&&!(mod.own.endlessTurret||mod.own.turretLegion)?0:now+durationOf(player,id,now);
   if (id==='accel'&&mod.own.comboAccelTwin) s.until.twinBlade=Math.max(s.until.twinBlade||0,now)+((s.until.twinBlade||0)>now?V.comboAccelTwin.extendMs:V.comboAccelTwin.twinDurationMs);
   if (id==='accel'&&mod.own.mainspring) {
     s.springActive=s.springStacks||0;s.springStacks=0;s.springTurn=s.turnAcc||0;
@@ -715,8 +714,10 @@ function activateSkill(player,code,now,passiveReverse=false) {
     if (mod.own.turretCommand) for (const buff of ['giant','accel','twinBlade','reverse']) {
       copy.skills.until[buff]=s.until[buff];copy.skills.castAt[buff]=s.castAt[buff];
     }
-    const endless=mod.own.endlessTurret||mod.own.turretLegion,stay=3600000;
-    s.turrets.push({id:s.turretSeq,x:at.x,y:at.y,born:now,duration:endless?stay:s.until.turret-now,until:endless?now+stay:s.until.turret,copy});
+    const endless=mod.own.endlessTurret||mod.own.turretLegion,stay=3600000,waiting=turretRoom&&!endless;
+    const durMs=endless?stay:s.until.turret-now;
+    if (!waiting&&!endless) for (const u of s.turrets) if (u.waiting&&u.until>now) {u.until=now+durMs;u.duration=durMs;u.waiting=false;}
+    s.turrets.push({id:s.turretSeq,x:at.x,y:at.y,born:now,duration:waiting?0:durMs,until:waiting?Infinity:now+durMs,waiting,copy});
     while (s.turrets.length>maxTurrets(mod)) s.turrets.shift();
   }
   if (id==='boomerang') {
@@ -775,7 +776,7 @@ export function addKills(player,count,now) {
       cur.ms+=add;s.until[id]+=add;
       if (s.cooldowns[id]) s.cooldowns[id]+=add;
       // The standing turret from that cast lasts longer too.
-      if (id==='turret') for (const t of s.turrets||[]) if (t.born===s.castAt.turret&&t.until<3600000+now) {t.until+=add;t.duration+=add;}
+      if (id==='turret') for (const t of s.turrets||[]) if (!t.waiting&&t.until>now&&t.until<3600000+now) {t.until+=add;t.duration+=add;}
     }
   }
   if (!mod.bloodlust) return;
@@ -1511,6 +1512,7 @@ export function updateWeapon(player,now,dt,serverTime=Date.now()) {
       else if (((!b.pp&&t>=.5)||(b.pp&&b.pp.back))&&mod.own.boomerangCatch&&Math.hypot(b.from.x-b.apex.x,b.from.y-b.apex.y)-Math.hypot(b.apex.x-player.pos.x,b.apex.y-player.pos.y)>=V.boomerangCatch.awayDistance&&Math.hypot(at.x-player.pos.x,at.y-player.pos.y)<=V.boomerangCatch.catchRadius+(player.r||25)) {
         const left=(s.cooldowns.boomerang||0)-now;
         if (left>0&&!player.noCooldown) s.cooldowns.boomerang=now+left*(1-V.boomerangCatch.catchCut);
+        s.returnCatchAt=now;
         s.boomerang=null;
       } else {
         b.angle=(b.angle-16*s.direction*dt)%(Math.PI*2);

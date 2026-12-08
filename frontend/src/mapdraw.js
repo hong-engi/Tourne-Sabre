@@ -153,9 +153,9 @@ function drawChronoField(ctx,p,x,y,time,reduced){
   const pulse=reduced?.5:.5+.5*Math.sin(time/420);
   const {radius}=AUGMENT_VALS.chrono;
   paintPixelEffect(ctx,x,y,radius+6,pixels=>{
+    if(paintProcessedEffect(pixels,'art391',0,0,radius*64/29,time,{reduced,alpha:.72}))return;
     pixels.setLineDash([10,8]);pixels.lineDashOffset=reduced?0:-time/60;
     circle(pixels,0,0,radius,`rgba(150,130,255,${.06+.03*pulse})`,`rgba(185,170,255,${.35+.25*pulse})`,2);
-    paintProcessedEffect(pixels,'art391',0,0,radius*2,time,{reduced,alpha:.72});
   });
 }
 // 중력장: slow/crush field.
@@ -164,8 +164,8 @@ function drawGravityField(ctx,p,x,y,time,reduced){
   const pulse=reduced?.5:.5+.5*Math.sin(time/500);
   const {radius}=AUGMENT_VALS.gravity;
   paintPixelEffect(ctx,x,y,radius+6,pixels=>{
+    if(paintProcessedEffect(pixels,'art392',0,0,radius*64/29,time,{reduced,alpha:.8}))return;
     circle(pixels,0,0,radius,`rgba(130,190,255,${.04+.025*pulse})`,`rgba(160,210,255,${.28+.18*pulse})`,1.8);
-    paintProcessedEffect(pixels,'art392',0,0,radius*2,time,{reduced,alpha:.8});
   });
 }
 const {separateBodies,hasIntangibleBody}=require('./bodyPhysics');
@@ -1888,7 +1888,7 @@ function drawSkillZones(ctx,me,size,time,reduced,source=map.skillZones,hero=me,f
         pixels.restore();
         if(drawn)return;
       }
-      skillZoneFx.wall(pixels,wlen,w.width,w.left-elapsed,reduced,age,w.burn);
+      skillZoneFx.wall(pixels,wlen,w.width,w.left-elapsed,reduced,age,w.burn,w.frost,paintProcessedEffect);
     });
   }
   for(const ally of sz.tamedVariants||[]){
@@ -2100,11 +2100,17 @@ function drawDetachedBlades(ctx,me,origin,size,time,reduced){
         sprite(ctx,'turretBase',-20,-20,40,40);
       }
     }
-    if(c.blade==='boomerang'&&c.phase==='back'&&(me.augments||[]).includes('prismBoomerang'))paintPrismBoomerang(ctx,c,time,reduced);
+    if(c.blade==='boomerang'&&c.phase==='back'){
+      if((me.augments||[]).includes('prismBoomerang'))paintPrismBoomerang(ctx,c,time,reduced);
+      if((me.augments||[]).includes('boomerangMagnet'))paintProcessedEffect(ctx,'art664',0,0,180,time,{reduced});
+    }
     const type=playerWeaponType(c.blade,c,me.r,augments);
     const basePaint=playerWeaponPainters[type]||paintSabre;
     const paint=c.wild&&WILD_BOOMERANG_MARK[c.wild]?paintWildBoomerang(basePaint,c.wild):basePaint;
     if(c.wild&&WILD_BOOMERANG_FILTER[c.wild])ctx.filter=WILD_BOOMERANG_FILTER[c.wild];
+    if(me.skills?.returnCatchAt && time - me.skills.returnCatchAt < 300){
+      paintProcessedEffect(ctx,'art665',0,0,72,time-me.skills.returnCatchAt,{reduced});
+    }
     trailed(ctx,`${me.id}:${c.blade}`,c.sw_angle,me.r+c.sw_r,c.sw_w,c.sw_h,time,reduced,{length:kind==='boomerang'?90:120,alpha:.3},paint);
     ctx.filter='none';
     if(kind==='turret'&&me.combatState?.tipGlow)paintTip(ctx,c.sw_angle,me.r+c.sw_r,c.sw_w,c.sw_h,reduced);
@@ -4655,7 +4661,7 @@ function drawGroundSlam(ctx,fx,x,y,elapsed,reduced,palette){
   const lastCrackFrame=frames-3;
   const crackProgress=reduced?1:Math.min(1,elapsed/GROUND_SLAM_CRACK_MS);
   const crackFrame=Math.floor(crackProgress*lastCrackFrame);
-  const radius=fx.r||260,centerRadius=fx.centerRadius||0;
+  const radius=fx.r||260;
   const {body,edge,spark,smoke}=palette;
   const layer=(column,r,color,opacity)=>{
     ctx.globalAlpha=fade*opacity;
@@ -4664,16 +4670,7 @@ function drawGroundSlam(ctx,fx,x,y,elapsed,reduced,palette){
   ctx.save();
   layer(0,radius,body,smoke ? .22 : .12);
   layer(1,radius,smoke?body:edge,smoke ? .95 : .55);
-  if(centerRadius>0){
-    layer(0,centerRadius,body,.24);
-    layer(1,centerRadius,smoke?body:edge,.8);
-  }
   layer(2+crackFrame,radius,body,reduced?.55:1);
-  if(smoke){
-    ctx.globalAlpha=fade*.7;
-    circle(ctx,x,y,radius,null,edge,1.5);
-    if(centerRadius>0)circle(ctx,x,y,centerRadius,null,edge,1.5);
-  }
   if(!reduced){
     const drift=elapsed/GROUND_SLAM_MS;
     for(let i=0;i<9;i++){
@@ -4751,15 +4748,17 @@ function drawFeedback(ctx,camera,width,height,time,reduced,slamPalette){
     if(fx.type==='kill'&&elapsed<KILL_BURST_MS)drawKillBurst(ctx,fx,x,y,elapsed,reduced);
     if((fx.type==='aftershock'||fx.type==='quake')&&elapsed<450){
       const radius=fx.r||AUGMENT_VALS[fx.type].radius,fade=1-elapsed/450;
-      paintProcessedEffect(ctx,'art386',x,y,radius*2,elapsed,{left:450-elapsed,reduced});
-      circle(ctx,x,y,radius,null,`rgba(197,238,255,${.65*fade})`,2);
+      const drawn=paintProcessedEffect(ctx,'art386',x,y,radius*64/28,elapsed,{left:450-elapsed,reduced});
+      // The first frame is only a spark. The following cracks show the footprint.
+      if(!drawn||(!reduced&&elapsed<450/4))circle(ctx,x,y,radius,null,`rgba(197,238,255,${.65*fade})`,2);
     }
     if(fx.type==='criticalMassBlast'&&elapsed<effectArt.criticalMassBlast.duration){
       paintProcessedEffect(ctx,'criticalMassBlast',x,y,fx.r*2,elapsed,{reduced});
     }
     if(fx.type==='corpseBlast'&&elapsed<480){
-      paintProcessedEffect(ctx,'art387',x,y,fx.r*2,elapsed,{left:480-elapsed,reduced});
-      circle(ctx,x,y,fx.r,null,`rgba(246,194,138,${.65*(1-elapsed/480)})`,2);
+      const drawn=paintProcessedEffect(ctx,'art387',x,y,fx.r*64/29,elapsed,
+        {left:480-elapsed,reduced,frame:reduced?2:undefined});
+      if(!drawn||(!reduced&&elapsed<480/4))circle(ctx,x,y,fx.r,null,`rgba(246,194,138,${.65*(1-elapsed/480)})`,2);
     }
     if(fx.type==='shotBurst'&&elapsed<280){
       paintProcessedEffect(ctx,'art405',x,y,fx.r*2,elapsed,{reduced});
@@ -4783,8 +4782,16 @@ function drawFeedback(ctx,camera,width,height,time,reduced,slamPalette){
       const angle=fx.slashAngle||0;
       paintProcessedEffect(ctx,'art416',x,y,92,elapsed,{angle:-(angle+Math.PI/2),reduced});
     }
+    if(fx.type==='blinkStrike'&&elapsed<360){
+      const radius=fx.r||AUGMENT_VALS.blinkStrike.radius,fade=1-elapsed/360;
+      const drawn=paintProcessedEffect(ctx,'art389',x,y,radius*64/28,elapsed,
+        {reduced,frame:reduced?2:undefined});
+      if(!drawn||(!reduced&&elapsed<180)){
+        circle(ctx,x,y,radius,`rgba(133,211,255,${.14*fade})`,`rgba(159,216,255,${.7*fade})`,1+2*fade);
+      }
+    }
     if(elapsed<360&&fx.r>0){
-      const burstArt={blinkStrike:'art389',devourerStar:'art412',escape:'art413',timeStop:'art422',selfDestruct:'art424'}[fx.type];
+      const burstArt={devourerStar:'art412',escape:'art413',timeStop:'art422',selfDestruct:'art424'}[fx.type];
       if(burstArt)paintProcessedEffect(ctx,burstArt,x,y,fx.r*2,elapsed,{reduced});
     }
     if(fx.type==='lightning'&&fx.aug==='soulBond'&&elapsed<260){
@@ -4816,12 +4823,7 @@ function drawFeedback(ctx,camera,width,height,time,reduced,slamPalette){
         }
         ctx.restore();
       }
-      if(fx.type==='blinkStrike'&&elapsed<360){
-        const t=elapsed/360,fade=1-t,r=fx.r||AUGMENT_VALS.blinkStrike.radius;
-        circle(ctx,x,y,r,`rgba(133,211,255,${.14*fade})`,`rgba(159,216,255,${.7*fade})`,1+2*fade);
-        circle(ctx,x,y,r*Math.min(1,.24+t*2.2),null,`rgba(219,245,255,${.9*fade})`,1+4*fade);
-      }
-      const RINGS={turret:[34,'#e6c87f',350],ignite:[50,'#ff8a3d',500],corpse:[90,'#d9a7ff',450],quake:[160,'#e6c87f',450]};
+      const RINGS={turret:[34,'#e6c87f',350],ignite:[50,'#ff8a3d',500],corpse:[90,'#d9a7ff',450]};
       const ring=RINGS[fx.type];
       if(ring&&elapsed<ring[2]){const t=elapsed/ring[2];circle(ctx,x,y,ring[0]*(.25+.75*t),null,ring[1],4*(1-t)+.5);}
       if(fx.type==='balloonPop'&&elapsed<240){
@@ -5176,41 +5178,47 @@ function drawWorld(ctx, me, size, time, reduced, deathElapsed, holdDeathPose, po
         ctx.restore();
       } else if (orb.kind === 'seal' || orb.kind === 'essence') {
         const isSeal = orb.kind === 'seal';
-        const s = 8;
         const bob = reduced ? 0 : Math.round(Math.sin(time / 160 + (orb.x || 0)) * 2);
         const sy = Math.round(y) + bob, sx = Math.round(x);
-        ctx.save();
-        ctx.fillStyle = isSeal ? '#164e63' : '#4c1d95';
-        ctx.fillRect(sx - s, sy - s, s * 2, s * 2);
-        ctx.fillStyle = isSeal ? '#0891b2' : '#9333ea';
-        ctx.fillRect(sx - s + 2, sy - s + 2, (s - 2) * 2, (s - 2) * 2);
-        ctx.fillStyle = isSeal ? '#22d3ee' : '#d6a2ff';
-        ctx.fillRect(sx - 3, sy - 3, 6, 6);
-        ctx.fillStyle = isSeal ? '#cffafe' : '#faf5ff';
-        ctx.fillRect(sx - 1, sy - 1, 2, 2);
-        ctx.restore();
-      } else if (orb.kind === 'shard') {
-        const s = orb.jackpot ? 11 : 7;
-        const bob = reduced ? 0 : Math.round(Math.sin(time / 160 + (orb.x || 0)) * 2);
-        const sy = Math.round(y) + bob, sx = Math.round(x);
-        ctx.save();
-        if (orb.jackpot) {
-          ctx.fillStyle = 'rgba(34, 197, 94, 0.25)';
-          ctx.fillRect(sx - s - 4, sy - s - 4, (s + 4) * 2, (s + 4) * 2);
+        if (!paintProcessedEffect(ctx, isSeal ? 'bossSealPickup' : 'transcendentEssencePickup', sx, sy, 18, time, { reduced })) {
+          const s = 8;
+          ctx.save();
+          ctx.fillStyle = isSeal ? '#164e63' : '#4c1d95';
+          ctx.fillRect(sx - s, sy - s, s * 2, s * 2);
+          ctx.fillStyle = isSeal ? '#0891b2' : '#9333ea';
+          ctx.fillRect(sx - s + 2, sy - s + 2, (s - 2) * 2, (s - 2) * 2);
+          ctx.fillStyle = isSeal ? '#22d3ee' : '#d6a2ff';
+          ctx.fillRect(sx - 3, sy - 3, 6, 6);
+          ctx.fillStyle = isSeal ? '#cffafe' : '#faf5ff';
+          ctx.fillRect(sx - 1, sy - 1, 2, 2);
+          ctx.restore();
         }
-        ctx.fillStyle = '#14532d';
-        ctx.fillRect(sx - s - 1, sy - 2, (s + 1) * 2, 4);
-        ctx.fillRect(sx - 2, sy - s - 1, 4, (s + 1) * 2);
-        ctx.fillStyle = '#16a34a';
-        ctx.fillRect(sx - s, sy - 1, s * 2, 2);
-        ctx.fillRect(sx - 1, sy - s, 2, s * 2);
-        ctx.fillStyle = '#22c55e';
-        ctx.fillRect(sx - s + 2, sy - s + 2, (s - 2) * 2, (s - 2) * 2);
-        ctx.fillStyle = '#86efac';
-        ctx.fillRect(sx - 2, sy - 2, 3, 3);
-        ctx.fillStyle = '#ecfdf5';
-        ctx.fillRect(sx - 1, sy - 1, 1, 1);
-        ctx.restore();
+      } else if (orb.kind === 'shard') {
+        const bob = reduced ? 0 : Math.round(Math.sin(time / 160 + (orb.x || 0)) * 2);
+        const sy = Math.round(y) + bob, sx = Math.round(x);
+        if (orb.jackpot) {
+          ctx.save();
+          ctx.fillStyle = 'rgba(34, 197, 94, 0.25)';
+          ctx.fillRect(sx - 15, sy - 15, 30, 30);
+          ctx.restore();
+        }
+        if (!paintProcessedEffect(ctx, 'emeraldShardPickup', sx, sy, orb.jackpot ? 26 : 18, time, { reduced })) {
+          const s = orb.jackpot ? 11 : 7;
+          ctx.save();
+          ctx.fillStyle = '#14532d';
+          ctx.fillRect(sx - s - 1, sy - 2, (s + 1) * 2, 4);
+          ctx.fillRect(sx - 2, sy - s - 1, 4, (s + 1) * 2);
+          ctx.fillStyle = '#16a34a';
+          ctx.fillRect(sx - s, sy - 1, s * 2, 2);
+          ctx.fillRect(sx - 1, sy - s, 2, s * 2);
+          ctx.fillStyle = '#22c55e';
+          ctx.fillRect(sx - s + 2, sy - s + 2, (s - 2) * 2, (s - 2) * 2);
+          ctx.fillStyle = '#86efac';
+          ctx.fillRect(sx - 2, sy - 2, 3, 3);
+          ctx.fillStyle = '#ecfdf5';
+          ctx.fillRect(sx - 1, sy - 1, 1, 1);
+          ctx.restore();
+        }
       } else if (orb.kind === 'augment') {
         drawAugmentGem(ctx, x, y, time, reduced, orb.prismatic);
       } else if (orb.kind === 'chest') {

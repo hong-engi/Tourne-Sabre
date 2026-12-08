@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import DescriptionText from './DescriptionText';
 import { PixelShardIcon, PixelSealIcon, PixelEssenceIcon } from './MetaTreeModal';
+import { META_ICONS } from './metaArt';
 import { CoinIcon } from './CoinShower';
 import PixelCloseIcon from './PixelCloseIcon';
 import './achievements.css';
@@ -35,23 +36,8 @@ export function requestOpenAchievements() {
 }
 
 // 업적 두루마리: 위아래 말린 축 사이에 기록 줄이 적힌 양피지.
-export function PixelScrollIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" shapeRendering="crispEdges">
-      <rect x="4" y="4" width="8" height="8" fill="#f3dca2" />
-      <rect x="5" y="6" width="6" height="1" fill="#a8743a" />
-      <rect x="5" y="8" width="5" height="1" fill="#a8743a" />
-      <rect x="5" y="10" width="3" height="1" fill="#c59a5c" />
-      <rect x="3" y="2" width="10" height="2" fill="#c08a4a" />
-      <rect x="3" y="2" width="10" height="1" fill="#dba962" />
-      <rect x="3" y="12" width="10" height="2" fill="#c08a4a" />
-      <rect x="3" y="12" width="10" height="1" fill="#dba962" />
-      <rect x="2" y="2" width="1" height="2" fill="#8a5a2b" />
-      <rect x="13" y="2" width="1" height="2" fill="#8a5a2b" />
-      <rect x="2" y="12" width="1" height="2" fill="#8a5a2b" />
-      <rect x="13" y="12" width="1" height="2" fill="#8a5a2b" />
-    </svg>
-  );
+export function PixelScrollIcon({ size = 16 }) {
+  return <img src={META_ICONS.dockAchievements} width={size} height={size} className="meta-px-icon" alt="" aria-hidden="true" />;
 }
 
 export function AchievementsDockButton() {

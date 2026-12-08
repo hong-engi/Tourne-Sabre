@@ -281,6 +281,45 @@ import art515Url from './assets/pixel/effects/515-doom-reserve-impact.png';
 import art516Url from './assets/pixel/effects/516-titan-steps-stomp.png';
 
 import art517Url from './assets/pixel/effects/517-tip-bind-contact.png';
+import emeraldShardPickupUrl from './assets/pixel/meta/emerald-shard-pickup.png';
+import bossSealPickupUrl from './assets/pixel/meta/icon-seal.png';
+import transcendentEssencePickupUrl from './assets/pixel/meta/icon-essence.png';
+import art641Url from './assets/pixel/effects/641-veil-shard-flight.png';
+import art642Url from './assets/pixel/effects/642-burning-sword-wall-contact.png';
+import art643Url from './assets/pixel/effects/643-sudden-stop-sector.png';
+import art644Url from './assets/pixel/effects/644-slam-center-strike.png';
+import art645Url from './assets/pixel/effects/645-decoy-final-blast.png';
+import art646Url from './assets/pixel/effects/646-exhaust-ring-ground.png';
+import art647Url from './assets/pixel/effects/647-reignite-target-fire.png';
+import art651Url from './assets/pixel/effects/651-ice-break-contact.png';
+import art652Url from './assets/pixel/effects/652-wall-impact-enemy-collision.png';
+import art653Url from './assets/pixel/effects/653-ghost-slam-arrival.png';
+import art654Url from './assets/pixel/effects/654-ignite-burst-on-body.png';
+import art655Url from './assets/pixel/effects/655-frost-sword-wall-contact.png';
+import art656Url from './assets/pixel/effects/656-reverse-gale-three-beats.png';
+import art657Url from './assets/pixel/effects/657-giant-pulse-flight.png';
+import art658Url from './assets/pixel/effects/658-accel-burst-disk.png';
+import art659Url from './assets/pixel/effects/659-dash-flame-strip.png';
+import art660Url from './assets/pixel/effects/660-twin-cross-finish.png';
+import art661Url from './assets/pixel/effects/661-twin-contact-blast.png';
+import art662Url from './assets/pixel/effects/662-turret-slam-ground.png';
+import art663Url from './assets/pixel/effects/663-turret-link-contact.png';
+import art664Url from './assets/pixel/effects/664-boomerang-return-magnet.png';
+import art665Url from './assets/pixel/effects/665-return-catch-refund.png';
+import art666Url from './assets/pixel/effects/666-split-boomerang-shard-flight.png';
+import art667Url from './assets/pixel/effects/667-iaido-arrival-strike.png';
+import art668Url from './assets/pixel/effects/668-wall-bank-bolt.png';
+import art669Url from './assets/pixel/effects/669-parry-dash-landing.png';
+import art670Url from './assets/pixel/effects/670-highway-dash-endpoint.png';
+import art671Url from './assets/pixel/effects/671-pinball-strike-landing.png';
+import art672Url from './assets/pixel/effects/672-ghost-rampage-body-contact.png';
+import art673Url from './assets/pixel/effects/673-giant-shatter-contact.png';
+import art674Url from './assets/pixel/effects/674-iaido-spirit-bomb-release.png';
+import art675Url from './assets/pixel/effects/675-exhaust-pandemic-contact.png';
+import art676Url from './assets/pixel/effects/676-blade-veil-reflect-source.png';
+import art677Url from './assets/pixel/effects/677-reverse-wind-blade-flight.png';
+import art678Url from './assets/pixel/effects/678-blink-lightning-real-track.png';
+import art696Url from './assets/pixel/effects/696-sanctuary-ground.png';
 
 import frozenGardenReleaseUrl from './assets/pixel/effects/518-frozen-garden-release.png';
 import criticalMassBlastUrl from './assets/pixel/effects/519-critical-mass-detonation.png';
@@ -621,4 +660,43 @@ export const effectArt={
   art515: {url:art515Url,frames:4,duration:260,mode:'once'},
   art516: {url:art516Url,frames:4,duration:220,mode:'once'},
   art517: {url:art517Url,frames:4,duration:180,mode:'once'},
+  emeraldShardPickup: {url:emeraldShardPickupUrl,frames:3,duration:160,mode:'loop'},
+  bossSealPickup: {url:bossSealPickupUrl,frames:1,duration:0,mode:'static'},
+  transcendentEssencePickup: {url:transcendentEssencePickupUrl,frames:1,duration:0,mode:'static'},
+  art641: {url:art641Url,frames:4,duration:240,mode:'loop'},
+  art642: {url:art642Url,frames:4,duration:380,mode:'loop'},
+  art643: {url:art643Url,frames:4,duration:260,mode:'once'},
+  art644: {url:art644Url,frames:4,duration:350,mode:'once'},
+  art645: {url:art645Url,frames:4,duration:300,mode:'once'},
+  art646: {url:art646Url,frames:4,duration:500,mode:'loop'},
+  art647: {url:art647Url,frames:4,duration:240,mode:'once'},
+  art651: {url:art651Url,frames:4,duration:240,mode:'once'},
+  art652: {url:art652Url,frames:4,duration:220,mode:'once'},
+  art653: {url:art653Url,frames:4,duration:300,mode:'once'},
+  art654: {url:art654Url,frames:4,duration:240,mode:'once'},
+  art655: {url:art655Url,frames:4,duration:500,mode:'loop'},
+  art656: {url:art656Url,frames:4,duration:150,mode:'once'},
+  art657: {url:art657Url,frames:4,duration:200,mode:'loop'},
+  art658: {url:art658Url,frames:4,duration:300,mode:'once'},
+  art659: {url:art659Url,frames:4,duration:500,mode:'loop'},
+  art660: {url:art660Url,frames:4,duration:300,mode:'once'},
+  art661: {url:art661Url,frames:4,duration:300,mode:'once'},
+  art662: {url:art662Url,frames:4,duration:250,mode:'once'},
+  art663: {url:art663Url,frames:4,duration:500,mode:'loop'},
+  art664: {url:art664Url,frames:4,duration:300,mode:'loop'},
+  art665: {url:art665Url,frames:4,duration:300,mode:'once'},
+  art666: {url:art666Url,frames:4,duration:350,mode:'loop'},
+  art667: {url:art667Url,frames:4,duration:300,mode:'once'},
+  art668: {url:art668Url,frames:4,duration:900,mode:'loop'},
+  art669: {url:art669Url,frames:4,duration:250,mode:'once'},
+  art670: {url:art670Url,frames:4,duration:330,mode:'once'},
+  art671: {url:art671Url,frames:4,duration:250,mode:'once'},
+  art672: {url:art672Url,frames:4,duration:500,mode:'loop'},
+  art673: {url:art673Url,frames:4,duration:540,mode:'loop'},
+  art674: {url:art674Url,frames:4,duration:600,mode:'once'},
+  art675: {url:art675Url,frames:4,duration:280,mode:'once'},
+  art676: {url:art676Url,frames:4,duration:300,mode:'once'},
+  art677: {url:art677Url,frames:4,duration:135,mode:'loop'},
+  art678: {url:art678Url,frames:4,duration:250,mode:'once'},
+  art696: {url:art696Url,frames:4,cols:4,rows:1,duration:1200,mode:'loop'},
 };

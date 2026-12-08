@@ -6,6 +6,7 @@ import { UpgradeGems } from './SkillStars';
 import PixelCloseIcon from './PixelCloseIcon';
 import ContractBoard from './ContractBoard';
 import SkinCarousel from './SkinCarousel';
+import { META_ICONS, META_BRANCH_EMBLEMS, META_NODE_ICONS } from './metaArt';
 import './meta-tree.css';
 import { formatAmount } from './almighty';
 const {
@@ -110,7 +111,19 @@ function nodeSizeClass(node) {
   return 'size-sm';
 }
 
-function NodeGlyph({ category, size = 16 }) {
+function NodeGlyph({ id, category, size = 16 }) {
+  if (id && META_NODE_ICONS[id]) {
+    return (
+      <img
+        src={META_NODE_ICONS[id]}
+        width={size}
+        height={size}
+        className="meta-node-icon"
+        alt=""
+        aria-hidden="true"
+      />
+    );
+  }
   if (category === 'stat') {
     return (
       <svg width={size} height={size} viewBox="0 0 14 14" aria-hidden="true" shapeRendering="crispEdges">
@@ -155,37 +168,27 @@ function NodeGlyph({ category, size = 16 }) {
 }
 
 export function PixelShardIcon({ size = 14 }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 16 16" aria-hidden="true" shapeRendering="crispEdges">
-      <rect x="7" y="1" width="2" height="14" fill="#14532d" />
-      <rect x="4" y="3" width="8" height="10" fill="#16a34a" />
-      <rect x="2" y="6" width="12" height="4" fill="#22c55e" />
-      <rect x="5" y="4" width="4" height="5" fill="#86efac" />
-      <rect x="6" y="5" width="2" height="2" fill="#ecfdf5" />
-    </svg>
-  );
+  return <img src={META_ICONS.shard} width={size} height={size} className="meta-px-icon" alt="" aria-hidden="true" />;
 }
 
 export function PixelSealIcon({ size = 14 }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 16 16" aria-hidden="true" shapeRendering="crispEdges">
-      <rect x="2" y="2" width="12" height="12" fill="#164e63" />
-      <rect x="3" y="3" width="10" height="10" fill="#0891b2" />
-      <rect x="5" y="5" width="6" height="6" fill="#22d3ee" />
-      <rect x="7" y="7" width="2" height="2" fill="#cffafe" />
-    </svg>
-  );
+  return <img src={META_ICONS.seal} width={size} height={size} className="meta-px-icon" alt="" aria-hidden="true" />;
 }
 
 export function PixelEssenceIcon({ size = 14 }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 16 16" aria-hidden="true" shapeRendering="crispEdges">
-      <rect x="6" y="1" width="4" height="14" fill="#4c1d95" />
-      <rect x="3" y="4" width="10" height="8" fill="#9333ea" />
-      <rect x="5" y="5" width="6" height="6" fill="#d6a2ff" />
-      <rect x="7" y="6" width="2" height="3" fill="#faf5ff" />
-    </svg>
-  );
+  return <img src={META_ICONS.essence} width={size} height={size} className="meta-px-icon" alt="" aria-hidden="true" />;
+}
+
+export function PixelTreeIcon({ size = 16 }) {
+  return <img src={META_ICONS.dockTree} width={size} height={size} className="meta-px-icon" alt="" aria-hidden="true" />;
+}
+
+export function PixelContractsIcon({ size = 14 }) {
+  return <img src={META_ICONS.dockContracts} width={size} height={size} className="meta-px-icon" alt="" aria-hidden="true" />;
+}
+
+export function PixelSkinsIcon({ size = 14 }) {
+  return <img src={META_ICONS.dockSkins} width={size} height={size} className="meta-px-icon" alt="" aria-hidden="true" />;
 }
 
 export function ShardCounter({ className = '', value }) {
@@ -239,15 +242,15 @@ function MetaViewDockButton({ view, icon, listen }) {
 }
 
 export function MetaTreeDockButton() {
-  return <MetaViewDockButton view="tree" icon={<PixelShardIcon size={16} />} listen />;
+  return <MetaViewDockButton view="tree" icon={<PixelTreeIcon size={16} />} listen />;
 }
 
 export function MetaContractsDockButton() {
-  return <MetaViewDockButton view="contracts" icon={<PixelSealIcon size={16} />} />;
+  return <MetaViewDockButton view="contracts" icon={<PixelContractsIcon size={16} />} />;
 }
 
 export function MetaSkinsDockButton() {
-  return <MetaViewDockButton view="skins" icon={<PixelEssenceIcon size={16} />} />;
+  return <MetaViewDockButton view="skins" icon={<PixelSkinsIcon size={16} />} />;
 }
 
 function CostTag({ cost, wallet }) {
@@ -532,13 +535,22 @@ export default function MetaTreeModal({ onClose, view = 'tree' }) {
               )} />
 
               <div className="meta-branch-header" style={branchHeaderStyle(279, 18.6, portrait, '#f5c97a')}>
-                <span className="meta-branch-header-title">I. 도전의 성운</span>
+                <span className="meta-branch-header-row">
+                  <img src={META_BRANCH_EMBLEMS.power} width={16} height={16} className="meta-branch-emblem" alt="" aria-hidden="true" />
+                  <span className="meta-branch-header-title">I. 도전의 성운</span>
+                </span>
               </div>
               <div className="meta-branch-header" style={branchHeaderStyle(560, 18.6, portrait, '#6ee7b7')}>
-                <span className="meta-branch-header-title">II. 변칙의 성운</span>
+                <span className="meta-branch-header-row">
+                  <img src={META_BRANCH_EMBLEMS.tempo} width={16} height={16} className="meta-branch-emblem" alt="" aria-hidden="true" />
+                  <span className="meta-branch-header-title">II. 변칙의 성운</span>
+                </span>
               </div>
               <div className="meta-branch-header" style={branchHeaderStyle(NODE_POS.unlock_field_events[0], NODE_POS.unlock_field_events[1], portrait, '#d8b4fe', 64)}>
-                <span className="meta-branch-header-title">III. 운명의 성운</span>
+                <span className="meta-branch-header-row">
+                  <img src={META_BRANCH_EMBLEMS.fortune} width={16} height={16} className="meta-branch-emblem" alt="" aria-hidden="true" />
+                  <span className="meta-branch-header-title">III. 운명의 성운</span>
+                </span>
               </div>
 
               {META_NODES.map(node => {
@@ -583,7 +595,7 @@ export default function MetaTreeModal({ onClose, view = 'tree' }) {
                       {isHeart ? <PixelHeartStar fill={heartFill} /> : (
                         <>
                           <PixelDisc size={NODE_SIZES[sizeClass]} segments={node.maxRank > 1 ? node.maxRank : 0} filled={rank} />
-                          <NodeGlyph category={node.category} size={sizeClass === 'size-lg' ? 18 : 14} />
+                          <NodeGlyph id={node.id} category={node.category} size={sizeClass === 'size-lg' ? 18 : 14} />
                         </>
                       )}
                     </button>
@@ -594,7 +606,7 @@ export default function MetaTreeModal({ onClose, view = 'tree' }) {
               {selNode && selPos && (
                 <div
                   ref={popoverRef}
-                  className={`meta-node-popover ${popoverAbove ? 'is-above' : 'is-below'} ${selView[0] < 0.22 ? 'align-left' : selView[0] > 0.78 ? 'align-right' : 'align-center'}`}
+                  className={`meta-node-popover ${selActive ? 'is-active ' : ''}${popoverAbove ? 'is-above' : 'is-below'} ${selView[0] < 0.22 ? 'align-left' : selView[0] > 0.78 ? 'align-right' : 'align-center'}`}
                   style={{ left: pct(selView[0]), top: `calc(${pct(selView[1])} + ${popoverAbove ? -popoverGap : popoverGap}px)` }}
                   onClick={e => e.stopPropagation()}
                 >

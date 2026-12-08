@@ -4364,7 +4364,10 @@ const methods={
   },
   reflectBarrier(p,id,sk,mod,ev,amount,now){
     const v=V.barrierReflector,t=this.byId(ev.sourceId);
-    if (t) this.damageEnemy(t,Math.max(1,Math.round(Math.min(this.skillBase(p,mod,sk,now)*v.cap,amount*v.share))),id,{flags:{aug:'barrierReflector',shock:true,fromX:p.x,fromY:p.y}},now);
+    if (t) {
+      this.damageEnemy(t,Math.max(1,Math.round(Math.min(this.skillBase(p,mod,sk,now)*v.cap,amount*v.share))),id,{flags:{aug:'barrierReflector',shock:true,fromX:p.x,fromY:p.y}},now);
+      this.addRenderZone('barrierReflector','veilReflect',t,now,300,{owner:id,look:'veilReflect',r:Math.max(36,(t.r||20)*1.6)});
+    }
     this.reward(id).hits.push({id:`bar-${++this.sequence}`,x:p.x,y:p.y,damage:0,deflect:true});
   },
   anchorHook(p,id,anchor,now){
@@ -4491,6 +4494,7 @@ const methods={
           cast.seen.add(o.id);
           o.exhaustUntil=Math.max(o.exhaustUntil||0,cast.until);
           (o.exhaustSpreads||(o.exhaustSpreads=[])).push(cast);
+          this.addRenderZone('exhaustPandemic','exhaustPandemic',{x:(e.x+o.x)/2,y:(e.y+o.y)/2},now,280,{look:'exhaustPandemic',r:34});
         }
       }
       if (e.burnUntil>now&&e.burnBy&&!e.part&&now>=(e.fusionAt||0)) {

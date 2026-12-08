@@ -179,6 +179,7 @@
   "tools/synergy-sim/run.js": "시너지 모의 추첨: 보스 진입 16/25/35개 시점 시너지 보유 장수 분포(pick·target35 모드, out/*.jsonl)",
   "frontend/src/metaTree.js": "성흔·계약·검 스킨 정의와 해금·컴파일(공유 모듈)",
   "frontend/src/swordSkinArt.js": "업적 검 스킨의 전용 스프라이트와 전투 렌더링 기준점",
+  "frontend/src/metaArt.js": "성흔·계약·스킨 픽셀 아이콘·성운 엠블럼·노드 프레임 에셋 매핑",
   "frontend/src/metaStore.js": "에메랄드 결정 지갑 및 스킬트리 상태 저장·계정 동기화",
   "frontend/src/MetaTreeModal.js": "로비 영구 성장(성흔) 픽셀 모달 UI 및 결정 카운터",
   "frontend/src/ContractBoard.js": "로비 계약판 픽셀 UI: 왼쪽 계약 목록과 육각 인장 여섯 개가 원을 이루는 서약진(서약 시 육망성 연결, 가운데 보상 배율 핵)",

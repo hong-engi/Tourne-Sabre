@@ -23,6 +23,9 @@ const REWIND_MS=1000;
 // Keep launch momentum separate from AI steering. Returning to pursuit takes
 // roughly half a second after stagger, instead of resuming at full speed.
 const PUSH_DRAG=2.2,MOVE_RECOVERY=4;
+// Preserve the opening through the first boss (threat 5), then multiply by
+// the same factor per threat step to reach one quarter at threat 20.
+const PVE_PUSH_FULL_THROUGH=5,PVE_PUSH_MIN_AT=20,PVE_PUSH_MIN_SCALE=.25;
 const PVP_BOSS_EVERY_MS=120000;
 const BOMB_DAMAGE=26,SPIT_DAMAGE=14,SPIT_CHARGED_DAMAGE=34;
 // 광역 흡수 counts a circle hazard as an area burst only when it lands in one beat;
@@ -1561,7 +1564,7 @@ class EnemyArena {
       bursts[by]=now+V.igniteBurst.intervalMs;
       e.burnUntil=0;
       if (ticks>0&&e.burnDamage>0&&this.damageEnemy(e,e.burnDamage*ticks,by,{flags:{burn:true,aug:'igniteBurst'}},now)>0) {
-        this.addRenderZone('igniteBurst','igniteBurst',e,now,240,{owner:by,look:'reignite',r:e.r});
+        this.addRenderZone('igniteBurst','igniteBurst',e,now,240,{owner:by,look:'igniteBurst',r:e.r});
       }
       if (!(e.hp>0)) return;
     }
@@ -2036,6 +2039,8 @@ class EnemyArena {
       for (const o of this.enemies) if (o!==b&&!o.part&&o.hp>0&&Math.hypot(o.x-b.x,o.y-b.y)<220) hasted.add(o.id);
     const damage=[];
     const arena=this.arenaAugs(players);
+    const pushProgress=Math.min(1,Math.max(0,(level-PVE_PUSH_FULL_THROUGH)/(PVE_PUSH_MIN_AT-PVE_PUSH_FULL_THROUGH)));
+    const pushScale=this.mode==='pve'?PVE_PUSH_MIN_SCALE**pushProgress:1;
     const crowd=this.mode==='pve'?this.crowdGrid():null;
     const steer=crowd?this.steerInfo(players,now):null;
     this.countAttackSlots(crowd);
@@ -2272,7 +2277,7 @@ class EnemyArena {
       e.pushVx=pushX*decay;e.pushVy=pushY*decay;
       // Integrate the decaying impulse over the whole tick; keep the velocity
       // at the tick's end in snapshots for client interpolation/extrapolation.
-      const pushStep=(1-decay)/PUSH_DRAG*(arena?arena.knock:1);
+      const pushStep=(1-decay)/PUSH_DRAG*(arena?arena.knock:1)*pushScale;
       if(e.type==='segment'){e.pushVx=0;e.pushVy=0;return;}
       if(e.type==='bomber'&&e.phase==='fuse'){
         e.vx=0;e.vy=0;e.pushVx=0;e.pushVy=0;
@@ -2295,7 +2300,7 @@ class EnemyArena {
       }else{
         e.x = clampWorld(e.x + e.vx * dt + pushX*pushStep,this.mode,e.r);
         e.y = clampWorld(e.y + e.vy * dt + pushY*pushStep,this.mode,e.r);
-        e.vx+=e.pushVx;e.vy+=e.pushVy;
+        e.vx+=e.pushVx*pushScale;e.vy+=e.pushVy*pushScale;
       }
       players.forEach(target=>{
         const pull=modifiers(target.augments);
@@ -4018,6 +4023,9 @@ class EnemyArena {
     const reach=demo>=2?Math.round(radius*rScale):radius,power=(follow?V.followingAftershock.power:spec.power)*(charged?V.chargedSlam.damageScale:1)*dScale;
     let hits=0;
     const centerRadius=isSlam&&mod.own.xR03?V.xR03.centerRadius*reach/spec.radius:0;
+    if (centerRadius>0) {
+      this.addRenderZone('slam','slamCenter',burst,now,350,{owner:id,look:'slamCenter',r:centerRadius});
+    }
     this.reward(id).hits.push({id:burst.kind,x:burst.x,y:burst.y,r:reach,damage:0,burst:burst.kind,centerRadius});
     for (const e of [...this.enemies]) {
       if (!(e.hp>0)) continue;

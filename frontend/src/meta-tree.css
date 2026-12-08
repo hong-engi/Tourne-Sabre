@@ -102,6 +102,25 @@
   text-shadow: 2px 2px 0 #000;
 }
 
+.meta-px-icon,
+.meta-node-icon,
+.meta-branch-emblem {
+  image-rendering: pixelated;
+  display: inline-block;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.meta-node-btn > .meta-node-icon {
+  position: relative;
+}
+
+.meta-branch-header-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .meta-branch-header-title {
   font: 700 17px/1.1 var(--font-pixel);
   letter-spacing: 1px;
@@ -218,11 +237,15 @@
   width: 264px;
   padding: 10px 12px;
   background: #09131a;
-  --px: 2px;
-  --frame: #58a67d;
-  box-shadow:
-    0 calc(-1 * var(--px)) 0 var(--frame), 0 var(--px) 0 var(--frame),
-    calc(-1 * var(--px)) 0 0 var(--frame), var(--px) 0 0 var(--frame);
+  border: 6px solid transparent;
+  border-image-source: url('./assets/pixel/meta/node-frame-default.png');
+  border-image-slice: 5 fill;
+  border-image-repeat: stretch;
+  image-rendering: pixelated;
+}
+
+.meta-node-popover.is-active {
+  border-image-source: url('./assets/pixel/meta/node-frame-active.png');
 }
 
 .meta-node-popover.is-above.align-center { transform: translate(-50%, -100%); }
@@ -376,16 +399,16 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  --px: 2px;
-  --frame: #3b524b;
-  box-shadow:
-    0 calc(-1 * var(--px)) 0 var(--frame), 0 var(--px) 0 var(--frame),
-    calc(-1 * var(--px)) 0 0 var(--frame), var(--px) 0 0 var(--frame);
+  border: 6px solid transparent;
+  border-image-source: url('./assets/pixel/meta/node-frame-default.png');
+  border-image-slice: 5 fill;
+  border-image-repeat: stretch;
+  image-rendering: pixelated;
 }
 
 .meta-node-card.is-active {
   background: #122a20;
-  --frame: #22c55e;
+  border-image-source: url('./assets/pixel/meta/node-frame-active.png');
 }
 
 .meta-node-top {
@@ -800,13 +823,51 @@
   .meta-constellation-wrap { overflow: hidden; }
   .meta-constellation-stage { min-width: 0; min-height: 0; }
   .meta-node-anchor { transform: translate(-50%, -50%) scale(0.7); }
-  .meta-branch-header-title { font-size: 12px; letter-spacing: 0; }
+  .meta-px-icon,
+.meta-node-icon,
+.meta-branch-emblem {
+  image-rendering: pixelated;
+  display: inline-block;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.meta-node-btn > .meta-node-icon {
+  position: relative;
+}
+
+.meta-branch-header-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.meta-branch-header-title { font-size: 12px; letter-spacing: 0; }
   .meta-node-popover { width: 220px; padding: 8px 10px; }
   .meta-bottom-bar { gap: 6px; padding: 6px 10px; }
 }
 @media (max-width: 560px), (max-height: 420px) {
   .meta-node-anchor { transform: translate(-50%, -50%) scale(0.56); }
-  .meta-branch-header-title { font-size: 10px; }
+  .meta-px-icon,
+.meta-node-icon,
+.meta-branch-emblem {
+  image-rendering: pixelated;
+  display: inline-block;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.meta-node-btn > .meta-node-icon {
+  position: relative;
+}
+
+.meta-branch-header-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.meta-branch-header-title { font-size: 10px; }
 }
 
 /* 좁거나 낮은 화면: 계약판도 스크롤 없이 한 화면에 담는다. */

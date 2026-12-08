@@ -58,18 +58,24 @@ test('skills follow the loadout: any skill on any key, state keyed by skill id',
   expect(activate(p,'KeyQ',300)).toBe('slam');
   expect(p.skills.bursts).toContainEqual(expect.objectContaining({kind:'slam'}));
 });
-test('two turrets copy slam, expire independently and never recursively summon',()=>{
+test('two turrets copy slam, start duration together at cap and never recursively summon',()=>{
   const p=loadoutPlayer(['turret','slam','reverse','accel']);p.augments=['turretTwin','aftershock','turretCommand','haste','haste','haste','haste'];
-  p.pos.x=500;activate(p,'KeyQ',0);p.pos.x=700;activate(p,'KeyQ',8400);
+  p.pos.x=500;activate(p,'KeyQ',0);
+  expect(p.skills.turrets).toHaveLength(1);
+  expect(p.skills.turrets[0].waiting).toBe(true);
+  expect(p.skills.turrets[0].until).toBe(Infinity);
+  expect(activate(p,'KeyQ',500)).toBe(false);
+  expect(skillSnapshot(p,500).find(s=>s.id==='turret').state).toBe('cooldown');
+  p.pos.x=700;activate(p,'KeyQ',8400);
   expect(p.skills.turrets).toHaveLength(2);
   expect(p.skills.turrets.every(t=>t.copy.skills.turrets.length===0)).toBe(true);
   p.pos.x=1000;activate(p,'KeyW',8401);updateWeapon(p,8402,.02);
   expect(p.skills.turrets.every(t=>t.copy.skills.turrets.length===0)).toBe(true);
   const [first,second]=p.skills.turrets;
-  expect(second.until).toBeGreaterThan(first.until);
+  expect(first.waiting).toBe(false);
+  expect(first.until).toBe(second.until);
   updateWeapon(p,first.until+1,.02);
-  expect(p.skills.turrets.map(t=>t.id)).toEqual([second.id]);
-  expect(p.skills.turrets.every(t=>t.copy.skills.turrets.length===0)).toBe(true);
+  expect(p.skills.turrets).toHaveLength(0);
 });
 
 test('noCooldown never leaves a NaN charge count after repeated casts',()=>{

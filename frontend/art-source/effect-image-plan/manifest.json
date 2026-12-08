@@ -47102,8 +47102,30 @@
     ],
     "prompt": "prompts/641-veil-shard-flight.txt",
     "reference": "references/641-veil-shard-flight.png",
-    "status": "원본 수령",
-    "reference_pinned": true
+    "status": "게임 연결 완료 · 빌드 확인",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/641-veil-shard-flight.png",
+      "preview": "previews/641-veil-shard-flight.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/641-veil-shard-flight.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/effects/641-veil-shard-flight.png",
+      "trigger": "veilShard 비행 파편"
+    }
   },
   {
     "id": "642-burning-sword-wall-contact",
@@ -47161,8 +47183,30 @@
     ],
     "prompt": "prompts/642-burning-sword-wall-contact.txt",
     "reference": "references/642-burning-sword-wall-contact.png",
-    "status": "원본 수령",
-    "reference_pinned": true
+    "status": "게임 연결 완료 · 빌드 확인",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/642-burning-sword-wall-contact.png",
+      "preview": "previews/642-burning-sword-wall-contact.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/642-burning-sword-wall-contact.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/effects/642-burning-sword-wall-contact.png",
+      "trigger": "wall.burn 불타는 검벽"
+    }
   },
   {
     "id": "643-sudden-stop-sector",
@@ -47220,8 +47264,30 @@
     ],
     "prompt": "prompts/643-sudden-stop-sector.txt",
     "reference": "references/643-sudden-stop-sector.png",
-    "status": "원본 수령",
-    "reference_pinned": true
+    "status": "게임 연결 완료 · 빌드 확인",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/643-sudden-stop-sector.png",
+      "preview": "previews/643-sudden-stop-sector.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/643-sudden-stop-sector.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/effects/643-sudden-stop-sector.png",
+      "trigger": "suddenStop 돌진 부채꼴"
+    }
   },
   {
     "id": "644-slam-center-strike",
@@ -47279,8 +47345,30 @@
     ],
     "prompt": "prompts/644-slam-center-strike.txt",
     "reference": "references/644-slam-center-strike.png",
-    "status": "원본 수령",
-    "reference_pinned": true
+    "status": "게임 연결 완료 · 빌드 확인",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/644-slam-center-strike.png",
+      "preview": "previews/644-slam-center-strike.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/644-slam-center-strike.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/effects/644-slam-center-strike.png",
+      "trigger": "slamCenter 내려찍기 중심 타격"
+    }
   },
   {
     "id": "645-decoy-final-blast",
@@ -47338,8 +47426,30 @@
     ],
     "prompt": "prompts/645-decoy-final-blast.txt",
     "reference": "references/645-decoy-final-blast.png",
-    "status": "원본 수령",
-    "reference_pinned": true
+    "status": "게임 연결 완료 · 빌드 확인",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/645-decoy-final-blast.png",
+      "preview": "previews/645-decoy-final-blast.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/645-decoy-final-blast.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/effects/645-decoy-final-blast.png",
+      "trigger": "decoyFinalBlast 인형 파괴 폭발"
+    }
   },
   {
     "id": "646-exhaust-ring-ground",
@@ -47397,8 +47507,30 @@
     ],
     "prompt": "prompts/646-exhaust-ring-ground.txt",
     "reference": "references/646-exhaust-ring-ground.png",
-    "status": "원본 수령",
-    "reference_pinned": true
+    "status": "게임 연결 완료 · 빌드 확인",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/646-exhaust-ring-ground.png",
+      "preview": "previews/646-exhaust-ring-ground.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/646-exhaust-ring-ground.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/effects/646-exhaust-ring-ground.png",
+      "trigger": "exhaustRing 탈진 고리"
+    }
   },
   {
     "id": "647-reignite-target-fire",
@@ -47456,8 +47588,30 @@
     ],
     "prompt": "prompts/647-reignite-target-fire.txt",
     "reference": "references/647-reignite-target-fire.png",
-    "status": "원본 수령",
-    "reference_pinned": true
+    "status": "게임 연결 완료 · 빌드 확인",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/647-reignite-target-fire.png",
+      "preview": "previews/647-reignite-target-fire.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/647-reignite-target-fire.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/effects/647-reignite-target-fire.png",
+      "trigger": "reignite 재점화 불꽃"
+    }
   },
   {
     "id": "648-emerald-shard-pickup",
@@ -47509,8 +47663,30 @@
     ],
     "prompt": "prompts/648-emerald-shard-pickup.txt",
     "reference": "references/648-emerald-shard-pickup.png",
-    "status": "원본 수령",
-    "reference_pinned": true
+    "status": "게임 연결 완료 · 빌드 확인",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/648-emerald-shard-pickup.png",
+      "preview": "previews/648-emerald-shard-pickup.gif",
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 3,
+      "columns": 3,
+      "rows": 1,
+      "sheet_size": [
+        48,
+        16
+      ],
+      "status": "가공 완료",
+      "source": "sources/648-emerald-shard-pickup.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/meta/emerald-shard-pickup.png",
+      "trigger": "orb.kind===shard 및 PixelShardIcon"
+    }
   },
   {
     "id": "649-meta-tree-node-frames",
@@ -47556,8 +47732,30 @@
     ],
     "prompt": "prompts/649-meta-tree-node-frames.txt",
     "reference": "references/649-meta-tree-node-frames.png",
-    "status": "원본 수령",
-    "reference_pinned": true
+    "status": "게임 연결 완료 · 빌드 확인",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/649-meta-tree-node-frames.png",
+      "preview": "previews/649-meta-tree-node-frames.gif",
+      "frame_size": [
+        32,
+        32
+      ],
+      "frames": 2,
+      "columns": 2,
+      "rows": 1,
+      "sheet_size": [
+        64,
+        32
+      ],
+      "status": "가공 완료",
+      "source": "sources/649-meta-tree-node-frames.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/meta/node-frame-default.png",
+      "trigger": "meta-tree.css 9-slice border-image"
+    }
   },
   {
     "id": "650-meta-tree-branch-emblems",
@@ -47616,8 +47814,30 @@
     ],
     "prompt": "prompts/650-meta-tree-branch-emblems.txt",
     "reference": "references/650-meta-tree-branch-emblems.png",
-    "status": "원본 수령",
-    "reference_pinned": true
+    "status": "게임 연결 완료 · 빌드 확인",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/650-meta-tree-branch-emblems.png",
+      "preview": "previews/650-meta-tree-branch-emblems.gif",
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 3,
+      "columns": 3,
+      "rows": 1,
+      "sheet_size": [
+        48,
+        16
+      ],
+      "status": "가공 완료",
+      "source": "sources/650-meta-tree-branch-emblems.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/meta/emblem-power.png",
+      "trigger": "MetaTreeModal.js 성운 헤더 엠블럼"
+    }
   },
   {
     "id": "651-ice-break-contact",
@@ -47675,8 +47895,30 @@
     ],
     "prompt": "prompts/651-ice-break-contact.txt",
     "reference": "references/651-ice-break-contact.png",
-    "status": "원본 수령",
-    "reference_pinned": true
+    "status": "게임 연결 완료 · 빌드 확인",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/651-ice-break-contact.png",
+      "preview": "previews/651-ice-break-contact.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/651-ice-break-contact.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/effects/651-ice-break-contact.png",
+      "trigger": "iceBreak 빙판 깨기 접촉"
+    }
   },
   {
     "id": "652-wall-impact-enemy-collision",
@@ -47734,8 +47976,30 @@
     ],
     "prompt": "prompts/652-wall-impact-enemy-collision.txt",
     "reference": "references/652-wall-impact-enemy-collision.png",
-    "status": "원본 수령",
-    "reference_pinned": true
+    "status": "게임 연결 완료 · 빌드 확인",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/652-wall-impact-enemy-collision.png",
+      "preview": "previews/652-wall-impact-enemy-collision.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/652-wall-impact-enemy-collision.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/effects/652-wall-impact-enemy-collision.png",
+      "trigger": "wallImpact 검벽 적 충돌"
+    }
   },
   {
     "id": "653-ghost-slam-arrival",
@@ -47793,8 +48057,30 @@
     ],
     "prompt": "prompts/653-ghost-slam-arrival.txt",
     "reference": "references/653-ghost-slam-arrival.png",
-    "status": "원본 수령",
-    "reference_pinned": true
+    "status": "게임 연결 완료 · 빌드 확인",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/653-ghost-slam-arrival.png",
+      "preview": "previews/653-ghost-slam-arrival.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/653-ghost-slam-arrival.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/effects/653-ghost-slam-arrival.png",
+      "trigger": "ghostSlam 유체화 강타"
+    }
   },
   {
     "id": "654-ignite-burst-on-body",
@@ -47852,8 +48138,30 @@
     ],
     "prompt": "prompts/654-ignite-burst-on-body.txt",
     "reference": "references/654-ignite-burst-on-body.png",
-    "status": "원본 수령",
-    "reference_pinned": true
+    "status": "게임 연결 완료 · 빌드 확인",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/654-ignite-burst-on-body.png",
+      "preview": "previews/654-ignite-burst-on-body.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/654-ignite-burst-on-body.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/effects/654-ignite-burst-on-body.png",
+      "trigger": "igniteBurst 점화 폭발"
+    }
   },
   {
     "id": "655-frost-sword-wall-contact",
@@ -47911,8 +48219,30 @@
     ],
     "prompt": "prompts/655-frost-sword-wall-contact.txt",
     "reference": "references/655-frost-sword-wall-contact.png",
-    "status": "원본 수령",
-    "reference_pinned": true
+    "status": "게임 연결 완료 · 빌드 확인",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/655-frost-sword-wall-contact.png",
+      "preview": "previews/655-frost-sword-wall-contact.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/655-frost-sword-wall-contact.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/effects/655-frost-sword-wall-contact.png",
+      "trigger": "wall.frost 서리 검벽"
+    }
   },
   {
     "id": "656-reverse-gale-three-beats",
@@ -47970,8 +48300,30 @@
     ],
     "prompt": "prompts/656-reverse-gale-three-beats.txt",
     "reference": "references/656-reverse-gale-three-beats.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 연결 완료 · 빌드 확인",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/656-reverse-gale-three-beats.png",
+      "preview": "previews/656-reverse-gale-three-beats.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/656-reverse-gale-three-beats.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/effects/656-reverse-gale-three-beats.png",
+      "trigger": "gale 역회전 광풍"
+    }
   },
   {
     "id": "657-giant-pulse-flight",
@@ -48029,8 +48381,30 @@
     ],
     "prompt": "prompts/657-giant-pulse-flight.txt",
     "reference": "references/657-giant-pulse-flight.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 연결 완료 · 빌드 확인",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/657-giant-pulse-flight.png",
+      "preview": "previews/657-giant-pulse-flight.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/657-giant-pulse-flight.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/effects/657-giant-pulse-flight.png",
+      "trigger": "giantPulse 거대 검 파동"
+    }
   },
   {
     "id": "658-accel-burst-disk",
@@ -48088,8 +48462,30 @@
     ],
     "prompt": "prompts/658-accel-burst-disk.txt",
     "reference": "references/658-accel-burst-disk.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 연결 완료 · 빌드 확인",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/658-accel-burst-disk.png",
+      "preview": "previews/658-accel-burst-disk.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/658-accel-burst-disk.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/effects/658-accel-burst-disk.png",
+      "trigger": "accelOverload 회전 가속 폭발"
+    }
   },
   {
     "id": "659-dash-flame-strip",
@@ -48147,8 +48543,30 @@
     ],
     "prompt": "prompts/659-dash-flame-strip.txt",
     "reference": "references/659-dash-flame-strip.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 연결 완료 · 빌드 확인",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/659-dash-flame-strip.png",
+      "preview": "previews/659-dash-flame-strip.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/659-dash-flame-strip.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/effects/659-dash-flame-strip.png",
+      "trigger": "dashFlame 돌진 베기 잔광"
+    }
   },
   {
     "id": "660-twin-cross-finish",
@@ -48206,8 +48624,30 @@
     ],
     "prompt": "prompts/660-twin-cross-finish.txt",
     "reference": "references/660-twin-cross-finish.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 연결 완료 · 빌드 확인",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/660-twin-cross-finish.png",
+      "preview": "previews/660-twin-cross-finish.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/660-twin-cross-finish.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/effects/660-twin-cross-finish.png",
+      "trigger": "twinCross 쌍검 교차 마무리"
+    }
   },
   {
     "id": "661-twin-contact-blast",
@@ -48265,8 +48705,30 @@
     ],
     "prompt": "prompts/661-twin-contact-blast.txt",
     "reference": "references/661-twin-contact-blast.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 연결 완료 · 빌드 확인",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/661-twin-contact-blast.png",
+      "preview": "previews/661-twin-contact-blast.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/661-twin-contact-blast.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/effects/661-twin-contact-blast.png",
+      "trigger": "twinCrossBlast 쌍검 교차 폭발"
+    }
   },
   {
     "id": "662-turret-slam-ground",
@@ -48324,8 +48786,30 @@
     ],
     "prompt": "prompts/662-turret-slam-ground.txt",
     "reference": "references/662-turret-slam-ground.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 연결 완료 · 빌드 확인",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/662-turret-slam-ground.png",
+      "preview": "previews/662-turret-slam-ground.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/662-turret-slam-ground.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/effects/662-turret-slam-ground.png",
+      "trigger": "turretDrop 포탑 내려찍기"
+    }
   },
   {
     "id": "663-turret-link-contact",
@@ -48383,8 +48867,30 @@
     ],
     "prompt": "prompts/663-turret-link-contact.txt",
     "reference": "references/663-turret-link-contact.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 연결 완료 · 빌드 확인",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/663-turret-link-contact.png",
+      "preview": "previews/663-turret-link-contact.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/663-turret-link-contact.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/effects/663-turret-link-contact.png",
+      "trigger": "lightningLink(turretLink) 포탑 연계"
+    }
   },
   {
     "id": "664-boomerang-return-magnet",
@@ -48442,8 +48948,30 @@
     ],
     "prompt": "prompts/664-boomerang-return-magnet.txt",
     "reference": "references/664-boomerang-return-magnet.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 연결 완료 · 빌드 확인",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/664-boomerang-return-magnet.png",
+      "preview": "previews/664-boomerang-return-magnet.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/664-boomerang-return-magnet.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/effects/664-boomerang-return-magnet.png",
+      "trigger": "boomerangMagnet 귀환 부메랑 자석"
+    }
   },
   {
     "id": "665-return-catch-refund",
@@ -48501,8 +49029,30 @@
     ],
     "prompt": "prompts/665-return-catch-refund.txt",
     "reference": "references/665-return-catch-refund.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 연결 완료 · 빌드 확인",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/665-return-catch-refund.png",
+      "preview": "previews/665-return-catch-refund.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/665-return-catch-refund.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/effects/665-return-catch-refund.png",
+      "trigger": "boomerangCatch 회수 가속 반짝임"
+    }
   },
   {
     "id": "666-split-boomerang-shard-flight",
@@ -48560,8 +49110,30 @@
     ],
     "prompt": "prompts/666-split-boomerang-shard-flight.txt",
     "reference": "references/666-split-boomerang-shard-flight.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 연결 완료 · 빌드 확인",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/666-split-boomerang-shard-flight.png",
+      "preview": "previews/666-split-boomerang-shard-flight.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/666-split-boomerang-shard-flight.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/effects/666-split-boomerang-shard-flight.png",
+      "trigger": "boomerangSplit 부메랑 분열 파편"
+    }
   },
   {
     "id": "667-iaido-arrival-strike",
@@ -48619,8 +49191,30 @@
     ],
     "prompt": "prompts/667-iaido-arrival-strike.txt",
     "reference": "references/667-iaido-arrival-strike.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 연결 완료 · 빌드 확인",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/667-iaido-arrival-strike.png",
+      "preview": "previews/667-iaido-arrival-strike.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/667-iaido-arrival-strike.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/effects/667-iaido-arrival-strike.png",
+      "trigger": "iaido(iaidoBlink) 발도 순간이동 착지"
+    }
   },
   {
     "id": "668-wall-bank-bolt",
@@ -48678,8 +49272,30 @@
     ],
     "prompt": "prompts/668-wall-bank-bolt.txt",
     "reference": "references/668-wall-bank-bolt.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 연결 완료 · 빌드 확인",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/668-wall-bank-bolt.png",
+      "preview": "previews/668-wall-bank-bolt.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/668-wall-bank-bolt.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/effects/668-wall-bank-bolt.png",
+      "trigger": "tag=bank 검벽 반사 투사체"
+    }
   },
   {
     "id": "669-parry-dash-landing",
@@ -48737,8 +49353,30 @@
     ],
     "prompt": "prompts/669-parry-dash-landing.txt",
     "reference": "references/669-parry-dash-landing.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 연결 완료 · 빌드 확인",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/669-parry-dash-landing.png",
+      "preview": "previews/669-parry-dash-landing.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/669-parry-dash-landing.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/effects/669-parry-dash-landing.png",
+      "trigger": "parryDash 받아치기 착지"
+    }
   },
   {
     "id": "670-highway-dash-endpoint",
@@ -48796,8 +49434,30 @@
     ],
     "prompt": "prompts/670-highway-dash-endpoint.txt",
     "reference": "references/670-highway-dash-endpoint.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 연결 완료 · 빌드 확인",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/670-highway-dash-endpoint.png",
+      "preview": "previews/670-highway-dash-endpoint.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/670-highway-dash-endpoint.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/effects/670-highway-dash-endpoint.png",
+      "trigger": "highwayDash 고속도로 돌진 종점"
+    }
   },
   {
     "id": "671-pinball-strike-landing",
@@ -48855,8 +49515,30 @@
     ],
     "prompt": "prompts/671-pinball-strike-landing.txt",
     "reference": "references/671-pinball-strike-landing.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 연결 완료 · 빌드 확인",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/671-pinball-strike-landing.png",
+      "preview": "previews/671-pinball-strike-landing.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/671-pinball-strike-landing.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/effects/671-pinball-strike-landing.png",
+      "trigger": "blinkPinball 돌격 핀볼 착지"
+    }
   },
   {
     "id": "672-ghost-rampage-body-contact",
@@ -48914,8 +49596,30 @@
     ],
     "prompt": "prompts/672-ghost-rampage-body-contact.txt",
     "reference": "references/672-ghost-rampage-body-contact.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 연결 완료 · 빌드 확인",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/672-ghost-rampage-body-contact.png",
+      "preview": "previews/672-ghost-rampage-body-contact.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/672-ghost-rampage-body-contact.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/effects/672-ghost-rampage-body-contact.png",
+      "trigger": "ghostRampage 유체화 영혼폭주"
+    }
   },
   {
     "id": "673-giant-shatter-contact",
@@ -48973,8 +49677,30 @@
     ],
     "prompt": "prompts/673-giant-shatter-contact.txt",
     "reference": "references/673-giant-shatter-contact.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 연결 완료 · 빌드 확인",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/673-giant-shatter-contact.png",
+      "preview": "previews/673-giant-shatter-contact.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/673-giant-shatter-contact.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/effects/673-giant-shatter-contact.png",
+      "trigger": "giantShatter 거대 검 해방 파편"
+    }
   },
   {
     "id": "674-iaido-spirit-bomb-release",
@@ -49032,8 +49758,30 @@
     ],
     "prompt": "prompts/674-iaido-spirit-bomb-release.txt",
     "reference": "references/674-iaido-spirit-bomb-release.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 연결 완료 · 빌드 확인",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/674-iaido-spirit-bomb-release.png",
+      "preview": "previews/674-iaido-spirit-bomb-release.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/674-iaido-spirit-bomb-release.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/effects/674-iaido-spirit-bomb-release.png",
+      "trigger": "iaido(spiritBomb) 발도 원기옥 방출"
+    }
   },
   {
     "id": "675-exhaust-pandemic-contact",
@@ -49091,8 +49839,30 @@
     ],
     "prompt": "prompts/675-exhaust-pandemic-contact.txt",
     "reference": "references/675-exhaust-pandemic-contact.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 연결 완료 · 빌드 확인",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/675-exhaust-pandemic-contact.png",
+      "preview": "previews/675-exhaust-pandemic-contact.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/675-exhaust-pandemic-contact.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/effects/675-exhaust-pandemic-contact.png",
+      "trigger": "exhaustPandemic 탈진 전염 접촉"
+    }
   },
   {
     "id": "676-blade-veil-reflect-source",
@@ -49150,8 +49920,30 @@
     ],
     "prompt": "prompts/676-blade-veil-reflect-source.txt",
     "reference": "references/676-blade-veil-reflect-source.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 연결 완료 · 빌드 확인",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/676-blade-veil-reflect-source.png",
+      "preview": "previews/676-blade-veil-reflect-source.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/676-blade-veil-reflect-source.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/effects/676-blade-veil-reflect-source.png",
+      "trigger": "veilReflect 검막 반사판 공격자 표시"
+    }
   },
   {
     "id": "677-reverse-wind-blade-flight",
@@ -49209,8 +50001,30 @@
     ],
     "prompt": "prompts/677-reverse-wind-blade-flight.txt",
     "reference": "references/677-reverse-wind-blade-flight.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 연결 완료 · 빌드 확인",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/677-reverse-wind-blade-flight.png",
+      "preview": "previews/677-reverse-wind-blade-flight.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/677-reverse-wind-blade-flight.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/effects/677-reverse-wind-blade-flight.png",
+      "trigger": "windBlade 사방 검풍 비행"
+    }
   },
   {
     "id": "678-blink-lightning-real-track",
@@ -49268,8 +50082,30 @@
     ],
     "prompt": "prompts/678-blink-lightning-real-track.txt",
     "reference": "references/678-blink-lightning-real-track.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 연결 완료 · 빌드 확인",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/678-blink-lightning-real-track.png",
+      "preview": "previews/678-blink-lightning-real-track.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/678-blink-lightning-real-track.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/effects/678-blink-lightning-real-track.png",
+      "trigger": "lightningLink(blinkBolt) 돌격 번개 궤적"
+    }
   },
   {
     "id": "651-boss-seal-essence-icons",
@@ -49327,8 +50163,30 @@
     ],
     "prompt": "prompts/651-boss-seal-essence-icons.txt",
     "reference": "references/651-boss-seal-essence-icons.png",
-    "status": "미제작",
-    "reference_pinned": true
+    "status": "게임 연결 완료 · 빌드 확인",
+    "reference_pinned": true,
+    "processing": {
+      "output": "processed/651-boss-seal-essence-icons.png",
+      "preview": "previews/651-boss-seal-essence-icons.gif",
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 2,
+      "columns": 2,
+      "rows": 1,
+      "sheet_size": [
+        32,
+        16
+      ],
+      "status": "가공 완료",
+      "source": "sources/651-boss-seal-essence-icons.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/meta/icon-seal.png",
+      "trigger": "PixelSealIcon/PixelEssenceIcon 및 orb.kind===seal|essence"
+    }
   },
   {
     "id": "652-meta-contracts-skin-icons",
@@ -49386,7 +50244,29 @@
     ],
     "prompt": "prompts/652-meta-contracts-skin-icons.txt",
     "reference": "references/652-meta-contracts-skin-icons.png",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/652-meta-contracts-skin-icons.png",
+      "preview": "previews/652-meta-contracts-skin-icons.gif",
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 2,
+      "columns": 2,
+      "rows": 1,
+      "sheet_size": [
+        32,
+        16
+      ],
+      "status": "가공 완료",
+      "source": "sources/652-meta-contracts-skin-icons.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/meta/icon-contracts.png",
+      "trigger": "MetaContractsDockButton 및 MetaSkinsDockButton"
+    }
   },
   {
     "id": "653-unlock-diff-easy",
@@ -49431,7 +50311,29 @@
     ],
     "prompt": "prompts/653-unlock-diff-easy.txt",
     "reference": "references/653-unlock-diff-easy.png",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/653-unlock-diff-easy.png",
+      "preview": "previews/653-unlock-diff-easy.gif",
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        16,
+        16
+      ],
+      "status": "가공 완료",
+      "source": "sources/653-unlock-diff-easy.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/meta/nodes/unlock_diff_easy.png",
+      "trigger": "MetaTreeModal.js NodeGlyph(unlock_diff_easy)"
+    }
   },
   {
     "id": "654-b1-hp",
@@ -49476,7 +50378,29 @@
     ],
     "prompt": "prompts/654-b1-hp.txt",
     "reference": "references/654-b1-hp.png",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/654-b1-hp.png",
+      "preview": "previews/654-b1-hp.gif",
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        16,
+        16
+      ],
+      "status": "가공 완료",
+      "source": "sources/654-b1-hp.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/meta/nodes/b1_hp.png",
+      "trigger": "MetaTreeModal.js NodeGlyph(b1_hp)"
+    }
   },
   {
     "id": "655-b1-atk",
@@ -49521,7 +50445,29 @@
     ],
     "prompt": "prompts/655-b1-atk.txt",
     "reference": "references/655-b1-atk.png",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/655-b1-atk.png",
+      "preview": "previews/655-b1-atk.gif",
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        16,
+        16
+      ],
+      "status": "가공 완료",
+      "source": "sources/655-b1-atk.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/meta/nodes/b1_atk.png",
+      "trigger": "MetaTreeModal.js NodeGlyph(b1_atk)"
+    }
   },
   {
     "id": "656-b1-length",
@@ -49566,7 +50512,29 @@
     ],
     "prompt": "prompts/656-b1-length.txt",
     "reference": "references/656-b1-length.png",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/656-b1-length.png",
+      "preview": "previews/656-b1-length.gif",
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        16,
+        16
+      ],
+      "status": "가공 완료",
+      "source": "sources/656-b1-length.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/meta/nodes/b1_length.png",
+      "trigger": "MetaTreeModal.js NodeGlyph(b1_length)"
+    }
   },
   {
     "id": "657-unlock-skills-tactical",
@@ -49611,7 +50579,29 @@
     ],
     "prompt": "prompts/657-unlock-skills-tactical.txt",
     "reference": "references/657-unlock-skills-tactical.png",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/657-unlock-skills-tactical.png",
+      "preview": "previews/657-unlock-skills-tactical.gif",
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        16,
+        16
+      ],
+      "status": "가공 완료",
+      "source": "sources/657-unlock-skills-tactical.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/meta/nodes/unlock_skills_tactical.png",
+      "trigger": "MetaTreeModal.js NodeGlyph(unlock_skills_tactical)"
+    }
   },
   {
     "id": "658-unlock-skills-arcane",
@@ -49656,7 +50646,29 @@
     ],
     "prompt": "prompts/658-unlock-skills-arcane.txt",
     "reference": "references/658-unlock-skills-arcane.png",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/658-unlock-skills-arcane.png",
+      "preview": "previews/658-unlock-skills-arcane.gif",
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        16,
+        16
+      ],
+      "status": "가공 완료",
+      "source": "sources/658-unlock-skills-arcane.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/meta/nodes/unlock_skills_arcane.png",
+      "trigger": "MetaTreeModal.js NodeGlyph(unlock_skills_arcane)"
+    }
   },
   {
     "id": "659-unlock-start-skill-pick",
@@ -49701,7 +50713,29 @@
     ],
     "prompt": "prompts/659-unlock-start-skill-pick.txt",
     "reference": "references/659-unlock-start-skill-pick.png",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/659-unlock-start-skill-pick.png",
+      "preview": "previews/659-unlock-start-skill-pick.gif",
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        16,
+        16
+      ],
+      "status": "가공 완료",
+      "source": "sources/659-unlock-start-skill-pick.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/meta/nodes/unlock_start_skill_pick.png",
+      "trigger": "MetaTreeModal.js NodeGlyph(unlock_start_skill_pick)"
+    }
   },
   {
     "id": "660-unlock-diff-hard",
@@ -49746,7 +50780,29 @@
     ],
     "prompt": "prompts/660-unlock-diff-hard.txt",
     "reference": "references/660-unlock-diff-hard.png",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/660-unlock-diff-hard.png",
+      "preview": "previews/660-unlock-diff-hard.gif",
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        16,
+        16
+      ],
+      "status": "가공 완료",
+      "source": "sources/660-unlock-diff-hard.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/meta/nodes/unlock_diff_hard.png",
+      "trigger": "MetaTreeModal.js NodeGlyph(unlock_diff_hard)"
+    }
   },
   {
     "id": "661-unlock-boss-mid",
@@ -49791,7 +50847,29 @@
     ],
     "prompt": "prompts/661-unlock-boss-mid.txt",
     "reference": "references/661-unlock-boss-mid.png",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/661-unlock-boss-mid.png",
+      "preview": "previews/661-unlock-boss-mid.gif",
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        16,
+        16
+      ],
+      "status": "가공 완료",
+      "source": "sources/661-unlock-boss-mid.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/meta/nodes/unlock_boss_mid.png",
+      "trigger": "MetaTreeModal.js NodeGlyph(unlock_boss_mid)"
+    }
   },
   {
     "id": "662-b1-boss-bounty",
@@ -49836,7 +50914,29 @@
     ],
     "prompt": "prompts/662-b1-boss-bounty.txt",
     "reference": "references/662-b1-boss-bounty.png",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/662-b1-boss-bounty.png",
+      "preview": "previews/662-b1-boss-bounty.gif",
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        16,
+        16
+      ],
+      "status": "가공 완료",
+      "source": "sources/662-b1-boss-bounty.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/meta/nodes/b1_boss_bounty.png",
+      "trigger": "MetaTreeModal.js NodeGlyph(b1_boss_bounty)"
+    }
   },
   {
     "id": "663-unlock-boss-late",
@@ -49881,7 +50981,29 @@
     ],
     "prompt": "prompts/663-unlock-boss-late.txt",
     "reference": "references/663-unlock-boss-late.png",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/663-unlock-boss-late.png",
+      "preview": "previews/663-unlock-boss-late.gif",
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        16,
+        16
+      ],
+      "status": "가공 완료",
+      "source": "sources/663-unlock-boss-late.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/meta/nodes/unlock_boss_late.png",
+      "trigger": "MetaTreeModal.js NodeGlyph(unlock_boss_late)"
+    }
   },
   {
     "id": "664-b1-last-stand",
@@ -49926,7 +51048,29 @@
     ],
     "prompt": "prompts/664-b1-last-stand.txt",
     "reference": "references/664-b1-last-stand.png",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/664-b1-last-stand.png",
+      "preview": "previews/664-b1-last-stand.gif",
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        16,
+        16
+      ],
+      "status": "가공 완료",
+      "source": "sources/664-b1-last-stand.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/meta/nodes/b1_last_stand.png",
+      "trigger": "MetaTreeModal.js NodeGlyph(b1_last_stand)"
+    }
   },
   {
     "id": "665-b2-speed",
@@ -49971,7 +51115,29 @@
     ],
     "prompt": "prompts/665-b2-speed.txt",
     "reference": "references/665-b2-speed.png",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/665-b2-speed.png",
+      "preview": "previews/665-b2-speed.gif",
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        16,
+        16
+      ],
+      "status": "가공 완료",
+      "source": "sources/665-b2-speed.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/meta/nodes/b2_speed.png",
+      "trigger": "MetaTreeModal.js NodeGlyph(b2_speed)"
+    }
   },
   {
     "id": "666-b2-spin",
@@ -50016,7 +51182,29 @@
     ],
     "prompt": "prompts/666-b2-spin.txt",
     "reference": "references/666-b2-spin.png",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/666-b2-spin.png",
+      "preview": "previews/666-b2-spin.gif",
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        16,
+        16
+      ],
+      "status": "가공 완료",
+      "source": "sources/666-b2-spin.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/meta/nodes/b2_spin.png",
+      "trigger": "MetaTreeModal.js NodeGlyph(b2_spin)"
+    }
   },
   {
     "id": "667-b2-haste",
@@ -50061,7 +51249,29 @@
     ],
     "prompt": "prompts/667-b2-haste.txt",
     "reference": "references/667-b2-haste.png",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/667-b2-haste.png",
+      "preview": "previews/667-b2-haste.gif",
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        16,
+        16
+      ],
+      "status": "가공 완료",
+      "source": "sources/667-b2-haste.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/meta/nodes/b2_haste.png",
+      "trigger": "MetaTreeModal.js NodeGlyph(b2_haste)"
+    }
   },
   {
     "id": "668-unlock-spells-tactical",
@@ -50106,7 +51316,29 @@
     ],
     "prompt": "prompts/668-unlock-spells-tactical.txt",
     "reference": "references/668-unlock-spells-tactical.png",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/668-unlock-spells-tactical.png",
+      "preview": "previews/668-unlock-spells-tactical.gif",
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        16,
+        16
+      ],
+      "status": "가공 완료",
+      "source": "sources/668-unlock-spells-tactical.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/meta/nodes/unlock_spells_tactical.png",
+      "trigger": "MetaTreeModal.js NodeGlyph(unlock_spells_tactical)"
+    }
   },
   {
     "id": "669-b2-crit-chance",
@@ -50151,7 +51383,29 @@
     ],
     "prompt": "prompts/669-b2-crit-chance.txt",
     "reference": "references/669-b2-crit-chance.png",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/669-b2-crit-chance.png",
+      "preview": "previews/669-b2-crit-chance.gif",
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        16,
+        16
+      ],
+      "status": "가공 완료",
+      "source": "sources/669-b2-crit-chance.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/meta/nodes/b2_crit_chance.png",
+      "trigger": "MetaTreeModal.js NodeGlyph(b2_crit_chance)"
+    }
   },
   {
     "id": "670-b2-crit-dmg",
@@ -50196,7 +51450,29 @@
     ],
     "prompt": "prompts/670-b2-crit-dmg.txt",
     "reference": "references/670-b2-crit-dmg.png",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/670-b2-crit-dmg.png",
+      "preview": "previews/670-b2-crit-dmg.gif",
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        16,
+        16
+      ],
+      "status": "가공 완료",
+      "source": "sources/670-b2-crit-dmg.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/meta/nodes/b2_crit_dmg.png",
+      "trigger": "MetaTreeModal.js NodeGlyph(b2_crit_dmg)"
+    }
   },
   {
     "id": "671-unlock-tier-transcendent",
@@ -50241,7 +51517,29 @@
     ],
     "prompt": "prompts/671-unlock-tier-transcendent.txt",
     "reference": "references/671-unlock-tier-transcendent.png",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/671-unlock-tier-transcendent.png",
+      "preview": "previews/671-unlock-tier-transcendent.gif",
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        16,
+        16
+      ],
+      "status": "가공 완료",
+      "source": "sources/671-unlock-tier-transcendent.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/meta/nodes/unlock_tier_transcendent.png",
+      "trigger": "MetaTreeModal.js NodeGlyph(unlock_tier_transcendent)"
+    }
   },
   {
     "id": "672-unlock-variant-t1",
@@ -50286,7 +51584,29 @@
     ],
     "prompt": "prompts/672-unlock-variant-t1.txt",
     "reference": "references/672-unlock-variant-t1.png",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/672-unlock-variant-t1.png",
+      "preview": "previews/672-unlock-variant-t1.gif",
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        16,
+        16
+      ],
+      "status": "가공 완료",
+      "source": "sources/672-unlock-variant-t1.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/meta/nodes/unlock_variant_t1.png",
+      "trigger": "MetaTreeModal.js NodeGlyph(unlock_variant_t1)"
+    }
   },
   {
     "id": "673-unlock-diff-superhard",
@@ -50331,7 +51651,29 @@
     ],
     "prompt": "prompts/673-unlock-diff-superhard.txt",
     "reference": "references/673-unlock-diff-superhard.png",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/673-unlock-diff-superhard.png",
+      "preview": "previews/673-unlock-diff-superhard.gif",
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        16,
+        16
+      ],
+      "status": "가공 완료",
+      "source": "sources/673-unlock-diff-superhard.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/meta/nodes/unlock_diff_superhard.png",
+      "trigger": "MetaTreeModal.js NodeGlyph(unlock_diff_superhard)"
+    }
   },
   {
     "id": "674-unlock-variant-t2",
@@ -50376,7 +51718,29 @@
     ],
     "prompt": "prompts/674-unlock-variant-t2.txt",
     "reference": "references/674-unlock-variant-t2.png",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/674-unlock-variant-t2.png",
+      "preview": "previews/674-unlock-variant-t2.gif",
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        16,
+        16
+      ],
+      "status": "가공 완료",
+      "source": "sources/674-unlock-variant-t2.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/meta/nodes/unlock_variant_t2.png",
+      "trigger": "MetaTreeModal.js NodeGlyph(unlock_variant_t2)"
+    }
   },
   {
     "id": "675-unlock-diff-hell",
@@ -50421,7 +51785,29 @@
     ],
     "prompt": "prompts/675-unlock-diff-hell.txt",
     "reference": "references/675-unlock-diff-hell.png",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/675-unlock-diff-hell.png",
+      "preview": "previews/675-unlock-diff-hell.gif",
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        16,
+        16
+      ],
+      "status": "가공 완료",
+      "source": "sources/675-unlock-diff-hell.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/meta/nodes/unlock_diff_hell.png",
+      "trigger": "MetaTreeModal.js NodeGlyph(unlock_diff_hell)"
+    }
   },
   {
     "id": "676-unlock-contracts",
@@ -50466,7 +51852,29 @@
     ],
     "prompt": "prompts/676-unlock-contracts.txt",
     "reference": "references/676-unlock-contracts.png",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/676-unlock-contracts.png",
+      "preview": "previews/676-unlock-contracts.gif",
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        16,
+        16
+      ],
+      "status": "가공 완료",
+      "source": "sources/676-unlock-contracts.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/meta/nodes/unlock_contracts.png",
+      "trigger": "MetaTreeModal.js NodeGlyph(unlock_contracts)"
+    }
   },
   {
     "id": "677-b3-magnet-jackpot",
@@ -50511,7 +51919,29 @@
     ],
     "prompt": "prompts/677-b3-magnet-jackpot.txt",
     "reference": "references/677-b3-magnet-jackpot.png",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/677-b3-magnet-jackpot.png",
+      "preview": "previews/677-b3-magnet-jackpot.gif",
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        16,
+        16
+      ],
+      "status": "가공 완료",
+      "source": "sources/677-b3-magnet-jackpot.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/meta/nodes/b3_magnet_jackpot.png",
+      "trigger": "MetaTreeModal.js NodeGlyph(b3_magnet_jackpot)"
+    }
   },
   {
     "id": "678-unlock-variant-golden",
@@ -50556,7 +51986,29 @@
     ],
     "prompt": "prompts/678-unlock-variant-golden.txt",
     "reference": "references/678-unlock-variant-golden.png",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/678-unlock-variant-golden.png",
+      "preview": "previews/678-unlock-variant-golden.gif",
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        16,
+        16
+      ],
+      "status": "가공 완료",
+      "source": "sources/678-unlock-variant-golden.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/meta/nodes/unlock_variant_golden.png",
+      "trigger": "MetaTreeModal 성흔 노드 아이콘 (unlock_variant_golden)"
+    }
   },
   {
     "id": "679-b3-xp-golden",
@@ -50601,7 +52053,29 @@
     ],
     "prompt": "prompts/679-b3-xp-golden.txt",
     "reference": "references/679-b3-xp-golden.png",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/679-b3-xp-golden.png",
+      "preview": "previews/679-b3-xp-golden.gif",
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        16,
+        16
+      ],
+      "status": "가공 완료",
+      "source": "sources/679-b3-xp-golden.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/meta/nodes/b3_xp_golden.png",
+      "trigger": "MetaTreeModal 성흔 노드 아이콘 (b3_xp_golden)"
+    }
   },
   {
     "id": "680-unlock-field-events",
@@ -50646,7 +52120,29 @@
     ],
     "prompt": "prompts/680-unlock-field-events.txt",
     "reference": "references/680-unlock-field-events.png",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/680-unlock-field-events.png",
+      "preview": "previews/680-unlock-field-events.gif",
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        16,
+        16
+      ],
+      "status": "가공 완료",
+      "source": "sources/680-unlock-field-events.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/meta/nodes/unlock_field_events.png",
+      "trigger": "MetaTreeModal 성흔 노드 아이콘 (unlock_field_events)"
+    }
   },
   {
     "id": "681-unlock-synergy-fortune",
@@ -50691,7 +52187,29 @@
     ],
     "prompt": "prompts/681-unlock-synergy-fortune.txt",
     "reference": "references/681-unlock-synergy-fortune.png",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/681-unlock-synergy-fortune.png",
+      "preview": "previews/681-unlock-synergy-fortune.gif",
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        16,
+        16
+      ],
+      "status": "가공 완료",
+      "source": "sources/681-unlock-synergy-fortune.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/meta/nodes/unlock_synergy_fortune.png",
+      "trigger": "MetaTreeModal 성흔 노드 아이콘 (unlock_synergy_fortune)"
+    }
   },
   {
     "id": "682-b3-synergy-focus",
@@ -50736,7 +52254,29 @@
     ],
     "prompt": "prompts/682-b3-synergy-focus.txt",
     "reference": "references/682-b3-synergy-focus.png",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/682-b3-synergy-focus.png",
+      "preview": "previews/682-b3-synergy-focus.gif",
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        16,
+        16
+      ],
+      "status": "가공 완료",
+      "source": "sources/682-b3-synergy-focus.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/meta/nodes/b3_synergy_focus.png",
+      "trigger": "MetaTreeModal 성흔 노드 아이콘 (b3_synergy_focus)"
+    }
   },
   {
     "id": "683-unlock-synergy-chaos",
@@ -50781,7 +52321,29 @@
     ],
     "prompt": "prompts/683-unlock-synergy-chaos.txt",
     "reference": "references/683-unlock-synergy-chaos.png",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/683-unlock-synergy-chaos.png",
+      "preview": "previews/683-unlock-synergy-chaos.gif",
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        16,
+        16
+      ],
+      "status": "가공 완료",
+      "source": "sources/683-unlock-synergy-chaos.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/meta/nodes/unlock_synergy_chaos.png",
+      "trigger": "MetaTreeModal 성흔 노드 아이콘 (unlock_synergy_chaos)"
+    }
   },
   {
     "id": "684-b3-lucky-reroll",
@@ -50826,7 +52388,29 @@
     ],
     "prompt": "prompts/684-b3-lucky-reroll.txt",
     "reference": "references/684-b3-lucky-reroll.png",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/684-b3-lucky-reroll.png",
+      "preview": "previews/684-b3-lucky-reroll.gif",
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        16,
+        16
+      ],
+      "status": "가공 완료",
+      "source": "sources/684-b3-lucky-reroll.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/meta/nodes/b3_lucky_reroll.png",
+      "trigger": "MetaTreeModal 성흔 노드 아이콘 (b3_lucky_reroll)"
+    }
   },
   {
     "id": "685-b3-ban-extra",
@@ -50871,7 +52455,29 @@
     ],
     "prompt": "prompts/685-b3-ban-extra.txt",
     "reference": "references/685-b3-ban-extra.png",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/685-b3-ban-extra.png",
+      "preview": "previews/685-b3-ban-extra.gif",
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        16,
+        16
+      ],
+      "status": "가공 완료",
+      "source": "sources/685-b3-ban-extra.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/meta/nodes/b3_ban_extra.png",
+      "trigger": "MetaTreeModal 성흔 노드 아이콘 (b3_ban_extra)"
+    }
   },
   {
     "id": "686-b3-fate-surge",
@@ -50916,7 +52522,29 @@
     ],
     "prompt": "prompts/686-b3-fate-surge.txt",
     "reference": "references/686-b3-fate-surge.png",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/686-b3-fate-surge.png",
+      "preview": "previews/686-b3-fate-surge.gif",
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        16,
+        16
+      ],
+      "status": "가공 완료",
+      "source": "sources/686-b3-fate-surge.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/meta/nodes/b3_fate_surge.png",
+      "trigger": "MetaTreeModal 성흔 노드 아이콘 (b3_fate_surge)"
+    }
   },
   {
     "id": "687-b3-double-pick",
@@ -50961,7 +52589,29 @@
     ],
     "prompt": "prompts/687-b3-double-pick.txt",
     "reference": "references/687-b3-double-pick.png",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/687-b3-double-pick.png",
+      "preview": "previews/687-b3-double-pick.gif",
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        16,
+        16
+      ],
+      "status": "가공 완료",
+      "source": "sources/687-b3-double-pick.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/meta/nodes/b3_double_pick.png",
+      "trigger": "MetaTreeModal 성흔 노드 아이콘 (b3_double_pick)"
+    }
   },
   {
     "id": "688-lobby-growth-dock-icons",
@@ -51028,7 +52678,29 @@
     ],
     "prompt": "prompts/688-lobby-growth-dock-icons.txt",
     "reference": "references/688-lobby-growth-dock-icons.png",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/688-lobby-growth-dock-icons.png",
+      "preview": "previews/688-lobby-growth-dock-icons.gif",
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        64,
+        16
+      ],
+      "status": "가공 완료",
+      "source": "sources/688-lobby-growth-dock-icons.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/meta/dock-tree.png",
+      "trigger": "MetaTreeModal·AchievementsModal 로비 성장 독 버튼 4종 (성흔·계약·스킨·업적)"
+    }
   },
   {
     "id": "689-duelist-walk",
@@ -51505,7 +53177,29 @@
     ],
     "prompt": "prompts/696-sanctuary-ground.txt",
     "reference": "references/696-sanctuary-ground.png",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/696-sanctuary-ground.png",
+      "preview": "previews/696-sanctuary-ground.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/696-sanctuary-ground.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/effects/696-sanctuary-ground.png",
+      "trigger": "skillZoneFx sanctuaryCircle(art696) 수호 성역 회복·방어 장판"
+    }
   },
   {
     "id": "697-time-garden-ground",
@@ -51566,7 +53260,7 @@
     ],
     "prompt": "prompts/697-time-garden-ground.txt",
     "reference": "references/697-time-garden-ground.png",
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "698-wind-ward",

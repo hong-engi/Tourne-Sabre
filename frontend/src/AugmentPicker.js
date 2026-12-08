@@ -11,11 +11,26 @@ const rules=require('./gameRules');
 const {TIERS,AUGMENTS,SYNERGIES,SYNERGY_MAP,synergiesOf,synergyCounts,activeSynergies,rank,stackMax,offerCount}=rules;
 
 const find=id=>id===rules.GAMBLER_HIDDEN_ID
-  ? {id,tier:'prismatic',name:'미지의 카드',description:'제안 등급의 무작위 증강을 얻습니다. 한 등급 오를 확률은 실버 50%, 골드 30%, 자수정 20%입니다. 초월은 50% 확률로 골드 증강도 얻습니다.'}
+  ? {id,tier:'prismatic',name:'미지의 카드',description:'제안 등급에 따라 무작위 증강을 얻습니다.'}
   : AUGMENTS.find(a=>a.id===id);
 const synergiesFor=id=>synergiesOf(id).map(sid=>SYNERGY_MAP[sid]).filter(Boolean);
 const unknownCard=(id,tier)=>({id,tier,name:'새 증강',description:'게임이 업데이트되어 이 카드를 표시하지 못했어요. 새로고침하면 내용이 보여요.'});
 const tierOf=id=>TIERS.find(t=>t.id===id)||TIERS[0];
+
+function HiddenCardOdds({main,bonusGold}){
+  const outcomes=TIERS.filter(tier=>main[tier.id]>0).map(tier=>({
+    id:tier.id,label:tier.name,color:tier.color,chance:main[tier.id],
+  }));
+  if(main.none>0)outcomes.push({id:'none',label:'기본 보상 없음',chance:main.none});
+  return <>
+    {outcomes.map(({id,label,color,chance},index)=><React.Fragment key={id}>
+      {index>0&&' · '}
+      <span style={color?{color}:undefined}>{label} {formatPercent(chance)}</span>
+    </React.Fragment>)}
+    {bonusGold!==undefined&&<><br/><span style={{color:tierOf('gold').color}}>추가 골드 {formatPercent(bonusGold)}</span></>}
+  </>;
+}
+
 const COMMON_COLOR='#8ea69a';
 const DURATION_ICON={vb:'0 0 12 16',w:12,h:16,d:'M1 1h10v2H1zM1 13h10v2H1zM2 3h2v3H2zM8 3h2v3H8zM4 6h4v4H4zM2 10h2v3H2zM8 10h2v3H8zM5 11h2v2H5z'};
 
@@ -274,7 +289,7 @@ function TutorialHighlight({click=false}){
   </span>;
 }
 
-export function AugmentCard({augment,acquisition,owned,counts,augmentProgress,lostAugments=[],disabled,selected,onClick,showTier,onSkillHover,onSkillLeave,onSkillOpen,tutorialHighlight,upgradeMax=rules.SKILL_UPGRADE_MAX}){
+export function AugmentCard({augment,acquisition,owned,counts,augmentProgress,lostAugments=[],disabled,selected,onClick,showTier,tierLabel,cardDescription,onSkillHover,onSkillLeave,onSkillOpen,tutorialHighlight,upgradeMax=rules.SKILL_UPGRADE_MAX}){
   const tier=tierOf(augment.tier),count=rank(owned,augment.id);
   const activeCount=Math.max(0,count-rank(lostAugments,augment.id));
   const syns=synergiesFor(augment.id);
@@ -328,7 +343,7 @@ export function AugmentCard({augment,acquisition,owned,counts,augmentProgress,lo
     {clickable&&hasDetails&&<button type="button" className="visually-hidden desc-card-action" disabled={disabled} aria-label={`${augment.name} 선택`}/>}
     <span className="augment-card-shine" aria-hidden="true"/>
     {(tutorialHighlight==='cyclone'||tutorialHighlight==='ember')&&<TutorialHighlight/>}
-    {!augment.learn&&<span className={showTier?'augment-card-tier':'visually-hidden'}>{tier.name}</span>}
+    {!augment.learn&&<span className={showTier?'augment-card-tier':'visually-hidden'}>{tierLabel||tier.name}</span>}
     {!(ability&&augment.learn)&&<span className="augment-card-head">
       <AugmentIcon id={augment.id} name={augment.name} tier={augment.tier} className="augment-card-icon"/>
       <FitName>{augment.learn?`${augment.name} 습득`:augment.name}</FitName>
@@ -348,7 +363,7 @@ export function AugmentCard({augment,acquisition,owned,counts,augmentProgress,lo
     {triggers.length>0&&<span className="augment-card-triggers">
       {triggers.map(t=><span key={t.synergy.id} className="augment-synergy-trigger" style={{'--synergy-color':t.synergy.color}}><SynergyIcon id={t.synergy.id} className="augment-trigger-icon"/>{t.synergy.name} {t.tier}세트!</span>)}
     </span>}
-    <span className="augment-card-description"><DescriptionText text={descriptionWithCurrent(augment,max>1?activeCount:0,augmentProgress)}/></span>
+    <span className="augment-card-description">{cardDescription??<DescriptionText text={descriptionWithCurrent(augment,max>1?activeCount:0,augmentProgress)}/>}</span>
     <span className="augment-card-bottom">
       {max>1&&<span className="augment-card-rank"><StackSlots count={count} max={max}/></span>}
       {!augment.learn&&(syns.length>0
@@ -627,6 +642,7 @@ export default function AugmentPicker({hud,touchMode,onChoose,onReroll,onBan,onC
     {!freePick&&choices.length>0&&<div className="augment-offer" key={owned.length}>{choices.map((id,index)=>{
       const isHidden=id===rules.GAMBLER_HIDDEN_ID;
       const a=find(id)||unknownCard(id,offer.tier),used=!!offer.rerolled?.[index];
+      const odds=isHidden?offer.gamblerOdds:null;
       const upgraded=offer.upgradedIndex===index;
       const required=id===requiredPick;
       const dimmed=requiredPick&&!required&&pickerStage!=='augments';
@@ -634,7 +650,8 @@ export default function AugmentPicker({hud,touchMode,onChoose,onReroll,onBan,onC
       const showClick=!!tutorialGuide&&required&&canPick(id)&&!guideConfirm&&!busy;
       const showOutline=pickerStage==='augments'||(required&&guideConfirm);
       return <div className={`augment-choice${upgraded?' augment-choice-upgraded':''}${isHidden?' augment-choice-hidden':''}${required?' augment-choice-required':''}${dimmed?' augment-choice-dimmed':''}`} key={id} style={{'--augment-choice-index':index}}>
-        <AugmentCard augment={a} acquisition={acquisition} owned={owned} counts={synCounts} augmentProgress={hud.augmentProgress} lostAugments={hud.lostAugments} disabled={busy||!canPick(id)} showTier={mixed||upgraded} upgradeMax={hud?.skillUpgradeMax || rules.SKILL_UPGRADE_MAX}
+        <AugmentCard augment={a} acquisition={acquisition} owned={owned} counts={synCounts} augmentProgress={hud.augmentProgress} lostAugments={hud.lostAugments} disabled={busy||!canPick(id)} showTier={isHidden||mixed||upgraded} tierLabel={isHidden?(odds?'획득 확률':'무작위 보상'):undefined} upgradeMax={hud?.skillUpgradeMax || rules.SKILL_UPGRADE_MAX}
+          cardDescription={odds&&<HiddenCardOdds {...odds}/>}
           tutorialHighlight={required?pickerStage:undefined}
           selected={touchMode?pickIndex===index:undefined}
           onClick={touchMode?()=>setPickIndex(index):()=>choose(id)}

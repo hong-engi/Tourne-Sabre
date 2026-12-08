@@ -6,6 +6,7 @@ const V = rules.AUGMENT_VALS;
 const {TUTORIAL_PICKS,TUTORIAL_PHASES} = playerdb;
 
 const spellTimes = new Map();
+const gamblerOffers = new WeakMap();
 const kit = p => ({ skills: p.loadout, spells: p.spells });
 const clampCoord = (v,mode='pve') => Math.max(-rules.worldLimit(mode)+25, Math.min(rules.worldLimit(mode)-25, v));
 
@@ -79,7 +80,7 @@ function playerRecord(p, debuffs) {
     bansUsed: p.bansUsed || 0,
     maxBans: p.meta && p.meta.enabled ? p.meta.maxBans || 0 : 0,
     metaCritBuffUntil: p.metaCritBuffUntil || 0,
-    augmentOffer: p.augmentOffer,
+    augmentOffer: publicAugmentOffer(p),
     bonusAugments: p.bonusAugments || 0,
     lastAugmentGrant: p.lastAugmentGrant || null,
     mode: p.mode || 'pve',
@@ -241,10 +242,14 @@ function setAugments(p, list) {
 }
 
 // Pass 성흔 and bans explicitly: callers may hand in a scratch augments list with no extras.
-function pickRandomAugment(p, tier, excludeSet) {
+function randomAugmentPool(p, tier, excludeSet) {
   const owned = p.augments || [];
   const k = kit(p);
-  const pool = rules.AUGMENTS.filter(a => a.tier === tier && (!excludeSet || !excludeSet.has(a.id)) && rules.available(a, owned, k, p.meta, p.bannedAugments || []));
+  return rules.AUGMENTS.filter(a => a.tier === tier && (!excludeSet || !excludeSet.has(a.id)) && rules.available(a, owned, k, p.meta, p.bannedAugments || []));
+}
+
+function pickRandomAugment(p, tier, excludeSet) {
+  const pool = randomAugmentPool(p, tier, excludeSet);
   if (!pool.length) return null;
   return pool[Math.floor(Math.random() * pool.length)].id;
 }
@@ -255,6 +260,51 @@ function nextTierUp(tier, meta) {
   const maxIdx = lockTrans ? order.indexOf('prismatic') : order.length - 1;
   const idx = order.indexOf(tier);
   return idx >= 0 && idx < maxIdx ? order[idx + 1] : order[maxIdx];
+}
+
+function gamblerRoll(offer, meta) {
+  const tier = offer.tier || 'silver';
+  const gambler = V.gamblerChoice;
+  return {
+    tier,
+    boostedTier: tier === 'transcendent' ? tier : nextTierUp(tier, meta),
+    boostChance: tier === 'transcendent' ? 0 : gambler.upChance[tier] || 0,
+    bonusChance: tier === 'transcendent' ? gambler.transcendentBonusChance : 0,
+  };
+}
+
+function gamblerOdds(p, offer) {
+  const { tier, boostedTier, boostChance, bonusChance } = gamblerRoll(offer, p.meta);
+  const main = {};
+  const add = (result, chance) => { main[result] = (main[result] || 0) + chance; };
+  const basePool = randomAugmentPool(p, tier);
+  if (tier === boostedTier) {
+    add(basePool.length ? tier : 'none', 1);
+  } else {
+    add(basePool.length ? tier : 'none', 1 - boostChance);
+    if (boostChance > 0) add(randomAugmentPool(p, boostedTier).length ? boostedTier : 'none', boostChance);
+  }
+  if (tier !== 'transcendent') return { main };
+
+  // The primary reward is granted before the bonus roll and can change which gold augments qualify.
+  const eligibleShare = basePool.length ? basePool.filter(a => {
+    const after = { ...p, augments: [...(p.augments || []), a.id] };
+    syncExtras(after);
+    return randomAugmentPool(after, 'gold').length > 0;
+  }).length / basePool.length : Number(randomAugmentPool(p, 'gold').length > 0);
+  return { main, bonusGold: bonusChance * eligibleShare };
+}
+
+function publicAugmentOffer(p) {
+  const offer = p.augmentOffer;
+  if (!offer?.options?.includes(rules.GAMBLER_HIDDEN_ID)) return offer;
+  const { extraBlades, swordCrit } = rules.modifiers(p.augments);
+  const inputs = [p.augments, p.loadout, p.spells, p.meta, p.bannedAugments, p.lostAugments, p.devoured, extraBlades, swordCrit];
+  const cached = gamblerOffers.get(offer);
+  if (cached && inputs.every((value, index) => value === cached.inputs[index])) return cached.offer;
+  const published = { ...offer, gamblerOdds: gamblerOdds(p, offer) };
+  gamblerOffers.set(offer, { inputs, offer: published });
+  return published;
 }
 
 function canChooseOffer(p, augment) {
@@ -283,7 +333,6 @@ function chooseSync(id, augment) {
   if (tutorialChoice && (!p.augmentOffer.tutorial || augment !== TUTORIAL_PICKS[p.tutorialPicks || 0])) {
     throw new Error('튜토리얼에서 안내한 증강을 선택해 주세요.');
   }
-  const offerTier = p.augmentOffer.tier || 'silver';
   const chosenOffer = p.augmentOffer;
   const ability = p.augmentOffer.acquisitions?.[augment];
   const acquired = ability && rules.acquireAbility(kit(p), p.augments, ability);
@@ -294,15 +343,15 @@ function chooseSync(id, augment) {
   const grantReplaced = [];
   if (augment === rules.GAMBLER_HIDDEN_ID) {
     const exclude = new Set([rules.GAMBLER_HIDDEN_ID]);
-    const gambler = V.gamblerChoice;
-    const targetTier = offerTier !== 'transcendent' && Math.random() < (gambler.upChance[offerTier] || 0) ? nextTierUp(offerTier, p.meta) : offerTier;
+    const { tier, boostedTier, boostChance, bonusChance } = gamblerRoll(chosenOffer, p.meta);
+    const targetTier = tier !== 'transcendent' && Math.random() < boostChance ? boostedTier : tier;
     const first = pickRandomAugment(p, targetTier, exclude);
     if (first) {
       setAugments(p, [...p.augments, first]);
       grantAdded.push(first);
       exclude.add(first);
     }
-    if (offerTier === 'transcendent' && Math.random() < gambler.transcendentBonusChance) {
+    if (tier === 'transcendent' && Math.random() < bonusChance) {
       const bonusGold = pickRandomAugment(p, 'gold', exclude);
       if (bonusGold) {
         setAugments(p, [...p.augments, bonusGold]);
