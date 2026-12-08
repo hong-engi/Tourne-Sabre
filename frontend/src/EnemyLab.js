@@ -486,7 +486,10 @@ export default function EnemyLab({devTools=FEEDBACK_ENABLED}={}){
         {sections.map(([k,l])=><button key={k} role="tab" aria-selected={section===k} className={section===k?'on':''}
           onClick={()=>openSection(k)}>{l}</button>)}
       </nav>
-      <a className="lab-back" href={window.location.pathname}>게임으로</a>
+      <div className="lab-header-links">
+        <a className="lab-back" href="?lab&tab=effects">이펙트 비교</a>
+        <a className="lab-back" href={window.location.pathname}>게임으로</a>
+      </div>
     </header>
     {devTools&&section!=='icon'&&<IdeaMemo tab={section==='augmentIdea'?'augment':section}/>}
     <div className="lab-main">

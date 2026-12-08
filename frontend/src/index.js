@@ -6,10 +6,11 @@ import reportWebVitals from './reportWebVitals';
 import {showUpdateBadge} from './updates';
 
 const EnemyLab = lazy(() => import('./EnemyLab'));
+const EffectComparison = lazy(() => import('./EffectComparison'));
 const query = new URLSearchParams(window.location.search);
 const screen = query.has('lab') ? (
   <Suspense fallback={<p role="status">도감 불러오는 중…</p>}>
-    <EnemyLab />
+    {query.get('tab')==='effects'?<EffectComparison />:<EnemyLab />}
   </Suspense>
 ) : <App dpsPractice={query.has('dps')} />;
 

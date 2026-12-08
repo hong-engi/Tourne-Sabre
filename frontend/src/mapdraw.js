@@ -1807,6 +1807,24 @@ function paintProcessedEffect(ctx,key,x,y,size,age=0,options={}){
     frame+(options.group||0)*spec.frames,spec.frames*(spec.groups||1),options.height);
 }
 
+export function drawNativeEffectSampleSprite(ctx,key,x,y,width,age,{height=width,alpha=1,reduced=false,left}={}){
+  const image=sprites[key],spec=effectArt[key];
+  if(!image?.naturalWidth||!spec)return;
+  const sourceWidth=image.naturalWidth/(spec.frames*(spec.groups||1));
+  const sourceHeight=image.naturalHeight;
+  const scale=Math.min(width/sourceWidth,height/sourceHeight);
+  const w=sourceWidth*scale,h=sourceHeight*scale;
+  ctx.save();
+  ctx.globalAlpha*=alpha;
+  ctx.imageSmoothingEnabled=false;
+  ctx.drawImage(image,effectFrame(spec,age,{reduced,left})*sourceWidth,0,sourceWidth,sourceHeight,x-w/2,y-h/2,w,h);
+  ctx.restore();
+}
+
+export function loadEffectSampleSprites(keys){
+  return Promise.allSettled(keys.map(key=>sprites[key]?.decode?.()));
+}
+
 const CHEST_ART={gambler:'gamblerChest',mystery:'mysteryBox',vending:'vendingMachine'};
 const chestArt=orb=>CHEST_ART[orb.vending?'vending':orb.mystery?'mystery':'gambler'];
 
@@ -5540,6 +5558,12 @@ export default function draw(ctx, me, size, time, reduced, {deathElapsed, holdDe
     drawGoldenPointers(ctx,size,me,zoom,time,reduced,pointerScale);
     if(activeBoss)drawBossIntro(ctx,size,time,reduced);
   }
+}
+
+export function drawEffectSample(ctx,{hazards,zones,walls},size,time,reduced){
+  const camera={id:'effect-sample',pos:{x:size.width/2,y:size.height/2}};
+  if(hazards)drawHazards(ctx,camera,size,time,reduced,{at:time,list:hazards});
+  if(zones||walls)drawSkillZones(ctx,camera,size,time,reduced,{at:time,list:zones,walls});
 }
 
 // Enemy lab (bestiary page): draw one simulation with the in-game renderer.
