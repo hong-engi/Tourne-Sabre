@@ -38,15 +38,14 @@ function plotRing(ctx, cx, cy, rx, ry, dash, part) {
   }
 }
 
-// lines: { x1, y1, x2, y2, color, thick, dash, alpha }, rings: { cx, cy, r, color, dash } — 좌표는 1000×620 기준.
+// lines: { x1, y1, x2, y2, color, thick, dash, alpha }, rings: { cx, cy, r, color, dash } — 좌표는 viewWidth×620 기준.
 // delay·dur(ms)가 있으면 처음 그릴 때 그 시간에 맞춰 선을 시작점부터 이어 그린다.
-// portrait면 판을 눕혀 (x, y) → (620 - y, x), 620×1000 기준으로 그린다.
-export function PixelLinks({ lines, rings, portrait }) {
+export function PixelLinks({ lines, rings, viewWidth = VIEW_W }) {
   const canvasRef = useRef(null);
   const sizeRef = useRef(null);
-  const key = JSON.stringify([lines, rings, !!portrait]);
-  const dataRef = useRef({ lines, rings, portrait });
-  dataRef.current = { lines, rings, portrait };
+  const key = JSON.stringify([lines, rings, viewWidth]);
+  const dataRef = useRef({ lines, rings, viewWidth });
+  dataRef.current = { lines, rings, viewWidth };
   const revealRef = useRef(null);
 
   const draw = () => {
@@ -55,10 +54,8 @@ export function PixelLinks({ lines, rings, portrait }) {
     const ctx = canvas.getContext('2d');
     const w = canvas.width, h = canvas.height;
     const data = dataRef.current;
-    const turned = !!data.portrait;
-    const vw = turned ? VIEW_H : VIEW_W, vh = turned ? VIEW_W : VIEW_H;
-    const px = (x, y) => Math.round(((turned ? VIEW_H - y : x) / vw) * (w - 1));
-    const py = (x, y) => Math.round(((turned ? x : y) / vh) * (h - 1));
+    const px = x => Math.round(x / data.viewWidth * (w - 1));
+    const py = y => Math.round(y / VIEW_H * (h - 1));
     ctx.clearRect(0, 0, w, h);
     const elapsed = revealRef.current == null ? Infinity : performance.now() - revealRef.current;
     const partOf = item => (item.delay == null ? 1 : Math.max(0, Math.min(1, (elapsed - item.delay) / (item.dur || 1))));
@@ -67,7 +64,7 @@ export function PixelLinks({ lines, rings, portrait }) {
       if (part <= 0) return;
       ctx.globalAlpha = r.alpha == null ? 1 : r.alpha;
       ctx.fillStyle = r.color;
-      plotRing(ctx, px(r.cx, r.cy), py(r.cx, r.cy), (r.r / vw) * (w - 1), (r.r / vh) * (h - 1), r.dash, part);
+      plotRing(ctx, px(r.cx), py(r.cy), r.r / data.viewWidth * (w - 1), r.r / VIEW_H * (h - 1), r.dash, part);
     });
     (data.lines || []).forEach(l => {
       const part = partOf(l);
@@ -207,27 +204,32 @@ function discSegments(cells, segments) {
   return out;
 }
 
-export function PixelDisc({ size, segments = 0, filled = 0 }) {
+export function PixelDisc({ size, segments = 0, filled = 0, fillDuration = 0 }) {
   const cells = Math.round(size / 2);
   const paths = discPaths(cells);
   if (segments > 1) {
     const seg = discSegments(cells, segments);
     return (
-      <svg className="pixel-disc is-segmented" width={size} height={size} viewBox={`0 0 ${cells} ${cells}`} aria-hidden="true" shapeRendering="crispEdges">
+      <svg className="pixel-disc is-segmented" width={size} height={size} viewBox={`0 0 ${cells} ${cells}`} aria-hidden="true" shapeRendering="crispEdges"
+        style={fillDuration > 0 ? { '--seg-duration': `${fillDuration}ms` } : undefined}
+      >
         <path d={paths.halo} className="pixel-disc-halo" />
         <path d={paths.fill} className="pixel-disc-fill" />
         <path d={seg.gap} className="pixel-disc-fill" />
-        {seg.pixels.map((p, i) => (
-          <rect
-            key={i}
-            x={p.x}
-            y={p.y}
-            width="1"
-            height="1"
-            className={`pixel-disc-seg${p.outer ? '' : ' is-inner'}${p.seg < filled ? ' is-on' : ''}`}
-            style={{ '--seg-t': p.t.toFixed(3) }}
-          />
-        ))}
+        {seg.pixels.map((p, i) => {
+          const filling = fillDuration > 0 && p.seg === filled - 1;
+          return (
+            <rect
+              key={i}
+              x={p.x}
+              y={p.y}
+              width="1"
+              height="1"
+              className={`pixel-disc-seg${p.outer ? '' : ' is-inner'}${p.seg < filled ? ' is-on' : ''}${filling ? ' is-filling' : ''}`}
+              style={filling ? { '--seg-t': p.t } : undefined}
+            />
+          );
+        })}
       </svg>
     );
   }

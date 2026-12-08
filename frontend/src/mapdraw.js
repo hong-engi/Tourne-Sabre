@@ -2623,7 +2623,7 @@ function paintHazardGround(ctx,h,radius,{fill,edge,width=3,dashed=false,offset=0
     }
     pixels.setLineDash(dashed?[8,7]:[]);pixels.lineDashOffset=offset;
     pixels.strokeStyle=edge;pixels.lineWidth=width;pixels.stroke();
-  });
+  },h.kind==='line'||h.kind==='cone'?h.angle:0);
 }
 function drawHazardArea(ctx,h,{warning,radius,tint,element,saintSlam,time,reduced}){
   if(warning){
@@ -2695,7 +2695,7 @@ function drawHazardArea(ctx,h,{warning,radius,tint,element,saintSlam,time,reduce
       hazardShape(pixels,{...h,angle:cur,spread:34*Math.PI/180},radius);
       pixels.fillStyle=`rgba(${tint},.36)`;pixels.fill();
       pixels.strokeStyle='rgba(255,222,187,.9)';pixels.lineWidth=3;pixels.stroke();
-    });
+    },h.angle);
   }else if(h.style==='fire'&&h.kind==='cone'){
     const fade=Math.min(1,Math.max(0,h.left/700)),pulse=reduced?.5:.5+.5*Math.sin(time/75);
     // Once armed the fire pours out of the mouth (the cone's tip) over 350ms.

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import DescriptionText from './DescriptionText';
 import { PixelShardIcon, PixelSealIcon, PixelEssenceIcon } from './MetaTreeModal';
 import { META_ICONS } from './metaArt';
-import { CoinIcon } from './CoinShower';
+import { CoinIcon, showClaimedRewardShower } from './CoinShower';
 import PixelCloseIcon from './PixelCloseIcon';
 import './achievements.css';
 
@@ -107,7 +107,7 @@ export function AchievementsModal({ open, onClose }) {
               type="button"
               className="ach-claim-all-btn"
               disabled={unclaimedCount <= 0}
-              onClick={() => claimAllAchievements()}
+              onClick={() => showClaimedRewardShower(claimAllAchievements()?.reward)}
             >
               모두 수령 {unclaimedCount > 0 ? `(${unclaimedCount})` : ''}
             </button>
@@ -217,7 +217,7 @@ export function AchievementsModal({ open, onClose }) {
                 </div>
                 <div className="ach-card-action">
                   {unlocked && !claimed && (
-                    <button type="button" className="ach-claim-btn" onClick={() => claimAchievement(a.id)}>수령</button>
+                    <button type="button" className="ach-claim-btn" onClick={() => showClaimedRewardShower(claimAchievement(a.id))}>수령</button>
                   )}
                   {claimed && <span className="ach-claimed-label">수령 완료</span>}
                   {!unlocked && <span className="ach-locked-label">미달성</span>}

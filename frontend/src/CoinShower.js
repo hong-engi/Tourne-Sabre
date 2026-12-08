@@ -1,4 +1,3 @@
-// Lobby coin counter and the reward-shower effect shared by every secret code.
 import React, {useEffect, useRef, useState} from 'react';
 import {createPortal} from 'react-dom';
 import {addCoins, getCoins, subscribeCoins} from './coins';
@@ -21,6 +20,11 @@ const REWARD_ICONS = {coins: CoinIcon, shards: PixelShardIcon, seals: PixelSealI
 // `icons` overrides which currency icons fall (an empty list shows only the label).
 export function playRewardShower(reward, label, icons) {
   window.dispatchEvent(new CustomEvent(SHOWER_EVENT, {detail: {reward, label, icons}}));
+}
+
+export function showClaimedRewardShower(reward) {
+  if (!reward) return;
+  playRewardShower(null, undefined, REWARD_KEYS.filter(key => reward[key] > 0));
 }
 
 export function playCoinShower(amount) {

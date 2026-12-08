@@ -78,6 +78,21 @@
   min-width: 820px;
   height: 100%;
   min-height: 520px;
+  container-type: size;
+}
+
+.meta-constellation-stage > * {
+  --meta-board-size: min(100cqw, 100cqh);
+}
+
+.meta-constellation-board {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--meta-board-size);
+  height: var(--meta-board-size);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
 }
 
 .pixel-night-sky,
@@ -92,9 +107,11 @@
 
 .meta-branch-header {
   position: absolute;
+  transform: translate(-50%, -50%);
   white-space: nowrap;
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 4px;
   pointer-events: none;
   padding-bottom: 4px;
@@ -163,20 +180,41 @@
   box-shadow: none;
 }
 .meta-node-btn > svg:not(.pixel-disc) { position: relative; }
+.meta-node-glyph {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  clip-path: circle(50%);
+  pointer-events: none;
+}
+.meta-node-glyph > * { flex: none; }
 .pixel-disc { position: absolute; inset: 0; }
 .pixel-disc-fill { fill: var(--node-fill); }
 .pixel-disc-ring { fill: var(--node-ring); }
 .pixel-disc-ring2 { fill: var(--node-ring2); }
 .pixel-disc-halo { fill: var(--node-halo); }
-/* 여러 번 강화하는 노드: 테두리를 강화 수만큼 자른 호. 켜질 때 칸마다 지연을 둬 호가 시계 방향으로 차오른다. */
+/* 빈 호는 강화 가능·완료 색과 구분되어야 첫 단계와 마지막 단계도 차오르는 모습이 보인다. */
 .pixel-disc-seg {
-  fill: var(--seg-off, var(--node-ring));
-  transition: fill 0s linear calc(var(--seg-t) * 320ms);
+  --seg-empty: var(--b-dim);
+  fill: var(--seg-empty);
 }
-.pixel-disc-seg.is-inner { fill: var(--seg-off2, var(--node-ring2)); }
-.pixel-disc-seg.is-on,
-.pixel-disc-seg.is-inner.is-on { fill: var(--seg-on, var(--node-ring)); }
-.meta-node-btn.is-owned { --seg-off: var(--b-dim); --seg-off2: var(--b-bg); }
+.pixel-disc-seg.is-inner { --seg-empty: var(--b-bg); }
+.pixel-disc-seg.is-on { fill: var(--node-ring); }
+.pixel-disc-seg.is-filling {
+  animation: meta-segment-fill 0s backwards;
+  animation-delay: calc(var(--seg-t) * var(--seg-duration));
+}
+
+@keyframes meta-segment-fill {
+  from { fill: var(--seg-empty); }
+  to { fill: var(--node-ring); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pixel-disc-seg.is-filling,
+  .meta-inspector-gems .upgrade-gem.is-set { animation: none; }
+}
 
 .meta-node-btn.size-sm { width: 36px; height: 36px; }
 .meta-node-btn.size-md { width: 42px; height: 42px; }
@@ -232,9 +270,11 @@
 .meta-node-anchor.is-max .meta-node-meta { color: var(--b-color); }
 
 .meta-node-popover {
+  --meta-popover-half: 132px;
   position: absolute;
   z-index: 20;
-  width: 264px;
+  left: clamp(min(50%, var(--meta-popover-half) + 4px), var(--meta-popover-anchor), max(50%, 100% - var(--meta-popover-half) - 4px));
+  width: min(calc(2 * var(--meta-popover-half)), 100% - 8px);
   padding: 10px 12px;
   background: #09131a;
   border: 6px solid transparent;
@@ -248,13 +288,8 @@
   border-image-source: url('./assets/pixel/meta/node-frame-active.png');
 }
 
-.meta-node-popover.is-above.align-center { transform: translate(-50%, -100%); }
-.meta-node-popover.is-above.align-left { transform: translate(-18px, -100%); }
-.meta-node-popover.is-above.align-right { transform: translate(calc(-100% + 18px), -100%); }
-
-.meta-node-popover.is-below.align-center { transform: translate(-50%, 0); }
-.meta-node-popover.is-below.align-left { transform: translate(-18px, 0); }
-.meta-node-popover.is-below.align-right { transform: translate(calc(-100% + 18px), 0); }
+.meta-node-popover.is-above { transform: translate(-50%, -100%); }
+.meta-node-popover.is-below { transform: translateX(-50%); }
 
 .meta-inspector-head {
   display: flex;
@@ -339,11 +374,14 @@
   background-position: top left;
 }
 
+.meta-action-status,
 .meta-action-error {
-  color: #ffc5ad;
   font: 12px var(--font-pixel);
   text-align: center;
 }
+
+.meta-action-status { color: #cbd5e1; }
+.meta-action-error { color: #ffc5ad; }
 
 .meta-bottom-group {
   display: flex;
@@ -507,36 +545,11 @@
   gap: 8px;
 }
 
-.meta-node-anchor .meta-node-btn {
-  animation: meta-node-reveal 420ms steps(6, end) backwards;
-  animation-delay: var(--reveal-delay, 0ms);
-}
-
-.meta-node-anchor .meta-node-meta {
-  animation: meta-fade-in 240ms steps(3, end) backwards;
-  animation-delay: calc(var(--reveal-delay, 0ms) + 220ms);
-}
-
-.meta-branch-header {
-  animation: meta-fade-in 480ms steps(4, end) 150ms backwards;
-}
-
 @keyframes meta-node-reveal {
   0% { opacity: 0; transform: scale(0.2); filter: brightness(3); }
   45% { opacity: 1; transform: scale(1.3); filter: brightness(2.2); }
   75% { transform: scale(0.92); filter: brightness(1.3); }
   100% { opacity: 1; transform: scale(1); filter: none; }
-}
-
-@keyframes meta-fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .meta-node-anchor .meta-node-btn,
-  .meta-node-anchor .meta-node-meta,
-  .meta-branch-header { animation: none; }
 }
 
 /* 계약판: 왼쪽 계약 목록 + 오른쪽 원형 서약진(육각 인장 다섯 개와 가운데 핵). */
@@ -843,7 +856,7 @@
 }
 
 .meta-branch-header-title { font-size: 12px; letter-spacing: 0; }
-  .meta-node-popover { width: 220px; padding: 8px 10px; }
+  .meta-node-popover { --meta-popover-half: 110px; padding: 8px 10px; }
   .meta-bottom-bar { gap: 6px; padding: 6px 10px; }
 }
 @media (max-width: 560px), (max-height: 420px) {

@@ -144,7 +144,7 @@
         pixels.fillStyle=`rgba(${tint},${z.support?.1:.2})`;pixels.fill();
         pixels.strokeStyle=`rgba(${tint},.8)`;pixels.lineWidth=3;pixels.stroke();
       }
-    });
+    },z.kind==='circle'?0:z.angle);
     return true;
   }
   function plainRaw(q){return q.z.echo?standard(q):plain(q);}
@@ -156,8 +156,9 @@
       ? Math.min(fall.land-1,Math.floor((1-z.armIn/300)*fall.land))
       : fall.land+Math.min(fall.frames-fall.land-1,Math.floor(t.progress*(fall.frames-fall.land)));
     if(z.specialNeedle){
-      const drop=z.armIn>0?(reduced?.6:z.armIn/300)*r*1.6:0;
-      if(paintFx?.(ctx,'art417',0,-drop-r*.35,r*1.25,0,{angle:Math.PI/2,height:r*.5,reduced}))return true;
+      const drop=z.armIn>0?(reduced?.6:z.armIn/300)*r*1.6:0,scale=r/17;
+      // The rightmost pixel of the horizontal needle becomes the landing tip.
+      if(paintFx?.(ctx,'art417',0,-drop-8*scale,24*scale,0,{angle:Math.PI/2,reduced}))return true;
     }
     if(paintFx?.(ctx,fall.key,0,-r*(fall.offset??.65),r*(fall.scale??2),0,{frame:reduced?(z.armIn>0?0:fall.land):frame}))return true;
     if(!fall.downpour)return false;
@@ -501,39 +502,41 @@
   }
 
   let groundBuffer;
-  // Sample after the camera and aim transforms so the cells stay aligned to
-  // the screen. Only the clipped bounds of this effect use the scratch canvas.
-  function pixelGround(ctx,reach,paint){
+  // Effect pixel size in world units. The effect is rasterized in its own
+  // frame first, then the pixel image is rotated and placed with the effect,
+  // so the cells turn with it instead of snapping to the screen grid.
+  const EFFECT_PIXEL=2,MAX_EFFECT_CELLS=1024;
+  // gridAngle turns the cell grid for shapes that rotate inside paint (lines, cones).
+  function pixelGround(ctx,reach,paint,gridAngle){
     const m=ctx.getTransform?.(),doc=ctx.canvas?.ownerDocument;
     if(m&&doc&&!groundBuffer)groundBuffer=doc.createElement('canvas').getContext('2d');
     if(!m||!groundBuffer){
       ctx.save();
       try{return paint(ctx);}finally{ctx.restore();}
     }
+    if(!(reach>0))return;
 
     const pixels=groundBuffer,buffer=pixels.canvas;
-    const cell=Math.max(1,Math.round(4*(doc.defaultView?.devicePixelRatio||1)));
-    const rx=reach*Math.hypot(m.a,m.c),ry=reach*Math.hypot(m.b,m.d);
-    const x=Math.max(0,Math.floor((m.e-rx)/cell))*cell;
-    const y=Math.max(0,Math.floor((m.f-ry)/cell))*cell;
-    const w=Math.ceil(Math.min(ctx.canvas.width-x,m.e+rx-x)/cell);
-    const h=Math.ceil(Math.min(ctx.canvas.height-y,m.f+ry-y)/cell);
-    if(w<=0||h<=0)return;
-    if(buffer.width<w||buffer.height<h){
-      buffer.width=Math.max(buffer.width,w);
-      buffer.height=Math.max(buffer.height,h);
+    let cell=EFFECT_PIXEL,n=Math.ceil(reach*2/cell);
+    if(n>MAX_EFFECT_CELLS){n=MAX_EFFECT_CELLS;cell=reach*2/n;}
+    if(buffer.width<n||buffer.height<n){
+      buffer.width=Math.max(buffer.width,n);
+      buffer.height=Math.max(buffer.height,n);
     }
+    const angle=gridAngle||0;
     pixels.setTransform(1,0,0,1,0,0);
-    pixels.clearRect(0,0,w,h);
-    pixels.setTransform(m.a/cell,m.b/cell,m.c/cell,m.d/cell,(m.e-x)/cell,(m.f-y)/cell);
+    pixels.clearRect(0,0,n,n);
+    pixels.setTransform(1/cell,0,0,1/cell,n/2,n/2);
+    if(angle)pixels.rotate(-angle);
     pixels.save();
     pixels.lineCap=ctx.lineCap;
     try{paint(pixels);}finally{pixels.restore();}
 
+    const half=n*cell/2;
     ctx.save();
-    ctx.setTransform(1,0,0,1,0,0);
+    if(angle)ctx.rotate(angle);
     ctx.imageSmoothingEnabled=false;
-    ctx.drawImage(buffer,0,0,w,h,x,y,w*cell,h*cell);
+    ctx.drawImage(buffer,0,0,n,n,-half,-half,half*2,half*2);
     ctx.restore();
   }
 
@@ -546,13 +549,15 @@
     });
   }
 
-  function pixelIaido(drawShape){
+  // turnsInside: drawShape applies z.angle itself, so the grid is turned to match.
+  function pixelIaido(drawShape,turnsInside){
     return function(q,frame){
       const z=q.z;
       const reach=z.kind==='line'
         ? Math.hypot(z.length||100,(z.width||60)/2)+26
         : q.r*1.18+12;
-      return pixelGround(q.ctx,reach,pixels=>drawShape(Object.assign({},q,{ctx:pixels}),frame));
+      const gridAngle=turnsInside&&z.kind==='line'?z.angle||0:0;
+      return pixelGround(q.ctx,reach,pixels=>drawShape(Object.assign({},q,{ctx:pixels}),frame),gridAngle);
     };
   }
 
@@ -1338,43 +1343,52 @@
     return true;
   }
   function swordStrikeRaw(q){
-    const ctx=q.ctx,z=q.z,reduced=q.reduced;
-    const divine=z.look==='heavenSmite',age=Math.max(0,-z.armIn),r=z.r||60;
-    const warning=z.armIn>0,charge=warning?z.age/Math.max(1,z.age+z.armIn):1;
-    const color=divine?'255,221,129':'190,230,253';
+    const {ctx,z,reduced,t,warning,paintFx}=q;
+    const length=(z.r||60)*2.5,age=Math.max(0,t.active);
+    // Frame 0 has 68 painted rows in a 64×96 cell, with its tip at (35.5,74).
+    const scale=length/68,width=64*scale,height=96*scale;
     if(warning){
-      if(divine){
-        ctx.beginPath();ctx.moveTo(0,-12);ctx.lineTo(12,0);ctx.lineTo(0,12);ctx.lineTo(-12,0);ctx.closePath();
-        ctx.strokeStyle=`rgba(${color},.85)`;ctx.lineWidth=2;ctx.stroke();
-      }else{
-        ctx.setLineDash([6,5]);circle(ctx,r,`rgba(${color},.13)`,`rgba(${color},.75)`,2);
-        ctx.setLineDash([]);
+      ctx.beginPath();ctx.moveTo(0,-12);ctx.lineTo(12,0);ctx.lineTo(0,12);ctx.lineTo(-12,0);ctx.closePath();
+      ctx.strokeStyle='rgba(255,221,129,.85)';ctx.lineWidth=2;ctx.stroke();
+    }
+    if(warning||age<80){
+      const lift=warning?length*(reduced?.35:1-t.charge**3):0;
+      ctx.save();ctx.globalAlpha*=1-age/80;
+      if(!paintFx?.(ctx,'heavenSmite',-3.5*scale,-lift-26*scale,width,0,{height,frame:0})){
+        sword(ctx,0,-lift-length,Math.PI,length,'#ffdf7b');
       }
+      ctx.restore();
+    }
+    if(!warning&&age<240){
+      const frame=reduced||age<160?2:3,alpha=clamp((240-age)/80);
+      // Align the sparks with the same contact point as the falling tip.
+      if(!paintFx?.(ctx,'heavenSmite',(frame===2?-3:4)*scale,-27*scale,width,0,{height,frame,alpha})){
+        paintFx?.(ctx,'smiteImpact',0,0,length*.65,age,{reduced,alpha});
+      }
+    }
+    return true;
+  }
+  function earthPlantRaw(q){
+    const {ctx,z,reduced,t,warning}=q;
+    const age=Math.max(0,-z.armIn),r=z.r||60,color='190,230,253';
+    if(warning){
+      ctx.setLineDash([6,5]);circle(ctx,r,`rgba(${color},.13)`,`rgba(${color},.75)`,2);
+      ctx.setLineDash([]);
     }else{
       const burst=Math.min(1,age/260),radius=r*(reduced?1:.45+.55*burst);
       if(burst<1){
-        if(divine)q.paintFx?.(ctx,'smiteImpact',0,0,r,age,{reduced,alpha:1-burst});
-        else circle(ctx,radius,`rgba(${color},${.18*(1-burst)})`,`rgba(${color},${.8*(1-burst)})`,3);
+        circle(ctx,radius,`rgba(${color},${.18*(1-burst)})`,`rgba(${color},${.8*(1-burst)})`,3);
       }
-      if(!divine){
-        ctx.strokeStyle='#c7e7efc8';ctx.lineWidth=2;
-        for(let i=0;i<6;i++){
-          ctx.save();ctx.rotate(i*TAU/6);ctx.beginPath();ctx.moveTo(4,0);ctx.lineTo(r*.12,3);ctx.lineTo(r*.23,-3);ctx.stroke();ctx.restore();
-        }
+      ctx.strokeStyle='#c7e7efc8';ctx.lineWidth=2;
+      for(let i=0;i<6;i++){
+        ctx.save();ctx.rotate(i*TAU/6);ctx.beginPath();ctx.moveTo(4,0);ctx.lineTo(r*.12,3);ctx.lineTo(r*.23,-3);ctx.stroke();ctx.restore();
       }
     }
-    const length=divine?r*1.8:Math.min(132,r*.86),width=length*.29;
-    const lift=warning?(reduced?length*.4:length*(1-charge**3)):0;
-    ctx.save();ctx.translate(0,-lift+(divine?0:length*.12));ctx.rotate(Math.PI);
+    const length=Math.min(132,r*.86),width=length*.29;
+    const lift=warning?length*(reduced?.4:1-t.charge**3):0;
+    ctx.save();ctx.translate(0,-lift+length*.12);ctx.rotate(Math.PI);
     ctx.globalAlpha*=Math.min(1,z.left/140);
-    if(divine){
-      if(!reduced){ctx.shadowColor='#ffcc63';ctx.shadowBlur=14;}
-      if(!q.paintFx?.(ctx,'heavenSmite',0,length*.42,width,age,{height:length,reduced,alpha:Math.min(1,z.left/140)}))q.paintSilhouette?.(ctx,'sabre',-width/2,0,width,length,'#ffdf7b');
-      ctx.shadowBlur=0;
-      ctx.fillStyle='#fff4bf';ctx.fillRect(-2,length*.16,4,length*.6);
-    }else{
-      q.paintArt?.(ctx,'sabre',0,length/2,width,0,1,0,1,length);
-    }
+    q.paintArt?.(ctx,'sabre',0,length/2,width,0,1,0,1,length);
     ctx.restore();
     return true;
   }
@@ -1418,7 +1432,7 @@
       windBladeCrescent(pixels,width,width*.24,'#68bfff');
       windBladeCrescent(pixels,width,width*.13,'#b4edff');
       windBladeCrescent(pixels,width,width*.06,'#f3fdff');
-    });
+    },z.angle||0);
     return true;
   }
 
@@ -1904,9 +1918,9 @@
       ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(sx*(1-u),sy*(1-u),7,3,0,0,7);ctx.fill();
       ctx.translate(bx,by);ctx.rotate(reduced?0:z.age/40);
       if(!reduced){ctx.shadowColor=`rgb(${tint})`;ctx.shadowBlur=10;}
-      if(!q.paintFx?.(ctx,'art414',0,0,22,z.age,{reduced})) {
-        ctx.strokeStyle='#e9fffb';ctx.lineWidth=3;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-9,0);ctx.lineTo(9,0);ctx.stroke();
-        ctx.strokeStyle=`rgba(${tint},.9)`;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(0,-5);ctx.lineTo(0,5);ctx.stroke();
+      if(!q.paintFx?.(ctx,'art414',0,0,44,z.age,{reduced})) {
+        ctx.strokeStyle='#e9fffb';ctx.lineWidth=3;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-18,0);ctx.lineTo(18,0);ctx.stroke();
+        ctx.strokeStyle=`rgba(${tint},.9)`;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(0,-10);ctx.lineTo(0,10);ctx.stroke();
       }
     }else{
       const f=Math.max(0,Math.min(1,z.left/200));
@@ -1993,7 +2007,8 @@
   def('toyBox',propArt('toyBox',-20));
 
   def('dashSquad',{always:true,raw:squadDashRaw});
-  def('earthPlant heavenSmite',{always:true,raw:swordStrikeRaw});
+  def('earthPlant',{always:true,raw:earthPlantRaw});
+  def('heavenSmite',{always:true,raw:swordStrikeRaw});
   def('comboIgniteFuel',{always:true,raw:fuelExplosionRaw});
   def('windBlade',{always:true,raw:windBladeRaw});
   def('reverseEcho',{raw:reverseEchoRaw});
@@ -2068,7 +2083,7 @@
 
   def('crescent',{warn:'hidden',draw:kinds(null,crescentCone,null)});
   const pixelIaidoLine=pixelIaido(iaidoLine);
-  def('iaido',{warnLine:pixelIaido(iaidoWarnLine),warnRing:pixelIaido(iaidoWarnRing),
+  def('iaido',{warnLine:pixelIaido(iaidoWarnLine,true),warnRing:pixelIaido(iaidoWarnRing),
     draw:kinds((q,f)=>{
       const sheath=q.z.sheath, key=sheath?'iaidoSheathReturn':q.z.horizonCut?'horizonCutArea':null;
       const drawn=key&&alignedSheet(q,key,f.len,f.w,sheath?90:88,sheath?14:27,true);

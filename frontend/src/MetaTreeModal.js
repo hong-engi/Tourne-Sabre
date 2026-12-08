@@ -26,57 +26,53 @@ const {
   subscribeMeta,
 } = require('./metaStore');
 
-const NODE_POS = {
-  core_sword_heart: [500, 556],
+const BOARD_SIZE = 620;
+const CENTER = BOARD_SIZE / 2;
+const BOARD_RIM = 272;
+const RING_RADII = [100, 171, 241];
+const CONSTELLATIONS = [
+  {
+    branch: 'power', startAngle: 150, label: 'I. 도전의 성운', color: '#f5c97a', labelPos: [150, 48],
+    rings: [
+      ['unlock_diff_easy', 'b1_hp', 'unlock_diff_hard'],
+      ['unlock_synergy_element', 'b1_length', 'b1_atk', 'unlock_transcendent_power', 'unlock_boss_late'],
+      ['unlock_start_skill_pick', 'unlock_skills_arcane', 'unlock_skill_upgrade_max', 'unlock_skills_tactical', 'unlock_slot_skill4', 'unlock_boss_mid', 'b1_boss_bounty', 'b1_last_stand'],
+    ],
+  },
+  {
+    branch: 'tempo', startAngle: 270, label: 'II. 변칙의 성운', color: '#6ee7b7', labelPos: [470, 48],
+    rings: [
+      ['b2_speed', 'b2_spin'],
+      ['unlock_variant_t1', 'unlock_diff_superhard', 'b2_haste', 'unlock_synergy_tactical', 'b2_crit_chance'],
+      ['unlock_variant_t2', 'unlock_diff_hell', 'unlock_contracts', 'unlock_slot_spell2', 'unlock_spells_tactical', 'unlock_transcendent_tempo', 'b2_crit_dmg'],
+    ],
+  },
+  {
+    branch: 'fortune', startAngle: 30, label: 'III. 운명의 성운', color: '#d8b4fe', labelPos: [CENTER, 601],
+    rings: [
+      ['b3_magnet_jackpot', 'unlock_variant_golden'],
+      ['b3_lucky_reroll', 'b3_double_pick', 'unlock_synergy_fortune', 'b3_xp_golden'],
+      ['b3_fate_surge', 'b3_ban_extra', 'unlock_transcendent_fortune', 'b3_synergy_focus', 'unlock_synergy_chaos', 'unlock_field_events'],
+    ],
+  },
+];
+const SECTOR_ANGLE = 360 / CONSTELLATIONS.length;
+const CORE_POS = [CENTER, CENTER];
 
-  // Left: 도전의 성운 (power, 16 nodes)
-  b1_hp: [419, 471],
-  unlock_diff_easy: [305, 530],
-  unlock_diff_hard: [420, 385],
-  b1_atk: [353, 389],
-  unlock_slot_skill4: [347, 313],
-  unlock_skills_tactical: [377, 233],
-  unlock_skill_upgrade_max: [315, 160],
-  unlock_skills_arcane: [239, 106],
-  unlock_start_skill_pick: [336, 98],
-  b1_length: [262, 343],
-  unlock_synergy_element: [221, 241],
-  unlock_boss_mid: [286, 470],
-  b1_boss_bounty: [159, 524],
-  unlock_boss_late: [159, 437],
-  b1_last_stand: [138, 329],
-  unlock_transcendent_power: [176, 178],
+function pointOnRing(radius, angle) {
+  const radians = angle * Math.PI / 180;
+  return [CENTER + radius * Math.cos(radians), CENTER + radius * Math.sin(radians)];
+}
 
-  // Center: 변칙의 성운 (tempo, 14 nodes)
-  b2_speed: [520, 438],
-  b2_spin: [494, 334],
-  b2_haste: [555, 330],
-  b2_crit_chance: [435, 263],
-  b2_crit_dmg: [415, 176],
-  unlock_synergy_tactical: [501, 244],
-  unlock_transcendent_tempo: [486, 139],
-  unlock_slot_spell2: [597, 227],
-  unlock_spells_tactical: [583, 140],
-  unlock_variant_t1: [607, 360],
-  unlock_diff_superhard: [683, 252],
-  unlock_variant_t2: [640, 177],
-  unlock_diff_hell: [706, 148],
-  unlock_contracts: [643, 70],
-
-  // Right: 운명의 성운 (fortune, 12 nodes)
-  b3_magnet_jackpot: [624, 452],
-  unlock_variant_golden: [697, 381],
-  b3_xp_golden: [776, 294],
-  unlock_field_events: [847, 204],
-  unlock_synergy_fortune: [770, 425],
-  b3_synergy_focus: [819, 360],
-  unlock_synergy_chaos: [898, 297],
-  b3_lucky_reroll: [666, 528],
-  b3_ban_extra: [781, 530],
-  unlock_transcendent_fortune: [847, 462],
-  b3_fate_surge: [897, 507],
-  b3_double_pick: [813, 585],
-};
+const NODE_POS = { core_sword_heart: CORE_POS };
+CONSTELLATIONS.forEach(({ startAngle, rings }) => {
+  rings.forEach((ids, ringIndex) => {
+    ids.forEach((id, index) => {
+      const angle = startAngle + SECTOR_ANGLE * (index + 0.5) / ids.length;
+      NODE_POS[id] = pointOnRing(RING_RADII[ringIndex], angle);
+    });
+  });
+});
 
 const KEYSTONE_LABELS = {
   unlock_diff_easy: '쉬움',
@@ -277,6 +273,7 @@ function CostTag({ cost, wallet }) {
 }
 
 const DOUBLE_TAP_MS = 350;
+const RANK_FILL_MS = 650;
 const HEART_ART = [
   '........#........',
   '........#........',
@@ -350,55 +347,27 @@ function PixelResetIcon() {
 }
 
 const NODE_SIZES = { 'size-sm': 36, 'size-md': 42, 'size-lg': 50 };
-const GUIDE_LINES = [
-  { x1: 500, y1: 590, x2: 265, y2: 0, color: '#223540', dash: [1, 2] },
-  { x1: 500, y1: 590, x2: 735, y2: 0, color: '#223540', dash: [1, 2] },
-];
+const NODE_FRAME_INSET = 6;
+// 16px 아이콘의 실제 그림은 대체로 가운데 10px에 모여 있다.
+const NODE_GLYPH_SCALE = 16 / 10;
+const GUIDE_LINES = CONSTELLATIONS.map(({ startAngle }) => {
+  const [x1, y1] = pointOnRing(52, startAngle);
+  const [x2, y2] = pointOnRing(BOARD_RIM, startAngle);
+  return { x1, y1, x2, y2, color: '#223540', dash: [1, 2] };
+});
 const GUIDE_RINGS = [
-  { cx: 500, cy: 590, r: 185, color: '#182a34', dash: [2, 2] },
-  { cx: 500, cy: 590, r: 325, color: '#15242d', dash: [2, 2] },
-  { cx: 500, cy: 590, r: 465, color: '#111d24', dash: [2, 2] },
+  ...RING_RADII.map(r => ({ cx: CENTER, cy: CENTER, r, color: '#223540', dash: [2, 2] })),
+  { cx: CENTER, cy: CENTER, r: BOARD_RIM, color: '#304953', dash: [2, 2] },
 ];
-
-const REVEAL_START = 450;
-const REVEAL_STEP = 170;
-const REVEAL_LINE_LEAD = 60;
-const NODE_REVEAL = (() => {
-  const memo = {};
-  const jitter = id => {
-    let h = 0;
-    for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0;
-    return h % 60;
-  };
-  const delayOf = id => {
-    if (memo[id] != null) return memo[id];
-    memo[id] = 0;
-    const reqs = (NODE_MAP[id] && NODE_MAP[id].requires) || [];
-    const base = reqs.reduce((m, rid) => Math.max(m, delayOf(rid)), REVEAL_START - REVEAL_STEP);
-    memo[id] = base + REVEAL_STEP + jitter(id);
-    return memo[id];
-  };
-  META_NODES.forEach(n => delayOf(n.id));
-  memo.core_sword_heart = 150;
-  return memo;
-})();
-const REVEAL_RINGS = GUIDE_RINGS.map((r, i) => Object.assign({ delay: i * 120, dur: 700 }, r));
-const REVEAL_GUIDE_LINES = GUIDE_LINES.map(l => Object.assign({ delay: 100, dur: 600 }, l));
 
 const META_VIEW_LABELS = { tree: '성흔', contracts: '계약', skins: '스킨' };
 
-// 세로 휴대폰 화면에서는 1000×620 별자리 판을 눕혀(중심이 왼쪽, 성운이 오른쪽으로 뻗음) 620×1000으로 그린다.
-const PORTRAIT_QUERY = '(orientation: portrait) and (max-width: 860px)';
-const matchPortrait = () => !!(window.matchMedia && window.matchMedia(PORTRAIT_QUERY).matches);
-// 판 좌표 → 화면 비율(0~1) 좌표.
-function viewPoint(p, portrait) {
-  return portrait ? [(620 - p[1]) / 620, p[0] / 1000] : [p[0] / 1000, p[1] / 620];
+function boardOffset(value) {
+  return (value - CENTER) / BOARD_SIZE;
 }
-const pct = v => `${v * 100}%`;
-// 성운 이름표: 가로는 위쪽 가운데, 세로는 오른쪽 끝에 붙인다.
-function branchHeaderStyle(x, y, portrait, color, liftPx) {
-  if (portrait) return { right: '6px', top: pct(x / 1000), transform: 'translateY(-50%)', alignItems: 'flex-end', color };
-  return { left: pct(x / 1000), top: liftPx ? `calc(${pct(y / 620)} - ${liftPx}px)` : pct(y / 620), transform: 'translateX(-50%)', alignItems: 'center', color };
+
+function stagePosition(value) {
+  return `calc(50% + var(--meta-board-size) * ${boardOffset(value)})`;
 }
 
 export default function MetaTreeModal({ onClose, view = 'tree' }) {
@@ -406,13 +375,13 @@ export default function MetaTreeModal({ onClose, view = 'tree' }) {
   const [metaState, setMetaState] = useState(() => getMetaState());
   const tab = view;
   const [selectedId, setSelectedId] = useState(null);
-  const [portrait, setPortrait] = useState(matchPortrait);
   const [popoverAbove, setPopoverAbove] = useState(false);
   const popoverRef = useRef(null);
   const lastTapRef = useRef({ id: null, t: 0 });
   const [confirmReset, setConfirmReset] = useState(false);
   const [actionPending, setActionPending] = useState(false);
   const [actionError, setActionError] = useState('');
+  const [rankFill, setRankFill] = useState(null);
   const actionRef = useRef(false);
 
   async function saveTreeAction(action, error) {
@@ -430,19 +399,35 @@ export default function MetaTreeModal({ onClose, view = 'tree' }) {
     }
   }
 
+  async function handleNodeClick(node, rank) {
+    setRankFill(null);
+    setSelectedId(node.id);
+    const now = Date.now();
+    const last = lastTapRef.current;
+    if (last.id !== node.id || now - last.t >= DOUBLE_TAP_MS) {
+      lastTapRef.current = { id: node.id, t: now };
+      return;
+    }
+
+    lastTapRef.current = { id: null, t: 0 };
+    if (!canUpgradeNode(node.id, metaState, wallet)) return;
+    const saved = await saveTreeAction(() => upgradeMetaNode(node.id), '성흔을 강화하지 못했습니다. 잠시 후 다시 시도해 주세요.');
+    if (saved && node.maxRank > 1 && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      setRankFill({ id: node.id, rank: rank + 1 });
+    }
+  }
+
+  useEffect(() => {
+    if (!rankFill) return undefined;
+    const timeout = window.setTimeout(() => setRankFill(null), RANK_FILL_MS);
+    return () => window.clearTimeout(timeout);
+  }, [rankFill]);
+
   useEffect(() => {
     return subscribeMeta(next => {
       setWallet(next.wallet);
       setMetaState(next.metaState);
     });
-  }, []);
-
-  useEffect(() => {
-    if (!window.matchMedia) return undefined;
-    const mq = window.matchMedia(PORTRAIT_QUERY);
-    const onChange = () => setPortrait(mq.matches);
-    if (mq.addEventListener) mq.addEventListener('change', onChange); else mq.addListener(onChange);
-    return () => { if (mq.removeEventListener) mq.removeEventListener('change', onChange); else mq.removeListener(onChange); };
   }, []);
 
   useEffect(() => {
@@ -463,7 +448,6 @@ export default function MetaTreeModal({ onClose, view = 'tree' }) {
   const selNode = selectedId ? NODE_MAP[selectedId] : null;
   const selPos = selNode ? NODE_POS[selNode.id] : null;
   const popoverGap = selNode?.requiresAllMax ? 44 : 28;
-  const selView = selPos ? viewPoint(selPos, portrait) : null;
   const selRank = selNode ? (metaState.ranks[selNode.id] || 0) : 0;
   const selCost = selNode ? nextCostOf(selNode.id, metaState.ranks) : null;
   const selMissingReqs = selNode ? (selNode.requires || []).filter(rid => !(metaState.ranks[rid] > 0)) : [];
@@ -476,7 +460,8 @@ export default function MetaTreeModal({ onClose, view = 'tree' }) {
     const stage = popover.parentElement;
     const wrap = stage.parentElement;
     const updatePosition = () => {
-      const roomAbove = stage.clientHeight * selView[1] - wrap.scrollTop;
+      const boardSize = Math.min(stage.clientWidth, stage.clientHeight);
+      const roomAbove = stage.clientHeight / 2 + boardSize * boardOffset(selPos[1]) - wrap.scrollTop;
       const roomBelow = wrap.clientHeight - roomAbove;
       const requiredHeight = popover.offsetHeight + popoverGap + 2;
       setPopoverAbove(roomBelow < requiredHeight && roomAbove > roomBelow);
@@ -492,8 +477,7 @@ export default function MetaTreeModal({ onClose, view = 'tree' }) {
       observer.disconnect();
       wrap.removeEventListener('scroll', updatePosition);
     };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tab, selPos, popoverGap, portrait]);
+  }, [tab, selPos, popoverGap]);
 
   return (
     <div className="meta-tree-backdrop" onClick={onClose}>
@@ -503,60 +487,53 @@ export default function MetaTreeModal({ onClose, view = 'tree' }) {
         </button>
         {tab === 'tree' && (
           <div className="meta-constellation-wrap">
-            <div className={`meta-constellation-stage${portrait ? ' is-portrait' : ''}`} onClick={() => setSelectedId(null)}>
+            <div className="meta-constellation-stage" onClick={() => setSelectedId(null)}>
               <PixelNightSky />
-              <PixelLinks portrait={portrait} rings={REVEAL_RINGS} lines={REVEAL_GUIDE_LINES.concat(
-                ['b1_hp', 'unlock_diff_easy', 'b2_speed', 'b3_magnet_jackpot'].map(rootId => {
-                  const p = NODE_POS[rootId];
-                  return { x1: 500, y1: 560, x2: p[0], y2: p[1], color: '#2b4652', dash: [1, 2], delay: 0, dur: NODE_REVEAL[rootId] };
-                }),
-                META_NODES.flatMap(node => {
-                  const to = NODE_POS[node.id];
-                  if (!to || !node.requires) return [];
-                  return node.requires.map(reqId => {
-                    const from = NODE_POS[reqId];
-                    if (!from) return null;
-                    const fromNode = NODE_MAP[reqId];
-                    const crossBranch = fromNode && fromNode.branch !== node.branch;
-                    const fromOwned = (metaState.ranks[reqId] || 0) > 0;
-                    const toOwned = (metaState.ranks[node.id] || 0) > 0;
-                    const canBuy = canUpgradeNode(node.id, metaState, wallet);
-                    return {
-                      x1: from[0], y1: from[1], x2: to[0], y2: to[1],
-                      color: fromOwned && toOwned ? '#e6fff4' : canBuy ? '#facc15' : '#2f4a57',
-                      thick: fromOwned && (toOwned || canBuy),
-                      dash: crossBranch ? [2, 2] : undefined,
-                      alpha: crossBranch ? 0.55 : 1,
-                      delay: NODE_REVEAL[reqId] + REVEAL_LINE_LEAD,
-                      dur: Math.max(80, NODE_REVEAL[node.id] - NODE_REVEAL[reqId] - REVEAL_LINE_LEAD),
-                    };
-                  }).filter(Boolean);
-                })
-              )} />
+              <div className="meta-constellation-board">
+                <PixelLinks viewWidth={BOARD_SIZE} rings={GUIDE_RINGS} lines={GUIDE_LINES.concat(
+                  META_NODES.filter(node => NODE_POS[node.id] && !node.requiresAllMax && !node.requires?.length).map(node => {
+                    const [x2, y2] = NODE_POS[node.id];
+                    return { x1: CENTER, y1: CENTER, x2, y2, color: '#2b4652', dash: [1, 2] };
+                  }),
+                  META_NODES.flatMap(node => {
+                    const to = NODE_POS[node.id];
+                    if (!to || !node.requires) return [];
+                    return node.requires.map(reqId => {
+                      const from = NODE_POS[reqId];
+                      if (!from) return null;
+                      const fromNode = NODE_MAP[reqId];
+                      const crossBranch = fromNode && fromNode.branch !== node.branch;
+                      const fromOwned = (metaState.ranks[reqId] || 0) > 0;
+                      const toOwned = (metaState.ranks[node.id] || 0) > 0;
+                      const canBuy = canUpgradeNode(node.id, metaState, wallet);
+                      return {
+                        x1: from[0], y1: from[1], x2: to[0], y2: to[1],
+                        color: fromOwned && toOwned ? '#e6fff4' : canBuy ? '#facc15' : '#2f4a57',
+                        thick: fromOwned && (toOwned || canBuy),
+                        dash: crossBranch ? [2, 2] : undefined,
+                        alpha: crossBranch ? 0.55 : 1,
+                      };
+                    }).filter(Boolean);
+                  })
+                )} />
+              </div>
 
-              <div className="meta-branch-header" style={branchHeaderStyle(279, 18.6, portrait, '#f5c97a')}>
-                <span className="meta-branch-header-row">
-                  <img src={META_BRANCH_EMBLEMS.power} width={16} height={16} className="meta-branch-emblem" alt="" aria-hidden="true" />
-                  <span className="meta-branch-header-title">I. 도전의 성운</span>
-                </span>
-              </div>
-              <div className="meta-branch-header" style={branchHeaderStyle(560, 18.6, portrait, '#6ee7b7')}>
-                <span className="meta-branch-header-row">
-                  <img src={META_BRANCH_EMBLEMS.tempo} width={16} height={16} className="meta-branch-emblem" alt="" aria-hidden="true" />
-                  <span className="meta-branch-header-title">II. 변칙의 성운</span>
-                </span>
-              </div>
-              <div className="meta-branch-header" style={branchHeaderStyle(NODE_POS.unlock_field_events[0], NODE_POS.unlock_field_events[1], portrait, '#d8b4fe', 64)}>
-                <span className="meta-branch-header-row">
-                  <img src={META_BRANCH_EMBLEMS.fortune} width={16} height={16} className="meta-branch-emblem" alt="" aria-hidden="true" />
-                  <span className="meta-branch-header-title">III. 운명의 성운</span>
-                </span>
-              </div>
+              {CONSTELLATIONS.map(({ branch, label, color, labelPos }) => (
+                <div
+                  key={branch}
+                  className="meta-branch-header"
+                  style={{ left: stagePosition(labelPos[0]), top: stagePosition(labelPos[1]), color }}
+                >
+                  <span className="meta-branch-header-row">
+                    <img src={META_BRANCH_EMBLEMS[branch]} width={16} height={16} className="meta-branch-emblem" alt="" aria-hidden="true" />
+                    <span className="meta-branch-header-title">{label}</span>
+                  </span>
+                </div>
+              ))}
 
               {META_NODES.map(node => {
                 const pos = NODE_POS[node.id];
                 if (!pos) return null;
-                const vp = viewPoint(pos, portrait);
                 const rank = metaState.ranks[node.id] || 0;
                 const isMax = rank >= node.maxRank;
                 const canBuy = canUpgradeNode(node.id, metaState, wallet);
@@ -572,7 +549,7 @@ export default function MetaTreeModal({ onClose, view = 'tree' }) {
                   <div
                     key={node.id}
                     className={`meta-node-anchor branch-${node.branch} ${stateClass}${isSelected ? ' is-selected' : ''}${heartClass}`}
-                    style={{ left: pct(vp[0]), top: pct(vp[1]), '--reveal-delay': `${NODE_REVEAL[node.id]}ms` }}
+                    style={{ left: stagePosition(pos[0]), top: stagePosition(pos[1]) }}
                   >
                     <button
                       type="button"
@@ -580,22 +557,24 @@ export default function MetaTreeModal({ onClose, view = 'tree' }) {
                       title={node.name}
                       onClick={e => {
                         e.stopPropagation();
-                        const now = Date.now();
-                        const last = lastTapRef.current;
-                        if (last.id === node.id && now - last.t < DOUBLE_TAP_MS) {
-                          lastTapRef.current = { id: null, t: 0 };
-                          setSelectedId(node.id);
-                          if (canUpgradeNode(node.id, metaState, wallet)) saveTreeAction(() => upgradeMetaNode(node.id), '성흔을 강화하지 못했습니다. 잠시 후 다시 시도해 주세요.');
-                          return;
-                        }
-                        lastTapRef.current = { id: node.id, t: now };
-                        setSelectedId(node.id);
+                        handleNodeClick(node, rank);
                       }}
                     >
                       {isHeart ? <PixelHeartStar fill={heartFill} /> : (
                         <>
-                          <PixelDisc size={NODE_SIZES[sizeClass]} segments={node.maxRank > 1 ? node.maxRank : 0} filled={rank} />
-                          <NodeGlyph id={node.id} category={node.category} size={sizeClass === 'size-lg' ? 18 : 14} />
+                          <PixelDisc
+                            size={NODE_SIZES[sizeClass]}
+                            segments={node.maxRank > 1 ? node.maxRank : 0}
+                            filled={rank}
+                            fillDuration={rankFill?.id === node.id && rankFill.rank === rank ? RANK_FILL_MS : 0}
+                          />
+                          <span className="meta-node-glyph" style={{ inset: NODE_FRAME_INSET }}>
+                            <NodeGlyph
+                              id={node.id}
+                              category={node.category}
+                              size={Math.round((NODE_SIZES[sizeClass] - 2 * NODE_FRAME_INSET) * NODE_GLYPH_SCALE)}
+                            />
+                          </span>
                         </>
                       )}
                     </button>
@@ -606,15 +585,24 @@ export default function MetaTreeModal({ onClose, view = 'tree' }) {
               {selNode && selPos && (
                 <div
                   ref={popoverRef}
-                  className={`meta-node-popover ${selActive ? 'is-active ' : ''}${popoverAbove ? 'is-above' : 'is-below'} ${selView[0] < 0.22 ? 'align-left' : selView[0] > 0.78 ? 'align-right' : 'align-center'}`}
-                  style={{ left: pct(selView[0]), top: `calc(${pct(selView[1])} + ${popoverAbove ? -popoverGap : popoverGap}px)` }}
+                  className={`meta-node-popover ${selActive ? 'is-active ' : ''}${popoverAbove ? 'is-above' : 'is-below'}`}
+                  style={{
+                    '--meta-popover-anchor': stagePosition(selPos[0]),
+                    top: `calc(${stagePosition(selPos[1])} + ${popoverAbove ? -popoverGap : popoverGap}px)`,
+                  }}
                   onClick={e => e.stopPropagation()}
                 >
                   <div className="meta-inspector-head">
                     <span className="meta-inspector-title">
                       <span className="meta-inspector-name">{selNode.name}</span>
                       {selNode.maxRank > 1 && (
-                        <UpgradeGems key={selNode.id} className="meta-inspector-gems" filled={selRank} total={selNode.maxRank} />
+                        <UpgradeGems
+                          key={selNode.id}
+                          className="meta-inspector-gems"
+                          filled={selRank}
+                          total={selNode.maxRank}
+                          animateLatest={rankFill?.id === selNode.id && rankFill.rank === selRank}
+                        />
                       )}
                     </span>
                     <CostTag cost={selCost} wallet={wallet} />
@@ -654,7 +642,11 @@ export default function MetaTreeModal({ onClose, view = 'tree' }) {
           <div className="meta-bottom-group">
             <ShardCounter value={wallet} />
           </div>
+          {actionPending && <span className="meta-action-status" role="status">성흔 저장 중</span>}
           {actionError && <span className="meta-action-error" role="alert">{actionError}</span>}
+          {rankFill && (
+            <button type="button" className="meta-px-btn" onClick={() => setRankFill(null)}>연출 건너뛰기</button>
+          )}
           {tab === 'tree' && (
             <div className="meta-bottom-group meta-reset-wrap">
               {confirmReset && (

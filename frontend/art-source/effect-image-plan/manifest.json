@@ -53443,7 +53443,7 @@
     ],
     "prompt": "prompts/700-sword-wall-wind.txt",
     "reference": "references/700-sword-wall-wind.png",
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "701-sword-wall-net",
@@ -53504,7 +53504,7 @@
     ],
     "prompt": "prompts/701-sword-wall-net.txt",
     "reference": "references/701-sword-wall-net.png",
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "702-wind-path",
@@ -53565,7 +53565,7 @@
     ],
     "prompt": "prompts/702-wind-path.txt",
     "reference": "references/702-wind-path.png",
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "703-ember-field-loop",
@@ -53632,7 +53632,7 @@
     ],
     "prompt": "prompts/703-ember-field-loop.txt",
     "reference": "references/703-ember-field-loop.png",
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "704-frost-mail-ground",
@@ -53693,7 +53693,7 @@
     ],
     "prompt": "prompts/704-frost-mail-ground.txt",
     "reference": "references/704-frost-mail-ground.png",
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "705-ice-slide-ground",

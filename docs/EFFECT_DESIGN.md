@@ -16,7 +16,7 @@ Rules for designing and implementing combat, status, and hazard visual effects i
 
 ## 3. Readability & Reduced Motion
 
-- Render combat effects on a screen-aligned pixel grid, including attack warnings, active zones, projectiles, trails, impact particles, shields, and status effects. Apply world position and rotation before rasterizing so the pixels stay square. Use the actual attack dimensions when drawing the range.
+- Pixelate combat effects in the effect's own frame, then rotate and place the pixel image (`pixelGround` in `skillZoneFx.js`, 2 world-px cells). Do not snap effects to a screen-aligned grid: the cells turn with the slash, cone, or warning. Use the actual attack dimensions when drawing the range.
 - Render combat labels, damage numbers, and UI text at display resolution. Draw these after compositing the pixel effects.
 - Respect the `reduced` motion flag: keep the status tint or static indicator clear while disabling rapid pulsing or drifting particle loops.
 
