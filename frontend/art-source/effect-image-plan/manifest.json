@@ -53754,7 +53754,7 @@
     ],
     "prompt": "prompts/705-ice-slide-ground.txt",
     "reference": "references/705-ice-slide-ground.png",
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "706-anomaly-poison-cloud",
@@ -53815,7 +53815,7 @@
     ],
     "prompt": "prompts/706-anomaly-poison-cloud.txt",
     "reference": "references/706-anomaly-poison-cloud.png",
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "707-dominator-bind",
@@ -53876,7 +53876,7 @@
     ],
     "prompt": "prompts/707-dominator-bind.txt",
     "reference": "references/707-dominator-bind.png",
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "708-resolve-aegis",
@@ -53998,7 +53998,7 @@
     ],
     "prompt": "prompts/709-gravity-pull.txt",
     "reference": "references/709-gravity-pull.png",
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "710-spin-wind-wave",
@@ -54059,6 +54059,6 @@
     ],
     "prompt": "prompts/710-spin-wind-wave.txt",
     "reference": "references/710-spin-wind-wave.png",
-    "status": "미제작"
+    "status": "원본 수령"
   }
 ]

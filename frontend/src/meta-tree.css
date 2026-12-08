@@ -788,7 +788,7 @@
 .meta-heart-star { display: block; image-rendering: pixelated; }
 .meta-heart-shade path { fill: #02060a; }
 
-.meta-heart-empty { --heart-core: #3a4656; --heart-ray: #2a3542; --heart-spark: #222c38; }
+.meta-heart-empty { --heart-core: #879ab7; --heart-ray: #566c8b; --heart-spark: #415574; }
 .meta-heart-fill { --heart-core: #b8965a; --heart-ray: #7a6a48; --heart-spark: #4a4334; }
 .meta-heart.is-lit .meta-heart-fill { --heart-core: #fff6d6; --heart-ray: #f5d27a; --heart-spark: #e8b85a; }
 .meta-heart.is-lit .meta-heart-star { filter: drop-shadow(0 0 6px rgba(245, 210, 122, 0.55)); }

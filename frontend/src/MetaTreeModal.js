@@ -163,15 +163,15 @@ function NodeGlyph({ id, category, size }) {
   );
 }
 
-export function PixelShardIcon({ size = 14 }) {
+export function PixelShardIcon({ size = 16 }) {
   return <img src={META_ICONS.shard} width={size} height={size} className="meta-px-icon" alt="" aria-hidden="true" />;
 }
 
-export function PixelSealIcon({ size = 14 }) {
+export function PixelSealIcon({ size = 16 }) {
   return <img src={META_ICONS.seal} width={size} height={size} className="meta-px-icon" alt="" aria-hidden="true" />;
 }
 
-export function PixelEssenceIcon({ size = 14 }) {
+export function PixelEssenceIcon({ size = 16 }) {
   return <img src={META_ICONS.essence} width={size} height={size} className="meta-px-icon" alt="" aria-hidden="true" />;
 }
 
@@ -238,15 +238,15 @@ function MetaViewDockButton({ view, icon, listen }) {
 }
 
 export function MetaTreeDockButton() {
-  return <MetaViewDockButton view="tree" icon={<PixelTreeIcon size={16} />} listen />;
+  return <MetaViewDockButton view="tree" icon={<PixelTreeIcon size={20} />} listen />;
 }
 
 export function MetaContractsDockButton() {
-  return <MetaViewDockButton view="contracts" icon={<PixelContractsIcon size={16} />} />;
+  return <MetaViewDockButton view="contracts" icon={<PixelContractsIcon size={20} />} />;
 }
 
 export function MetaSkinsDockButton() {
-  return <MetaViewDockButton view="skins" icon={<PixelSkinsIcon size={16} />} />;
+  return <MetaViewDockButton view="skins" icon={<PixelSkinsIcon size={20} />} />;
 }
 
 function CostTag({ cost, wallet }) {

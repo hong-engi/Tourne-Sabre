@@ -40,9 +40,9 @@ export const swordSkinEffects = {
     cut: {body: '35,182,137', edge: '133,255,203', shard: '246,117,220', sheetFilter: 'sepia(1) saturate(2) hue-rotate(101deg)'},
   },
   skin_hellfire_obsidian: {
-    slam: {body: '#ac3a22', edge: '#ff7833', spark: '#ffaf58'},
-    cut: {body: '181,57,28', edge: '255,132,60', shard: '248,80,38', sheetFilter: 'sepia(1) saturate(3.1) hue-rotate(340deg)'},
-    ignite: {glow: '#ff5928', embers: ['#f0471d', '#ff6c26', '#ffa13c', '#3c252a'], ignitionEdge: .27},
+    slam: {body: '#1c1216', edge: '#dc2626', spark: '#ff4d4d'},
+    cut: {body: '28,16,20', edge: '255,68,68', shard: '185,28,28', sheetFilter: 'sepia(1) saturate(3.2) hue-rotate(316deg) brightness(.72)'},
+    ignite: {glow: '#d91e26', embers: ['#1b1115', '#7f1d1d', '#dc2626', '#ff4444'], ignitionEdge: .27},
   },
   skin_gilded_aegis: {
     slam: {body: '#927931', edge: '#f3d77b', spark: '#fff0ba'},

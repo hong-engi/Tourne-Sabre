@@ -40,7 +40,8 @@
 .lobby-dock .ach-dock-btn.is-unclaimed > span {
   text-shadow: 0 0 4px #ff3030, 0 0 9px #ff2020cc, 0 0 16px #e0181899;
 }
-.lobby-dock .ach-dock-btn.is-unclaimed > svg {
+.lobby-dock .ach-dock-btn.is-unclaimed > svg,
+.lobby-dock .ach-dock-btn.is-unclaimed > img {
   filter: drop-shadow(0 0 3px #ff3030) drop-shadow(0 0 7px #ff2020cc) drop-shadow(0 0 12px #e0181899);
 }
 

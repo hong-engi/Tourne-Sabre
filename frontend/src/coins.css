@@ -24,6 +24,7 @@
 }
 .lobby-currencies .shard-counter > span:not(:last-child) { margin-inline-end: 7px; }
 .lobby-currencies .shard-counter > svg,
+.lobby-currencies .shard-counter > img,
 .coin-counter-icon { flex: none; width: 16px; height: 16px; }
 .coin-counter {
   display: flex;
@@ -60,7 +61,7 @@
   animation-fill-mode: forwards;
   filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .45));
 }
-.coin-shower-coin svg { width: 100%; height: 100%; image-rendering: pixelated; }
+.coin-shower-coin svg, .coin-shower-coin img { width: 100%; height: 100%; image-rendering: pixelated; }
 @keyframes coin-shower-fall {
   0% { transform: translateY(-115vh) rotate(0deg) scaleX(1); }
   70% { transform: translateY(0) rotate(calc(var(--spin) * 360deg)) scaleX(.4); }

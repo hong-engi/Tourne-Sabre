@@ -50,7 +50,7 @@ export function AchievementsDockButton() {
       onClick={requestOpenAchievements}
       title={unclaimed > 0 ? `업적 및 보상 (미수령 ${unclaimed}개)` : '업적 및 보상'}
     >
-      <PixelScrollIcon />
+      <PixelScrollIcon size={20} />
       <span>업적</span>
     </button>
   );

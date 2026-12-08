@@ -837,7 +837,7 @@ function trailed(ctx,key,angle,radius,w,h,time,reduced,style,paint,paintCurrent=
 }
 let activeSkinId=null;
 const activeSwordEffects=()=>swordSkinEffects[activeSkinId]||swordSkinEffects.default;
-const SKINNED_CUT_LOOKS=new Set(['iaido','iaidoTrail','needleRain','needleFlight']);
+const SKINNED_CUT_LOOKS=new Set(['iaido','iaidoTrail','crossScar','scarEcho','wallNet','needleRain','needleFlight']);
 let activeSkinTime=0;
 const SWORDSAINT_SKIN='skin_swordsaint_blade';
 const SWORDSAINT_SABRE_ROWS=[0,16,40,64];
@@ -1890,18 +1890,19 @@ function drawSkillZones(ctx,me,size,time,reduced,source=map.skillZones,hero=me,f
       });
     }
     const [x,y]=screen(wx,wy);
+    const wallSkin=w.owner===hero.id?activeSwordEffects().cut:undefined;
     paintPixelEffect(ctx,x,y,wlen+w.width+35,pixels=>{
       pixels.rotate(w.angle);
       if(w.launched&&wlen>0){
         const artSize=wlen*96/88;
-        pixels.save();pixels.translate(wlen/2,0);pixels.scale(1,w.width/(artSize*14/96));
+        pixels.save();if(wallSkin&&!w.burn)pixels.filter=wallSkin.sheetFilter;pixels.translate(wlen/2,0);pixels.scale(1,w.width/(artSize*14/96));
         const drawn=paintProcessedEffect(pixels,'flyingSwordWall',0,0,artSize,age,{
           reduced,alpha:Math.min(1,(w.left-elapsed)/180),
         });
         pixels.restore();
         if(drawn)return;
       }
-      skillZoneFx.wall(pixels,wlen,w.width,w.left-elapsed,reduced,age,w.burn,w.frost,paintProcessedEffect);
+      skillZoneFx.wall(pixels,wlen,w.width,w.left-elapsed,reduced,age,w.burn,w.frost,paintProcessedEffect,wallSkin);
     });
   }
   for(const ally of sz.tamedVariants||[]){
@@ -4718,9 +4719,8 @@ function drawGroundSlam(ctx,fx,x,y,elapsed,reduced,palette){
       const travel=radius*(.14+(i%4)*.12)*Math.sqrt(drift);
       ctx.globalAlpha=fade*(.62+i%3*.12);
       ctx.fillStyle=i%3===0?spark:smoke?body:edge;
-      const px=Math.round((x+Math.cos(angle)*travel)/3)*3;
-      const py=Math.round((y+Math.sin(angle)*travel-drift*16)/3)*3;
-      ctx.fillRect(px,py,i%3===0?3:6,3);
+      const px=x+Math.cos(angle)*travel,py=y+Math.sin(angle)*travel-drift*16;
+      ctx.fillRect(px,py,i%3===0?2:4,2);
     }
   }
   ctx.restore();

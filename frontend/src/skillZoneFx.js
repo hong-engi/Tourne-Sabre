@@ -373,7 +373,7 @@
         ctx.quadraticCurveTo(len*.75,bot*.4+bow*.5,peak,bot+bow);ctx.quadraticCurveTo(peak*.5,bot*.8,0,0);ctx.closePath();
         ctx.fillStyle=ink(.35*scarFade);ctx.fill();
         ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(peak,bow*.8,len,bow*.3);
-        ctx.strokeStyle=q.L.linger?`rgba(235,255,255,${(.95*scarFade).toFixed(3)})`:'rgba(235,255,255,.95)';
+        ctx.strokeStyle=cutEdge(q,q.L.linger?.95*scarFade:.95);
         ctx.lineWidth=Math.max(1.5,(3+6*rnd(5))*scarFade);ctx.lineCap='round';ctx.stroke();
         const sx=len*(.15+.3*rnd(6)),sl=len*(.2+.25*rnd(7));
         line(ctx,sx,-top*.45+bow*.6,sx+sl,top*.15+bow*.6,ink(.75*scarFade),1+1.5*rnd(8));
@@ -505,7 +505,7 @@
   // Effect pixel size in world units. The effect is rasterized in its own
   // frame first, then the pixel image is rotated and placed with the effect,
   // so the cells turn with it instead of snapping to the screen grid.
-  const EFFECT_PIXEL=2,MAX_EFFECT_CELLS=1024;
+  const EFFECT_PIXEL=3,MAX_EFFECT_CELLS=1024;
   // gridAngle turns the cell grid for shapes that rotate inside paint (lines, cones).
   function pixelGround(ctx,reach,paint,gridAngle){
     const m=ctx.getTransform?.(),doc=ctx.canvas?.ownerDocument;
@@ -1665,7 +1665,7 @@
     ctx.beginPath();ctx.rect(0,-h,len,2*h);ctx.fillStyle=q.ink(.06);ctx.fill();ctx.clip();
     ctx.beginPath();
     for(let x=-2*h;x<len+2*h;x+=s){ctx.moveTo(x,-h);ctx.lineTo(x+2*h,h);ctx.moveTo(x+2*h,-h);ctx.lineTo(x,h);}
-    ctx.strokeStyle='rgba(235,252,255,.55)';ctx.lineWidth=1.2;ctx.stroke();
+    ctx.strokeStyle=q.skinCut?cutEdge(q,.55):'rgba(235,252,255,.55)';ctx.lineWidth=1.2;ctx.stroke();
     ctx.restore();
     [-h,h].forEach(function(y){line(ctx,0,y,len,y,q.ink(.8),2);});
   }
@@ -2332,7 +2332,7 @@
   })});
   def('lightThread',{draw:kinds(threadLine)});
   def('needleBinding soulBondTether',{draw:kinds(bindingLine)});
-  def('wallNet',{draw:kinds(netLine)});
+  def('wallNet',{draw:kinds(pixelIaido(netLine))});
   def('lightningLink',{tint:'255,236,140',draw:kinds(boltLine)});
   def('chainBlade',{draw:kinds(chainLine)});
   def('swordLine',{draw:kinds(plantedSwords)});
@@ -2432,39 +2432,47 @@
   })});
 
   // 검벽: the straight wall body matches the active collision strip.
-  function wall(ctx,length,width,left,reduced,age,burn,frost,paintFx){
+  function wall(ctx,length,width,left,reduced,age,burn,frost,paintFx,skinCut){
     age=age||0;
     const L=length,x0=0,h=width,flow=reduced?0:age/90;
-    const stroke=(off,from,to)=>{ctx.beginPath();ctx.moveTo(x0+L*from,off);ctx.lineTo(x0+L*to,off);};
-    ctx.save();ctx.lineCap='butt';ctx.lineJoin='round';
-    // The body is present across the full active strip, even during the initial glint.
-    const layers=burn
-      ?[[h,'rgba(255,110,50,.14)'],[h*.72,'rgba(255,140,60,.2)'],[h*.46,'rgba(255,175,85,.28)'],[h*.2,'rgba(255,230,175,.55)']]
-      :[[h,'rgba(120,200,255,.12)'],[h*.72,'rgba(150,220,255,.18)'],[h*.46,'rgba(185,235,255,.26)'],[h*.2,'rgba(225,248,255,.5)']];
     const sweep=reduced?1:clamp(age/260);
-    layers.forEach(layer=>{stroke(0,0,1);ctx.strokeStyle=layer[1];ctx.lineWidth=layer[0];ctx.stroke();});
-    // Edges.
-    stroke(-h*.42,0,1);ctx.strokeStyle=burn?'rgba(255,195,120,.65)':'rgba(210,245,255,.55)';ctx.lineWidth=1.5;ctx.stroke();
-    stroke(h*.42,0,1);ctx.strokeStyle=burn?'rgba(255,155,80,.4)':'rgba(210,245,255,.35)';ctx.lineWidth=1;ctx.stroke();
-    // Wind streaks travelling along the wall.
-    for(let k=0;k<6;k++){
-      const off=(k/5-.5)*h*.7,len=.18+.08*(k%3),start=((flow*.09+k*.37)%(1+len))-len;
-      const a=Math.max(0,start),b=Math.min(1,start+len);
-      if(b<=a)continue;
-      stroke(off+Math.sin(flow+k)*3,a,b);ctx.strokeStyle=burn?`rgba(255,230,170,${.45+.15*(k%2)})`:`rgba(240,252,255,${.35+.1*(k%2)})`;ctx.lineWidth=k%2?2:1.2;ctx.stroke();
-    }
-    if(sweep<1){
-      // The blade that raises the wall: a bright cut travels along it, leaving a thinning trail.
-      const tail=Math.max(0,sweep-.4);
-      stroke(0,tail,sweep);ctx.strokeStyle=burn?'rgba(255,225,170,.9)':'rgba(240,252,255,.95)';ctx.lineWidth=5*(1-sweep*.5);ctx.stroke();
-      stroke(0,Math.max(0,sweep-.18),sweep);ctx.strokeStyle='rgba(255,255,255,1)';ctx.lineWidth=2.5;ctx.stroke();
-      sword(ctx,x0+L*sweep,0,Math.PI/2,h,burn?'rgba(255,225,170,.95)':'rgba(235,250,255,.95)');
-    }
-    // Wisps lifting off the face.
-    if(!reduced)for(let i=0;i<14;i++){
-      const u=(i*.0731+.03)%1,rise=((age/700+i*.29)%1),x=x0+L*u,y=-h*.45*rise;
-      ctx.fillStyle=burn?`rgba(255,205,115,${.65*(1-rise)})`:`rgba(235,250,255,${.55*(1-rise)})`;ctx.beginPath();ctx.arc(x,y,1.6+1.2*(1-rise),0,TAU);ctx.fill();
-    }
+    const body=skinCut?.body,shard=skinCut?.shard,edge=skinCut?.edge;
+    ctx.save();
+    ctx.translate(L/2,0);
+    pixelGround(ctx,Math.max(L/2,h)+16,pixels=>{
+      pixels.translate(-L/2,0);
+      const stroke=(off,from,to)=>{pixels.beginPath();pixels.moveTo(x0+L*from,off);pixels.lineTo(x0+L*to,off);};
+      pixels.lineCap='butt';pixels.lineJoin='round';
+      // The body is present across the full active strip, even during the initial glint.
+      const layers=burn
+        ?[[h,'rgba(255,110,50,.14)'],[h*.72,'rgba(255,140,60,.2)'],[h*.46,'rgba(255,175,85,.28)'],[h*.2,'rgba(255,230,175,.55)']]
+        :skinCut
+          ?[[h,`rgba(${body},.16)`],[h*.72,`rgba(${body},.22)`],[h*.46,`rgba(${shard},.30)`],[h*.2,`rgba(${edge},.55)`]]
+          :[[h,'rgba(120,200,255,.12)'],[h*.72,'rgba(150,220,255,.18)'],[h*.46,'rgba(185,235,255,.26)'],[h*.2,'rgba(225,248,255,.5)']];
+      layers.forEach(layer=>{stroke(0,0,1);pixels.strokeStyle=layer[1];pixels.lineWidth=layer[0];pixels.stroke();});
+      // Edges.
+      stroke(-h*.42,0,1);pixels.strokeStyle=burn?'rgba(255,195,120,.65)':skinCut?`rgba(${edge},.60)`:'rgba(210,245,255,.55)';pixels.lineWidth=1.5;pixels.stroke();
+      stroke(h*.42,0,1);pixels.strokeStyle=burn?'rgba(255,155,80,.4)':skinCut?`rgba(${shard},.42)`:'rgba(210,245,255,.35)';pixels.lineWidth=1;pixels.stroke();
+      // Wind streaks travelling along the wall.
+      for(let k=0;k<6;k++){
+        const off=(k/5-.5)*h*.7,len=.18+.08*(k%3),start=((flow*.09+k*.37)%(1+len))-len;
+        const a=Math.max(0,start),b=Math.min(1,start+len);
+        if(b<=a)continue;
+        stroke(off+Math.sin(flow+k)*3,a,b);pixels.strokeStyle=burn?`rgba(255,230,170,${.45+.15*(k%2)})`:skinCut?`rgba(${edge},${.42+.14*(k%2)})`:`rgba(240,252,255,${.35+.1*(k%2)})`;pixels.lineWidth=k%2?2:1.2;pixels.stroke();
+      }
+      if(sweep<1){
+        // The blade that raises the wall: a bright cut travels along it, leaving a thinning trail.
+        const tail=Math.max(0,sweep-.4);
+        stroke(0,tail,sweep);pixels.strokeStyle=burn?'rgba(255,225,170,.9)':skinCut?`rgba(${edge},.95)`:'rgba(240,252,255,.95)';pixels.lineWidth=5*(1-sweep*.5);pixels.stroke();
+        stroke(0,Math.max(0,sweep-.18),sweep);pixels.strokeStyle='rgba(255,255,255,1)';pixels.lineWidth=2.5;pixels.stroke();
+        sword(pixels,x0+L*sweep,0,Math.PI/2,h,burn?'rgba(255,225,170,.95)':skinCut?`rgba(${edge},.95)`:'rgba(235,250,255,.95)');
+      }
+      // Wisps lifting off the face.
+      if(!reduced)for(let i=0;i<14;i++){
+        const u=(i*.0731+.03)%1,rise=((age/700+i*.29)%1),x=x0+L*u,y=-h*.45*rise;
+        pixels.fillStyle=burn?`rgba(255,205,115,${.65*(1-rise)})`:skinCut?`rgba(${edge},${.6*(1-rise)})`:`rgba(235,250,255,${.55*(1-rise)})`;pixels.beginPath();pixels.arc(x,y,1.6+1.2*(1-rise),0,TAU);pixels.fill();
+      }
+    });
     ctx.restore();
     if((burn||frost)&&paintFx){
       const key=burn?'art642':'art655';
