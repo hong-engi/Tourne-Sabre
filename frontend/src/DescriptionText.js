@@ -175,7 +175,7 @@ export function extractDescriptionIcons(texts) {
 }
 
 // Native title tooltips appear after a delay in the system font, so one shared element follows hovered [data-tip] tokens instead.
-function installDescTip() {
+export function installDescTip() {
   if (typeof document === 'undefined' || document.__descTipInstalled) return;
   document.__descTipInstalled = true;
   let tip = null;

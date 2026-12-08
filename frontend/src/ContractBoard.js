@@ -5,9 +5,10 @@ const { META_CONTRACTS } = require('./metaTree');
 const { toggleContract, clearContracts } = require('./metaStore');
 
 // 계약: 왼쪽은 계약 목록, 오른쪽은 여섯 계약 인장이 원을 이루는 픽셀 서약진.
-// 좌표는 PixelLinks와 같은 1000×620 기준이고, 무대는 이 비율로 고정한다.
-const CENTER = [500, 300];
-const SOCKET_R = 210;
+// 좌표는 정사각 640×640 기준으로 두고, 무대는 컨테이너의 짧은 변에 맞춰 정사각으로 키운다.
+const STAGE_SIZE = 640;
+const CENTER = [320, 320];
+const SOCKET_R = 205;
 
 const CONTRACT_STYLE = {
   bossOnePlusOne: { color: '#f87171', dim: '#7f2a2a', bg: '#1f0b0d', glyph: 'M2 10h10v2H2zM2 4h2v6H2zM6 3h2v7H6zM10 4h2v6h-2zM4 7h2v3H4zM8 7h2v3H8z' },
@@ -85,8 +86,8 @@ function boardLines(active, unlocked) {
 const BOARD_RINGS = [
   { cx: CENTER[0], cy: CENTER[1], r: 92, color: '#3a3320', dash: [2, 2], delay: 0, dur: 500 },
   { cx: CENTER[0], cy: CENTER[1], r: SOCKET_R, color: '#243440', delay: 80, dur: 700 },
-  { cx: CENTER[0], cy: CENTER[1], r: 272, color: '#16232c', dash: [2, 2], delay: 160, dur: 800 },
-  { cx: CENTER[0], cy: CENTER[1], r: 292, color: '#101a21', dash: [1, 3], delay: 240, dur: 800 },
+  { cx: CENTER[0], cy: CENTER[1], r: 266, color: '#16232c', dash: [2, 2], delay: 160, dur: 800 },
+  { cx: CENTER[0], cy: CENTER[1], r: 286, color: '#101a21', dash: [1, 3], delay: 240, dur: 800 },
 ];
 
 export default function ContractBoard({ metaState, unlocked }) {
@@ -172,11 +173,11 @@ export default function ContractBoard({ metaState, unlocked }) {
       </aside>
 
       <div className="contract-stage-wrap">
+        <PixelNightSky />
         <div className="contract-stage">
-          <PixelNightSky />
-          <PixelLinks rings={BOARD_RINGS} lines={boardLines(active, unlocked)} />
+          <PixelLinks rings={BOARD_RINGS} lines={boardLines(active, unlocked)} viewW={STAGE_SIZE} viewH={STAGE_SIZE} />
 
-          <div className="contract-core" style={{ left: `${CENTER[0] / 10}%`, top: `${CENTER[1] / 6.2}%` }}>
+          <div className="contract-core" style={{ left: `${CENTER[0] / (STAGE_SIZE / 100)}%`, top: `${CENTER[1] / (STAGE_SIZE / 100)}%` }}>
             <PixelHex size={156} />
             <div className="contract-core-text">
               <span className="contract-core-tier">{unlocked ? tierName(count, META_CONTRACTS.length) : '봉인됨'}</span>
@@ -196,7 +197,7 @@ export default function ContractBoard({ metaState, unlocked }) {
               <div
                 key={s.id}
                 className={`contract-socket-anchor${on ? ' is-on' : ''}${shownId === c.id ? ' is-focus' : ''}${below ? ' label-below' : ' label-above'}`}
-                style={Object.assign({ left: `${s.x / 10}%`, top: `${s.y / 6.2}%`, '--reveal-delay': `${300 + i * 110}ms` }, hexVars(c.id))}
+                style={Object.assign({ left: `${s.x / (STAGE_SIZE / 100)}%`, top: `${s.y / (STAGE_SIZE / 100)}%`, '--reveal-delay': `${300 + i * 110}ms` }, hexVars(c.id))}
               >
                 <button
                   type="button"

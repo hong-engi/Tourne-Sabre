@@ -31,7 +31,7 @@
 | [collisions.js](collisions.js) | 134 | 적 충돌 물리(밀어내기·넉백·돌진 충돌) 월드 | `CollisionWorld` `ENEMY_PUSHBACK` `constructor` `clear` `resolve` `heldSpearHits` |
 | [contracts.js](contracts.js) | 26 | 계약판 계약의 전투 효과 수치와 판정(맺음 여부, 강철 갑옷 부여) | `CONTRACT_FX` `hasContract` `anyContract` `addPlate` |
 | [dpsPractice.js](dpsPractice.js) | 146 | 실전 DPS 실험의 사전 증강 선택, 예열·측정 구간, 피해 로그 | `create` `completePick` `start` `update` `canFight` `add` `finish` `snapshot` |
-| [enemies.js](enemies.js) | 4303 | EnemyArena 핵심: 적 스폰·이동·피해 공유 시스템 | `EnemyArena` `SERVER_ONLY` `swordHits` `REWIND_MS` `TYPES` `threatScale` `spawnPlan` `BLADE_POWER` `TUNING` `DASH_PHASES` `constructor` `recordPoses` … |
+| [enemies.js](enemies.js) | 4301 | EnemyArena 핵심: 적 스폰·이동·피해 공유 시스템 | `EnemyArena` `SERVER_ONLY` `swordHits` `REWIND_MS` `TYPES` `threatScale` `spawnPlan` `BLADE_POWER` `TUNING` `DASH_PHASES` `constructor` `recordPoses` … |
 | [gameplayTransport.js](gameplayTransport.js) | 292 | 서버 소켓과 솔로 Worker가 공유하는 전투 명령 처리 | `attachGameplay` `debugBoss` |
 | [lab.js](lab.js) | 747 | 도감용 적 시뮬 아레나, 메모·피드백·아이디어 파일 입출력 | `readIconBadges` `writeIconBadge` `ICON_BADGES_FILE` `writeName` `writeDescription` `writeBossPattern` `readCoeffs` `writeCoeff` `writeEnemyStat` `readVariantStats` `writeVariantStat` `readPlayerStats` … |
 | [lateBossCombat.js](lateBossCombat.js) | 458 | 후반 보스 공격 패턴과 부위(파츠) 추적 처리 | `createLateBossCombat` `followLateBossPart` `interruptSuture` `onLateBossPartKilled` |

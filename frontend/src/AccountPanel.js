@@ -263,6 +263,21 @@ function GoogleSignIn({clientId, nonce, onSignIn}) {
   </>;
 }
 
+function PixelGoogleIcon() {
+  return <svg viewBox="0 0 8 8" width="16" height="16" shapeRendering="crispEdges" aria-hidden="true" focusable="false">
+    <path fill="#EA4335" d="M2 0h4v1h1v1H3v1H1V1h1z"/>
+    <path fill="#FBBC05" d="M1 2h1v4H1V5H0V3h1z"/>
+    <path fill="#34A853" d="M2 5h1v1h3v2H2V7H1V6h1z"/>
+    <path fill="#4285F4" d="M4 3h4v3H7v1H6V6h1V5H4z"/>
+  </svg>;
+}
+
+function PixelCheckIcon() {
+  return <svg viewBox="0 0 7 6" width="7" height="6" shapeRendering="crispEdges" aria-hidden="true" focusable="false">
+    <path fill="#b7d993" d="M5 0h2v2H6v1H5v1H4v1H3v1H2V5H1V4H0V2h2v1h1V2h1V1h1z"/>
+  </svg>;
+}
+
 function GoogleAccountMenu({clientId, nonce, connected, busy, onSignIn, onSignOut, openRef}) {
   const dialog = useRef(null);
   const [open, setOpen] = useState(false);
@@ -275,16 +290,9 @@ function GoogleAccountMenu({clientId, nonce, connected, busy, onSignIn, onSignOu
     <button type="button" className="lobby-dock-button account-sign-in-trigger" aria-haspopup="dialog"
       aria-expanded={open} aria-label={connected ? 'Google 연결됨, 로그아웃 메뉴 열기' : undefined} disabled={busy}
       onClick={openDialog}>
-      <svg viewBox="0 0 8 8" width="16" height="16" shapeRendering="crispEdges" aria-hidden="true" focusable="false">
-        <path fill="#EA4335" d="M2 0h4v1h1v1H3v1H1V1h1z"/>
-        <path fill="#FBBC05" d="M1 2h1v4H1V5H0V3h1z"/>
-        <path fill="#34A853" d="M2 5h1v1h3v2H2V7H1V6h1z"/>
-        <path fill="#4285F4" d="M4 3h4v3H7v1H6V6h1V5H4z"/>
-      </svg>
+      <PixelGoogleIcon/>
       {connected ? <span className="account-connected">연결됨
-        <svg viewBox="0 0 7 6" width="7" height="6" shapeRendering="crispEdges" aria-hidden="true" focusable="false">
-          <path fill="#b7d993" d="M5 0h2v2H6v1H5v1H4v1H3v1H2V5H1V4H0V2h2v1h1V2h1V1h1z"/>
-        </svg>
+        <PixelCheckIcon/>
       </span> : <span>Google 로그인</span>}
     </button>
     <dialog ref={dialog} className="account-sign-in-dialog" aria-labelledby="account-sign-in-title"
@@ -301,6 +309,48 @@ function GoogleAccountMenu({clientId, nonce, connected, busy, onSignIn, onSignOu
       </form>
     </dialog>
   </>;
+}
+
+export function AccountSettingsRow({account}) {
+  const {id, busy, error, syncError, signOut, retry} = account;
+  const dialog = useRef(null);
+  const [open, setOpen] = useState(false);
+  const openDialog = useCallback(() => {
+    dialog.current.showModal();
+    setOpen(true);
+  }, []);
+  if (!id) return null;
+  return <div className="settings-account">
+    <div className="settings-row">
+      <span className="settings-label settings-account-label">
+        <PixelGoogleIcon/>
+        <span>Google 계정</span>
+        <span className="account-connected">연결됨
+          <PixelCheckIcon/>
+        </span>
+      </span>
+      <button type="button" className="settings-option" aria-haspopup="dialog"
+        aria-expanded={open} disabled={busy} onClick={openDialog}>로그아웃</button>
+    </div>
+    {busy && <span className="settings-account-status" role="status">계정 확인 중…</span>}
+    {error && <span className="settings-account-status" role="status">{error}</span>}
+    {syncError && <div className="settings-account-sync">
+      <span role="status">기록 동기화 대기 중</span>
+      <button type="button" className="settings-option" disabled={busy} onClick={retry}>다시 시도</button>
+    </div>}
+    <dialog ref={dialog} className="account-sign-in-dialog" aria-labelledby="account-sign-out-title"
+      onClose={() => setOpen(false)}
+      onKeyDown={event => { if (event.key === 'Escape') event.stopPropagation(); }}>
+      <h2 id="account-sign-out-title">로그아웃할까요?</h2>
+      <form method="dialog" className="account-dialog-actions">
+        <button type="submit" className="mode-switch-btn">취소</button>
+        <button type="button" className="mode-switch-btn" disabled={busy} onClick={() => {
+          dialog.current.close();
+          signOut();
+        }}>로그아웃</button>
+      </form>
+    </dialog>
+  </div>;
 }
 
 export default function AccountPanel({account, openRef, guestScoreDifficulty}) {

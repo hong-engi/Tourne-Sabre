@@ -20,6 +20,12 @@
 - 프런트는 Jest + React Testing Library를 사용하며 `*.test.js`는 소스 옆에 둔다. 커버리지 기준은 없다. 입력 테스트는 한글 문자의 물리 `KeyboardEvent.code` 값을 다룬다.
 - 실행 요청 시 프런트 1회는 `CI=true npm test --prefix frontend -- --watchAll=false`, 감시 모드는 `npm test --prefix frontend`, 백엔드는 `npm test --prefix backend`를 사용한다. 수동 플레이 검증을 요청받으면 관련 이동·전투·접속 끊김 동작을 확인해 보고한다.
 
+### UI·비주얼 결과 확인
+
+- UI, 레이아웃, 이펙트, 픽셀 아트 등 시각적 결과 확인은 에이전트가 브라우저를 열거나 스크린샷을 찍어 직접 점검하지 않고 사용자에게 맡긴다(토큰 낭비 방지).
+- 작업이 끝나면 필요한 빌드(`frontend-build`)만 확인한 뒤, 변경 사항과 사용자가 확인할 화면·경로만 짧게 안내한다.
+- 사용자가 직접 브라우저 확인이나 스크린샷 캡처를 명시 요청한 경우에만 예외로 수행한다.
+
 ## 로컬 개발과 버전
 
 - 설치는 `npm ci --prefix frontend`, `npm ci --prefix backend`를 사용한다. react-scripts 4이므로 Node 18 이상에서 프런트 명령에 `NODE_OPTIONS=--openssl-legacy-provider`를 설정한다.

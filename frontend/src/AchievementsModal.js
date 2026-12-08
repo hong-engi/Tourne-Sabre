@@ -35,28 +35,34 @@ export function requestOpenAchievements() {
   }
 }
 
-// 업적 두루마리: 위아래 말린 축 사이에 기록 줄이 적힌 양피지.
-export function PixelScrollIcon({ size = 16 }) {
+// 업적 훈장: 붉은 리본에 매달린 금 메달(트로피는 순위표에서 쓴다).
+export function PixelScrollIcon({ size = 32 }) {
   return <img src={META_ICONS.dockAchievements} width={size} height={size} className="meta-px-icon" alt="" aria-hidden="true" />;
 }
 
-export function AchievementsDockButton() {
+export function AchievementsDockButton({ active = false, onSelect }) {
   const [unclaimed, setUnclaimed] = useState(() => getUnclaimedCount());
   useEffect(() => subscribeMeta(snap => setUnclaimed(snap.unclaimedCount || 0)), []);
   return (
     <button
       type="button"
-      className={`lobby-dock-button ach-dock-btn${unclaimed > 0 ? ' is-unclaimed' : ''}`}
-      onClick={requestOpenAchievements}
+      className={`lobby-dock-button ach-dock-btn${unclaimed > 0 ? ' is-unclaimed' : ''}${active ? ' is-active' : ''}`}
+      aria-pressed={active || undefined}
+      onClick={() => (onSelect ? onSelect('achievements') : requestOpenAchievements())}
       title={unclaimed > 0 ? `업적 및 보상 (미수령 ${unclaimed}개)` : '업적 및 보상'}
     >
-      <PixelScrollIcon size={20} />
+      <PixelScrollIcon size={32} />
       <span>업적</span>
+      {unclaimed > 0 && (
+        <span className="lobby-dock-badge" aria-hidden="true">
+          {unclaimed > 9 ? '9+' : unclaimed}
+        </span>
+      )}
     </button>
   );
 }
 
-export function AchievementsModal({ open, onClose }) {
+export function AchievementsModal({ open, onClose, embedded = false }) {
   const [achState, setAchState] = useState(() => getAchievementState());
   const [tab, setTab] = useState('all');
 
@@ -67,6 +73,18 @@ export function AchievementsModal({ open, onClose }) {
       if (snap.achievementState) setAchState(snap.achievementState);
     });
   }, [open]);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKey = e => {
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, onClose]);
 
   if (!open) return null;
 
@@ -88,9 +106,8 @@ export function AchievementsModal({ open, onClose }) {
     return aRank - bRank;
   });
 
-  return (
-    <div className="ach-backdrop" role="dialog" aria-modal="true" aria-label="업적 및 보상">
-      <div className="ach-modal">
+  const modal = (
+    <div className="ach-modal" role="dialog" aria-modal="true" aria-label="업적 및 보상" onClick={e => e.stopPropagation()}>
         <header className="ach-header">
           <div className="ach-title-group">
             <PixelScrollIcon />
@@ -227,6 +244,11 @@ export function AchievementsModal({ open, onClose }) {
           })}
         </div>
       </div>
+  );
+  if (embedded) return modal;
+  return (
+    <div className="ach-backdrop" onClick={onClose}>
+      {modal}
     </div>
   );
 }

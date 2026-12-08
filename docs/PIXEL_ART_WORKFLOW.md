@@ -29,7 +29,7 @@ Tourne-Sabre의 기본 제작 순서는 **사용자가 ChatGPT 웹에서 생성�
 - Python 구현 및 스크립트 인자: `/private/tmp/tourne-pixel-fixer-eval/python/`
 - macOS의 `/tmp/tourne-pixel-fixer-eval/`도 같은 위치를 가리킨다.
 
-Fixer는 Tourne-Sabre 저장소 밖에 설치되어 있다. 임시 경로이므로 사용 전에 폴더 존재 여부를 확인한다. 삭제된 경우 위 GitHub 저장소를 다시 받아 검증한 커밋으로 체크아웃하고 Python 의존성을 설치한다. 설치 위치를 옮기면 이 문서의 경로와 아래 실행 예시도 함께 갱신한다.
+Fixer는 Tourne-Sabre 저장소 밖의 임시 경로에 설치되어 있다. 사용 전에 `python3 tools/pixel/pixel.py doctor`로 확인하고, 없거나 커밋이 다르면 `python3 tools/pixel/pixel.py setup`으로 검증 커밋을 다시 받는다(의존성까지 설치하려면 `--install-deps`). 다른 위치를 쓰려면 `PIXEL_FIXER` 환경 변수를 지정한다. 효과 이미지 계획 항목의 반복 명령은 [자동화 명령](IMAGE_PROCESSING_WORKFLOW.md#자동화-명령)을 따른다.
 
 ```sh
 # Tourne-Sabre 저장소 루트에서 실행
@@ -45,7 +45,7 @@ python3 frontend/art-source/skill-icons/prepare.py /private/tmp/tourne-pixel-fix
 
 ## 4. 픽셀 단위로 직접 마무리하기
 
-Aseprite 같은 픽셀 편집기나 좌표를 지정하는 이미지 처리 스크립트로 수정한다. 재현 가능한 작은 수정에는 스크립트를 사용해도 된다. 먼저 수정 전 파일을 보존하고, 해당 이미지의 정수 픽셀 격자에서 작업한다.
+Aseprite 같은 픽셀 편집기나 좌표를 지정하는 이미지 처리 스크립트로 수정한다. 재현 가능한 작은 수정에는 스크립트를 사용해도 된다. 효과 이미지 계획 항목은 `pixel.py to-aseprite <ID>`로 편집용 `.aseprite`를 만들고, 손본 뒤 `pixel.py from-aseprite <ID>`로 검사·반영한다. Aseprite는 `/opt/homebrew/bin/aseprite` 같은 심볼릭 링크로 실행하면 `gui.xml`을 찾지 못하므로 앱 내부 실행 파일을 쓴다(스크립트가 자동으로 고른다). 먼저 수정 전 파일을 보존하고, 해당 이미지의 정수 픽셀 격자에서 작업한다.
 
 | 문제 | 직접 할 수정 |
 | --- | --- |
@@ -60,6 +60,7 @@ Aseprite 같은 픽셀 편집기나 좌표를 지정하는 이미지 처리 스�
 
 ## 5. 최종 표시 결과 확인하기
 
+- 효과 이미지 계획 항목은 `pixel.py check <ID>`로 규격을 검사하고 `pixel.py preview <ID>`가 만든 한 장으로 확인한다.
 - 32px·40px 실제 크기와 정수 배율 확대본을 함께 확인한다. 칼끝, 교차점, 빈 공간과 픽셀 계단을 비교한다.
 - 캐릭터·검·바닥·스킬바를 함께 놓고 비례, 색, 명암과 스타일이 맞는지 확인한다.
 - 색상 수 ≤16, 이진 알파, 투명 가장자리와 여백을 확인한다. 바닥은 반복 경계도 확인한다.

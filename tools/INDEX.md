@@ -11,7 +11,7 @@
 | [../scripts/reset-scoreboard.js](../scripts/reset-scoreboard.js) | 131 | 운영 스코어보드 점수 보관·순위 내림 초기화 CLI | `loadUri` `publicScores` `verifyTarget` `resetScores` `main` |
 | [../scripts/run-logged.js](../scripts/run-logged.js) | 70 | 프런트 빌드·Git 푸시의 원본 로그 저장과 결과 요약 | `buildFrontend` `runLogged` `readLog` |
 | [codeindex/build.js](codeindex/build.js) | 122 | 디렉터리별 INDEX.md 코드 맵 생성·검사 CLI | `tracked` `symbols` `collect` `render` |
-| [codeindex/descriptions.json](codeindex/descriptions.json) | 193 | 코드 맵의 파일별 한 줄 설명 원본 |  |
+| [codeindex/descriptions.json](codeindex/descriptions.json) | 195 | 코드 맵의 파일별 한 줄 설명 원본 |  |
 | [codeindex/find.js](codeindex/find.js) | 81 | 심볼·id 조회 CLI: 정의(+앞뒤 몇 줄)와 사용처를 길이 제한해 출력 | `grep` `isDefinition` `lines` |
 | [effect-images/app.js](effect-images/app.js) | 443 | 효과 이미지 제작실 웹 UI 클라이언트 스크립트 | `currentItem` `dimensions` `showToast` `updateCopyButtons` `filteredItems` `renderList` `selectItem` `updateNavigation` `applyFilters` `renderProcessedResult` `renderDetail` `moveSelection` … |
 | [effect-images/background.js](effect-images/background.js) | 117 | 이미지 테두리 배경색 플러드필 제거(투명화) 함수 | `keyOutBackground` |
@@ -26,6 +26,8 @@
 | [feedback/index.html](feedback/index.html) | 106 | 스킬·증강 피드백 입력 웹 페이지(포트 3002) |  |
 | [feedback/server.js](feedback/server.js) | 39 | 스킬·증강 피드백 페이지 HTTP 서버와 저장 API | `catalog` |
 | [memo/pending.js](memo/pending.js) | 94 | 미반영 메모 목록을 모든 출처에서 뽑는 읽기 전용 CLI | `readJson` `readJsonl` |
+| [pixel/pixel.py](pixel/pixel.py) | 556 | 픽셀 어셋 파이프라인 CLI: 원본 등록·Fixer 가공·규격 검사·미리보기·Aseprite 왕복 |  |
+| [pixel/sheet-to-aseprite.lua](pixel/sheet-to-aseprite.lua) | 22 | 가로 PNG 시트를 프레임·재생 시간이 있는 .aseprite로 만드는 Aseprite 스크립트 |  |
 | [stats/clientLoader.js](stats/clientLoader.js) | 15 | Node에서 frontend/src ES 모듈(skills.js 등)을 Babel로 변환해 require |  |
 | [stats/dummy-dps.js](stats/dummy-dps.js) | 60 | 구형 PvE 더미 DPS 비교(고정 2스킬+1주문, poses 없음; kit-dps.js로 대체) | `measure` |
 | [stats/kit-dps.js](stats/kit-dps.js) | 217 | 실제 클라이언트 스킬 엔진으로 PvE 빌드(획득 카드 포함 4스킬+2주문)의 서버 더미 DPS 측정 | `measure` `kitOf` `buildRun` |

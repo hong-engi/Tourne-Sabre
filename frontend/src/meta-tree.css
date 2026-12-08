@@ -2,7 +2,7 @@
 .shard-counter {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 10px;
   padding: 4px 8px;
   background: #0d1d16;
   color: #86efac;
@@ -15,6 +15,17 @@
     0 calc(-1 * var(--px)) 0 var(--frame), 0 var(--px) 0 var(--frame),
     calc(-1 * var(--px)) 0 0 var(--frame), var(--px) 0 0 var(--frame),
     inset var(--px) var(--px) 0 var(--hi), inset calc(-1 * var(--px)) calc(-1 * var(--px)) 0 var(--lo);
+}
+
+.shard-counter-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+}
+.shard-counter-item:focus-visible {
+  outline: 2px solid #c4eca6;
+  outline-offset: 2px;
 }
 
 .meta-bottom-bar .shard-counter {
@@ -48,13 +59,16 @@
 .meta-tree-modal {
   position: relative;
   width: min(1160px, 98vw);
-  height: min(780px, 95vh);
+  height: min(760px, 100%);
+  max-height: 100%;
   display: flex;
   flex-direction: column;
   background: #070d12;
   color: #e6f2ec;
   font-family: var(--font-pixel);
   --px: 3px;
+  transform-origin: center bottom;
+  animation: lobby-modal-expand 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
   --frame: #366b52;
   --hi: #86efac22;
   --lo: #04090d;
@@ -62,6 +76,22 @@
     0 calc(-1 * var(--px)) 0 var(--frame), 0 var(--px) 0 var(--frame),
     calc(-1 * var(--px)) 0 0 var(--frame), var(--px) 0 0 var(--frame),
     inset var(--px) var(--px) 0 var(--hi), inset calc(-1 * var(--px)) calc(-1 * var(--px)) 0 var(--lo);
+}
+
+.meta-tree-modal.is-skins {
+  --frame: #e4e4e7;
+  --hi: rgba(255, 255, 255, 0.22);
+  background: #0e0f12;
+  color: #f4f4f5;
+}
+.meta-tree-modal.is-skins .meta-close-btn {
+  --frame: #d4d4d8;
+  --hi: rgba(255, 255, 255, 0.2);
+  background: #18191f;
+  color: #ffffff;
+}
+.meta-tree-modal.is-skins .meta-bottom-bar {
+  background-image: linear-gradient(90deg, rgba(255, 255, 255, 0.28) 50%, transparent 0);
 }
 
 .meta-constellation-wrap {
@@ -92,6 +122,7 @@
 
 .meta-branch-header {
   position: absolute;
+  z-index: 1;
   white-space: nowrap;
   display: flex;
   flex-direction: column;
@@ -100,6 +131,14 @@
   padding-bottom: 4px;
   border-bottom: 2px solid currentColor;
   text-shadow: 2px 2px 0 #000;
+}
+
+.meta-branch-header.is-stacked {
+  gap: 2px;
+}
+
+.meta-branch-header.is-stacked .meta-branch-header-row {
+  gap: 4px;
 }
 
 .meta-px-icon,
@@ -653,8 +692,9 @@
 
 .contract-stage {
   position: relative;
-  width: min(100cqw, calc(100cqh * 1000 / 620));
-  height: min(100cqh, calc(100cqw * 620 / 1000));
+  z-index: 1;
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
 }
 
 .contract-core,
@@ -816,7 +856,23 @@
 @media (max-width: 860px), (max-height: 560px) {
   .meta-tree-backdrop { padding: 4px; }
   .meta-tree-modal { width: 100%; height: 100%; --px: 2px; }
-  .meta-constellation-wrap { overflow: hidden; }
+  .meta-tree-modal.is-skins {
+  --frame: #e4e4e7;
+  --hi: rgba(255, 255, 255, 0.22);
+  background: #0e0f12;
+  color: #f4f4f5;
+}
+.meta-tree-modal.is-skins .meta-close-btn {
+  --frame: #d4d4d8;
+  --hi: rgba(255, 255, 255, 0.2);
+  background: #18191f;
+  color: #ffffff;
+}
+.meta-tree-modal.is-skins .meta-bottom-bar {
+  background-image: linear-gradient(90deg, rgba(255, 255, 255, 0.28) 50%, transparent 0);
+}
+
+.meta-constellation-wrap { overflow: hidden; }
   .meta-constellation-stage { min-width: 0; min-height: 0; }
   .meta-node-anchor { transform: translate(-50%, -50%) scale(0.7); }
   .meta-px-icon,
@@ -864,6 +920,7 @@
 }
 
 .meta-branch-header-title { font-size: 10px; }
+  .meta-branch-emblem { width: 12px; height: 12px; }
 }
 
 /* 좁거나 낮은 화면: 계약판도 스크롤 없이 한 화면에 담는다. */
@@ -891,8 +948,11 @@
 /* 세로 휴대폰 화면: 목록을 위 두 칸 격자로, 서약진을 아래에 세로로 쌓는다. */
 @media (orientation: portrait) and (max-width: 860px) {
   .contract-board { flex-direction: column; }
-  .contract-inventory { flex: none; box-shadow: 0 3px 0 #142029; }
+  .contract-inventory { flex: none; box-shadow: 0 3px 0 #142029; padding: 6px 8px; gap: 5px; }
   .contract-inventory-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: visible; }
   .contract-stage-wrap { min-height: 0; }
-  .contract-core, .contract-socket-anchor { scale: 0.56; }
+  .contract-core, .contract-socket-anchor { scale: 0.72; }
+}
+@media (orientation: portrait) and (max-width: 400px) {
+  .contract-core, .contract-socket-anchor { scale: 0.62; }
 }

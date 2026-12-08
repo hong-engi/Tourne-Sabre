@@ -52619,8 +52619,8 @@
     "asset_type": "icon",
     "priority": "A",
     "frame_size": [
-      16,
-      16
+      24,
+      24
     ],
     "frames": 4,
     "columns": 4,
@@ -52628,8 +52628,8 @@
     "mode": "variants",
     "duration_ms": 0,
     "sheet_size": [
-      64,
-      16
+      96,
+      24
     ],
     "source_request_size": [
       2048,
@@ -52683,15 +52683,15 @@
       "output": "processed/688-lobby-growth-dock-icons.png",
       "preview": "previews/688-lobby-growth-dock-icons.gif",
       "frame_size": [
-        16,
-        16
+        24,
+        24
       ],
       "frames": 4,
       "columns": 4,
       "rows": 1,
       "sheet_size": [
-        64,
-        16
+        96,
+        24
       ],
       "status": "가공 완료",
       "source": "sources/688-lobby-growth-dock-icons.png"

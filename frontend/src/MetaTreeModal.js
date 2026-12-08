@@ -9,6 +9,7 @@ import SkinCarousel from './SkinCarousel';
 import { META_ICONS, META_BRANCH_EMBLEMS, META_NODE_ICONS } from './metaArt';
 import './meta-tree.css';
 import { formatAmount } from './almighty';
+import { installDescTip } from './DescriptionText';
 const {
   META_NODES,
   NODE_MAP,
@@ -175,20 +176,23 @@ export function PixelEssenceIcon({ size = 16 }) {
   return <img src={META_ICONS.essence} width={size} height={size} className="meta-px-icon" alt="" aria-hidden="true" />;
 }
 
-export function PixelTreeIcon({ size = 16 }) {
+export function PixelTreeIcon({ size = 32 }) {
   return <img src={META_ICONS.dockTree} width={size} height={size} className="meta-px-icon" alt="" aria-hidden="true" />;
 }
 
-export function PixelContractsIcon({ size = 14 }) {
+export function PixelContractsIcon({ size = 32 }) {
   return <img src={META_ICONS.dockContracts} width={size} height={size} className="meta-px-icon" alt="" aria-hidden="true" />;
 }
 
-export function PixelSkinsIcon({ size = 14 }) {
+export function PixelSkinsIcon({ size = 32 }) {
   return <img src={META_ICONS.dockSkins} width={size} height={size} className="meta-px-icon" alt="" aria-hidden="true" />;
 }
 
 export function ShardCounter({ className = '', value }) {
   const [wallet, setWallet] = useState(() => (value != null ? value : getWallet()));
+  useEffect(() => {
+    installDescTip();
+  }, []);
   useEffect(() => {
     if (value != null) {
       setWallet(typeof value === 'number' ? { shards: value, seals: 0, essences: 0 } : value);
@@ -198,55 +202,57 @@ export function ShardCounter({ className = '', value }) {
   }, [value]);
   const w = typeof wallet === 'number' ? { shards: wallet, seals: 0, essences: 0 } : (wallet || { shards: 0, seals: 0, essences: 0 });
   return (
-    <span className={`shard-counter ${className}`.trim()} title="에메랄드 결정 · 보스 인장 · 초월 정수">
-      <PixelShardIcon /><span>{formatAmount(w.shards)}</span>
-      <PixelSealIcon /><span>{formatAmount(w.seals)}</span>
-      <PixelEssenceIcon /><span>{formatAmount(w.essences)}</span>
+    <span className={`shard-counter ${className}`.trim()}>
+      <span className="shard-counter-item" data-tip="에메랄드 결정" data-effect-detail="" tabIndex={0}>
+        <PixelShardIcon /><span>{formatAmount(w.shards)}</span>
+      </span>
+      <span className="shard-counter-item" data-tip="보스 인장" data-effect-detail="" tabIndex={0}>
+        <PixelSealIcon /><span>{formatAmount(w.seals)}</span>
+      </span>
+      <span className="shard-counter-item" data-tip="초월 정수" data-effect-detail="" tabIndex={0}>
+        <PixelEssenceIcon /><span>{formatAmount(w.essences)}</span>
+      </span>
     </span>
   );
 }
 
-let pendingOpenMetaTree = false;
-export function requestOpenMetaTree() {
-  pendingOpenMetaTree = true;
-  if (typeof window !== 'undefined') window.dispatchEvent(new Event('open-meta-tree'));
+let pendingOpenMetaTree = null;
+export function requestOpenMetaTree(view = 'tree') {
+  pendingOpenMetaTree = view;
+  if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
+    window.dispatchEvent(new CustomEvent('open-meta-tree', { detail: { view } }));
+  }
 }
 
-function MetaViewDockButton({ view, icon, listen }) {
-  const [open, setOpen] = useState(() => {
-    if (!listen || !pendingOpenMetaTree) return false;
-    pendingOpenMetaTree = false;
-    return true;
-  });
-  useEffect(() => {
-    if (!listen) return undefined;
-    const onOpen = () => {
-      pendingOpenMetaTree = false;
-      setOpen(true);
-    };
-    window.addEventListener('open-meta-tree', onOpen);
-    return () => window.removeEventListener('open-meta-tree', onOpen);
-  }, [listen]);
+export function consumePendingMetaTree() {
+  const v = pendingOpenMetaTree;
+  pendingOpenMetaTree = null;
+  return v;
+}
+
+function MetaViewDockButton({ view, icon, active = false, onSelect }) {
   return (
-    <>
-      <button type="button" className="lobby-dock-button" onClick={() => setOpen(true)}>
-        {icon}<span>{META_VIEW_LABELS[view]}</span>
-      </button>
-      {open && <MetaTreeModal view={view} onClose={() => setOpen(false)} />}
-    </>
+    <button
+      type="button"
+      className={`lobby-dock-button${active ? ' is-active' : ''}`}
+      aria-pressed={active || undefined}
+      onClick={() => (onSelect ? onSelect(view) : requestOpenMetaTree(view))}
+    >
+      {icon}<span>{META_VIEW_LABELS[view]}</span>
+    </button>
   );
 }
 
-export function MetaTreeDockButton() {
-  return <MetaViewDockButton view="tree" icon={<PixelTreeIcon size={20} />} listen />;
+export function MetaTreeDockButton(props) {
+  return <MetaViewDockButton view="tree" icon={<PixelTreeIcon size={32} />} {...props} />;
 }
 
-export function MetaContractsDockButton() {
-  return <MetaViewDockButton view="contracts" icon={<PixelContractsIcon size={20} />} />;
+export function MetaContractsDockButton(props) {
+  return <MetaViewDockButton view="contracts" icon={<PixelContractsIcon size={32} />} {...props} />;
 }
 
-export function MetaSkinsDockButton() {
-  return <MetaViewDockButton view="skins" icon={<PixelSkinsIcon size={20} />} />;
+export function MetaSkinsDockButton(props) {
+  return <MetaViewDockButton view="skins" icon={<PixelSkinsIcon size={32} />} {...props} />;
 }
 
 function CostTag({ cost, wallet }) {
@@ -369,13 +375,41 @@ function viewPoint(p, portrait) {
   return portrait ? [(620 - p[1]) / 620, p[0] / 1000] : [p[0] / 1000, p[1] / 620];
 }
 const pct = v => `${v * 100}%`;
-// 성운 이름표: 가로는 위쪽 가운데, 세로는 오른쪽 끝에 붙인다.
-function branchHeaderStyle(x, y, portrait, color, liftPx) {
-  if (portrait) return { right: '6px', top: pct(x / 1000), transform: 'translateY(-50%)', alignItems: 'flex-end', color };
-  return { left: pct(x / 1000), top: liftPx ? `calc(${pct(y / 620)} - ${liftPx}px)` : pct(y / 620), transform: 'translateX(-50%)', alignItems: 'center', color };
+const BRANCH_HEADERS = [
+  {
+    id: 'power',
+    roman: 'I.',
+    title: '도전의 성운',
+    color: '#f5c97a',
+    emblem: META_BRANCH_EMBLEMS.power,
+    landscape: { left: '15%', top: '3%', transform: 'translateX(-50%)', alignItems: 'center' },
+    portrait: { left: '10px', top: '10px', alignItems: 'flex-start' },
+  },
+  {
+    id: 'tempo',
+    roman: 'II.',
+    title: '변칙의 성운',
+    color: '#6ee7b7',
+    emblem: META_BRANCH_EMBLEMS.tempo,
+    portraitStack: true,
+    landscape: { left: '48%', top: '3%', transform: 'translateX(-50%)', alignItems: 'center' },
+    portrait: { right: '8px', top: '41%', transform: 'translateY(-50%)', alignItems: 'flex-end' },
+  },
+  {
+    id: 'fortune',
+    roman: 'III.',
+    title: '운명의 성운',
+    color: '#d8b4fe',
+    emblem: META_BRANCH_EMBLEMS.fortune,
+    landscape: { left: '82%', top: '3%', transform: 'translateX(-50%)', alignItems: 'center' },
+    portrait: { right: '10px', bottom: '10px', alignItems: 'flex-end' },
+  },
+];
+function branchHeaderStyle(header, portrait) {
+  return { ...(portrait ? header.portrait : header.landscape), color: header.color };
 }
 
-export default function MetaTreeModal({ onClose, view = 'tree' }) {
+export default function MetaTreeModal({ onClose, view = 'tree', embedded = false }) {
   const [wallet, setWallet] = useState(() => getWallet());
   const [metaState, setMetaState] = useState(() => getMetaState());
   const tab = view;
@@ -493,9 +527,8 @@ export default function MetaTreeModal({ onClose, view = 'tree' }) {
     };
   }, [tab, selPos, popoverGap, portrait]);
 
-  return (
-    <div className="meta-tree-backdrop" onClick={onClose}>
-      <section className="meta-tree-modal" role="dialog" aria-modal="true" aria-label={META_VIEW_LABELS[tab]} onClick={e => e.stopPropagation()}>
+  const modal = (
+    <section className={`meta-tree-modal${tab === 'skins' ? ' is-skins' : ''}`} role="dialog" aria-modal="true" aria-label={META_VIEW_LABELS[tab]} onClick={e => e.stopPropagation()}>
         <button type="button" className="meta-close-btn" onClick={onClose} aria-label="닫기" title="닫기">
           <PixelCloseIcon />
         </button>
@@ -530,24 +563,24 @@ export default function MetaTreeModal({ onClose, view = 'tree' }) {
                 })
               )} />
 
-              <div className="meta-branch-header" style={branchHeaderStyle(279, 18.6, portrait, '#f5c97a')}>
-                <span className="meta-branch-header-row">
-                  <img src={META_BRANCH_EMBLEMS.power} width={16} height={16} className="meta-branch-emblem" alt="" aria-hidden="true" />
-                  <span className="meta-branch-header-title">I. 도전의 성운</span>
-                </span>
-              </div>
-              <div className="meta-branch-header" style={branchHeaderStyle(560, 18.6, portrait, '#6ee7b7')}>
-                <span className="meta-branch-header-row">
-                  <img src={META_BRANCH_EMBLEMS.tempo} width={16} height={16} className="meta-branch-emblem" alt="" aria-hidden="true" />
-                  <span className="meta-branch-header-title">II. 변칙의 성운</span>
-                </span>
-              </div>
-              <div className="meta-branch-header" style={branchHeaderStyle(NODE_POS.unlock_field_events[0], NODE_POS.unlock_field_events[1], portrait, '#d8b4fe', 64)}>
-                <span className="meta-branch-header-row">
-                  <img src={META_BRANCH_EMBLEMS.fortune} width={16} height={16} className="meta-branch-emblem" alt="" aria-hidden="true" />
-                  <span className="meta-branch-header-title">III. 운명의 성운</span>
-                </span>
-              </div>
+              {BRANCH_HEADERS.map(header => {
+                const stacked = portrait && header.portraitStack;
+                return (
+                  <div
+                    key={header.id}
+                    className={`meta-branch-header${stacked ? ' is-stacked' : ''}`}
+                    style={branchHeaderStyle(header, portrait)}
+                  >
+                    <span className="meta-branch-header-row">
+                      <img src={header.emblem} width={16} height={16} className="meta-branch-emblem" alt="" aria-hidden="true" />
+                      <span className="meta-branch-header-title">
+                        {stacked ? header.roman : `${header.roman} ${header.title}`}
+                      </span>
+                    </span>
+                    {stacked && <span className="meta-branch-header-title">{header.title}</span>}
+                  </div>
+                );
+              })}
 
               {META_NODES.map(node => {
                 const pos = NODE_POS[node.id];
@@ -698,7 +731,12 @@ export default function MetaTreeModal({ onClose, view = 'tree' }) {
             </div>
           )}
         </footer>
-      </section>
+    </section>
+  );
+  if (embedded) return modal;
+  return (
+    <div className="meta-tree-backdrop" onClick={onClose}>
+      {modal}
     </div>
   );
 }

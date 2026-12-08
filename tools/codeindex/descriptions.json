@@ -166,6 +166,8 @@
   "tools/effect-images/index.html": "효과 이미지 제작실 웹 UI 페이지 골격",
   "tools/effect-images/originals.js": "효과 이미지 원본 파일 경로 안전 조회",
   "tools/effect-images/package.json": "효과 이미지 도구 패키지 정의와 실행 스크립트",
+  "tools/pixel/pixel.py": "픽셀 어셋 파이프라인 CLI: 원본 등록·Fixer 가공·규격 검사·미리보기·Aseprite 왕복",
+  "tools/pixel/sheet-to-aseprite.lua": "가로 PNG 시트를 프레임·재생 시간이 있는 .aseprite로 만드는 Aseprite 스크립트",
   "tools/effect-images/server.js": "효과 이미지 제작실 로컬 HTTP 서버(목록·원본·계획)",
   "tools/feedback/feedback.json": "스킬·증강 피드백 저장 데이터(항목별 메모)",
   "tools/feedback/index.html": "스킬·증강 피드백 입력 웹 페이지(포트 3002)",

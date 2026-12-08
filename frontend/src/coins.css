@@ -1,36 +1,41 @@
 /* Lobby wallet and the secret-code reward shower (CoinShower.js). */
 .lobby-currencies {
   position: absolute;
-  bottom: calc(100% + 6px);
+  bottom: calc(100% + 8px);
   left: 0;
   width: fit-content;
   max-width: 100%;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 12px;
+  gap: 6px 14px;
   color: #dbc486;
   font: 700 clamp(14px, 4.5vw, 18px)/1 var(--font-pixel);
   font-variant-numeric: tabular-nums;
 }
 .lobby-card-entering .lobby-currencies { display: none; }
 .lobby-currencies .shard-counter {
-  gap: 5px;
+  gap: 14px;
   padding: 0;
   background: transparent;
   box-shadow: none;
   color: inherit;
   font: inherit;
 }
-.lobby-currencies .shard-counter > span:not(:last-child) { margin-inline-end: 7px; }
-.lobby-currencies .shard-counter > svg,
-.lobby-currencies .shard-counter > img,
-.coin-counter-icon { flex: none; width: 16px; height: 16px; }
+.lobby-currencies .shard-counter-item { gap: 6px; }
+.lobby-currencies .shard-counter-item > svg,
+.lobby-currencies .shard-counter-item > img,
+.coin-counter-icon { flex: none; width: clamp(20px, 5.5vw, 24px); height: clamp(20px, 5.5vw, 24px); }
 .coin-counter {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
+  cursor: pointer;
   image-rendering: pixelated;
+}
+.coin-counter:focus-visible {
+  outline: 2px solid #c4eca6;
+  outline-offset: 2px;
 }
 .coin-counter-value { display: inline-block; min-width: 1ch; font-variant-numeric: tabular-nums; }
 .coin-counter-bump { animation: coin-counter-bump 420ms ease-out; }

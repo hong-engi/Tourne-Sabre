@@ -41,12 +41,12 @@ function plotRing(ctx, cx, cy, rx, ry, dash, part) {
 // lines: { x1, y1, x2, y2, color, thick, dash, alpha }, rings: { cx, cy, r, color, dash } — 좌표는 1000×620 기준.
 // delay·dur(ms)가 있으면 처음 그릴 때 그 시간에 맞춰 선을 시작점부터 이어 그린다.
 // portrait면 판을 눕혀 (x, y) → (620 - y, x), 620×1000 기준으로 그린다.
-export function PixelLinks({ lines, rings, portrait }) {
+export function PixelLinks({ lines, rings, portrait, viewW = VIEW_W, viewH = VIEW_H }) {
   const canvasRef = useRef(null);
   const sizeRef = useRef(null);
-  const key = JSON.stringify([lines, rings, !!portrait]);
-  const dataRef = useRef({ lines, rings, portrait });
-  dataRef.current = { lines, rings, portrait };
+  const key = JSON.stringify([lines, rings, !!portrait, viewW, viewH]);
+  const dataRef = useRef({ lines, rings, portrait, viewW, viewH });
+  dataRef.current = { lines, rings, portrait, viewW, viewH };
   const revealRef = useRef(null);
 
   const draw = () => {
@@ -56,8 +56,10 @@ export function PixelLinks({ lines, rings, portrait }) {
     const w = canvas.width, h = canvas.height;
     const data = dataRef.current;
     const turned = !!data.portrait;
-    const vw = turned ? VIEW_H : VIEW_W, vh = turned ? VIEW_W : VIEW_H;
-    const px = (x, y) => Math.round(((turned ? VIEW_H - y : x) / vw) * (w - 1));
+    const baseW = data.viewW || VIEW_W;
+    const baseH = data.viewH || VIEW_H;
+    const vw = turned ? baseH : baseW, vh = turned ? baseW : baseH;
+    const px = (x, y) => Math.round(((turned ? baseH - y : x) / vw) * (w - 1));
     const py = (x, y) => Math.round(((turned ? x : y) / vh) * (h - 1));
     ctx.clearRect(0, 0, w, h);
     const elapsed = revealRef.current == null ? Infinity : performance.now() - revealRef.current;

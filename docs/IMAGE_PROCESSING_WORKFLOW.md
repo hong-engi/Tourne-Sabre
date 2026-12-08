@@ -44,6 +44,25 @@ node tools/effect-images/server.js
 
 현재 Web UI는 **목록·레퍼런스·프롬프트를 확인하고 복사·다운로드하며, 가공 결과 GIF를 보고 완성 PNG를 받는 도구**입니다. 원본 업로드, 자동 변환, 적용 완료 처리는 아직 웹 화면의 기능이 아닙니다. 원본 보존·가공·상태 갱신은 에이전트가 파일과 가공 스크립트로 수행합니다.
 
+## 자동화 명령
+
+반복 단계는 `tools/pixel/pixel.py`로 실행한다. 대화에서 같은 과정을 다시 작성하거나 파일을 하나씩 열어 검사하지 않는다. 아무 `python3`로 실행해도 된다. 스크립트가 의존성을 갖춘 인터프리터, Fixer, Aseprite 앱 경로를 직접 찾는다. ID는 `601-gatekeeper-mace-attack`처럼 전체 ID로 적거나 앞 번호 `601`만 적어도 된다.
+
+| 명령 | 하는 일 |
+| --- | --- |
+| `python3 tools/pixel/pixel.py doctor` | Python 의존성, Fixer 경로·검증 커밋, Aseprite 실행 파일 확인 |
+| `… setup [--install-deps]` | Fixer가 없으면 검증 커밋으로 다시 받고, 필요하면 의존성 설치 |
+| `… run 601=~/Downloads/원본.png` | 원본 등록 → 가공 → 검사 → 미리보기 → `.aseprite` 저장을 한 번에 |
+| `… ingest ID=PATH …` | 받은 PNG를 `sources/<ID>.png`에 바이트 그대로 보존하고 SHA-256·원래 파일명 기록. 다른 원본이 있으면 `--replace` 시 `sources/replaced/`로 옮김 |
+| `… process ID …` | `prepare_downloads.py --received`로 가공. Aseprite에서 손본 항목은 `--force` 없이는 거부 |
+| `… check ID …` / `check --all` | 시트 크기, 16색, 이진 알파, 빈 프레임을 검사하고 셀 가장자리 닿음은 경고. 문제만 한 줄씩 출력 |
+| `… check 경로.png --frame-size 32x32` | manifest 밖의 PNG 검사 |
+| `… preview ID …` | 확대 프레임·1배 시트·아이콘 32/40px를 한 장에 모은 PNG 경로를 출력 |
+| `… to-aseprite ID …` / `to-aseprite --all` | 완성 시트를 프레임·재생 시간이 있는 `aseprite/<ID>.aseprite`로 저장. 왕복 결과가 픽셀 단위로 같을 때만 남김. 이미 있으면 `--overwrite` 없이는 유지하며, `run`은 새로 가공한 항목을 항상 다시 씀 |
+| `… from-aseprite ID …` | Aseprite에서 손본 파일을 검사한 뒤 `processed/<ID>.png`에 무손실 팔레트 PNG로 저장하고 `processing-metadata.json`에 `aseprite_edit` 기록 |
+
+가공된 모든 항목의 편집용 `.aseprite`는 `effect-image-plan/aseprite/`에 있다. 검사 결과를 확인할 때는 `preview`가 만든 한 장만 본다. 게임 연결과 manifest 밖 세트(스킬 아이콘 등)의 개별 `prepare.py`는 자동화 범위가 아니다.
+
 ## 작업 순서
 
 1. **항목 확인**: Web UI에서 대상 ID, 실제 사용자·적용 대상, 최종 셀 크기, 프레임 수·배열, 현재 상태를 확인합니다. 기존 이미지를 편집해 해결할 수 있는지도 먼저 판단합니다.

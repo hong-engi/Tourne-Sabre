@@ -809,7 +809,7 @@ h1 em { font-style: normal; }
 .lobby-dock {
   --frame: #77968e;
   display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin-top: 16px; padding: 5px 8px; background: #101d2373;
+  margin-top: 16px; padding: 5px 8px; background: #0d181f;
   box-shadow: 0 -2px 0 var(--frame), 0 2px 0 var(--frame), -2px 0 0 var(--frame), 2px 0 0 var(--frame);
 }
 .lobby-dock .lobby-dock-button {

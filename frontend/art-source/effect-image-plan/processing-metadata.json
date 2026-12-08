@@ -65135,14 +65135,14 @@
     ],
     "edits": [],
     "frame_size": [
-      16,
-      16
+      24,
+      24
     ],
     "frames_count": 4,
     "colors": 16,
     "sheet_size": [
-      64,
-      16
+      96,
+      24
     ],
     "mode": "variants",
     "runtime_connected": true

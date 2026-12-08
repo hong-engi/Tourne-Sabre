@@ -357,7 +357,7 @@ export function ModeRecommendation({kind, onEnable, onSkip}) {
 
 export default function SettingsMenu({onBack, nickname, onNicknameChange, nicknameSaved = true, savingNickname, nicknameSaveFailed,
   lowSpec = false, onLowSpecChange, controlMode, onControlModeChange, touchMoveMode = 'joystick', onTouchMoveModeChange,
-  spellAuto, onSpellAutoChange, recommendations = [], onDismissRecommendation, tutorialAction}) {
+  spellAuto, onSpellAutoChange, recommendations = [], onDismissRecommendation, tutorialAction, accountSection}) {
   const [nicknameDraft, setNicknameDraft] = useState(nickname);
   useEffect(() => setNicknameDraft(nickname), [nickname]);
   const trimmedNickname = nicknameDraft?.trim();
@@ -421,5 +421,6 @@ export default function SettingsMenu({onBack, nickname, onNicknameChange, nickna
     </div>
     {controlMode === 'touch' && <TouchMoveSelector mode={touchMoveMode} onChange={onTouchMoveModeChange}/>}
     {tutorialAction}
+    {accountSection}
   </div>;
 }

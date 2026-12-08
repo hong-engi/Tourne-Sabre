@@ -2,6 +2,7 @@ import React, {useEffect, useRef, useState} from 'react';
 import {createPortal} from 'react-dom';
 import {addCoins, getCoins, subscribeCoins} from './coins';
 import {PixelEssenceIcon, PixelSealIcon, PixelShardIcon} from './MetaTreeModal';
+import {installDescTip} from './DescriptionText';
 import {formatAmount} from './almighty';
 import './coins.css';
 const {addCurrencies} = require('./metaStore');
@@ -80,11 +81,12 @@ export function CoinCounter() {
   const [coins, setCoins] = useState(getCoins);
   const [bump, setBump] = useState(0);
   useEffect(() => {
+    installDescTip();
     const unsubscribe = subscribeCoins(setCoins, () => setBump(n => n + 1));
     setCoins(getCoins());
     return unsubscribe;
   }, []);
-  return <div className="coin-counter" role="status" aria-label={`보유 코인 ${formatAmount(coins)}개`}>
+  return <div className="coin-counter" role="status" aria-label={`보유 코인 ${formatAmount(coins)}개`} data-tip="코인" data-effect-detail="" tabIndex={0}>
     <CoinIcon className="coin-counter-icon"/>
     <span key={bump} className={bump ? 'coin-counter-value coin-counter-bump' : 'coin-counter-value'}>{formatAmount(coins)}</span>
   </div>;
