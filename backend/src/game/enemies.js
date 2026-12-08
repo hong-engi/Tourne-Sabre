@@ -49,7 +49,7 @@ const MITE_HOP_MS=380,MITE_DRAG=4.2,MITE_BURST=2.2;
 // speed up with distance (CATCHUP_FROM -> x CATCHUP_MAX at +CATCHUP_SPAN),
 // never faster than CATCHUP_CAP unless their own speed already is.
 const REGULAR_PACE=1.2,CATCHUP_FROM=450,CATCHUP_SPAN=450,CATCHUP_MAX=2,CATCHUP_CAP=380;
-const RING_WAVE_EVERY_MS=30000,RING_WAVE_FIRST_MS=15000,RING_WAVE_WARN_MS=1000,RING_WAVE_R=470,RING_WAVE_SIZE=6,RING_WAVE_GAP=2;
+const RING_WAVE_EVERY_MS=30000,RING_WAVE_FIRST_MS=15000,RING_WAVE_LEAD_MS=1000,RING_WAVE_R=470,RING_WAVE_SIZE=6,RING_WAVE_GAP=2;
 // Crowd spreading for ordinary PvE enemies. Each one keeps a fixed flank side
 // and slants its chase by up to FLANK_MAX radians while far (fading to a
 // straight line by FLANK_FADE_DIST) so a pack arrives from different angles
@@ -2822,15 +2822,9 @@ class EnemyArena {
         goal:kind==='rush'?(this.fieldRushCount++===0?14:18):kind==='convoy'?3:0};
       if (kind==='ward') {
         this.nextRingWave=(this.nextRingWave??now)+5000;
-        if (this.ringWave) {
-          this.ringWave.at+=5000;
-          for (const h of this.hazards) if (h.sourceId==='ringWave') {h.armAt+=5000;h.until+=5000;}
-        }
+        if (this.ringWave) this.ringWave.at+=5000;
       }
-      if (kind==='rush'&&this.ringWave) {
-        this.ringWave=null;
-        this.cancelHazards('ringWave',()=>true);
-      }
+      if (kind==='rush') this.ringWave=null;
     }
     const event=this.fieldEvent;
     if (!event) return;
@@ -2871,12 +2865,8 @@ class EnemyArena {
     player.fieldWardUntil=now+10000;
     this.finishFieldEvent(id,now);
   }
-  // Encirclement wave: mark a ring of spots with one gap, then fill them.
   stepRingWave(players,level,now,bossUp){
-    if (this.ringWave&&this.ringWave.level!==level) {
-      this.ringWave=null;
-      this.cancelHazards('ringWave',()=>true);
-    }
+    if (this.ringWave&&this.ringWave.level!==level) this.ringWave=null;
     if (this.ringWave&&now>=this.ringWave.at) {
       const w=this.ringWave;this.ringWave=null;
       const player=players.find(p=>String(p._id)===w.playerId)||players[0];
@@ -2903,9 +2893,8 @@ class EnemyArena {
       const pool=chasers.length&&this.random()<.5?chasers:open;
       const type=pool[Math.floor(this.random()*pool.length)];
       spots.push({x,y,type});
-      this.addHazard({id:'ringWave',type:'ringWave'},{kind:'circle',x,y,r:(TYPES[type].r||20)+10,armAt:now+RING_WAVE_WARN_MS,until:now+RING_WAVE_WARN_MS,damage:0,telegraph:true});
     }
-    if (spots.length) this.ringWave={at:now+RING_WAVE_WARN_MS,playerId:String(player._id),level,spots};
+    if (spots.length) this.ringWave={at:now+RING_WAVE_LEAD_MS,playerId:String(player._id),level,spots};
   }
   aroundPlayer(player,d,pad=40){
     let best=null,bestD=-1;

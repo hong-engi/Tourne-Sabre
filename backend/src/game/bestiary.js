@@ -840,7 +840,6 @@ const AI={
         e.phase='hunt';e.nextAttack=now+9000;
         const a=Math.atan2(e.y-c.p.y,e.x-c.p.x),x=clamp(c.p.x+Math.cos(a)*520,-edgeOf(A,150),edgeOf(A,150)),y=clamp(c.p.y+Math.sin(a)*520,-edgeOf(A,150),edgeOf(A,150));
         e.arriveAt=now+1300;e.arriveX=x;e.arriveY=y;
-        A.addHazard(e,{kind:'circle',x,y,r:60,armAt:now+1300,until:now+1300,damage:0,marker:true});
       }
       return;
     }
@@ -1767,7 +1766,6 @@ const AI={
         if (enraged) for (const side of [-1,1]) {
           if (turrets.length>=2||turrets.some(t=>t.side===side)) continue;
           const a=e.facing+side*1.1,lim=edgeOf(A,150),tx=clamp(e.x+Math.cos(a)*120,-lim,lim),ty=clamp(e.y+Math.sin(a)*120,-lim,lim);
-          A.addHazard(e,{kind:'circle',x:tx,y:ty,r:24,armAt:now+400,until:now+400,damage:0,marker:true});
           const t=A.spawnPart(e,'forgeTurret',{x:tx,y:ty},now);
           t.side=side;t.expireAt=now+14000;t.nextShot=now+900;turrets.push(t);
         }
@@ -2011,7 +2009,6 @@ const AI={
           const point=A.bossDestination(e,e.x+Math.cos(a)*340,e.y+Math.sin(a)*340,16);
           if(Math.hypot(point.x-c.p.x,point.y-c.p.y)<200||e.eggPoints.some(p=>Math.hypot(point.x-p.x,point.y-p.y)<55))continue;
           e.eggPoints.push(point);
-          A.addHazard(e,{kind:'circle',...point,r:22,armAt:e.eggDropAt,until:e.eggDropAt,telegraph:true,art:'rootBog'});
           break;
         }
       }
