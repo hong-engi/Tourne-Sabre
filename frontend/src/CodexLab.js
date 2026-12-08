@@ -489,7 +489,7 @@ function CodexArena({related,onSelect,item,nameOf,onClose,onStep,canStep,feedbac
         addEffect('shield',me.pos,nameOfRef.current(id));
       }
       if(id==='heal')addEffect('heal',me.pos,nameOfRef.current(id));
-      if(['ignite','exhaust','smite','heal'].includes(id))pendingSpells.current.push(id);
+      if(['ignite','exhaust','heal'].includes(id))pendingSpells.current.push(id);
       return id;
     };
     meRef.current.cast=cast;

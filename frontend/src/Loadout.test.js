@@ -14,8 +14,8 @@ test('swapping a skill that sits on another key trades the two keys',()=>{
   expect(new Set(spells).size).toBe(spells.length);
 });
 test('saved loadouts are validated when read back',()=>{
-  saveLoadout({skills:[],spells:['ignite','smite']});
-  expect(loadLoadout().spells).toEqual(['ignite','smite']);
+  saveLoadout({skills:[],spells:['ignite','exhaust']});
+  expect(loadLoadout().spells).toEqual(['ignite','exhaust']);
   window.localStorage.setItem('tourne-sabre-loadout','{"skills":["dash","dash","x","y"],"spells":["nope"]}');
   expect(loadLoadout().spells).toEqual(DEFAULT_SPELLS);
 });

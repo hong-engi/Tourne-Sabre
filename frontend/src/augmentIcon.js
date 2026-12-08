@@ -82,6 +82,7 @@ import anomalyDevour from './assets/pixel/augments/359-augment-hud-anomaly-devou
 import anomalyTamer from './assets/pixel/skills/decoy.png';
 
 import mirrorGuard from './assets/pixel/skills/mirror-shield.png';
+import smite from './assets/pixel/skills/smite.png';
 const rules=require('./gameRules');
 
 const augmentArt={
@@ -95,7 +96,7 @@ const augmentArt={
   endlessDance,fourBreaths,glance,grudge,killChain,nearMiss,
   nebula,pacifistCounter,risingFervor,scarCollector,scratchTicket,selfDestruct,
   timeLoop,toughen,turnEconomy,wildCardSpell,oneStrikeKill,reverseChainReset,jackpotOverdrive,
-  eraserSword,tightrope,cloneSwap,floorDrawing,stepOffBlade,volleyCast,glassCannonApex,oneShotDuel,brinkRoar,goldenAge,anomalyDevour,anomalyTamer,mirrorGuard,
+  eraserSword,tightrope,cloneSwap,floorDrawing,stepOffBlade,volleyCast,glassCannonApex,oneShotDuel,brinkRoar,goldenAge,anomalyDevour,anomalyTamer,mirrorGuard,smite,
 };
 
 export function augmentIconSrc(id){return augmentArt[id]||null;}

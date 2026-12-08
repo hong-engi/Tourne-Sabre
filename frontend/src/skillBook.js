@@ -47,7 +47,7 @@ const NEW_SPELLS = [
 ];
 // Codes of the original 16 abilities, for exclusive augments.
 const CODES={Q01:'reverse',Q02:'thrust',Q03:'boomerang',W01:'giant',E01:'accel',E02:'blink',R01:'twinBlade',R02:'turret',R03:'slam',
-  D01:'blink',D02:'ghost',D03:'smite',F01:'heal',F02:'barrier',F03:'exhaust',F04:'ignite',F08:'slam'};
+  D01:'blink',D02:'ghost',F01:'heal',F02:'barrier',F03:'exhaust',F04:'ignite',F08:'slam'};
 NEW_SKILLS.concat(NEW_SPELLS).forEach(function(s){CODES[s.code]=s.id;});
 const byCode=function(code){return CODES[code];};
 
@@ -66,7 +66,7 @@ const EXCLUSIVE = [
   {id:'wallCitadel',tree:'titan',name:'성역의 요새',tier:'transcendent',requires:'swordWall',exclusive:true,vals:{durationMs:5000,damage:.5},description:'\'검벽\'이 사방을 감싸는 성채로 5초 동안 세워집니다. {text=성채 안에 있는 동안} {text=주는 피해가} {damage=+50%} 늘어납니다.'},
   {id:'blinkCharge',tree:'lance',name:'돌격 2연속',tier:'gold',requires:'blink',exclusive:true,vals:{cooldownCut:-.2,charges:2},description:'\'돌격\'을 최대 2회까지 충전할 수 있지만 재사용 대기시간이 {cd=+20%} 늘어납니다.'},
   {id:'igniteSpread',tree:'storm',name:'점화 전염',tier:'gold',requires:'ignite',exclusive:true,vals:{intervalMs:2000,range:260,power:.3,durationMs:3000},description:'\'점화\'로 직접 불을 붙인 적은 2초마다 {text=주변 적 1명에게 화상을 옮깁니다}. {text=옮겨 붙은 적은 3초 동안} 매초 {atk=30%} 피해를 받습니다.'},
-  {id:'smiteExecute',tree:'lance',name:'강타 처형',tier:'gold',requires:'smite',exclusive:true,vals:{range:320,power:1,refund:.5},description:'\'벼락\'이 노린 적을 처치하면 {text=가장 가까운 다른 적에게 벼락이 한 번 더 떨어지고} 벼락의 남은 {cd} 절반 감소.'},
+  {id:'smiteExecute',tree:'lance',name:'강타 처형',tier:'gold',needsAugment:'smite',vals:{range:320,power:1,refund:.5},description:'\'벼락\'이 노린 적을 처치하면 {text=가장 가까운 다른 적에게 벼락이 한 번 더 떨어지고} 벼락의 남은 {cd} 절반 감소.'},
   {id:'decoyMagnet',tree:'resolve',name:'인형 자석',tier:'silver',requires:'decoy',exclusive:true,vals:{pull:3,speed:520},description:'인형이 서 있는 동안 {text=기본 경험치 결정 획득 거리의 3배 이내에 있는 경험치 결정을} {text=인형 주변으로 모읍니다}.'},
   {id:'endlessTurret',tree:'titan',name:'무한 포탑',tier:'prismatic',requires:'turret',exclusive:true,vals:{max:2,damage:.6},description:'\'검 포탑\'이 {text=사라지지 않고 남으며} {text=최대 포탑 수가 1개} 늘어납니다. 대신 포탑 피해가 {damage_minus=40%} 줄어듭니다.'},
   X('Q01','역회전 잔상','gold','역회전 베기가 {text=두 바퀴를 휘두르고 마지막 바퀴에 적을 밀칩니다}. 역회전 베기의 재사용 대기시간이 {cd=7.5%} 감소합니다.',{vals:{cooldownCut:.075,turns:2}}),
@@ -88,7 +88,7 @@ const EXCLUSIVE = [
   X('R03','중심 타격','gold','내려찍기의 {text=중심에서 주변에 맞은 적에게는} {damage=1.3배} {text=피해를 줍니다}. 내려찍기의 재사용 대기시간이 {cd=5%} 감소합니다.',{vals:{cooldownCut:.05,centerRadius:70,centerPower:1.3}}),
   X('D01','접힌 출발점','gold','돌격으로 {text=떠난 자리에 1초 동안 검 흔적이 남아} {text=닿은 적에게} {atk=50%} 피해를 줍니다.\n{cd=-15%}',{vals:{cooldownCut:.15,radius:110,ticks:5,intervalMs:200,power:.5,durationMs:1000}}),
   X('D02','긴 보폭','silver','{text=유체화하는 동안} {speed=+40%} 빨라집니다. 유체화의 재사용 대기시간이 {cd=5%} 감소합니다.',{vals:{cooldownCut:.05,speed:.4}}),
-  X('D03','정밀 벼락','gold','벼락이 {text=범위 안의 엘리트·보스를 먼저 노리고} 엘리트·보스에게 {damage=2배} 피해를 줍니다. {text=벼락으로 적을 처치하면} 남은 재사용 대기시간이 {cd=20%} 줄어듭니다.',{vals:{damage:2,refund:.2}}),
+  {id:'xD03',code:'X-D03',tree:'storm',name:'정밀 벼락',tier:'gold',needsAugment:'smite',vals:{damage:2,refund:.2},description:'\'벼락\'이 {text=범위 안의 엘리트·보스를 먼저 노리고} 엘리트·보스에게 {damage=2배} 피해를 줍니다. {text=벼락으로 적을 처치하면} 남은 재사용 대기시간이 {cd=20%} 줄어듭니다.'},
   X('D04','가짜의 최후','gold','{text=인형이 부서질 때 폭발해} {text=주변 적에게} {atk=90%} 피해를 주고 1초 동안 {slow=30%} 느리게 합니다.',{vals:{radius:180,power:.9,slow:.7,slowMs:1000}}),
   X('D05','눈길 개척','gold','{text=표식으로 돌진한 길에 2초 동안 냉기가 남습니다}. 그 위에 있는 적은 {slow=40%} 느려집니다.',{vals:{width:60,ticks:4,intervalMs:500,slow:.6,slowMs:600,durationMs:2000}}),
   X('F02','방벽 파편','gold','방벽 {shield}이 {text=깨지거나 사라지면 가까운 적 4명에게} {atk=40%} {text=피해를 줍니다}.',{vals:{targets:4,power:.4,radius:400}}),
@@ -140,7 +140,7 @@ const EXCLUSIVE = [
   {id:'sawMayhem',tree:'storm',name:'톱날 대소동',tier:'prismatic',requires:'sawThrow',exclusive:true,vals:{durationMs:6000,rehitMs:500,power:.45,speed:720,maxBounces:12,cooldownCut:-.5},description:'톱날이 6초간 {text=벽과 적에 튕기며} {atk=45%} 피해를 줍니다({text=적마다 0.5초}). \'톱날 투척\'의 재사용 대기시간이 {cd=1.5배}로 늘어납니다.'},
   {id:'blinkPinball',tree:'lance',name:'돌격 핀볼',tier:'transcendent',requires:'blink',exclusive:true,offerConflicts:['highwayDash','dashSquad'],vals:{bounces:5,power:1,range:420,stepMs:80,radius:110},description:'\'돌진 베기\'를 쓰면 {text=적에서 적으로 최대 5번 순간이동하며} 각각 {atk=100%} 피해를 주고 {text=마지막 적 옆에 멈춥니다}.'},
   {id:'ghostRampage',tree:'storm',name:'유체화 영혼폭주',tier:'transcendent',requires:'ghost',exclusive:true,vals:{movement:1.75,power:1,rehitMs:500,radius:50},description:'\'유체화\' 동안 {speed=1.75배} 빨라지고, {text=통과한 적에게} {atk=100%} {text=피해를 줍니다}(같은 적은 0.5초에 한 번).'},
-  {id:'judgmentSmite',tree:'storm',name:'심판의 벼락',tier:'transcendent',requires:'smite',exclusive:true,vals:{power:.3,range:900,maxTargets:30},description:'\'벼락\'이 {text=주변 적 최대 30명에게 동시에} {text=떨어집니다}. 각 벼락은 원래 피해의 {atk=30%}를 줍니다.'},
+  {id:'judgmentSmite',tree:'storm',name:'심판의 벼락',tier:'transcendent',needsAugment:'smite',vals:{power:.3,range:900,maxTargets:30},description:'\'벼락\'이 {text=주변 적 최대 30명에게 동시에} {text=떨어집니다}. 각 벼락은 원래 피해의 {atk=30%}를 줍니다.'},
   {id:'endlessFreeze',tree:'storm',name:'무한 동결',tier:'transcendent',requires:'slam',needsAugment:'slamFreeze',exclusive:true,vals:{intervalMs:8000,power:.75,radius:170},description:'8초마다 \'내려찍기\'가 저절로 발동합니다. {text=얼어붙은 적을 때리면 얼음이 부서지며} 주변에 {atk=75%} 피해를 줍니다({text=빙결마다 1회}).'},
   {id:'bloodFuelOverdrive',tree:'resolve',name:'피의 연료 폭주',tier:'prismatic',requires:'bloodFuel',exclusive:true,vals:{hpBurn:.06,damage:.1,maxStacks:5,intervalMs:1000},description:'\'피의 연료\' 중 매초 최대 체력의 6%를 소모해 주는 피해가 {damage=+10%} 늘어납니다(최대 5회). 체력을 소모할 수 없으면 피해가 더 늘어나지 않습니다. {text=체력은 1 아래로 줄지 않으며}, {text=끝나면 소모한 만큼 회복합니다}.'},
   {id:'turretRebellion',tree:'titan',name:'포탑의 반란',tier:'prismatic',requires:'turret',exclusive:true,vals:{wakeMs:3000,durationScale:2,moveSpeed:180,cooldownCut:.1},description:'\'검 포탑\'이 세워진 뒤 {text=3초가 지나면 가장 가까운 적을 쫓아다니며 싸웁니다}. 검 포탑 {text=지속시간 2배}.\n{cd=-10%}'},
@@ -325,8 +325,8 @@ const EXCLUSIVE = [
   {id:'sawPickup',tree:'storm',name:'톱날 탑승',tier:'gold',requires:'sawThrow',exclusive:true,vals:{damage:.25,pickupRadius:55,cooldownCut:.075},description:'멈춰 있는 톱날에 {text=닿으면 집어 들어 이동 방향으로 다시 던집니다}(톱날마다 1회). 다시 던진 톱날의 피해가 {damage=+25%} 늘어납니다.\n{cd=-7.5%}'},
   {id:'leapSlam',tree:'titan',name:'내려찍기 도약',tier:'silver',requires:'slam',exclusive:true,vals:{dist:140,ms:200,cooldownCut:.05},description:'\'내려찍기\'를 쓰면 이동 방향으로 짧게 도약한 뒤 내려찍습니다. 내려찍기의 재사용 대기시간이 {cd=5%} 감소합니다.'},
   {id:'markChainLeap',tree:'lance',name:'표식 연속 도약',tier:'gold',requires:'markShot',exclusive:true,vals:{windowMs:1000,icdMs:5000},description:'\'표식\'으로 돌진한 뒤 {text=1초 안에 적을 처치하면 표식의 대기시간이 초기화됩니다}(5초마다).'},
-  {id:'smiteStep',tree:'storm',name:'벼락 스텝',tier:'silver',requires:'smite',exclusive:true,vals:{dist:140,ms:150},description:'\'벼락\'으로 적을 처치하면 즉시 이동 방향으로 짧게 돌진합니다(시전마다 1회).'},
-  {id:'smiteStun',tree:'storm',name:'감전 벼락',tier:'silver',requires:'smite',exclusive:true,vals:{stunMs:1000,bossMs:400},description:'\'벼락\'과 갈래 벼락이 {text=맞은 적을 1초간 기절시킵니다}(보스 등 강한 적은 0.4초).'},
+  {id:'smiteStep',tree:'storm',name:'벼락 스텝',tier:'silver',needsAugment:'smite',vals:{dist:140,ms:150},description:'\'벼락\'으로 적을 처치하면 즉시 이동 방향으로 짧게 돌진합니다(시전마다 1회).'},
+  {id:'smiteStun',tree:'storm',name:'감전 벼락',tier:'silver',needsAugment:'smite',vals:{stunMs:1000,bossMs:400},description:'\'벼락\'과 갈래 벼락이 {text=맞은 적을 1초간 기절시킵니다}(보스 등 강한 적은 0.4초).'},
   {id:'passiveReverse',tree:'storm',name:'자동 역회전',tier:'gold',requires:'reverse',exclusive:true,vals:{intervalMs:6000,radius:180,cooldownCut:.075},description:'6초마다 주변에 적이 있으면 재사용 대기시간과 별개로 {text=역회전 베기}를 시전합니다. 역회전 베기의 재사용 대기시간이 {cd=7.5%} 감소합니다.'},
   {id:'boomerangHover',tree:'storm',name:'부메랑 공중 정지',tier:'gold',requires:'boomerang',exclusive:true,vals:{durationMs:1000,everyMs:200,power:.25,radius:80,cooldownCut:.075},description:'\'부메랑\'이 {text=최대 거리에 닿는 지점에 1초 동안 소용돌이가 남아} 0.2초마다 {atk=25%} 피해를 줍니다.\n{cd=-7.5%}',preview:{fx:[hit({look:'bladeVortex',shape:'circle',at:'point',off:320,r:80,delay:450,every:200,ticks:5,last:1000,power:.25,tag:'hover'})]}},
   {id:'dashPathEcho',tree:'lance',name:'돌진 베기 잔상',tier:'gold',requires:'dash',exclusive:true,vals:{delayMs:1000,power:.65,width:80,cooldownCut:.075},description:'\'돌진 베기\'가 {text=끝나고 1초 뒤 같은 경로를 잔상이 한 번 더 베어} {atk=65%} 피해를 줍니다.\n{cd=-7.5%}',preview:{fx:[hit({look:'dashPathEcho',shape:'line',at:'origin',len:320,w:80,delay:1260,power:.65,tag:'dashEcho'})]}},

@@ -122,6 +122,7 @@ const AUGMENTS = [
   {id:'critExecute',tree:'lance',name:'확인 사살',tier:'gold',vals:{hpBelow:.3,chance:.25},description:'{hp} {text=30% 이하인 적}에게는 검 치명타 확률이 {swordCrit=+25%} 높아집니다.'},
   {id:'critShock',tree:'titan',name:'치명 충격',tier:'gold',vals:{chance:.15,push:700,staggerMs:300,stunMs:500,cooldownMs:4000},description:'검 치명타 확률이 {swordCrit=+15%} 높아집니다. {crit}를 맞은 적은 크게 밀려나고 {text=0.5초 동안 기절}합니다. (적마다 {cd} 4초)'},
   {id:'extraBlade',tree:'storm',name:'위성 검',tier:'prismatic',vals:{blades:1},description:'같은 크기의 {text=검 1자루가 더 생겨} 함께 돕니다.'},
+  {id:'smite',tree:'storm',name:'벼락',tier:'silver',vals:{intervalMs:8000,radius:400,power:2.25,forks:3,forkRadius:260,forkPower:.4},description:'8초마다 가장 가까운 적에게 큰 벼락을 내려 {atk=225%} 피해를 주고, 그 주변 적 3명에게도 {atk=90%} 피해를 줍니다.'},
   {id:'chrono',tree:'resolve',name:'시간 왜곡',tier:'gold',vals:{hpBelow:.35,speed:.4,radius:380},description:'{hp} {text=35% 이하}일 때 주변 적과 투사체가 {slow=60%} 느려집니다.'},
 
   {id:'parry',tree:'resolve',name:'반사',tier:'prismatic',vals:{power:.75,speed:1.3,batSpeed:400,batMs:1500,flightMs:2000},description:'검으로 {text=적 투사체를 되받아칠 수 있습니다}. 반사된 투사체는 내 {atk=75%} 피해를 줍니다.'},
@@ -746,7 +747,6 @@ const SPELLS = [
   {id:'heal',name:'회복',cooldown:25000,duration:5000,amount:0.2,description:'5초 동안 매초 {hp=4%}를 회복합니다.'},
   {id:'ignite',name:'점화',cooldown:20000,duration:7000,burnPower:0.5,burnMs:5000,description:'7초 동안 검에 불이 붙어, 맞은 적을 5초 동안 불태워 매초 {atk=50%} 피해를 줍니다.'},
   {id:'exhaust',name:'탈진',cooldown:20000,duration:6000,radius:420,slow:.4,damageScale:.6,description:'주변 적을 6초 동안 {slow=60%} 느리게 하고 돌진을 막으며, 그 적이 주는 피해를 {damage_minus=40%} 줄입니다.'},
-  {id:'smite',name:'벼락',cooldown:15000,duration:0,radius:400,damage:50,damagePerLevel:10,forks:3,levelsPerFork:5,forkRadius:260,forkPower:.4,description:'가장 가까운 적에게 큰 벼락을 내려 {atk=(50 + 레벨당 10)} 피해를 주고, 그 주변 적 {text=3 + 레벨/5명}에게도 {atk=40%} 피해를 줍니다.'},
 ].concat(BOOK.NEW_SPELLS);
 const tutorialIgnite = SPELLS.find(s=>s.id==='ignite');
 AUGMENTS.push({id:'learn_ignite',learn:'ignite',tree:'skill',name:tutorialIgnite.name,tier:'silver',description:tutorialIgnite.description,tutorialOnly:true});

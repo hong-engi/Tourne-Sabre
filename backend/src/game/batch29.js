@@ -2,7 +2,7 @@ const rules = require('../../../frontend/src/gameRules');
 const V = rules.AUGMENT_VALS;
 const { SKILLS, SPELLS } = rules;
 const SKILL_IDS = new Set(SKILLS.map(s => s.id));
-const SERVER_SPELLS = new Set(['heal', 'ignite', 'exhaust', 'smite']);
+const SERVER_SPELLS = new Set(['heal', 'ignite', 'exhaust']);
 
 function near(a, b) {
   return Math.hypot((a.x || 0) - (b.x || 0), (a.y || 0) - (b.y || 0));

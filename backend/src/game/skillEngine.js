@@ -12,7 +12,7 @@ const {modifiers,stats,specFor,SKILLS,SPELLS,PLAYER_BASE}=rules,V=rules.AUGMENT_
 const QWER=new Set(SKILLS.map(s=>s.id)),ALL=SKILLS.concat(SPELLS),SPELL_IDS=new Set(SPELLS.map(s=>s.id));
 const def=id=>ALL.find(s=>s.id===id);
 const QUIET_PHASES=new Set(['hunt','recover','stunned','rest','cooled','exposed','open','closed','slow']);
-const SERVER_SPELLS=new Set(['heal','barrier','ignite','exhaust','smite']);
+const SERVER_SPELLS=new Set(['heal','barrier','ignite','exhaust']);
 const NOT_SUMMON=new Set(['segment','decoy','balloonPart','drum']);
 // Bosses that leave killable summons or parts (고립 유도 stacks on them; the rest get a flat bonus).
 const SUMMON_BOSSES=new Set(['rootcrown','forge','stormray','maestro','crab']);
@@ -1439,7 +1439,7 @@ const methods={
     if (info.sword) kinds.push('sword');
     // Sword swings driven by a skill (역회전, 돌진, 거대화, 쌍검, 찌르기) count as the skill hit.
     if (info.thrust||info.skillSword||QWER.has(flags.skill)) kinds.push('skill');
-    if (flags.smite||SPELL_IDS.has(flags.skill)) kinds.push('spell');
+    if (SPELL_IDS.has(flags.skill)) kinds.push('spell');
     if (!kinds.length) return;
     const v=V.comboMaster,seen=e.combo||(e.combo={}),mine=seen[credit]||(seen[credit]={});
     for (const k of kinds) mine[k]=now;

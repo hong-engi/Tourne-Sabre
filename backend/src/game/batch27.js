@@ -5,7 +5,7 @@ const V=rules.AUGMENT_VALS;
 const {modifiers}=rules;
 const QWER=new Set(rules.SKILLS.map(s=>s.id));
 const SPELL_IDS=new Set(rules.SPELLS.map(s=>s.id));
-const SERVER_SPELLS=new Set(['heal','ignite','exhaust','smite']);
+const SERVER_SPELLS=new Set(['heal','ignite','exhaust']);
 const def=id=>rules.SKILLS.concat(rules.SPELLS).find(s=>s.id===id);
 const near=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const H=p=>p.hpmax||100;

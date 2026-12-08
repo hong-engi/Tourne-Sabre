@@ -159,7 +159,7 @@ export function activateSkill(code) {
   if (cast==='ignite') addEffect('ignite',player.pos,spellName);
   if (cast==='exhaust') addEffect('exhaust',player.pos,spellName);
   // Spells whose effect the server owns.
-  if (['heal','barrier','ignite','exhaust','smite'].includes(cast)) {
+  if (['heal','barrier','ignite','exhaust'].includes(cast)) {
     const current=player,before=current.hp;
     map.castSpell(current,cast).then(()=>{
       if (cast==='heal') addEffect('heal',current.pos,spellName);void before;

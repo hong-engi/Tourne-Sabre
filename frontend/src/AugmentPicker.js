@@ -289,13 +289,16 @@ function TutorialHighlight({click=false}){
   </span>;
 }
 
-export function AugmentCard({augment,acquisition,owned,counts,augmentProgress,lostAugments=[],disabled,selected,onClick,showTier,tierLabel,cardDescription,onSkillHover,onSkillLeave,onSkillOpen,tutorialHighlight,upgradeMax=rules.SKILL_UPGRADE_MAX}){
+export function AugmentCard({augment,acquisition,owned,counts,augmentProgress,lostAugments=[],disabled,selected,onClick,showTier,tierLabel,cardDescription,onSkillHover,onSkillLeave,onSkillOpen,tutorialHighlight,touchMode,upgradeMax=rules.SKILL_UPGRADE_MAX}){
   const tier=tierOf(augment.tier),count=rank(owned,augment.id);
   const activeCount=Math.max(0,count-rank(lostAugments,augment.id));
   const syns=synergiesFor(augment.id);
   const max=stackMax(augment),ability=abilities.get(acquisition);
   const skillIds=ability?[ability.id]:cardSkills(augment);
   const comboPrerequisites=!ability&&augment.requiresAll?.length===2&&skillIds.length===2;
+  const titleSpellId=touchMode&&!ability&&!augment.learn&&skillIds.length===1&&!augmentIconSrc(augment.id)
+    ? rules.SPELLS.find(spell=>spell.id===skillIds[0])?.id
+    : undefined;
   const clickable=!!onClick;
   const hasDetails=hasDescriptionDetails(augment.description);
   const synCounts=counts||synergyCounts(owned);
@@ -315,6 +318,14 @@ export function AugmentCard({augment,acquisition,owned,counts,augmentProgress,lo
     if(isTouchUi())return;
     const def=abilities.get(id);
     if(def)onSkillHover?.(def,!!ability,tier.color,event.currentTarget);
+  };
+  const renderSkillMark=(id,showPips)=>{
+    const used=showPips?rules.skillUpgrades(owned,id):0;
+    return <span className="augment-skill-mark" onClick={e=>triggerSkill(id,e)}>
+      <span className={`augment-skill-frame${showPips&&used+1>=upgradeMax?' augment-skill-frame-master-next':''}`}
+        onMouseEnter={e=>hoverSkill(id,e)} onMouseLeave={()=>onSkillLeave?.()}><SkillIcon id={id}/></span>
+      {showPips&&<SkillStars used={used} next max={upgradeMax}/>}
+    </span>;
   };
   const onKeyDown=clickable&&!hasDetails?event=>{
     if(disabled)return;
@@ -345,19 +356,16 @@ export function AugmentCard({augment,acquisition,owned,counts,augmentProgress,lo
     {(tutorialHighlight==='cyclone'||tutorialHighlight==='ember')&&<TutorialHighlight/>}
     {!augment.learn&&<span className={showTier?'augment-card-tier':'visually-hidden'}>{tierLabel||tier.name}</span>}
     {!(ability&&augment.learn)&&<span className="augment-card-head">
-      <AugmentIcon id={augment.id} name={augment.name} tier={augment.tier} className="augment-card-icon"/>
+      {titleSpellId?renderSkillMark(titleSpellId,false):<AugmentIcon id={augment.id} name={augment.name} tier={augment.tier} className="augment-card-icon"/>}
       <FitName>{augment.learn?`${augment.name} 습득`:augment.name}</FitName>
     </span>}
-    {!ability&&skillIds.length>0&&<span className="augment-card-skill-row">
+    {!ability&&!titleSpellId&&skillIds.length>0&&<span className="augment-card-skill-row">
       <span className={`augment-card-skills${skillIds.length>1?' augment-card-skills-multi':''}`}>{skillIds.map((id,index)=>{
-        const isSkill=rules.SKILLS.some(s=>s.id===id),showPips=isSkill&&!augment.learn&&!ability&&!comboPrerequisites;
-        const used=showPips?rules.skillUpgrades(owned,id):0;
-        return <React.Fragment key={id}>{comboPrerequisites&&index>0&&<span className="augment-skill-combo-times" aria-hidden="true">×</span>}<span className="augment-skill-mark"
-          onClick={e=>triggerSkill(id,e)}>
-          <span className={`augment-skill-frame${showPips&&used+1>=upgradeMax?' augment-skill-frame-master-next':''}`}
-            onMouseEnter={e=>hoverSkill(id,e)} onMouseLeave={()=>onSkillLeave?.()}><SkillIcon id={id}/></span>
-          {showPips&&<SkillStars used={used} next max={upgradeMax}/>}
-        </span></React.Fragment>;
+        const showPips=!augment.learn&&!comboPrerequisites&&rules.SKILLS.some(s=>s.id===id);
+        return <React.Fragment key={id}>
+          {comboPrerequisites&&index>0&&<span className="augment-skill-combo-times" aria-hidden="true">×</span>}
+          {renderSkillMark(id,showPips)}
+        </React.Fragment>;
       })}</span>
     </span>}
     {triggers.length>0&&<span className="augment-card-triggers">
@@ -651,6 +659,7 @@ export default function AugmentPicker({hud,touchMode,onChoose,onReroll,onBan,onC
       const showOutline=pickerStage==='augments'||(required&&guideConfirm);
       return <div className={`augment-choice${upgraded?' augment-choice-upgraded':''}${isHidden?' augment-choice-hidden':''}${required?' augment-choice-required':''}${dimmed?' augment-choice-dimmed':''}`} key={id} style={{'--augment-choice-index':index}}>
         <AugmentCard augment={a} acquisition={acquisition} owned={owned} counts={synCounts} augmentProgress={hud.augmentProgress} lostAugments={hud.lostAugments} disabled={busy||!canPick(id)} showTier={isHidden||mixed||upgraded} tierLabel={isHidden?(odds?'획득 확률':'무작위 보상'):undefined} upgradeMax={hud?.skillUpgradeMax || rules.SKILL_UPGRADE_MAX}
+          touchMode={touchMode}
           cardDescription={odds&&<HiddenCardOdds {...odds}/>}
           tutorialHighlight={required?pickerStage:undefined}
           selected={touchMode?pickIndex===index:undefined}

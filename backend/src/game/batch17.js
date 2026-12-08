@@ -254,7 +254,7 @@ const methods={
     const t=this.enemies.filter(e=>!(e.spawnUntil>now)&&!(e.invulnUntil>now)&&e.hp>0&&!e.part&&near(e,p)<700).sort((a,b)=>near(a,p)-near(b,p))[0],d=t?near(t,p)||1:1;
     const dx=t?(t.x-p.x)/d:0,dy=t?(t.y-p.y)/d:-1,clientPicks=[];
     for (const spell of picks) {
-      if (['heal','ignite','exhaust','smite'].includes(spell.id)) {
+      if (['heal','ignite','exhaust'].includes(spell.id)) {
         this.castSpell(p,spell.id,now);
       } else if (rules.specFor(spell.id)) {
         sk.rouletteNow=spell.id;

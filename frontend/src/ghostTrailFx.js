@@ -23,6 +23,9 @@
     {offset: 0, spread: .18, color: '#fff0b8', alpha: .6},
   ];
 
+  let trailBuffer;
+  const PIXEL = 3, MAX_CELLS = 1024;
+
   function draw(ctx, points, time, x, y, width, palette, blend = 'lighter') {
     if (points.length < 2) return;
     const start = points[0], end = points[points.length - 1];
@@ -41,23 +44,71 @@
       return {x: p.x, y: p.y, nx: nx * taper * halfWidth, ny: ny * taper * halfWidth};
     });
     const edgeAt = (offset) => path.map(p => ({x: p.x + p.nx * offset, y: p.y + p.ny * offset}));
+    const paintLayers = (target, baseAlpha) => {
+      (palette || layers).forEach(layer => {
+        const left = edgeAt(layer.offset + layer.spread), right = edgeAt(layer.offset - layer.spread).reverse();
+        target.beginPath();
+        target.moveTo(left[0].x, left[0].y);
+        curve(target, left);
+        target.lineTo(right[0].x, right[0].y);
+        curve(target, right);
+        target.closePath();
+        target.fillStyle = layer.color;
+        target.globalAlpha = baseAlpha * layer.alpha;
+        target.fill();
+      });
+    };
+
+    const m = ctx.getTransform && ctx.getTransform(), doc = ctx.canvas && ctx.canvas.ownerDocument;
+    if (m && doc) {
+      if (!trailBuffer) trailBuffer = doc.createElement('canvas').getContext('2d');
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity, maxHalf = 0;
+      for (let i = 0; i < path.length; i++) {
+        const p = path[i];
+        if (p.x < minX) minX = p.x;
+        if (p.y < minY) minY = p.y;
+        if (p.x > maxX) maxX = p.x;
+        if (p.y > maxY) maxY = p.y;
+        const hw = Math.hypot(p.nx, p.ny);
+        if (hw > maxHalf) maxHalf = hw;
+      }
+      const pad = Math.max(maxHalf * 1.6, 8) + 6;
+      minX -= pad; minY -= pad; maxX += pad; maxY += pad;
+      const bx0 = Math.floor(minX / PIXEL) * PIXEL, by0 = Math.floor(minY / PIXEL) * PIXEL;
+      let cell = PIXEL;
+      let bw = Math.max(1, Math.ceil((maxX - bx0) / cell)), bh = Math.max(1, Math.ceil((maxY - by0) / cell));
+      if (Math.max(bw, bh) > MAX_CELLS) {
+        cell = Math.max(maxX - bx0, maxY - by0) / MAX_CELLS;
+        bw = Math.max(1, Math.ceil((maxX - bx0) / cell));
+        bh = Math.max(1, Math.ceil((maxY - by0) / cell));
+      }
+      const buffer = trailBuffer.canvas;
+      if (buffer.width < bw || buffer.height < bh) {
+        buffer.width = Math.max(buffer.width, bw);
+        buffer.height = Math.max(buffer.height, bh);
+      }
+      trailBuffer.setTransform(1, 0, 0, 1, 0, 0);
+      trailBuffer.globalAlpha = 1;
+      trailBuffer.globalCompositeOperation = 'source-over';
+      trailBuffer.clearRect(0, 0, bw, bh);
+      trailBuffer.setTransform(1 / cell, 0, 0, 1 / cell, -bx0 / cell, -by0 / cell);
+      trailBuffer.globalCompositeOperation = blend;
+      paintLayers(trailBuffer, 1);
+
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.globalCompositeOperation = blend;
+      ctx.globalAlpha = ctx.globalAlpha * fade;
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(buffer, 0, 0, bw, bh, bx0, by0, bw * cell, bh * cell);
+      ctx.restore();
+      return;
+    }
 
     ctx.save();
     ctx.translate(x, y);
     ctx.globalCompositeOperation = blend;
-    const alpha = ctx.globalAlpha * fade;
-    (palette || layers).forEach(layer => {
-      const left = edgeAt(layer.offset + layer.spread), right = edgeAt(layer.offset - layer.spread).reverse();
-      ctx.beginPath();
-      ctx.moveTo(left[0].x, left[0].y);
-      curve(ctx, left);
-      ctx.lineTo(right[0].x, right[0].y);
-      curve(ctx, right);
-      ctx.closePath();
-      ctx.fillStyle = layer.color;
-      ctx.globalAlpha = alpha * layer.alpha;
-      ctx.fill();
-    });
+    paintLayers(ctx, ctx.globalAlpha * fade);
     ctx.restore();
   }
 

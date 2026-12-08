@@ -1400,6 +1400,29 @@ function drawGhostTrail(ctx, player, active, x, y, time, reduced) {
   }
   ghostTrailFx.draw(ctx, points, time, x - pos.x, y - pos.y, player.r * .55, trail.palette);
 }
+const dashTrails = new WeakMap();
+function drawPlayerDashTrail(ctx, player, active, x, y, time, reduced) {
+  if (reduced) { dashTrails.delete(player); return; }
+  let trail = dashTrails.get(player);
+  if (active && !trail?.active) {
+    trail = {active: true, points: []};
+    dashTrails.set(player, trail);
+  }
+  if (!trail) return;
+  trail.active = active;
+  const {points} = trail, pos = player.pos;
+  while (points.length && time - points[0].t >= ghostTrailFx.lifetime) points.shift();
+  if (active) {
+    const last = points[points.length - 1];
+    if (last && time < last.t) points.length = 0;
+    const distance = last ? Math.hypot(pos.x - last.x, pos.y - last.y) : Infinity;
+    if (distance > 220) points.length = 0;
+    if (distance >= 4) points.push({x: pos.x, y: pos.y, t: time});
+  } else if (!points.length) {
+    dashTrails.delete(player);
+  }
+  ghostTrailFx.draw(ctx, points, time, x - pos.x, y - pos.y, player.r * .55, ghostTrailFx.goldLayers);
+}
 const HEALTH_COLOR='#e85b57';
 const PLAYER_HEALTH_COLOR='#63db78';
 const VARIANT_HEALTH_COLOR='#bd92ff';
@@ -1497,7 +1520,12 @@ function paintActorProtection(ctx,p,own,time,reduced,{invuln,shieldEnd,shieldNow
     for(let i=0;i<3;i++){ctx.beginPath();ctx.arc(0,0,p.r+16,a+i*TAU/3,a+i*TAU/3+0.7);ctx.stroke();}
   }
   if(shieldNow>0)drawShieldBubble(ctx,p.r+13,time,reduced,{left:shieldEnd===undefined?Infinity:shieldEnd-time});
-  if(own)drawDefenseFx(ctx,p,time,reduced);
+  if(own){
+    const miniReach=(p.skills?.mini?.sz||1)*(AUGMENT_VALS.miniShield.orbit+AUGMENT_VALS.miniShield.radius);
+    skillZoneFx.pixelGround(ctx,p.r+Math.max(64,miniReach+4),pixels=>{
+      drawDefenseFx(pixels,p,time,reduced);
+    });
+  }
 }
 function actor(ctx, p, own, x, y, time, reduced, {debuffs=p.debuffs, debuffNow, fieldSlow=p.hazardSlow<1, vulnerable=false, hasMark=false, enemyId, enemyBody, bladePaint, bladePaintCurrent, isVariant=false, variantEnemy}={}) {
   const ghost=own&&p.combatState?.ghost;
@@ -1506,6 +1534,7 @@ function actor(ctx, p, own, x, y, time, reduced, {debuffs=p.debuffs, debuffNow, 
   const stealthed=own&&(p.stealthUntil||0)>sNow;
   if(own){
     drawGhostTrail(ctx,p,ghost,x,y,time,reduced);
+    drawPlayerDashTrail(ctx,p,!!p.combatState?.dash,x,y,time,reduced);
     if(!stealthed&&!reduced)drawDashAfterimages(ctx,p,x,y,time);
   }
   ctx.save(); ctx.translate(x, y);
@@ -1919,19 +1948,21 @@ function drawSkillZones(ctx,me,size,time,reduced,source=map.skillZones,hero=me,f
     const fade=Math.min(1,left/220),prog=d.hpmax?Math.max(0,Math.min(1,(d.hp||0)/d.hpmax)):Math.max(0,Math.min(1,left/2500));
     const jitter=reduced?0:(Math.sin(time/55)*1.4);
     ctx.save();ctx.translate(x+jitter,y);ctx.globalAlpha*=.82*fade;
-    if(!reduced){
-      for(let i=0;i<2;i++){
-        const wave=((time/900+i*.5)%1);
-        circle(ctx,0,0,28+wave*46,null,`rgba(143,208,255,${.48*(1-wave)})`,1.8);
+    skillZoneFx.pixelGround(ctx,Math.max(d.r||0,80)+8,pixels=>{
+      if(!reduced){
+        for(let i=0;i<2;i++){
+          const wave=((time/900+i*.5)%1);
+          circle(pixels,0,0,28+wave*46,null,`rgba(143,208,255,${.48*(1-wave)})`,1.8);
+        }
       }
-    }
-    if(d.r>40){
-      ctx.save();ctx.setLineDash([10,8]);ctx.lineDashOffset=reduced?0:-time/60;
-      circle(ctx,0,0,d.r,'rgba(143,208,255,.05)','rgba(165,225,255,.4)',1.5);
-      ctx.restore();
-    }
-    circle(ctx,0,0,29,'rgba(143,208,255,.14)','rgba(165,225,255,.45)',1.5);
-    ctx.beginPath();ctx.arc(0,0,29,-Math.PI/2,-Math.PI/2+TAU*prog);ctx.strokeStyle='#b8ebff';ctx.lineWidth=2.5;ctx.stroke();
+      if(d.r>40){
+        pixels.save();pixels.setLineDash([10,8]);pixels.lineDashOffset=reduced?0:-time/60;
+        circle(pixels,0,0,d.r,'rgba(143,208,255,.05)','rgba(165,225,255,.4)',1.5);
+        pixels.restore();
+      }
+      circle(pixels,0,0,29,'rgba(143,208,255,.14)','rgba(165,225,255,.45)',1.5);
+      pixels.beginPath();pixels.arc(0,0,29,-Math.PI/2,-Math.PI/2+TAU*prog);pixels.strokeStyle='#b8ebff';pixels.lineWidth=2.5;pixels.stroke();
+    });
     if(d.flag&&d.hp>0&&paintProcessedEffect(ctx,'art401',0,-20,64,time,{reduced})){
       ctx.restore();
       continue;
@@ -4876,16 +4907,18 @@ function drawFeedback(ctx,camera,width,height,time,reduced,slamPalette){
         if(elapsed<duration){const t=elapsed/duration;circle(ctx,x,y,12+t*(fx.type==='shockwave'?110:fx.type==='level'?140:60),null,color,3*(1-t)+.5);}
       }
       if(fx.type==='exhaust'&&elapsed<EXHAUST_FX_MS){
-        const t=elapsed/EXHAUST_FX_MS,fade=1-t,fy=y+18;
-        ctx.save();
-        ctx.fillStyle=`rgba(140,90,210,${.22*fade})`;ctx.strokeStyle=`rgba(190,150,255,${.9*fade})`;ctx.lineWidth=3*fade+1;
-        ctx.beginPath();ctx.ellipse(x,fy,16+t*14,7+t*6,0,0,TAU);ctx.fill();ctx.stroke();
-        ctx.lineCap='round';
-        for(let i=0;i<7;i++){
-          const lx=x+(i-3)*6,phase=(t*1.6+i*.31)%1,top=y-52+phase*58;
-          ctx.strokeStyle=`rgba(${i%2?'205,170,255':'160,110,235'},${.85*fade*(1-phase*.5)})`;ctx.lineWidth=2;
-          ctx.beginPath();ctx.moveTo(lx,top);ctx.lineTo(lx,top+16+(i%3)*5);ctx.stroke();
-        }
+        const t=elapsed/EXHAUST_FX_MS,fade=1-t;
+        ctx.save();ctx.translate(x,y);
+        skillZoneFx.pixelGround(ctx,64,pixels=>{
+          pixels.fillStyle=`rgba(140,90,210,${.22*fade})`;pixels.strokeStyle=`rgba(190,150,255,${.9*fade})`;pixels.lineWidth=3*fade+1;
+          pixels.beginPath();pixels.ellipse(0,18,16+t*14,7+t*6,0,0,TAU);pixels.fill();pixels.stroke();
+          pixels.lineCap='round';
+          for(let i=0;i<7;i++){
+            const lx=(i-3)*6,phase=(t*1.6+i*.31)%1,top=-52+phase*58;
+            pixels.strokeStyle=`rgba(${i%2?'205,170,255':'160,110,235'},${.85*fade*(1-phase*.5)})`;pixels.lineWidth=2;
+            pixels.beginPath();pixels.moveTo(lx,top);pixels.lineTo(lx,top+16+(i%3)*5);pixels.stroke();
+          }
+        });
         ctx.restore();
       }
       const RINGS={turret:[34,'#e6c87f',350],ignite:[50,'#ff8a3d',500],corpse:[90,'#d9a7ff',450]};
@@ -4904,9 +4937,14 @@ function drawFeedback(ctx,camera,width,height,time,reduced,slamPalette){
       if(fx.type==='nova'&&elapsed<NOVA_DURATION)drawNova(ctx,x,y,elapsed/NOVA_DURATION,fx.seed);
       if(fx.type==='lightning'&&!critTransfer&&elapsed<220&&fx.fromX!=null){
         const fx0=width/2+fx.fromX-camera.x,fy0=height/2+fx.fromY-camera.y;
-        ctx.strokeStyle='#cfe8ff';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(fx0,fy0);
-        for(let i=1;i<6;i++){const f=i/6;ctx.lineTo(fx0+(x-fx0)*f+Math.sin(fx.seed*7+i*3)*10,fy0+(y-fy0)*f+Math.cos(fx.seed*5+i*2)*10);}
-        ctx.lineTo(x,y);ctx.stroke();
+        const mx=(fx0+x)/2,my=(fy0+y)/2,dx=(x-fx0)/2,dy=(y-fy0)/2,reach=Math.hypot(dx,dy)+24;
+        ctx.save();ctx.translate(mx,my);
+        skillZoneFx.pixelGround(ctx,reach,pixels=>{
+          pixels.strokeStyle='#cfe8ff';pixels.lineWidth=2.5;pixels.beginPath();pixels.moveTo(-dx,-dy);
+          for(let i=1;i<6;i++){const f=i/6;pixels.lineTo(-dx+2*dx*f+Math.sin(fx.seed*7+i*3)*10,-dy+2*dy*f+Math.cos(fx.seed*5+i*2)*10);}
+          pixels.lineTo(dx,dy);pixels.stroke();
+        });
+        ctx.restore();
       }
       if(fx.type==='shard'&&fx.aug==='soulFlame'&&elapsed<240){
         drawAugmentTransfer(ctx,'art397',fx,x,y,camera,width,height,elapsed,reduced);
@@ -4916,9 +4954,14 @@ function drawFeedback(ctx,camera,width,height,time,reduced,slamPalette){
         ctx.fillStyle='#e8fbff';ctx.fillRect(hx-2,hy-2,4,4);
       }
       if(fx.type==='smite'&&elapsed<260){
-        const f=1-elapsed/260;ctx.strokeStyle='#fff1a8';ctx.lineWidth=4*f+1;ctx.beginPath();ctx.moveTo(x+8,y-260);
-        for(let i=1;i<6;i++)ctx.lineTo(x+Math.sin(fx.seed*9+i*2.1)*12,y-260+i*52);
-        ctx.stroke();
+        const f=1-elapsed/260;
+        ctx.save();ctx.translate(x,y-130);
+        skillZoneFx.pixelGround(ctx,150,pixels=>{
+          pixels.strokeStyle='#fff1a8';pixels.lineWidth=4*f+1;pixels.beginPath();pixels.moveTo(8,-130);
+          for(let i=1;i<6;i++)pixels.lineTo(Math.sin(fx.seed*9+i*2.1)*12,-130+i*52);
+          pixels.stroke();
+        });
+        ctx.restore();
       }
       if(fx.type==='deflect'&&!deflect&&elapsed<effectArt.deflectImpact.duration){
         if(!paintEffectArt(ctx,'impact',x,y,32,fx.seed,1-elapsed/250)){

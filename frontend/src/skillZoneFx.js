@@ -2236,7 +2236,7 @@
   def('blink',{tint:'140,185,255',draw:circleOnly(blinkCircle)});
   def('afterimage',{warnExtra:afterimageWarnExtra,draw:circleOnly(function(q){afterimageCircle(q,false);})});
   def('afterimageEcho2',{tint:'165,200,255',warnRing:afterimageEcho2Warn,draw:circleOnly(function(q){afterimageCircle(q,true);})});
-  def('decoy',{tint:'155,220,255',warnRing:decoyWarn,draw:circleOnly(decoyCircle)});
+  def('decoy',{tint:'155,220,255',warnRing:pixelIaido(decoyWarn),draw:circleOnly(pixelIaido(decoyCircle))});
   def('clockSaw',{tint:GOLD,draw:circleOnly(clockSawCircle)});
   def('bladeRing',{draw:circleOnly(function(q){bladeRingCircle(q,'ring');})});
   def('moonBlade',{draw:circleOnly(function(q){bladeRingCircle(q,'moon');})});

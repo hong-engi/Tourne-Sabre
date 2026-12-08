@@ -14,7 +14,7 @@ const MAX_STEP_MS=150,IDLE_DROP_MS=60000;
 // Sword pose of the dummy, matching the player's default blade.
 const SWORD={sw_r:65,sw_w:40,sw_h:100};
 // Classic spells whose effect lives in the arena (heal/barrier are client-side in the codex).
-const SERVER_SPELLS=new Set(['ignite','exhaust','smite','heal']);
+const SERVER_SPELLS=new Set(['ignite','exhaust','heal']);
 const codexIds=()=>new Set([...rules.SKILLS,...rules.SPELLS,...rules.AUGMENTS].map(x=>x.id));
 const num=(v,lo,hi,d)=>Number.isFinite(Number(v))?Math.max(lo,Math.min(hi,Number(v))):d;
 const cleanSession=s=>typeof s==='string'&&s.trim()?s.trim().slice(0,64):'';

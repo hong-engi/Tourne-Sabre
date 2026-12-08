@@ -47,7 +47,7 @@ const META_NODES = [
   { id: 'b2_spin', branch: 'tempo', subBranch: 'crit_flow', name: '가속 손목', category: 'stat', maxRank: 4, costs: [{ shards: 50 }, { shards: 85 }, { shards: 130 }, { shards: 185 }], vals: { spinPerRank: 0.015 }, description: '검이 {spin=+1.5%} 빨리 돕니다.', requires: ['b2_speed'], toggleableInLobby: false },
   { id: 'b2_haste', branch: 'tempo', subBranch: 'crit_flow', name: '신속 순환', category: 'stat', maxRank: 4, costs: [{ shards: 50 }, { shards: 85 }, { shards: 130 }, { shards: 185 }], vals: { cooldownCutPerRank: 0.015 }, description: '모든 스킬과 주문의 재사용 대기시간이 {cd=1.5%} 감소합니다.', requires: ['b2_speed'], toggleableInLobby: false },
   { id: 'unlock_slot_spell2', branch: 'tempo', subBranch: 'crit_flow', name: '두 번째 주문 칸', category: 'mechanic', maxRank: 1, costs: [{ shards: 100, seals: 2 }], vals: { baseSpellCap: 2 }, description: '장착할 수 있는 {text=주문 칸이 1칸(D)에서 2칸(D·F)}으로 늘어납니다.', requires: ['b2_haste'], toggleableInLobby: false },
-  { id: 'unlock_spells_tactical', branch: 'tempo', subBranch: 'crit_flow', name: '전술 주문서', category: 'unlock_skill', maxRank: 1, costs: [{ seals: 2 }], vals: { unlockGroup: 'spells_tactical' }, description: '탈진, 벼락을 포함한 {text=전술 주문 5종}과 전용 증강을 해금합니다.', requires: ['unlock_slot_spell2'], toggleableInLobby: true },
+  { id: 'unlock_spells_tactical', branch: 'tempo', subBranch: 'crit_flow', name: '전술 주문서', category: 'unlock_skill', maxRank: 1, costs: [{ seals: 2 }], vals: { unlockGroup: 'spells_tactical' }, description: '탈진을 포함한 {text=전술 주문 4종}과 전용 증강을 해금합니다.', requires: ['unlock_slot_spell2'], toggleableInLobby: true },
   { id: 'unlock_synergy_tactical', branch: 'tempo', subBranch: 'crit_flow', name: '공명과 시간', category: 'unlock_augment', maxRank: 1, costs: [{ shards: 90, seals: 3 }], vals: { unlockGroup: 'synergy_tactical', synergies: ['swordResonance', 'summoner', 'chronomancer', 'stacking'] }, description: '{text=검의 공명, 소환사, 시간술사, 축적} 시너지 및 관련 증강이 선택지에 등장하도록 해금합니다.', requires: ['b2_spin', 'b2_haste'], toggleableInLobby: true },
   { id: 'b2_crit_chance', branch: 'tempo', subBranch: 'crit_flow', name: '급소 포착', category: 'crit', maxRank: 4, costs: [{ shards: 80, seals: 1 }, { shards: 125, seals: 1 }, { shards: 185, seals: 2 }, { shards: 250, seals: 2 }], vals: { swordCritPerRank: 0.015 }, description: '기본 검 {crit} 확률이 {text=+1.5%} 늘어납니다.', requires: ['b2_spin'], toggleableInLobby: false },
   { id: 'b2_crit_dmg', branch: 'tempo', subBranch: 'crit_flow', name: '치명 증폭', category: 'crit', maxRank: 3, costs: [{ shards: 120, essences: 1 }, { shards: 180, essences: 2 }, { shards: 260, essences: 3 }], vals: { critDamagePerRank: 0.05 }, description: '치명타 피해가 {critDmg=+5%} 늘어납니다.', requires: ['b2_crit_chance'], toggleableInLobby: false },
@@ -392,7 +392,7 @@ function compileMeta(state, enabled) {
 
   const lockedAbilities = [];
   if (!isUnlockActive('unlock_spells_tactical', norm)) {
-    lockedAbilities.push('exhaust', 'smite');
+    lockedAbilities.push('exhaust');
     for (let i = 0; i < BOOK.NEW_SPELLS.length; i++) lockedAbilities.push(BOOK.NEW_SPELLS[i].id);
   }
   if (!isUnlockActive('unlock_skills_tactical', norm)) {

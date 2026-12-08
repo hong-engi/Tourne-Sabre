@@ -386,6 +386,7 @@
 .touch-ui .augment-choice .augment-card { gap:8px; padding:10px; }
 .touch-ui .augment-choice .augment-card-head { justify-content:flex-start; gap:6px; padding:0; text-align:left; }
 .touch-ui .augment-choice .augment-card-head > .augment-card-icon { position:static; transform:none; }
+.touch-ui .augment-choice .augment-card-head > .augment-skill-mark { flex:none; margin-left:2px; }
 .touch-ui .augment-choice .augment-card-name { font-size:16px; }
 .touch-ui .augment-choice .augment-card-icon { width:24px; height:24px; }
 .touch-ui .augment-choice .augment-card-icon.augment-icon-fallback { width:20px; height:20px; margin:0 2px; }

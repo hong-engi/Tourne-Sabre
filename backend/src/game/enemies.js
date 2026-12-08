@@ -1687,7 +1687,7 @@ class EnemyArena {
   }
   combatState(id,lv=1,states=this.attackState) {
     let state=states.get(id);
-    if (!state) {state={token:0,charges:0,quakeAt:0,lightningAt:0,lastHitAt:-Infinity,stormHits:0,stormAt:0,regenAt:0,riposteHurt:null,riposteAt:0,vampWindow:0,vampHealed:0,vampireCarry:0,touching:new Map(),novaLevel:lv,burstAt:{},igniteUntil:0};states.set(id,state);}
+    if (!state) {state={token:0,charges:0,quakeAt:0,lightningAt:0,smiteAt:0,lastHitAt:-Infinity,stormHits:0,stormAt:0,regenAt:0,riposteHurt:null,riposteAt:0,vampWindow:0,vampHealed:0,vampireCarry:0,touching:new Map(),novaLevel:lv,burstAt:{},igniteUntil:0};states.set(id,state);}
     return state;
   }
   // Server half of the D/F spells (barrier lives in progression).
@@ -1744,54 +1744,8 @@ class EnemyArena {
           until:now+v.durationMs,power:0,base:0,status:{slow:[v.slow,v.slowMs]},excludedEnemyId:ringTarget.id,hitIds:new Set(),aug:true});
       }
     }
-    let spellRefund=0;
-    if (spellId==='smite') {
-      const own=modifiers(player.augments).own,precise=own.xD03;
-      const big=e=>e.tier==='elite'||e.tier==='boss';
-      const bonus=e=>precise&&big(e)?V.xD03.damage:1;
-      let refund=0;
-      const strike=(e,power,origin)=>{
-        const wasAlive=e.hp>0,flags=origin?{smite:true,fromX:origin.x,fromY:origin.y}:{smite:true};
-        const landed=this.damageEnemy(e,Math.max(1,Math.round(power*bonus(e))),id,{flags},now);
-        const killed=wasAlive&&landed>0&&e.hp<=0;
-        if (precise&&killed) refund=Math.max(refund,V.xD03.refund);
-        return killed;
-      };
-      const judge=own.judgmentSmite;
-      const lv=player.lv||1,full=(spell.damage+spell.damagePerLevel*lv)*this.pveRules.attack;
-      const range=judge?V.judgmentSmite.range:spell.radius;
-      const targets=this.enemies.filter(e=>e.hp>0&&(!judge||!e.part)&&Math.hypot(e.x-player.x,e.y-player.y)<range+e.r)
-        .sort((a,b)=>(precise?big(b)-big(a):0)||Math.hypot(a.x-player.x,a.y-player.y)-Math.hypot(b.x-player.x,b.y-player.y));
-      const target=targets[0];
-      if (target) {
-        this.playerInfo.set(id,player);
-        let primaryKilled;
-        if (judge) {
-          const v=V.judgmentSmite;
-          primaryKilled=strike(target,full*v.power,player);
-          for (const e of targets.slice(1,v.maxTargets)) strike(e,full*v.power,player);
-        } else {
-          const forks=this.enemies.filter(e=>e!==target&&e.hp>0&&Math.hypot(e.x-target.x,e.y-target.y)<spell.forkRadius+e.r)
-            .sort((a,b)=>Math.hypot(a.x-target.x,a.y-target.y)-Math.hypot(b.x-target.x,b.y-target.y)).slice(0,spell.forks+Math.floor(lv/Math.max(1,spell.levelsPerFork)));
-          primaryKilled=strike(target,full);
-          for (const e of forks) strike(e,full*spell.forkPower,target);
-        }
-        // 강타 처형: a kill calls one more full bolt down on the enemy nearest the fallen target.
-        if (own.smiteExecute&&primaryKilled) {
-          refund=Math.max(refund,V.smiteExecute.refund);
-          const next=this.enemies.filter(e=>e.hp>0&&Math.hypot(e.x-target.x,e.y-target.y)<V.smiteExecute.range+e.r)
-            .sort((a,b)=>Math.hypot(a.x-target.x,a.y-target.y)-Math.hypot(b.x-target.x,b.y-target.y))[0];
-          if (next) strike(next,full*V.smiteExecute.power,target);
-        }
-        this.enemies=this.enemies.filter(e=>e.hp>0);
-      }
-      if (refund) {
-        spellRefund=refund;
-        this.sk(this.combatState(id,player.lv)).refunds.push({id:spellId,pct:refund});
-      }
-    }
     this.spellHooks(player,spellId,now);
-    return spellRefund;
+    return 0;
   }
   chronoSlow(x,y,players) {
     let best=1;
@@ -2363,6 +2317,50 @@ class EnemyArena {
       this.enemies.filter(e=>e.hp>0&&Math.hypot(e.x-p.x,e.y-p.y)<V.stormLord.radius+e.r)
         .sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)).slice(0,V.stormLord.targets)
         .forEach(e=>this.damageEnemy(e,Math.round(base*V.stormLord.power),id,{flags:{lightning:true,fromX:p.x,fromY:p.y}},now));
+    }
+    // 벼락 (augment): every 8s, strikes the nearest enemy and forks to nearby enemies.
+    for (const p of players) {
+      const mod=modifiers(p.augments),own=mod.own;
+      if (!own.smite) continue;
+      const id=String(p._id),state=this.combatState(id,p.lv||1);
+      if (now<(state.smiteAt||0)) continue;
+      const v=V.smite,precise=own.xD03,judge=own.judgmentSmite;
+      const range=judge?V.judgmentSmite.range:v.radius;
+      const targets=this.enemies.filter(e=>!(e.spawnUntil>now)&&!(e.invulnUntil>now)&&e.hp>0&&(!judge||!e.part)&&Math.hypot(e.x-p.x,e.y-p.y)<range+e.r)
+        .sort((a,b)=>(precise?(b.tier==='elite'||b.tier==='boss')-(a.tier==='elite'||a.tier==='boss'):0)||Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y));
+      const target=targets[0];
+      if (!target) {state.smiteAt=now+250;continue;}
+      this.playerInfo.set(id,p);
+      const base=stats(p.lv||1,p.augments,p.difficulty,p.mode==='pvp').damage*mod.damageScale;
+      const full=base*v.power;
+      const big=e=>e.tier==='elite'||e.tier==='boss';
+      const bonus=e=>precise&&big(e)?V.xD03.damage:1;
+      let refund=0;
+      const strike=(e,power,origin)=>{
+        const wasAlive=e.hp>0,flags=origin?{smite:true,fromX:origin.x,fromY:origin.y}:{smite:true};
+        const landed=this.damageEnemy(e,Math.max(1,Math.round(power*bonus(e))),id,{flags},now);
+        const killed=wasAlive&&landed>0&&e.hp<=0;
+        if (precise&&killed) refund=Math.max(refund,V.xD03.refund);
+        return killed;
+      };
+      let primaryKilled;
+      if (judge) {
+        const jv=V.judgmentSmite;
+        primaryKilled=strike(target,full*jv.power,p);
+        for (const e of targets.slice(1,jv.maxTargets)) strike(e,full*jv.power,p);
+      } else {
+        const forks=this.enemies.filter(e=>e!==target&&!(e.spawnUntil>now)&&!(e.invulnUntil>now)&&e.hp>0&&Math.hypot(e.x-target.x,e.y-target.y)<v.forkRadius+e.r)
+          .sort((a,b)=>Math.hypot(a.x-target.x,a.y-target.y)-Math.hypot(b.x-target.x,b.y-target.y)).slice(0,v.forks);
+        primaryKilled=strike(target,full);
+        for (const e of forks) strike(e,full*v.forkPower,target);
+      }
+      if (own.smiteExecute&&primaryKilled) {
+        refund=Math.max(refund,V.smiteExecute.refund);
+        const next=this.enemies.filter(e=>!(e.spawnUntil>now)&&!(e.invulnUntil>now)&&e.hp>0&&Math.hypot(e.x-target.x,e.y-target.y)<V.smiteExecute.range+e.r)
+          .sort((a,b)=>Math.hypot(a.x-target.x,a.y-target.y)-Math.hypot(b.x-target.x,b.y-target.y))[0];
+        if (next) strike(next,full*V.smiteExecute.power,target);
+      }
+      state.smiteAt=now+Math.round(v.intervalMs*(1-refund));
     }
     for (const e of this.enemies) {
       if (e.hp<=0||now<e.burnTick) continue;
