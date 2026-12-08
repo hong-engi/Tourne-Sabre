@@ -1742,10 +1742,11 @@ function paintAfterSpin(ctx,z,reduced){
     },reduced);
 }
 
-function drawSkillZones(ctx,me,size,time,reduced,source=map.skillZones,hero=me){
+function drawSkillZones(ctx,me,size,time,reduced,source=map.skillZones,hero=me,foreground=false){
   const sz=source||{list:[]},elapsed=Math.max(0,time-(sz.at||time));
   const screen=(x,y)=>[size.width/2+x-me.pos.x,size.height/2+y-me.pos.y];
   for(const raw of sz.list||[]){
+    if((raw.look==='miniKing')!==foreground)continue;
     const z={...raw,age:(raw.age||0)+elapsed,armIn:raw.armIn-elapsed,left:raw.left-elapsed};
     if(z.left<0)continue;
     if(raw.impactAge!=null&&['miniKing','allyStake','shadowSoul','eraOfTurret'].includes(z.look))z.impactAge=raw.impactAge+elapsed;
@@ -1756,6 +1757,13 @@ function drawSkillZones(ctx,me,size,time,reduced,source=map.skillZones,hero=me){
       // client-predicted position, others the interpolated one.
       const anchor=followAnchor(z.owner,hero,me);
       if(anchor){z.x=anchor.x;z.y=anchor.y;}
+    }
+    if(foreground){
+      const anchor=followAnchor(z.owner,hero,me);
+      if(anchor){
+        const dx=z.x-anchor.x,dy=z.y-anchor.y,d=Math.hypot(dx,dy),r=AUGMENT_VALS.miniBossFriend.leashRadius;
+        if(d>r){z.x=anchor.x+dx*r/d;z.y=anchor.y+dy*r/d;}
+      }
     }
     const [x,y]=screen(z.x,z.y),reach=(z.length||0)+(z.r||0)+Math.max(60,z.width||0);
     if(x<-reach||x>size.width+reach||y<-reach||y>size.height+reach)continue;
@@ -1798,6 +1806,7 @@ function drawSkillZones(ctx,me,size,time,reduced,source=map.skillZones,hero=me){
     if(!drawn)warnMissingLook(z);
     ctx.restore();
   }
+  if(foreground)return;
   for(const w of sz.walls||[]){
     if(w.left-elapsed<0)continue;
     const age=(w.age||0)+elapsed;
@@ -5231,6 +5240,7 @@ function drawWorld(ctx, me, size, time, reduced, deathElapsed, holdDeathPose, po
     }
     lastEnemyList=renderEnemies;
     drawOrder(renderEnemies).forEach(e => drawEnemy(ctx, e, me, size, time, reduced, enemyStatusTime));
+    if(!quietFx)drawSkillZones(ctx,me,size,time,reduced,map.skillZones,me,true);
     for(const shot of map.projectiles?.list||[]){
       // The rotating sword and the waves that split from it share the same render time.
       const renderTime=isSwordsaintWave(shot)?time-map.enemyMotion.delay:time;
@@ -5449,11 +5459,12 @@ export function drawLabScene(ctx,scene,size,time,{at=time,zoom=1,reduced=false,s
     if(orb.kind==='chest')drawChest(ctx,orb,world.width/2+orb.x-cx,world.height/2+orb.y-cy,time,fxReduced);
   }
   drawHazards(ctx,me,world,time,fxReduced,{list:scene.hazards||[],at:at+delay},showBladeHitboxes);
-  // Skill areas, walls and decoys from the server skill engine (codex tabs).
-  if(scene.skillZones?.length||scene.walls?.length||scene.decoys?.length||scene.tamedVariants?.length)
-    drawSkillZones(ctx,me,world,time,fxReduced,{list:scene.skillZones||[],walls:scene.walls||[],decoys:scene.decoys||[],tamedVariants:scene.tamedVariants||[],at},player||{id:'lab-dummy'});
+  const skillZones={list:scene.skillZones,walls:scene.walls,decoys:scene.decoys,tamedVariants:scene.tamedVariants,at};
   const dx=world.width/2+d.x-cx,dy=world.height/2+d.y-cy;
   const hero=player?player:{id:`lab-dummy-${scene.type}`,pos:{x:d.x,y:d.y},r:d.r,hp:1,hpmax:1,speed:{x:(d.vx||0)/30,y:(d.vy||0)/30},sw_angle:d.sw_angle,sw_r:d.sw_r,sw_w:d.sw_w,sw_h:d.sw_h,blades:[]};
+  const zoneOwner=player||{id:'lab-dummy',pos:hero.pos};
+  if(skillZones.list?.length||skillZones.walls?.length||skillZones.decoys?.length||skillZones.tamedVariants?.length)
+    drawSkillZones(ctx,me,world,time,fxReduced,skillZones,zoneOwner);
   if(player){
     drawChronoField(ctx,player,world.width/2+player.pos.x-cx,world.height/2+player.pos.y-cy,time,fxReduced);
     drawGravityField(ctx,player,world.width/2+player.pos.x-cx,world.height/2+player.pos.y-cy,time,fxReduced);
@@ -5474,6 +5485,7 @@ export function drawLabScene(ctx,scene,size,time,{at=time,zoom=1,reduced=false,s
   if(showBladeHitboxes)drawPlayerBladeBounds(ctx,hero,dx,dy);
   lastEnemyList=enemies;
   drawOrder(enemies).forEach(e=>drawEnemy(ctx,e,me,world,time,fxReduced,labStatusTime-delay,hero,showBladeHitboxes));
+  drawSkillZones(ctx,me,world,time,fxReduced,skillZones,zoneOwner,true);
   drawHoundBlades(ctx,hero,dx,dy,time,fxReduced);
   const renderTime=time-delay;
   for(const shot of projectiles?projectiles.list||[]:scene.projectiles||[]){

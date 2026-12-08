@@ -2151,7 +2151,7 @@
   def('miniBossFriend miniKing',{tint:GOLD,raw:function(q){
     const {ctx,z,reduced,ink,paintFx}=q,age=z.impactAge;
     const frame=age==null||age>=600?0:Math.min(5,Math.floor(age/100));
-    if(!paintFx?.(ctx,'miniSwordSaint',0,0,65,0,{frame,reduced}))sword(ctx,0,18,0,36,ink(.95));
+    if(!paintFx?.(ctx,'miniSwordSaint',0,0,88,0,{height:116,frame,reduced}))sword(ctx,0,26,0,58,ink(.95));
     return true;
   }});
   def('miniKingSlash',{tint:GOLD,raw:function(q){

@@ -24,6 +24,11 @@ const FIRE_DAMAGE_SOURCES=new Set(['ignite','emberBloom','comboIgniteFuel','dash
 const isSummonZone=z=>!!(z&&(z.summon||SUMMON_SKILLS.has(z.skill)||(z.source&&/^turret-\d+/.test(z.source))));
 const {DASHERS,SHOOTERS}=require('./bestiary');
 const near=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+function miniKingLeashDistance(z,owner,dx,dy){
+  const x=z.x-owner.x,y=z.y-owner.y,r=V.miniBossFriend.leashRadius;
+  const along=x*dx+y*dy,across=x*dy-y*dx;
+  return Math.max(0,Math.sqrt(Math.max(0,r*r-across*across))-along);
+}
 const kitFor=p=>rules.kitOf({skills:p.loadout,spells:p.spells});
 const H=p=>p.hpmax||100;
 const wardMs=own=>Math.min(own.guardianAura?V.guardianAura.intervalMs:Infinity,own.glassCannonApex?V.glassCannonApex.wardIntervalMs:Infinity);
@@ -166,7 +171,7 @@ const methods={
         if(c.left>=maxCharges)c.next=now+cooldown;
         c.left--;lastCharge=c.left===0;
       }
-      // Turrets go down one after another until the cap; the client starts the real cooldown on the last one.
+      // Turrets wait the normal cooldown until the cap; the last one starts duration + cooldown.
       const turretRoom=spellId==='turret'&&(sk.liveTurrets||[]).filter(t=>t.until>now).length<this.turretCap(mod);
       const charged=maxCharges||(spellId==='blink'&&mod.own.blinkCharge)||turretRoom;
       const skillCdMult=mod[`${spellId}Cooldown`]??1;
@@ -718,9 +723,12 @@ const methods={
       const endless=own.endlessTurret||own.turretLegion;
       const dur=endless?3600000:(def('turret').duration+(mod.turretTwin?V.turretTwin.durationMs:0)+(own.turretGate?V.turretGate.durationMs:0))*(own.turretRebellion?V.turretRebellion.durationScale:1);
       const list=sk.liveTurrets||(sk.liveTurrets=[]);
-      const t={id:ctx.burst.turretId||`turret-s-${++this.sequence}`,x:turretPos.x,y:turretPos.y,born:now,seenAt:now,until:now+dur,nextSlamAt:now+V.turretSlam.intervalMs};
-      list.push(t);
       const maxT=this.turretCap(mod);
+      const liveCount=list.filter(u=>u.until>now).length;
+      const waiting=!endless&&liveCount+1<maxT;
+      if (!waiting&&!endless) for (const u of list) if (u.waiting&&u.until>now) {u.until=now+dur;u.waiting=false;}
+      const t={id:ctx.burst.turretId||`turret-s-${++this.sequence}`,x:turretPos.x,y:turretPos.y,born:now,seenAt:now,until:waiting?Infinity:now+dur,waiting,nextSlamAt:now+V.turretSlam.intervalMs};
+      list.push(t);
       while (list.length>maxT) this.onTurretRemoved(ctx.player,ctx.id,sk,mod,list.shift(),now);
     }
     this.batch23Tail(ctx,skill);
@@ -1650,13 +1658,15 @@ const methods={
       }
       if (z.travelLeft!==undefined) {
         if (!owner||(z.actor&&now>=z.actor.until)) {z.until=now;continue;}
+        const travel=z.actor?this.miniKingDashDistance(z.actor,owner,z.dirX,z.dirY,z.travelLeft):z.travelLeft;
+        if (z.actor&&now<z.armAt) z.len=travel;
         if (now<z.armAt) continue;
         if (z.followOwner) {
           z.x=owner.x;z.y=owner.y;z.followOwner=false;
           if (z.bladeTip) this.windBladeTip(z,owner,z.x,z.y);
         }
         const activeDt=Math.min(dt,(now-z.armAt)/1000);
-        const step=Math.min(z.travelLeft,z.drift*activeDt);
+        const step=Math.min(travel,z.drift*activeDt);
         if (step>0) {
           z.len=step;
           this.fireZone(z,owner,now);
@@ -1666,7 +1676,7 @@ const methods={
           z.travelLeft-=step;
           if (z.actor) {z.actor.x=z.x;z.actor.y=z.y;}
         }
-        if (z.travelLeft<=0) z.until=now;
+        if (step>=travel) z.until=now;
         continue;
       }
       if(z.bounce&&z.bounce.left>=0&&now>=z.armAt)this.bounceZone(z,now,dt);
@@ -4122,18 +4132,32 @@ const methods={
     const v=V.miniBossFriend;
     let target=null,best=Infinity;
     for (const e of this.enemies) {
-      if (e.part||e.hp<=0||e.spawnUntil>now||e.invulnUntil>now||near(e,owner)>v.pursuit+e.r) continue;
+      if (e.part||e.hp<=0||e.spawnUntil>now||e.invulnUntil>now||near(e,owner)>v.leashRadius+e.r) continue;
       const distance=near(e,z)-e.r;
       if (distance<best) {target=e;best=distance;}
     }
     return target;
   },
+  miniKingDashDistance(z,owner,dx,dy,length){
+    const limit=rules.worldLimit(this.mode)-z.r;
+    return Math.max(0,Math.min(length,miniKingLeashDistance(z,owner,dx,dy),
+      dx?(Math.sign(dx)*limit-z.x)/dx:Infinity,dy?(Math.sign(dy)*limit-z.y)/dy:Infinity));
+  },
   stepMiniKing(z,owner,now,dt){
     if (!owner||owner.hp<=0) {z.until=now;return;}
-    if (now>=z.until||now<(z.stillUntil||0)||z.dashZone?.until>now) return;
+    if (now>=z.until) return;
     const v=V.miniBossFriend;
+    const ownerDistance=near(z,owner);
+    if (ownerDistance>v.leashRadius) {
+      const scale=v.leashRadius/ownerDistance;
+      z.x=owner.x+(z.x-owner.x)*scale;z.y=owner.y+(z.y-owner.y)*scale;
+      // A quick player dash can pull the summon and its pending attack together.
+      if (z.slashZone?.ticksLeft>0) {z.slashZone.x=z.x;z.slashZone.y=z.y;}
+      if (z.dashZone?.until>now) {z.dashZone.x=z.x;z.dashZone.y=z.y;}
+    }
+    if (now<(z.stillUntil||0)||z.dashZone?.until>now) return;
     let target=z.pursuitTarget;
-    if (!target||target.hp<=0||target.invulnUntil>now||near(target,owner)>v.pursuit+target.r) {
+    if (!target||target.hp<=0||target.invulnUntil>now||near(target,owner)>v.leashRadius+target.r) {
       target=z.pursuitTarget=null;
       if (now>=(z.retargetAt||0)) {
         z.retargetAt=now+200;
@@ -4143,7 +4167,7 @@ const methods={
     const destination=target||owner,d=near(destination,z);
     const dx=d>0?(destination.x-z.x)/d:0,dy=d>0?(destination.y-z.y)/d:-1;
     const moveRange=target?(z.tech===0?120:z.tech===1?280:340):90;
-    const step=Math.min(v.moveSpeed*dt,Math.max(0,d-moveRange));
+    const step=Math.min(v.moveSpeed*dt,Math.max(0,d-moveRange),miniKingLeashDistance(z,owner,dx,dy));
     if (step>0) {z.x+=dx*step;z.y+=dy*step;}
     if (!target||now<z.readyAt||near(target,z)>moveRange+target.r) return;
     const tech=z.tech,windup=tech===0?v.slash.windup:tech===1?v.dash.windup:0;
@@ -4156,14 +4180,13 @@ const methods={
     z.impactAt=now;
     if (tech===0) {
       const f=v.slash;
-      this.addZone(ctx,attack,{look:'miniKingSlash',shape:'cone',len:f.len,spread:f.spread,delay:f.windup,last:250,power:f.power,warn:true,tag:'miniKingSlash'},{aug:true});
+      z.slashZone=this.addZone(ctx,attack,{look:'miniKingSlash',shape:'cone',len:f.len,spread:f.spread,delay:f.windup,last:250,power:f.power,warn:true,tag:'miniKingSlash'},{aug:true});
       z.stillUntil=now+f.windup;
     } else if (tech===1) {
-      const f=v.dash,limit=rules.worldLimit(this.mode)-38;
-      const span=Math.max(0,Math.min(f.len,dx?(Math.sign(dx)*limit-z.x)/dx:Infinity,dy?(Math.sign(dy)*limit-z.y)/dy:Infinity));
+      const f=v.dash,span=this.miniKingDashDistance(z,owner,dx,dy,f.len);
       z.dashZone=this.addTravelingLine(ctx,attack,{look:'miniKingDash',length:span,width:f.width,speed:f.speed,power:f.power,delay:f.windup,tag:'miniKingDash'},{actor:z,aug:true});
-      z.stillUntil=now+f.windup+span/f.speed*1000;
-      z.readyAt=Math.max(z.readyAt,z.stillUntil+200);
+      z.stillUntil=now+f.windup;
+      z.readyAt=Math.max(z.readyAt,z.stillUntil+span/f.speed*1000+200);
     } else {
       const f=v.wave,a=Math.atan2(dy,dx),hitIds=new Set();
       for (const offset of [-f.spread,0,f.spread]) {
