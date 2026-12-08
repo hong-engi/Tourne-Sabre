@@ -4,7 +4,7 @@ import { PixelHex, PixelLinks } from './PixelConstellation';
 const { META_CONTRACTS } = require('./metaTree');
 const { toggleContract, clearContracts } = require('./metaStore');
 
-// 계약판: 왼쪽은 계약 목록, 오른쪽은 여섯 계약 인장이 원을 이루는 픽셀 서약진.
+// 계약: 왼쪽은 계약 목록, 오른쪽은 여섯 계약 인장이 원을 이루는 픽셀 서약진.
 // 좌표는 PixelLinks와 같은 1000×620 기준이고, 무대는 이 비율로 고정한다.
 const CENTER = [500, 300];
 const SOCKET_R = 210;
@@ -147,7 +147,7 @@ export default function ContractBoard({ metaState, unlocked }) {
         </div>
         <div className="contract-detail">
           {!unlocked ? (
-            <p className="contract-detail-desc">변칙의 성운에서 &apos;계약판&apos;을 해금하면 계약을 맺을 수 있습니다.</p>
+            <p className="contract-detail-desc">변칙의 성운에서 &apos;계약&apos;을 해금하면 계약을 맺을 수 있습니다.</p>
           ) : shown ? (
             <>
               <div className="contract-detail-head" style={hexVars(shown.id)}>

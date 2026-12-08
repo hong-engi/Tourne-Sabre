@@ -512,3 +512,26 @@
 .synergy-focus-name { font-size:16px; font-weight:700; color:var(--synergy-color); }
 .synergy-focus-summary { font-size:12px; color:#8ea69a; word-break:keep-all; }
 .synergy-focus-count { flex:none; margin-left:auto; align-self:flex-start; font-size:12px; color:#9cb3a7; white-space:nowrap; }
+
+/* 모바일: 선택창을 스크롤 없이 한 화면에 담는다. */
+.touch-ui .augment-skill-tile .augment-skill-frame .skill-icon { width:28px; height:28px; }
+.touch-ui .augment-skill-tile-name { font-size:11px; }
+.touch-ui .synergy-focus-options { grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:8px; margin-top:6px; }
+.touch-ui .synergy-focus-card { gap:6px; padding:8px 9px; }
+.touch-ui .synergy-focus-head { gap:6px; padding-bottom:5px; }
+.touch-ui .synergy-focus-icon { width:28px; height:28px; }
+.touch-ui .synergy-focus-name { font-size:13px; }
+.touch-ui :is(.synergy-focus-summary,.synergy-focus-count) { font-size:11px; }
+.touch-ui .synergy-focus-card .synergy-detail-tiers { gap:3px; }
+.touch-ui .synergy-focus-card .synergy-tier-row { gap:5px; font-size:11px; line-height:1.35; }
+.touch-ui .augment-choice .augment-card-description { font-size:11px; line-height:1.4; }
+@media (orientation:landscape) {
+  .touch-ui .augment-skill-grid { grid-template-columns:repeat(7,minmax(0,1fr)); }
+  .touch-ui .augment-offer { grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:8px; padding:4px; }
+  .touch-ui .augment-choice { --augment-learn-width:clamp(64px,10vw,84px); }
+  .touch-ui .augment-overlay-picking .augment-panel { width:100%; padding:10px; }
+  .touch-ui .augment-overlay-picking .augment-header { margin-bottom:8px; padding-bottom:6px; }
+  .touch-ui .augment-overlay-picking .augment-header h2 { margin-bottom:4px; font-size:18px; }
+  .touch-ui .augment-confirm-bar { margin-top:6px; padding-top:6px; }
+  .touch-ui .augment-confirm { min-height:40px; padding:9px 12px 8px; }
+}

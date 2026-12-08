@@ -96,7 +96,7 @@ const KEYSTONE_LABELS = {
   unlock_boss_mid: '성채·무대',
   unlock_boss_late: '폭풍·철갑',
   b1_last_stand: '최후의 보루',
-  unlock_contracts: '계약판',
+  unlock_contracts: '계약',
   unlock_field_events: '돌발 이벤트',
   unlock_synergy_fortune: '도박·장난감',
   unlock_synergy_chaos: '변칙·만화경',
@@ -382,13 +382,28 @@ const NODE_REVEAL = (() => {
 const REVEAL_RINGS = GUIDE_RINGS.map((r, i) => Object.assign({ delay: i * 120, dur: 700 }, r));
 const REVEAL_GUIDE_LINES = GUIDE_LINES.map(l => Object.assign({ delay: 100, dur: 600 }, l));
 
-const META_VIEW_LABELS = { tree: '성흔', contracts: '계약판', skins: '스킨' };
+const META_VIEW_LABELS = { tree: '성흔', contracts: '계약', skins: '스킨' };
+
+// 세로 휴대폰 화면에서는 1000×620 별자리 판을 눕혀(중심이 왼쪽, 성운이 오른쪽으로 뻗음) 620×1000으로 그린다.
+const PORTRAIT_QUERY = '(orientation: portrait) and (max-width: 860px)';
+const matchPortrait = () => !!(window.matchMedia && window.matchMedia(PORTRAIT_QUERY).matches);
+// 판 좌표 → 화면 비율(0~1) 좌표.
+function viewPoint(p, portrait) {
+  return portrait ? [(620 - p[1]) / 620, p[0] / 1000] : [p[0] / 1000, p[1] / 620];
+}
+const pct = v => `${v * 100}%`;
+// 성운 이름표: 가로는 위쪽 가운데, 세로는 오른쪽 끝에 붙인다.
+function branchHeaderStyle(x, y, portrait, color, liftPx) {
+  if (portrait) return { right: '6px', top: pct(x / 1000), transform: 'translateY(-50%)', alignItems: 'flex-end', color };
+  return { left: pct(x / 1000), top: liftPx ? `calc(${pct(y / 620)} - ${liftPx}px)` : pct(y / 620), transform: 'translateX(-50%)', alignItems: 'center', color };
+}
 
 export default function MetaTreeModal({ onClose, view = 'tree' }) {
   const [wallet, setWallet] = useState(() => getWallet());
   const [metaState, setMetaState] = useState(() => getMetaState());
   const tab = view;
   const [selectedId, setSelectedId] = useState(null);
+  const [portrait, setPortrait] = useState(matchPortrait);
   const [popoverAbove, setPopoverAbove] = useState(false);
   const popoverRef = useRef(null);
   const lastTapRef = useRef({ id: null, t: 0 });
@@ -420,6 +435,14 @@ export default function MetaTreeModal({ onClose, view = 'tree' }) {
   }, []);
 
   useEffect(() => {
+    if (!window.matchMedia) return undefined;
+    const mq = window.matchMedia(PORTRAIT_QUERY);
+    const onChange = () => setPortrait(mq.matches);
+    if (mq.addEventListener) mq.addEventListener('change', onChange); else mq.addListener(onChange);
+    return () => { if (mq.removeEventListener) mq.removeEventListener('change', onChange); else mq.removeListener(onChange); };
+  }, []);
+
+  useEffect(() => {
     const onKey = e => {
       if (e.key === 'Escape') {
         e.stopPropagation();
@@ -437,6 +460,7 @@ export default function MetaTreeModal({ onClose, view = 'tree' }) {
   const selNode = selectedId ? NODE_MAP[selectedId] : null;
   const selPos = selNode ? NODE_POS[selNode.id] : null;
   const popoverGap = selNode?.requiresAllMax ? 44 : 28;
+  const selView = selPos ? viewPoint(selPos, portrait) : null;
   const selRank = selNode ? (metaState.ranks[selNode.id] || 0) : 0;
   const selCost = selNode ? nextCostOf(selNode.id, metaState.ranks) : null;
   const selMissingReqs = selNode ? (selNode.requires || []).filter(rid => !(metaState.ranks[rid] > 0)) : [];
@@ -449,7 +473,7 @@ export default function MetaTreeModal({ onClose, view = 'tree' }) {
     const stage = popover.parentElement;
     const wrap = stage.parentElement;
     const updatePosition = () => {
-      const roomAbove = stage.clientHeight * selPos[1] / 620 - wrap.scrollTop;
+      const roomAbove = stage.clientHeight * selView[1] - wrap.scrollTop;
       const roomBelow = wrap.clientHeight - roomAbove;
       const requiredHeight = popover.offsetHeight + popoverGap + 2;
       setPopoverAbove(roomBelow < requiredHeight && roomAbove > roomBelow);
@@ -465,7 +489,8 @@ export default function MetaTreeModal({ onClose, view = 'tree' }) {
       observer.disconnect();
       wrap.removeEventListener('scroll', updatePosition);
     };
-  }, [tab, selPos, popoverGap]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tab, selPos, popoverGap, portrait]);
 
   return (
     <div className="meta-tree-backdrop" onClick={onClose}>
@@ -475,9 +500,9 @@ export default function MetaTreeModal({ onClose, view = 'tree' }) {
         </button>
         {tab === 'tree' && (
           <div className="meta-constellation-wrap">
-            <div className="meta-constellation-stage" onClick={() => setSelectedId(null)}>
+            <div className={`meta-constellation-stage${portrait ? ' is-portrait' : ''}`} onClick={() => setSelectedId(null)}>
               <PixelNightSky />
-              <PixelLinks rings={REVEAL_RINGS} lines={REVEAL_GUIDE_LINES.concat(
+              <PixelLinks portrait={portrait} rings={REVEAL_RINGS} lines={REVEAL_GUIDE_LINES.concat(
                 ['b1_hp', 'unlock_diff_easy', 'b2_speed', 'b3_magnet_jackpot'].map(rootId => {
                   const p = NODE_POS[rootId];
                   return { x1: 500, y1: 560, x2: p[0], y2: p[1], color: '#2b4652', dash: [1, 2], delay: 0, dur: NODE_REVEAL[rootId] };
@@ -506,19 +531,20 @@ export default function MetaTreeModal({ onClose, view = 'tree' }) {
                 })
               )} />
 
-              <div className="meta-branch-header" style={{ left: '27.9%', top: '3%', transform: 'translateX(-50%)', alignItems: 'center', color: '#f5c97a' }}>
+              <div className="meta-branch-header" style={branchHeaderStyle(279, 18.6, portrait, '#f5c97a')}>
                 <span className="meta-branch-header-title">I. 도전의 성운</span>
               </div>
-              <div className="meta-branch-header" style={{ left: '56%', top: '3%', transform: 'translateX(-50%)', alignItems: 'center', color: '#6ee7b7' }}>
+              <div className="meta-branch-header" style={branchHeaderStyle(560, 18.6, portrait, '#6ee7b7')}>
                 <span className="meta-branch-header-title">II. 변칙의 성운</span>
               </div>
-              <div className="meta-branch-header" style={{ left: `${NODE_POS.unlock_field_events[0] / 10}%`, top: `calc(${NODE_POS.unlock_field_events[1] / 6.2}% - 64px)`, transform: 'translateX(-50%)', alignItems: 'center', color: '#d8b4fe' }}>
+              <div className="meta-branch-header" style={branchHeaderStyle(NODE_POS.unlock_field_events[0], NODE_POS.unlock_field_events[1], portrait, '#d8b4fe', 64)}>
                 <span className="meta-branch-header-title">III. 운명의 성운</span>
               </div>
 
               {META_NODES.map(node => {
                 const pos = NODE_POS[node.id];
                 if (!pos) return null;
+                const vp = viewPoint(pos, portrait);
                 const rank = metaState.ranks[node.id] || 0;
                 const isMax = rank >= node.maxRank;
                 const canBuy = canUpgradeNode(node.id, metaState, wallet);
@@ -534,7 +560,7 @@ export default function MetaTreeModal({ onClose, view = 'tree' }) {
                   <div
                     key={node.id}
                     className={`meta-node-anchor branch-${node.branch} ${stateClass}${isSelected ? ' is-selected' : ''}${heartClass}`}
-                    style={{ left: `${pos[0] / 10}%`, top: `${pos[1] / 6.2}%`, '--reveal-delay': `${NODE_REVEAL[node.id]}ms` }}
+                    style={{ left: pct(vp[0]), top: pct(vp[1]), '--reveal-delay': `${NODE_REVEAL[node.id]}ms` }}
                   >
                     <button
                       type="button"
@@ -568,8 +594,8 @@ export default function MetaTreeModal({ onClose, view = 'tree' }) {
               {selNode && selPos && (
                 <div
                   ref={popoverRef}
-                  className={`meta-node-popover ${popoverAbove ? 'is-above' : 'is-below'} ${selPos[0] < 220 ? 'align-left' : selPos[0] > 780 ? 'align-right' : 'align-center'}`}
-                  style={{ left: `${selPos[0] / 10}%`, top: `calc(${selPos[1] / 6.2}% + ${popoverAbove ? -popoverGap : popoverGap}px)` }}
+                  className={`meta-node-popover ${popoverAbove ? 'is-above' : 'is-below'} ${selView[0] < 0.22 ? 'align-left' : selView[0] > 0.78 ? 'align-right' : 'align-center'}`}
+                  style={{ left: pct(selView[0]), top: `calc(${pct(selView[1])} + ${popoverAbove ? -popoverGap : popoverGap}px)` }}
                   onClick={e => e.stopPropagation()}
                 >
                   <div className="meta-inspector-head">

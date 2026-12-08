@@ -40,12 +40,13 @@ function plotRing(ctx, cx, cy, rx, ry, dash, part) {
 
 // lines: { x1, y1, x2, y2, color, thick, dash, alpha }, rings: { cx, cy, r, color, dash } — 좌표는 1000×620 기준.
 // delay·dur(ms)가 있으면 처음 그릴 때 그 시간에 맞춰 선을 시작점부터 이어 그린다.
-export function PixelLinks({ lines, rings }) {
+// portrait면 판을 눕혀 (x, y) → (620 - y, x), 620×1000 기준으로 그린다.
+export function PixelLinks({ lines, rings, portrait }) {
   const canvasRef = useRef(null);
   const sizeRef = useRef(null);
-  const key = JSON.stringify([lines, rings]);
-  const dataRef = useRef({ lines, rings });
-  dataRef.current = { lines, rings };
+  const key = JSON.stringify([lines, rings, !!portrait]);
+  const dataRef = useRef({ lines, rings, portrait });
+  dataRef.current = { lines, rings, portrait };
   const revealRef = useRef(null);
 
   const draw = () => {
@@ -53,10 +54,12 @@ export function PixelLinks({ lines, rings }) {
     if (!canvas || !canvas.width) return;
     const ctx = canvas.getContext('2d');
     const w = canvas.width, h = canvas.height;
-    const mx = v => Math.round((v / VIEW_W) * (w - 1));
-    const my = v => Math.round((v / VIEW_H) * (h - 1));
-    ctx.clearRect(0, 0, w, h);
     const data = dataRef.current;
+    const turned = !!data.portrait;
+    const vw = turned ? VIEW_H : VIEW_W, vh = turned ? VIEW_W : VIEW_H;
+    const px = (x, y) => Math.round(((turned ? VIEW_H - y : x) / vw) * (w - 1));
+    const py = (x, y) => Math.round(((turned ? x : y) / vh) * (h - 1));
+    ctx.clearRect(0, 0, w, h);
     const elapsed = revealRef.current == null ? Infinity : performance.now() - revealRef.current;
     const partOf = item => (item.delay == null ? 1 : Math.max(0, Math.min(1, (elapsed - item.delay) / (item.dur || 1))));
     (data.rings || []).forEach(r => {
@@ -64,14 +67,14 @@ export function PixelLinks({ lines, rings }) {
       if (part <= 0) return;
       ctx.globalAlpha = r.alpha == null ? 1 : r.alpha;
       ctx.fillStyle = r.color;
-      plotRing(ctx, mx(r.cx), my(r.cy), (r.r / VIEW_W) * (w - 1), (r.r / VIEW_H) * (h - 1), r.dash, part);
+      plotRing(ctx, px(r.cx, r.cy), py(r.cx, r.cy), (r.r / vw) * (w - 1), (r.r / vh) * (h - 1), r.dash, part);
     });
     (data.lines || []).forEach(l => {
       const part = partOf(l);
       if (part <= 0) return;
       ctx.globalAlpha = l.alpha == null ? 1 : l.alpha;
       ctx.fillStyle = l.color;
-      const x0 = mx(l.x1), y0 = my(l.y1), x1 = mx(l.x2), y1 = my(l.y2);
+      const x0 = px(l.x1, l.y1), y0 = py(l.x1, l.y1), x1 = px(l.x2, l.y2), y1 = py(l.x2, l.y2);
       plotLine(ctx, x0, y0, Math.round(x0 + (x1 - x0) * part), Math.round(y0 + (y1 - y0) * part), l.thick, l.dash);
     });
     ctx.globalAlpha = 1;
