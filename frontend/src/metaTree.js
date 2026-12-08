@@ -86,10 +86,10 @@ const META_CONTRACTS = [
 const META_SKINS = [
   {
     id: 'skin_swordsaint_blade',
-    name: '종루의 검성 검',
+    name: '종루의 검',
     condition: { defeatedBoss: 'swordsaint', label: '종루의 검성 1회 처치' },
     cost: { shards: 800, seals: 10, essences: 3 },
-    description: '종루의 검성이 휘두르던 흑철 검신과 금빛 날의 대검 외형 스킨입니다.',
+    description: '종루의 검성이 휘두르던 대검입니다. 장착하면 기사가 금빛 장식이 들어간 흑철 갑옷을 입습니다.',
   },
   {
     id: 'skin_crimson_sovereign',

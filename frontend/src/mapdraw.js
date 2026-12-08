@@ -85,7 +85,7 @@ import thiefUrl from './assets/pixel/thief.png';
 import broodUrl from './assets/pixel/brood.png';
 import menderUrl from './assets/pixel/mender.png';
 import sabreUrl from './assets/pixel/sabre.png';
-import { swordSkinArt, swordSkinEffects } from './swordSkinArt';
+import { SWORDSAINT_SKIN, swordsaintKnightArt, swordSkinArt, swordSkinEffects } from './swordSkinArt';
 import turretBaseUrl from './assets/pixel/sword-turret-base.png';
 import {XP_CLUSTER_ALT, XP_PICKUPS, getXpPickup} from './xpPickups';
 import augmentGemUrl from './assets/pixel/augment-gem.png';
@@ -178,6 +178,7 @@ const {bookVisuals}=require('./skillCasts');
 const sprites = {};
 Object.entries({
   ...Object.fromEntries(Object.entries(swordSkinArt).map(([key,art])=>[key,art.url])),
+  ...Object.fromEntries(Object.entries(swordsaintKnightArt).map(([key,url])=>[`${SWORDSAINT_SKIN}:${key}`,url])),
   ...Object.fromEntries(Object.entries(effectArt).map(([key,spec])=>[key,spec.url])),
   ...Object.fromEntries(Object.entries(enemySheetArt).map(([key,spec])=>[`enemy-sheet:${key}`,spec.url])),
   ...Object.fromEntries(Object.entries(enemyWeaponArt).map(([key,spec])=>[`enemy-weapon:${key}`,spec.url])),
@@ -839,7 +840,6 @@ let activeSkinId=null;
 const activeSwordEffects=()=>swordSkinEffects[activeSkinId]||swordSkinEffects.default;
 const SKINNED_CUT_LOOKS=new Set(['iaido','iaidoTrail','crossScar','scarEcho','wallNet','needleRain','needleFlight']);
 let activeSkinTime=0;
-const SWORDSAINT_SKIN='skin_swordsaint_blade';
 const SWORDSAINT_SABRE_ROWS=[0,16,40,64];
 const SWORDSAINT_RIBBON_MS=235;
 const swordSaintRibbon=[];
@@ -1325,6 +1325,11 @@ function knightArtReady(key) {
   const image = sprites[key];
   return image.complete && image.naturalWidth > 0;
 }
+function knightBodyKey(key, skinId) {
+  if (skinId !== SWORDSAINT_SKIN) return key;
+  const skinnedKey = `${SWORDSAINT_SKIN}:${key}`;
+  return knightArtReady(skinnedKey) ? skinnedKey : key;
+}
 function knightActionPose(key, direction, phase, steps=3) {
   return {key, direction, frame:KNIGHT_ACTION_VIEWS[direction] * steps + phase, frames:steps * 3, flip:direction==='left'};
 }
@@ -1527,7 +1532,7 @@ function paintActorProtection(ctx,p,own,time,reduced,{invuln,shieldEnd,shieldNow
     });
   }
 }
-function actor(ctx, p, own, x, y, time, reduced, {debuffs=p.debuffs, debuffNow, fieldSlow=p.hazardSlow<1, vulnerable=false, hasMark=false, enemyId, enemyBody, bladePaint, bladePaintCurrent, isVariant=false, variantEnemy}={}) {
+function actor(ctx, p, own, x, y, time, reduced, {debuffs=p.debuffs, debuffNow, fieldSlow=p.hazardSlow<1, vulnerable=false, hasMark=false, enemyId, enemyBody, bladePaint, bladePaintCurrent, isVariant=false, variantEnemy, skinId}={}) {
   const ghost=own&&p.combatState?.ghost;
   const bowling=p.combatState?.bowlingBall;
   const sNow=map.serverNow?map.serverNow():Date.now();
@@ -1555,6 +1560,7 @@ function actor(ctx, p, own, x, y, time, reduced, {debuffs=p.debuffs, debuffNow, 
     const hurt = hurtAge !== null ? knightHurtPose(facing, hurtAge, reduced) : null;
     body = dash || hurt || knightCastPose(p, time, reduced, facing)
       || knightPose(facing, time, moving && !reduced && !p.combatState?.dash);
+    body.key = knightBodyKey(body.key, skinId);
   } else {
     let faceLeft = actorFacing.get(p.id) || false;
     if (p.fixedFacing) faceLeft = false;
@@ -4699,9 +4705,9 @@ function drawHitContactShapes(ctx,fx,{age,elapsed,reduced,hurt,target,boss,drawS
   const count=hurt?(reduced?2:4):reduced||fx.type==='shield'?3:5;
   if(!fx.hitFragmentColors){
     const facing=hurt&&player?(knightFacing.get(player.skills||player)||'down'):'down';
-    const palette=hurt
-      ? spriteFragmentPalette(knightHurtPose(facing,0,reduced)||knightPose(facing,fx.born,false))
-      : enemyFragmentPalette(fx.enemyBody||target,fx.born,reduced);
+    const pose=hurt&&(knightHurtPose(facing,0,reduced)||knightPose(facing,fx.born,false));
+    if(pose)pose.key=knightBodyKey(pose.key,activeSkinId);
+    const palette=pose?spriteFragmentPalette(pose):enemyFragmentPalette(fx.enemyBody||target,fx.born,reduced);
     if(palette.length)fx.hitFragmentColors=Array.from({length:5},()=>palette[Math.floor(Math.random()*palette.length)]);
   }
   ctx.globalAlpha=Math.min(1,(1-age)*1.6);
@@ -5055,7 +5061,7 @@ function drawPlayerDeath(ctx, player, x, y, time, elapsed, reduced, holdPose = f
   if (body.flip) ctx.scale(-1, 1);
   if (!fallReady && !holdPose && t >= fallAt) ctx.globalAlpha = Math.max(0, 1 - (t - fallAt) / (DEATH_COLLAPSE_MS + DEATH_DUST_MS));
   if (flash > 0 && 'filter' in ctx) ctx.filter = `brightness(${1 + 1.6 * flash}) sepia(${flash}) saturate(${1 + 5 * flash}) hue-rotate(-40deg)`;
-  sprite(ctx, body.key, -width / 2, -height / 2, width, height, body.frame, body.frames);
+  sprite(ctx, knightBodyKey(body.key, activeSkinId), -width / 2, -height / 2, width, height, body.frame, body.frames);
   ctx.filter = 'none';
   ctx.restore();
   if (!reduced && !holdPose) {
@@ -5422,7 +5428,7 @@ function drawWorld(ctx, me, size, time, reduced, deathElapsed, holdDeathPose, po
       ctx.restore();
     }
     if (deathElapsed === undefined) {
-      actor(ctx, me, true, width / 2, height / 2, time, reduced);
+      actor(ctx, me, true, width / 2, height / 2, time, reduced,{skinId:activeSkinId});
       drawHoundBlades(ctx,me,width/2,height/2,time,reduced);
       const sk = me.skills || {};
       if (sk.fervorStacks > 0) {
@@ -5636,7 +5642,7 @@ export function drawLabScene(ctx,scene,size,time,{at=time,zoom=1,reduced=false,s
   })),d.x,d.y,d.r).slow<1;
   const hitCamera={x:cx,y:cy};
   drawHitContacts(ctx,hitCamera,world.width,world.height,time,fxReduced,false,hero);
-  actor(ctx,hero,true,dx,dy,time,fxReduced,{debuffs:player?scene.dummy?.debuffs:d.debuffs,debuffNow:labStatusTime-statusDelay,fieldSlow});
+  actor(ctx,hero,true,dx,dy,time,fxReduced,{debuffs:player?scene.dummy?.debuffs:d.debuffs,debuffNow:labStatusTime-statusDelay,fieldSlow,skinId:activeSkinId});
   if(showBladeHitboxes)drawPlayerBladeBounds(ctx,hero,dx,dy);
   lastEnemyList=enemies;
   drawOrder(enemies).forEach(e=>drawEnemy(ctx,e,me,world,time,fxReduced,labStatusTime-delay,hero,showBladeHitboxes));

@@ -127,6 +127,20 @@
   object-fit: contain;
   image-rendering: pixelated;
 }
+.skin-art-pair {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  height: 100%;
+}
+.skin-knight-art {
+  width: min(58%, 96px);
+  height: auto;
+  image-rendering: pixelated;
+}
+.skin-art-pair .skin-blade-art.is-sprite { height: min(92%, 192px); }
 .skin-card.is-prism .skin-blade-art { animation: skin-prism 2.4s linear infinite; }
 @keyframes skin-prism { to { filter: hue-rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) {

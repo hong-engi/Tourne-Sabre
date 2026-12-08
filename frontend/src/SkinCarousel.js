@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import './skin-carousel.css';
 import sabreSprite from './assets/pixel/sabre.png';
-import { swordSkinArt } from './swordSkinArt';
+import { SWORDSAINT_SKIN, swordsaintKnightArt, swordSkinArt } from './swordSkinArt';
 import swordsaintSwordSprite from './assets/pixel/weapons/307-swordsaint-sword.png';
 const { META_SKINS, canBuySkin } = require('./metaTree');
 const { buySkin, equipSkin } = require('./metaStore');
@@ -30,12 +30,21 @@ function equip(skin, metaState) {
 
 const SKIN_SPRITES = {
   default: sabreSprite,
-  skin_swordsaint_blade: swordsaintSwordSprite,
+  [SWORDSAINT_SKIN]: swordsaintSwordSprite,
 };
 
 function SkinArt({ skin }) {
   const url = swordSkinArt[skin.id]?.url || SKIN_SPRITES[skin.id] || sabreSprite;
-  return <img className="skin-blade-art is-sprite" src={url} alt="" draggable={false} />;
+  const blade = <img className="skin-blade-art is-sprite" src={url} alt="" draggable={false} />;
+  if (skin.id === SWORDSAINT_SKIN) {
+    return (
+      <span className="skin-art-pair">
+        <img className="skin-knight-art" src={swordsaintKnightArt.knight} alt="" draggable={false} />
+        {blade}
+      </span>
+    );
+  }
+  return blade;
 }
 
 function PixelLock() {

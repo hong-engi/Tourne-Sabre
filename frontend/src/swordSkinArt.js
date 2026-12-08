@@ -3,6 +3,24 @@ import astralEclipseUrl from './assets/pixel/weapons/skin-astral-eclipse.png';
 import prismKaleidoscopeUrl from './assets/pixel/weapons/skin-prism-kaleidoscope.png';
 import hellfireObsidianUrl from './assets/pixel/weapons/skin-hellfire-obsidian.png';
 import gildedAegisUrl from './assets/pixel/weapons/skin-gilded-aegis.png';
+import swordsaintKnightUrl from './assets/pixel/knight-swordsaint/knight.png';
+import swordsaintKnightWalkUrl from './assets/pixel/knight-swordsaint/knight-walk.png';
+import swordsaintKnightDirectionsUrl from './assets/pixel/knight-swordsaint/knight-directions.png';
+import swordsaintKnightCastUrl from './assets/pixel/knight-swordsaint/knight-thrust.png';
+import swordsaintKnightFallUrl from './assets/pixel/knight-swordsaint/knight-fall.png';
+import swordsaintKnightDashUrl from './assets/pixel/knight-swordsaint/knight-dash.png';
+import swordsaintKnightHurtUrl from './assets/pixel/knight-swordsaint/knight-hurt.png';
+
+export const SWORDSAINT_SKIN = 'skin_swordsaint_blade';
+export const swordsaintKnightArt = {
+  knight: swordsaintKnightUrl,
+  knightWalk: swordsaintKnightWalkUrl,
+  knightDirections: swordsaintKnightDirectionsUrl,
+  knightCast: swordsaintKnightCastUrl,
+  knightFall: swordsaintKnightFallUrl,
+  knightDash: swordsaintKnightDashUrl,
+  knightHurt: swordsaintKnightHurtUrl,
+};
 
 export const swordSkinArt = {
   skin_crimson_sovereign: { url: crimsonSovereignUrl, guardRow: 92 },
@@ -17,7 +35,7 @@ export const swordSkinEffects = {
     slam: {body: '#6696bd', edge: '#afd6ef', spark: '#e1f4ff'},
     cut: {body: '126,184,227', edge: '213,241,255', shard: '178,216,255', sheetFilter: 'sepia(1) saturate(1.5) hue-rotate(165deg)', useOriginalNeedle: true},
   },
-  skin_swordsaint_blade: {
+  [SWORDSAINT_SKIN]: {
     slam: {body: '#19171e', edge: '#9f826c', spark: '#785d4e', smoke: true},
     cut: {body: '28,23,34', edge: '188,153,127', shard: '90,65,60', sheetFilter: 'sepia(1) saturate(.65) brightness(.67)', needleEdge: '157,117,95'},
   },
