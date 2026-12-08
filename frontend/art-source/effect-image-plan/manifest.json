@@ -52849,8 +52849,8 @@
     "asset_type": "weapon",
     "priority": "B",
     "frame_size": [
-      24,
-      64
+      48,
+      128
     ],
     "frames": 1,
     "columns": 1,
@@ -52858,8 +52858,8 @@
     "mode": "static",
     "duration_ms": 0,
     "sheet_size": [
-      24,
-      64
+      48,
+      128
     ],
     "source_request_size": [
       768,
@@ -52887,9 +52887,9 @@
       "source": "sources/691-skin-crimson-sovereign.png",
       "fixer": "fixer/691-skin-crimson-sovereign.png",
       "output": "processed/691-skin-crimson-sovereign.png",
-      "force_step": 31,
+      "force_step": 16.15,
       "visible_colors": 16,
-      "notes": "불투명 영역 기준으로 자르고 24×64 중앙 배치. 최대 16색, 디더링 없음, 이진 알파."
+      "notes": "원본 알파 180에서 본체를 분리하고 Fixer full 모드로 세밀한 격자를 복원했습니다. 48×128 중앙 배치, 최대 16색, 디더링 없음, 이진 알파."
     },
     "runtime": {
       "key": "skin_crimson_sovereign",
@@ -52904,8 +52904,8 @@
     "asset_type": "weapon",
     "priority": "B",
     "frame_size": [
-      24,
-      64
+      48,
+      128
     ],
     "frames": 1,
     "columns": 1,
@@ -52913,8 +52913,8 @@
     "mode": "static",
     "duration_ms": 0,
     "sheet_size": [
-      24,
-      64
+      48,
+      128
     ],
     "source_request_size": [
       768,
@@ -52942,9 +52942,9 @@
       "source": "sources/692-skin-astral-eclipse.png",
       "fixer": "fixer/692-skin-astral-eclipse.png",
       "output": "processed/692-skin-astral-eclipse.png",
-      "force_step": 30,
+      "force_step": 15.73,
       "visible_colors": 16,
-      "notes": "불투명 영역 기준으로 자르고 24×64 중앙 배치. 최대 16색, 디더링 없음, 이진 알파."
+      "notes": "원본 알파 180에서 본체를 분리하고 Fixer full 모드로 세밀한 격자를 복원했습니다. 48×128 중앙 배치, 최대 16색, 디더링 없음, 이진 알파."
     },
     "runtime": {
       "key": "skin_astral_eclipse",
@@ -52959,8 +52959,8 @@
     "asset_type": "weapon",
     "priority": "B",
     "frame_size": [
-      24,
-      64
+      48,
+      128
     ],
     "frames": 1,
     "columns": 1,
@@ -52968,8 +52968,8 @@
     "mode": "static",
     "duration_ms": 0,
     "sheet_size": [
-      24,
-      64
+      48,
+      128
     ],
     "source_request_size": [
       724,
@@ -52997,9 +52997,9 @@
       "source": "sources/693-skin-prism-kaleidoscope.png",
       "fixer": "fixer/693-skin-prism-kaleidoscope.png",
       "output": "processed/693-skin-prism-kaleidoscope.png",
-      "force_step": 33,
-      "visible_colors": 15,
-      "notes": "불투명 영역 기준으로 자르고 24×64 중앙 배치. 최대 16색, 디더링 없음, 이진 알파. 코등이와 폼멜의 금빛 픽셀을 복원했습니다."
+      "force_step": 17.42,
+      "visible_colors": 14,
+      "notes": "원본 알파 180에서 본체를 분리하고 Fixer full 모드로 세밀한 격자를 복원했습니다. 48×128 중앙 배치, 최대 16색, 디더링 없음, 이진 알파."
     },
     "runtime": {
       "key": "skin_prism_kaleidoscope",
@@ -53014,8 +53014,8 @@
     "asset_type": "weapon",
     "priority": "B",
     "frame_size": [
-      24,
-      64
+      48,
+      128
     ],
     "frames": 1,
     "columns": 1,
@@ -53023,8 +53023,8 @@
     "mode": "static",
     "duration_ms": 0,
     "sheet_size": [
-      24,
-      64
+      48,
+      128
     ],
     "source_request_size": [
       768,
@@ -53052,9 +53052,9 @@
       "source": "sources/694-skin-hellfire-obsidian.png",
       "fixer": "fixer/694-skin-hellfire-obsidian.png",
       "output": "processed/694-skin-hellfire-obsidian.png",
-      "force_step": 30,
-      "visible_colors": 9,
-      "notes": "원본 알파를 180에서 이진화한 뒤 Fixer full 모드. 점유 영역을 자르고 24×64 중앙 배치. 톱니 끝의 계단과 연결을 5픽셀 보정. 디더링 없음, 이진 알파, 팔레트 PNG."
+      "force_step": 15.08,
+      "visible_colors": 12,
+      "notes": "원본 알파 180에서 본체를 분리하고 Fixer full 모드로 세밀한 격자를 복원했습니다. 48×128 중앙 배치, 최대 16색, 디더링 없음, 이진 알파. 검은 외곽선을 유지하고 보랏빛 돌 단면과 주황 균열의 밝기 차이를 키웠습니다. 어두운 붉은색(#971022)으로 균열 (16,42)–(17,45)를 잇고, 코등이 위쪽 (22,98)–(33,94)에 강철 반사색(#7d6876)을 넣었습니다."
     },
     "runtime": {
       "key": "skin_hellfire_obsidian",
@@ -53069,8 +53069,8 @@
     "asset_type": "weapon",
     "priority": "B",
     "frame_size": [
-      24,
-      64
+      48,
+      128
     ],
     "frames": 1,
     "columns": 1,
@@ -53078,8 +53078,8 @@
     "mode": "static",
     "duration_ms": 0,
     "sheet_size": [
-      24,
-      64
+      48,
+      128
     ],
     "source_request_size": [
       768,
@@ -53107,9 +53107,9 @@
       "source": "sources/695-skin-gilded-aegis.png",
       "fixer": "fixer/695-skin-gilded-aegis.png",
       "output": "processed/695-skin-gilded-aegis.png",
-      "force_step": 32,
+      "force_step": 16.04,
       "visible_colors": 14,
-      "notes": "원본 알파를 180에서 이진화한 뒤 Fixer full 모드. 점유 영역을 자르고 24×64 중앙 배치. 레이피어 끝을 뾰족하게 다듬고 축소 후에도 보이도록 칼날의 단면을 2–4픽셀로 보정. 디더링 없음, 이진 알파, 팔레트 PNG."
+      "notes": "원본 알파 180에서 본체를 분리하고 Fixer full 모드로 세밀한 격자를 복원했습니다. 48×128 중앙 배치, 최대 16색, 디더링 없음, 이진 알파."
     },
     "runtime": {
       "key": "skin_gilded_aegis",

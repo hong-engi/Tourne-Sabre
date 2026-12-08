@@ -266,7 +266,18 @@ function enemySprites() {
   if (!sprites.charger) sprites.charger = createEnemySprite("charger");
   for (const type of ['stalker','bomber','spitter','splitter','mite',...NEW_ENEMY_ART]) if (!sprites[type]) sprites[type] = createEnemySprite(type);
 }
-function drawSabrePixels(ctx,img,sourceX,sourceW,w,h,{sourceRows,rows}) {
+function drawSabrePixels(ctx,img,sourceX,sourceW,w,h,{sourceRows,rows,stretchBlade}) {
+  if (stretchBlade) {
+    // Preserve the full blade pattern between the fixed tip and hilt.
+    for (let i=0;i<3;i++) {
+      const top=Math.round(rows[i]*h/rows[3]);
+      const bottom=Math.round(rows[i+1]*h/rows[3]);
+      if (bottom>top) {
+        ctx.drawImage(img,sourceX,sourceRows[i],sourceW,sourceRows[i+1]-sourceRows[i],0,top,w,bottom-top);
+      }
+    }
+    return;
+  }
   const [,bladeStart,bladeEnd,sourceH]=sourceRows;
   const pixelSize=rows[1]/bladeStart;
   const pixelHeight=pixelSize*h/rows[3];
@@ -864,10 +875,11 @@ function drawSwordSaintRibbon(ctx,p,pose,radius,time){
     }
   });
 }
-function skinSabreSlices(width,height,sourceRows){
+function skinSabreSlices(width,height,sourceRows,sourceWidth,stretchBlade=false){
   const tip=sourceRows[1],hilt=sourceRows[3]-sourceRows[2];
-  const scale=Math.min(width/24,height/(tip+hilt+1));
-  return {sourceRows,rows:[0,tip*scale,height-hilt*scale,height]};
+  const minBlade=sourceWidth/24;
+  const scale=Math.min(width/sourceWidth,height/(tip+hilt+minBlade));
+  return {sourceRows,rows:[0,tip*scale,height-hilt*scale,height],stretchBlade};
 }
 function activeSabreSpriteKey(){
   const key=activeSkinId===SWORDSAINT_SKIN?'enemy-weapon:swordsaint':activeSkinId;
@@ -881,8 +893,9 @@ function paintSabre(ctx,w,h,radius){
     sprite(ctx,key,x,y,w,h,0,1,sabreSlices(w,h));
     return;
   }
-  const sourceRows=art?[0,8,art.guardRow,64]:SWORDSAINT_SABRE_ROWS;
-  const slices=skinSabreSlices(w,h,sourceRows);
+  const {naturalWidth,naturalHeight}=sprites[key];
+  const sourceRows=art?[0,naturalHeight/8,art.guardRow,naturalHeight]:SWORDSAINT_SABRE_ROWS;
+  const slices=skinSabreSlices(w,h,sourceRows,naturalWidth,Boolean(art));
   if(art?.hueShift&&activeSkinTime!==null&&(!ctx.filter||ctx.filter==='none')){
     const hue=Math.round(((activeSkinTime/10)%360)/15)*15%360;
     ctx.save();
