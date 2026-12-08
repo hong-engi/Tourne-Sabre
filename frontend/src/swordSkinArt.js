@@ -11,3 +11,41 @@ export const swordSkinArt = {
   skin_hellfire_obsidian: { url: hellfireObsidianUrl, guardRow: 47 },
   skin_gilded_aegis: { url: gildedAegisUrl, guardRow: 44 },
 };
+
+export const swordSkinEffects = {
+  default: {
+    slam: {body: '#6696bd', edge: '#afd6ef', spark: '#e1f4ff'},
+    cut: {body: '126,184,227', edge: '213,241,255', shard: '178,216,255', sheetFilter: 'sepia(1) saturate(1.5) hue-rotate(165deg)', useOriginalNeedle: true},
+  },
+  skin_swordsaint_blade: {
+    slam: {body: '#19171e', edge: '#9f826c', spark: '#785d4e', smoke: true},
+    cut: {body: '28,23,34', edge: '188,153,127', shard: '90,65,60', sheetFilter: 'sepia(1) saturate(.65) brightness(.67)', needleEdge: '157,117,95'},
+  },
+  skin_crimson_sovereign: {
+    slam: {body: '#9b1742', edge: '#f15c8e', spark: '#ffb1cb'},
+    cut: {body: '172,27,75', edge: '255,154,188', shard: '238,75,136', sheetFilter: 'sepia(1) saturate(2.3) hue-rotate(289deg)'},
+  },
+  skin_astral_eclipse: {
+    slam: {body: '#5346ad', edge: '#b1a0fa', spark: '#e3d9ff'},
+    cut: {body: '104,86,210', edge: '206,191,255', shard: '169,151,255', sheetFilter: 'sepia(1) saturate(1.9) hue-rotate(215deg)'},
+    ghost: [
+      {offset: 0, spread: 1.25, color: '#6151ce', alpha: .21},
+      {offset: -.52, spread: .1, color: '#a597ff', alpha: .75},
+      {offset: .58, spread: .09, color: '#7968df', alpha: .64},
+      {offset: 0, spread: .13, color: '#e4dcff', alpha: .85},
+    ],
+  },
+  skin_prism_kaleidoscope: {
+    slam: {body: '#188d74', edge: '#60efb8', spark: '#f38bda'},
+    cut: {body: '35,182,137', edge: '133,255,203', shard: '246,117,220', sheetFilter: 'sepia(1) saturate(2) hue-rotate(101deg)'},
+  },
+  skin_hellfire_obsidian: {
+    slam: {body: '#ac3a22', edge: '#ff7833', spark: '#ffaf58'},
+    cut: {body: '181,57,28', edge: '255,132,60', shard: '248,80,38', sheetFilter: 'sepia(1) saturate(3.1) hue-rotate(340deg)'},
+    ignite: {glow: '#ff5928', embers: ['#f0471d', '#ff6c26', '#ffa13c', '#3c252a'], ignitionEdge: .27},
+  },
+  skin_gilded_aegis: {
+    slam: {body: '#927931', edge: '#f3d77b', spark: '#fff0ba'},
+    cut: {body: '192,157,57', edge: '255,233,160', shard: '245,203,92', sheetFilter: 'sepia(1) saturate(2.5) hue-rotate(8deg)'},
+  },
+};

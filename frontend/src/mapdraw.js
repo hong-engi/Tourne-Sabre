@@ -85,7 +85,7 @@ import thiefUrl from './assets/pixel/thief.png';
 import broodUrl from './assets/pixel/brood.png';
 import menderUrl from './assets/pixel/mender.png';
 import sabreUrl from './assets/pixel/sabre.png';
-import { swordSkinArt } from './swordSkinArt';
+import { swordSkinArt, swordSkinEffects } from './swordSkinArt';
 import turretBaseUrl from './assets/pixel/sword-turret-base.png';
 import {XP_CLUSTER_ALT, XP_PICKUPS, getXpPickup} from './xpPickups';
 import augmentGemUrl from './assets/pixel/augment-gem.png';
@@ -825,6 +825,8 @@ function trailed(ctx,key,angle,radius,w,h,time,reduced,style,paint,paintCurrent=
   ctx.save();ctx.rotate(-angle);paintCurrent(ctx,w,h,radius);ctx.restore();
 }
 let activeSkinId=null;
+const activeSwordEffects=()=>swordSkinEffects[activeSkinId]||swordSkinEffects.default;
+const SKINNED_CUT_LOOKS=new Set(['iaido','iaidoTrail','needleRain','needleFlight']);
 let activeSkinTime=0;
 const SWORDSAINT_SKIN='skin_swordsaint_blade';
 const SWORDSAINT_SABRE_ROWS=[0,16,40,64];
@@ -899,27 +901,29 @@ function paintExtendedSabre(ctx,w,h){
 const IGNITE_EMBERS=['#ff2a1a','#ff4a22','#ff7a2a','#ffb347'];
 // Ignite embers: square red pixels that leave the current blade and rise
 // straight up on screen. Drawn in device space so the pixels stay axis-aligned.
-function paintIgniteEmbers(ctx,w,h,radius,time,seed){
+function paintIgniteEmbers(ctx,w,h,radius,time,seed,skinIgnite){
   const m=ctx.getTransform?.();
   if(!m)return;
   const scale=Math.sqrt(Math.abs(m.a*m.d-m.b*m.c))||1,baseAlpha=ctx.globalAlpha??1;
   ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.shadowBlur=0;ctx.filter='none';
+  const embers=skinIgnite?.embers||IGNITE_EMBERS;
   for(let i=0;i<12;i++){
     const r1=((i*73+seed*31)%97)/97,r2=((i*41+seed*17)%89)/89;
     const period=520+r2*380,life=((time/period)+r1*7.3)%1;
-    const lx=(r2-.5)*w*.8,ly=-radius+(r1-.5)*h*.9;
+    const lx=(skinIgnite?skinIgnite.ignitionEdge+r2*.13:(r2-.5)*.8)*w;
+    const ly=-radius+(r1-.5)*h*.9;
     const x=m.a*lx+m.c*ly+m.e+Math.sin(time/140+i*2.1)*2*scale;
     const y=m.b*lx+m.d*ly+m.f-life*26*scale;
     const size=Math.max(1,Math.round((life<.45?3:2)*scale));
     ctx.globalAlpha=baseAlpha*(1-life)*(life<.1?life*10:1)*.95;
-    ctx.fillStyle=IGNITE_EMBERS[Math.min(3,Math.floor(life*4+(i%2)*.5))];
+    ctx.fillStyle=embers[Math.min(3,Math.floor(life*4+(i%2)*.5))];
     ctx.fillRect(Math.round(x-size/2),Math.round(y-size/2),size,size);
   }
   ctx.restore();
 }
-function currentSabre(p,paint,highlight=false,time=0,reduced=false,seed=0){
+function currentSabre(p,paint,highlight=false,time=0,reduced=false,seed=0,skinIgnite){
   const ignite=!highlight&&!!p.combatState?.ignite;
-  const color=highlight?'#9cecff':p.combatState?.bloodFuel?BLOOD_NEON:ignite?IGNITE_NEON:p.combatState?.aoeStore?AOE_NEON:null;
+  const color=highlight?'#9cecff':p.combatState?.bloodFuel?BLOOD_NEON:ignite?(skinIgnite?.glow||IGNITE_NEON):p.combatState?.aoeStore?AOE_NEON:null;
   if(!color)return paint;
   return (ctx,w,h,radius)=>{
     ctx.save();ctx.shadowColor=color;ctx.shadowBlur=20;
@@ -931,7 +935,7 @@ function currentSabre(p,paint,highlight=false,time=0,reduced=false,seed=0){
     paint(ctx,w,h,radius);
     ctx.shadowBlur=20;
     paint(ctx,w,h,radius);ctx.restore();
-    if(ignite&&!reduced)paintIgniteEmbers(ctx,w,h,radius,time,seed);
+    if(ignite&&!reduced)paintIgniteEmbers(ctx,w,h,radius,time,seed,skinIgnite);
   };
 }
 function paintEnemyWeapon(ctx,type,w,h,radius){
@@ -1052,7 +1056,8 @@ function blade(ctx,p,time,reduced,paintOverride,currentOverride,own=false){
   if(p.combatState?.rainbow){const hue=Math.round(((time/8)%360)/15)*15%360;ctx.save();ctx.filter=`hue-rotate(${hue}deg) saturate(2.2) brightness(1.2)`;}
   const paint=paintOverride||(type==='glassSword'?(glassSwordPainters[glassCrack]||paintSabre):playerWeaponPainters[type]);
   const highlight=p.tutorialPhase==='intro'&&!!p.tutorialConfirm;
-  const paintCurrent=currentOverride||currentSabre(p,paint,highlight,time,reduced);
+  const skinIgnite=own&&type==='sabre'?activeSwordEffects().ignite:undefined;
+  const paintCurrent=currentOverride||currentSabre(p,paint,highlight,time,reduced,0,skinIgnite);
   trailed(ctx,p.id,drawn.sw_angle,radius,drawn.sw_w,drawn.sw_h,time,reduced||saintRibbon,trailStyle(p,time),paint,paintCurrent);
   if(p.combatState?.rainbow)ctx.restore();
   if(p.combatState?.drill){
@@ -1365,7 +1370,7 @@ function drawGhostTrail(ctx, player, active, x, y, time, reduced) {
   if (reduced) { ghostTrails.delete(player); return; }
   let trail = ghostTrails.get(player);
   if (active && !trail?.active) {
-    trail = {active: true, points: []};
+    trail = {active: true, points: [], palette: activeSwordEffects().ghost};
     ghostTrails.set(player, trail);
   }
   if (!trail) return;
@@ -1380,7 +1385,7 @@ function drawGhostTrail(ctx, player, active, x, y, time, reduced) {
   } else if (!points.length) {
     ghostTrails.delete(player);
   }
-  ghostTrailFx.draw(ctx, points, time, x - pos.x, y - pos.y, player.r * .55);
+  ghostTrailFx.draw(ctx, points, time, x - pos.x, y - pos.y, player.r * .55, trail.palette);
 }
 const HEALTH_COLOR='#e85b57';
 const PLAYER_HEALTH_COLOR='#63db78';
@@ -1810,6 +1815,8 @@ function drawSkillZones(ctx,me,size,time,reduced,source=map.skillZones,hero=me,f
     const [x,y]=screen(z.x,z.y),reach=(z.length||0)+(z.r||0)+Math.max(60,z.width||0);
     if(x<-reach||x>size.width+reach||y<-reach||y>size.height+reach)continue;
     const own=z.owner===hero.id,tint=z.support?'140,220,150':own?'120,230,220':'190,160,255';
+    const skinCut=own&&!z.red&&SKINNED_CUT_LOOKS.has(z.look)
+      ? activeSwordEffects().cut : undefined;
     ctx.save();ctx.translate(x,y);
     if(z.look==='tempestSuction'){
       paintPixelEffect(ctx,0,0,reach,pixels=>{
@@ -1828,7 +1835,7 @@ function drawSkillZones(ctx,me,size,time,reduced,source=map.skillZones,hero=me,f
         paintProcessedEffect(pixels,'umbrellaCanopy',0,0,56,0,{alpha:.86});
       });
     }
-    const paint=(target)=>skillZoneFx.draw(target,z,{tint,reduced,time,paintSilhouette:spriteSilhouette,paintArt:paintEffectArt,paintFx:paintProcessedEffect,paintAfterSpin:(c,zone)=>paintAfterSpin(c,zone,reduced),paintBlade:paintExtendedSabre,paintGhost:(c,opts={})=>{
+    const paint=(target)=>skillZoneFx.draw(target,z,{tint,skinCut,reduced,time,paintSilhouette:spriteSilhouette,paintArt:paintEffectArt,paintFx:paintProcessedEffect,paintAfterSpin:(c,zone)=>paintAfterSpin(c,zone,reduced),paintBlade:paintExtendedSabre,paintGhost:(c,opts={})=>{
       const mode=opts.mode||'echo';
       const styles={
         echo:{filter:'hue-rotate(140deg) saturate(2.1) brightness(1.45)',glow:'#6ef7e8',chroma:true},
@@ -4640,44 +4647,43 @@ function drawAugmentTransfer(ctx,key,fx,x,y,camera,width,height,elapsed,reduced)
     {reduced,angle,height:Math.max(18,Math.min(54,length*.25))});
 }
 const GROUND_SLAM_MS=500,GROUND_SLAM_CRACK_MS=220;
-function drawGroundSlam(ctx,fx,x,y,elapsed,reduced,swordSaint){
+function drawGroundSlam(ctx,fx,x,y,elapsed,reduced,palette){
   const sheet=sprites.groundSlam,cell=sheet.naturalHeight;
   if(!cell)return;
   const fade=1-elapsed/GROUND_SLAM_MS;
-  const lastCrackFrame=sheet.naturalWidth/cell-3;
+  const frames=sheet.naturalWidth/cell;
+  const lastCrackFrame=frames-3;
   const crackProgress=reduced?1:Math.min(1,elapsed/GROUND_SLAM_CRACK_MS);
   const crackFrame=Math.floor(crackProgress*lastCrackFrame);
   const radius=fx.r||260,centerRadius=fx.centerRadius||0;
-  const layer=(column,r,opacity)=>{
+  const {body,edge,spark,smoke}=palette;
+  const layer=(column,r,color,opacity)=>{
     ctx.globalAlpha=fade*opacity;
-    ctx.drawImage(sheet,column*cell,0,cell,cell,x-r,y-r,r*2,r*2);
+    spriteSilhouette(ctx,'groundSlam',x-r,y-r,r*2,r*2,color,column,frames);
   };
   ctx.save();
-  ctx.imageSmoothingEnabled=false;
-  if(swordSaint)ctx.filter='grayscale(1) brightness(.16)';
-  layer(0,radius,swordSaint ? .22 : .12);
-  layer(1,radius,swordSaint ? .95 : .55);
+  layer(0,radius,body,smoke ? .22 : .12);
+  layer(1,radius,smoke?body:edge,smoke ? .95 : .55);
   if(centerRadius>0){
-    layer(0,centerRadius,.24);
-    layer(1,centerRadius,.8);
+    layer(0,centerRadius,body,.24);
+    layer(1,centerRadius,smoke?body:edge,.8);
   }
-  layer(2+crackFrame,radius,reduced?.5:1);
-  if(swordSaint){
-    ctx.filter='none';
+  layer(2+crackFrame,radius,body,reduced?.55:1);
+  if(smoke){
     ctx.globalAlpha=fade*.7;
-    circle(ctx,x,y,radius,null,'#9f826c',1.5);
-    if(centerRadius>0)circle(ctx,x,y,centerRadius,null,'#9f826c',1.5);
-    if(!reduced){
-      const drift=elapsed/GROUND_SLAM_MS;
-      for(let i=0;i<9;i++){
-        const angle=fx.seed+i*2.4;
-        const travel=radius*(.14+(i%4)*.12)*Math.sqrt(drift);
-        ctx.globalAlpha=fade*(.62+i%3*.12);
-        ctx.fillStyle=i%3===0?'#785d4e':'#1e1922';
-        const px=Math.round((x+Math.cos(angle)*travel)/3)*3;
-        const py=Math.round((y+Math.sin(angle)*travel-drift*16)/3)*3;
-        ctx.fillRect(px,py,i%3===0?3:6,3);
-      }
+    circle(ctx,x,y,radius,null,edge,1.5);
+    if(centerRadius>0)circle(ctx,x,y,centerRadius,null,edge,1.5);
+  }
+  if(!reduced){
+    const drift=elapsed/GROUND_SLAM_MS;
+    for(let i=0;i<9;i++){
+      const angle=fx.seed+i*2.4;
+      const travel=radius*(.14+(i%4)*.12)*Math.sqrt(drift);
+      ctx.globalAlpha=fade*(.62+i%3*.12);
+      ctx.fillStyle=i%3===0?spark:smoke?body:edge;
+      const px=Math.round((x+Math.cos(angle)*travel)/3)*3;
+      const py=Math.round((y+Math.sin(angle)*travel-drift*16)/3)*3;
+      ctx.fillRect(px,py,i%3===0?3:6,3);
     }
   }
   ctx.restore();
@@ -4694,11 +4700,11 @@ const AUGMENT_HIT_SHEETS={
   colossusDescent:['colossusContact',76],
   hammerThrow:['hammerImpact',70],
 };
-function feedback(ctx,camera,width,height,time,reduced,swordSaint){
+function feedback(ctx,camera,width,height,time,reduced,slamPalette){
   effects=effects.filter(fx=>time-fx.born<(fx.type==='levelUp'?LEVEL_UP_DURATION:1000));
-  if(effects.length)paintPixelEffect(ctx,0,0,Math.max(width,height),pixels=>drawFeedback(pixels,camera,width,height,time,reduced,swordSaint));
+  if(effects.length)paintPixelEffect(ctx,0,0,Math.max(width,height),pixels=>drawFeedback(pixels,camera,width,height,time,reduced,slamPalette));
 }
-function drawFeedback(ctx,camera,width,height,time,reduced,swordSaint){
+function drawFeedback(ctx,camera,width,height,time,reduced,slamPalette){
   effects.forEach(fx=>{
     const elapsed=Math.max(0,time-fx.born),t=elapsed/1000;
     const x=width/2+fx.x-camera.x,y=height/2+fx.y-camera.y;
@@ -4791,7 +4797,7 @@ function drawFeedback(ctx,camera,width,height,time,reduced,swordSaint){
     if(fx.type==='battleRhythm'&&elapsed<360){
       paintProcessedEffect(ctx,'criticalImpact',x,y-35,46,elapsed,{left:360-elapsed,reduced});
     }
-    if(fx.type==='slam'&&elapsed<GROUND_SLAM_MS)drawGroundSlam(ctx,fx,x,y,elapsed,reduced,swordSaint);
+    if(fx.type==='slam'&&elapsed<GROUND_SLAM_MS)drawGroundSlam(ctx,fx,x,y,elapsed,reduced,slamPalette);
     if(!reduced){
       if(['level','shockwave','shield'].includes(fx.type)&&!(fx.bladeContact&&fx.type==='shield')){
         const duration=fx.type==='shockwave'?450:650;
@@ -5329,7 +5335,7 @@ function drawWorld(ctx, me, size, time, reduced, deathElapsed, holdDeathPose, po
     }
     else drawPlayerDeath(ctx, me, width / 2, height / 2, time, deathElapsed, reduced, holdDeathPose);
     if(!quietFx){
-      feedback(ctx, camera, width, height, time, reduced, activeSkinId===SWORDSAINT_SKIN);
+      feedback(ctx, camera, width, height, time, reduced, activeSwordEffects().slam);
       drawHitContacts(ctx,camera,width,height,time,reduced,true);
     }
     trails.forEach((trail,id)=>{if(time-trail.seen>1000)trails.delete(id);});
@@ -5503,7 +5509,7 @@ export function drawLabScene(ctx,scene,size,time,{at=time,zoom=1,reduced=false,s
     const x=world.width/2+pos.x-cx,y=world.height/2+pos.y-cy;
     drawProjectile(ctx,shot,x,y,isSwordsaintWave(shot)?renderTime:time,fxReduced,false,shotTint(shot,player),{variantTime:time,showBladeHitboxes});
   }
-  feedback(ctx,hitCamera,world.width,world.height,time,fxReduced,!!player&&activeSkinId===SWORDSAINT_SKIN);
+  feedback(ctx,hitCamera,world.width,world.height,time,fxReduced,(player?activeSwordEffects():swordSkinEffects.default).slam);
   drawHitContacts(ctx,hitCamera,world.width,world.height,time,fxReduced,true);
   ctx.textAlign='center';
   effects.forEach(fx=>{

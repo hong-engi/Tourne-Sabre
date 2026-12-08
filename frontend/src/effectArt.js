@@ -307,6 +307,7 @@ import bossInterceptContactUrl from './assets/pixel/effects/632-boss-intercept-c
 import wallCitadelBoundaryUrl from './assets/pixel/effects/633-wall-citadel-boundary.png';
 import igniteSpreadLinkUrl from './assets/pixel/effects/634-ignite-spread-contact.png';
 
+import needleFlightUrl from './assets/pixel/effects/needle-flight.png';
 import lastNeedleUrl from './assets/pixel/effects/last-needle.png';
 import horizonCutAreaUrl from './assets/pixel/effects/637-horizon-cut-area.png';
 import iaidoSheathReturnUrl from './assets/pixel/effects/638-iaido-sheath-return.png';
@@ -338,6 +339,7 @@ export const effectArt={
   bossInterceptContact: {url:bossInterceptContactUrl,frames:4,duration:250,mode:'once'},
   wallCitadelBoundary: {url:wallCitadelBoundaryUrl,frames:4,duration:500,mode:'loop'},
   igniteSpreadLink: {url:igniteSpreadLinkUrl,frames:4,duration:230,mode:'once'},
+  needleFlight: {url:needleFlightUrl,frames:1,duration:0,mode:'static'},
   lastNeedle: {url:lastNeedleUrl,frames:1,duration:0,mode:'static'},
   horizonCutArea: {url:horizonCutAreaUrl,frames:4,duration:320,mode:'once'},
   iaidoSheathReturn: {url:iaidoSheathReturnUrl,frames:4,duration:300,mode:'once'},

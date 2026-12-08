@@ -382,7 +382,9 @@
     const ctx=q.ctx,t=q.t,ink=q.ink,reduced=q.reduced,paintFx=q.paintFx;const len=f.len,travel=f.travel;
         line(ctx,Math.max(0,travel-100),0,travel,0,ink(.4),3);
         const bladeLength=Math.min(65,len*.2);
-        if(!mark||!paintFx?.(ctx,'markArrow',travel-bladeLength/2,0,bladeLength,t.active,{reduced,angle:Math.PI/2}))sword(ctx,Math.max(0,travel-bladeLength),0,Math.PI/2,bladeLength,ink(.95));
+        if(!mark||!paintFx?.(ctx,'markArrow',travel-bladeLength/2,0,bladeLength,t.active,{reduced,angle:Math.PI/2})){
+          sword(ctx,Math.max(0,travel-bladeLength),0,Math.PI/2,bladeLength,q.skinCut?cutEdge(q,.95):ink(.95));
+        }
   }
 
   function turretLine(q,f){
@@ -553,6 +555,10 @@
     };
   }
 
+  function cutEdge(q,alpha){
+    return `rgba(${q.skinCut?.edge||'240,255,255'},${alpha})`;
+  }
+
   function iaidoLine(q,{len,w}){
     const {ctx,t,ink,reduced}=q,p=t.progress,fade=Math.pow(1-p,1.35);
     const flash=clamp(1-p*3.8),edge=w*(reduced?.19:.19+.3*p);
@@ -572,11 +578,11 @@
     }
     ctx.lineCap='butt';
     line(ctx,0,0,len,0,ink(.88*fade),Math.max(5,w*.19*fade));
-    line(ctx,0,0,len,0,`rgba(240,255,255,${(.36+.6*flash)*fade})`,4+5*flash);
+    line(ctx,0,0,len,0,cutEdge(q,(.36+.6*flash)*fade),4+5*flash);
     if(!reduced)for(let i=1;i<=5;i++){
       const x=len*i/6,y=(i%2?1:-1)*w*(.23+.18*p);
       const size=5+5*flash;
-      ctx.fillStyle=ink(.8*fade);
+      ctx.fillStyle=q.skinCut?`rgba(${q.skinCut.shard},${.8*fade})`:ink(.8*fade);
       ctx.fillRect(x,y,size*1.6,size);
     }
   }
@@ -610,15 +616,15 @@
       const p=t.progress,fade=Math.pow(1-p,1.35),flash=Math.max(0,1-p*3.8);
       if(flash>0){
         const fg=ctx.createRadialGradient(0,0,0,0,0,r);
-        fg.addColorStop(0,`rgba(255,255,255,${(.45*flash).toFixed(3)})`);
+        fg.addColorStop(0,cutEdge(q,.45*flash));
         fg.addColorStop(.7,ink(.32*flash));
-        fg.addColorStop(1,'rgba(120,230,220,0)');
+        fg.addColorStop(1,ink(0));
         ctx.fillStyle=fg;ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.fill();
       }
       const split=(reduced?.06:.18)*r*p;
       arc(ctx,r+split,0,TAU,ink(.55*fade),Math.max(2,14*fade));
       arc(ctx,Math.max(0,r-split),0,TAU,ink(.45*fade),Math.max(2,10*fade));
-      arc(ctx,r,0,TAU,`rgba(255,255,255,${(.92*fade).toFixed(3)})`,Math.max(2,5*(.35+.65*flash)));
+      arc(ctx,r,0,TAU,cutEdge(q,.92*fade),Math.max(2,5*(.35+.65*flash)));
       return;
   }
 
@@ -1145,21 +1151,21 @@
           if(z.centered)ctx.translate(-(z.length||0)/2,0);
           const len=z.length||100,w=z.width||60,c=t.charge,c2=c*c;
           const g=ctx.createLinearGradient(0,-w/2,0,w/2);
-          g.addColorStop(0,'rgba(120,230,220,0)');
+          g.addColorStop(0,ink(0));
           g.addColorStop(.5,ink(.06+.32*Math.pow(c,1.35)));
-          g.addColorStop(1,'rgba(120,230,220,0)');
+          g.addColorStop(1,ink(0));
           ctx.fillStyle=g;ctx.fillRect(0,-w/2,len,w);
           const coreG=ctx.createLinearGradient(0,-w*.22,0,w*.22);
-          coreG.addColorStop(0,'rgba(220,252,255,0)');
-          coreG.addColorStop(.5,`rgba(225,253,255,${(.12+.42*c2).toFixed(3)})`);
-          coreG.addColorStop(1,'rgba(220,252,255,0)');
+          coreG.addColorStop(0,cutEdge(q,0));
+          coreG.addColorStop(.5,cutEdge(q,.12+.42*c2));
+          coreG.addColorStop(1,cutEdge(q,0));
           ctx.fillStyle=coreG;ctx.fillRect(0,-w*.22,len,w*.44);
           const reach=len*c;
           line(ctx,0,0,reach,0,ink(.25+.55*c),6+10*c);
-          line(ctx,0,0,reach,0,`rgba(242,254,255,${(.5+.5*c).toFixed(3)})`,1.5+2.8*c);
+          line(ctx,0,0,reach,0,cutEdge(q,.5+.5*c),1.5+2.8*c);
           if(!reduced&&c>.05){
             const s=5+10*c2;
-            ctx.fillStyle=`rgba(255,255,255,${(.5+.5*c).toFixed(3)})`;
+            ctx.fillStyle=cutEdge(q,.5+.5*c);
             ctx.beginPath();ctx.moveTo(reach-s*1.4,0);ctx.lineTo(reach,s*.35);ctx.lineTo(reach+s*1.4,0);ctx.lineTo(reach,-s*.35);ctx.closePath();ctx.fill();
             ctx.beginPath();ctx.moveTo(reach,-s*1.1);ctx.lineTo(reach+s*.3,0);ctx.lineTo(reach,s*1.1);ctx.lineTo(reach-s*.3,0);ctx.closePath();ctx.fill();
           }
@@ -1169,11 +1175,11 @@
     const ctx=q.ctx,t=q.t,r=q.r,ink=q.ink;
           const c=t.charge,c2=c*c;
           const rg=ctx.createRadialGradient(0,0,r*.08,0,0,r);
-          rg.addColorStop(0,`rgba(225,253,255,${(.08+.3*c2).toFixed(3)})`);
+          rg.addColorStop(0,cutEdge(q,.08+.3*c2));
           rg.addColorStop(.65,ink(.08+.26*c));
-          rg.addColorStop(1,'rgba(120,230,220,0)');
+          rg.addColorStop(1,ink(0));
           ctx.fillStyle=rg;ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.fill();
-          arc(ctx,r*c,0,TAU,`rgba(235,253,255,${(.35+.55*c).toFixed(3)})`,2+3*c);
+          arc(ctx,r*c,0,TAU,cutEdge(q,.35+.55*c),2+3*c);
   }
 
   function afterimageEcho2Warn(q){
@@ -1807,13 +1813,13 @@
     return true;
   }
   // Returns false only when the zone has no registered look.
-  function draw(ctx,z,{tint='120,230,220',reduced=false,time,paintGhost,paintArt,paintFx,paintSilhouette,paintAfterSpin,paintBlade}={}) {
+  function draw(ctx,z,{tint='120,230,220',skinCut,reduced=false,time,paintGhost,paintArt,paintFx,paintSilhouette,paintAfterSpin,paintBlade}={}) {
     const L=LOOKS[z.look];
     if(!L)return false;
     if(z.left<=0&&!L.always)return true;
     const armIn=L.linger?z.armIn-z.every:z.armIn;
-    const color=colorOf(z,L,tint);
-    const q={ctx,z,L,t:timing(z,armIn),warning:armIn>0,r:z.r||0,reduced,tint,time,paintGhost,paintArt,paintFx,paintSilhouette,paintAfterSpin,paintBlade,color,ink:a=>`rgba(${color},${a})`};
+    const color=skinCut?.body||colorOf(z,L,tint);
+    const q={ctx,z,L,t:timing(z,armIn),warning:armIn>0,r:z.r||0,skinCut,reduced,tint,time,paintGhost,paintArt,paintFx,paintSilhouette,paintAfterSpin,paintBlade,color,ink:a=>`rgba(${color},${a})`};
     q.ghost=opts=>{
       if(paintGhost){paintGhost(ctx,opts||{});return;}
       fallbackGhost(ctx,q.ink,opts);
@@ -1991,6 +1997,7 @@
     const {ctx,z,t,reduced}=q,size=len*96/artLength;
     const verticalScale=width/(size*artWidth/96);
     ctx.save();ctx.translate(len/2,0);ctx.scale(1,fillWidth?verticalScale:Math.min(1,verticalScale));
+    if(q.skinCut)ctx.filter=q.skinCut.sheetFilter;
     const drawn=q.paintFx?.(ctx,key,0,0,size,t.active,{left:z.left,reduced});
     ctx.restore();
     return drawn;
@@ -2045,31 +2052,44 @@
     }))});
   function iaidoTrailLine(q,f){
     const ctx=q.ctx,z=q.z,t=q.t,ink=q.ink;
-    const fade=clamp(z.left/600)*(.55+.2*Math.sin(t.beat*TAU)),settle=.35+.65*clamp(t.active/250);
+    const pulse=q.reduced ? .55 : .55+.2*Math.sin(t.beat*TAU);
+    const fade=clamp(z.left/600)*pulse,settle=.35+.65*clamp(t.active/250);
     const a=fade*settle,w=f.w;
     ctx.fillStyle=ink(.1*a);ctx.fillRect(0,-w*.12,f.len,w*.24);
     line(ctx,0,0,f.len,0,ink(.7*a),3);
-    line(ctx,0,0,f.len,0,`rgba(255,255,255,${(.6*a).toFixed(3)})`,1.5);
+    line(ctx,0,0,f.len,0,cutEdge(q,.6*a),1.5);
   }
   def('iaidoTrail',{draw:kinds(pixelIaido(iaidoTrailLine),null,pixelIaido(function(q){
     const a=clamp(q.z.left/600)*.5;
     arc(q.ctx,q.r,0,TAU,q.ink(.7*a),3);
-    arc(q.ctx,q.r,0,TAU,`rgba(255,255,255,${(.5*a).toFixed(3)})`,1.5);
+    arc(q.ctx,q.r,0,TAU,cutEdge(q,.5*a),1.5);
   }))});
   def('phoenix',{tint:ORANGE,draw:kinds(phoenixLine)});
   def('crossScar',{draw:kinds(crossScarLine)});
   def('scarEcho',{linger:true,draw:kinds(crossScarLine)});
   def('needleRain',{draw:kinds(function(q,f){needleLine(q,f,false);})});
   def('needleFlight',{raw:q=>{
-    const {ctx,z,ink,paintArt}=q,w=z.width||44;
+    const {ctx,z,t,ink,paintArt,skinCut}=q;
     ctx.rotate(z.angle||0);
-    const bladeLength=54;
-    line(ctx,0,-w/2,0,w/2,ink(.42),2);
-    const drawn=z.red
-      ?paintArt?.(ctx,'lastNeedle',-(bladeLength+8)/2,0,22,Math.PI/2,.95,0,1,bladeLength+8,true)
-      :paintArt?.(ctx,'sabre',-bladeLength/2,0,w*.35,Math.PI/2,.92,0,1,bladeLength,true);
-    if(!drawn)
-      sword(ctx,-bladeLength,0,Math.PI/2,bladeLength,ink(.95));
+    const bladeLength=z.red?54:65,height=bladeLength+8;
+    if(z.red){
+      const halfWidth=(z.width||44)/2;
+      line(ctx,0,-halfWidth,0,halfWidth,ink(.42),2);
+    }else{
+      const trail=Math.min(100,Math.hypot(z.vx||0,z.vy||0)*Math.max(0,t.active));
+      if(trail>0){
+        line(ctx,-trail,0,0,0,ink(skinCut ? .64 : .4),skinCut?5:3);
+        if(skinCut){
+          const color=skinCut.needleEdge||skinCut.edge;
+          line(ctx,-trail*.75,0,0,0,`rgba(${color},.56)`,2);
+        }
+      }
+    }
+    ctx.save();
+    if(skinCut&&!skinCut.useOriginalNeedle)ctx.filter=skinCut.sheetFilter;
+    const drawn=paintArt?.(ctx,z.red?'lastNeedle':'needleFlight',-height/2,0,22,Math.PI/2,.95,0,1,height,true);
+    ctx.restore();
+    if(!drawn)sword(ctx,-bladeLength,0,Math.PI/2,bladeLength,skinCut?cutEdge(q,.95):ink(.95));
     return true;
   }});
   def('markShot',{draw:kinds(function(q,f){needleLine(q,f,true);})});
