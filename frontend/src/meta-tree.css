@@ -78,21 +78,6 @@
   min-width: 820px;
   height: 100%;
   min-height: 520px;
-  container-type: size;
-}
-
-.meta-constellation-stage > * {
-  --meta-board-size: min(100cqw, 100cqh);
-}
-
-.meta-constellation-board {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: var(--meta-board-size);
-  height: var(--meta-board-size);
-  transform: translate(-50%, -50%);
-  pointer-events: none;
 }
 
 .pixel-night-sky,
@@ -107,11 +92,9 @@
 
 .meta-branch-header {
   position: absolute;
-  transform: translate(-50%, -50%);
   white-space: nowrap;
   display: flex;
   flex-direction: column;
-  align-items: center;
   gap: 4px;
   pointer-events: none;
   padding-bottom: 4px;
