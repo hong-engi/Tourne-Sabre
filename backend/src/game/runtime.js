@@ -3,6 +3,7 @@ const playerdb = require('../db/playerdb');
 const progression = require('./progression');
 const { playLog } = require('./playLog');
 const dpsPractice = require('./dpsPractice');
+const { hpCap } = require('../../../frontend/src/gameRules');
 const pveArenas = new Map();
 let timer = null;
 let ioRef = null;
@@ -12,6 +13,8 @@ function setIo(io) {
 }
 
 function publishBossDefeat(playerId, bossType) {
+  const player = playerdb.get(playerId);
+  if (player?.hp > 0) player.hp = hpCap(player.hpmax, player.augments);
   playLog.boss(playerId, Date.now(), bossType);
   if (!ioRef) return;
   for (const socket of ioRef.sockets.sockets.values()) {
@@ -62,13 +65,14 @@ function handleAttack(body, now = Date.now()) {
     attacker.y = pos.y;
   }
   const targetArena = arenaFor(stored._id);
+  const hpBefore = stored.hp;
   const result = targetArena.attack(attacker, now);
   const windDemonstrated = attacker.tutorialWindStep > (stored.tutorialWindStep || 0);
   if (windDemonstrated) stored.tutorialWindStep = attacker.tutorialWindStep;
   playLog.attack(attacker._id, result, now, targetArena.threat(now).level);
   const updated = progression.applyAttackOutcome(attacker._id, result, now);
   if (updated && result.heal > 0) targetArena.healEvent(updated, result.heal, now);
-  if (updated && (windDemonstrated || result.heal || result.hpCost || result.shield || result.shieldAdd || result.shieldGained)) {
+  if (updated && (updated.hp !== hpBefore || windDemonstrated || result.heal || result.hpCost || result.shield || result.shieldAdd || result.shieldGained)) {
     result.record = progression.playerRecord(updated);
   }
   return result;

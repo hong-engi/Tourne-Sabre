@@ -35,6 +35,7 @@ const BOMB_RADIUS=155,BOMB_TRIGGER=50,BOMB_FUSE_MS=900,SPIT_AIM_MS=550,SPIT_EVER
 const spitterCharged=e=>e.hp<=e.hpmax*.5;
 const BOSS_VACUUM_MS=1000;
 const PVE_BOSS_SPAWN_INTERVAL_MS=5000;
+const PVE_BOSS_REST_MS=5000;
 const FIELD_EVENTS=['rush','convoy','blood','ward'];
 const FIELD_EVENT_ENEMIES=['stalker','mite','leech','flea'];
 const ENEMY_SPAWN_FX_MS=700;
@@ -457,6 +458,7 @@ class EnemyArena {
     this.threatLevel = 1;
     this.pveThreatOffset = 0;
     this.pveBossMilestone = null;
+    this.pveBossRestUntil = null;
     this.seededMilestones = false;
     this.nextPvpEliteAt = 0;
     this.nextPvpBossAt = 0;
@@ -736,7 +738,7 @@ class EnemyArena {
     this.clearTamedVariants();
     this.bossRing=null;this.bossDelay=null;this.ringWave=null;this.nextRingWave=null;this.bleeds.clear();
     this.startedAt=now-threatStartMs(level)+leadMs;
-    this.pveThreatOffset=0;this.pveBossMilestone=null;
+    this.pveThreatOffset=0;this.pveBossMilestone=null;this.pveBossRestUntil=null;
     this.encounters=new Set();this.elitePacks=null;
     for (let m=1;m<level;m++) if (bestiary.encounterFor(m)) this.encounters.add(m);
     this.seededMilestones=true;this.threatLevel=leadMs?Math.max(1,level-1):level;
@@ -1400,6 +1402,9 @@ class EnemyArena {
     if (e.tier==='boss'&&this.mode==='pve'&&encounterComplete) {
       const winner=killer||this.lastPlayers.find(p=>p.hp>0&&((e.participants&&e.participants.has&&e.participants.has(String(p._id)))||this.lastPlayers.length===1))||null;
       if (winner&&(!winner.tutorial||winner.tutorialFinished)&&!winner.dps) this.onBossDefeat?.(String(winner._id),e.type);
+      this.pveBossRestUntil=now+PVE_BOSS_REST_MS;
+      this.ringWave=null;
+      this.nextRingWave=null;
       if (!e.ticketOwner&&e.level===this.pveBossMilestone) {
         // Start the next threat step at the kill time without changing the recorded combat time.
         this.pveThreatOffset=now-this.startedAt-threatStartMs(e.level+1);
@@ -1416,7 +1421,7 @@ class EnemyArena {
           count:((e.ticketOwner===id?V.bossSummonTicket.rewards:1)*(e.onePlus?V.bossOnePlusOne.rewards:1))+extraBoss,prismatic:e.ticketOwner===id||undefined});
       }
     }
-    if (killer&&killer.meta&&killer.meta.enabled&&(e.tier==='elite'||(e.tier==='boss'&&encounterComplete))) {
+    if (killer&&killer.meta&&killer.meta.enabled&&(e.tier==='elite'||(this.mode==='pvp'&&e.tier==='boss'&&encounterComplete))) {
       const pct=e.tier==='boss'?killer.meta.bossHealPct:killer.meta.eliteHealPct;
       if (pct>0) {
         const heal=Math.max(1,Math.round((killer.hpmax||100)*pct));
@@ -1783,7 +1788,7 @@ class EnemyArena {
       this.trails.clear();this.bleeds.clear();this.encounters.clear();this.bossKills=[];this.bossRing=null;this.bossDelay=null;this.ringWave=null;this.nextRingWave=null;
       this.nextSpawn = now;this.startedAt=null;this.threatLevel=1;this.seededMilestones=false;
       this.tutorialIntroSpawned=false;this.nextTutorialFireTargets=0;
-      this.pveThreatOffset=0;this.pveBossMilestone=null;
+      this.pveThreatOffset=0;this.pveBossMilestone=null;this.pveBossRestUntil=null;
       this.pveBossOrder=[];this.fieldEvent=null;this.fieldEventStage=0;this.fieldEventOrder=[];this.fieldRushCount=0;this.metaXpRemainders.clear();
       this.nextPvpEliteAt=0;this.nextPvpBossAt=0;this.nextCaptureOrbAt=0;this.eliteOrder=null;this.elitePacks=null;this.attackState.clear();this.physics.clear();
       return [];
@@ -1824,6 +1829,7 @@ class EnemyArena {
         }
       }
       if(this.bossDelay)this.bossDelay.at+=dt*1000;if(this.ringWave)this.ringWave.at+=dt*1000;if(this.nextRingWave!=null)this.nextRingWave+=dt*1000;this.nextSpawn+=dt*1000;if(this.startedAt!==null)this.startedAt+=dt*1000;
+      if (this.pveBossRestUntil>now-shift) this.pveBossRestUntil+=shift;
       const damage=this.dps?[]:this.resolveContacts(living,now);
       this.recordPoses(now);
       return damage;
@@ -1845,7 +1851,8 @@ class EnemyArena {
     let level = (this.nextSpawn === Infinity && this.encounters.size > 100) ? 1 : (this.mode==='pve'?timedLevel:levelToThreat(roomMaxLv));
     this.threatLevel = level;
     const tutorial=this.tutorialActive();
-    if (this.mode === 'pve'&&!limitTutorialWaves) {
+    const bossResting=now<this.pveBossRestUntil;
+    if (this.mode === 'pve'&&!limitTutorialWaves&&!bossResting) {
       if (!this.seededMilestones) {
         this.seededMilestones = true;
         for (let m = 1; m < level; m++) if (bestiary.encounterFor(m)) this.encounters.add(m);
@@ -1909,8 +1916,8 @@ class EnemyArena {
     }
     const plan=spawnPlan(level,players.length,this.mode);
     const bossUp=this.bossFightActive();
-    this.stepFieldEvent(players,level,elapsed-this.pveThreatOffset,now,dt,bossUp);
-    if (this.mode==='pve'&&!limitTutorialWaves&&this.fieldEvent?.kind!=='rush') this.stepRingWave(players,level,now,bossUp);
+    if (!bossResting) this.stepFieldEvent(players,level,elapsed-this.pveThreatOffset,now,dt,bossUp);
+    if (this.mode==='pve'&&!bossResting&&!limitTutorialWaves&&this.fieldEvent?.kind!=='rush') this.stepRingWave(players,level,now,bossUp);
     const firstTutorialFight=tutorialPhase==='basic'&&!this.tutorialIntroSpawned;
     if(firstTutorialFight||(tutorialPhase==='thrust'&&!this.enemies.some(e=>e.hp>0))){
       const distance=firstTutorialFight?240:130;
@@ -1936,7 +1943,7 @@ class EnemyArena {
       this.nextTutorialFireTargets=now+3000;
     }
     const regular=this.enemies.filter(e=>!e.part).length+(this.ringWave?.spots.length||0);
-    if (now >= this.nextSpawn&&this.fieldEvent?.kind!=='rush') {
+    if (!bossResting&&now>=this.nextSpawn&&this.fieldEvent?.kind!=='rush') {
       const player = players[Math.floor(this.random() * players.length)];
       let spawnLevel = level;
       if (this.mode === 'pvp') {
