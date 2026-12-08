@@ -322,13 +322,14 @@ export function AccountSettingsRow({account}) {
   if (!id) return null;
   return <div className="settings-account">
     <div className="settings-row">
-      <span className="settings-label settings-account-label">
+      <button type="button" className="settings-label settings-account-label settings-account-trigger"
+        aria-haspopup="dialog" aria-expanded={open} disabled={busy} onClick={openDialog}>
         <PixelGoogleIcon/>
         <span>Google 계정</span>
         <span className="account-connected">연결됨
           <PixelCheckIcon/>
         </span>
-      </span>
+      </button>
       <button type="button" className="settings-option" aria-haspopup="dialog"
         aria-expanded={open} disabled={busy} onClick={openDialog}>로그아웃</button>
     </div>

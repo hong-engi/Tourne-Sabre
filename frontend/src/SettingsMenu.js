@@ -1,7 +1,12 @@
 import React, {useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
+import {createPortal} from 'react-dom';
 import {playRewardShower} from './CoinShower';
 import {createSecretCodeTracker} from './secretCode';
 import {unlockSwordSkins} from './metaStore';
+import PixelCloseIcon from './PixelCloseIcon';
+
+const {PVE_DIFFICULTIES} = require('./gameRules');
+const {DIFFICULTY_DROPS} = require('./metaTree');
 
 export const DIFFICULTY_LABELS = {easy: '쉬움', normal: '일반', hard: '하드', 'super-hard': '슈퍼하드', hell: '지옥'};
 
@@ -141,26 +146,137 @@ function createLockLayout() {
   };
 }
 
-// 난이도 설명은 마우스를 올리면 말풍선으로 뜨고, 터치에서는 누를 때 고르면서 띄운 뒤 바깥을 누르면 닫는다.
+const DIFFICULTY_ORDER = ['easy', 'normal', 'hard', 'super-hard', 'hell'];
+const round5 = value => Math.round(value / 5) * 5;
+const pctText = ratio => `${Math.round(ratio * 100)}%`;
+
+function buildDifficultyRows() {
+  const base = PVE_DIFFICULTIES.normal;
+  const baseDrop = DIFFICULTY_DROPS.normal;
+  const sealTotal = drop =>
+    [2, 2, 3, 3].reduce((sum, b) => sum + (drop.bossSealFixed != null ? drop.bossSealFixed : b + (drop.bossSealBonus || 0)), 0)
+    + 4 * (1 + (drop.elitePackSealBonus || 0));
+  const essenceTotal = drop =>
+    drop.bossEssenceByIndex.reduce((a, b) => a + b, 0) + 4 * (drop.elitePackEssenceChance || 0);
+  const baseSeal = sealTotal(baseDrop);
+  const baseEssence = essenceTotal(baseDrop);
+
+  const combat = [
+    {label: '내 최대 체력', values: DIFFICULTY_ORDER.map(d => pctText(PVE_DIFFICULTIES[d].playerHp / base.playerHp))},
+    {label: '내 공격력', values: DIFFICULTY_ORDER.map(d => pctText(PVE_DIFFICULTIES[d].attack / base.attack))},
+    {label: '적 체력', values: DIFFICULTY_ORDER.map(d => pctText((PVE_DIFFICULTIES[d].enemyHp ?? 1) / (base.enemyHp ?? 1)))},
+    {label: '적 공격력', values: DIFFICULTY_ORDER.map(d => pctText((PVE_DIFFICULTIES[d].enemyAttack ?? 1) / (base.enemyAttack ?? 1)))},
+    {label: '적 이동 속도', values: DIFFICULTY_ORDER.map(d => pctText((PVE_DIFFICULTIES[d].enemySpeed ?? 1) / (base.enemySpeed ?? 1)))},
+    {label: '적 공격 속도', values: DIFFICULTY_ORDER.map(d => pctText(1 + (PVE_DIFFICULTIES[d].enemyHaste || 0)))},
+    {label: '변칙 개체 확률', values: DIFFICULTY_ORDER.map(d => pctText(PVE_DIFFICULTIES[d].variantChance ?? 0))},
+    {label: '변칙 추가 경험치', values: DIFFICULTY_ORDER.map(d => PVE_DIFFICULTIES[d].variantChance === 0 ? '-' : pctText(PVE_DIFFICULTIES[d].variantBonusXp ?? 1))},
+    {label: '시작 증강', values: DIFFICULTY_ORDER.map(d => PVE_DIFFICULTIES[d].startingAugments ? `+${PVE_DIFFICULTIES[d].startingAugments}개` : '-')},
+  ];
+  const rewards = [
+    {label: '에메랄드 결정', values: DIFFICULTY_ORDER.map(d => pctText(DIFFICULTY_DROPS[d].shardMult / baseDrop.shardMult))},
+    {label: '보스 인장', values: DIFFICULTY_ORDER.map(d => d === 'normal' ? '100%' : `약 ${round5((sealTotal(DIFFICULTY_DROPS[d]) / baseSeal) * 100)}%`)},
+    {label: '초월 정수', values: DIFFICULTY_ORDER.map(d => d === 'normal' ? '100%' : `약 ${round5((essenceTotal(DIFFICULTY_DROPS[d]) / baseEssence) * 100)}%`)},
+  ];
+  return [
+    {section: '전투', rows: combat},
+    {section: '보상', rows: rewards},
+  ];
+}
+
+function DifficultyInfoModal({difficulty, onClose}) {
+  const sections = useMemo(buildDifficultyRows, []);
+  useEffect(() => {
+    const onKeyDown = event => {
+      if (event.key === 'Escape') {
+        event.stopPropagation();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown, true);
+    return () => window.removeEventListener('keydown', onKeyDown, true);
+  }, [onClose]);
+
+  return createPortal(
+    <div className="difficulty-info-backdrop" onClick={onClose}>
+      <div className="difficulty-info-modal" role="dialog" aria-modal="true" aria-labelledby="difficulty-info-title"
+        onClick={event => event.stopPropagation()}>
+        <header className="difficulty-info-header">
+          <h2 id="difficulty-info-title">난이도 상세 비교</h2>
+          <button type="button" className="difficulty-info-close" aria-label="닫기" onClick={onClose}>
+            <PixelCloseIcon size={16}/>
+          </button>
+        </header>
+        <div className="difficulty-info-table-wrap">
+          <table className="difficulty-info-table">
+            <thead>
+              <tr>
+                <th scope="col">항목</th>
+                {DIFFICULTY_ORDER.map(d => (
+                  <th key={d} scope="col" data-difficulty={d} className={difficulty === d ? 'is-current' : undefined}>
+                    {DIFFICULTY_LABELS[d]}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {sections.map(({section, rows}) => (
+                <React.Fragment key={section}>
+                  <tr className="difficulty-info-section">
+                    <th scope="rowgroup" colSpan={DIFFICULTY_ORDER.length + 1}>{section}</th>
+                  </tr>
+                  {rows.map(row => (
+                    <tr key={row.label}>
+                      <th scope="row">{row.label}</th>
+                      {row.values.map((val, idx) => (
+                        <td key={DIFFICULTY_ORDER[idx]} className={difficulty === DIFFICULTY_ORDER[idx] ? 'is-current' : undefined}>
+                          {val}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </React.Fragment>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="difficulty-info-footnote">일반 난이도(100%) 기준이며, 보스 인장·초월 정수는 평균 획득량 근사치입니다.</p>
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
+// 난이도 설명은 마우스를 올리면 말풍선으로 뜨고, 클릭하면 고정되어 바깥을 누르거나 Esc를 누르면 닫힌다.
 export function DifficultySelector({difficulty, unlockedDifficulties, onChange, disabled = false}) {
   const root = useRef(null);
   const tooltipRef = useRef(null);
-  const pointerType = useRef('mouse');
   const [hovered, setHovered] = useState(null);
   const [focused, setFocused] = useState(null);
-  const [tapped, setTapped] = useState(null);
+  const [pinned, setPinned] = useState(null);
+  const [infoOpen, setInfoOpen] = useState(false);
   const [chainPull, setChainPull] = useState(null);
   const lockLayouts = useMemo(
     () => Object.fromEntries(Object.keys(DIFFICULTY_LABELS).map(key => [key, createLockLayout()])),
     [],
   );
   useEffect(() => {
-    if (!tapped) return undefined;
-    const close = event => { if (!root.current || !root.current.contains(event.target)) setTapped(null); };
+    if (!pinned) return undefined;
+    const close = event => {
+      if (infoOpen) return;
+      if (!root.current || !root.current.contains(event.target)) setPinned(null);
+    };
+    const onKeyDown = event => {
+      if (infoOpen) return;
+      if (event.key === 'Escape') setPinned(null);
+    };
     document.addEventListener('pointerdown', close);
-    return () => document.removeEventListener('pointerdown', close);
-  }, [tapped]);
-  const shown = hovered || tapped || focused;
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', close);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [pinned, infoOpen]);
+  const shown = hovered || pinned || focused;
   const quip = useRef(null);
   const quipFor = useRef(null);
   if (shown !== quipFor.current) {
@@ -200,22 +316,20 @@ export function DifficultySelector({difficulty, unlockedDifficulties, onChange, 
         const pullCount = chainPull?.difficulty === value ? chainPull.count : 0;
         const note = locked ? '성흔에서 이 난이도를 해금할 수 있습니다.'
           : value === 'normal' ? normalNote : DIFFICULTY_NOTES[value];
-        return <span key={value} className="lobby-difficulty-item">
+        return <span key={value} className="lobby-difficulty-item"
+          onPointerEnter={event => { if (event.pointerType === 'mouse') setHovered(value); }}
+          onPointerLeave={event => { if (event.pointerType === 'mouse') setHovered(current => current === value ? null : current); }}>
           <button type="button" role="radio" aria-checked={difficulty === value} disabled={disabled}
             aria-disabled={locked || undefined}
             data-difficulty={value}
             aria-describedby={note && shown === value ? `difficulty-note-${value}` : undefined}
             className={`settings-option${difficulty === value ? ' settings-option-on' : ''}`}
-            onPointerDown={event => { pointerType.current = event.pointerType; }}
-            onPointerEnter={event => { if (event.pointerType === 'mouse') setHovered(value); }}
-            onPointerLeave={event => { if (event.pointerType === 'mouse') setHovered(current => current === value ? null : current); }}
             onFocus={event => { if (event.currentTarget.matches(':focus-visible')) setFocused(value); }}
             onBlur={() => setFocused(null)}
             onClick={() => {
               if (locked) setChainPull(previous => ({difficulty: value, count: (previous?.count || 0) + 1}));
               else onChange(value);
-              setTapped(pointerType.current === 'mouse' ? null : value);
-              pointerType.current = 'mouse';
+              setPinned(value);
             }}>{label}{locked && <span key={pullCount} aria-hidden="true"
               className={`difficulty-lock-overlay${pullCount ? ' difficulty-lock-rattling' : ''}`}>
               <span className="difficulty-chains">
@@ -271,10 +385,18 @@ export function DifficultySelector({difficulty, unlockedDifficulties, onChange, 
               </span>
             </span>}</button>
           {note && shown === value &&
-            <span ref={tooltipRef} id={`difficulty-note-${value}`} role="tooltip" className="lobby-difficulty-note" data-difficulty={value}>{note}</span>}
+            <span ref={tooltipRef} className="lobby-difficulty-note" data-difficulty={value}>
+              <span id={`difficulty-note-${value}`} role="tooltip" className="lobby-difficulty-note-text">{note}</span>
+              <button type="button" className="difficulty-info-button" aria-label="난이도 상세 비교" aria-haspopup="dialog"
+                onClick={event => {
+                  event.stopPropagation();
+                  setInfoOpen(true);
+                }}>i</button>
+            </span>}
         </span>;
       })}
     </div>
+    {infoOpen && <DifficultyInfoModal difficulty={difficulty} onClose={() => setInfoOpen(false)}/>}
   </div>;
 }
 

@@ -196,14 +196,24 @@ export function installDescTip() {
       tip.setAttribute('role', 'tooltip');
       document.body.appendChild(tip);
     }
+    const sub = el.getAttribute('data-tip-sub');
     const desc = el.getAttribute('data-tip-desc');
     tip.textContent = '';
-    if (desc) {
+    if (sub) {
+      const title = document.createElement('div');
+      title.className = 'desc-tip-title';
+      title.textContent = el.getAttribute('data-tip');
+      const body = document.createElement('div');
+      body.className = 'desc-tip-sub';
+      body.textContent = sub;
+      tip.append(title, body);
+      tip.style.whiteSpace = 'normal';
+      tip.style.maxWidth = `${Math.min(230, window.innerWidth - 16)}px`;
+    } else if (desc) {
       // Referenced item: bold name over its plain-text description, wrapped.
       const title = document.createElement('div');
+      title.className = 'desc-tip-title';
       title.textContent = el.getAttribute('data-tip');
-      title.style.fontWeight = '700';
-      title.style.marginBottom = '3px';
       const body = document.createElement('div');
       for (const part of desc.split(TOKEN_RE)) {
         const parsed = parseToken(part);
@@ -218,18 +228,21 @@ export function installDescTip() {
       }
       tip.append(title, body);
       tip.style.whiteSpace = 'pre-line';
-      tip.style.maxWidth = `${Math.min(280, window.innerWidth - 8)}px`;
+      tip.style.maxWidth = `${Math.min(280, window.innerWidth - 16)}px`;
     } else {
       tip.textContent = el.getAttribute('data-tip');
       tip.style.whiteSpace = '';
       tip.style.maxWidth = '';
     }
+    tip.style.left = '0px';
+    tip.style.top = '0px';
     tip.style.display = 'block';
     const r = el.getBoundingClientRect();
     const w = tip.offsetWidth;
     const h = tip.offsetHeight;
-    const left = Math.max(4, Math.min(window.innerWidth - w - 4, r.left + r.width / 2 - w / 2));
-    const top = Math.max(4, Math.min(window.innerHeight - h - 4, r.top - h - 6 >= 4 ? r.top - h - 6 : r.bottom + 6));
+    const pad = 8;
+    const left = Math.max(pad, Math.min(window.innerWidth - w - pad, r.left + r.width / 2 - w / 2));
+    const top = Math.max(pad, Math.min(window.innerHeight - h - pad, r.top - h - 6 >= pad ? r.top - h - 6 : r.bottom + 6));
     tip.style.left = `${left}px`;
     tip.style.top = `${top}px`;
   };
@@ -275,6 +288,7 @@ export function installDescTip() {
     if (target?.matches(effectSelector) && !target.contains(e.target)) hide();
   }, { passive: true });
   document.addEventListener('scroll', hide, true);
+  window.addEventListener('resize', hide);
   window.addEventListener('blur', hide);
 }
 

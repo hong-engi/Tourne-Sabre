@@ -203,13 +203,13 @@ export function ShardCounter({ className = '', value }) {
   const w = typeof wallet === 'number' ? { shards: wallet, seals: 0, essences: 0 } : (wallet || { shards: 0, seals: 0, essences: 0 });
   return (
     <span className={`shard-counter ${className}`.trim()}>
-      <span className="shard-counter-item" data-tip="에메랄드 결정" data-effect-detail="" tabIndex={0}>
+      <span className="shard-counter-item" data-tip="에메랄드 결정" data-tip-sub="적 처치와 업적 보상으로 얻으며, 성흔 강화와 스킨 구매에 사용합니다." data-effect-detail="" tabIndex={0}>
         <PixelShardIcon /><span>{formatAmount(w.shards)}</span>
       </span>
-      <span className="shard-counter-item" data-tip="보스 인장" data-effect-detail="" tabIndex={0}>
+      <span className="shard-counter-item" data-tip="보스 인장" data-tip-sub="보스·정예 무리 처치와 업적 보상으로 얻으며, 성흔 해금·강화와 스킨 구매에 사용합니다." data-effect-detail="" tabIndex={0}>
         <PixelSealIcon /><span>{formatAmount(w.seals)}</span>
       </span>
-      <span className="shard-counter-item" data-tip="초월 정수" data-effect-detail="" tabIndex={0}>
+      <span className="shard-counter-item" data-tip="초월 정수" data-tip-sub="후반 보스·고난도 정예·황금 개체 처치와 업적 보상으로 얻으며, 고급 성흔 강화와 스킨 구매에 사용합니다." data-effect-detail="" tabIndex={0}>
         <PixelEssenceIcon /><span>{formatAmount(w.essences)}</span>
       </span>
     </span>

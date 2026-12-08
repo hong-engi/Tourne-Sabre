@@ -691,6 +691,9 @@ h1 em { font-weight: 400; color: #bdd2a7; }
 .account-dialog-actions { display: flex; gap: 8px; }
 .settings-account { display: grid; gap: 8px; padding-top: 12px; border-top: 1px solid #78997d44; }
 .settings-account-label { display: inline-flex; align-items: center; gap: 6px; }
+.settings-account-trigger { padding: 0; border: 0; background: none; cursor: pointer; text-align: left; }
+.settings-account-trigger:hover:enabled { color: #e8f5df; }
+.settings-account-trigger:disabled { opacity: .55; cursor: default; }
 .settings-account-status { font: 11px/1.4 var(--font-pixel-sm); color: #c9d9c1; }
 .settings-account-sync { display: flex; align-items: center; justify-content: space-between; gap: 8px; font: 11px/1.4 var(--font-pixel-sm); color: #f6e1a5; }
 .scoreboard-drawer {

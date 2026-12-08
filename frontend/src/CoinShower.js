@@ -86,7 +86,7 @@ export function CoinCounter() {
     setCoins(getCoins());
     return unsubscribe;
   }, []);
-  return <div className="coin-counter" role="status" aria-label={`보유 코인 ${formatAmount(coins)}개`} data-tip="코인" data-effect-detail="" tabIndex={0}>
+  return <div className="coin-counter" role="status" aria-label={`보유 코인 ${formatAmount(coins)}개`} data-tip="코인" data-tip-sub="업적·리뷰 보상으로 얻으며, 전투 중 부활에 사용합니다." data-effect-detail="" tabIndex={0}>
     <CoinIcon className="coin-counter-icon"/>
     <span key={bump} className={bump ? 'coin-counter-value coin-counter-bump' : 'coin-counter-value'}>{formatAmount(coins)}</span>
   </div>;
