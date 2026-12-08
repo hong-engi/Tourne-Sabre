@@ -1485,9 +1485,11 @@ function paintActorProtection(ctx,p,own,time,reduced,{invuln,shieldEnd,shieldNow
     ctx.restore();
   }else if(own&&p.combatState?.dashInvulnerable)circle(ctx,0,0,p.r+10,'#d9f6ff33','#e2fbffcc',2);
   if(own&&p.combatState?.synWindWard){
-    const a=reduced?0:time/260;
-    ctx.strokeStyle='#fde68acc';ctx.lineWidth=2.2;
-    for(let i=0;i<2;i++){ctx.beginPath();ctx.arc(0,0,p.r+12,a+i*Math.PI,a+i*Math.PI+1.1);ctx.stroke();}
+    if(!paintProcessedEffect(ctx,'art698',0,0,(p.r+16)*2,time,{reduced,alpha:.92})){
+      const a=reduced?0:time/260;
+      ctx.strokeStyle='#fde68acc';ctx.lineWidth=2.2;
+      for(let i=0;i<2;i++){ctx.beginPath();ctx.arc(0,0,p.r+12,a+i*Math.PI,a+i*Math.PI+1.1);ctx.stroke();}
+    }
   }
   if(own&&p.combatState?.synChrono){
     const a=reduced?0:-time/380;

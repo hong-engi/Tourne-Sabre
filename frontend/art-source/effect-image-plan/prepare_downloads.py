@@ -26,15 +26,19 @@ DIRECTIONAL_OFFSETS = {
 }
 LEFT_ORIGIN_SHEETS = {
     '433-magnet-pull', '437-valve-knight-shield-slam', '438-valve-knight-steam',
-    '453-augment-mini-king-slash', '461-infinite-thrust',
+    '453-augment-mini-king-slash', '461-infinite-thrust', '702-wind-path',
 }
 CELL_ANCHOR_SHEETS = {
     '378-turret-teleport-streak', '395-augment-crit-damage-transfer', '396-augment-flex-blade-echo',
     '416-augment-flash-iaido-followup', '420-augment-binding-thread-strip',
     '425-augment-soul-bond-tether', '436-hound-bite', '451-augment-heaven-smite-target',
     '452-augment-light-trail-cut', '454-augment-mini-king-dash',
+    '700-sword-wall-wind', '701-sword-wall-net',
 }
-FILAMENT_SHEETS = {'420-augment-binding-thread-strip', '425-augment-soul-bond-tether'}
+FILAMENT_SHEETS = {
+    '420-augment-binding-thread-strip', '425-augment-soul-bond-tether',
+    '700-sword-wall-wind', '702-wind-path',
+}
 
 
 def cells_for(entry, source):

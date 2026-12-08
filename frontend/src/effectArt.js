@@ -320,6 +320,20 @@ import art676Url from './assets/pixel/effects/676-blade-veil-reflect-source.png'
 import art677Url from './assets/pixel/effects/677-reverse-wind-blade-flight.png';
 import art678Url from './assets/pixel/effects/678-blink-lightning-real-track.png';
 import art696Url from './assets/pixel/effects/696-sanctuary-ground.png';
+import art697Url from './assets/pixel/effects/697-time-garden-ground.png';
+import art698Url from './assets/pixel/effects/698-wind-ward.png';
+import art699Url from './assets/pixel/effects/699-speed-wave.png';
+import art700Url from './assets/pixel/effects/700-sword-wall-wind.png';
+import art701Url from './assets/pixel/effects/701-sword-wall-net.png';
+import art702Url from './assets/pixel/effects/702-wind-path.png';
+import art703Url from './assets/pixel/effects/703-ember-field-loop.png';
+import art704Url from './assets/pixel/effects/704-frost-mail-ground.png';
+import art705Url from './assets/pixel/effects/705-ice-slide-ground.png';
+import art706Url from './assets/pixel/effects/706-anomaly-poison-cloud.png';
+import art707Url from './assets/pixel/effects/707-dominator-bind.png';
+import art708Url from './assets/pixel/effects/708-resolve-aegis.png';
+import art709Url from './assets/pixel/effects/709-gravity-pull.png';
+import art710Url from './assets/pixel/effects/710-spin-wind-wave.png';
 
 import frozenGardenReleaseUrl from './assets/pixel/effects/518-frozen-garden-release.png';
 import criticalMassBlastUrl from './assets/pixel/effects/519-critical-mass-detonation.png';
@@ -699,4 +713,18 @@ export const effectArt={
   art677: {url:art677Url,frames:4,duration:135,mode:'loop'},
   art678: {url:art678Url,frames:4,duration:250,mode:'once'},
   art696: {url:art696Url,frames:4,cols:4,rows:1,duration:1200,mode:'loop'},
+  art697: {url:art697Url,frames:4,cols:4,rows:1,duration:1200,mode:'loop'},
+  art698: {url:art698Url,frames:4,cols:4,rows:1,duration:640,mode:'loop'},
+  art699: {url:art699Url,frames:4,cols:4,rows:1,duration:300,mode:'once'},
+  art700: {url:art700Url,frames:4,cols:4,rows:1,duration:640,mode:'loop'},
+  art701: {url:art701Url,frames:4,cols:4,rows:1,duration:480,mode:'loop'},
+  art702: {url:art702Url,frames:4,cols:4,rows:1,duration:640,mode:'loop'},
+  art703: {url:art703Url,frames:4,cols:4,rows:1,duration:960,mode:'loop'},
+  art704: {url:art704Url,frames:4,cols:4,rows:1,duration:800,mode:'loop'},
+  art705: {url:art705Url,frames:4,cols:4,rows:1,duration:480,mode:'loop'},
+  art706: {url:art706Url,frames:4,cols:4,rows:1,duration:960,mode:'loop'},
+  art707: {url:art707Url,frames:4,cols:4,rows:1,duration:552,mode:'once'},
+  art708: {url:art708Url,frames:4,cols:4,rows:1,duration:352,mode:'loop'},
+  art709: {url:art709Url,frames:4,cols:4,rows:1,duration:480,mode:'loop'},
+  art710: {url:art710Url,frames:4,cols:4,rows:1,duration:320,mode:'once'},
 };

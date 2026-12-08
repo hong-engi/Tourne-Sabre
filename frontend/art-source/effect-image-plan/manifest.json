@@ -53260,7 +53260,29 @@
     ],
     "prompt": "prompts/697-time-garden-ground.txt",
     "reference": "references/697-time-garden-ground.png",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/697-time-garden-ground.png",
+      "preview": "previews/697-time-garden-ground.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/697-time-garden-ground.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/effects/697-time-garden-ground.png",
+      "trigger": "skillZoneFx gardenCircle(art697) 시간 정원 감속·쿨타임 회복 장판 (4프레임 loop 1200ms)"
+    }
   },
   {
     "id": "698-wind-ward",
@@ -53321,7 +53343,29 @@
     ],
     "prompt": "prompts/698-wind-ward.txt",
     "reference": "references/698-wind-ward.png",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/698-wind-ward.png",
+      "preview": "previews/698-wind-ward.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/698-wind-ward.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/effects/698-wind-ward.png",
+      "trigger": "mapdraw paintActorProtection(art698) 질주광 바람 장막 1회 보호막 (4프레임 loop 640ms)"
+    }
   },
   {
     "id": "699-speed-wave",
@@ -53382,7 +53426,29 @@
     ],
     "prompt": "prompts/699-speed-wave.txt",
     "reference": "references/699-speed-wave.png",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/699-speed-wave.png",
+      "preview": "previews/699-speed-wave.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/699-speed-wave.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/effects/699-speed-wave.png",
+      "trigger": "skillZoneFx synSpeedWave(art699) 질주 파동 충격파 (4프레임 once 300ms)"
+    }
   },
   {
     "id": "700-sword-wall-wind",
@@ -53443,7 +53509,29 @@
     ],
     "prompt": "prompts/700-sword-wall-wind.txt",
     "reference": "references/700-sword-wall-wind.png",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/700-sword-wall-wind.png",
+      "preview": "previews/700-sword-wall-wind.gif",
+      "frame_size": [
+        96,
+        32
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        32
+      ],
+      "status": "가공 완료",
+      "source": "sources/700-sword-wall-wind.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/effects/700-sword-wall-wind.png",
+      "trigger": "skillZoneFx wall(art700) 검벽 바람 띠 타일링 (4프레임 loop 640ms)"
+    }
   },
   {
     "id": "701-sword-wall-net",
@@ -53504,7 +53592,29 @@
     ],
     "prompt": "prompts/701-sword-wall-net.txt",
     "reference": "references/701-sword-wall-net.png",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/701-sword-wall-net.png",
+      "preview": "previews/701-sword-wall-net.gif",
+      "frame_size": [
+        96,
+        32
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        32
+      ],
+      "status": "가공 완료",
+      "source": "sources/701-sword-wall-net.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/effects/701-sword-wall-net.png",
+      "trigger": "skillZoneFx netLine(art701) 두 겹 검벽 맞물린 바람 그물 타일링 (4프레임 loop 480ms)"
+    }
   },
   {
     "id": "702-wind-path",
@@ -53565,7 +53675,29 @@
     ],
     "prompt": "prompts/702-wind-path.txt",
     "reference": "references/702-wind-path.png",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/702-wind-path.png",
+      "preview": "previews/702-wind-path.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/702-wind-path.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/effects/702-wind-path.png",
+      "trigger": "skillZoneFx windFanCone(art702) 바람길 부채꼴 기류 (4프레임 loop 640ms)"
+    }
   },
   {
     "id": "703-ember-field-loop",
@@ -53632,7 +53764,29 @@
     ],
     "prompt": "prompts/703-ember-field-loop.txt",
     "reference": "references/703-ember-field-loop.png",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/703-ember-field-loop.png",
+      "preview": "previews/703-ember-field-loop.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/703-ember-field-loop.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/effects/703-ember-field-loop.png",
+      "trigger": "skillZoneFx emberFieldCircle(art703) 잿불 꽃 바닥 잔여 잿불 (4프레임 loop 960ms)"
+    }
   },
   {
     "id": "704-frost-mail-ground",
@@ -53693,7 +53847,29 @@
     ],
     "prompt": "prompts/704-frost-mail-ground.txt",
     "reference": "references/704-frost-mail-ground.png",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/704-frost-mail-ground.png",
+      "preview": "previews/704-frost-mail-ground.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/704-frost-mail-ground.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/effects/704-frost-mail-ground.png",
+      "trigger": "skillZoneFx frostCircle(art704) 서리 갑주 냉기 장판 (4프레임 loop 800ms)"
+    }
   },
   {
     "id": "705-ice-slide-ground",
@@ -53754,7 +53930,29 @@
     ],
     "prompt": "prompts/705-ice-slide-ground.txt",
     "reference": "references/705-ice-slide-ground.png",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/705-ice-slide-ground.png",
+      "preview": "previews/705-ice-slide-ground.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/705-ice-slide-ground.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/effects/705-ice-slide-ground.png",
+      "trigger": "skillZoneFx iceSlideCircle(art705) 투명 미끄럼틀 박막 얼음 자국 (4프레임 loop 480ms)"
+    }
   },
   {
     "id": "706-anomaly-poison-cloud",
@@ -53815,7 +54013,29 @@
     ],
     "prompt": "prompts/706-anomaly-poison-cloud.txt",
     "reference": "references/706-anomaly-poison-cloud.png",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/706-anomaly-poison-cloud.png",
+      "preview": "previews/706-anomaly-poison-cloud.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/706-anomaly-poison-cloud.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/effects/706-anomaly-poison-cloud.png",
+      "trigger": "skillZoneFx poisonCloud(art706) 변칙 포식 독안개 장판 (4프레임 loop 960ms)"
+    }
   },
   {
     "id": "707-dominator-bind",
@@ -53876,7 +54096,29 @@
     ],
     "prompt": "prompts/707-dominator-bind.txt",
     "reference": "references/707-dominator-bind.png",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/707-dominator-bind.png",
+      "preview": "previews/707-dominator-bind.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/707-dominator-bind.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/effects/707-dominator-bind.png",
+      "trigger": "skillZoneFx synDomBind(art707) 절대 지배 속박 사슬·족쇄 (4프레임 once 552ms)"
+    }
   },
   {
     "id": "708-resolve-aegis",
@@ -53937,7 +54179,29 @@
     ],
     "prompt": "prompts/708-resolve-aegis.txt",
     "reference": "references/708-resolve-aegis.png",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/708-resolve-aegis.png",
+      "preview": "previews/708-resolve-aegis.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/708-resolve-aegis.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/effects/708-resolve-aegis.png",
+      "trigger": "skillZoneFx synResolveAegis(art708) 불굴의 요새 금빛 방벽 (4프레임 loop 352ms)"
+    }
   },
   {
     "id": "709-gravity-pull",
@@ -53998,7 +54262,29 @@
     ],
     "prompt": "prompts/709-gravity-pull.txt",
     "reference": "references/709-gravity-pull.png",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/709-gravity-pull.png",
+      "preview": "previews/709-gravity-pull.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/709-gravity-pull.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/effects/709-gravity-pull.png",
+      "trigger": "skillZoneFx gravityFlipCircle(art709) 중력 반전·중력 검신 끌어당김 흐름 (4프레임 loop 480ms)"
+    }
   },
   {
     "id": "710-spin-wind-wave",
@@ -54059,6 +54345,28 @@
     ],
     "prompt": "prompts/710-spin-wind-wave.txt",
     "reference": "references/710-spin-wind-wave.png",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/710-spin-wind-wave.png",
+      "preview": "previews/710-spin-wind-wave.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/710-spin-wind-wave.png"
+    },
+    "runtime": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/effects/710-spin-wind-wave.png",
+      "trigger": "skillZoneFx synWindWave(art710) 회전광 바람 파동 (4프레임 once 320ms)"
+    }
   }
 ]
