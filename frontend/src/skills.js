@@ -3,6 +3,7 @@
 const {PLAYER_BASE,AUGMENT_VALS:V,modifiers,lostSkillOf,LEARN_PREFIX,validSkills,specFor,SKILLS:SKILL_DEFS,SPELLS,DEFAULT_SKILLS,DEFAULT_SPELLS,MOVERS,dashReach,giantEvoStacks,worldLimit,bowlingBallActive,FAN_SPREAD_BLADE}=require('./gameRules');
 const {castBook,castClassic,recallTurret,detonateTurret,leapToTurret,aimNearest,startDash,bookWeapon,bookBlades,nearestEnemy,nearestGap,enemyById,liveEnemies,liveWalls}=require('./skillCasts');
 const {mainWeaponType,playerWeaponFrame,sabreHeightForBladeScale}=require('./playerWeaponGeometry');
+const {CROSS_SCAR_SWING}=require('./skillBook');
 // Skills have no keys: they are learned from 스킬 카드 and always auto-cast,
 // addressed as `skill:<id>`. D and F hold up to two spells.
 // The KeyQ..KeyR codes remain only as a by-index alias for the Lab.
@@ -100,7 +101,7 @@ export function boomerangOut(player,now) {
   return !!b&&(!!b.pp||now<b.start+boomerangMs(modifiers(player.augments)));
 }
 // 이 스킬들은 같은 검 하나로 동작하므로, 겹쳐 쓰면 서로의 검 동작을 덮어쓴다.
-const SWORD_ACTIVES=['thrust','boomerang','reverse','iaido'];
+const SWORD_ACTIVES=['thrust','boomerang','reverse','iaido','crossScar'];
 function swordBusy(player,id,now) {
   if (!SWORD_ACTIVES.includes(id)) return false;
   const until=(player.skills&&player.skills.until)||{};
@@ -620,7 +621,7 @@ function castTurretCommand(t,player,code,now){
 
 function activateSkill(player,code,now,passiveReverse=false) {
   const s=player.skills;
-  if (!s || player.hp<=0 || player.augmentPaused) return false;
+  if (!s || player.hp<=0 || player.augmentPaused || now<(s.until.crossScar||0)) return false;
   const spell=spellFor(player,code);
   if (spell) return castSpell(player,spell,now)?spell.id:false;
   const skill=skillFor(player,code),mod=modifiers(player.augments);
@@ -1125,8 +1126,17 @@ function holdDurationsForIaido(player,mod,s,now,dt) {
   }
   for (const t of s.turrets||[]) if (t.until>now&&t.until<3600000+now) {t.until+=add;t.duration+=add;}
 }
-export function updateWeapon(player,now,dt,serverTime=Date.now()) {
+export function updateWeapon(player,now,dt,serverTime=Date.now(),skillZones) {
   const s=player.skills,mod=modifiers(player.augments);
+  if(skillZones?.list?.length){
+    const elapsed=Math.max(0,now-skillZones.at);
+    for(const z of skillZones.list){
+      if(z.owner!==player.id||!Number.isFinite(z.crossSwing))continue;
+      const firstImpactIn=z.armIn-elapsed-(z.look==='scarEcho'?z.every:0);
+      const end=now+firstImpactIn+(z.crossStrokes-.5)*z.scarSweep+CROSS_SCAR_SWING.windupMs;
+      if(end>now)s.until.crossScar=Math.max(s.until.crossScar||0,end);
+    }
+  }
   recharge(player,now);
   holdDurationsForIaido(player,mod,s,now,dt);
   if (mod.own.passiveReverse&&!player.stationary&&now>=(s.passiveReverseAt||0)) {
@@ -1134,7 +1144,7 @@ export function updateWeapon(player,now,dt,serverTime=Date.now()) {
     const nearby=liveEnemies().some(e=>e.hp>0&&!e.part&&!e.parentId&&Math.hypot(e.x-player.pos.x,e.y-player.pos.y)<radius+(e.r||0));
     if (nearby&&activate(player,skillCode('reverse'),now,true)) s.passiveReverseAt=now+intervalMs;
   }
-  if (s.freeSpells&&s.freeSpells.length) {
+  if (s.freeSpells&&s.freeSpells.length&&now>=(s.until.crossScar||0)) {
     const ids=s.freeSpells.splice(0);
     for (const id of ids) {
       const spell=SPELLS.find(x=>x.id===id);

@@ -367,9 +367,11 @@
         let h=0;{const sid=String(z.id||'');for(let i=0;i<sid.length;i++)h=(h*31+sid.charCodeAt(i))>>>0;}
         const rnd=k=>((Math.sin(h*.0137+k*12.9898)*43758.5453)%1+1)%1;
         const peak=len*(.3+.35*rnd(1)),bow=w*(rnd(2)-.5)*.5,top=w*(.22+.18*rnd(3)),bot=w*(.18+.18*rnd(4));
-        const draw=len;
+        const progress=q.reduced||!z.scarSweep?1:clamp(t.active/z.scarSweep);
+        if(progress<=0)return;
+        const draw=len*progress*progress*(3-2*progress);
         const scarFade=q.L.linger?(.4+.6*Math.max(0,1-t.active/250))*clamp(z.left/500):fade;
-        ctx.save();ctx.beginPath();ctx.rect(0,-w/2,draw,w);ctx.clip();
+        ctx.save();ctx.beginPath();ctx.rect(z.scarReverse?len-draw:0,-w/2,draw,w);ctx.clip();
         ctx.fillStyle=ink(.16*scarFade);ctx.fillRect(0,-w/2,len,w);
         ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(peak*.6,-top*.9+bow,peak,-top+bow);ctx.quadraticCurveTo(len*.8,-top*.35+bow*.5,len,bow*.3);
         ctx.quadraticCurveTo(len*.75,bot*.4+bow*.5,peak,bot+bow);ctx.quadraticCurveTo(peak*.5,bot*.8,0,0);ctx.closePath();
@@ -1869,7 +1871,7 @@
     const L=LOOKS[z.look];
     if(!L)return false;
     if(z.left<=0&&!L.always)return true;
-    const armIn=L.linger?z.armIn-z.every:z.armIn;
+    const armIn=(L.linger?z.armIn-z.every:z.armIn)-(reduced?0:(z.scarSweep||0)/2);
     const color=skinCut?.body||colorOf(z,L,tint);
     const q={ctx,z,L,t:timing(z,armIn),warning:armIn>0,r:z.r||0,skinCut,reduced,tint,time,paintGhost,paintArt,paintFx,paintSilhouette,paintAfterSpin,paintBlade,color,ink:a=>`rgba(${color},${a})`};
     q.ghost=opts=>{

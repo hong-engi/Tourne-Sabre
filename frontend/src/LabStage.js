@@ -185,7 +185,7 @@ export const LabStage=React.memo(function LabStage({type,tier,scenes,reduced,cam
           holdInBossRing(me,entry.scene.bossRing,previousPosition);
           me.impactIntent={x:me.speed.x*30,y:me.speed.y*30};
           if(!ghost)predictPlayer(me,enemies,previousPosition);
-          updateWeapon(me,time,dt,Number.isFinite(entry.scene.t)?entry.scene.t+elapsed:Date.now());
+          updateWeapon(me,time,dt,Number.isFinite(entry.scene.t)?entry.scene.t+elapsed:Date.now(),{list:entry.scene.skillZones,at:entry.at});
           holdInBossRing(me,entry.scene.bossRing);
           for(const ev of me.skills.events.splice(0))addEffect(ev.type,ev,'');
           me.swordPoses=me.swordPoses||[];

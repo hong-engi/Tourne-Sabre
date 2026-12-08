@@ -3,6 +3,7 @@
 // cooldown display; every cast is reported to the server as a burst, and the
 // server owns damage, statuses, shields and heals (backend skillEngine.js).
 const {AUGMENT_VALS:V,modifiers,specFor,SKILLS,SPELLS,DEFAULT_SKILLS}=require('./gameRules');
+const {crossScarDuration}=require('./skillBook');
 
 const QWER=new Set(SKILLS.map(s=>s.id));
 const defOf=id=>SKILLS.find(s=>s.id===id)||SPELLS.find(s=>s.id===id);
@@ -112,7 +113,7 @@ export function castBook(player,id,now){
     return false;
   }
   if(!spec.charges)cds[id]=player.noCooldown?0:now+cooldown;
-  (isQ?s.until:s.spellUntil)[id]=now+(spec.duration||0);
+  (isQ?s.until:s.spellUntil)[id]=now+(spec.scarSwing?crossScarDuration(spec.scarSwing):spec.duration||0);
   s.castAt[id]=now;
   applyBuffs(player,spec,now);
   if(id==='markShot')b.mark=null;

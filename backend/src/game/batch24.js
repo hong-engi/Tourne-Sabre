@@ -73,7 +73,7 @@ const methods={
       add('doubleTremor',{look:'doubleTremor',shape:'circle',at:'self',r:Math.round(SLAM_RADIUS*v.radiusScale*k),delay:v.delayMs,power:v.power,warn:true,tag:'tremor'});
     }
   },
-  batch24Tail(ctx,skill){
+  batch24Tail(ctx,skill,spec){
     const {mod,now}=ctx,own=mod.own;
     if (ctx.source) return;
     const add=(name,f,extra)=>this.addZone(ctx,name,f,Object.assign({aug:true},extra));
@@ -82,7 +82,8 @@ const methods={
       const v=V.crossNeedleBurst,centers=ctx._crossCenters||[ctx._nearestPoint||{x:ctx.pos.x+ctx.dx*160,y:ctx.pos.y+ctx.dy*160}],base=Math.atan2(ctx.dy,ctx.dx);
       const dmgMult=(own.heavyNeedles?1+V.heavyNeedles.damage:1)*(own.homingNeedles?1+V.homingNeedles.damage:1);
       const len=own.piercingNeedles?Math.round(v.len*V.piercingNeedles.lenScale):v.len;
-      for (const pt of centers) for (let i=0;i<v.count;i++) add('crossNeedleBurst',{look:'needleRain',shape:'line',at:'self',len,w:v.width,power:v.power*dmgMult,tag:'crossNeedle'},{x:pt.x,y:pt.y,angle:base+i*Math.PI*2/v.count,pierce:!!own.piercingNeedles});
+      const {windupMs,strokeMs}=spec.scarSwing,delay=windupMs+1.5*strokeMs;
+      for (const pt of centers) for (let i=0;i<v.count;i++) add('crossNeedleBurst',{look:'needleRain',shape:'line',at:'self',len,w:v.width,power:v.power*dmgMult,tag:'crossNeedle',delay},{x:pt.x,y:pt.y,angle:base+i*Math.PI*2/v.count,pierce:!!own.piercingNeedles});
     }
     if (skill==='needleRain'&&ctx.needleShots) {
       const v=V.returningNeedles;
@@ -97,27 +98,37 @@ const methods={
   // 천 갈래 검흔: the lines a crossScar cast actually draws.
   batch24Fx(ctx,skill,spec){
     const {mod}=ctx,own=mod.own;
-    if (skill!=='crossScar'||ctx.source||ctx.copy) return spec.fx;
+    if (skill!=='crossScar') return spec.fx;
+    const personal=!ctx.source&&!ctx.copy;
     const J=spec.scarJitter,rand=(a,b)=>a+Math.random()*(b-a);
+    const {windupMs,strokeMs,strokes}=spec.scarSwing;
     // Hand-drawn look: each stroke gets its own tilt, length and width so the X never reads as a clean 45° stamp.
     // 남는 검흔 copies its stroke's jitter so the lingering scar sits exactly on the line that was drawn.
     const scar=list=>{
-      if (!J) return list;
       const drawn=new Map();
-      const out=list.map(f=>f.t==='hit'&&f.shape==='line'&&f.centered&&f.tag!=='scarEcho'?Object.assign({},f,{
-        angle:(f.angle||0)+rand(-J.angleDeg,J.angleDeg)*Math.PI/180,
-        len:Math.round(f.len*rand(J.lenMin,J.lenMax)),
-        w:Math.round(f.w*rand(J.wMin,J.wMax)),
-        side:(f.side||0)+rand(-J.side,J.side),
-      }):f);
+      let stroke=0;
+      const out=list.map(f=>{
+        if (f.t!=='hit'||f.look!=='crossScar') return f;
+        const i=stroke++;
+        const jitter=personal?{
+          angle:(f.angle||0)+rand(-J.angleDeg,J.angleDeg)*Math.PI/180,
+          len:Math.round(f.len*rand(J.lenMin,J.lenMax)),
+          w:Math.round(f.w*rand(J.wMin,J.wMax)),
+          side:(f.side||0)+rand(-J.side,J.side),
+        }:null;
+        const last=personal&&i===0?Math.max(f.last||0,windupMs+(strokes-.5)*strokeMs):f.last;
+        return Object.assign({},f,jitter,{delay:windupMs+strokeMs*(i+.5),scarSweep:strokeMs,last,
+          scarIndex:i,crossStrokes:personal&&i===0?strokes:undefined});
+      });
       for (const f of out) if (f.scarId!=null&&f.tag!=='scarEcho') drawn.set(f.scarId,f);
       return out.map(f=>{
         const src=f.tag==='scarEcho'&&drawn.get(f.echoOf);
-        return src?Object.assign({},f,{angle:src.angle,len:src.len,w:src.w,side:src.side}):f;
+        return src?Object.assign({},f,{angle:src.angle,len:src.len,w:src.w,side:src.side,
+          delay:src.delay+f.delay,scarSweep:src.scarSweep,scarIndex:src.scarIndex,crossStrokes:src.crossStrokes}):f;
       });
     };
     const fx=spec.fx;
-    if (!own.thousandScars) return scar(fx);
+    if (!personal||!own.thousandScars) return scar(fx);
     const v=V.thousandScars,pos=ctx.pos;
     const targets=this.enemies.filter(e=>!(e.spawnUntil>ctx.now)&&!(e.invulnUntil>ctx.now)&&e.hp>0&&!e.part&&Math.hypot(e.x-pos.x,e.y-pos.y)<v.range+(e.r||0))
       .sort((a,b)=>Math.hypot(a.x-pos.x,a.y-pos.y)-Math.hypot(b.x-pos.x,b.y-pos.y)).slice(0,v.targets);

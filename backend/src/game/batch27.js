@@ -31,7 +31,7 @@ const methods={
     if (z.skill!=='sawThrow'||f.tag!=='saw'||!f.flight||ctx.source||!ctx.mod||!ctx.mod.own.sawPickup) return;
     z.saw0={ticks:z.ticksLeft,life:z.until-z.born};
   },
-  batch27Cast(ctx,skill){
+  batch27Cast(ctx,skill,spec){
     const {mod,sk,now}=ctx,own=mod.own;
     if (ctx.source||ctx.copy||ctx.echo) return;
     const add=(name,f,extra)=>this.addZone(ctx,name,f,Object.assign({aug:true},extra));
@@ -65,7 +65,8 @@ const methods={
     }
     if (skill==='crossScar'&&own.comboCrossNeedle&&!own.crossNeedleBurst) {
       const v=V.comboCrossNeedle,centers=ctx._crossCenters||[ctx._nearestPoint||{x:ctx.pos.x+ctx.dx*160,y:ctx.pos.y+ctx.dy*160}],base=Math.atan2(ctx.dy,ctx.dx);
-      for (const pt of centers) for (let i=0;i<v.count;i++) add('comboCrossNeedle',{look:'needleRain',shape:'line',at:'self',len:v.len,w:v.width,power:v.power,tag:'crossNeedle'},{x:pt.x,y:pt.y,angle:base+i*Math.PI*2/v.count});
+      const {windupMs,strokeMs}=spec.scarSwing,delay=windupMs+1.5*strokeMs;
+      for (const pt of centers) for (let i=0;i<v.count;i++) add('comboCrossNeedle',{look:'needleRain',shape:'line',at:'self',len:v.len,w:v.width,power:v.power,tag:'crossNeedle',delay},{x:pt.x,y:pt.y,angle:base+i*Math.PI*2/v.count});
     }
     if (skill==='blink'&&own.comboBlinkSlam) {
       // A real slam where the charge actually stopped, so every slam augment and the aftershocks apply.
@@ -97,8 +98,11 @@ const methods={
       const snaps=attack.map(z=>Object.assign({},z));
       (sk.later||(sk.later=[])).push({at:now+v.delayMs,run:t=>{
         const dt=t-now;
+        const crossCast=skill==='crossScar'?{hits:new Map()}:undefined;
+        const originalCap=snaps.find(z=>z.cap)?.cap;
+        const cap=originalCap?{max:originalCap.max,counts:new Map()}:undefined;
         for (const z of snaps) this.zones.push(Object.assign({},z,{id:`z-${++this.sequence}`,born:t,armAt:z.armAt+dt,nextAt:z.nextAt+dt,until:z.until+dt,power:z.power*v.power,hitIds:new Set(),
-          copy:true,follow:false,followOwner:false,flight:z.flight?Object.assign({},z.flight,{traveled:0}):null,landed:false,stored:0}));
+          crossCast:z.crossCast?crossCast:undefined,cap:z.cap?cap:undefined,copy:true,follow:false,followOwner:false,flight:z.flight?Object.assign({},z.flight,{traveled:0}):null,landed:false,stored:0}));
         if (this.zones.length>400) this.zones.splice(0,this.zones.length-400);
       }});
     } else {

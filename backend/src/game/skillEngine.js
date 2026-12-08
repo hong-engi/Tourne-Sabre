@@ -6,6 +6,7 @@
 // (before moving), dx,dy (facing)}. The server re-checks the kit and a loose
 // cooldown, then owns every number: zones, statuses, shields, heals, buffs.
 const rules=require('../../../frontend/src/gameRules');
+const {CROSS_SCAR_SWING,crossScarDuration}=require('../../../frontend/src/skillBook');
 const {hazardTouches}=require('../../../frontend/src/hazardGeometry');
 const {clampArenaPoint,firstCircleHit}=require('../../../frontend/src/arenaGeometry');
 const {modifiers,stats,specFor,SKILLS,SPELLS,PLAYER_BASE}=rules,V=rules.AUGMENT_VALS;
@@ -136,6 +137,7 @@ const methods={
   // ----- casting -----
   castSkill(player,state,mod,burst,now,scale=1,ownerSk=null){
     const id=String(player._id),sk=this.sk(state),kit=kitFor(player),spellId=burst.id;
+    if (!burst.copy&&!burst.source&&now<(sk.crossScarUntil||0)) return;
     if (spellId==='parryStance'&&!burst.auto&&!burst.copy&&!burst.source) return;
     if (typeof spellId!=='string'||(!kit.includes(spellId)&&sk.rouletteNow!==spellId&&!this.batch28Allow(sk,spellId,now))) return;
     const d=def(spellId);if (!d) return;
@@ -190,6 +192,7 @@ const methods={
       if (burst.lastCharge===true&&spellId==='dash'&&mod.own.dashCharge) lastCharge=true;
       if (passiveReverse) sk.lastPassiveReverseAt=now;
       else sk.castAt[spellId]=now;
+      if (spec?.scarSwing&&!burst.source) sk.crossScarUntil=now+crossScarDuration(spec.scarSwing);
       sk.recasts[spellId]=0;
       if (QWER.has(spellId)) {sk.casts.push({id:spellId,at:now});sk.casts=sk.casts.filter(c=>now-c.at<8000);sk.lastQ={id:spellId,burst:{...burst}};}
       sk.lastCastAt=now;
@@ -256,7 +259,7 @@ const methods={
     this.castHooks(ctx,spellId,spec);
     this.castAugments(ctx,spellId,spec);
     this.batch26Cast(ctx,spellId,spec);
-    this.batch27Cast(ctx,spellId);
+    this.batch27Cast(ctx,spellId,spec);
     this.batch28Cast(ctx,spellId);
     this.batch30Cast(ctx,spellId);
     this.batch31Cast(ctx,spellId);
@@ -344,7 +347,15 @@ const methods={
     const z=Object.assign({id:`z-${++this.sequence}`,owner:ctx.id,skill,look:f.look,tag:f.tag,shape:f.shape,x:at.x,y:at.y,angle,centered:f.centered,len:f.len,w:f.w,r:f.r,spread:f.spread,ring:f.ring,
       born:ctx.now,armAt:ctx.now+delay,nextAt:ctx.now+delay,every,ticksLeft:f.bounce?0:ticks,until:ctx.now+Math.max(delay+every*(ticks-1)+250,f.last?delay+f.last:0),
       power:f.power||0,base:ctx.base,status:f.status,pull:f.pull,low:f.low,mark:f.mark,first:f.first,follow:f.follow&&!ctx.source,drift:f.drift,dirX:f.flight&&f.angle?Math.cos(angle):ctx.dx,dirY:f.flight&&f.angle?Math.sin(angle):ctx.dy,
+      scarSweep:f.scarSweep,crossStrokes:f.crossStrokes,
       flight:f.flight?{...f.flight,traveled:0}:null,bounce:f.bounce?{speed:f.bounce.speed,left:f.bounce.max,rehitMs:f.bounce.rehitMs,pierce:!!f.bounce.pierce,hitAt:new Map(),rehit:new Map()}:null,push:f.push,goldDrop:f.goldDrop,source:ctx.source,once:f.once,hitIds:new Set(),warn:f.warn,red:!!f.red,spiritBomb:!!f.spiritBomb,target:at.target},extra||{});
+    if(f.scarIndex!=null){
+      const center=ctx._nearestPoint||ctx.pos,dx=center.x-ctx.pos.x,dy=center.y-ctx.pos.y;
+      const aim=dx||dy?Math.atan2(dy,dx):Math.atan2(ctx.dy,ctx.dx);
+      z.scarReverse=(Math.sin(angle-aim)>0)!==(f.scarIndex%2===1);
+      if(f.crossStrokes)z.crossSwing=aim;
+      if(f.tag!=='scarEcho')z.crossCast=ctx.crossCast||(ctx.crossCast={hits:new Map()});
+    }
     if(z.skill==='iaido'&&z.look==='iaido'&&z.shape==='line'&&!z.spiritBomb&&ctx.mod.own.horizon)z.horizonCut=true;
     if (z.look==='needleRain'&&z.shape==='line'&&!z.target) {
       z.needleFlight=true;
@@ -364,10 +375,9 @@ const methods={
       last:length/speed*1000+250,power,once:true,tag},{travelLeft:length,ticksLeft:0,...extra});
   },
   rescarCut(z,e,now){
-    const v=V.rescar,seen=new Set(),len=z.len||220,at=now+v.delayMs;
-    for (const a of [z.angle||0,(z.angle||0)+Math.PI/2])
-      this.zones.push({id:`z-${++this.sequence}`,owner:z.owner,skill:'crossScar',look:'crossScar',tag:'rescar',shape:'line',x:e.x-Math.cos(a)*len/2,y:e.y-Math.sin(a)*len/2,angle:a,len,w:z.w,
-        born:now,armAt:at,nextAt:at,every:0,ticksLeft:1,until:at+300,power:(z.power||0)*v.power,base:z.base,hitIds:seen,once:true,aug:true});
+    const v=V.rescar;
+    this.spawnCrossStrokes(z.owner,e.x,e.y,z.base,(z.power||0)*v.power,now,'rescar',{
+      angles:[z.angle||0,(z.angle||0)+Math.PI/2],len:z.len||220,w:z.w,delay:v.delayMs,once:true});
   },
   addRenderZone(skill,tag,at,now,duration,extra){
     const z=Object.assign({id:`r-${++this.sequence}`,owner:null,skill,tag,x:at.x,y:at.y,born:now,until:now+duration},extra||{});
@@ -737,7 +747,7 @@ const methods={
       while (list.length>maxT) this.onTurretRemoved(ctx.player,ctx.id,sk,mod,list.shift(),now);
     }
     this.batch23Tail(ctx,skill);
-    this.batch24Tail(ctx,skill);
+    this.batch24Tail(ctx,skill,spec);
     this.batch25Tail(ctx,skill);
   },
   turretCap(mod){
@@ -956,9 +966,28 @@ const methods={
     }
   },
   spawnMiniCross(ownerId,x,y,base,scale,now,tag){
-    for (const ang of [Math.PI/4,Math.PI*0.75]) {
-      this.zones.push({id:`z-${++this.sequence}`,owner:ownerId,skill:'crossScar',look:'crossScar',tag,shape:'line',x:x-Math.cos(ang)*110,y:y-Math.sin(ang)*110,angle:ang,len:220,w:46,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+220,power:scale,base,status:{bleed:[0.3,3000]},hitIds:new Set(),aug:true});
-    }
+    this.spawnCrossStrokes(ownerId,x,y,base,scale,now,tag,{
+      angles:[Math.PI/4,Math.PI*0.75],len:220,w:46,status:{bleed:[0.3,3000]}});
+  },
+  spawnCrossStrokes(ownerId,x,y,base,power,now,tag,{angles,len,w,delay=0,once,status}){
+    const {windupMs,strokeMs,strokes}=CROSS_SCAR_SWING;
+    const owner=this.playerInfo.get(ownerId),sk=owner&&this.sk(this.combatState(ownerId,owner.lv||1));
+    const readyAt=Math.max(now+Math.max(0,delay-windupMs-strokeMs/2),sk?.iaidoChargeUntil||0);
+    // Targets added before the next sweep starts share it, so multiple kills do not queue one animation per target.
+    const pending=sk?.crossFollowupAt;
+    const start=pending>=readyAt?pending:Math.max(readyAt,sk?.crossScarUntil||0);
+    const crossCast=pending===start?sk.crossFollowupCast:{hits:new Map()};
+    if(sk){sk.crossFollowupAt=start;sk.crossFollowupCast=crossCast;sk.crossScarUntil=start+crossScarDuration(CROSS_SCAR_SWING);}
+    const aim=owner&&(x!==owner.x||y!==owner.y)?Math.atan2(y-owner.y,x-owner.x):angles[0]+Math.PI/4;
+    const seen=new Set();
+    angles.forEach((angle,i)=>{
+      const armAt=start+windupMs+strokeMs*(i+.5);
+      const scarReverse=(Math.sin(angle-aim)>0)!==(i%2===1);
+      this.zones.push({id:`z-${++this.sequence}`,owner:ownerId,skill:'crossScar',look:'crossScar',tag,shape:'line',
+        x:x-Math.cos(angle)*len/2,y:y-Math.sin(angle)*len/2,angle,len,w,born:start,armAt,nextAt:armAt,ticksLeft:1,
+        until:armAt+250,power,base,status,hitIds:once?seen:new Set(),once,aug:true,scarSweep:strokeMs,scarReverse,
+        crossCast,crossSwing:i===0?aim:undefined,crossStrokes:i===0?strokes:undefined});
+    });
   },
   fireVeilDischarge(p,id,sk,mod,now){
     if (!p||sk.veilDischarged||!(sk.veilDischargeStacks>0)) return;
@@ -1553,7 +1582,10 @@ const methods={
       if (echo) {
         const echoKind=own.timeSplitter?'timeSplitter':'echoArt';
         const lead=attackZones.find(z=>!z.hideScarStroke);
-        attackZones.forEach(z=>this.zones.push(Object.assign({},z,{id:`z-${++this.sequence}`,armAt:z.armAt+600,nextAt:z.nextAt+600,until:z.until+600,power:z.power*echo,hitIds:new Set(),copy:true,follow:false,followOwner:z.needleFlight?false:z.followOwner,echo:echoKind,echoLead:z===lead,castX:ctx.pos.x,castY:ctx.pos.y})));
+        const crossCast=ctx.crossCast?{hits:new Map()}:undefined;
+        const originalCap=attackZones.find(z=>z.cap)?.cap;
+        const cap=originalCap?{max:originalCap.max,counts:new Map()}:undefined;
+        attackZones.forEach(z=>this.zones.push(Object.assign({},z,{id:`z-${++this.sequence}`,armAt:z.armAt+600,nextAt:z.nextAt+600,until:z.until+600,power:z.power*echo,hitIds:new Set(),crossCast:z.crossCast?crossCast:undefined,cap:z.cap?cap:undefined,copy:true,follow:false,followOwner:z.needleFlight?false:z.followOwner,echo:echoKind,echoLead:z===lead,castX:ctx.pos.x,castY:ctx.pos.y})));
       }
     } else if (isQ&&own.timeSplitter) {
       const a=Math.atan2(ctx.dy,ctx.dx),echoMeta={copy:true,follow:false,echo:'timeSplitter',echoLead:true,castX:ctx.pos.x,castY:ctx.pos.y};
@@ -2190,6 +2222,7 @@ const methods={
       if (z.drift||z.landedAt===now) impact={impactX:z.dirX,impactY:z.dirY};
       else if (z.shape==='line'&&!z.centered) impact={impactX:Math.cos(z.angle),impactY:Math.sin(z.angle)};
     }
+    const crossContacts=z.crossCast?[]:null;
     for (const [rank,e] of list.entries()) {
       if (e.id===z.excludedEnemyId) continue;
       if (z.cap) {
@@ -2208,6 +2241,7 @@ const methods={
         seen[key]=now+z.rehitMs;
       }
       z.hitIds.add(e.id);
+      if(crossContacts)crossContacts.push(e);
       if (z.power>0) {
         let power=z.power;
         if (z.low&&e.hp<=e.hpmax*z.low[0]) power+=z.low[1];
@@ -2335,33 +2369,33 @@ const methods={
     }
     if (mod&&mod.own.sweepAll&&sk&&!z.aug&&!z.copy&&QWER.has(z.skill)) this.sweepCount(sk,z.skill,z.born,list,now);
     const domTierZ=mod&&mod.synergy&&mod.synergy.dominator||0,domCtrlZ=domTierZ>=2?(mod.controlScale||1):1;
-    // The two actual X strokes share a cast timestamp and caster.
-    if (z.skill==='crossScar'&&z.tag!=='scarEcho') for (const e of list) {
-      const key=z.owner+':'+(z.source||'main')+':'+z.born;e.crossHits=(e.crossCast===key?e.crossHits:0)+1;e.crossCast=key;
+    if (crossContacts) for (const e of crossContacts) {
+      const cast=z.crossCast,crossHits=(cast.hits.get(e.id)||0)+1;
+      cast.hits.set(e.id,crossHits);
       const wasBleeding=e.bleedUntil>now;
       if (mod&&mod.own.crossBloodSip&&owner&&sk) {
-        if (!sk.crossSip||sk.crossSip.key!==key) sk.crossSip={key,healed:0,refunded:false,ids:new Set()};
-        if (!sk.crossSip.ids.has(e.id)&&sk.crossSip.healed<V.crossBloodSip.maxHealPerCast) {
-          sk.crossSip.ids.add(e.id);
-          const step=Math.min(V.crossBloodSip.healPerHit,V.crossBloodSip.maxHealPerCast-sk.crossSip.healed);
-          sk.crossSip.healed+=step;
+        const sip=cast.sip||(cast.sip={healed:0,refunded:false,ids:new Set()});
+        if (!sip.ids.has(e.id)&&sip.healed<V.crossBloodSip.maxHealPerCast) {
+          sip.ids.add(e.id);
+          const step=Math.min(V.crossBloodSip.healPerHit,V.crossBloodSip.maxHealPerCast-sip.healed);
+          sip.healed+=step;
           const hpMax=H(owner),amt=Math.round(hpMax*step*(mod.healScale||1));
           if (amt>0) owner.hp=Math.min(hpMax,(owner.hp||0)+amt);
         }
-        if (wasBleeding&&!sk.crossSip.refunded) {sk.crossSip.refunded=true;sk.refunds.push({id:'crossScar',ms:V.crossBloodSip.bleedRefundMs});}
+        if (wasBleeding&&!sip.refunded) {sip.refunded=true;sk.refunds.push({id:'crossScar',ms:V.crossBloodSip.bleedRefundMs});}
       }
       const bleedDmg=Math.max(1,Math.round(z.base*.25*(mod&&mod.own.openWound?1+V.openWound.bleedBonus:1)));
       const bleedMs=3000+(mod&&mod.own.crossRupture?V.crossRupture.extraBleedMs:0);
-      if (e.crossHits===1) this.bleed(e,z.owner,bleedDmg,now,bleedMs,false,'crossScar:1');
-      else if (e.crossHits===2) this.bleed(e,z.owner,bleedDmg,now,bleedMs,false,'crossScar:2');
+      if (crossHits===1) this.bleed(e,z.owner,bleedDmg,now,bleedMs,false,'crossScar:1');
+      else if (crossHits===2) this.bleed(e,z.owner,bleedDmg,now,bleedMs,false,'crossScar:2');
       if (mod&&mod.own.crossSearingX) this.applyStatus(e,{burn:[V.crossSearingX.burnPower,V.crossSearingX.burnMs]},now,z.owner,z.base);
       if (mod&&mod.own.carvedX&&!e.part&&e.hp>0) e.carvedMark={by:z.owner,until:now+V.carvedX.durationMs,base:z.base};
       if (mod&&mod.own.crossExecution&&e.hp>0&&e.tier!=='boss'&&!e.part&&!e.parentId&&e.hp<=e.hpmax*V.crossExecution.hpBelow) {
         this.damageEnemy(e,e.hp,z.owner,{flags:{skill:'crossScar',aug:'crossExecution',fromX:z.x,fromY:z.y}},now);
         if (sk) sk.refunds.push({id:'crossScar',pct:V.crossExecution.refundPct});
       }
-      if (e.crossHits===1&&mod&&mod.own.xQ05) {const ms=Math.round(V.xQ05.stunMs*domCtrlZ);e.stunUntil=Math.max(e.stunUntil||0,now+ms);if (domTierZ>=4) e.dominatedUntil=Math.max(e.dominatedUntil||0,now+ms+1500);}
-      if (e.crossHits===2) {
+      if (crossHits===1&&mod&&mod.own.xQ05) {const ms=Math.round(V.xQ05.stunMs*domCtrlZ);e.stunUntil=Math.max(e.stunUntil||0,now+ms);if (domTierZ>=4) e.dominatedUntil=Math.max(e.dominatedUntil||0,now+ms+1500);}
+      if (crossHits===2) {
         const ms=Math.round((mod&&mod.own.xQ05?V.xQ05.fullStunMs:def('crossScar').stunMs)*domCtrlZ);e.stunUntil=Math.max(e.stunUntil||0,now+ms);
         if (domTierZ>=4) e.dominatedUntil=Math.max(e.dominatedUntil||0,now+ms+1500);
         if (mod&&mod.own.crossWideCut) {
@@ -2383,9 +2417,11 @@ const methods={
         }
       }
     }
-    if (z.skill==='crossScar'&&!z.tag&&!z.aug&&!z.dominoFired&&mod&&mod.own.crossDominoCut&&list.length&&list.some(e=>e.tier==='boss'||e.tier==='elite'||Math.hypot(e.x-z.x,e.y-z.y)<120)) {
-      z.dominoFired=true;
-      const src=list[0],others=this.enemies.filter(o=>!(o.spawnUntil>now)&&!(o.invulnUntil>now)&&o!==src&&o.hp>0&&Math.hypot(o.x-src.x,o.y-src.y)<=V.crossDominoCut.range+o.r).slice(0,V.crossDominoCut.maxTargets);
+    const domino=z.crossCast&&!z.tag&&!z.aug&&!z.crossCast.dominoFired&&mod?.own.crossDominoCut
+      ?crossContacts.find(e=>e.tier==='boss'||e.tier==='elite'||z.crossCast.hits.get(e.id)===2):null;
+    if (domino) {
+      z.crossCast.dominoFired=true;
+      const src=domino,others=this.enemies.filter(o=>!(o.spawnUntil>now)&&!(o.invulnUntil>now)&&o!==src&&o.hp>0&&Math.hypot(o.x-src.x,o.y-src.y)<=V.crossDominoCut.range+o.r).slice(0,V.crossDominoCut.maxTargets);
       if (others.length) for (const o of others) this.spawnMiniCross(z.owner,o.x,o.y,z.base,V.crossDominoCut.powerScale,now,'crossDomino');
       else this.damageEnemy(src,Math.max(1,Math.round(z.base*V.crossDominoCut.soloBonusPower)),z.owner,{flags:{aug:'crossDominoCut'}},now);
     }

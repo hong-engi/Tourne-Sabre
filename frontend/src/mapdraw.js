@@ -140,6 +140,7 @@ const {drawDefenseFx}=require('./defenseFx');
 const {frameFor:enemyMotionFrame,sheetKey:enemyMotionSheet,applyBodyMotion,trackEnemyMotion,drawEnemyMotionFx,phaseAge:enemyPhaseAge}=require('./enemyMotion');
 const {drawShieldBubble,drawShieldShatter}=require('./shieldFx');
 const {chargeTelegraph,modifiers,AUGMENT_VALS,SKILLS,SPELLS,prismBoomerangColors}=require('./gameRules');
+const {CROSS_SCAR_SWING}=require('./skillBook');
 const {getMetaState}=require('./metaStore');
 // Colour of a shot the player sent back (반사): its owner's colour.
 function shotTint(shot,me){
@@ -1054,7 +1055,32 @@ function resizeBladePose(pose,type,w,h){
   const hiltShift=playerWeaponFrame(type,w,h).hilt-playerWeaponFrame(type,sw_w,sw_h).hilt;
   return {...pose,sw_w:w,sw_h:h,sw_r:sw_r+hiltShift};
 }
-function blade(ctx,p,time,reduced,paintOverride,currentOverride,own=false){
+function crossScarBladeAngle(p,time,zones){
+  if(!zones?.list?.length)return p.sw_angle;
+  const elapsed=Math.max(0,time-zones.at);
+  const owner=zones.bladeOwner??p.id;
+  const windup=CROSS_SCAR_SWING.windupMs;
+  let stroke,swingAge=Infinity;
+  for(const z of zones.list){
+    if(z.owner!==owner||!Number.isFinite(z.crossSwing)||z.left<=elapsed)continue;
+    const age=elapsed-z.armIn+(z.look==='scarEcho'?z.every:0)+z.scarSweep/2;
+    if(age<-windup||age>=z.crossStrokes*z.scarSweep+windup)continue;
+    if(age<swingAge){stroke=z;swingAge=age;}
+  }
+  if(!stroke)return p.sw_angle;
+  const sweep=stroke.scarSweep;
+  const recover=swingAge-stroke.crossStrokes*sweep;
+  const center=-Math.PI/2-stroke.crossSwing,side=Math.PI/3;
+  const blend=(from,to,t)=>from+Math.atan2(Math.sin(to-from),Math.cos(to-from))*t;
+  const ease=easeBladeTransition;
+  if(swingAge<0)return blend(p.sw_angle,center-side,ease(1+swingAge/windup));
+  if(recover<0){
+    const direction=Math.floor(swingAge/sweep)%2===0?1:-1;
+    return center+direction*side*(2*ease((swingAge%sweep)/sweep)-1);
+  }
+  return blend(center-side,p.sw_angle,ease(recover/windup));
+}
+function blade(ctx,p,time,reduced,paintOverride,currentOverride,own=false,zones){
   if(p.combatState?.mainHidden){
     if(own)swordSaintRibbon.length=0;
     return;
@@ -1063,24 +1089,25 @@ function blade(ctx,p,time,reduced,paintOverride,currentOverride,own=false){
   const type=mainWeaponType(p.combatState?.rps,glassCrack!=null);
   const saintRibbon=own&&p.skills&&activeSkinId===SWORDSAINT_SKIN&&type==='sabre'&&!reduced;
   const drawn=p.fixedFacing?p:smoothBladePose(p.id,p,type,time);
-  const radius=p.r+drawn.sw_r;
-  if(saintRibbon)drawSwordSaintRibbon(ctx,p,drawn,radius,time);
+  const angle=reduced?drawn.sw_angle:crossScarBladeAngle(drawn,time,zones);
+  const radius=p.r+drawn.sw_r,height=drawn.sw_h;
+  if(saintRibbon)drawSwordSaintRibbon(ctx,p,{...drawn,sw_angle:angle},radius,time);
   else if(own)swordSaintRibbon.length=0;
   if(p.combatState?.rainbow){const hue=Math.round(((time/8)%360)/15)*15%360;ctx.save();ctx.filter=`hue-rotate(${hue}deg) saturate(2.2) brightness(1.2)`;}
   const paint=paintOverride||(type==='glassSword'?(glassSwordPainters[glassCrack]||paintSabre):playerWeaponPainters[type]);
   const highlight=p.tutorialPhase==='intro'&&!!p.tutorialConfirm;
   const skinIgnite=own&&type==='sabre'?activeSwordEffects().ignite:undefined;
   const paintCurrent=currentOverride||currentSabre(p,paint,highlight,time,reduced,0,skinIgnite);
-  trailed(ctx,p.id,drawn.sw_angle,radius,drawn.sw_w,drawn.sw_h,time,reduced||saintRibbon,trailStyle(p,time),paint,paintCurrent);
+  trailed(ctx,p.id,angle,radius,drawn.sw_w,height,time,reduced||saintRibbon,trailStyle(p,time),paint,paintCurrent);
   if(p.combatState?.rainbow)ctx.restore();
   if(p.combatState?.drill){
     ctx.save();
-    ctx.rotate(-drawn.sw_angle);
-    paintProcessedEffect(ctx,'art462',0,-(p.r+drawn.sw_r),drawn.sw_h,time,
+    ctx.rotate(-angle);
+    paintProcessedEffect(ctx,'art462',0,-radius,height,time,
       {angle:-Math.PI/2,height:drawn.sw_w,reduced});
     ctx.restore();
   }
-  if(p.combatState?.tipGlow)paintTip(ctx,drawn.sw_angle,p.r+drawn.sw_r,drawn.sw_w,drawn.sw_h,reduced,paint,type);
+  if(p.combatState?.tipGlow)paintTip(ctx,angle,radius,drawn.sw_w,height,reduced,paint,type);
 }
 function paintTip(ctx,angle,radius,w,h,reduced,paint=paintSabre,type='sabre'){
   const {tip,hilt}=playerWeaponFrame(type,w,h),glow=reduced?0:12;
@@ -1532,7 +1559,7 @@ function paintActorProtection(ctx,p,own,time,reduced,{invuln,shieldEnd,shieldNow
     });
   }
 }
-function actor(ctx, p, own, x, y, time, reduced, {debuffs=p.debuffs, debuffNow, fieldSlow=p.hazardSlow<1, vulnerable=false, hasMark=false, enemyId, enemyBody, bladePaint, bladePaintCurrent, isVariant=false, variantEnemy, skinId}={}) {
+function actor(ctx, p, own, x, y, time, reduced, {debuffs=p.debuffs, debuffNow, fieldSlow=p.hazardSlow<1, vulnerable=false, hasMark=false, enemyId, enemyBody, bladePaint, bladePaintCurrent, isVariant=false, variantEnemy, skinId, skillZones}={}) {
   const ghost=own&&p.combatState?.ghost;
   const bowling=p.combatState?.bowlingBall;
   const sNow=map.serverNow?map.serverNow():Date.now();
@@ -1620,13 +1647,13 @@ function actor(ctx, p, own, x, y, time, reduced, {debuffs=p.debuffs, debuffNow, 
   // Ignite's glow and rising embers are scoped to each current blade; trails stay sharp.
   if(own&&!stealthed){dashArc(ctx,p);extraBlades(ctx,p,time,reduced);}
   if(stealthed){
-    ctx.save();ctx.globalAlpha*=.25;blade(ctx,p,time,reduced,undefined,undefined,own);ctx.restore();
+    ctx.save();ctx.globalAlpha*=.25;blade(ctx,p,time,reduced,undefined,undefined,own,skillZones);ctx.restore();
     const leftSec=((p.stealthUntil-sNow)/1000).toFixed(1);
     ctx.font='bold 11px monospace, sans-serif';ctx.fillStyle='#9ff3ff';ctx.textAlign='center';
     ctx.fillText(`은신 ${leftSec}s`,0,-height/2-12);
   }
-  else if(!own&&!bladePaint&&!p.tamed){ctx.save();ctx.filter='sepia(.9) saturate(3.5) hue-rotate(-38deg) brightness(.95)';blade(ctx, p, time, reduced);ctx.restore();}
-  else blade(ctx, p, time, reduced, bladePaint, bladePaintCurrent, own);
+  else if(!own&&!bladePaint&&!p.tamed){ctx.save();ctx.filter='sepia(.9) saturate(3.5) hue-rotate(-38deg) brightness(.95)';blade(ctx,p,time,reduced,undefined,undefined,own,skillZones);ctx.restore();}
+  else blade(ctx, p, time, reduced, bladePaint, bladePaintCurrent, own, skillZones);
   if(variantEnemy)drawVariantFront(ctx,variantEnemy,height/2,time,reduced);
   drawPixelDebuffs(ctx,debuffs,statusTime,time,reduced,{
     top:hasMark?Math.min(-height/2-12,-p.r-34):-height/2-12,feet:height/2-2,side:width/2+8,
@@ -5375,7 +5402,7 @@ function drawWorld(ctx, me, size, time, reduced, deathElapsed, holdDeathPose, po
       showShieldBreak(p.id,row.shieldBreakAt,p.pos,p.r,sNow,time);
       const x = width / 2 + p.pos.x - me.pos.x, y = height / 2 + p.pos.y - me.pos.y;
       const fieldSlow=!row.skillState?.ghost&&row.slowUntil>playerStatusTime&&row.slowFactor<1;
-      if (x > -200 && x < width + 200 && y > -200 && y < height + 200) actor(ctx, p, false, x, y, time, reduced,{debuffs:row.debuffs,debuffNow:playerStatusTime,fieldSlow});
+      if (x > -200 && x < width + 200 && y > -200 && y < height + 200) actor(ctx, p, false, x, y, time, reduced,{debuffs:row.debuffs,debuffNow:playerStatusTime,fieldSlow,skillZones:quietFx?null:map.skillZones});
       else {
         const angle = Math.atan2(p.pos.y - me.pos.y, p.pos.x - me.pos.x);
         const radius = Math.min((width / 2 - 28) / Math.max(.001, Math.abs(Math.cos(angle))), (height / 2 - 100) / Math.max(.001, Math.abs(Math.sin(angle))));
@@ -5428,7 +5455,7 @@ function drawWorld(ctx, me, size, time, reduced, deathElapsed, holdDeathPose, po
       ctx.restore();
     }
     if (deathElapsed === undefined) {
-      actor(ctx, me, true, width / 2, height / 2, time, reduced,{skinId:activeSkinId});
+      actor(ctx, me, true, width / 2, height / 2, time, reduced,{skinId:activeSkinId,skillZones:quietFx?null:map.skillZones});
       drawHoundBlades(ctx,me,width/2,height/2,time,reduced);
       const sk = me.skills || {};
       if (sk.fervorStacks > 0) {
@@ -5620,10 +5647,10 @@ export function drawLabScene(ctx,scene,size,time,{at=time,zoom=1,reduced=false,s
     if(orb.kind==='chest')drawChest(ctx,orb,world.width/2+orb.x-cx,world.height/2+orb.y-cy,time,fxReduced);
   }
   drawHazards(ctx,me,world,time,fxReduced,{list:scene.hazards||[],at:at+delay},showBladeHitboxes);
-  const skillZones={list:scene.skillZones,walls:scene.walls,decoys:scene.decoys,tamedVariants:scene.tamedVariants,at};
   const dx=world.width/2+d.x-cx,dy=world.height/2+d.y-cy;
   const hero=player?player:{id:`lab-dummy-${scene.type}`,pos:{x:d.x,y:d.y},r:d.r,hp:1,hpmax:1,speed:{x:(d.vx||0)/30,y:(d.vy||0)/30},sw_angle:d.sw_angle,sw_r:d.sw_r,sw_w:d.sw_w,sw_h:d.sw_h,blades:[]};
   const zoneOwner=player||{id:'lab-dummy',pos:hero.pos};
+  const skillZones={list:scene.skillZones,walls:scene.walls,decoys:scene.decoys,tamedVariants:scene.tamedVariants,at,bladeOwner:zoneOwner.id};
   if(skillZones.list?.length||skillZones.walls?.length||skillZones.decoys?.length||skillZones.tamedVariants?.length)
     drawSkillZones(ctx,me,world,time,fxReduced,skillZones,zoneOwner);
   if(player){
@@ -5642,7 +5669,7 @@ export function drawLabScene(ctx,scene,size,time,{at=time,zoom=1,reduced=false,s
   })),d.x,d.y,d.r).slow<1;
   const hitCamera={x:cx,y:cy};
   drawHitContacts(ctx,hitCamera,world.width,world.height,time,fxReduced,false,hero);
-  actor(ctx,hero,true,dx,dy,time,fxReduced,{debuffs:player?scene.dummy?.debuffs:d.debuffs,debuffNow:labStatusTime-statusDelay,fieldSlow,skinId:activeSkinId});
+  actor(ctx,hero,true,dx,dy,time,fxReduced,{debuffs:player?scene.dummy?.debuffs:d.debuffs,debuffNow:labStatusTime-statusDelay,fieldSlow,skinId:activeSkinId,skillZones});
   if(showBladeHitboxes)drawPlayerBladeBounds(ctx,hero,dx,dy);
   lastEnemyList=enemies;
   drawOrder(enemies).forEach(e=>drawEnemy(ctx,e,me,world,time,fxReduced,labStatusTime-delay,hero,showBladeHitboxes));

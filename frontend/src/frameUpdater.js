@@ -289,7 +289,7 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
   if((urgentContact||turned)&&map.requestSync)map.requestSync();
   const prevBlades=Array.isArray(me.blades)?me.blades:[];
   const previousAngle=me.sw_angle;
-  updateWeapon(me,now,dt,sNow);
+  updateWeapon(me,now,dt,sNow,map.skillZones);
   updateTutorialActions(me,previousAngle,prevBlades,previousPosition,length>0?dt:0,now);
   holdInBossRing(me,map.bossRing);
   for(const event of me.skills.events.splice(0))addEffect(event.type,event,'');
