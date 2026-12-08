@@ -877,7 +877,7 @@ const AI={
       e.nextAttack=now+2600;
       list.forEach((b,i)=>{
         const a=A.random()*TAU,d=40+A.random()*60;
-        A.addHazard(e,{kind:'circle',x:c.p.x+Math.cos(a)*d,y:c.p.y+Math.sin(a)*d,fromX:b.x,fromY:b.y,r:56,armAt:now+900+i*350,until:now+1050+i*350,damage:dmg(A,e,14,now),bomb:true,blast:true,fx:'balloonBomb'});
+        A.addHazard(e,{kind:'circle',x:c.p.x+Math.cos(a)*d,y:c.p.y+Math.sin(a)*d,fromX:b.x,fromY:b.y,r:56,armAt:now+900+i*350,until:now+1050+i*350,damage:dmg(A,e,14,now),bomb:true,blastArt:'balloonBomb'});
       });
     }
     if (balloons) keepRange(e,c,180,80,.8);else chase(e,c);

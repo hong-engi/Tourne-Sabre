@@ -2117,17 +2117,29 @@ function drawDetachedBlades(ctx,me,origin,size,time,reduced){
     ctx.restore();
   }
 }
+const HAZARD_IMPACT_START={
+  bombExplosion:3, crabBombard:2, gatekeeperSlam:1, magnetSlam:2, mortarImpact:1,
+  rootShockwave:1, sporeBurst:1,
+};
+function hazardEffectFrame(key,spec,age,options){
+  if(!spec)return 0;
+  const first=HAZARD_IMPACT_START[key]||0;
+  if(!first)return effectFrame(spec,age,options);
+  if(options.reduced)return first;
+  return first+effectFrame({...spec,frames:spec.frames-first},age,options);
+}
 function hazardSprite(h,reduced){
-  const key=`${h.art}Animation`;
+  const animated=`${h.art}Animation`;
+  const key=sprites[animated]?.naturalWidth?animated:h.art;
   const image=sprites[key],spec=effectArt[key],age=-h.armIn;
   if(image?.complete&&image.naturalWidth){
     if(spec){
       const matchLifetime=['forgeSlam','burrowStrike','rootWave','rootShockwave','sporeBurst'].includes(h.art);
-      const frame=effectFrame(spec,age,{reduced,left:matchLifetime?h.left:undefined});
+      const frame=hazardEffectFrame(h.art,spec,age,{reduced,left:matchLifetime?h.left:undefined});
       return {key,frame,frames:spec.frames};
     }
     const frame=hazardFrame(h.art,age,h.left,reduced);
-    if(frame!==null)return {key,frame,frames:HAZARD_FRAME_COUNTS[h.art]};
+    if(key===animated&&frame!==null)return {key,frame,frames:HAZARD_FRAME_COUNTS[h.art]};
   }
   return {key:h.art,frame:0,frames:1};
 }
@@ -2248,10 +2260,8 @@ function drawThornBurst(ctx,h,reduced){
   ctx.save();ctx.globalAlpha=fade;
   const g=ctx.createRadialGradient(0,0,h.r*.1,0,0,h.r);
   g.addColorStop(0,'rgba(54,86,32,.55)');g.addColorStop(1,'rgba(30,48,20,.08)');
-  circle(ctx,0,0,h.r,g);
-  const wave=Math.min(1,age/130);
-  ctx.strokeStyle=`rgba(200,236,130,${(.8*(1-wave)).toFixed(2)})`;ctx.lineWidth=3;
-  ctx.beginPath();ctx.arc(0,0,h.r*(.3+.7*wave),0,TAU);ctx.stroke();
+  circle(ctx,0,0,h.r,g,'rgba(200,236,130,.74)',1.8);
+  hazardShape(ctx,h,0);ctx.clip();
   const base=h.angle||0;
   for(let layer=0;layer<2;layer++){
     const count=layer?9:13;
@@ -2280,22 +2290,19 @@ function drawSlashScar(ctx,h,reduced){
   const age=Math.max(0,-h.armIn),fade=Math.min(1,h.left/900),flash=Math.max(0,1-age/220);
   const radius=h.from,gaps=h.gapCount||1,step=TAU/gaps,open=h.gapSize||0;
   ctx.save();ctx.globalAlpha=fade;ctx.lineCap='round';
+  hazardShape(ctx,h,radius);
+  ctx.fillStyle='rgba(26,14,20,.78)';ctx.fill();
+  ctx.strokeStyle='rgba(255,150,100,.62)';ctx.lineWidth=1.6;ctx.stroke();
+  ctx.clip();
   for(let gi=0;gi<gaps;gi++){
     const a0=(h.gapAngle||0)+gi*step+open/2,a1=(h.gapAngle||0)+(gi+1)*step-open/2;
     if(a1<=a0)continue;
-    const n=28,thick=t=>Math.max(3,h.band*.95*Math.pow(Math.sin(Math.PI*t),.7));
     ctx.beginPath();
-    for(let k=0;k<=n;k++){const t=k/n,a=a0+(a1-a0)*t,r=radius+thick(t)/2;k?ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r):ctx.moveTo(Math.cos(a)*r,Math.sin(a)*r);}
-    for(let k=n;k>=0;k--){const t=k/n,a=a0+(a1-a0)*t,r=radius-thick(t)/2;ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r);}
-    ctx.closePath();
-    ctx.fillStyle='rgba(26,14,20,.78)';ctx.fill();
-    ctx.strokeStyle='rgba(255,150,100,.55)';ctx.lineWidth=1.6;ctx.stroke();
-    ctx.beginPath();
-    for(let k=0;k<=n;k++){const t=k/n,a=a0+(a1-a0)*t;k?ctx.lineTo(Math.cos(a)*radius,Math.sin(a)*radius):ctx.moveTo(Math.cos(a)*radius,Math.sin(a)*radius);}
+    ctx.arc(0,0,radius,a0,a1);
     ctx.strokeStyle=`rgba(255,${200+Math.round(40*flash)},${150+Math.round(90*flash)},${(.75+.25*flash).toFixed(2)})`;ctx.lineWidth=3.2+2.5*flash;ctx.stroke();
     ctx.strokeStyle='rgba(255,120,70,.6)';ctx.lineWidth=1.4;
     for(let k=1;k<6;k++){
-      const t=k/6,a=a0+(a1-a0)*t,w=thick(t)*.45,s=k%2?1:-1;
+      const t=k/6,a=a0+(a1-a0)*t,w=h.band*.42*Math.sin(Math.PI*t),s=k%2?1:-1;
       ctx.beginPath();ctx.moveTo(Math.cos(a)*(radius-w*s),Math.sin(a)*(radius-w*s));ctx.lineTo(Math.cos(a+.05)*(radius+w*s),Math.sin(a+.05)*(radius+w*s));ctx.stroke();
     }
   }
@@ -2311,7 +2318,8 @@ function drawHazardArt(ctx,h,reduced){
     const opts={left:h.left,reduced};
     if(h.art==='gatekeeperSlam'){
       circle(ctx,0,0,h.r,'#80b6d51c','#9ac7dd',2.5);
-      paintProcessedEffect(ctx,'gatekeeperSlam',0,0,h.r*2,-h.armIn,opts);
+      const age=-h.armIn,frame=hazardEffectFrame(h.art,effectArt.gatekeeperSlam,age,opts);
+      paintProcessedEffect(ctx,'gatekeeperSlam',0,0,h.r*2,age,{...opts,frame});
     }else{
       ctx.save();ctx.rotate(h.angle||0);
       ctx.fillStyle='#30455466';ctx.fillRect(0,-h.width/2,h.length,h.width);
@@ -2327,11 +2335,10 @@ function drawHazardArt(ctx,h,reduced){
   const line=h.kind==='line',fire=h.art==='forgeSlam'||h.art==='forgeFlame',rhythm=h.art==='rhythmBar';
   const fade=bog?Math.min(1,h.left/500):line&&!rhythm?Math.min(1,h.left/(fire?120:220)):.8+.2*Math.min(1,h.left/80);
   ctx.save();ctx.globalAlpha=fade;
-  if(!trap){
-    hazardShape(ctx,h,0);
-    ctx.fillStyle=bog?'#791e302f':fire?'#ff78223d':rhythm?'#825ba04d':'#ab5c272c';ctx.fill();
-    ctx.strokeStyle=bog?'#ee8798a8':fire?'#ffd09bc9':rhythm?'#e4bcf2be':'#f0c385be';ctx.lineWidth=bog?1:1.5;ctx.stroke();
-  }
+  hazardShape(ctx,h,0);
+  ctx.fillStyle=trap?'#829b3026':bog?'#791e302f':fire?'#ff78223d':rhythm?'#825ba04d':'#ab5c272c';ctx.fill();
+  ctx.strokeStyle=trap?'#d0e77ab8':bog?'#ee8798a8':fire?'#ffd09bc9':rhythm?'#e4bcf2be':'#f0c385be';ctx.lineWidth=bog?1:1.5;ctx.stroke();
+  if(trap)ctx.clip();
   ctx.rotate(h.angle||0);
   if(bog)ctx.filter='grayscale(1) sepia(1) saturate(4) hue-rotate(302deg) brightness(1.45)';
   if(line){
@@ -2344,10 +2351,6 @@ function drawHazardArt(ctx,h,reduced){
   }else if(trap){
     const age=Math.max(0,-h.armIn);
     const pop=reduced||age>=220?1:age<120?.35+(age/120)*.85:1.2-((age-120)/100)*.2;
-    if(!reduced&&age<220){
-      const k=age/220;
-      circle(ctx,0,0,h.r*(.4+.65*k),null,`rgba(205,230,120,${(.75*(1-k)).toFixed(2)})`,2.2);
-    }
     const size=h.r*2*pop;
     sprite(ctx,key,-size/2,-size/2,size,size,frame,frames);
   }else{
@@ -2421,13 +2424,27 @@ function drawGateChain(ctx,h,time,reduced){
   }
   ctx.restore();
 }
-function drawBossHazardEffect(ctx,h,tint,reduced){
+function drawBossHazardEffect(ctx,h,tint,reduced,sharedEdge){
   const key=h.fx,image=sprites[key];
   if(!image?.complete||!image.naturalWidth)return false;
   const age=-h.armIn, angle=h.angle||0, opts={reduced,left:h.left,angle};
+  if(h.kind==='circle'&&(key==='pillarMud'||key==='plateStrike')){
+    // The perimeter is about 28 px from centre in the mud frames and 26 in the plate frames.
+    const artRadius=key==='pillarMud'?28:26;
+    ctx.save();hazardShape(ctx,h,0);ctx.clip();
+    const drawn=paintProcessedEffect(ctx,key,0,0,h.r*64/artRadius,age,opts);
+    ctx.restore();
+    return drawn;
+  }
+  if(key==='crabShellSuture'){
+    const distance=h.length*.45;
+    return paintProcessedEffect(ctx,key,Math.cos(angle)*distance,Math.sin(angle)*distance,h.length,age,opts);
+  }
   hazardShape(ctx,h,0);
   ctx.fillStyle=`rgba(${tint},${h.harmful?.12:.05})`;ctx.fill();
-  ctx.strokeStyle=`rgba(${tint},${h.harmful?.9:.45})`;ctx.lineWidth=h.harmful?2:1.2;ctx.stroke();
+  if(!sharedEdge){
+    ctx.strokeStyle=`rgba(${tint},${h.harmful?.9:.45})`;ctx.lineWidth=h.harmful?2:1.2;ctx.stroke();
+  }
   if(key==='magnetPull'||key==='valveSteam'){
     const width=h.length*1.08, offset=width*(.5-3/96);
     ctx.save();ctx.clip();
@@ -2455,9 +2472,6 @@ function drawBossHazardEffect(ctx,h,tint,reduced){
     // The plate art is a horizontal band; cross two of them so the debris
     // covers the round hit area instead of a strip through it.
     for(const turn of [0,Math.PI/2])paintProcessedEffect(ctx,key,0,0,h.r*2.1,age,{...opts,angle:angle+turn});
-  }else if(key==='crabShellSuture'){
-    const distance=h.length*.45;
-    paintProcessedEffect(ctx,key,Math.cos(angle)*distance,Math.sin(angle)*distance,h.length,age,opts);
   }else if(key==='houndBite'){
     const distance=h.length*.65;
     ctx.save();ctx.clip();
@@ -2475,7 +2489,8 @@ function drawBossHazardEffect(ctx,h,tint,reduced){
       paintProcessedEffect(ctx,key,Math.cos(angle)*distance,Math.sin(angle)*distance,span*1.18,age,{...opts,height});
     }
   }else{
-    paintProcessedEffect(ctx,key,0,0,h.r*2.15,age,opts);
+    const frame=hazardEffectFrame(key,effectArt[key],age,opts);
+    paintProcessedEffect(ctx,key,0,0,h.r*2.15,age,{...opts,frame});
   }
   return true;
 }
@@ -2679,7 +2694,9 @@ function drawHazardArea(ctx,h,{warning,radius,tint,element,saintSlam,time,reduce
     grad.addColorStop(.85,`rgba(220,60,20,${(.16+.05*pulse)*fade})`);
     grad.addColorStop(1,'rgba(180,35,15,0)');
     hazardShape(ctx,{...h,length:rad},radius);ctx.fillStyle=grad;ctx.fill();
-    // One continuous, flowing flame front fills the actual cone.
+    // The flame front animates independently of the active damage boundary.
+    hazardShape(ctx,h,radius);
+    ctx.strokeStyle=`rgba(255,189,124,${.62+.3*fade})`;ctx.lineWidth=2;ctx.stroke();
     ctx.save();ctx.rotate(h.angle);
     for(let layer=0;layer<3;layer++){
       ctx.beginPath();ctx.moveTo(0,0);
@@ -2746,11 +2763,6 @@ function drawHazards(ctx,me,size,time,reduced,source=map.hazards,showBladeHitbox
     const saintSlam=h.style==='saintSlam';
     const radius=h.kind==='ring'?(warning?h.from:ringRadius(h,-h.armIn,h.left-h.armIn)):0;
     ctx.save();ctx.translate(x,y);
-    if(warning&&h.flask){
-      const progress=Math.max(0,1-h.armIn/Math.max(1,h.total||h.armIn));
-      paintPixelEffect(ctx,0,0,reach,pixels=>drawPoisonFlask(pixels,progress,reduced));
-      ctx.restore();continue;
-    }
     if(h.fx==='pendulumAxe'){
       if(warning){
         paintPixelEffect(ctx,0,0,reach,pixels=>{
@@ -2766,13 +2778,19 @@ function drawHazards(ctx,me,size,time,reduced,source=map.hazards,showBladeHitbox
       paintPixelEffect(ctx,0,0,reach,pixels=>drawCombatEffect(pixels,h,reduced));
       ctx.restore();continue;
     }
-    if(h.art==='clockScar'&&h.kind==='ring'){
-      if(!warning){
-        // The 112 px frames have a 50 px centerline radius and face east through one gap.
-        paintProcessedEffect(ctx,'clockScar',0,0,radius*112/50,-h.armIn,
-          {reduced,angle:h.gapAngle||0,alpha:Math.min(1,h.left/900)});
-        if(element)drawHazardVariantFx(ctx,h,false,time,reduced,radius);
-      }
+    if(!warning&&h.art==='clockScar'&&h.kind==='ring'){
+      paintPixelEffect(ctx,0,0,reach,pixels=>{
+        const fade=Math.min(1,h.left/900);
+        const glow=element||'255,150,100';
+        hazardShape(pixels,h,radius);
+        pixels.fillStyle=`rgba(${glow},${.18*fade})`;pixels.fill();
+        pixels.strokeStyle=`rgba(${glow},${.75*fade})`;pixels.lineWidth=1.8;pixels.stroke();
+        pixels.clip();
+        // The sheet follows the 50 px centerline. Geometry supplies the band and both gaps.
+        paintProcessedEffect(pixels,'clockScar',0,0,radius*112/50,-h.armIn,
+          {reduced,angle:h.gapAngle||0,alpha:fade});
+      });
+      if(element)drawHazardVariantFx(ctx,h,false,time,reduced,radius);
       ctx.restore();continue;
     }
     if(bladeType){
@@ -2784,8 +2802,11 @@ function drawHazards(ctx,me,size,time,reduced,source=map.hazards,showBladeHitbox
       if(element)drawHazardVariantFx(ctx,h,warning,time,reduced,radius);
       ctx.restore();continue;
     }
+    const sharedWindEdge=!warning&&h.fx==='stormWindCurrent'&&source.list.some(other=>
+      other.kind==='ring'&&other.style==='wind'&&other.x===raw.x&&other.y===raw.y&&other.from===other.to&&
+      other.armIn<=elapsed&&other.left>=elapsed&&Math.abs(other.from+other.band/2-h.r)<=1);
     if(!warning&&(h.fx||h.art)&&paintPixelEffect(ctx,0,0,reach,pixels=>
-      drawBossHazardEffect(pixels,h,tint,reduced)||(h.art&&drawHazardArt(pixels,h,reduced)))){
+      drawBossHazardEffect(pixels,h,tint,reduced,sharedWindEdge)||(h.art&&drawHazardArt(pixels,h,reduced)))){
       if(element)drawHazardVariantFx(ctx,h,warning,time,reduced,radius);
       ctx.restore();continue;
     }
@@ -2794,6 +2815,10 @@ function drawHazards(ctx,me,size,time,reduced,source=map.hazards,showBladeHitbox
     const areaReach=h.bomb?Math.max(reach,sourceDistance+120):reach;
     const areaDrawn=paintPixelEffect(ctx,0,0,areaReach,area);
     if(areaDrawn===false){ctx.restore();continue;}
+    if(warning&&h.flask){
+      const progress=Math.max(0,1-h.armIn/Math.max(1,h.total||h.armIn));
+      paintPixelEffect(ctx,0,0,reach,pixels=>drawPoisonFlask(pixels,progress,reduced));
+    }
     if(warning&&h.order){
       ctx.fillStyle='#ffecd4';ctx.font='700 20px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
       ctx.fillText(String(h.order),0,0);
@@ -2812,7 +2837,6 @@ function drawHazards(ctx,me,size,time,reduced,source=map.hazards,showBladeHitbox
       const total=Math.max(1,h.total||1000),k=warning?Math.max(0,Math.min(1,1-h.armIn/total)):1;
       ctx.save();
       ctx.translate(gx,gy);
-      circle(ctx,0,0,28,`rgba(255,216,138,${warning?.08+.12*k:.28})`,`rgba(255,224,160,${warning?.5+.4*k:.95})`,2);
       ctx.globalAlpha=warning?.35+.4*k:.9;
       ctx.filter='sepia(.7) saturate(2) hue-rotate(10deg) brightness(1.3)';
       sprite(ctx,'knight',-22,-28,44,56);
@@ -2836,7 +2860,10 @@ function drawHazards(ctx,me,size,time,reduced,source=map.hazards,showBladeHitbox
 }
 function drawHazardVariantFx(ctx,h,warning,time,reduced,radius){
   const reach=Math.max(h.length||0,h.r||0,radius||0)+Math.max(h.width||0,30);
-  paintPixelEffect(ctx,0,0,reach,pixels=>paintHazardVariantFx(pixels,h,warning,time,reduced,radius));
+  paintPixelEffect(ctx,0,0,reach,pixels=>{
+    if(h.kind==='ring'){hazardShape(pixels,h,radius);pixels.clip();}
+    paintHazardVariantFx(pixels,h,warning,time,reduced,radius);
+  });
 }
 function paintHazardVariantFx(ctx,h,warning,time,reduced,radius){
   const seed=Math.abs(Math.round(h.x*7+h.y*13))%97,n=reduced?2:h.kind==='circle'?4:5;
@@ -4701,6 +4728,32 @@ function feedback(ctx,camera,width,height,time,reduced,slamPalette){
   effects=effects.filter(fx=>time-fx.born<(fx.type==='levelUp'?LEVEL_UP_DURATION:1000));
   if(effects.length)paintPixelEffect(ctx,0,0,Math.max(width,height),pixels=>drawFeedback(pixels,camera,width,height,time,reduced,slamPalette));
 }
+function drawMonsterBlast(ctx,fx,x,y,elapsed,reduced){
+  const dedicated=fx.art==='balloonBomb'&&sprites.balloonBomb?.naturalWidth>0;
+  const key=dedicated?'balloonBomb':'bombExplosion',spec=effectArt[key];
+  const r=fx.r||115;
+  const impact=dedicated?1:HAZARD_IMPACT_START.bombExplosion;
+  const duration=spec.duration*(spec.frames-impact)/spec.frames;
+  if(elapsed>=duration)return;
+  const frame=impact+(reduced?0:Math.floor(elapsed/spec.duration*spec.frames));
+  const alpha=Math.max(0,1-elapsed/duration);
+  // Start with the impact frame so the burst reads at the moment the damage starts.
+  const size=r*(dedicated?2.24:3.55);
+  ctx.save();
+  ctx.globalAlpha*=alpha;
+  if(!dedicated&&elapsed<100){
+    const glow=ctx.createRadialGradient(x,y,r*.25,x,y,r);
+    glow.addColorStop(0,`rgba(255,172,94,${.4*(1-elapsed/100)})`);
+    glow.addColorStop(.84,`rgba(255,112,68,${.18*(1-elapsed/100)})`);
+    glow.addColorStop(1,'rgba(255,112,68,0)');
+    circle(ctx,x,y,r,glow);
+  }
+  withWeaponVariant(ctx,fx.kind,()=>paintProcessedEffect(ctx,key,x,y,size,elapsed,{frame,reduced}),false);
+  if(fx.kind==='toxic'&&!reduced){
+    ctx.translate(x,y);drawPoisonFlaskBurst(ctx,1-alpha,r);
+  }
+  ctx.restore();
+}
 function drawFeedback(ctx,camera,width,height,time,reduced,slamPalette){
   effects.forEach(fx=>{
     const elapsed=Math.max(0,time-fx.born),t=elapsed/1000;
@@ -4711,16 +4764,13 @@ function drawFeedback(ctx,camera,width,height,time,reduced,slamPalette){
     const critTransfer=fx.type==='lightning'&&(fx.aug==='critChain'||fx.aug==='overkill');
     const smite=fx.aug==='eraOfSmite'?['art503',78,220]:['smiteImpact',60,200];
     const lightning=fx.aug==='thunderLedger'?['thunderLedgerStrike',94,230,-38]:fx.aug==='slotMachine'?['art491',84,200]:fx.aug==='eraOfSmite'?['art503',56,220]:['smiteImpact',44,200];
-    const fxArt={bomb:['bombExplosion',(fx.r||115)*2,480],smite,lightning:critTransfer?null:lightning,
+    if(fx.type==='bomb')drawMonsterBlast(ctx,fx,x,y,elapsed,reduced);
+    const fxArt={smite,lightning:critTransfer?null:lightning,
       critical:['criticalImpact',48,200],crit:['bombExplosion',240,380],burn:['localFlame',36,300],blink:['blinkRift',72,360],
       highRollerJackpot:['art494',100,650]};
     const art=fxArt[fx.type];
     if(art&&elapsed<art[2]){
-      const variant=fx.type==='bomb'?fx.kind:undefined;
-      withWeaponVariant(ctx,variant,()=>paintProcessedEffect(ctx,art[0],x,y+(art[3]||0),art[1],elapsed,{left:art[2]-elapsed,reduced}),false);
-      if(variant==='toxic'&&!reduced&&elapsed<260){
-        ctx.save();ctx.translate(x,y);drawPoisonFlaskBurst(ctx,elapsed/260,fx.r||115);ctx.restore();
-      }
+      paintProcessedEffect(ctx,art[0],x,y+(art[3]||0),art[1],elapsed,{left:art[2]-elapsed,reduced});
     }
     if(fx.type==='aoeAbsorb'&&elapsed<AOE_ABSORB_MS){
       const anchor=absorbAnchor||{x:fx.toX,y:fx.toY};
