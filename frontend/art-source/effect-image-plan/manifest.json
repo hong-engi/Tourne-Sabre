@@ -51170,5 +51170,280 @@
       "renderer": "frontend/src/mapdraw.js",
       "connected": true
     }
+  },
+  {
+    "id": "691-skin-crimson-sovereign",
+    "name": "심홍 패왕검 · 검 스킨",
+    "asset_type": "weapon",
+    "priority": "B",
+    "frame_size": [
+      24,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      24,
+      64
+    ],
+    "source_request_size": [
+      768,
+      2048
+    ],
+    "sources": [
+      "frontend/src/swordSkinArt.js",
+      "frontend/src/mapdraw.js",
+      "frontend/src/SkinCarousel.js"
+    ],
+    "art_references": [
+      "sabre.png",
+      "weapons/307-swordsaint-sword.png"
+    ],
+    "reference_context": "기본 사브르와 종루의 검성 검의 크기와 비례를 참고했습니다.",
+    "reason": "업적 검에 전용 실루엣을 부여해 작은 전투 화면과 로비에서 구분합니다.",
+    "frames_description": [
+      "검끝이 위, 손잡이가 아래를 향하는 세로 검 한 자루. 회전과 길이 조절은 게임에서 처리합니다."
+    ],
+    "reference": "references/691-skin-crimson-sovereign.png",
+    "reference_pinned": true,
+    "prompt": "prompts/691-skin-crimson-sovereign.txt",
+    "status": "게임 적용 완료",
+    "processing": {
+      "source": "sources/691-skin-crimson-sovereign.png",
+      "fixer": "fixer/691-skin-crimson-sovereign.png",
+      "output": "processed/691-skin-crimson-sovereign.png",
+      "force_step": 31,
+      "visible_colors": 16,
+      "notes": "불투명 영역 기준으로 자르고 24×64 중앙 배치. 최대 16색, 디더링 없음, 이진 알파."
+    },
+    "runtime": {
+      "key": "skin_crimson_sovereign",
+      "asset": "frontend/src/assets/pixel/weapons/skin-crimson-sovereign.png",
+      "renderer": "frontend/src/mapdraw.js",
+      "connected": true
+    }
+  },
+  {
+    "id": "692-skin-astral-eclipse",
+    "name": "성운 일식검 · 검 스킨",
+    "asset_type": "weapon",
+    "priority": "B",
+    "frame_size": [
+      24,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      24,
+      64
+    ],
+    "source_request_size": [
+      768,
+      2048
+    ],
+    "sources": [
+      "frontend/src/swordSkinArt.js",
+      "frontend/src/mapdraw.js",
+      "frontend/src/SkinCarousel.js"
+    ],
+    "art_references": [
+      "sabre.png",
+      "weapons/307-swordsaint-sword.png"
+    ],
+    "reference_context": "기본 사브르와 종루의 검성 검의 크기와 비례를 참고했습니다.",
+    "reason": "업적 검에 전용 실루엣을 부여해 작은 전투 화면과 로비에서 구분합니다.",
+    "frames_description": [
+      "검끝이 위, 손잡이가 아래를 향하는 세로 검 한 자루. 회전과 길이 조절은 게임에서 처리합니다."
+    ],
+    "reference": "references/692-skin-astral-eclipse.png",
+    "reference_pinned": true,
+    "prompt": "prompts/692-skin-astral-eclipse.txt",
+    "status": "게임 적용 완료",
+    "processing": {
+      "source": "sources/692-skin-astral-eclipse.png",
+      "fixer": "fixer/692-skin-astral-eclipse.png",
+      "output": "processed/692-skin-astral-eclipse.png",
+      "force_step": 30,
+      "visible_colors": 16,
+      "notes": "불투명 영역 기준으로 자르고 24×64 중앙 배치. 최대 16색, 디더링 없음, 이진 알파."
+    },
+    "runtime": {
+      "key": "skin_astral_eclipse",
+      "asset": "frontend/src/assets/pixel/weapons/skin-astral-eclipse.png",
+      "renderer": "frontend/src/mapdraw.js",
+      "connected": true
+    }
+  },
+  {
+    "id": "693-skin-prism-kaleidoscope",
+    "name": "만화경 프리즘검 · 검 스킨",
+    "asset_type": "weapon",
+    "priority": "B",
+    "frame_size": [
+      24,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      24,
+      64
+    ],
+    "source_request_size": [
+      724,
+      2172
+    ],
+    "sources": [
+      "frontend/src/swordSkinArt.js",
+      "frontend/src/mapdraw.js",
+      "frontend/src/SkinCarousel.js"
+    ],
+    "art_references": [
+      "sabre.png",
+      "weapons/307-swordsaint-sword.png"
+    ],
+    "reference_context": "기본 사브르와 종루의 검성 검의 크기와 비례를 참고했습니다.",
+    "reason": "업적 검에 전용 실루엣을 부여해 작은 전투 화면과 로비에서 구분합니다.",
+    "frames_description": [
+      "검끝이 위, 손잡이가 아래를 향하는 세로 검 한 자루. 회전과 길이 조절은 게임에서 처리합니다."
+    ],
+    "reference": "references/693-skin-prism-kaleidoscope.png",
+    "reference_pinned": true,
+    "prompt": "prompts/693-skin-prism-kaleidoscope.txt",
+    "status": "게임 적용 완료",
+    "processing": {
+      "source": "sources/693-skin-prism-kaleidoscope.png",
+      "fixer": "fixer/693-skin-prism-kaleidoscope.png",
+      "output": "processed/693-skin-prism-kaleidoscope.png",
+      "force_step": 33,
+      "visible_colors": 15,
+      "notes": "불투명 영역 기준으로 자르고 24×64 중앙 배치. 최대 16색, 디더링 없음, 이진 알파. 코등이와 폼멜의 금빛 픽셀을 복원했습니다."
+    },
+    "runtime": {
+      "key": "skin_prism_kaleidoscope",
+      "asset": "frontend/src/assets/pixel/weapons/skin-prism-kaleidoscope.png",
+      "renderer": "frontend/src/mapdraw.js",
+      "connected": true
+    }
+  },
+  {
+    "id": "694-skin-hellfire-obsidian",
+    "name": "흑요석 지옥검 · 검 스킨",
+    "asset_type": "weapon",
+    "priority": "B",
+    "frame_size": [
+      24,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      24,
+      64
+    ],
+    "source_request_size": [
+      768,
+      2048
+    ],
+    "sources": [
+      "frontend/src/swordSkinArt.js",
+      "frontend/src/mapdraw.js",
+      "frontend/src/SkinCarousel.js"
+    ],
+    "art_references": [
+      "sabre.png",
+      "weapons/307-swordsaint-sword.png"
+    ],
+    "reference_context": "기본 사브르와 종루의 검성 검의 크기와 비례를 참고했습니다.",
+    "reason": "업적 검에 전용 실루엣을 부여해 작은 전투 화면과 로비에서 구분합니다.",
+    "frames_description": [
+      "검끝이 위, 손잡이가 아래를 향하는 세로 검 한 자루. 회전과 길이 조절은 게임에서 처리합니다."
+    ],
+    "reference": "references/694-skin-hellfire-obsidian.png",
+    "reference_pinned": true,
+    "prompt": "prompts/694-skin-hellfire-obsidian.txt",
+    "status": "게임 적용 완료",
+    "processing": {
+      "source": "sources/694-skin-hellfire-obsidian.png",
+      "fixer": "fixer/694-skin-hellfire-obsidian.png",
+      "output": "processed/694-skin-hellfire-obsidian.png",
+      "force_step": 30,
+      "visible_colors": 16,
+      "notes": "불투명 영역 기준으로 자르고 24×64 중앙 배치. 최대 16색, 디더링 없음, 이진 알파."
+    },
+    "runtime": {
+      "key": "skin_hellfire_obsidian",
+      "asset": "frontend/src/assets/pixel/weapons/skin-hellfire-obsidian.png",
+      "renderer": "frontend/src/mapdraw.js",
+      "connected": true
+    }
+  },
+  {
+    "id": "695-skin-gilded-aegis",
+    "name": "황금 서약검 · 검 스킨",
+    "asset_type": "weapon",
+    "priority": "B",
+    "frame_size": [
+      24,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      24,
+      64
+    ],
+    "source_request_size": [
+      724,
+      2172
+    ],
+    "sources": [
+      "frontend/src/swordSkinArt.js",
+      "frontend/src/mapdraw.js",
+      "frontend/src/SkinCarousel.js"
+    ],
+    "art_references": [
+      "sabre.png",
+      "weapons/307-swordsaint-sword.png"
+    ],
+    "reference_context": "기본 사브르와 종루의 검성 검의 크기와 비례를 참고했습니다.",
+    "reason": "업적 검에 전용 실루엣을 부여해 작은 전투 화면과 로비에서 구분합니다.",
+    "frames_description": [
+      "검끝이 위, 손잡이가 아래를 향하는 세로 검 한 자루. 회전과 길이 조절은 게임에서 처리합니다."
+    ],
+    "reference": "references/695-skin-gilded-aegis.png",
+    "reference_pinned": true,
+    "prompt": "prompts/695-skin-gilded-aegis.txt",
+    "status": "게임 적용 완료",
+    "processing": {
+      "source": "sources/695-skin-gilded-aegis.png",
+      "fixer": "fixer/695-skin-gilded-aegis.png",
+      "output": "processed/695-skin-gilded-aegis.png",
+      "force_step": 33,
+      "visible_colors": 12,
+      "notes": "불투명 영역 기준으로 자르고 24×64 중앙 배치. 최대 16색, 디더링 없음, 이진 알파."
+    },
+    "runtime": {
+      "key": "skin_gilded_aegis",
+      "asset": "frontend/src/assets/pixel/weapons/skin-gilded-aegis.png",
+      "renderer": "frontend/src/mapdraw.js",
+      "connected": true
+    }
   }
 ]

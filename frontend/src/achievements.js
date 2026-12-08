@@ -100,10 +100,10 @@ const ACHIEVEMENT_TITLES = [
   },
   {
     "id": "title_oathbound",
-    "name": "5계약의 패자",
+    "name": "6계약의 패자",
     "color": "#fde047",
     "sourceAchievementId": "chal_contract_all5",
-    "description": "다섯 고난도 계약을 모두 짊어지고 승리한 패자의 칭호입니다."
+    "description": "고난도 계약 6개를 모두 짊어지고 승리한 패자의 칭호입니다."
   },
   {
     "id": "title_blade_reaper",
@@ -1361,13 +1361,14 @@ const ACHIEVEMENTS = [
     "trackingType": "existing"
   },
   {
+    // 기존 달성과 보상 수령 기록이 같은 업적을 가리키도록 ID를 유지한다.
     "id": "chal_contract_all5",
     "category": "challenge",
     "tier": "transcendent",
     "hidden": false,
     "scope": "run",
-    "name": "5계약의 패자",
-    "description": "{text=고난도 계약 5개}를 모두 켠 상태로 보스를 4회 이상 처치합니다.",
+    "name": "6계약의 패자",
+    "description": "한 판에서 {text=고난도 계약 6개}를 모두 켜고 보스를 {text=4회 이상} 처치합니다.",
     "condition": {
       "metric": "run.bosses",
       "op": "gte",
@@ -1379,7 +1380,8 @@ const ACHIEVEMENTS = [
           "dualVariant",
           "enemyOverdrive",
           "steelArmor",
-          "swarmSurge"
+          "swarmSurge",
+          "toughHorde"
         ]
       }
     },

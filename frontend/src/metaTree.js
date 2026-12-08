@@ -97,8 +97,7 @@ const META_SKINS = [
     unlockType: 'achievement',
     condition: { achievementId: 'boss_all_eight', label: "업적 '여덟 군주의 종언' 달성" },
     cost: { shards: 0, seals: 0, essences: 0 },
-    palette: { bladeCore: '#991b1b', bladeEdge: '#fca5a5', hilt: '#f59e0b', trail: 'rgba(239, 68, 68, 0.55)', spark: '#fde047' },
-    description: '여덟 보스의 패기를 담아 검신을 심홍색과 황금빛 테두리로 물들인 팔레트 스킨입니다.',
+    description: '여덟 군주의 패기를 담은 진홍빛 검신에 왕관 모양의 금빛 코등이가 달린 검입니다.',
   },
   {
     id: 'skin_astral_eclipse',
@@ -106,8 +105,7 @@ const META_SKINS = [
     unlockType: 'achievement',
     condition: { achievementId: 'combat_boss8_run', label: "업적 '끝없는 검무' 달성" },
     cost: { shards: 0, seals: 0, essences: 0 },
-    palette: { bladeCore: '#1e1b4b', bladeEdge: '#c4b5fd', hilt: '#e2e8f0', trail: 'rgba(139, 92, 246, 0.55)', spark: '#38bdf8' },
-    description: '어두운 밤하늘 검신 위로 백은빛 일식 궤적이 흐르는 팔레트 스킨입니다.',
+    description: '밤하늘처럼 어두운 검신 양쪽으로 은빛 날이 뻗고, 두 초승달 사이에 월장석이 박혀 있습니다.',
   },
   {
     id: 'skin_prism_kaleidoscope',
@@ -115,8 +113,7 @@ const META_SKINS = [
     unlockType: 'achievement',
     condition: { achievementId: 'build_fortune_chaos', label: "업적 '운명의 변칙자' 달성" },
     cost: { shards: 0, seals: 0, essences: 0 },
-    palette: { bladeCore: '#06b6d4', bladeEdge: '#f472b6', hilt: '#facc15', trail: 'rgba(244, 114, 182, 0.50)', spark: '#a855f7', hueShiftCycle: true },
-    description: '회전 각도에 따라 청록·자홍·황금빛으로 색상이 순환하는 팔레트 스킨입니다.',
+    description: '비대칭으로 깎은 수정의 여러 면이 청록빛과 자홍빛으로 번갈아 빛납니다.',
   },
   {
     id: 'skin_hellfire_obsidian',
@@ -124,17 +121,15 @@ const META_SKINS = [
     unlockType: 'achievement',
     condition: { achievementId: 'chal_hell_boss4', label: "업적 '지옥 행군자' 달성" },
     cost: { shards: 0, seals: 0, essences: 0 },
-    palette: { bladeCore: '#18181b', bladeEdge: '#fb923c', hilt: '#dc2626', trail: 'rgba(249, 115, 22, 0.60)', spark: '#fef08a' },
-    description: '검은 흑요석 검날 가장자리에 지옥 불꽃이 타오르는 팔레트 스킨입니다.',
+    description: '한쪽 날이 톱니처럼 갈라진 흑요석 검으로, 검신의 균열에 용암이 흐릅니다.',
   },
   {
     id: 'skin_gilded_aegis',
     name: '황금 서약검',
     unlockType: 'achievement',
-    condition: { achievementId: 'chal_contract_all5', label: "업적 '5계약의 패자' 달성" },
+    condition: { achievementId: 'chal_contract_all5', label: "업적 '6계약의 패자' 달성" },
     cost: { shards: 0, seals: 0, essences: 0 },
-    palette: { bladeCore: '#fef9c3', bladeEdge: '#eab308', hilt: '#ffffff', trail: 'rgba(250, 204, 21, 0.60)', spark: '#ffffff' },
-    description: '다섯 계약을 모두 정복한 증표로 백금과 순금 광택을 두른 팔레트 스킨입니다.',
+    description: '여섯 계약을 모두 정복한 증표로 흰 검신에 금을 입히고 방패 모양 코등이를 달았습니다.',
   },
 ];
 

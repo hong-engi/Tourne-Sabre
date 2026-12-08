@@ -43,11 +43,11 @@
 | [SkillIcon.js](SkillIcon.js) | 100 | 스킬 아이콘 표시(아이콘 id와 키 조합) | `SkillIcon` |
 | [SkillStars.js](SkillStars.js) | 32 | 스킬 강화 단계를 보석·별 픽셀로 표시 | `SKILL_GEM_SLOTS` `UpgradeGems` `skillMastered` `SkillStars` |
 | [SkillTooltip.js](SkillTooltip.js) | 39 | 스킬 툴팁 본문과 픽셀 시계 아이콘 | `PixelClock` `SkillTooltip` |
-| [SkinCarousel.js](SkinCarousel.js) | 217 | 로비 스킨 탭 픽셀 캐러셀(넘겨보기·잠금 연출·장착/구매) | `SkinCarousel` `drawBlade` `isOwned` `isEquipped` `equip` `SkinArt` `SkinBladeArt` `PixelLock` `costText` `wrap` |
+| [SkinCarousel.js](SkinCarousel.js) | 176 | 로비 스킨 탭 픽셀 캐러셀(넘겨보기·잠금 연출·장착/구매) | `SkinCarousel` `isOwned` `isEquipped` `equip` `SkinArt` `PixelLock` `costText` `wrap` |
 | [ThreatHud.js](ThreatHud.js) | 120 | 위협도 HUD와 보스 등장 카운트다운 표시 | `ThreatHud` |
 | [TouchControls.js](TouchControls.js) | 384 | 모바일 가상 조이스틱·터치 스킬 패드 | `TOUCH_MOVE_KEY` `loadTouchMoveMode` `useDetectedTouch` `computeJoystickVector` `TouchJoystick` `TouchFollow` `sortByAutoCast` `TouchControls` |
 | [VersionHistory.js](VersionHistory.js) | 29 | 로비 우하단의 버전 번호와 제작자 표기를 포함한 버전 기록 대화상자 | `VersionHistory` |
-| [achievements.js](achievements.js) | 2329 | 업적 56종·칭호 14종·배지 7종 정의와 판정·수령·병합(공유 모듈) | `ACHIEVEMENT_CATEGORIES` `ACHIEVEMENT_TIERS` `ACHIEVEMENTS` `ACHIEVEMENT_MAP` `ACHIEVEMENT_TITLES` `ACHIEVEMENT_TITLE_MAP` `ACHIEVEMENT_BADGES` `ACHIEVEMENT_BADGE_MAP` `emptyAchievementState` `normalizeAchievementState` `migrateLegacyFirstKills` `applyRunCountersToLifetime` … |
+| [achievements.js](achievements.js) | 2331 | 업적 56종·칭호 14종·배지 7종 정의와 판정·수령·병합(공유 모듈) | `ACHIEVEMENT_CATEGORIES` `ACHIEVEMENT_TIERS` `ACHIEVEMENTS` `ACHIEVEMENT_MAP` `ACHIEVEMENT_TITLES` `ACHIEVEMENT_TITLE_MAP` `ACHIEVEMENT_BADGES` `ACHIEVEMENT_BADGE_MAP` `emptyAchievementState` `normalizeAchievementState` `migrateLegacyFirstKills` `applyRunCountersToLifetime` … |
 | [almighty.js](almighty.js) | 56 | 메인 화면 almighty 입력으로 켜는 무한 재화 모드 플래그·표시 | `ALMIGHTY_AMOUNT` `ALMIGHTY_WORD` `isAlmighty` `setAlmighty` `toggleAlmighty` `formatAmount` `createAlmightyTracker` |
 | [apiConfig.js](apiConfig.js) | 23 | 백엔드 API origin 자동 결정(개발 포트 분기) | `getServerOrigin` `API_ORIGIN` |
 | [arenaArt.js](arenaArt.js) | 243 | 보스 아레나 바닥·벽 색과 아레나 그리기 | `drawBossArena` `outline` `path` `oval` `pavers` `bellSquare` `forgeDeck` `roots` `gateHall` `operaStage` `stormAltar` `reef` … |
@@ -86,9 +86,9 @@
 | [knockPrediction.js](knockPrediction.js) | 81 | 적 접촉 넉백의 클라이언트 즉시 예측과 서버 보정 | `predictContactKnocks` `reconcileServerKnocks` `clearKnockPrediction` |
 | [levelUpEffect.js](levelUpEffect.js) | 74 | 레벨업 오라 링 이펙트 그리기 | `LEVEL_UP_DURATION` `drawLevelUpAura` `ring` |
 | [map.js](map.js) | 451 | 전투 엔진 명령 전송과 적·투사체 스냅샷 병합 | `compactPlayerSync` `isSwordsaintWave` `mergeShots` `shotAt` `map` `MapState` `constructor` `serverNow` `reset` `setActivePlayer` `applyItemList` `applyItemPatch` … |
-| [mapdraw.js](mapdraw.js) | 5480 | 게임 월드 전체 그리기 메인 렌더러 | `resetEffects` `resumeEffects` `addEffect` `DEATH_ANIM_MS` `drawReviveIris` `arenaZoom` `draw` `drawLabScene` `drawLabPortrait` |
+| [mapdraw.js](mapdraw.js) | 5590 | 게임 월드 전체 그리기 메인 렌더러 | `resetEffects` `resumeEffects` `addEffect` `DEATH_ANIM_MS` `drawReviveIris` `arenaZoom` `draw` `drawLabScene` `drawLabPortrait` |
 | [metaStore.js](metaStore.js) | 645 | 에메랄드 결정 지갑 및 스킬트리 상태 저장·계정 동기화 | `getWallet` `getShards` `addShards` `addCurrencies` `getMetaState` `upgradeMetaNode` `respecMetaTree` `toggleMetaUnlock` `toggleContract` `clearContracts` `buySkin` `equipSkin` … |
-| [metaTree.js](metaTree.js) | 531 | 영구 스킬트리(특성) 22노드 정의·티어 해금·컴파일(공유 모듈) | `SHARD_DIFFICULTY_MULT` `DIFFICULTY_DROPS` `FIRST_KILL_BOSSES` `FIRST_KILL_BOUNTY` `FIRST_KILL_BOUNTY_UNIFIED` `DEFAULT_UNLOCKED_DIFFICULTIES` `DEFAULT_UNLOCKED_BOSS_SETS` `DEFAULT_UNLOCKED_SKILLS` `DEFAULT_UNLOCKED_SPELLS` `META_BRANCHES` `META_NODES` `allNodesMaxed` … |
+| [metaTree.js](metaTree.js) | 526 | 성흔·계약·검 스킨 정의와 해금·컴파일(공유 모듈) | `SHARD_DIFFICULTY_MULT` `DIFFICULTY_DROPS` `FIRST_KILL_BOSSES` `FIRST_KILL_BOUNTY` `FIRST_KILL_BOUNTY_UNIFIED` `DEFAULT_UNLOCKED_DIFFICULTIES` `DEFAULT_UNLOCKED_BOSS_SETS` `DEFAULT_UNLOCKED_SKILLS` `DEFAULT_UNLOCKED_SPELLS` `META_BRANCHES` `META_NODES` `allNodesMaxed` … |
 | [motion.js](motion.js) | 131 | 서버 스냅샷 보간 버퍼와 지터 적응 처리 | `MotionBuffer` `constructor` `clear` `push` `adapt` `currentDelay` `timeline` `bracket` `stampAt` `sample` |
 | [object.js](object.js) | 244 | 클라이언트 플레이어·아이템 객체 정의 | `Player` `Pos` `Item` |
 | [personalBest.js](personalBest.js) | 35 | 난이도별 개인 최고 XP 기록의 브라우저 저장과 조회 | `readPersonalBestRun` `readPersonalBest` `savePersonalBest` |
@@ -107,6 +107,7 @@
 | [skills.js](skills.js) | 1715 | 스킬·주문 입력 슬롯과 클라이언트 시전 처리 | `SLOTS` `SKILL_KEYS` `SPELL_KEYS` `disarmedSkillOf` `SKILL_CODE` `skillCode` `isSkillCode` `Q_SPIN_MS` `CLONE_MS` `BLADE_GAP` `bladeOrbit` `BASE_SWORD_W` … |
 | [soloTransport.js](soloTransport.js) | 116 | 브라우저 Worker 전투 명령 및 응답 연결, 끝난 런을 스코어보드에 제출 | `SoloTransport` `soloTransport` `constructor` `on` `off` `receive` `dispatch` `fail` `emit` |
 | [sword.png](sword.png) | 34 | 플레이어 검 기본 이미지 에셋 |  |
+| [swordSkinArt.js](swordSkinArt.js) | 14 | 업적 검 스킨의 전용 스프라이트와 전투 렌더링 기준점 | `swordSkinArt` |
 | [synergies.js](synergies.js) | 938 | 시너지(세트 효과) 정의와 계산(공유 모듈) | `SYNERGIES` `SYNERGY_MAP` `SYNERGY_TAGS` `synergiesOf` `synergyCounts` `synergyTier` `activeSynergies` `synergyOfferWeight` `weightForCount` |
 | [synergyArt.js](synergyArt.js) | 46 | 시너지 아이콘 이미지 매핑과 표시 | `SynergyIcon` |
 | [terrainArt.js](terrainArt.js) | 95 | 보스 테마 필드와 아레나 바닥 타일 그리기 | `drawFieldTerrain` `drawArenaTerrain` `imageFor` `hashCell` `drawCell` `arenaAccent` |

@@ -1,48 +1,10 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import './skin-carousel.css';
 import sabreSprite from './assets/pixel/sabre.png';
+import { swordSkinArt } from './swordSkinArt';
 import swordsaintSwordSprite from './assets/pixel/weapons/307-swordsaint-sword.png';
 const { META_SKINS, canBuySkin } = require('./metaTree');
 const { buySkin, equipSkin } = require('./metaStore');
-
-// 팔레트가 없는 스킨(보스 처치형)의 미리보기 색.
-const FALLBACK_PALETTE = { bladeCore: '#dbeafe', bladeEdge: '#60a5fa', hilt: '#fbbf24', trail: 'rgba(147, 197, 253, 0.5)', spark: '#fef3c7' };
-const BLADE_W = 24;
-const BLADE_H = 44;
-
-// 24×44 격자에 세로 검을 찍는다. 확대는 CSS(image-rendering: pixelated)가 맡는다.
-function drawBlade(ctx, p) {
-  ctx.clearRect(0, 0, BLADE_W, BLADE_H);
-  const px = (x, y, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, 1, 1); };
-  const cx = 12;
-  // 잔상 호
-  ctx.fillStyle = p.trail;
-  for (let y = 6; y < 30; y++) {
-    const off = Math.round(5 + Math.sin((y - 6) / 24 * Math.PI) * 5);
-    ctx.fillRect(cx - off - 1, y, 1, 1);
-    ctx.fillRect(cx + off + 1, y, 1, 1);
-  }
-  // 칼끝
-  px(cx, 2, p.bladeEdge);
-  px(cx - 1, 3, p.bladeEdge); px(cx, 3, p.bladeCore); px(cx + 1, 3, p.bladeEdge);
-  // 칼날
-  for (let y = 4; y < 30; y++) {
-    px(cx - 2, y, '#05080b');
-    px(cx - 1, y, p.bladeEdge);
-    px(cx, y, p.bladeCore);
-    px(cx + 1, y, p.bladeEdge);
-    px(cx + 2, y, '#05080b');
-  }
-  for (let y = 6; y < 28; y += 7) px(cx, y, p.spark);
-  // 코등이
-  for (let x = cx - 6; x <= cx + 6; x++) { px(x, 30, p.hilt); px(x, 31, '#05080b'); }
-  px(cx - 6, 29, p.hilt); px(cx + 6, 29, p.hilt);
-  px(cx - 7, 30, p.spark); px(cx + 7, 30, p.spark);
-  // 손잡이·폼멜
-  for (let y = 32; y < 39; y++) { px(cx - 1, y, '#3f2a1d'); px(cx, y, y % 2 ? '#6b4a2f' : '#3f2a1d'); px(cx + 1, y, '#3f2a1d'); }
-  px(cx - 1, 39, p.hilt); px(cx, 39, p.spark); px(cx + 1, 39, p.hilt);
-  px(cx, 40, p.hilt);
-}
 
 const DEFAULT_SKIN = {
   id: 'default',
@@ -72,17 +34,8 @@ const SKIN_SPRITES = {
 };
 
 function SkinArt({ skin }) {
-  if (SKIN_SPRITES[skin.id]) return <img className="skin-blade-art is-sprite" src={SKIN_SPRITES[skin.id]} alt="" draggable={false} />;
-  return <SkinBladeArt palette={skin.palette} />;
-}
-
-function SkinBladeArt({ palette }) {
-  const ref = useRef(null);
-  useEffect(() => {
-    const c = ref.current;
-    if (c) drawBlade(c.getContext('2d'), palette || FALLBACK_PALETTE);
-  }, [palette]);
-  return <canvas ref={ref} className="skin-blade-art" width={BLADE_W} height={BLADE_H} />;
+  const url = swordSkinArt[skin.id]?.url || SKIN_SPRITES[skin.id] || sabreSprite;
+  return <img className="skin-blade-art is-sprite" src={url} alt="" draggable={false} />;
 }
 
 function PixelLock() {
@@ -165,7 +118,7 @@ export default function SkinCarousel({ metaState, wallet }) {
               `pos-${off < 0 ? 'm' : 'p'}${Math.abs(off)}`,
               sOwned ? 'is-owned' : 'is-locked',
               sEquipped ? 'is-equipped' : '',
-              s.palette && s.palette.hueShiftCycle ? 'is-prism' : '',
+              swordSkinArt[s.id]?.hueShift ? 'is-prism' : '',
             ].join(' ');
             return (
               <button

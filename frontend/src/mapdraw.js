@@ -85,6 +85,7 @@ import thiefUrl from './assets/pixel/thief.png';
 import broodUrl from './assets/pixel/brood.png';
 import menderUrl from './assets/pixel/mender.png';
 import sabreUrl from './assets/pixel/sabre.png';
+import { swordSkinArt } from './swordSkinArt';
 import turretBaseUrl from './assets/pixel/sword-turret-base.png';
 import {XP_CLUSTER_ALT, XP_PICKUPS, getXpPickup} from './xpPickups';
 import augmentGemUrl from './assets/pixel/augment-gem.png';
@@ -176,6 +177,7 @@ const {bookVisuals}=require('./skillCasts');
 
 const sprites = {};
 Object.entries({
+  ...Object.fromEntries(Object.entries(swordSkinArt).map(([key,art])=>[key,art.url])),
   ...Object.fromEntries(Object.entries(effectArt).map(([key,spec])=>[key,spec.url])),
   ...Object.fromEntries(Object.entries(enemySheetArt).map(([key,spec])=>[`enemy-sheet:${key}`,spec.url])),
   ...Object.fromEntries(Object.entries(enemyWeaponArt).map(([key,spec])=>[`enemy-weapon:${key}`,spec.url])),
@@ -824,43 +826,34 @@ function trailed(ctx,key,angle,radius,w,h,time,reduced,style,paint,paintCurrent=
 let activeSkinId=null;
 let activeSkinTime=0;
 const SWORDSAINT_SABRE_ROWS=[0,16,40,64];
-function swordsaintSabreSlices(width,height){
-  const tip=SWORDSAINT_SABRE_ROWS[1],hilt=SWORDSAINT_SABRE_ROWS[3]-SWORDSAINT_SABRE_ROWS[2];
+function skinSabreSlices(width,height,sourceRows){
+  const tip=sourceRows[1],hilt=sourceRows[3]-sourceRows[2];
   const scale=Math.min(width/24,height/(tip+hilt+1));
-  return {sourceRows:SWORDSAINT_SABRE_ROWS,rows:[0,tip*scale,height-hilt*scale,height]};
+  return {sourceRows,rows:[0,tip*scale,height-hilt*scale,height]};
 }
-const SKIN_FILTERS={
-  skin_crimson_sovereign:'sepia(.7) saturate(3) hue-rotate(-38deg) brightness(.95)',
-  skin_astral_eclipse:'sepia(.5) saturate(2.5) hue-rotate(210deg) brightness(.9)',
-  skin_hellfire_obsidian:'sepia(.8) saturate(3.2) hue-rotate(-15deg) brightness(.85) contrast(1.15)',
-  skin_gilded_aegis:'sepia(.9) saturate(2.2) hue-rotate(8deg) brightness(1.25)',
-};
 function activeSabreSpriteKey(){
-  return activeSkinId==='skin_swordsaint_blade'&&sprites['enemy-weapon:swordsaint']?.naturalWidth?'enemy-weapon:swordsaint':'sabre';
-}
-function activeSabreFilter(){
-  if(!activeSkinId||activeSkinId==='skin_swordsaint_blade')return '';
-  if(activeSkinId==='skin_prism_kaleidoscope'){
-    const hue=Math.round(((activeSkinTime/10)%360)/15)*15%360;
-    return `hue-rotate(${hue}deg) saturate(1.8) brightness(1.1)`;
-  }
-  return SKIN_FILTERS[activeSkinId]||'';
+  const key=activeSkinId==='skin_swordsaint_blade'?'enemy-weapon:swordsaint':activeSkinId;
+  return sprites[key]?.naturalWidth?key:'sabre';
 }
 function paintSabre(ctx,w,h,radius){
   const key=activeSabreSpriteKey();
-  if(key==='enemy-weapon:swordsaint'){
-    sprite(ctx,key,-w/2,-radius-h/2,w,h,0,1,swordsaintSabreSlices(w,h));
+  const art=swordSkinArt[key];
+  const x=-w/2,y=-radius-h/2;
+  if(key==='sabre'){
+    sprite(ctx,key,x,y,w,h,0,1,sabreSlices(w,h));
     return;
   }
-  const skinFilter=activeSabreFilter();
-  if(skinFilter&&(!ctx.filter||ctx.filter==='none')){
+  const sourceRows=art?[0,8,art.guardRow,64]:SWORDSAINT_SABRE_ROWS;
+  const slices=skinSabreSlices(w,h,sourceRows);
+  if(art?.hueShift&&activeSkinTime!==null&&(!ctx.filter||ctx.filter==='none')){
+    const hue=Math.round(((activeSkinTime/10)%360)/15)*15%360;
     ctx.save();
-    ctx.filter=skinFilter;
-    sprite(ctx,'sabre',-w/2,-radius-h/2,w,h,0,1,sabreSlices(w,h));
+    ctx.filter=`hue-rotate(${hue}deg)`;
+    sprite(ctx,key,x,y,w,h,0,1,slices);
     ctx.restore();
     return;
   }
-  sprite(ctx,'sabre',-w/2,-radius-h/2,w,h,0,1,sabreSlices(w,h));
+  sprite(ctx,key,x,y,w,h,0,1,slices);
 }
 function paintExtendedSabre(ctx,w,h){
   if(!sprites.sabre?.naturalWidth)return false;
@@ -5335,7 +5328,7 @@ export function arenaZoom(size) {
 export default function draw(ctx, me, size, time, reduced, {deathElapsed, holdDeathPose = false, zoomScale = 1} = {}) {
   if (!size.width || !size.height) return;
   activeSkinId = me?.runMetaState?.equippedSkin ?? getMetaState().equippedSkin ?? null;
-  activeSkinTime = time;
+  activeSkinTime = reduced ? null : time;
   const zoom = arenaZoom(size) * zoomScale;
   const pointerScale = finePointer?.matches ? 1.75 : 1;
   renderPlayers=map.playerMotion.sample(time);renderEnemies=map.enemyMotion.sample(time);
@@ -5413,7 +5406,7 @@ export default function draw(ctx, me, size, time, reduced, {deathElapsed, holdDe
 // is centred between the dummy player and the enemy, zoomed by `zoom`.
 export function drawLabScene(ctx,scene,size,time,{at=time,zoom=1,reduced=false,simple=false,enemies:sampledEnemies=null,dummy:sampledDummy=null,player=null,projectiles=null,camera=null,cameraMode='player',dt=1/60,delay=0,showBladeHitboxes=false}={}){
   activeSkinId = player?.runMetaState?.equippedSkin ?? getMetaState().equippedSkin ?? null;
-  activeSkinTime = time;
+  activeSkinTime = reduced ? null : time;
   ctx.fillStyle='#111e24';ctx.fillRect(0,0,size.width,size.height);
   if(!scene)return;
   const world={width:size.width/zoom,height:size.height/zoom};

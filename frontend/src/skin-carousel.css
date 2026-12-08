@@ -113,6 +113,9 @@
 }
 .skin-card.is-prism .skin-blade-art { animation: skin-prism 2.4s steps(12) infinite; }
 @keyframes skin-prism { to { filter: hue-rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .skin-card.is-prism .skin-blade-art { animation: none; }
+}
 
 .skin-card-name {
   position: relative;
