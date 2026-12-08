@@ -531,7 +531,7 @@ export default function SkinCarousel({ metaState, wallet }) {
                 tabIndex={isCenter ? -1 : 0}
                 aria-label={s.name}
               >
-                <span className="skin-card-art">
+                <span className="skin-card-art" data-skin={s.id}>
                   <SkinArt skin={s} />
                 </span>
                 {!sOwned && (() => {

@@ -98,9 +98,26 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background:
-    radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.16) 0 36%, transparent 37%),
-    #18191f;
+  background: #18191f url('./assets/pixel/skin-backdrops/default.png') center / cover no-repeat;
+  image-rendering: pixelated;
+}
+.skin-card-art[data-skin="skin_swordsaint_blade"] {
+  background-image: url('./assets/pixel/skin-backdrops/swordsaint.png');
+}
+.skin-card-art[data-skin="skin_crimson_sovereign"] {
+  background-image: url('./assets/pixel/skin-backdrops/crimson.png');
+}
+.skin-card-art[data-skin="skin_astral_eclipse"] {
+  background-image: url('./assets/pixel/skin-backdrops/astral.png');
+}
+.skin-card-art[data-skin="skin_prism_kaleidoscope"] {
+  background-image: url('./assets/pixel/skin-backdrops/prism.png');
+}
+.skin-card-art[data-skin="skin_hellfire_obsidian"] {
+  background-image: url('./assets/pixel/skin-backdrops/hellfire.png');
+}
+.skin-card-art[data-skin="skin_gilded_aegis"] {
+  background-image: url('./assets/pixel/skin-backdrops/gilded.png');
 }
 .skin-blade-art.is-sprite { width: auto; height: 200px; }
 .skin-blade-art {
@@ -138,7 +155,7 @@
 }
 
 /* 잠금: 어둡게 + 3겹 사슬 + 황동 자물쇠(클릭 시에만 흔들림) */
-.skin-card.is-locked .skin-card-art { filter: grayscale(0.7) brightness(0.62); }
+.skin-card.is-locked .skin-card-art { filter: grayscale(0.25) brightness(0.78); }
 .skin-card.is-locked .skin-card-name { color: #a1a1aa; }
 .skin-lock {
   position: absolute;

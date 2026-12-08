@@ -52889,7 +52889,7 @@
       "output": "processed/691-skin-crimson-sovereign.png",
       "force_step": 16.15,
       "visible_colors": 16,
-      "notes": "원본 알파 180에서 본체를 분리하고 Fixer full 모드로 세밀한 격자를 복원했습니다. 48×128 중앙 배치, 최대 16색, 디더링 없음, 이진 알파."
+      "notes": "원본 알파 180에서 본체를 분리하고 Fixer full 모드로 세밀한 격자를 복원했습니다. 48×128 중앙 배치, 최대 16색, 디더링 없음, 이진 알파. 적용본의 픽셀 격자에서 검신 중간부를 10px에서 22px로 넓히고 왕관 코등이와 연결되는 부분을 좁혔습니다."
     },
     "runtime": {
       "key": "skin_crimson_sovereign",
@@ -52944,7 +52944,7 @@
       "output": "processed/692-skin-astral-eclipse.png",
       "force_step": 15.73,
       "visible_colors": 16,
-      "notes": "원본 알파 180에서 본체를 분리하고 Fixer full 모드로 세밀한 격자를 복원했습니다. 48×128 중앙 배치, 최대 16색, 디더링 없음, 이진 알파."
+      "notes": "원본 알파 180에서 본체를 분리하고 Fixer full 모드로 세밀한 격자를 복원했습니다. 48×128 중앙 배치, 최대 16색, 디더링 없음, 이진 알파. 적용본의 픽셀 격자에서 검신 중간부를 5px에서 19px로 넓히고 은빛 날과 초승달 코등이를 살렸습니다."
     },
     "runtime": {
       "key": "skin_astral_eclipse",
@@ -52999,7 +52999,7 @@
       "output": "processed/693-skin-prism-kaleidoscope.png",
       "force_step": 17.42,
       "visible_colors": 14,
-      "notes": "원본 알파 180에서 본체를 분리하고 Fixer full 모드로 세밀한 격자를 복원했습니다. 48×128 중앙 배치, 최대 16색, 디더링 없음, 이진 알파."
+      "notes": "원본 알파 180에서 본체를 분리하고 Fixer full 모드로 세밀한 격자를 복원했습니다. 48×128 중앙 배치, 최대 16색, 디더링 없음, 이진 알파. 적용본의 픽셀 격자에서 검신 중간부를 10px에서 21px로 넓히고 비대칭 수정면을 살렸습니다."
     },
     "runtime": {
       "key": "skin_prism_kaleidoscope",
