@@ -15,10 +15,12 @@ const BOARD_STORAGE = { easy: 'easy-start', pve: 'normal', hard: 'pve', 'super-h
 const BOARDS = Object.keys(BOARD_STORAGE);
 const BOARD_IDS_BY_STORAGE = Object.fromEntries(Object.entries(BOARD_STORAGE).map(([board, storage]) => [storage, board]));
 const MEMORY_CAP = 5000;
-const NAME_MAX = 16;
+const NAME_MAX = 18;
 
 const runSchema = new mongoose.Schema({
   v: { type: Number, default: 1 },          // document version
+  accountId: String,
+  deviceId: String,
   playerId: String,
   name: String,
   board: { type: String, enum: [...Object.values(BOARD_STORAGE), 'easy'] },
@@ -44,6 +46,7 @@ const runSchema = new mongoose.Schema({
   stats: mongoose.Schema.Types.Mixed,
 }, { collection: 'runs', versionKey: false });
 runSchema.index({ board: 1, score: -1 });
+runSchema.index({ board: 1, accountId: 1, score: -1 });
 runSchema.index({ endedAt: -1 });
 
 const Run = mongoose.models.Run || mongoose.model('Run', runSchema);
@@ -58,13 +61,17 @@ function fromSummary(s) {
   const difficulty = mode === 'pve' ? normalizeDifficulty(s.difficulty ?? s.hard) : undefined;
   const board = BOARD_STORAGE[mode === 'pvp' ? 'pvp' : difficulty === 'normal' ? 'pve' : difficulty];
   const {
-    id, name, mode: _m, hard: _h, difficulty: _d, visitedPvp, finalXp, finalLv, peakThreat, durationSec, kills, bosses,
-    died, reason, augments, loadout, spells, startedAt, endedAt, ...stats
+    id, accountId, deviceId, name, mode: _m, hard: _h, difficulty: _d, visitedPvp, finalXp, finalLv, peakThreat, durationSec, kills, bosses,
+    died, reason, augments, loadout, spells, startedAt, endedAt, titleId, badgeId, ...stats
   } = s;
+  const cleanAccountId = accountId ? String(accountId).trim() : '';
+  const cleanDeviceId = !cleanAccountId && deviceId ? String(deviceId).trim().slice(0, 64) : '';
   return {
     v: 1,
+    accountId: cleanAccountId || undefined,
+    deviceId: cleanDeviceId || undefined,
     playerId: String(id || ''),
-    name: cleanName(name),
+    name: cleanAccountId ? undefined : cleanName(name),
     board,
     mode,
     difficulty,
@@ -83,18 +90,34 @@ function fromSummary(s) {
     spells: Array.isArray(spells) ? spells.map(String) : [],
     startedAt: startedAt ? new Date(startedAt) : null,
     endedAt: endedAt ? new Date(endedAt) : new Date(),
-    titleId: s.titleId ? String(s.titleId) : undefined,
-    badgeId: s.badgeId ? String(s.badgeId) : undefined,
+    titleId: titleId ? String(titleId) : undefined,
+    badgeId: badgeId ? String(badgeId) : undefined,
     stats,
   };
 }
 
+function personKey(r) {
+  if (r.accountId) return 'acc:' + r.accountId;
+  if (r.deviceId) return 'dev:' + r.deviceId;
+  return 'name:' + cleanName(r.name);
+}
+
+async function defaultResolveAccounts(accountIds) {
+  if (!accountIds.length || mongoose.connection.readyState !== 1 || !mongoose.models.Account) return new Map();
+  const docs = await mongoose.models.Account.find({ _id: { $in: accountIds } }, { nickname: 1 }).lean();
+  return new Map(docs.map(d => [String(d._id), d.nickname || '']));
+}
+
 // Row sent to the browser.
-function publicRow(r) {
+function publicRow(r, { accountNames, viewerAccountId } = {}) {
+  const resolvedName = r.accountId
+    ? cleanName((accountNames && accountNames.get(r.accountId)) || r.name)
+    : cleanName(r.name);
   return {
     id: r._id ? String(r._id) : undefined,
     playerId: r.playerId,
-    name: r.name,
+    name: resolvedName,
+    isMine: viewerAccountId && r.accountId && r.accountId === viewerAccountId ? true : undefined,
     board: BOARD_IDS_BY_STORAGE[r.board] ?? r.board,
     visitedPvp: !!r.visitedPvp,
     score: r.score,
@@ -113,9 +136,10 @@ function publicRow(r) {
 const byScore = (a, b) => b.score - a.score || a.durationSec - b.durationSec || String(a.endedAt).localeCompare(String(b.endedAt));
 
 class RunStore {
-  constructor({ model = Run, log = console } = {}) {
+  constructor({ model = Run, log = console, resolveAccounts = defaultResolveAccounts } = {}) {
     this.model = model;
     this.log = log;
+    this.resolveAccounts = resolveAccounts;
     this.memory = [];
     this.pending = new Set();
     this.uri = null;
@@ -180,22 +204,63 @@ class RunStore {
     return p;
   }
 
-  async top(board = 'pve', limit = 10) {
+  async top(board = 'pve', limit = 10, { viewerAccountId = null } = {}) {
     const b = BOARD_STORAGE[BOARDS.includes(board) ? board : 'pve'];
     const n = Math.max(1, Math.min(50, Math.floor(num(limit)) || 10));
+    let rows = null;
     if (this.usingMongo) {
       try {
-        const rows = await this.model.find({ board: b, score: { $gt: 0 } })
-          .sort({ score: -1, durationSec: 1, endedAt: 1 })
-          .limit(n)
-          .select('-stats -augments -loadout -spells')
-          .lean();
-        return rows.map(publicRow);
+        rows = await this.model.aggregate([
+          { $match: { board: b, score: { $gt: 0 } } },
+          { $project: { stats: 0, augments: 0, loadout: 0, spells: 0 } },
+          { $sort: { score: -1, durationSec: 1, endedAt: 1 } },
+          {
+            $group: {
+              _id: {
+                $cond: [
+                  { $and: [{ $ne: ['$accountId', null] }, { $ne: ['$accountId', ''] }] },
+                  { $concat: ['acc:', '$accountId'] },
+                  {
+                    $cond: [
+                      { $and: [{ $ne: ['$deviceId', null] }, { $ne: ['$deviceId', ''] }] },
+                      { $concat: ['dev:', '$deviceId'] },
+                      { $concat: ['name:', { $ifNull: ['$name', '이름 없음'] }] },
+                    ],
+                  },
+                ],
+              },
+              doc: { $first: '$$ROOT' },
+            },
+          },
+          { $replaceRoot: { newRoot: '$doc' } },
+          { $sort: { score: -1, durationSec: 1, endedAt: 1 } },
+          { $limit: n },
+        ]);
       } catch (err) {
         this.log.error('Scoreboard: query failed, using memory:', err.message);
       }
     }
-    return this.memory.filter(r => r.board === b && r.score > 0).sort(byScore).slice(0, n).map(publicRow);
+    if (!rows) {
+      const sorted = this.memory.filter(r => r.board === b && r.score > 0).sort(byScore);
+      const seenKeys = new Set();
+      rows = [];
+      for (let i = 0; i < sorted.length && rows.length < n; i++) {
+        const key = personKey(sorted[i]);
+        if (seenKeys.has(key)) continue;
+        seenKeys.add(key);
+        rows.push(sorted[i]);
+      }
+    }
+    const accountIds = [...new Set(rows.map(r => r.accountId).filter(Boolean))];
+    let accountNames = new Map();
+    if (accountIds.length) {
+      try {
+        accountNames = await this.resolveAccounts(accountIds);
+      } catch (err) {
+        this.log.error('Scoreboard: account lookup failed:', err.message);
+      }
+    }
+    return rows.map(r => publicRow(r, { accountNames, viewerAccountId }));
   }
 
   // Waits (bounded) for in-flight writes, e.g. before the process exits.

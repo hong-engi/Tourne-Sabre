@@ -5,6 +5,7 @@
 const express = require('express');
 const rules = require('../../../frontend/src/gameRules');
 const { runStore } = require('../db/runStore');
+const { currentSession } = require('./account');
 
 const MIN_SEC = 3;
 const MAX_SEC = 6 * 3600;
@@ -43,6 +44,9 @@ function checkSummary(s, now) {
     died: !!s.died, reason: REASONS.includes(s.reason) ? s.reason : 'quit',
     augments: strings(s.augments, 200), loadout: strings(s.loadout, 20), spells: strings(s.spells, 20),
     startedAt: new Date(started).toISOString(), endedAt: new Date(ended).toISOString(),
+    titleId: typeof s.titleId === 'string' && s.titleId ? s.titleId.slice(0, 40) : undefined,
+    badgeId: typeof s.badgeId === 'string' && s.badgeId ? s.badgeId.slice(0, 40) : undefined,
+    deviceId: typeof s.deviceId === 'string' && s.deviceId ? s.deviceId.slice(0, 64) : undefined,
     client: 'browser',
   };
   // Keep the analysis fields only; JSON round-trip drops anything exotic.
@@ -50,7 +54,7 @@ function checkSummary(s, now) {
   return out;
 }
 
-function createScoresRouter({ store = runStore, now = Date.now } = {}) {
+function createScoresRouter({ store = runStore, now = Date.now, getSession = currentSession } = {}) {
   const router = express.Router();
   const hits = new Map();
   const seen = new Set();
@@ -75,6 +79,13 @@ function createScoresRouter({ store = runStore, now = Date.now } = {}) {
     if (seen.has(key)) return res.json({ ok: true, duplicate: true });
     seen.add(key);
     if (seen.size > SEEN_CAP) seen.clear();
+
+    const session = await getSession(req).catch(() => null);
+    if (session && session.accountId) {
+      summary.accountId = String(session.accountId);
+      delete summary.name;
+      delete summary.deviceId;
+    }
 
     await store.record(summary);
     res.json({ ok: true });

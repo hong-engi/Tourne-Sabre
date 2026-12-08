@@ -1,4 +1,5 @@
 import {API_ORIGIN} from './apiConfig';
+import {getDeviceId} from './coins';
 const {getAchievementState, recordRunForAchievements} = require('./metaStore');
 
 const ACK_TIMEOUT_MS = 3000;
@@ -95,6 +96,8 @@ export class SoloTransport {
 
 export const soloTransport = new SoloTransport();
 
+const SCORES_PATH = process.env.NODE_ENV === 'development' ? '/api/scores' : '/scores';
+
 // A finished solo run goes to the public scoreboard. Failures only lose that
 // one row, so they are not shown to the player.
 soloTransport.on('run:end', summary => {
@@ -105,8 +108,10 @@ soloTransport.on('run:end', summary => {
   const payload = Object.assign({}, summary, {
     titleId: ach.equippedTitle || undefined,
     badgeId: ach.equippedBadge || undefined,
+      deviceId: getDeviceId(),
   });
-  fetch(`${API_ORIGIN}/scores`, {
+  fetch(SCORES_PATH, {
+      credentials: 'same-origin',
     method: 'POST',
     headers: {'Content-Type': 'application/json'},
     body: JSON.stringify({summary: payload}),

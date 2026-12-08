@@ -1,6 +1,6 @@
 import React, {useCallback, useEffect, useLayoutEffect, useRef, useState} from 'react';
 import Canvas, {activateSkill,setAugmentMenu,setManualPause,captureScreenshot,sendPlaytestMemo,chooseAugment,rerollAugment,banAugment,chooseSynergyFocus,reviveRun,declineRevive,quitRun,finishTutorial,confirmTutorial,setJoystickMove,startDpsRun,makePlayer,setAutoCast as setCanvasAutoCast} from './canvas';
-import {MetaContractsDockButton, MetaSkinsDockButton, MetaTreeDockButton, PixelShardIcon, PixelSealIcon, PixelEssenceIcon, ShardCounter, requestOpenMetaTree} from './MetaTreeModal';
+import MetaTreeModal, {MetaContractsDockButton, MetaSkinsDockButton, MetaTreeDockButton, PixelShardIcon, PixelSealIcon, PixelEssenceIcon, ShardCounter, consumePendingMetaTree, requestOpenMetaTree} from './MetaTreeModal';
 import {AchievementsDockButton, AchievementsModal, requestOpenAchievements} from './AchievementsModal';
 import AchievementToast from './AchievementToast';
 import AugmentPicker from './AugmentPicker';
@@ -30,7 +30,7 @@ import './pixel-ui.css';
 import './augment-picker.css';
 import {takeSavedRun} from './updates';
 import {readPersonalBest} from './personalBest';
-import AccountPanel, {useAccount} from './AccountPanel';
+import AccountPanel, {AccountSettingsRow, useAccount} from './AccountPanel';
 import sabreSprite from './assets/pixel/sabre.png';
 import VersionHistory from './VersionHistory';
 import {dotHealthBands} from './debuffFx';
@@ -207,9 +207,19 @@ export default function App({dpsPractice = false}) {
   const lobbyEmblem = useRef(null);
   const lobbyCard = useRef(null);
   useEffect(() => {
-    const onOpenAch = () => setAchievementsOpen(true);
+    const pending = consumePendingMetaTree();
+    if (pending) setActiveLobbyModal(pending);
+    const onOpenMeta = e => {
+      consumePendingMetaTree();
+      setActiveLobbyModal((e && e.detail && e.detail.view) || 'tree');
+    };
+    const onOpenAch = () => setActiveLobbyModal('achievements');
+    window.addEventListener('open-meta-tree', onOpenMeta);
     window.addEventListener('tourne-sabre-open-achievements', onOpenAch);
-    return () => window.removeEventListener('tourne-sabre-open-achievements', onOpenAch);
+    return () => {
+      window.removeEventListener('open-meta-tree', onOpenMeta);
+      window.removeEventListener('tourne-sabre-open-achievements', onOpenAch);
+    };
   }, []);
   const previousLobbyHeight = useRef(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -229,7 +239,9 @@ export default function App({dpsPractice = false}) {
   const [autoCast, setAutoCastState] = useState(loadAutoCast);
   const [pauseMenuOpen, setPauseMenuOpen] = useState(false);
   const [reviewOpen, setReviewOpen] = useState(false);
-  const [achievementsOpen, setAchievementsOpen] = useState(false);
+  const [activeLobbyModal, setActiveLobbyModal] = useState(null);
+  const toggleLobbyModal = view => setActiveLobbyModal(prev => (prev === view ? null : view));
+  const closeLobbyModal = () => setActiveLobbyModal(null);
   const [endRunReviewInvite, setEndRunReviewInvite] = useState(false);
   const chooseReviveAction = choice => {
     if (choice === 'revive') reviveRun();
@@ -531,19 +543,18 @@ export default function App({dpsPractice = false}) {
           touchMoveMode={touchMoveMode} onTouchMoveModeChange={setTouchMoveMode} spellAuto={spellAuto} onSpellAutoChange={setSpellAuto}
           nickname={nickname} onNicknameChange={changeNickname} nicknameSaved={!account.id || account.nickname !== null}
           savingNickname={account.savingNickname} nicknameSaveFailed={account.nicknameSaveFailed}
-          tutorialAction={tutorialAction?.(() => changeLobbyView(false, false))}/> : undefined}/>
+          tutorialAction={tutorialAction?.(() => changeLobbyView(false, false))}
+          accountSection={account.id ? <AccountSettingsRow account={account}/> : null}/> : undefined}/>
     </section>
     <div className="lobby-dock-row">
-      <nav className="lobby-dock" aria-label="계정">
-        <AccountPanel account={account} openRef={openAccountMenu} guestScoreDifficulty={guestScoreDifficulty}/>
-      </nav>
       <div className="lobby-dock lobby-dock-tree" role="group" aria-label="성장">
-        <MetaTreeDockButton/><MetaContractsDockButton/><MetaSkinsDockButton/><AchievementsDockButton/>
+        <MetaTreeDockButton active={activeLobbyModal === 'tree'} onSelect={toggleLobbyModal}/><MetaContractsDockButton active={activeLobbyModal === 'contracts'} onSelect={toggleLobbyModal}/><MetaSkinsDockButton active={activeLobbyModal === 'skins'} onSelect={toggleLobbyModal}/><AchievementsDockButton active={activeLobbyModal === 'achievements'} onSelect={toggleLobbyModal}/>
       </div>
     </div>
     <nav className="lobby-dock lobby-side-dock" aria-label="메인 메뉴">
-      <a className="lobby-dock-button" href={`${window.location.pathname}?lab`}><PixelBook/><span>도감</span></a>
       <SettingsButton expanded={settingsOpen} onClick={() => changeLobbyView(!settingsOpen)}/>
+      {!account.id && <AccountPanel account={account} openRef={openAccountMenu} guestScoreDifficulty={guestScoreDifficulty}/>}
+      <a className="lobby-dock-button" href={`${window.location.pathname}?lab`}><PixelBook/><span>도감</span></a>
       <button type="button" className="lobby-dock-button" onClick={() => setReviewOpen(true)}><PixelReview/><span>리뷰 남기기</span></button>
       <button type="button" className="lobby-dock-button lobby-scoreboard-button"
         aria-expanded={scoreboardOpen} aria-controls="lobby-scoreboard"
@@ -553,7 +564,7 @@ export default function App({dpsPractice = false}) {
       </button>
     </nav>
     <div className={`scoreboard-drawer${scoreboardOpen ? ' scoreboard-drawer-open' : ''}`} aria-hidden={!scoreboardOpen}>
-      <Scoreboard id="lobby-scoreboard" accountId={account.id} difficulty={difficulty} lastRun={lastRun}/>
+      <Scoreboard id="lobby-scoreboard" accountId={account.id} nickname={nickname} difficulty={difficulty} lastRun={lastRun}/>
     </div>
     </div></div>}
     {!active && !dpsPractice && <VersionHistory/>}
@@ -616,6 +627,22 @@ export default function App({dpsPractice = false}) {
       <PauseMemo augments={hud.augments||[]} context={memo.context} onSave={sendPlaytestMemo} onClose={closeMemo}/>
     )}
     <AchievementToast playerId={dpsPractice ? null : achievementPlayerId} lowSpec={lowSpec}/>
-    <AchievementsModal open={achievementsOpen} onClose={() => setAchievementsOpen(false)}/>
+    {activeLobbyModal && (
+        <div className="lobby-modal-shell" onClick={closeLobbyModal}>
+          <div className="lobby-modal-stage">
+            {activeLobbyModal === 'achievements' ? (
+              <AchievementsModal key="achievements" open onClose={closeLobbyModal} embedded/>
+            ) : (
+              <MetaTreeModal key={activeLobbyModal} view={activeLobbyModal} onClose={closeLobbyModal} embedded/>
+            )}
+          </div>
+          <div className="lobby-dock lobby-dock-tree lobby-modal-dock" role="group" aria-label="성장" onClick={e => e.stopPropagation()}>
+            <MetaTreeDockButton active={activeLobbyModal === 'tree'} onSelect={toggleLobbyModal}/>
+            <MetaContractsDockButton active={activeLobbyModal === 'contracts'} onSelect={toggleLobbyModal}/>
+            <MetaSkinsDockButton active={activeLobbyModal === 'skins'} onSelect={toggleLobbyModal}/>
+            <AchievementsDockButton active={activeLobbyModal === 'achievements'} onSelect={toggleLobbyModal}/>
+          </div>
+        </div>
+      )}
   </main>;
 }

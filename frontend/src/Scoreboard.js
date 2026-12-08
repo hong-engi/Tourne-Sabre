@@ -37,7 +37,9 @@ export function formatDuration(sec) {
   return h ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
 }
 
-export default function Scoreboard({id, accountId, difficulty, lastRun}) {
+const SCORES_PATH = process.env.NODE_ENV === 'development' ? '/api/scores' : '/scores';
+
+export default function Scoreboard({id, accountId, nickname, difficulty, lastRun}) {
   const [selectedBoard, setBoard] = useState(null);
   const board = selectedBoard ?? (difficulty === 'normal' ? 'pve' : difficulty);
   const mode = board === 'pve' ? 'normal' : board;
@@ -47,19 +49,19 @@ export default function Scoreboard({id, accountId, difficulty, lastRun}) {
 
   useEffect(() => {
     let alive = true;
-    const load = () => axios.get(`${API_ORIGIN}/scores`, {params: {board, limit: LIMIT}, timeout: 5000})
+    const load = () => axios.get(SCORES_PATH, {params: {board, limit: LIMIT}, withCredentials: true, timeout: 5000})
       .then(r => { if (alive) setState({board, entries: r.data?.entries || []}); })
       .catch(() => { if (alive) setState(previous => ({board, entries: previous?.board === board ? previous.entries : [], error: true})); });
     load();
     // A run that just ended is saved a moment after the lobby opens.
     const again = refreshKey ? setTimeout(load, 1500) : null;
     return () => { alive = false; if (again) clearTimeout(again); };
-  }, [board, refreshKey]);
+  }, [board, refreshKey, accountId, nickname]);
 
   const result = state?.board === board ? state : null;
   const entries = result?.entries ?? [];
   const best = readPersonalBestRun(mode, accountId);
-  const isMine = entry => !!entry.playerId && (entry.playerId === best?.runId || entry.playerId === recentRun?.id);
+  const isMine = entry => !!entry.isMine || (!!entry.playerId && (entry.playerId === best?.runId || entry.playerId === recentRun?.id));
   const bestInRankings = best && entries.some(entry => isMine(entry) && Number(entry.score) === best.xp);
   const newBest = recentRun?.newPersonalBest && recentRun.xp === best?.xp;
   return <section id={id} className="scoreboard" aria-label="스코어보드">

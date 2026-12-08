@@ -116,10 +116,7 @@ function accountRoutes({ clientId = process.env.GOOGLE_CLIENT_ID, origin = proce
   const syncRunCooldown = new Map();
 
   const run = handler => (req, res, next) => handler(req, res).catch(next);
-  const currentSession = async req => {
-    const token = cookieToken(req, sessionCookie);
-    return token && Session.findOne({ _id: tokenHash(token), expiresAt: { $gt: new Date() } }).lean();
-  };
+  const currentSession = req => resolveSession(req, sessionCookie);
 
   router.get('/', run(async (req, res) => {
     const session = await currentSession(req);
@@ -581,4 +578,11 @@ function accountRoutes({ clientId = process.env.GOOGLE_CLIENT_ID, origin = proce
   return router;
 }
 
-module.exports = { accountRoutes };
+const DEFAULT_SESSION_COOKIE = process.env.NODE_ENV === 'production' ? '__Host-ts-session' : 'ts-session';
+async function resolveSession(req, cookieName = DEFAULT_SESSION_COOKIE) {
+  if (mongoose.connection.readyState !== 1) return null;
+  const token = cookieToken(req, cookieName);
+  return token ? Session.findOne({ _id: tokenHash(token), expiresAt: { $gt: new Date() } }).lean() : null;
+}
+
+module.exports = { accountRoutes, Account, currentSession: resolveSession };

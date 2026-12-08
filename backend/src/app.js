@@ -11,7 +11,7 @@ const runtime = require('./game/runtime');
 const { playLog } = require('./game/playLog');
 const { runStore, BOARDS } = require('./db/runStore');
 const { attachGameplay } = require('./game/gameplayTransport');
-const { accountRoutes } = require('./routes/account');
+const { accountRoutes, currentSession } = require('./routes/account');
 const { createScoresRouter } = require('./routes/scores');
 
 // A dropped socket (network blip, Render instance swap) keeps its player for a
@@ -42,7 +42,8 @@ function createServer({ reconnectGraceMs = RECONNECT_GRACE_MS, gameplay = true }
   // Scoreboard: best runs per difficulty or PvP.
   app.get('/scores', async (req, res) => {
     const board = BOARDS.includes(req.query.board) ? req.query.board : 'pve';
-    const entries = await runStore.top(board, req.query.limit);
+    const session = await currentSession(req).catch(() => null);
+    const entries = await runStore.top(board, req.query.limit, { viewerAccountId: session?.accountId || null });
     res.set('Cache-Control', 'no-store');
     res.json({ board, storage: runStore.storage, entries });
   });
