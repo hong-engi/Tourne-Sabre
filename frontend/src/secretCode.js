@@ -1,10 +1,11 @@
-// Hidden settings-menu codes: pressing the two toggles in these orders grants coins or meta currencies.
+// Hidden rewards use the two settings toggles as inputs.
 // Each token is a button's data-secret value; every toggle appears an even number of times, so it ends where it began.
 const SECRET_SEQUENCE = ['spell', 'spell', 'low', 'spell', 'low', 'spell', 'low', 'low'];
 const SECRET_COINS = 100;
 const SECRET_SHARDS = 1000;
 const SECRET_CURRENCY_AMOUNT = 100;
 const SECRET_IDLE_MS = 5000;
+const SWORD_SKIN_SEQUENCE = ['low', 'spell', 'spell', 'low', 'low', 'spell', 'spell', 'low'];
 
 const SECRET_CODES = [
   { id: 'coins', label: '코인 +100', sequence: SECRET_SEQUENCE, reward: { coins: SECRET_COINS } },
@@ -12,6 +13,7 @@ const SECRET_CODES = [
   { id: 'seals', label: '인장 +100', sequence: ['spell', 'spell', 'spell', 'low', 'low', 'low', 'spell', 'low'], reward: { seals: SECRET_CURRENCY_AMOUNT } },
   { id: 'essences', label: '정수 +100', sequence: ['low', 'low', 'low', 'spell', 'spell', 'spell', 'low', 'spell'], reward: { essences: SECRET_CURRENCY_AMOUNT } },
   { id: 'allCurrencies', label: `결정 +${SECRET_SHARDS} · 인장·정수 각 +${SECRET_CURRENCY_AMOUNT}`, sequence: ['spell', 'spell', 'low', 'low', 'spell', 'spell', 'low', 'low'], reward: { shards: SECRET_SHARDS, seals: SECRET_CURRENCY_AMOUNT, essences: SECRET_CURRENCY_AMOUNT } },
+  { id: 'swordSkins', label: '모든 검 스킨 해금', sequence: SWORD_SKIN_SEQUENCE },
 ];
 
 // Returns a function that takes each press's token and answers true when the legacy coin sequence just completed.
@@ -67,6 +69,7 @@ module.exports = {
   SECRET_COINS: SECRET_COINS,
   SECRET_CURRENCY_AMOUNT: SECRET_CURRENCY_AMOUNT,
   SECRET_IDLE_MS: SECRET_IDLE_MS,
+  SWORD_SKIN_SEQUENCE: SWORD_SKIN_SEQUENCE,
   SECRET_CODES: SECRET_CODES,
   createSecretTracker: createSecretTracker,
   createSecretCodeTracker: createSecretCodeTracker,

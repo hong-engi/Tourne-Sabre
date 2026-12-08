@@ -12,6 +12,7 @@ const {
   respecState,
   canBuySkin,
   applyBuySkin,
+  META_SKINS,
   totalSpentByCurrency,
 } = require('./metaTree');
 const {
@@ -417,6 +418,14 @@ function equipSkin(skinId) {
   });
 }
 
+async function unlockSwordSkins(sequence) {
+  if (accountId) return Boolean(await postAccountMeta('/meta/skin-code', 'POST', { sequence: sequence }));
+  const state = getMetaState();
+  state.ownedSkins = META_SKINS.map(skin => skin.id);
+  writeMetaState(state);
+  return true;
+}
+
 async function flushBossDefeats() {
   const id = accountId;
   if (!id || syncingBossDefeats.has(id) || typeof fetch !== 'function') return;
@@ -619,6 +628,7 @@ module.exports = {
   clearContracts: clearContracts,
   buySkin: buySkin,
   equipSkin: equipSkin,
+  unlockSwordSkins: unlockSwordSkins,
   recordBossDefeat: recordBossDefeat,
   subscribeMeta: subscribeMeta,
   bindMetaAccount: bindMetaAccount,

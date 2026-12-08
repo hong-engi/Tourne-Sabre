@@ -1,6 +1,7 @@
 import React, {useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
 import {playRewardShower} from './CoinShower';
 import {createSecretCodeTracker} from './secretCode';
+import {unlockSwordSkins} from './metaStore';
 
 export const DIFFICULTY_LABELS = {easy: '쉬움', normal: '일반', hard: '하드', 'super-hard': '슈퍼하드', hell: '지옥'};
 
@@ -364,11 +365,16 @@ export default function SettingsMenu({onBack, nickname, onNicknameChange, nickna
   const recommended = new Set(recommendations);
   const tracker = useRef(null);
   if (!tracker.current) tracker.current = createSecretCodeTracker();
-  const watchSecret = e => {
+  const watchSecret = async e => {
     const button = e.target.closest && e.target.closest('button');
     if (!button) return;
     const hit = tracker.current(button.dataset.secret || '');
     if (!hit) return;
+    if (hit.id === 'swordSkins') {
+      const unlocked = await unlockSwordSkins(hit.sequence);
+      playRewardShower(null, unlocked ? hit.label : '검 스킨을 해금하지 못했습니다.');
+      return;
+    }
     playRewardShower(hit.reward, hit.label);
   };
 

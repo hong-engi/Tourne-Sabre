@@ -131,7 +131,7 @@
   "frontend/src/playerWeaponGeometry.js": "플레이어 무기 위치·충돌 기하(공유 모듈)",
   "frontend/src/reportWebVitals.js": "CRA 기본 웹 성능 지표 보고 유틸",
   "frontend/src/reverseAfterimage.js": "역회전 검 잔상 이펙트 그리기(캔버스 전용)",
-  "frontend/src/secretCode.js": "설정 메뉴 비밀 코드 순서 추적(코인·결정·인장·정수 지급)",
+  "frontend/src/secretCode.js": "설정 메뉴 재화 지급 및 검 스킨 해금 비밀 코드 추적",
   "frontend/src/setupProxy.js": "개발 서버의 /api 요청을 백엔드로 프록시",
   "frontend/src/setupTests.js": "Jest 테스트 환경 설정(jest-dom 로드)",
   "frontend/src/shieldFx.js": "보호막 버블과 깨지는 이펙트 그리기",

@@ -1390,52 +1390,35 @@
     }
     return true;
   }
-  // 검풍 트레일: a tapered ribbon that thickens toward the head and ripples like moving air,
-  // with a brighter core strand and a few wisps peeling off behind the head.
-  function windTrail(ctx,distance,width,age,reduced){
-    const span=Math.min(distance,Math.max(90,distance*.85)),tail=distance-span;
-    if(span<4)return;
-    const n=16,half=width*.24,phase=reduced?0:age/55;
-    const ribbon=(scale,wave)=>{
-      const top=[],bottom=[];
-      for(let i=0;i<=n;i++){
-        const t=i/n,x=tail+span*t;
-        const w=half*scale*Math.pow(t,.8)*(1+(reduced?0:.22*Math.sin(t*9-phase)));
-        const c=reduced?0:half*wave*Math.sin(t*7-phase*1.3)*(1-t*.6);
-        top.push([x,c-w]);bottom.push([x,c+w]);
-      }
-      ctx.beginPath();ctx.moveTo(top[0][0],top[0][1]);
-      for(let i=1;i<=n;i++)ctx.lineTo(top[i][0],top[i][1]);
-      for(let i=n;i>=0;i--)ctx.lineTo(bottom[i][0],bottom[i][1]);
-      ctx.closePath();
-    };
-    const fade=(a0,a1,rgb)=>{
-      const g=ctx.createLinearGradient(tail,0,distance,0);
-      g.addColorStop(0,`rgba(${rgb},${a0})`);g.addColorStop(1,`rgba(${rgb},${a1})`);
-      return g;
-    };
-    ctx.fillStyle=fade(0,.42,'166,240,235');ribbon(1,.4);ctx.fill();
-    ctx.fillStyle=fade(0,.75,'232,252,255');ribbon(.38,.55);ctx.fill();
-    if(reduced)return;
-    for(let k=1;k<=3;k++){
-      const life=(age/40+k*.37)%1,x=distance-span*(.18+.22*k)*(.6+life*.4);
-      const y=(k%2?1:-1)*half*(.7+life*1.4),r=half*.32*(1-life);
-      if(r<=.5||x<tail)continue;
-      ctx.fillStyle=`rgba(214,250,255,${.5*(1-life)})`;
-      ctx.beginPath();ctx.ellipse(x,y,r*1.8,r,0,0,TAU);ctx.fill();
-    }
+  function windBladeCrescent(ctx,width,thickness,color){
+    const tip=-width*.64,controlX=-tip;
+    ctx.beginPath();
+    ctx.moveTo(tip,-width/2);
+    ctx.quadraticCurveTo(controlX,0,tip,width/2);
+    ctx.quadraticCurveTo(controlX-thickness*2,0,tip,-width/2);
+    ctx.closePath();
+    ctx.fillStyle=color;
+    ctx.fill();
   }
   function windBladeRaw(q){
-    const ctx=q.ctx,z=q.z;
-    if(z.armIn>0)return true;
-    if (z.moveLeft!=null) return travelingWave(q);
-    const age=-z.armIn,length=z.length||0,width=z.width||50;
-    const distance=length*(q.reduced?1:Math.min(1,.25+age/160));
-    ctx.save();ctx.rotate(z.angle||0);
-    ctx.globalAlpha*=Math.min(1,z.left/100);
-    windTrail(ctx,distance,width,age,q.reduced);
-    q.paintFx?.(ctx,'windWispAnimation',distance,0,width*1.6,age,{reduced:q.reduced});
-    ctx.restore();
+    const {ctx,z,reduced,t}=q;
+    if(q.warning||z.left<=0)return true;
+    const width=z.width||50;
+    const distance=z.moveLeft==null?(z.length||0)*(reduced?1:clamp(.25+t.active/160)):0;
+    const wake=Math.min(width*.46,Math.max(0,t.active)*.9);
+    pixelGround(ctx,distance+width+4,pixels=>{
+      pixels.rotate(z.angle||0);
+      pixels.translate(distance,0);
+      if(!reduced&&wake>width*.12){
+        pixels.save();
+        pixels.translate(-wake,0);
+        windBladeCrescent(pixels,width*.8,width*.11,'rgba(110,205,255,.35)');
+        pixels.restore();
+      }
+      windBladeCrescent(pixels,width,width*.24,'#68bfff');
+      windBladeCrescent(pixels,width,width*.13,'#b4edff');
+      windBladeCrescent(pixels,width,width*.06,'#f3fdff');
+    });
     return true;
   }
 
@@ -1819,7 +1802,7 @@
     art651:0,art652:0,art653:45,art654:0,art658:43,art660:45,art661:45,
     art662:44,art666:43,art669:0,art670:44,art672:43,art675:0,art676:0,
   };
-  const LINE_SHEETS={lightThread:'art458',lightningLink:'art463',eraOfIaido:'art504',dashFlame:'art659',windBlade:'art677'};
+  const LINE_SHEETS={lightThread:'art458',lightningLink:'art463',eraOfIaido:'art504',dashFlame:'art659'};
   const TICK_SHEETS={allyStake:'art466',shadowSoul:'art482',eraOfTurret:'art501'};
   function paintZoneSheet(q){
     const {ctx,z,t,reduced,paintFx}=q;

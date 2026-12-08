@@ -2,9 +2,11 @@ const express = require('express');
 const mongoose = require('mongoose');
 const { createHash, randomBytes } = require('node:crypto');
 const { PVE_DIFFICULTIES } = require('../../../frontend/src/gameRules');
+const { SWORD_SKIN_SEQUENCE } = require('../../../frontend/src/secretCode');
 const {
   FIRST_KILL_BOSSES,
   FIRST_KILL_BOUNTY,
+  META_SKINS,
   normalizeMetaState,
   canUpgradeNode,
   applyUpgrade,
@@ -41,6 +43,7 @@ const accountSchema = new mongoose.Schema({
   seals: Number,
   essences: Number,
   metaState: { type: mongoose.Schema.Types.Mixed, default: undefined },
+  secretSwordSkins: { type: [String], default: undefined },
   achievementState: { type: mongoose.Schema.Types.Mixed, default: undefined },
   achievementGuestMerged: Boolean,
   createdAt: Date,
@@ -66,9 +69,16 @@ function tokenHash(token) {
   return createHash('sha256').update(token).digest('hex');
 }
 
+function accountMetaState(account) {
+  const meta = account.metaState || {};
+  if (!account.secretSwordSkins?.length) return normalizeMetaState(meta);
+  const owned = Array.isArray(meta.ownedSkins) ? meta.ownedSkins : [];
+  return normalizeMetaState({ ...meta, ownedSkins: owned.concat(account.secretSwordSkins) });
+}
+
 function publicAccount(account) {
   if (!account) return null;
-  const normMeta = normalizeMetaState(account.metaState);
+  const normMeta = accountMetaState(account);
   const normAch = migrateLegacyFirstKills(normalizeAchievementState(account.achievementState), normMeta);
   return {
     id: account._id,
@@ -309,7 +319,7 @@ function accountRoutes({ clientId = process.env.GOOGLE_CLIENT_ID, origin = proce
     if (session.accountId !== req.body?.accountId) return res.status(409).end();
     const existing = await Account.findById(session.accountId).lean();
     if (!existing) return res.status(401).end();
-    const current = normalizeMetaState(existing.metaState);
+    const current = accountMetaState(existing);
     const next = normalizeMetaState({
       ...current,
       disabledUnlocks: req.body?.disabledUnlocks ?? current.disabledUnlocks,
@@ -340,10 +350,10 @@ function accountRoutes({ clientId = process.env.GOOGLE_CLIENT_ID, origin = proce
     const existing = await Account.findById(session.accountId).lean();
     if (!existing) return res.status(401).end();
     const wallet = { shards: Math.max(0, existing.shards || 0), seals: Math.max(0, existing.seals || 0), essences: Math.max(0, existing.essences || 0) };
-    const current = normalizeMetaState(existing.metaState);
+    const current = accountMetaState(existing);
     if (!canBuySkin(skinId, current, wallet)) return res.status(400).end();
     const applied = applyBuySkin(skinId, current);
-    const filter = { _id: session.accountId, 'metaState.ownedSkins': { $ne: skinId } };
+    const filter = { _id: session.accountId, 'metaState.ownedSkins': { $ne: skinId }, secretSwordSkins: { $ne: skinId } };
     if (applied.cost.shards) filter.shards = { $gte: applied.cost.shards };
     if (applied.cost.seals) filter.seals = { $gte: applied.cost.seals };
     if (applied.cost.essences) filter.essences = { $gte: applied.cost.essences };
@@ -357,6 +367,20 @@ function accountRoutes({ clientId = process.env.GOOGLE_CLIENT_ID, origin = proce
       $set: { 'metaState.equippedSkin': applied.state.equippedSkin },
     }, { new: true }).lean();
     if (!updated) return res.status(409).end();
+    res.json({ account: publicAccount(updated) });
+  }));
+
+  router.post('/meta/skin-code', run(async (req, res) => {
+    const session = await currentSession(req);
+    if (!session) return res.status(401).end();
+    if (session.accountId !== req.body?.accountId) return res.status(409).end();
+    const sequence = req.body?.sequence;
+    if (!Array.isArray(sequence) || sequence.length !== SWORD_SKIN_SEQUENCE.length ||
+      !SWORD_SKIN_SEQUENCE.every((token, index) => token === sequence[index])) return res.status(400).end();
+    const updated = await Account.findByIdAndUpdate(session.accountId, {
+      $addToSet: { secretSwordSkins: { $each: META_SKINS.map(skin => skin.id) } },
+    }, { new: true }).lean();
+    if (!updated) return res.status(401).end();
     res.json({ account: publicAccount(updated) });
   }));
 
