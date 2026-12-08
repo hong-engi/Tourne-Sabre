@@ -1700,20 +1700,6 @@ function arrowPath(ctx,length,width){
   ctx.lineTo(0,hw);
   ctx.closePath();
 }
-function ringArcs(ctx,h,radius){
-  const gaps=h.gapCount||1,step=TAU/gaps;
-  ctx.beginPath();
-  if(h.gapSize>0){
-    for(let g=0;g<gaps;g++){
-      const a0=(h.gapAngle||0)+g*step+h.gapSize/2,a1=(h.gapAngle||0)+(g+1)*step-h.gapSize/2;
-      if(a1<=a0)continue;
-      ctx.moveTo(Math.cos(a0)*radius,Math.sin(a0)*radius);
-      ctx.arc(0,0,radius,a0,a1);
-    }
-  }else{
-    ctx.arc(0,0,radius,0,TAU);
-  }
-}
 function hazardShape(ctx,h,radius){
   ctx.beginPath();
   if(h.kind==='circle')ctx.arc(0,0,h.r,0,TAU);
@@ -1725,11 +1711,19 @@ function hazardShape(ctx,h,radius){
   }
   else if(h.kind==='ring'){
     const gaps=h.gapCount||1,step=TAU/gaps,inner=Math.max(0,radius-h.band/2),outer=radius+h.band/2;
+    const gap=h.gapSize||0,angle=h.gapAngle||0;
+    if(!gap){
+      ctx.arc(0,0,outer,0,TAU);ctx.closePath();
+      if(inner>0){ctx.moveTo(inner,0);ctx.arc(0,0,inner,TAU,0,true);ctx.closePath();}
+      return;
+    }
     for(let g=0;g<gaps;g++){
-      const a0=h.gapAngle+g*step+h.gapSize/2,a1=h.gapAngle+(g+1)*step-h.gapSize/2;
+      const a0=angle+g*step+gap/2,a1=angle+(g+1)*step-gap/2;
+      if(a1<=a0)continue;
       ctx.moveTo(Math.cos(a0)*outer,Math.sin(a0)*outer);
       ctx.arc(0,0,outer,a0,a1);
-      ctx.arc(0,0,inner,a1,a0,true);
+      if(inner>0)ctx.arc(0,0,inner,a1,a0,true);
+      else ctx.lineTo(0,0);
       ctx.closePath();
     }
   }
@@ -2575,70 +2569,41 @@ function drawHazardBlade(ctx,h,bladeType,time,reduced,showBladeHitboxes){
     ctx.restore();
   }
 }
-function drawHazardArea(ctx,h,{warning,radius,tint,element,saintSlam,time,reduced}){
-  if(h.kind==='ring'&&Number.isFinite(h.from)&&Number.isFinite(h.to)){
-    const rIn=Math.min(h.from,h.to),rOut=Math.max(h.from,h.to),n=h.gapCount||1,gap=h.gapSize||0;
-    ctx.save();ctx.fillStyle=`rgba(${tint},.06)`;ctx.strokeStyle=`rgba(${tint},.22)`;ctx.lineWidth=1;
-    if(gap>0){
-      for(let i=0;i<n;i++){
-        const a0=(h.gapAngle||0)+i*TAU/n+gap/2,a1=(h.gapAngle||0)+(i+1)*TAU/n-gap/2;
-        if(a1<=a0)continue;
-        ctx.beginPath();ctx.arc(0,0,rOut,a0,a1);ctx.arc(0,0,rIn,a1,a0,true);ctx.closePath();ctx.fill();ctx.stroke();
-      }
-    }else{
-      ctx.beginPath();ctx.arc(0,0,rOut,0,TAU);ctx.moveTo(rIn,0);ctx.arc(0,0,rIn,TAU,0,true);ctx.fill();
-      ctx.beginPath();ctx.arc(0,0,rOut,0,TAU);ctx.stroke();
-      if(rIn>0){ctx.beginPath();ctx.arc(0,0,rIn,0,TAU);ctx.stroke();}
+function paintHazardGround(ctx,h,radius,{fill,edge,width=3,dashed=false,offset=0,charge=0}){
+  const reach=Math.max(h.r||0,(h.length||0)+(h.width||0),radius+(h.band||0)/2)+8;
+  skillZoneFx.pixelGround(ctx,reach,pixels=>{
+    hazardShape(pixels,h,radius);
+    pixels.fillStyle=fill;pixels.fill();
+    if(charge>0){
+      pixels.save();pixels.clip();pixels.rotate(h.angle);
+      pixels.fillStyle=edge;pixels.globalAlpha*=.42;
+      pixels.fillRect(0,-h.width/2,h.length*charge,h.width);
+      pixels.restore();
     }
-    ctx.restore();
-  }
+    pixels.setLineDash(dashed?[8,7]:[]);pixels.lineDashOffset=offset;
+    pixels.strokeStyle=edge;pixels.lineWidth=width;pixels.stroke();
+  });
+}
+function drawHazardArea(ctx,h,{warning,radius,tint,element,saintSlam,time,reduced}){
   if(warning){
     const total=Math.max(1,h.total||h.armIn),k=Math.max(0,Math.min(1,1-h.armIn/total));
     const warningEdge=element||(h.art==='rootBog'?'255,152,170':saintSlam?'255,222,130':h.harmful?'255,178,139':tint);
-    if(h.kind==='line'&&h.bar){
-      ctx.save();ctx.rotate(h.angle);
-      ctx.fillStyle=`rgba(${tint},.12)`;ctx.fillRect(0,-h.width/2,h.length,h.width);
-      ctx.fillStyle=`rgba(${tint},.46)`;ctx.fillRect(0,-h.width/2,h.length*k,h.width);
-      ctx.setLineDash([8,7]);ctx.lineDashOffset=reduced?0:-time/40;
-      ctx.strokeStyle=`rgba(${warningEdge},.9)`;ctx.lineWidth=2.5;ctx.strokeRect(0,-h.width/2,h.length,h.width);ctx.setLineDash([]);
-      ctx.restore();
-    }else if(h.kind==='ring'&&h.from>h.to){
-      // A closing ring already stands at its outermost radius while it warns,
-      // so the wall the player must slip through is visible from the start.
-      hazardShape(ctx,h,radius);
-      ctx.fillStyle=`rgba(${tint},${.1+.14*k})`;ctx.fill();
-      ringArcs(ctx,h,radius);
-      ctx.strokeStyle=`rgba(255,235,205,${.5+.4*k})`;ctx.lineWidth=2.5;ctx.stroke();
-      ringArcs(ctx,h,h.to);ctx.strokeStyle=`rgba(${tint},.25)`;ctx.lineWidth=1;ctx.stroke();
-    }else if(h.kind==='ring'){
-      ringArcs(ctx,h,radius);
-      ctx.setLineDash([8,7]);ctx.lineDashOffset=reduced?0:-time/40;
-      ctx.strokeStyle=`rgba(${warningEdge},${.55+.4*k})`;ctx.lineWidth=2.5;ctx.stroke();ctx.setLineDash([]);
-      ringArcs(ctx,h,h.to);ctx.strokeStyle=`rgba(${tint},.25)`;ctx.lineWidth=1;ctx.stroke();
-    }else if(h.kind==='ring'){
-    const pulse=reduced?.5:.5+.5*Math.sin(time/70);
-    if(radius>10){
-      ringArcs(ctx,h,radius-8);
-      ctx.strokeStyle=`rgba(${tint},${.28+.1*pulse})`;ctx.lineWidth=1.5;ctx.stroke();
+    paintHazardGround(ctx,h,radius,{
+      fill:`rgba(${tint},${h.harmful?.08+.20*k:.06+.10*k})`,
+      edge:`rgba(${warningEdge},${.6+.34*k})`,dashed:true,offset:reduced?0:-time/40,
+      charge:h.kind==='line'&&h.bar?k:0,
+    });
+    if(h.kind==='ring'&&h.from!==h.to){
+      paintHazardGround(ctx,h,h.to,{fill:`rgba(${tint},.035)`,edge:`rgba(${tint},.3)`,width:2,dashed:true});
     }
-    ringArcs(ctx,h,radius);
-    ctx.strokeStyle=h.harmful?`rgba(255,235,205,${.88+.1*pulse})`:`rgba(${tint},.85)`;ctx.lineWidth=h.harmful?3:2;ctx.stroke();
-  }else{
-      hazardShape(ctx,h,radius);
-      ctx.fillStyle=`rgba(${tint},${h.harmful?.06+.22*k:.05+.08*k})`;ctx.fill();
-      ctx.setLineDash([8,7]);ctx.lineDashOffset=reduced?0:-time/40;
-      ctx.strokeStyle=`rgba(${warningEdge},${.55+.4*k})`;ctx.lineWidth=2.5;ctx.stroke();ctx.setLineDash([]);
-      // Rings also outline where they will end up.
-      if(h.kind==='ring'){hazardShape(ctx,h,h.to);ctx.strokeStyle=`rgba(${tint},.25)`;ctx.lineWidth=1;ctx.stroke();}
+    if(h.bomb){
       // Arcing bomb drop animation from the thrower/porter into the landing circle.
-      if(h.bomb){
-        const sx=Number.isFinite(h.fromX)?h.fromX-h.x:0,sy=Number.isFinite(h.fromY)?h.fromY-h.y:-120;
-        const bx=sx*(1-k),by=sy*(1-k)-Math.sin(k*Math.PI)*95;
-        const bScale=.7+.45*Math.sin(k*Math.PI);
-        circle(ctx,bx,by+12,6*(1-.4*Math.sin(k*Math.PI)),'rgba(7,16,24,.35)');
-        circle(ctx,bx,by,8*bScale,'#3a3230','#ff9a5a',2);
-        circle(ctx,bx+3*bScale,by-6*bScale,3*bScale,'#fff2a6');
-      }
+      const sx=Number.isFinite(h.fromX)?h.fromX-h.x:0,sy=Number.isFinite(h.fromY)?h.fromY-h.y:-120;
+      const bx=sx*(1-k),by=sy*(1-k)-Math.sin(k*Math.PI)*95;
+      const bScale=.7+.45*Math.sin(k*Math.PI);
+      circle(ctx,bx,by+12,6*(1-.4*Math.sin(k*Math.PI)),'rgba(7,16,24,.35)');
+      circle(ctx,bx,by,8*bScale,'#3a3230','#ff9a5a',2);
+      circle(ctx,bx+3*bScale,by-6*bScale,3*bScale,'#fff2a6');
     }
   }else if(h.style==='poison'&&h.kind==='circle'){
     const fade=Math.min(1,Math.max(0,h.left/900));
@@ -2646,11 +2611,7 @@ function drawHazardArea(ctx,h,{warning,radius,tint,element,saintSlam,time,reduce
     const cloudRadius=circleRadius(h,-h.armIn);
     if(cloudRadius<=0)return false;
     const scale=cloudRadius/h.r;
-    const grad=ctx.createRadialGradient(0,0,cloudRadius*.15,0,0,cloudRadius);
-    grad.addColorStop(0,`rgba(150,85,200,${.26*fade})`);
-    grad.addColorStop(.75,`rgba(170,110,210,${.18*fade})`);
-    grad.addColorStop(1,`rgba(170,110,210,${.04*fade})`);
-    circle(ctx,0,0,cloudRadius,grad,`rgba(195,135,235,${.5*fade})`,1.6);
+    skillZoneFx.groundDisk(ctx,cloudRadius,`rgba(150,85,200,${.20*fade})`,`rgba(195,135,235,${.58*fade})`);
     {
       const seed=Math.abs(Math.round(h.x*13+h.y*7))%100;
       for(let i=0;i<(reduced?2:6);i++){
@@ -2662,18 +2623,11 @@ function drawHazardArea(ctx,h,{warning,radius,tint,element,saintSlam,time,reduce
     }
   }else if(h.style==='frost'&&h.kind==='circle'){
     const fade=Math.min(1,Math.max(0,h.left/900));
-    const grad=ctx.createRadialGradient(0,0,h.r*.15,0,0,h.r);
-    grad.addColorStop(0,`rgba(170,230,255,${.28*fade})`);
-    grad.addColorStop(.65,`rgba(145,215,255,${.16*fade})`);
-    grad.addColorStop(1,'rgba(145,215,255,0)');
-    circle(ctx,0,0,h.r,grad);
-    if(!reduced){
-      ctx.fillStyle=`rgba(235,250,255,${.5*fade})`;
-      const seed=(h.x*13+h.y*7)%100;
-      for(let i=0;i<3;i++){
-        const a=seed+i*2.1,d=h.r*(.28+i*.2);
-        ctx.fillRect(Math.cos(a)*d-1.5,Math.sin(a)*d-1.5,3,3);
-      }
+    skillZoneFx.groundDisk(ctx,h.r,`rgba(150,215,255,${.15*fade})`,`rgba(175,230,255,${.58*fade})`);
+    const seed=(h.x*13+h.y*7)%100;
+    for(let i=0;i<3;i++){
+      const a=seed+i*2.1,d=h.r*(.25+i*.19);
+      paintProcessedEffect(ctx,'art398',Math.cos(a)*d,Math.sin(a)*d,h.r*.46,-h.armIn+i*140,{reduced,alpha:.48*fade});
     }
   }else if(h.style==='chain'&&h.kind==='line'){
     const pulse=reduced?.5:.5+.5*Math.sin(time/60);
@@ -2690,18 +2644,17 @@ function drawHazardArea(ctx,h,{warning,radius,tint,element,saintSlam,time,reduce
   }else if(h.kind==='cone'&&h.sweep){
     const dur=Math.max(1,h.left-h.armIn),f=Math.max(0,Math.min(1,-h.armIn/dur));
     const a0=h.angle-h.spread/2,cur=a0+h.spread*(h.sweepReverse?1-f:f);
-    hazardShape(ctx,h,radius);
-    ctx.fillStyle=`rgba(${tint},.08)`;ctx.fill();
-    ctx.strokeStyle=`rgba(${tint},.4)`;ctx.lineWidth=1.2;ctx.stroke();
-    // The server hits only a 34° wedge centred on the sweep line (enemies.js
-    // hazardTouches); show that wedge solid and a faint wake behind it.
-    const half=17*Math.PI/180,back=h.sweepReverse?1:-1;
-    ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,h.length,Math.min(cur,cur+back*.65),Math.max(cur,cur+back*.65));ctx.closePath();
-    ctx.fillStyle=`rgba(${tint},.16)`;ctx.fill();
-    ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,h.length,cur-half,cur+half);ctx.closePath();
-    ctx.fillStyle=`rgba(${tint},.5)`;ctx.fill();
-    ctx.strokeStyle='rgba(255,240,210,.95)';ctx.lineWidth=3.5;
-    ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.cos(cur)*h.length,Math.sin(cur)*h.length);ctx.stroke();
+    const back=h.sweepReverse?1:-1;
+    skillZoneFx.pixelGround(ctx,h.length+6,pixels=>{
+      hazardShape(pixels,h,radius);
+      pixels.fillStyle=`rgba(${tint},.08)`;pixels.fill();
+      // The wake trails the 34° sector used by the server hit check.
+      hazardShape(pixels,{...h,angle:cur+back*.325,spread:.65},radius);
+      pixels.fillStyle=`rgba(${tint},.16)`;pixels.fill();
+      hazardShape(pixels,{...h,angle:cur,spread:34*Math.PI/180},radius);
+      pixels.fillStyle=`rgba(${tint},.36)`;pixels.fill();
+      pixels.strokeStyle='rgba(255,222,187,.9)';pixels.lineWidth=3;pixels.stroke();
+    });
   }else if(h.style==='fire'&&h.kind==='cone'){
     const fade=Math.min(1,Math.max(0,h.left/700)),pulse=reduced?.5:.5+.5*Math.sin(time/75);
     // Once armed the fire pours out of the mouth (the cone's tip) over 350ms.
@@ -2739,16 +2692,12 @@ function drawHazardArea(ctx,h,{warning,radius,tint,element,saintSlam,time,reduce
     }
   }else if(h.style==='fire'&&h.kind==='circle'){
     const fade=Math.min(1,Math.max(0,h.left/700)),pulse=reduced?.5:.5+.5*Math.sin(time/75);
-    const rad=h.kind==='circle'?h.r:h.length;
-    const grad=ctx.createRadialGradient(0,0,rad*.1,0,0,rad);
-    grad.addColorStop(0,`rgba(255,230,130,${(.42+.1*pulse)*fade})`);
-    grad.addColorStop(.55,`rgba(255,125,45,${(.3+.1*pulse)*fade})`);
-    grad.addColorStop(1,`rgba(200,50,20,${.06*fade})`);
-    hazardShape(ctx,h,radius);ctx.fillStyle=grad;ctx.fill();
+    const rad=h.r;
+    skillZoneFx.groundDisk(ctx,rad,`rgba(255,125,45,${(.19+.05*pulse)*fade})`,`rgba(255,166,90,${.68*fade})`);
     {
       const seed=Math.abs(Math.round(h.x*11+h.y*17))%100;
       for(let i=0;i<(reduced?2:5);i++){
-        const a=h.kind==='cone'?h.angle+((i%5)-2)*h.spread*.18:seed+i*1.26;
+        const a=seed+i*1.26;
         const d=rad*(.25+(i%3)*.22);
         paintProcessedEffect(ctx,'localFlame',Math.cos(a)*d,Math.sin(a)*d-8,32,time+i*70,{reduced,alpha:fade*.8});
       }
@@ -2758,22 +2707,15 @@ function drawHazardArea(ctx,h,{warning,radius,tint,element,saintSlam,time,reduce
     const fill=saintSlam?tint:'255,150,80';
     const edge=saintSlam?'#ffd96b':'#ffd699';
     const inner=saintSlam?'rgba(255,236,170,.7)':'rgba(255,230,180,.7)';
-    circle(ctx,0,0,h.r,`rgba(${fill},${.28+.18*pulse})`,edge,3);
+    skillZoneFx.groundDisk(ctx,h.r,`rgba(${fill},${.28+.18*pulse})`,edge);
     circle(ctx,0,0,h.r*(.65+.25*pulse),null,inner,2);
-  }else if(h.kind==='ring'){
-    const pulse=reduced?.5:.5+.5*Math.sin(time/70);
-    if(radius>10){
-      ringArcs(ctx,h,radius-8);
-      ctx.strokeStyle=`rgba(${tint},${.28+.1*pulse})`;ctx.lineWidth=1.5;ctx.stroke();
-    }
-    ringArcs(ctx,h,radius);
-    const edge=saintSlam?'255,232,160':'255,235,205';
-    ctx.strokeStyle=h.harmful?`rgba(${edge},${.88+.1*pulse})`:`rgba(${tint},.85)`;ctx.lineWidth=h.harmful?3:2;ctx.stroke();
   }else{
-    const pulse=reduced?.5:.5+.5*Math.sin(time/70);
-    hazardShape(ctx,h,radius);
-    ctx.fillStyle=h.harmful?`rgba(${tint},${.3+.12*pulse})`:`rgba(${tint},.14)`;ctx.fill();
-    ctx.strokeStyle=h.harmful?'rgba(255,230,200,.85)':`rgba(${tint},.45)`;ctx.lineWidth=h.harmful?2.2:1.2;ctx.stroke();
+    const pulse=reduced?.5:.5+.5*Math.sin(time/100);
+    const edge=element||(saintSlam?'255,232,160':h.harmful?'255,204,167':tint);
+    paintHazardGround(ctx,h.arrow?{...h,arrow:false}:h,radius,{
+      fill:`rgba(${tint},${h.harmful?.22+.08*pulse:.13})`,
+      edge:`rgba(${edge},${h.harmful?.86:.58})`,
+    });
   }
   return true;
 }

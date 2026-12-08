@@ -132,15 +132,18 @@
   // Tinted outline (dashed while arming) for zones that have no art of their own.
   function plain(q){
     const ctx=q.ctx,z=q.z,tint=q.L.tint||q.tint;
-    hazardShape(ctx,z);
-    if(z.armIn>0){
-      ctx.fillStyle=`rgba(${tint},.08)`;ctx.fill();
-      ctx.setLineDash([6,6]);ctx.lineDashOffset=q.reduced?0:-q.time/50;ctx.strokeStyle=`rgba(${tint},.7)`;ctx.lineWidth=1.4;ctx.stroke();ctx.setLineDash([]);
-    }else{
-      const pulse=q.reduced?.5:.5+.5*Math.sin(q.time/90);
-      ctx.fillStyle=`rgba(${tint},${z.support?.1:.16+.08*pulse})`;ctx.fill();
-      ctx.strokeStyle=`rgba(${tint},.8)`;ctx.lineWidth=1.6;ctx.stroke();
-    }
+    const reach=Math.max(q.r,(z.length||0)+(z.width||0))+6;
+    pixelGround(ctx,reach,pixels=>{
+      hazardShape(pixels,z);
+      if(z.armIn>0){
+        pixels.fillStyle=`rgba(${tint},.08)`;pixels.fill();
+        pixels.setLineDash([6,6]);pixels.lineDashOffset=q.reduced?0:-q.time/50;
+        pixels.strokeStyle=`rgba(${tint},.7)`;pixels.lineWidth=2.5;pixels.stroke();
+      }else{
+        pixels.fillStyle=`rgba(${tint},${z.support?.1:.2})`;pixels.fill();
+        pixels.strokeStyle=`rgba(${tint},.8)`;pixels.lineWidth=3;pixels.stroke();
+      }
+    });
     return true;
   }
   function plainRaw(q){return q.z.echo?standard(q):plain(q);}
@@ -311,8 +314,7 @@
     if(t.active<360)ringBurstDraw(q,{art:'emberBloom',rayW:4});
     const fade=Number.isFinite(z.left)?clamp(z.left/300):1;
     ctx.save();ctx.globalAlpha*=fade;
-    ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.fillStyle='rgba(255,104,40,.16)';ctx.fill();
-    arc(ctx,r,0,TAU,ink(.6),2);arc(ctx,r*.88,0,TAU,ink(.22),1);
+    groundDisk(ctx,r,'rgba(255,104,40,.16)',ink(.6));
     const count=reduced?6:16;
     for(let i=0;i<count;i++){
       const a=i*2.39996,d=r*Math.sqrt((i+.5)/count)*.9;
@@ -495,44 +497,59 @@
     return true;
   }
 
-  let iaidoBuffer;
+  let groundBuffer;
+  // Sample after the camera and aim transforms so the cells stay aligned to
+  // the screen. Only the clipped bounds of this effect use the scratch canvas.
+  function pixelGround(ctx,reach,paint){
+    const m=ctx.getTransform?.(),doc=ctx.canvas?.ownerDocument;
+    if(m&&doc&&!groundBuffer)groundBuffer=doc.createElement('canvas').getContext('2d');
+    if(!m||!groundBuffer){
+      ctx.save();
+      try{return paint(ctx);}finally{ctx.restore();}
+    }
+
+    const pixels=groundBuffer,buffer=pixels.canvas;
+    const cell=Math.max(1,Math.round(4*(doc.defaultView?.devicePixelRatio||1)));
+    const rx=reach*Math.hypot(m.a,m.c),ry=reach*Math.hypot(m.b,m.d);
+    const x=Math.max(0,Math.floor((m.e-rx)/cell))*cell;
+    const y=Math.max(0,Math.floor((m.f-ry)/cell))*cell;
+    const w=Math.ceil(Math.min(ctx.canvas.width-x,m.e+rx-x)/cell);
+    const h=Math.ceil(Math.min(ctx.canvas.height-y,m.f+ry-y)/cell);
+    if(w<=0||h<=0)return;
+    if(buffer.width<w||buffer.height<h){
+      buffer.width=Math.max(buffer.width,w);
+      buffer.height=Math.max(buffer.height,h);
+    }
+    pixels.setTransform(1,0,0,1,0,0);
+    pixels.clearRect(0,0,w,h);
+    pixels.setTransform(m.a/cell,m.b/cell,m.c/cell,m.d/cell,(m.e-x)/cell,(m.f-y)/cell);
+    pixels.save();
+    pixels.lineCap=ctx.lineCap;
+    try{paint(pixels);}finally{pixels.restore();}
+
+    ctx.save();
+    ctx.setTransform(1,0,0,1,0,0);
+    ctx.imageSmoothingEnabled=false;
+    ctx.drawImage(buffer,0,0,w,h,x,y,w*cell,h*cell);
+    ctx.restore();
+  }
+
+  function groundDisk(ctx,r,fill,edge){
+    if(!(r>0))return;
+    pixelGround(ctx,r+4,pixels=>{
+      pixels.beginPath();pixels.arc(0,0,r,0,TAU);
+      pixels.fillStyle=fill;pixels.fill();
+      pixels.strokeStyle=edge;pixels.lineWidth=3;pixels.stroke();
+    });
+  }
+
   function pixelIaido(drawShape){
     return function(q,frame){
-      const {ctx,z}=q,m=ctx.getTransform?.(),doc=ctx.canvas?.ownerDocument;
-      if(!m||!doc)return drawShape(q,frame);
-
-      if(!iaidoBuffer)iaidoBuffer=doc.createElement('canvas').getContext('2d');
-      if(!iaidoBuffer)return drawShape(q,frame);
-      const pixels=iaidoBuffer,buffer=pixels.canvas;
-      // Apply aim and camera transforms before sampling so the cells stay square
-      // and remain on the same screen grid as the camera moves.
-      const cell=Math.max(1,Math.round(4*(doc.defaultView?.devicePixelRatio||1)));
+      const z=q.z;
       const reach=z.kind==='line'
         ? Math.hypot(z.length||100,(z.width||60)/2)+26
         : q.r*1.18+12;
-      const rx=reach*Math.hypot(m.a,m.c),ry=reach*Math.hypot(m.b,m.d);
-      const x=Math.max(0,Math.floor((m.e-rx)/cell))*cell;
-      const y=Math.max(0,Math.floor((m.f-ry)/cell))*cell;
-      const w=Math.ceil(Math.min(ctx.canvas.width-x,m.e+rx-x)/cell);
-      const h=Math.ceil(Math.min(ctx.canvas.height-y,m.f+ry-y)/cell);
-      if(w<=0||h<=0)return;
-      if(buffer.width<w||buffer.height<h){
-        buffer.width=Math.max(buffer.width,w);
-        buffer.height=Math.max(buffer.height,h);
-      }
-      pixels.setTransform(1,0,0,1,0,0);
-      pixels.clearRect(0,0,w,h);
-      pixels.setTransform(m.a/cell,m.b/cell,m.c/cell,m.d/cell,(m.e-x)/cell,(m.f-y)/cell);
-      pixels.save();
-      pixels.lineCap=ctx.lineCap;
-      drawShape(Object.assign({},q,{ctx:pixels}),frame);
-      pixels.restore();
-
-      ctx.save();
-      ctx.setTransform(1,0,0,1,0,0);
-      ctx.imageSmoothingEnabled=false;
-      ctx.drawImage(buffer,0,0,w,h,x,y,w*cell,h*cell);
-      ctx.restore();
+      return pixelGround(q.ctx,reach,pixels=>drawShape(Object.assign({},q,{ctx:pixels}),frame));
     };
   }
 
@@ -654,8 +671,11 @@
   }
 
   function sanctuaryCircle(q){
-    const ctx=q.ctx,t=q.t,r=q.r,reduced=q.reduced;
-      const green=a=>`rgba(105,232,160,${a})`,spin=reduced?0:t.active/11000;
+    pixelGround(q.ctx,q.r+6,ctx=>sanctuaryGlyphs(ctx,q.r,q.reduced?0:q.t.active/11000));
+  }
+
+  function sanctuaryGlyphs(ctx,r,spin){
+      const green=a=>`rgba(105,232,160,${a})`;
       arc(ctx,r,0,TAU,green(.55),2);arc(ctx,r*.9,0,TAU,green(.3),1);
       ctx.save();ctx.rotate(spin);
       for(let triangle=0;triangle<2;triangle++){
@@ -681,23 +701,27 @@
   }
 
   function gardenCircle(q,banner){
-    const ctx=q.ctx,t=q.t,r=q.r,ink=q.ink,reduced=q.reduced,paintFx=q.paintFx;
-      arc(ctx,r,0,TAU,ink(.45),2);arc(ctx,r*.86,0,TAU,ink(.2),1);
-      const spin=reduced?0:t.active/4000;
+    const {ctx,t,r,ink,reduced,paintFx}=q;
+    groundDisk(ctx,r,ink(.065),ink(.55));
+    if(banner){
+      if(!paintFx?.(ctx,'warBannerWave',0,-22,76,t.active,{reduced})){
+        pixelGround(ctx,54,pixels=>{
+          line(pixels,0,14,0,-45,ink(.95),4);
+          pixels.beginPath();pixels.moveTo(0,-45);pixels.lineTo(35,-35);pixels.lineTo(0,-23);
+          pixels.closePath();pixels.fillStyle=ink(.65);pixels.fill();
+        });
+      }
+      return;
+    }
+    const spin=reduced?0:t.active/4000;
+    pixelGround(ctx,r+4,pixels=>{
       for(let i=0;i<12;i++){
-        const a=i*TAU/12+spin;line(ctx,Math.cos(a)*r*.92,Math.sin(a)*r*.92,Math.cos(a)*r*.98,Math.sin(a)*r*.98,ink(.65),2);
+        const a=i*TAU/12;
+        line(pixels,Math.cos(a)*r*.88,Math.sin(a)*r*.88,Math.cos(a)*r*.96,Math.sin(a)*r*.96,ink(.65),3);
       }
-      if(!banner){
-        line(ctx,0,0,Math.cos(spin)*r*.5,Math.sin(spin)*r*.5,ink(.45),2);
-        line(ctx,0,0,Math.sin(spin)*r*.28,-Math.cos(spin)*r*.28,ink(.65),3);
-      }else if(banner){
-        if(!paintFx?.(ctx,'warBannerWave',0,-22,76,t.active,{reduced})){
-          line(ctx,0,14,0,-45,ink(.95),4);
-          ctx.beginPath();ctx.moveTo(0,-45);ctx.lineTo(35,-35);ctx.lineTo(0,-23);ctx.closePath();ctx.fillStyle=ink(.65);ctx.fill();
-        }
-      }else{
-        line(ctx,-14,0,14,0,ink(.75),5);line(ctx,0,-14,0,14,ink(.75),5);
-      }
+      line(pixels,0,0,Math.cos(spin)*r*.48,Math.sin(spin)*r*.48,ink(.5),3);
+      line(pixels,0,0,Math.sin(spin)*r*.26,-Math.cos(spin)*r*.26,ink(.65),4);
+    });
   }
 
   function mirrorShieldCircle(q,concave){
@@ -762,10 +786,8 @@
 
   function stormTrailCircle(q){
     const ctx=q.ctx,z=q.z,r=q.r,ink=q.ink;
-      // A plain ground patch: soft fill with a thin solid edge, fading out over its life.
-      const life=clamp(z.left/600);
-      ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.fillStyle=ink(.16*life);ctx.fill();
-      arc(ctx,r,0,TAU,ink(.45*life),1.5);
+    const life=clamp(z.left/600);
+    groundDisk(ctx,r,ink(.16*life),ink(.55*life));
   }
 
   function blinkCircle(q){
@@ -1590,17 +1612,11 @@
       ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,br,0,TAU);ctx.fill();
     }
     ctx.restore();
-    arc(ctx,r,0,TAU,q.ink(.22),1.2);
+    groundDisk(ctx,r,q.ink(.06),q.ink(.42));
     for(let i=0;i<5;i++){
       const a=i*2.39996,d=r*Math.sqrt((i+.5)/5)*.8;
       q.paintFx?.(ctx,'poisonBubble',Math.cos(a)*d,Math.sin(a)*d,r*.5,(t.active+i*170)%400,{reduced:q.reduced});
     }
-  }
-  function glowDot(q){
-    const ctx=q.ctx,r=q.r,life=clamp(q.z.left/600);
-    const g=ctx.createRadialGradient(0,0,0,0,0,r);
-    g.addColorStop(0,'rgba(255,255,240,'+(.8*life).toFixed(3)+')');g.addColorStop(.45,q.ink(.45*life));g.addColorStop(1,q.ink(0));
-    ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.fill();
   }
   function glowLine(q,f){
     const ctx=q.ctx,len=f.len,w=f.w,life=clamp(q.z.left/600);
@@ -1787,7 +1803,7 @@
     const left=key==='art460'&&z.every>0?Math.min(z.left,z.every-age):z.left;
     if(!paintFx?.(ctx,key,0,0,q.r*2,age,{left,reduced}))return false;
     // The original range indicator stays visible through sparse closing frames.
-    arc(ctx,q.r,0,TAU,q.ink(z.look==='miniRing'?.65:.32),1.5);
+    groundDisk(ctx,q.r,'transparent',q.ink(z.look==='miniRing'?.65:.32));
     return true;
   }
   // Returns false only when the zone has no registered look.
@@ -2094,7 +2110,7 @@
     const sanctuary=q.z.look==='sereneSanctuary';
     const size=q.r*96/43;
     if(q.paintFx?.(q.ctx,'sereneYardFields',0,0,size,q.t.active,{reduced:q.reduced,alpha:sanctuary?.84:.65})){
-      arc(q.ctx,q.r,0,TAU,q.ink(sanctuary?.56:.36),1.5);
+      groundDisk(q.ctx,q.r,'transparent',q.ink(sanctuary?.56:.36));
     }else if(sanctuary)sanctuaryCircle(q);
     else gardenCircle(q,false);
   })});
@@ -2326,8 +2342,7 @@
   def('sawSkate',{draw:circleOnly(sawCircle)});
   def('bladeVortex',{draw:circleOnly(vortexCircle)});
   def('endlessTrail',{draw:circleOnly(q=>{
-    glowDot(q);
-    arc(q.ctx,q.r,0,TAU,q.ink(.28),1);
+    groundDisk(q.ctx,q.r,q.ink(.10),q.ink(.40));
   })});
   def('shadowSoul',{tint:VIOLET,draw:circleOnly(q=>{
     spiritCircle(q,1);
@@ -2338,9 +2353,7 @@
   def('poisonCloud',{tint:'170,120,220',draw:circleOnly(poisonCloud)});
   def('brinkRoar',{tint:'255,140,120',draw:circleOnly(instantDisc)});
   def('exhaustRing',{tint:'190,170,255',draw:circleOnly(q=>{
-    const {ctx,r,ink}=q;
-    ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.fillStyle=ink(.11);ctx.fill();
-    arc(ctx,r,0,TAU,ink(.65),2);
+    groundDisk(q.ctx,q.r,q.ink(.11),q.ink(.65));
   })});
 
   // 검벽: the straight wall body matches the active collision strip.
@@ -2403,6 +2416,6 @@
     }
     ctx.restore();
   }
-  const api={timing,draw,wall,topAura,flames,LOOKS};
+  const api={timing,draw,wall,topAura,flames,pixelGround,groundDisk,LOOKS};
   if(typeof module!=='undefined')module.exports=api;else window.skillZoneFx=api;
 }());

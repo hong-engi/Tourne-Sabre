@@ -51445,5 +51445,127 @@
       "renderer": "frontend/src/mapdraw.js",
       "connected": true
     }
+  },
+  {
+    "id": "696-sanctuary-ground",
+    "name": "수호 성역 · 회복과 방어 장판",
+    "asset_type": "effect",
+    "priority": "B",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 1200,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1152,
+      1152
+    ],
+    "source_scale": 6,
+    "sources": [
+      "frontend/src/skillZoneFx.js · sanctuary",
+      "backend/src/game/skillEngine.js"
+    ],
+    "art_references": [
+      "knight.png",
+      "skills/sanctuary.png",
+      "effects/621-serene-yard-fields.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "skills/sanctuary.png",
+        "label": "수호 성역",
+        "role": "style"
+      },
+      {
+        "path": "effects/621-serene-yard-fields.png",
+        "label": "고요한 뜰 · 바닥 픽셀 밀도",
+        "role": "style"
+      }
+    ],
+    "reference_context": "반경 160의 회복·방어 영역입니다. 성역 아이콘의 연녹색과 청백색을 따릅니다. 가장자리 안쪽에 작은 수호 룬 여섯 묶음과 드문 빛 조각을 놓습니다. 중앙 절반에는 기사와 적이 보여야 하므로 거의 비워 둡니다. 고요한 뜰은 픽셀 밀도만 참고하고 꽃이나 시계 문양은 가져오지 않습니다.",
+    "reason": "회전하는 삼각형과 직선 문양을 성역 고유의 룬과 작은 회복 입자로 바꿉니다.",
+    "frames_description": [
+      "가장자리의 여섯 룬과 작은 빛 조각이 보이는 기본 상태.",
+      "서로 마주 보는 룬 두 쌍에 작은 연녹색 빛이 켜짐.",
+      "빛이 다른 룬으로 이어지며 청백색 픽셀이 짧게 밝아짐.",
+      "룬 자리와 외형은 그대로 두고 밝기가 기본 상태로 돌아감."
+    ],
+    "prompt": "prompts/696-sanctuary-ground.txt",
+    "reference": "references/696-sanctuary-ground.png",
+    "status": "미제작"
+  },
+  {
+    "id": "697-time-garden-ground",
+    "name": "시간 정원 · 감속과 재사용 대기시간 회복 장판",
+    "asset_type": "effect",
+    "priority": "B",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 1200,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1152,
+      1152
+    ],
+    "source_scale": 6,
+    "sources": [
+      "frontend/src/skillZoneFx.js · timeGarden",
+      "backend/src/game/skillEngine.js"
+    ],
+    "art_references": [
+      "knight.png",
+      "skills/time-garden.png",
+      "effects/391-augment-chrono-field-loop.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "플레이어 기사",
+        "role": "caster"
+      },
+      {
+        "path": "skills/time-garden.png",
+        "label": "시간 정원",
+        "role": "style"
+      },
+      {
+        "path": "effects/391-augment-chrono-field-loop.png",
+        "label": "시간 왜곡 · 차가운 시간 효과",
+        "role": "style"
+      }
+    ],
+    "reference_context": "반경 220의 정원입니다. 고정된 시계 조각과 그 사이를 잇는 낮은 서리 덩굴을 둘레 안쪽에 둡니다. 빙청색과 청록색을 주로 쓰고 조각 하나당 밝은 픽셀을 소량만 둡니다. 바닥과 발밑이 보이도록 중앙을 대부분 비웁니다. 시곗바늘, 큰 원 테두리, 풀밭 배경은 만들지 않습니다.",
+    "reason": "두 바늘과 선 눈금을 시간 정원 고유의 얼어 있는 덩굴과 시계 조각으로 보강합니다.",
+    "frames_description": [
+      "고정된 시계 조각과 서리 덩굴 표면이 보이는 기본 상태.",
+      "한 시계 조각이 밝아지고 인접한 잎 끝에 빛이 붙음.",
+      "같은 둘레의 다음 조각과 잎 끝이 밝아짐.",
+      "빛이 원래 밝기로 돌아오며 처음 프레임과 부드럽게 이어짐."
+    ],
+    "prompt": "prompts/697-time-garden-ground.txt",
+    "reference": "references/697-time-garden-ground.png",
+    "status": "미제작"
   }
 ]
