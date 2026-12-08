@@ -9,5 +9,5 @@ export const swordSkinArt = {
   skin_astral_eclipse: { url: astralEclipseUrl, guardRow: 46 },
   skin_prism_kaleidoscope: { url: prismKaleidoscopeUrl, guardRow: 51, hueShift: true },
   skin_hellfire_obsidian: { url: hellfireObsidianUrl, guardRow: 47 },
-  skin_gilded_aegis: { url: gildedAegisUrl, guardRow: 47 },
+  skin_gilded_aegis: { url: gildedAegisUrl, guardRow: 44 },
 };

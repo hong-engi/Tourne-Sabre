@@ -51367,8 +51367,8 @@
       "sabre.png",
       "weapons/307-swordsaint-sword.png"
     ],
-    "reference_context": "기본 사브르와 종루의 검성 검의 크기와 비례를 참고했습니다.",
-    "reason": "업적 검에 전용 실루엣을 부여해 작은 전투 화면과 로비에서 구분합니다.",
+    "reference_context": "장착 중이던 기존 스킨은 소재와 색 참고로 사용했습니다. 24×64 셀과 기준 길이에 맞춰 새 실루엣으로 제작했습니다.",
+    "reason": "흑요석과 용암 균열을 유지하고, 한쪽에 큰 갈고리 톱니가 있는 톱날검으로 바꿉니다.",
     "frames_description": [
       "검끝이 위, 손잡이가 아래를 향하는 세로 검 한 자루. 회전과 길이 조절은 게임에서 처리합니다."
     ],
@@ -51381,8 +51381,8 @@
       "fixer": "fixer/694-skin-hellfire-obsidian.png",
       "output": "processed/694-skin-hellfire-obsidian.png",
       "force_step": 30,
-      "visible_colors": 16,
-      "notes": "불투명 영역 기준으로 자르고 24×64 중앙 배치. 최대 16색, 디더링 없음, 이진 알파."
+      "visible_colors": 9,
+      "notes": "원본 알파를 180에서 이진화한 뒤 Fixer full 모드. 점유 영역을 자르고 24×64 중앙 배치. 톱니 끝의 계단과 연결을 5픽셀 보정. 디더링 없음, 이진 알파, 팔레트 PNG."
     },
     "runtime": {
       "key": "skin_hellfire_obsidian",
@@ -51410,8 +51410,8 @@
       64
     ],
     "source_request_size": [
-      724,
-      2172
+      768,
+      2048
     ],
     "sources": [
       "frontend/src/swordSkinArt.js",
@@ -51422,8 +51422,8 @@
       "sabre.png",
       "weapons/307-swordsaint-sword.png"
     ],
-    "reference_context": "기본 사브르와 종루의 검성 검의 크기와 비례를 참고했습니다.",
-    "reason": "업적 검에 전용 실루엣을 부여해 작은 전투 화면과 로비에서 구분합니다.",
+    "reference_context": "장착 중이던 기존 스킨은 소재와 색 참고로 사용했습니다. 24×64 셀과 기준 길이에 맞춰 새 실루엣으로 제작했습니다.",
+    "reason": "밝은 금속과 남색 손잡이를 유지하고, 열린 고리형 가드가 있는 레이피어로 바꿉니다.",
     "frames_description": [
       "검끝이 위, 손잡이가 아래를 향하는 세로 검 한 자루. 회전과 길이 조절은 게임에서 처리합니다."
     ],
@@ -51435,9 +51435,9 @@
       "source": "sources/695-skin-gilded-aegis.png",
       "fixer": "fixer/695-skin-gilded-aegis.png",
       "output": "processed/695-skin-gilded-aegis.png",
-      "force_step": 33,
-      "visible_colors": 12,
-      "notes": "불투명 영역 기준으로 자르고 24×64 중앙 배치. 최대 16색, 디더링 없음, 이진 알파."
+      "force_step": 32,
+      "visible_colors": 14,
+      "notes": "원본 알파를 180에서 이진화한 뒤 Fixer full 모드. 점유 영역을 자르고 24×64 중앙 배치. 레이피어 끝을 뾰족하게 다듬고 축소 후에도 보이도록 칼날의 단면을 2–4픽셀로 보정. 디더링 없음, 이진 알파, 팔레트 PNG."
     },
     "runtime": {
       "key": "skin_gilded_aegis",
