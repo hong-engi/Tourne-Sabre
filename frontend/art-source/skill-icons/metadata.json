@@ -248,34 +248,33 @@
     }
   },
   "twinBlade": {
-    "cols": 48,
-    "rows": 48,
-    "step_x": 26.125,
-    "step_y": 26.125,
+    "cols": 46,
+    "rows": 46,
+    "step_x": 22.2609,
+    "step_y": 22.2609,
     "consensus": "forced",
     "confidence": "medium",
     "source_size": [
-      1254,
-      1254
+      1024,
+      1024
     ],
     "content_size": [
       38,
-      37
+      36
     ],
     "native_size": [
       40,
       40
     ],
-    "visible_colors": 13,
+    "visible_colors": 15,
     "alpha": [
       0,
       255
     ],
     "file": "twin-blade.png",
     "options": {
-      "force_step": 26.125
-    },
-    "restored_from": "revisions/twin-blade-v1/asset.png"
+      "force_step": 22.26086956521739
+    }
   },
   "turret": {
     "cols": 48,

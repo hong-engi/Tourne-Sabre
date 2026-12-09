@@ -64,7 +64,7 @@ const NORMAL_QUIPS = [
   '황금 개체는 퇴근이 빠릅니다.',
   '위급할 땐 칼끝보다 발끝이 먼저입니다.',
   // 게임 팁: 수치가 바뀌어도 틀리지 않도록 규칙만 적는다.
-  '팁: 스킬은 알아서 시전되고, 주문만 D와 F로 씁니다.',
+  '팁: 스킬은 알아서 시전되고, 주문은 칸에 표시된 키로 써요.',
   '팁: 돌진 베기는 이동 방향으로 무적 돌진하며 적을 베어냅니다.',
   '팁: 돌진 베기는 돌진하는 동안 무적이고 칼날 피해가 두 배입니다.',
   '팁: 주문 자동 시전은 설정에서 켤 수 있습니다.',
@@ -154,7 +154,7 @@ function buildDifficultyRows() {
   const base = PVE_DIFFICULTIES.normal;
   const baseDrop = DIFFICULTY_DROPS.normal;
   const sealTotal = drop =>
-    [2, 2, 3, 3].reduce((sum, b) => sum + (drop.bossSealFixed != null ? drop.bossSealFixed : b + (drop.bossSealBonus || 0)), 0)
+    [1, 1, 2, 2].reduce((sum, b) => sum + (drop.bossSealFixed != null ? drop.bossSealFixed : b + (drop.bossSealBonus || 0)), 0)
     + 4 * (1 + (drop.elitePackSealBonus || 0));
   const essenceTotal = drop =>
     drop.bossEssenceByIndex.reduce((a, b) => a + b, 0) + 4 * (drop.elitePackEssenceChance || 0);

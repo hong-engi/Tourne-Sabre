@@ -38,11 +38,11 @@ const methods={
       const dx=ctx.pos.x-ctx.origin.x,dy=ctx.pos.y-ctx.origin.y,len=Math.hypot(dx,dy);
       if (len>20) this.addZone(Object.assign({},ctx,{dx:dx/len,dy:dy/len,pos:{x:ctx.origin.x,y:ctx.origin.y}}),'twinEndBlink',{look:'swordLine',shape:'line',at:'self',len,w:v.width,every:100,ticks:Math.round(v.durationMs/100),last:v.durationMs,once:true,power:v.linePower,tag:'cord'},{aug:true});
     }
-    if (skill==='dash'&&own.houndDash) this.batch33Hound(ctx);
+    if (skill==='blink'&&own.houndDash) this.batch33Hound(ctx);
   },
   // 사냥개 돌진: after the dash lands, up to maxExtra nearest enemies get a follow-up lunge.
   batch33Hound(ctx){
-    const {player,id,sk,now,dx,dy,origin}=ctx,v=V.houndDash,dash=def('dash');
+    const {player,id,sk,now,dx,dy,origin}=ctx,v=V.houndDash,dash=def('blink');
     const reach=rules.dashReach(origin.x,origin.y,dx,dy,this.mode,dash.distance*ctx.mod.momentum);
     let at={x:origin.x+dx*reach,y:origin.y+dy*reach};
     const seen=new Set(),targets=[];

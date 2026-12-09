@@ -161,7 +161,7 @@
 }
 
 .meta-branch-header-title {
-  font: 700 17px/1.1 var(--font-pixel);
+  font: 700 21px/1.1 var(--font-pixel);
   letter-spacing: 1px;
 }
 
@@ -179,9 +179,9 @@
   z-index: 5;
 }
 
-.branch-power { --b-color: #f5c97a; --b-dim: #665029; --b-bg: #17120a; }
-.branch-tempo { --b-color: #6ee7b7; --b-dim: #26614d; --b-bg: #0a1914; }
-.branch-fortune { --b-color: #d8b4fe; --b-dim: #543578; --b-bg: #140d1f; }
+.branch-power { --b-color: #f5c97a; --b-dim: #665029; --b-bg: #17120a; --b-owned: #facc15; --b-available: #cda51b; --b-available-bg: #221f0c; --b-owned-bg: #26200b; }
+.branch-tempo { --b-color: #6ee7b7; --b-dim: #26614d; --b-bg: #0a1914; --b-owned: #34d399; --b-available: #1e9e70; --b-available-bg: #0c241b; --b-owned-bg: #102e23; }
+.branch-fortune { --b-color: #d8b4fe; --b-dim: #543578; --b-bg: #140d1f; --b-owned: #c084fc; --b-available: #9356d6; --b-available-bg: #1e122e; --b-owned-bg: #26163b; }
 
 .meta-node-btn {
   --node-fill: var(--b-bg);
@@ -252,23 +252,27 @@
 }
 
 .meta-node-btn.is-available {
-  --node-fill: #221f0c;
-  --node-ring: #facc15;
-  --node-ring2: #facc15;
-  color: #fef08a;
+  --node-fill: var(--b-available-bg);
+  --node-ring: var(--b-available);
+  --node-ring2: var(--node-ring);
+  color: var(--node-ring);
+}
+
+.meta-node-btn.is-available .pixel-disc-seg:not(.is-inner) {
+  --seg-empty: var(--b-available);
 }
 
 .meta-node-btn.is-owned {
-  --node-fill: #142b22;
-  --node-ring: var(--b-color);
-  --node-ring2: var(--b-color);
-  color: var(--b-color);
+  --node-fill: var(--b-owned-bg);
+  --node-ring: var(--b-owned);
+  --node-ring2: var(--node-ring);
+  color: var(--node-ring);
 }
 
 .meta-node-btn.is-max {
   --node-fill: var(--b-color);
-  --node-ring: #ffffff;
-  --node-ring2: #ffffff;
+  --node-ring: var(--b-owned);
+  --node-ring2: var(--node-ring);
   color: #061014;
 }
 
@@ -287,7 +291,7 @@
   text-shadow: 1px 1px 0 #000;
 }
 
-.meta-node-anchor.is-available .meta-node-meta { color: #fde047; }
+.meta-node-anchor.is-available .meta-node-meta { color: var(--b-available); }
 .meta-node-anchor.is-owned .meta-node-meta,
 .meta-node-anchor.is-max .meta-node-meta { color: var(--b-color); }
 
@@ -598,7 +602,7 @@
   justify-content: space-between;
   align-items: baseline;
   padding-bottom: 6px;
-  font: 700 13px/1 var(--font-pixel);
+  font: 700 16px/1 var(--font-pixel);
   color: #c9b98a;
   letter-spacing: 1px;
   background-image: linear-gradient(90deg, #91b4a055 50%, transparent 0);
@@ -607,7 +611,7 @@
   background-position: bottom left;
 }
 
-.contract-count { font: 700 12px/1 var(--font-pixel-sm); color: #fde68a; }
+.contract-count { font: 700 15px/1 var(--font-pixel-sm); color: #fde68a; }
 
 .contract-inventory-list {
   display: flex;
@@ -652,8 +656,8 @@
 .contract-row-hex > svg:not(.pixel-disc) { position: relative; }
 
 .contract-row-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-.contract-row-name { font: 700 12px/1.1 var(--font-pixel); color: #b7c6c2; }
-.contract-row-pct { font: 10px/1 var(--font-pixel-sm); color: #6b7f7c; }
+.contract-row-name { font: 700 15px/1.1 var(--font-pixel); color: #b7c6c2; }
+.contract-row-pct { font: 13px/1 var(--font-pixel-sm); color: #6b7f7c; }
 
 .contract-row-pip { flex: 0 0 8px; width: 8px; height: 8px; background: #1b2a33; box-shadow: 0 0 0 2px #0d171e; }
 
@@ -672,10 +676,10 @@
 }
 
 .contract-detail-head { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; margin-bottom: 6px; }
-.contract-detail-name { font: 700 13px/1.2 var(--font-pixel); color: var(--c-color); }
-.contract-detail-state { font: 10px/1 var(--font-pixel-sm); color: #94a3b8; white-space: nowrap; }
-.contract-detail-desc { margin: 0; font: 11px/1.45 var(--font-pixel-sm); color: #cbd5e1; }
-.contract-detail-pct { margin: 6px 0 0; font: 700 11px/1 var(--font-pixel-sm); color: #fde68a; }
+.contract-detail-name { font: 700 16px/1.2 var(--font-pixel); color: var(--c-color); }
+.contract-detail-state { font: 12px/1 var(--font-pixel-sm); color: #94a3b8; white-space: nowrap; }
+.contract-detail-desc { margin: 0; font: 14px/1.45 var(--font-pixel-sm); color: #cbd5e1; }
+.contract-detail-pct { margin: 6px 0 0; font: 700 14px/1 var(--font-pixel-sm); color: #fde68a; }
 
 .contract-clear-btn { align-self: stretch; padding: 8px 10px; }
 
@@ -728,9 +732,9 @@
   text-shadow: 2px 2px 0 #000;
 }
 
-.contract-core-tier { font: 700 11px/1 var(--font-pixel); color: #c9b98a; letter-spacing: 1px; }
-.contract-core-pct { font: 700 26px/1 var(--font-pixel); color: #fde68a; }
-.contract-core-sub { font: 10px/1 var(--font-pixel-sm); color: #8d8466; }
+.contract-core-tier { font: 700 14px/1 var(--font-pixel); color: #c9b98a; letter-spacing: 1px; }
+.contract-core-pct { font: 700 32px/1 var(--font-pixel); color: #fde68a; }
+.contract-core-sub { font: 13px/1 var(--font-pixel-sm); color: #8d8466; }
 .contract-core-gauge { display: block; width: 64px; height: 4px; margin-top: 2px; background: #241f12; }
 .contract-core-gauge > span { display: block; height: 100%; background: #facc15; }
 
@@ -792,8 +796,8 @@
   pointer-events: none;
   text-shadow: 1px 1px 0 #000;
 }
-.contract-socket-name { font: 700 11px/1.1 var(--font-pixel); color: #7d8f8c; }
-.contract-socket-pct { font: 10px/1 var(--font-pixel-sm); color: #5b6b69; }
+.contract-socket-name { font: 700 14px/1.1 var(--font-pixel); color: #7d8f8c; }
+.contract-socket-pct { font: 13px/1 var(--font-pixel-sm); color: #5b6b69; }
 .contract-socket-anchor.is-on .contract-socket-name { color: var(--c-color); }
 .contract-socket-anchor.is-on .contract-socket-pct { color: #fde68a; }
 
@@ -830,7 +834,8 @@
 
 .meta-heart-empty { --heart-core: #879ab7; --heart-ray: #566c8b; --heart-spark: #415574; }
 .meta-heart-fill { --heart-core: #b8965a; --heart-ray: #7a6a48; --heart-spark: #4a4334; }
-.meta-heart.is-lit .meta-heart-fill { --heart-core: #fff6d6; --heart-ray: #f5d27a; --heart-spark: #e8b85a; }
+.meta-heart.is-available .meta-heart-fill { --heart-core: var(--meta-node-available); }
+.meta-heart.is-lit .meta-heart-fill { --heart-core: var(--meta-node-owned); --heart-ray: #f5d27a; --heart-spark: #e8b85a; }
 .meta-heart.is-lit .meta-heart-star { filter: drop-shadow(0 0 6px rgba(245, 210, 122, 0.55)); }
 
 .meta-heart-core { fill: var(--heart-core); }
@@ -894,7 +899,7 @@
   gap: 6px;
 }
 
-.meta-branch-header-title { font-size: 12px; letter-spacing: 0; }
+.meta-branch-header-title { font-size: 15px; letter-spacing: 0; }
   .meta-node-popover { --meta-popover-half: 110px; padding: 8px 10px; }
   .meta-bottom-bar { gap: 6px; padding: 6px 10px; }
 }
@@ -919,25 +924,25 @@
   gap: 6px;
 }
 
-.meta-branch-header-title { font-size: 10px; }
+.meta-branch-header-title { font-size: 13px; }
   .meta-branch-emblem { width: 12px; height: 12px; }
 }
 
 /* 좁거나 낮은 화면: 계약판도 스크롤 없이 한 화면에 담는다. */
 @media (max-width: 860px), (max-height: 560px) {
   .contract-inventory { flex-basis: 196px; gap: 6px; padding: 8px; }
-  .contract-inventory-head { padding-bottom: 4px; font-size: 11px; letter-spacing: 0; }
+  .contract-inventory-head { padding-bottom: 4px; font-size: 13px; letter-spacing: 0; }
   .contract-inventory-list { gap: 2px; }
   .contract-row { gap: 6px; padding: 3px 4px; }
   .contract-row-hex { flex-basis: 22px; width: 22px; height: 22px; }
   .contract-row-hex > svg { scale: 0.74; }
   .contract-row-text { gap: 1px; }
-  .contract-row-name { font-size: 11px; }
-  .contract-row-pct { font-size: 9px; }
+  .contract-row-name { font-size: 13px; }
+  .contract-row-pct { font-size: 11px; }
   .contract-detail { min-height: 0; padding: 6px 8px; }
   .contract-detail-head { margin-bottom: 3px; }
-  .contract-detail-desc { font-size: 10px; line-height: 1.35; }
-  .contract-detail-pct { margin-top: 3px; font-size: 10px; }
+  .contract-detail-desc { font-size: 12px; line-height: 1.35; }
+  .contract-detail-pct { margin-top: 3px; font-size: 12px; }
   .contract-clear-btn { padding: 6px 8px; }
   .contract-core, .contract-socket-anchor { scale: 0.7; }
 }
@@ -956,3 +961,8 @@
 @media (orientation: portrait) and (max-width: 400px) {
   .contract-core, .contract-socket-anchor { scale: 0.62; }
 }
+
+/* 하단 재화 표시: 글자와 아이콘을 크게 */
+.meta-bottom-bar .shard-counter { gap: 18px; font-size: 18px; }
+.meta-bottom-bar .shard-counter-item { gap: 8px; }
+.meta-bottom-bar .shard-counter-item > img { width: 24px; height: 24px; }

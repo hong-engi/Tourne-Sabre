@@ -1,4 +1,13 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
+import {API_ORIGIN} from './apiConfig';
+import {FEEDBACK_ENABLED} from './buildFlags';
+
+let activeMemoKeyHandler = null;
+if (typeof window !== 'undefined') {
+  window.addEventListener('keydown', e => {
+    if (activeMemoKeyHandler) activeMemoKeyHandler(e);
+  }, true);
+}
 
 export function isMemoShortcut(e) {
   return e.code === 'KeyT' && !e.ctrlKey && !e.metaKey && !e.altKey
@@ -53,18 +62,21 @@ export default function PauseMemo({onSave, onClose, augments = [], context}) {
     if (textRef.current) onClose();
   }, [save, onClose]);
 
-  // Handle Esc before an underlying augment picker can close.
+  // Handle Esc before an underlying augment picker or modal can close.
   useEffect(() => {
     const onKey = e => {
       const esc = e.key === 'Escape' || e.code === 'Escape';
       if (!esc && !isMemoShortcut(e)) return;
+      e.stopImmediatePropagation();
       e.stopPropagation();
       if (esc && e.isComposing) return;
       e.preventDefault();
       if (!e.repeat) close();
     };
-    window.addEventListener('keydown', onKey, true);
-    return () => window.removeEventListener('keydown', onKey, true);
+    activeMemoKeyHandler = onKey;
+    return () => {
+      if (activeMemoKeyHandler === onKey) activeMemoKeyHandler = null;
+    };
   }, [close]);
 
   useEffect(() => {
@@ -75,7 +87,7 @@ export default function PauseMemo({onSave, onClose, augments = [], context}) {
     };
   }, []);
 
-  return <div className="augment-overlay pause-memo-overlay" role="dialog" aria-modal="true" aria-label="플레이 메모">
+  return <div className="augment-overlay pause-memo-overlay playtest-memo-overlay" role="dialog" aria-modal="true" aria-label="플레이 메모">
     <div className="augment-panel pause-memo">
       <div className="augment-header" style={{display:'block'}}>
         <h2>플레이테스트 메모</h2>
@@ -109,4 +121,34 @@ export default function PauseMemo({onSave, onClose, augments = [], context}) {
       {status && <p className="pause-memo-status" role="status">{status}</p>}
     </div>
   </div>;
+}
+
+async function saveStandaloneMemo(text, {screenshot, ...ctx} = {}) {
+  const res = await fetch(`${API_ORIGIN}/map/player/lab/memo`, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(screenshot ? {text, ctx, screenshot} : {text, ctx}),
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+}
+
+export function StandaloneMemoHost() {
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    if (!FEEDBACK_ENABLED || open) return;
+    const onKeyDown = e => {
+      if (e.defaultPrevented || e.repeat || !isMemoShortcut(e)) return;
+      e.preventDefault();
+      setOpen(true);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open]);
+
+  if (!FEEDBACK_ENABLED || !open) return null;
+  const tab = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('tab') : null;
+  const screen = tab ? `lab:${tab}` : 'lab';
+  return <PauseMemo context={{screen}} onSave={saveStandaloneMemo} onClose={() => setOpen(false)}/>;
 }

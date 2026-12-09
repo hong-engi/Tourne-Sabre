@@ -67,6 +67,7 @@ function attachGameplay(io, { reconnectGraceMs = RECONNECT_GRACE_MS, allowDpsPra
         const record = existing || playerdb.addSync(payload);
         socket.data.pid = record._id;
         if (!existing) {
+          if (!payload?.rejoin && !dps && !record.tutorial) progression.startOriginRun(record);
           runtime.createPveArena(record._id, record.difficulty);
           if (dps) {
             if (repeat) {
@@ -84,10 +85,12 @@ function attachGameplay(io, { reconnectGraceMs = RECONNECT_GRACE_MS, allowDpsPra
             else if (!repeat) progression.ensureOfferSync(record._id);
           } else {
             const startingAugments = rules.PVE_DIFFICULTIES[record.difficulty].startingAugments;
-            if (startingAugments && !record.tutorial && !payload.rejoin) {
-              record.bonusAugments = startingAugments;
-              progression.ensureOfferSync(record._id);
-              record.choosingAugment = !!record.augmentOffer;
+            if (!record.tutorial) {
+              if (!payload.rejoin && startingAugments) record.bonusAugments = (record.bonusAugments || 0) + startingAugments;
+              if (startingAugments || record.originBlessings.includes('originSpecialist')) {
+                progression.ensureOfferSync(record._id);
+                record.choosingAugment = !!record.augmentOffer;
+              }
             }
             playLog.start(record, now);
           }

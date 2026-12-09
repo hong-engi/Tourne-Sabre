@@ -21,7 +21,7 @@ const ACHIEVEMENT_CATEGORIES = [
 ];
 
 const ACHIEVEMENT_TIERS = {
-  bronze: { id: 'bronze', name: '동', color: '#cd7f32' },
+  bronze: { id: 'bronze', name: '동', color: '#c88a55' },
   silver: { id: 'silver', name: '은', color: '#cbd5e1' },
   gold: { id: 'gold', name: '금', color: '#facc15' },
   transcendent: { id: 'transcendent', name: '초월', color: '#d6a2ff' },
@@ -336,8 +336,8 @@ const ACHIEVEMENTS = [
     },
     "reward": {
       "shards": 40,
-      "seals": 3,
-      "essences": 2,
+      "seals": 2,
+      "essences": 1,
       "coins": 0,
       "titleId": null,
       "skinId": null
@@ -363,8 +363,8 @@ const ACHIEVEMENTS = [
     },
     "reward": {
       "shards": 40,
-      "seals": 3,
-      "essences": 2,
+      "seals": 2,
+      "essences": 1,
       "coins": 0,
       "titleId": null,
       "skinId": null
@@ -444,7 +444,7 @@ const ACHIEVEMENTS = [
       }
     },
     "reward": {
-      "shards": 40,
+      "shards": 65,
       "seals": 3,
       "essences": 2,
       "coins": 0,
@@ -471,7 +471,7 @@ const ACHIEVEMENTS = [
       }
     },
     "reward": {
-      "shards": 40,
+      "shards": 65,
       "seals": 3,
       "essences": 2,
       "coins": 0,
@@ -498,7 +498,7 @@ const ACHIEVEMENTS = [
       }
     },
     "reward": {
-      "shards": 40,
+      "shards": 65,
       "seals": 3,
       "essences": 2,
       "coins": 0,
@@ -534,9 +534,9 @@ const ACHIEVEMENTS = [
       }
     },
     "reward": {
-      "shards": 80,
-      "seals": 2,
-      "essences": 2,
+      "shards": 120,
+      "seals": 4,
+      "essences": 3,
       "coins": 1,
       "titleId": "title_boss_slayer",
       "skinId": "skin_crimson_sovereign"
@@ -561,9 +561,9 @@ const ACHIEVEMENTS = [
       }
     },
     "reward": {
-      "shards": 55,
-      "seals": 0,
-      "essences": 0,
+      "shards": 75,
+      "seals": 1,
+      "essences": 1,
       "coins": 0,
       "titleId": "title_untouchable",
       "skinId": null
@@ -591,7 +591,7 @@ const ACHIEVEMENTS = [
       "shards": 20,
       "seals": 0,
       "essences": 0,
-      "coins": 0,
+      "coins": 1,
       "titleId": null,
       "skinId": null
     },
@@ -672,7 +672,7 @@ const ACHIEVEMENTS = [
       "shards": 30,
       "seals": 1,
       "essences": 0,
-      "coins": 0,
+      "coins": 1,
       "titleId": null,
       "skinId": null
     },
@@ -806,10 +806,10 @@ const ACHIEVEMENTS = [
       }
     },
     "reward": {
-      "shards": 40,
-      "seals": 0,
-      "essences": 0,
-      "coins": 0,
+      "shards": 65,
+      "seals": 1,
+      "essences": 1,
+      "coins": 1,
       "titleId": null,
       "skinId": null
     },
@@ -833,9 +833,9 @@ const ACHIEVEMENTS = [
       }
     },
     "reward": {
-      "shards": 60,
-      "seals": 1,
-      "essences": 2,
+      "shards": 120,
+      "seals": 2,
+      "essences": 3,
       "coins": 1,
       "titleId": "title_endless_blade",
       "skinId": "skin_astral_eclipse"
@@ -1108,9 +1108,9 @@ const ACHIEVEMENTS = [
       }
     },
     "reward": {
-      "shards": 60,
-      "seals": 1,
-      "essences": 1,
+      "shards": 120,
+      "seals": 2,
+      "essences": 2,
       "coins": 1,
       "titleId": "title_grand_theorist",
       "skinId": null
@@ -1288,13 +1288,14 @@ const ACHIEVEMENTS = [
       "target": 2,
       "filters": {
         "mode": "pve",
+        "difficultyIn": ["normal", "hard", "super-hard", "hell"],
         "activeContractsMin": 1
       }
     },
     "reward": {
-      "shards": 45,
-      "seals": 0,
-      "essences": 0,
+      "shards": 60,
+      "seals": 1,
+      "essences": 1,
       "coins": 0,
       "titleId": null,
       "skinId": null
@@ -1316,13 +1317,14 @@ const ACHIEVEMENTS = [
       "target": 2,
       "filters": {
         "mode": "pve",
+        "difficultyIn": ["normal", "hard", "super-hard", "hell"],
         "activeContractsMin": 3
       }
     },
     "reward": {
-      "shards": 50,
-      "seals": 0,
-      "essences": 1,
+      "shards": 80,
+      "seals": 1,
+      "essences": 2,
       "coins": 0,
       "titleId": null,
       "skinId": null
@@ -1375,6 +1377,7 @@ const ACHIEVEMENTS = [
       "target": 4,
       "filters": {
         "mode": "pve",
+        "difficultyIn": ["normal", "hard", "super-hard", "hell"],
         "activeContractsAll": [
           "bossOnePlusOne",
           "dualVariant",
@@ -1386,7 +1389,7 @@ const ACHIEVEMENTS = [
       }
     },
     "reward": {
-      "shards": 70,
+      "shards": 120,
       "seals": 1,
       "essences": 2,
       "coins": 2,
@@ -1416,7 +1419,7 @@ const ACHIEVEMENTS = [
       "shards": 20,
       "seals": 0,
       "essences": 0,
-      "coins": 0,
+      "coins": 1,
       "titleId": null,
       "skinId": null
     },
@@ -1602,7 +1605,7 @@ const ACHIEVEMENTS = [
     "hidden": false,
     "scope": "lifetime",
     "name": "완성된 계보",
-    "description": "성흔 {text=35종} 노드를 모두 1단계 이상 해금합니다.",
+    "description": "성흔 노드를 {text=35종 이상} 해금합니다.",
     "condition": {
       "metric": "meta.unlockedNodeCount",
       "op": "gte",
@@ -1610,10 +1613,10 @@ const ACHIEVEMENTS = [
       "filters": {}
     },
     "reward": {
-      "shards": 45,
-      "seals": 0,
-      "essences": 1,
-      "coins": 0,
+      "shards": 90,
+      "seals": 1,
+      "essences": 2,
+      "coins": 1,
       "titleId": null,
       "skinId": null
     },
@@ -1777,13 +1780,14 @@ const ACHIEVEMENTS = [
       "target": "gatekeeper",
       "filters": {
         "mode": "pve",
+        "difficultyIn": ["normal", "hard", "super-hard", "hell"],
         "activeContractsIncludes": "bossOnePlusOne"
       }
     },
     "reward": {
-      "shards": 25,
-      "seals": 0,
-      "essences": 0,
+      "shards": 80,
+      "seals": 1,
+      "essences": 2,
       "coins": 0,
       "titleId": null,
       "skinId": null

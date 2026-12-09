@@ -2,7 +2,7 @@
 // EnemyArena.makeBig; rollVariant picks it or one of these. The client reads
 // `variant` and draws the tint and particles itself.
 const {worldLimit,AUGMENT_VALS,modifiers,stats}=require('../../../frontend/src/gameRules');
-const {anyContract,addPlate}=require('./contracts');
+const {CONTRACT_FX,anyContract,addPlate}=require('./contracts');
 const V=AUGMENT_VALS;
 const bestiary=require('./bestiary');
 const {clampArenaPoint}=require('../../../frontend/src/arenaGeometry');
@@ -27,7 +27,9 @@ const VARIANTS={
   split:  {chance:.02,hp:1.3,xp:1,minChildren:2,maxChildren:4,childR:.7,childHp:.35,childXp:.35,spread:26,escapeSpeed:360,invulnMs:450},
   shadow: {chance:.02,hp:1.2,xp:1.8,every:4000,hideMs:1200,hideSpeed:1.5},
   rift:   {chance:.02,hp:1.2,xp:1.8,every:3600,jitter:1000,warnMs:600,near:170,far:290,tearDelay:700,tearR:70,tearDamage:12,warpNear:300,warpFar:1000,warpCooldownMs:1000},
-  shield: {chance:.02,hp:1.3,xp:1.8,taken:.7,arcDeg:120,turnDeg:90,alignDeg:15,alignBeatMs:200},
+  shield: {chance:.02,hp:1.3,xp:1.8,taken:.7,arcDeg:90,turnDeg:90,alignDeg:15,alignBeatMs:200},
+  gravity:{chance:.02,hp:1.35,xp:2.0,speed:.9,minThreat:15,every:4500,jitter:600,pullWarnMs:750,pullMs:600,pullR:170,pullForce:380,blastWarnMs:500,blastMs:180,blastR:95,blastDamage:14,deathWarnMs:900,deathMs:600,deathR:130,deathPullForce:320},
+  aegis:  {chance:.02,hp:1.25,xp:2.0,minThreat:20,range:280,maxLinks:2,taken:.55,cooldownMs:5500,warnMs:650,lanceLength:340,lanceWidth:24,lanceMs:180,lanceDamage:15},
   // Rolled on its own, so effects that raise other variants' share never change it.
   // 황금: alternates its own attack (up to attackMs, until one attack ends) with fleeing for fleeMs.
   golden: {chance:.01,hp:.8,xp:5,lifeMs:8000,flee:2.2,minSpeed:300,attackMs:3000,fleeMs:2200,separate:true},
@@ -41,7 +43,9 @@ const POOL=KINDS.filter(k=>!VARIANTS[k].separate);
 const NO_SPLIT=new Set(['splitter','mite','egg','banner','bomber','bannerFlag']);
 const NO_GOLD=new Set(['bomber']);
 const NO_SHIELD=new Set(['shellback','valveKnight']);
-const SERVER_KEYS=['secondVariantNextAt','variantNextAt','goldMode','goldModeUntil','goldAttacked','swiftWarnUntil','swiftDashUntil','swiftDashAngle','tearAt','tearX','tearY','tamedBurnUntil','tamedBurnAt','tamedBurnBy','tamedBurnDamage','goldShotAt','goldShotTarget','goldNextShotAt'];
+const NO_GRAVITY=new Set(['knotstump','magnet','bomber','splitter','mite']);
+const NO_AEGIS=new Set(['knotstump','banner','mender','splitter','mite']);
+const SERVER_KEYS=['secondVariantNextAt','variantNextAt','goldMode','goldModeUntil','goldAttacked','swiftWarnUntil','swiftDashUntil','swiftDashAngle','tearAt','tearX','tearY','tamedBurnUntil','tamedBurnAt','tamedBurnBy','tamedBurnDamage','goldShotAt','goldShotTarget','goldNextShotAt','gravStage','gravAt','gravBlastAt','gravX','gravY','aegisCdUntil','aegisFlashUntil','aegisRetaliate'];
 const PLAIN_ATTACKERS=new Set(['spitter','charger']);
 const TAMED_TIME_FIELDS=['until','nextAttackAt','variantNextAt','hiddenUntil','riftAt','riftDoneAt','blockFlashUntil'];
 
@@ -70,12 +74,15 @@ function fits(kind,e){
   if (kind==='split') return !NO_SPLIT.has(e.type);
   if (kind==='golden') return !NO_GOLD.has(e.type);
   if (kind==='shield') return !NO_SHIELD.has(e.type);
+  if (kind==='gravity') return !TYPES[e.type]?.fixed&&!NO_GRAVITY.has(e.type);
+  if (kind==='aegis') return !TYPES[e.type]?.fixed&&!NO_AEGIS.has(e.type);
   return true;
 }
 
 const methods={
   rollVariant(e,now=this.lastTime??0){
     if (!this.variantsAllowed()||!e||e.tier||e.part||e.parentId||TYPES[e.type].fixed) return e;
+    const isEasy=this.difficulty==='easy';
     const chance=this.pveRules.variantChance;
     const goldenRoll=this.random();
     let goldenChance=VARIANTS.golden.chance;
@@ -87,25 +94,29 @@ const methods={
         if (p&&p.hp>0&&p.meta&&p.meta.enabled) {
           if ((p.meta.goldenChanceBonus||0)>maxBonus) maxBonus=p.meta.goldenChanceBonus;
           if (!allowedVariants&&Array.isArray(p.meta.unlockedVariants)) allowedVariants=p.meta.unlockedVariants;
-          if (p.meta.activeContracts&&p.meta.activeContracts.indexOf('dualVariant')>=0) dualContract=true;
+          if (!isEasy&&p.meta.activeContracts&&p.meta.activeContracts.indexOf('dualVariant')>=0) dualContract=true;
         }
       }
       goldenChance+=maxBonus;
     }
     if (allowedVariants&&allowedVariants.length===0) return e;
     const canGolden=!allowedVariants||allowedVariants.indexOf('golden')>=0;
+    const dualSecondChance=CONTRACT_FX.dualVariant?.secondVariantChance??0.35;
     if (canGolden&&goldenRoll<goldenChance&&fits('golden',e)) {
       this.applyVariant(e,'golden',now);
-      if (dualContract&&this.random()<0.35) {
-        const secondary=POOL.filter(kind=>kind!=='swift'&&fits(kind,e)&&(!allowedVariants||allowedVariants.includes(kind)));
+      if (dualContract&&this.random()<dualSecondChance) {
+        const threat=this.threatLevel??1;
+        const secondary=POOL.filter(kind=>kind!=='swift'&&kind!=='aegis'&&threat>=(VARIANTS[kind].minThreat||0)&&fits(kind,e)&&(!allowedVariants||allowedVariants.includes(kind)));
         if (secondary.length) this.applyVariant(e,secondary[Math.floor(this.random()*secondary.length)],now,true);
       }
-      if (anyContract(this.lastPlayers,'steelArmor')) addPlate(e);
+      if (!isEasy&&anyContract(this.lastPlayers,'steelArmor')) addPlate(e);
       return e;
     }
     if (chance!=null) {
-      if (chance===0||this.random()>=chance) return e;
-      const pool=POOL.filter(kind=>fits(kind,e)&&(!allowedVariants||allowedVariants.indexOf(kind)>=0));
+      const effectiveChance=dualContract&&chance>0?Math.min(1,chance+(CONTRACT_FX.dualVariant?.bonusVariantChance||0)):chance;
+      if (effectiveChance===0||this.random()>=effectiveChance) return e;
+      const threat=this.threatLevel??1;
+      const pool=POOL.filter(kind=>fits(kind,e)&&threat>=(VARIANTS[kind].minThreat||0)&&(!allowedVariants||allowedVariants.indexOf(kind)>=0));
       const weight=pool.reduce((total,kind)=>total+VARIANTS[kind].chance,(!allowedVariants||allowedVariants.indexOf('big')>=0)?GIANT.chance:0);
       if (!weight) return e;
       let roll=this.random()*weight;
@@ -115,8 +126,8 @@ const methods={
         if (roll<0) {picked=kind;break;}
       }
       const res=picked?this.applyVariant(e,picked,now):this.makeBig(e,1);
-      if (dualContract&&(picked||res.big)&&this.random()<0.35) {
-        const pool2=pool.filter(k=>k!==picked);
+      if (dualContract&&(picked||res.big)&&this.random()<dualSecondChance) {
+        const pool2=pool.filter(k=>k!==picked&&!(picked==='gravity'&&k==='rift')&&!(picked==='rift'&&k==='gravity')&&!(picked==='aegis'&&k==='shield')&&!(picked==='shield'&&k==='aegis'));
         if (pool2.length) {
           const second=pool2[Math.floor(this.random()*pool2.length)];
           this.applyVariant(res,second,now,true);
@@ -145,7 +156,8 @@ const methods={
     e.xp=this.variantXp(e.xp,e.xp*v.xp);
     if (v.r) e.r=Math.round(e.r*v.r*10)/10;
     if (v.speed) e.speedScale=(e.speedScale||1)*v.speed;
-    if (kind==='shadow'||kind==='rift'||kind==='swift'||kind==='toxic'||kind==='frost') e[secondary?'secondVariantNextAt':'variantNextAt']=now+(v.every||v.dashEvery||v.puffEvery||0)*.5+this.random()*(v.jitter||800);
+    if (kind==='shadow'||kind==='rift'||kind==='swift'||kind==='toxic'||kind==='frost'||kind==='gravity') e[secondary?'secondVariantNextAt':'variantNextAt']=now+(v.every||v.dashEvery||v.puffEvery||0)*.5+this.random()*(v.jitter||800);
+    if (kind==='aegis') e.aegisLinkIds=[];
     if (kind==='golden') {e.variantUntil=now+v.lifeMs;e.goldMode='flee';e.goldModeUntil=now+v.fleeMs*.5;}
     if (kind==='shield') e.shieldAngle=Number.isFinite(e.facing)?e.facing:0;
     return e;
@@ -275,6 +287,57 @@ const methods={
       fleeGolden(this.mode,e,c,speed);
       return true;
     }
+    if (kind==='gravity') {
+      const hasFrenzy=e.variant==='frenzy'||e.secondVariant==='frenzy';
+      if (e.gravStage==='pull') {
+        if (now>=e.gravBlastAt) {
+          this.addHazard(e,{kind:'circle',x:e.gravX,y:e.gravY,r:v.blastR,armAt:now+v.blastWarnMs,until:now+v.blastWarnMs+v.blastMs,
+            damage:Math.round(v.blastDamage*(e.power||1)),blast:true,style:'gravity'});
+          e.gravStage=null;
+          const every=hasFrenzy?Math.round(v.every*VARIANTS.frenzy.windup):v.every;
+          e[nextAt]=now+v.blastWarnMs+every+this.random()*v.jitter;
+        }
+        return false;
+      }
+      if (now>=e[nextAt]&&e.phase==='hunt') {
+        e.gravStage='pull';
+        e.gravX=Math.round(e.x);e.gravY=Math.round(e.y);
+        const warnCut=hasFrenzy?Math.round(v.pullWarnMs*VARIANTS.frenzy.windup):v.pullWarnMs;
+        e.gravAt=now+warnCut;
+        e.gravBlastAt=e.gravAt+v.pullMs;
+        this.addHazard(e,{kind:'circle',x:e.gravX,y:e.gravY,r:v.pullR,armAt:now+v.pullWarnMs,until:now+v.pullWarnMs+v.pullMs,
+          damage:0,effect:'pull',force:v.pullForce,style:'gravity'});
+      }
+      return false;
+    }
+    if (kind==='aegis') {
+      const range=v.range*attackRange(e),hasFrenzy=e.variant==='frenzy'||e.secondVariant==='frenzy';
+      const prevIds=e.aegisLinkIds||[];
+      let linkedDied=false;
+      for (const pid of prevIds) {
+        const prev=this.byId(pid);
+        if (!prev||prev.hp<=0) {linkedDied=true;break;}
+      }
+      const candidates=[];
+      for (const o of this.enemies) {
+        if (o===e||o.hp<=0||o.part||o.tier||o.spawnUntil>now||TYPES[o.type]?.fixed) continue;
+        const d=Math.hypot(o.x-e.x,o.y-e.y);
+        if (d<=range) candidates.push({id:o.id,d});
+      }
+      candidates.sort((a,b)=>a.d-b.d);
+      e.aegisLinkIds=candidates.slice(0,v.maxLinks).map(x=>x.id);
+      if ((linkedDied||e.aegisRetaliate)&&now>=(e.aegisCdUntil||0)&&c.p) {
+        e.aegisRetaliate=false;
+        e.aegisCdUntil=now+(hasFrenzy?v.cooldownMs*.5:v.cooldownMs);
+        e.aegisFlashUntil=now+280;
+        const angle=Math.atan2(c.p.y-e.y,c.p.x-e.x);
+        this.addHazard(e,{kind:'line',x:e.x,y:e.y,angle,length:v.lanceLength,width:v.lanceWidth,
+          armAt:now+v.warnMs,until:now+v.warnMs+v.lanceMs,damage:Math.round(v.lanceDamage*(e.power||1)),style:'aegis'});
+      } else {
+        e.aegisRetaliate=false;
+      }
+      return false;
+    }
     return false;
   },
   variantDamage(e,amount,info,now){
@@ -305,6 +368,10 @@ const methods={
     if (kind==='toxic') {
       this.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:v.cloudR,growMs:v.cloudGrowMs,armAt:now+v.flaskMs,until:now+v.flaskMs+v.cloudMs,
         damage:this.toxicDamage(e.power),tick:true,tickMs:250,poison:true,flask:true,variantOrigin:'toxic'});
+    } else if (kind==='gravity') {
+      // Collapse well on death: pulls players inward with no damage.
+      this.addHazard(e,{kind:'circle',x:Math.round(e.x),y:Math.round(e.y),r:v.deathR,armAt:now+v.deathWarnMs,until:now+v.deathWarnMs+v.deathMs,
+        damage:0,effect:'pull',force:v.deathPullForce,style:'gravity',survivesOwner:true});
     } else if (kind==='split'&&!e.splitChild) {
       const who=(this.lastPlayers||[])[0]||null;
       let awayA=who?Math.atan2(e.y-who.y,e.x-who.x):(e.angle||0);
@@ -340,6 +407,16 @@ const methods={
       speedScale:variant?.speed||1,power:e.power||1,nextAttackAt:now+v.attackEvery,
       shieldAngle:e.shieldAngle,hitAt:new Map(),
       variantNextAt:variant?.every?now+variant.every*.5+this.random()*(variant.jitter||800):undefined});
+  },
+  originRecruit(e,owner,now){
+    const v=V.originRecruit,ownerId=String(owner._id);
+    this.tamedVariants=this.tamedVariants.filter(a=>a.hp>0&&a.until>now);
+    const owned=this.tamedVariants.filter(a=>a.owner===ownerId&&a.originRecruit);
+    if(owned.length>=v.max)return;
+    const hpmax=Math.max(1,Math.round(e.hpmax*v.hpScale));
+    this.tamedVariants.push({id:`tamed-${++this.sequence}`,_id:`decoy-tamed-${this.sequence}`,decoy:true,tamed:true,originRecruit:true,owner:ownerId,type:e.type,
+      x:e.x,y:e.y,r:e.r,hp:hpmax,hpmax,vx:0,vy:0,angle:e.angle||0,phase:'hunt',until:now+v.durationMs,
+      speedScale:1,power:1,nextAttackAt:now+(V.anomalyTamer?.attackEvery||1000),hitAt:new Map()});
   },
   damageTamedVariant(ally,amount,now,source={}){
     if (ally.hp<=0||ally.until<=now||!(amount>0)||ally.hiddenUntil>now) return;
@@ -440,7 +517,7 @@ const methods={
       if (kind==='shield') this.variantTick(ally,{dt,now,nx:dx/(dist||1),ny:dy/(dist||1),slow:1});
       if (kind==='shadow') this.variantTick(ally,{dt,now});
       if (kind==='rift'&&this.stepTamedRift(ally,!following&&target,now)) continue;
-      let speed=TYPES[ally.type].speed*ally.speedScale*this.variantSpeed(ally,now)*this.summonSpeedMult(mod,sk,now);
+      let speed=TYPES[ally.type].speed*ally.speedScale*(kind?this.variantSpeed(ally,now):1)*this.summonSpeedMult(mod,sk,now);
       if (kind==='golden') speed*=twist.flee;
       if (following) speed=Math.max(speed,Math.hypot(owner.vx||0,owner.vy||0));
       const move=Math.max(0,Math.min(speed*dt,dist-stopAt)),fraction=move/(dist||1);
@@ -451,9 +528,9 @@ const methods={
       const touch=Math.hypot(target.x-ally.x,target.y-ally.y);
       if (touch<=stopAt+1&&now>=ally.nextAttackAt) {
         const base=stats(owner.lv||1,owner.augments,owner.difficulty,owner.mode==='pvp').damage*mod.damageScale;
-        const amount=base*v.attackPower*ally.power*this.summonDamageMult(mod,sk,now,target,ally.owner);
+        const amount=base*(ally.originRecruit?1:v.attackPower)*ally.power*this.summonDamageMult(mod,sk,now,target,ally.owner);
         const landed=this.damageEnemy(target,Math.max(1,Math.round(amount)),ally.owner,
-          {nx:dx/(dist||1),ny:dy/(dist||1),flags:{aug:'anomalyTamer',fromX:ally.x,fromY:ally.y}},now);
+          {nx:dx/(dist||1),ny:dy/(dist||1),flags:{aug:ally.originRecruit?'originRecruit':'anomalyTamer',fromX:ally.x,fromY:ally.y}},now);
         if (landed>0&&target.hp>0) {
           if (kind==='fire') this.tamedBurn(ally,target,now);
           if (kind==='frost') this.applyStatus(target,{slow:[twist.slowFactor,twist.slowMs]},now,ally.owner,0);

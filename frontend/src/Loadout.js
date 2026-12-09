@@ -8,7 +8,7 @@ const {SKILLS,SPELLS,DEFAULT_SKILLS,DEFAULT_SPELLS,validSkills,validSpells}=requ
 const STORAGE_KEY='tourne-sabre-loadout';
 const AUTOCAST_KEY='tourne-sabre-autocast';
 export const DEFAULT_LOADOUT={skills:DEFAULT_SKILLS,spells:DEFAULT_SPELLS};
-export const DEFAULT_AUTOCAST={KeyQ:false,KeyW:false,KeyE:false,KeyR:false,KeyD:false,KeyF:false};
+export const DEFAULT_AUTOCAST={KeyQ:false,KeyW:false,KeyE:false,KeyR:false,KeyD:false,KeyF:false,KeyS:false,KeyA:false};
 export function loadLoadout() {
   try {
     const saved=JSON.parse(window.localStorage.getItem(STORAGE_KEY)||'null');
@@ -90,7 +90,7 @@ export default function Loadout({loadout,onChange,disabled,showSpells=true,autoC
   return <div className="loadout">
     {showSpells&&<>
       <div className="loadout-label" id="loadout-label">주문 <span>· PvP 주문 선택</span></div>
-      <div className="loadout-slots" role="group" aria-labelledby="loadout-label">{SLOTS.map((slot,i)=>{
+      <div className="loadout-slots" role="group" aria-labelledby="loadout-label">{SLOTS.slice(0,6).map((slot,i)=>{
         if (!slot.spell) return null;
         const def=defAt(loadout,i),automatic=!!autoCast?.[slot.code];
         return <button type="button" key={slot.code} className={`loadout-slot${slot.spell?' loadout-spell':''}`} disabled={disabled}

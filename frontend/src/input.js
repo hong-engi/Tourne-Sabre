@@ -1,6 +1,6 @@
-// Skills auto-cast, so the game only listens to D/F. The Labs still cast
+// Skills auto-cast, so the game only listens to D/F/S/A. The Labs still cast
 // skills by hand on Q/W/E/R.
-const GAME_CODES = new Set(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyD','KeyF']);
+const GAME_CODES = new Set(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyD','KeyF','KeyS','KeyA']);
 export const LAB_CODES = new Set([...GAME_CODES,'KeyQ','KeyW','KeyE','KeyR']);
 export function bindGameInput(target, isPlaying, onSkill, codes = GAME_CODES) {
   const keys = {};

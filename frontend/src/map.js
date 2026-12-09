@@ -236,7 +236,7 @@ class MapState {
     if(this.rejoining||!player||player.dps||player.hp<=0||!this.hasLiveSocket())return;
     this.rejoining=true;
     try{
-      const res=await this.emitWithAck('player:join',{...compactPlayerJoin(player),augments:[...(player.augments||[])],bonusAugments:player.bonusAugments||0,focusedSkill:player.focusedSkill,rejoin:true});
+      const res=await this.emitWithAck('player:join',{...compactPlayerJoin(player),augments:[...(player.augments||[])],bonusAugments:player.bonusAugments||0,focusedSkill:player.focusedSkill,originBlessings:player.originBlessings,originSpecialistSkill:player.originSpecialistSkill,originReviveUsed:player.originReviveUsed,rejoin:true});
       if(res&&res.ok&&this.activePlayer===player){
         this.playerList=res.players||this.playerList;
         if(res.player)this.applyRecord(player,res.player);
@@ -296,13 +296,15 @@ class MapState {
       if (row.spells) player.spells=row.spells;
       if (row.focusedSkill!==undefined) player.focusedSkill=row.focusedSkill;
       player.augmentOffer=row.augmentOffer||null;
+      player.originBlessings=row.originBlessings||[];
+      player.originSpecialistSkill=row.originSpecialistSkill||null;
       const max=modifiers(player.augments).thrustCharges;
       if(player.skills&&max!==previousMax)player.skills.charges=Math.min(max,player.skills.charges+Math.max(0,max-previousMax));
     }
     player.skipped=row.skipped||0;
     player.lostAugments=row.lostAugments||[];
     player.devoured=row.devoured||[];player.goldenKills=row.goldenKills||0;
-    setExtras(player.augments,{skipped:player.skipped,lost:player.lostAugments,devoured:player.devoured,goldenKills:player.goldenKills,meta:META.compileMeta(player.runMetaState||getMetaState(),!player.tutorial&&!player.dps?.settings?.disableMeta)});
+    setExtras(player.augments,{skipped:player.skipped,lost:player.lostAugments,devoured:player.devoured,goldenKills:player.goldenKills,meta:META.compileMeta(player.runMetaState||getMetaState(),!player.tutorial&&!player.dps?.settings?.disableMeta),originBlessings:player.originBlessings||[],originSpecialistSkill:player.originSpecialistSkill||null});
     if(row.difficulty!==undefined||row.hard!==undefined)player.difficulty=normalizeDifficulty(row.difficulty??row.hard);
     const nextHpmax=stats(player.lv,player.augments,player.difficulty,player.mode==='pvp').hpmax;
     // If an in-flight server snapshot predates a local level-up, preserve the
@@ -313,6 +315,12 @@ class MapState {
     // Keep the expiry on the local clock so the bubble disappears on time even when no new record arrives.
     player.shieldEndsAt=player.shield>0?performance.now()+(row.shieldUntil-this.serverNow()):0;
     player.reviveUsed=row.reviveUsed;player.invulnerableUntil=row.invulnerableUntil;
+    player.sleepUntil=row.sleepUntil||0;
+    if(player.skills){
+      const nowServer=this.serverNow();
+      player.skills.sleepUntil=row.sleepUntil>nowServer?performance.now()+(row.sleepUntil-nowServer):0;
+    }
+    player.originReviveUsed=!!row.originReviveUsed;
     if(row.shieldBreakAt>(player.shieldBreakAt||0))player.shieldBreakAt=row.shieldBreakAt;
     player.hpmax=nextHpmax;
     const previousBonus=player.bonusAugments||0;

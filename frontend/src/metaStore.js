@@ -2,7 +2,6 @@
 // Guests keep data in localStorage; signed-in accounts sync via /account/currencies and /account/meta/*.
 const {
   FIRST_KILL_BOSSES,
-  FIRST_KILL_BOUNTY,
   emptyWallet,
   emptyMetaState,
   normalizeCost,
@@ -12,10 +11,14 @@ const {
   respecState,
   canBuySkin,
   applyBuySkin,
+  META_NODES,
   META_SKINS,
   totalSpentByCurrency,
+  getExchangeRate,
+  canExchange,
 } = require('./metaTree');
 const {
+  ACHIEVEMENTS,
   emptyAchievementState,
   normalizeAchievementState,
   migrateLegacyFirstKills,
@@ -26,11 +29,20 @@ const {
   applyClaimAllAchievements,
   getUnclaimedCount: calcUnclaimedCount,
 } = require('./achievements');
-const { addCoins, bindCoinAccount } = require('./coins');
+const { getCoins, addCoins, spendCoins, bindCoinAccount } = require('./coins');
 
-const WALLET_KEY = 'tourne-sabre-wallet';
-const META_KEY = 'tourne-sabre-meta-state';
-const ACH_KEY = 'tourne-sabre-achievements';
+const { localUnlockMode, localUnlockStorageKey } = require('./localUnlockMode');
+const WALLET_KEY = localUnlockStorageKey('tourne-sabre-wallet');
+const META_KEY = localUnlockStorageKey('tourne-sabre-meta-state');
+const ACH_KEY = localUnlockStorageKey('tourne-sabre-achievements');
+const localRanks = localUnlockMode
+  ? META_NODES.reduce((ranks, node) => { ranks[node.id] = node.maxRank; return ranks; }, {})
+  : null;
+const localSkins = localUnlockMode ? META_SKINS.map(skin => skin.id) : null;
+const localAchievements = localUnlockMode ? ACHIEVEMENTS.map(achievement => achievement.id) : null;
+const localUnlockedAchievements = localUnlockMode
+  ? localAchievements.reduce((unlocked, id) => { unlocked[id] = 1; return unlocked; }, {})
+  : null;
 const { ALMIGHTY_AMOUNT, isAlmighty } = require('./almighty');
 const CHANGE_EVENT = 'tourne-sabre-meta-change';
 const ACCOUNT_PATH = process.env.NODE_ENV === 'development' ? '/api/account' : '/account';
@@ -77,6 +89,7 @@ function readWallet() {
   const key = accountId ? walletCacheKey(accountId) : WALLET_KEY;
   const cached = readJson(key);
   if (cached) return normalizeCost(cached);
+  if (localUnlockMode) return emptyWallet();
   // Migrate legacy single-shard key if present
   try {
     const legacy = Math.floor(Number(window.localStorage.getItem('tourne-sabre-shards')));
@@ -99,7 +112,10 @@ function writeWallet(wallet, earned = false, delta = null) {
 }
 
 function getMetaState() {
-  return normalizeMetaState(readJson(accountId ? metaCacheKey(accountId) : META_KEY));
+  const saved = readJson(accountId ? metaCacheKey(accountId) : META_KEY);
+  return normalizeMetaState(localUnlockMode
+    ? Object.assign({}, saved, { ranks: localRanks, ownedSkins: localSkins })
+    : saved);
 }
 
 function writeMetaState(state) {
@@ -109,7 +125,14 @@ function writeMetaState(state) {
 
 function getAchievementState() {
   const key = accountId ? achCacheKey(accountId) : ACH_KEY;
-  return migrateLegacyFirstKills(normalizeAchievementState(readJson(key)), getMetaState());
+  const saved = readJson(key);
+  if (localUnlockMode) {
+    return normalizeAchievementState(Object.assign({}, saved, {
+      unlocked: localUnlockedAchievements,
+      claimed: localAchievements,
+    }));
+  }
+  return migrateLegacyFirstKills(normalizeAchievementState(saved), getMetaState());
 }
 
 function writeAchievementState(state) {
@@ -342,6 +365,7 @@ function upgradeMetaNode(nodeId) {
 }
 
 function respecMetaTree() {
+  if (localUnlockMode) return false;
   const state = getMetaState();
   const res = respecState(state);
   if (!res.refund.shards && !res.refund.seals && !res.refund.essences) return false;
@@ -587,6 +611,45 @@ function equipBadge(badgeId) {
   });
 }
 
+async function exchangeCurrency(from, to, count) {
+  const n = Math.floor(Number(count));
+  const rate = getExchangeRate(from, to);
+  if (!rate || !Number.isFinite(n) || n < 1 || n > 10000) return false;
+  const wallet = Object.assign({}, getWallet(), { coins: getCoins() });
+  if (!canExchange(wallet, from, to, n)) return false;
+
+  if (accountId) {
+    const result = await postAccountMeta('/meta/exchange', 'POST', {
+      accountId: accountId,
+      from: from,
+      to: to,
+      count: n,
+    });
+    if (!result || !result.account) return false;
+    bindCoinAccount(result.account);
+    return true;
+  }
+
+  const cost = rate.give * n;
+  const gain = rate.receive * n;
+  if (from === 'coins') {
+    if (!spendCoins(cost)) return false;
+  } else {
+    const cur = readWallet();
+    cur[from] = Math.max(0, (cur[from] || 0) - cost);
+    writeWallet(cur, false);
+  }
+  if (to === 'coins') {
+    addCoins(gain);
+  } else {
+    const cur = readWallet();
+    cur[to] = Math.max(0, (cur[to] || 0) + gain);
+    writeWallet(cur, true, { [to]: gain });
+  }
+  notify();
+  return true;
+}
+
 function subscribeMeta(listener, onEarned) {
   const snap = () => ({
     wallet: getWallet(),
@@ -630,6 +693,7 @@ module.exports = {
   equipSkin: equipSkin,
   unlockSwordSkins: unlockSwordSkins,
   recordBossDefeat: recordBossDefeat,
+  exchangeCurrency: exchangeCurrency,
   subscribeMeta: subscribeMeta,
   bindMetaAccount: bindMetaAccount,
   flushMeta: flushMeta,

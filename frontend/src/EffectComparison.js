@@ -1,6 +1,6 @@
 import React,{useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {drawEffectSample,loadEffectSampleSprites} from './mapdraw';
-import {drawPixelEffectSample,EFFECT_SAMPLE_ART,EFFECT_SAMPLE_GROUPS,EFFECT_SAMPLES,EFFECT_SAMPLE_SIZE} from './effectSamples';
+import {drawUpdatedEffectSample,EFFECT_SAMPLE_ART,EFFECT_SAMPLE_GROUPS,EFFECT_SAMPLES,EFFECT_SAMPLE_SIZE} from './effectSamples';
 import './EffectComparison.css';
 
 const DEFAULT_SAMPLE=EFFECT_SAMPLES.find(sample=>sample.id==='frost-trail');
@@ -13,7 +13,7 @@ const seconds=time=>`${(time/1000).toFixed(2)}초`;
 const VIEWS=[['both','나란히'],['before','기존만'],['after','픽셀만']];
 const PANELS=[
   {id:'before',label:'기존 이펙트',draw:(ctx,frame,time,reduced)=>drawEffectSample(ctx,frame,EFFECT_SAMPLE_SIZE,time,reduced)},
-  {id:'after',label:'픽셀 시안',draw:drawPixelEffectSample},
+  {id:'after',label:'픽셀 시안',draw:drawUpdatedEffectSample},
 ];
 
 export default function EffectComparison(){
@@ -114,7 +114,7 @@ export default function EffectComparison(){
         <h1>이펙트 비교</h1>
       </div>
       <div className="effect-segments" role="group" aria-label="비교 화면">
-        {VIEWS.map(([id,label])=><button type="button" key={id} aria-pressed={id===view} onClick={()=>setView(id)}>{label}</button>)}
+        {VIEWS.map(([id,label])=><button type="button" key={id} aria-pressed={id===view} onClick={()=>setView(id)}>{isTrail&&id==='after'?'변경 후만':label}</button>)}
       </div>
     </header>
 
@@ -137,10 +137,15 @@ export default function EffectComparison(){
         </div>
 
         <div className={`effect-panels${view==='both'?'':' effect-panel-single'}`} aria-busy={!artReady}>
-          {PANELS.filter(panel=>view==='both'||view===panel.id).map(panel=><figure key={panel.id} className={`effect-panel effect-panel-${panel.id}`}>
-            <figcaption>{panel.label}<span>{panel.id==='before'?'게임 렌더러':'직접 픽셀 렌더링'}</span></figcaption>
-            <canvas ref={panel.id==='before'?before:after} width={width} height={height} role="img" aria-label={`${sample.label} · ${panel.label}`} />
-          </figure>)}
+          {PANELS.filter(panel=>view==='both'||view===panel.id).map(panel=>{
+            const isBefore=panel.id==='before';
+            const label=isTrail&&!isBefore?'변경 후':panel.label;
+            const method=isTrail?(isBefore?'개별 장판':'통합 경로'):(isBefore?'게임 렌더러':'직접 픽셀 렌더링');
+            return <figure key={panel.id} className={`effect-panel effect-panel-${panel.id}`}>
+              <figcaption>{label}<span>{method}</span></figcaption>
+              <canvas ref={isBefore?before:after} width={width} height={height} role="img" aria-label={`${sample.label} · ${label}`} />
+            </figure>;
+          })}
         </div>
 
         <div className="effect-playback">

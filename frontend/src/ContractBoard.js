@@ -173,7 +173,7 @@ export default function ContractBoard({ metaState, unlocked }) {
       </aside>
 
       <div className="contract-stage-wrap">
-        <PixelNightSky />
+        <PixelNightSky poleV={0.5} />
         <div className="contract-stage">
           <PixelLinks rings={BOARD_RINGS} lines={boardLines(active, unlocked)} viewW={STAGE_SIZE} viewH={STAGE_SIZE} />
 

@@ -113,6 +113,7 @@ function applyArenaStep(targetArena, arenaPlayers, now) {
       continue;
     }
     const change = progression.damageSync(event.id, event.amount, now, event.brinkUntil);
+    if (change?.after.originReviveUsed) targetArena.triggerOriginRevive(playerdb.get(event.id), now);
     if (change && change.after && change.after.lastStandTriggeredAt) {
       playLog.noteLastStand(event.id);
       const p = playerdb.get(event.id);

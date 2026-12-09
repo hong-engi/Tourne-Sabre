@@ -172,11 +172,18 @@ export function AugmentIcon({id,name,tier,className=''}){
   return <TierIcon tier={t} title={name} className={`augment-icon augment-icon-fallback${className?` ${className}`:''}`}/>;
 }
 
-export function AugmentHud({augments=[]}){
+export function AugmentHud({augments=[],originBlessings=[]}){
   const counts=new Map();
   augments.filter(augmentIconSrc).forEach(id=>counts.set(id,(counts.get(id)||0)+1));
-  if(!counts.size)return null;
-  return <div className="augment-hud" aria-label="보유 증강">
+  if(!counts.size&&!originBlessings.length)return null;
+  return <div className="augment-hud" aria-label="보유 가호와 증강">
+    {originBlessings.map(id=>{
+      const blessing=rules.ORIGIN_BLESSINGS[id];
+      if(!blessing)return null;
+      return <span className="augment-hud-item origin-blessing" key={id} title={blessing.description} aria-label={`${blessing.name}. ${blessing.description}`}>
+        <AugmentIcon id={id} name={blessing.name} tier={blessing.tier}/>{blessing.name}
+      </span>;
+    })}
     {[...counts].map(([id,count])=>{
       const augment=rules.AUGMENTS.find(item=>item.id===id);
       if(!augment)return null;

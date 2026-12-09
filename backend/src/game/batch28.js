@@ -31,8 +31,8 @@ const methods={
       }
       if (own.comboBoomerangSaw) sk.boomFlight={start:now,ms,from:{x:ctx.pos.x,y:ctx.pos.y},apex:{x:ctx.pos.x+ctx.dx*dist,y:ctx.pos.y+ctx.dy*dist},sawed:false};
     }
-    if (skill==='dash') {
-      const reach=def('dash').distance*mod.momentum,dur=def('dash').duration;
+    if (skill==='blink') {
+      const reach=def('blink').distance*mod.momentum,dur=def('blink').duration;
       if (own.dashPathEcho) {
         const v=V.dashPathEcho;
         this.dashPathAt(ctx,(c,len)=>this.addZone(c,'dashPathEcho',{look:'dashPathEcho',shape:'line',at:'origin',len,w:v.width,delay:v.delayMs,power:v.power,tag:'dashEcho'},{aug:true}));
@@ -162,7 +162,7 @@ const methods={
   batch28Periodic(p,id,sk,mod,now,{ctxFor,timed}){
     const own=mod.own;
     if (own.spellSwapper) timed('spellSwapper',V.spellSwapper.intervalMs,()=>{
-      const have=rules.validSpells(p.spells),pool=rules.SPELLS.map(s=>s.id).filter(s=>!have.includes(s)&&!SERVER_SPELLS.has(s));
+      const have=rules.validSpells(p.spells,p.meta,p.augments),pool=rules.SPELLS.map(s=>s.id).filter(s=>!have.includes(s)&&!SERVER_SPELLS.has(s));
       if (!pool.length) return;
       const spell=pool[Math.floor(this.random()*pool.length)];
       sk.swapAllow={id:spell,until:now+ALLOW_MS};

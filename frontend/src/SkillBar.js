@@ -56,7 +56,8 @@ export default function SkillBar({skills,bonusSkills,augments,onActivate,paused,
   const list=skills||[];
   const isAuto=spec=>Boolean(autoCast&&autoCast[spec.code]);
   // Manual spells sit at the right end of the bar.
-  const main=list.filter(s=>!s.spell),spells=[...list.filter(s=>s.spell&&isAuto(s)),...list.filter(s=>s.spell&&!isAuto(s))];
+  const main=list.filter(s=>!s.spell),spellList=list.filter(s=>s.spell);
+  const spells=[...spellList.filter(isAuto),...spellList.filter(s=>!isAuto(s))];
   return <div className="skill-bar-stack">
     <BonusSkillBar bonusSkills={bonusSkills} paused={paused}/>
     <section className="skill-bar" aria-label="전투 스킬">

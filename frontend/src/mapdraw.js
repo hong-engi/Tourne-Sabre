@@ -520,6 +520,10 @@ function syncFrameLookups(enemies, time) {
   for(const [id,poses] of dashAfterimages)if(!poses.length||time-poses[poses.length-1].at>280)dashAfterimages.delete(id);
   for(const [id,pose] of bladeSizes)if(time-pose.at>1000)bladeSizes.delete(id);
   for(const [id,state] of extraBladeTransitions)if(time-state.at>1000)extraBladeTransitions.delete(id);
+  for(const [key,points] of swordSaintRibbons){
+    const last=points[points.length-1];
+    if(time<last.t||time-last.t>SWORDSAINT_RIBBON_GAP_MS)swordSaintRibbons.delete(key);
+  }
   renderEnemyById.clear();
   for (let i = 0; i < enemies.length; i++) renderEnemyById.set(enemies[i].id, enemies[i]);
   recentRecoilByTarget.clear();
@@ -538,7 +542,7 @@ function syncFrameLookups(enemies, time) {
 export function resetEffects() {
   effects = [];
   trails.clear();
-  swordSaintRibbon.length=0;
+  swordSaintRibbons.clear();
   lastPlayer = null;
   absorbAnchor = null;
   enemyHealth.clear();
@@ -843,32 +847,34 @@ const SKINNED_CUT_LOOKS=new Set(['iaido','iaidoTrail','crossScar','scarEcho','wa
 let activeSkinTime=0;
 const SWORDSAINT_SABRE_ROWS=[0,16,40,64];
 const SWORDSAINT_RIBBON_MS=235;
-const swordSaintRibbon=[];
+const SWORDSAINT_RIBBON_GAP_MS=100;
+const swordSaintRibbons=new Map();
 const swordSaintRibbonLayers=[
   {offset:0,spread:1.65,color:'#423c46',alpha:.21},
   {offset:0,spread:1,color:'#171319',alpha:.84},
   {offset:-.65,spread:.15,color:'#736878',alpha:.58},
   {offset:.52,spread:.12,color:'#b38a57',alpha:.62},
 ];
-function drawSwordSaintRibbon(ctx,p,pose,radius,time){
+function drawSwordSaintRibbon(ctx,key,{x,y},pose,radius,time){
   const reach=radius+pose.sw_h*.44;
-  const {x,y}=p.pos;
-  const previous=swordSaintRibbon[swordSaintRibbon.length-1];
-  if(previous&&(time<previous.t||time-previous.t>100||Math.hypot(x-previous.ox,y-previous.oy)>100)){
-    swordSaintRibbon.length=0;
+  let points=swordSaintRibbons.get(key);
+  const previous=points?.[points.length-1];
+  if(!previous||time<previous.t||time-previous.t>SWORDSAINT_RIBBON_GAP_MS||Math.hypot(x-previous.ox,y-previous.oy)>100){
+    points=[];
+    swordSaintRibbons.set(key,points);
   }
-  while(swordSaintRibbon.length&&(time-swordSaintRibbon[0].t>=SWORDSAINT_RIBBON_MS||swordSaintRibbon.length>=28)){
-    swordSaintRibbon.shift();
+  while(points.length&&(time-points[0].t>=SWORDSAINT_RIBBON_MS||points.length>=28)){
+    points.shift();
   }
   const angle=pose.sw_angle;
-  if(swordSaintRibbon[swordSaintRibbon.length-1]?.t!==time){
-    swordSaintRibbon.push({t:time,ox:x,oy:y,x:x-Math.sin(angle)*reach,y:y-Math.cos(angle)*reach});
+  if(points[points.length-1]?.t!==time){
+    points.push({t:time,ox:x,oy:y,x:x-Math.sin(angle)*reach,y:y-Math.cos(angle)*reach});
   }
   const width=Math.min(12,Math.max(5,pose.sw_w*.28));
   paintPixelEffect(ctx,0,0,reach+width*2,pixels=>{
-    ghostTrailFx.draw(pixels,swordSaintRibbon,time,-x,-y,width,swordSaintRibbonLayers,'source-over');
-    for(let i=0;i<swordSaintRibbon.length;i+=4){
-      const point=swordSaintRibbon[i],age=(time-point.t)/SWORDSAINT_RIBBON_MS;
+    ghostTrailFx.draw(pixels,points,time,-x,-y,width,swordSaintRibbonLayers,'source-over');
+    for(let i=0;i<points.length;i+=4){
+      const point=points[i],age=(time-point.t)/SWORDSAINT_RIBBON_MS;
       pixels.fillStyle=`rgba(73,65,77,${age*(1-age)*1.5})`;
       const px=Math.round((point.x-x+age*14*Math.sin(point.t*.03))/2)*2;
       const py=Math.round((point.y-y-age*14)/2)*2;
@@ -988,7 +994,8 @@ function drawPlayerBladeBounds(ctx,player,x,y){
   };
   ctx.save();
   ctx.strokeStyle='#a3f4ff';ctx.lineWidth=1.5;
-  if(!player.combatState?.mainHidden)draw(player,mainWeaponType(player.combatState?.rps,player.combatState?.glassCrack!=null));
+  const main=player.iaidoLift?(player.blades||[]).find(b=>b.blade==='main')||player:player;
+  if(!player.combatState?.mainHidden)draw(main,mainWeaponType(player.combatState?.rps,player.combatState?.glassCrack!=null));
   for(const pose of player.blades||[]){
     if(pose.blade==='main'||pose.visualOnly)continue;
     const type=playerWeaponType(pose.blade,pose,player.r,own);
@@ -1082,23 +1089,34 @@ function crossScarBladeAngle(p,time,zones){
 }
 function blade(ctx,p,time,reduced,paintOverride,currentOverride,own=false,zones){
   if(p.combatState?.mainHidden){
-    if(own)swordSaintRibbon.length=0;
+    if(own)swordSaintRibbons.delete(p.id);
     return;
   }
   const glassCrack=p.combatState?.glassCrack;
   const type=mainWeaponType(p.combatState?.rps,glassCrack!=null);
-  const saintRibbon=own&&p.skills&&activeSkinId===SWORDSAINT_SKIN&&type==='sabre'&&!reduced;
+  const lift=own&&p.iaidoLift;
+  const saintRibbon=own&&p.skills&&activeSkinId===SWORDSAINT_SKIN&&type==='sabre'&&!reduced&&!lift;
   const drawn=p.fixedFacing?p:smoothBladePose(p.id,p,type,time);
-  const angle=reduced?drawn.sw_angle:crossScarBladeAngle(drawn,time,zones);
-  const radius=p.r+drawn.sw_r,height=drawn.sw_h;
-  if(saintRibbon)drawSwordSaintRibbon(ctx,p,{...drawn,sw_angle:angle},radius,time);
-  else if(own)swordSaintRibbon.length=0;
+  let angle=reduced||(own&&p.iaidoSword)?drawn.sw_angle:crossScarBladeAngle(drawn,time,zones);
+  let radius=p.r+drawn.sw_r,height=drawn.sw_h;
+  if(lift){
+    const {aim,pitch}=lift;
+    const forward=-Math.cos(pitch);
+    // Project the raised blade from its vertical plane onto the top-down camera.
+    const x=-Math.sin(aim)*forward,y=-Math.cos(aim)*forward-Math.sin(pitch)*.62;
+    const scale=Math.max(.03,Math.hypot(x,y));
+    angle=Math.atan2(-x,-y);
+    radius*=scale;height*=scale;
+    trails.delete(p.id);
+  }
+  if(saintRibbon)drawSwordSaintRibbon(ctx,p.id,p.pos,{...drawn,sw_angle:angle,sw_h:height},radius,time);
+  else if(own)swordSaintRibbons.delete(p.id);
   if(p.combatState?.rainbow){const hue=Math.round(((time/8)%360)/15)*15%360;ctx.save();ctx.filter=`hue-rotate(${hue}deg) saturate(2.2) brightness(1.2)`;}
   const paint=paintOverride||(type==='glassSword'?(glassSwordPainters[glassCrack]||paintSabre):playerWeaponPainters[type]);
   const highlight=p.tutorialPhase==='intro'&&!!p.tutorialConfirm;
   const skinIgnite=own&&type==='sabre'?activeSwordEffects().ignite:undefined;
   const paintCurrent=currentOverride||currentSabre(p,paint,highlight,time,reduced,0,skinIgnite);
-  trailed(ctx,p.id,angle,radius,drawn.sw_w,height,time,reduced||saintRibbon,trailStyle(p,time),paint,paintCurrent);
+  trailed(ctx,p.id,angle,radius,drawn.sw_w,height,time,reduced||saintRibbon||!!lift,trailStyle(p,time),paint,paintCurrent);
   if(p.combatState?.rainbow)ctx.restore();
   if(p.combatState?.drill){
     ctx.save();
@@ -1132,6 +1150,10 @@ function paintExtraBlade(ctx,p,b,type,time,reduced,progress=1,active=true){
   const drawn=progress===1?b:resizeBladePose(b,type,b.sw_w*Math.max(.5,ease),b.sw_h*ease);
   ctx.save();
   ctx.globalAlpha*=ease;
+  const radius=p.r+drawn.sw_r;
+  const saintRibbon=active&&!orb&&p.skills&&activeSkinId===SWORDSAINT_SKIN&&type==='sabre'&&!reduced;
+  if(saintRibbon)drawSwordSaintRibbon(ctx,key,p.pos,drawn,radius,time);
+  else swordSaintRibbons.delete(key);
   const gold=b.blade==='sk-scabbard-0',rainbow=b.rainbow||(p.combatState?.rainbow&&!orb);
   if(gold){
     ctx.save();ctx.filter=WILD_BOOMERANG_FILTER.gold;
@@ -1139,8 +1161,7 @@ function paintExtraBlade(ctx,p,b,type,time,reduced,progress=1,active=true){
     const offset=(index-1)*120+120,hue=Math.round(((offset+time/8)%360)/15)*15%360;
     ctx.save();ctx.filter=`hue-rotate(${hue}deg) saturate(2.2) brightness(1.2)`;
   }
-  const radius=p.r+drawn.sw_r;
-  if(active)trailed(ctx,key,drawn.sw_angle,radius,drawn.sw_w,drawn.sw_h,time,reduced,{length:orb?160:110,alpha:orb?.35:.2},paint,paintCurrent);
+  if(active)trailed(ctx,key,drawn.sw_angle,radius,drawn.sw_w,drawn.sw_h,time,reduced||saintRibbon,{length:orb?160:110,alpha:orb?.35:.2},paint,paintCurrent);
   else {
     ctx.rotate(-drawn.sw_angle);
     paint(ctx,drawn.sw_w,drawn.sw_h,radius);
@@ -1458,7 +1479,7 @@ function drawPlayerDashTrail(ctx, player, active, x, y, time, reduced) {
 const HEALTH_COLOR='#e85b57';
 const PLAYER_HEALTH_COLOR='#63db78';
 const VARIANT_HEALTH_COLOR='#bd92ff';
-const VARIANT_HEALTH_COLORS={big:'#b8bcc8',swift:'#4fb0f0',frenzy:'#f82898',fire:'#f86808',frost:'#98e8f8',toxic:'#a850c0',split:'#5f86ac',shadow:'#8a62a0',rift:'#08e8f0',golden:'#f8a818',shield:'#7f9fc0'};
+const VARIANT_HEALTH_COLORS={big:'#b8bcc8',swift:'#4fb0f0',frenzy:'#f82898',fire:'#f86808',frost:'#98e8f8',toxic:'#a850c0',split:'#5f86ac',shadow:'#8a62a0',rift:'#08e8f0',golden:'#f8a818',shield:'#7f9fc0',gravity:'#8b5cf6',aegis:'#f6e39c'};
 const variantHealthColor=e=>VARIANT_HEALTH_COLORS[e?.variant||(e?.big?'big':'')]||VARIANT_HEALTH_COLOR;
 const hasEnemyVariant=e=>Boolean(e.variant||e.big);
 
@@ -2203,13 +2224,17 @@ function drawDetachedBlades(ctx,me,origin,size,time,reduced){
       if((me.augments||[]).includes('boomerangMagnet'))paintProcessedEffect(ctx,'art664',0,0,180,time,{reduced});
     }
     const type=playerWeaponType(c.blade,c,me.r,augments);
+    const key=`${me.id}:${c.blade}`,radius=me.r+c.sw_r;
+    const saintRibbon=me.skills&&activeSkinId===SWORDSAINT_SKIN&&type==='sabre'&&!reduced;
+    if(saintRibbon)drawSwordSaintRibbon(ctx,key,c,c,radius,time);
+    else swordSaintRibbons.delete(key);
     const basePaint=playerWeaponPainters[type]||paintSabre;
     const paint=c.wild&&WILD_BOOMERANG_MARK[c.wild]?paintWildBoomerang(basePaint,c.wild):basePaint;
     if(c.wild&&WILD_BOOMERANG_FILTER[c.wild])ctx.filter=WILD_BOOMERANG_FILTER[c.wild];
     if(me.skills?.returnCatchAt && time - me.skills.returnCatchAt < 300){
       paintProcessedEffect(ctx,'art665',0,0,72,time-me.skills.returnCatchAt,{reduced});
     }
-    trailed(ctx,`${me.id}:${c.blade}`,c.sw_angle,me.r+c.sw_r,c.sw_w,c.sw_h,time,reduced,{length:kind==='boomerang'?90:120,alpha:.3},paint);
+    trailed(ctx,key,c.sw_angle,radius,c.sw_w,c.sw_h,time,reduced||saintRibbon,{length:kind==='boomerang'?90:120,alpha:.3},paint);
     ctx.filter='none';
     if(kind==='turret'&&me.combatState?.tipGlow)paintTip(ctx,c.sw_angle,me.r+c.sw_r,c.sw_w,c.sw_h,reduced);
     ctx.restore();
@@ -2847,13 +2872,36 @@ function drawHazardArea(ctx,h,{warning,radius,tint,element,saintSlam,time,reduce
   }
   return true;
 }
+function isActiveFrostTrail(h,elapsed){
+  return h.trail&&h.style==='frost'&&h.kind==='circle'&&h.armIn<=elapsed;
+}
+function drawFrostTrail(ctx,hazards,size,viewX,viewY,elapsed){
+  let path;
+  for(const h of hazards){
+    if(!isActiveFrostTrail(h,elapsed)||h.showIn>elapsed||h.left<elapsed)continue;
+    const x=viewX+h.x,y=viewY+h.y,r=h.r;
+    if(x+r<0||x-r>size.width||y+r<0||y-r>size.height)continue;
+    if(!path)path=new Path2D();
+    path.moveTo(x+r,y);
+    path.arc(x,y,r,0,TAU);
+    path.closePath();
+  }
+  if(!path)return;
+  ctx.save();
+  ctx.fillStyle='rgba(190,238,255,.56)';
+  ctx.fill(path);
+  ctx.restore();
+}
 function drawHazards(ctx,me,size,time,reduced,source=map.hazards,showBladeHitboxes=false){
   const elapsed=Math.max(0,time-(source.at??time));
-  for(const raw of source.list||[]){
-    if(raw.showIn>elapsed)continue;
+  const hazards=source.list||[];
+  const viewX=size.width/2-me.pos.x,viewY=size.height/2-me.pos.y;
+  drawFrostTrail(ctx,hazards,size,viewX,viewY,elapsed);
+  for(const raw of hazards){
+    if(raw.showIn>elapsed||isActiveFrostTrail(raw,elapsed))continue;
     const h={...raw,art:BOSS_HAZARD_ART[raw.art]||raw.art,armIn:raw.armIn-elapsed,left:raw.left-elapsed};
     if(h.left<0)continue;
-    const x=size.width/2+h.x-me.pos.x,y=size.height/2+h.y-me.pos.y;
+    const x=viewX+h.x,y=viewY+h.y;
     const reach=(h.length||0)+(h.r||0)+Math.max(h.from||0,h.to||0)+(h.width||0)+(h.band||0)+60;
     if(x<-reach||x>size.width+reach||y<-reach||y>size.height+reach)continue;
     const element=ELEMENT_TINT[h.vfx],tint=element||(h.art==='rootBog'?'230,95,119':h.rest?'165,215,182':HAZARD_TINT[h.style]||'255,120,80'),warning=h.armIn>0;
@@ -3144,6 +3192,7 @@ const UPRIGHT_ENEMIES=new Set([
   'valveKnight','scrapCaptain','knotstump','rootlet','bladedancer','smith','scrapper','gardener','bogroot','sapling',
   'sabreSentinel','slagWarden','ventKeeper','rootBinder','sporeShepherd','gateMarshal','echoDrummer',
   'bomber','windCaller','mortarHermit','rubbleGuard','plateStriker','forgeTurret','swordsaint','maestro','rootcrown',
+  'sabreBlade','marshalGate','rubbleWall',
 ]);
 function drawOrder(list){
   if(!list.some(e=>e.type==='segment'))return list;
@@ -3499,6 +3548,8 @@ const VARIANT_FILTER={
   rift:'saturate(1.7) hue-rotate(140deg) brightness(1.15)',
   golden:'sepia(1) saturate(3.2) hue-rotate(5deg) brightness(1.35)',
   shield:'grayscale(.45) brightness(1.12) contrast(1.1)',
+  gravity:'sepia(.7) saturate(2.2) hue-rotate(230deg) brightness(.88)',
+  aegis:'sepia(.35) saturate(1.4) brightness(1.22)',
 };
 const fragmentPalettes=new Map();
 const DRUM_COLORS=['#8d3b2e','#f5c66c','#f2dfb0','#c68a3c'];
@@ -3639,6 +3690,29 @@ function drawVariantBack(ctx,e,time,reduced){
       ctx.quadraticCurveTo(x+side*r*.63,y+r*.17,x+side*r*.38,y-r*.32);ctx.stroke();
     }
     ctx.restore();
+  }else if(e.variant==='aegis'){
+    const links=Array.isArray(e.aegisLinkIds)?e.aegisLinkIds:[];
+    if(links.length&&lastEnemyList){
+      ctx.save();
+      const flash=!!e.aegisFlash;
+      ctx.strokeStyle=flash?'#ffffff':'#ffe89a';
+      ctx.lineWidth=flash?3.2:1.8;
+      ctx.globalAlpha=flash?.95:reduced?.6:.5+.2*Math.sin(time/180);
+      ctx.setLineDash([7,5]);
+      ctx.lineDashOffset=reduced?0:-time/35;
+      for(const tid of links){
+        const t=lastEnemyList.find(o=>o.id===tid);
+        if(!t)continue;
+        const tx=t.x-e.x,ty=t.y-e.y;
+        ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(tx,ty);ctx.stroke();
+        // Small shield crest above the protected ally (no border aura).
+        ctx.save();ctx.setLineDash([]);ctx.translate(tx,ty-(t.r||20)-10);
+        ctx.fillStyle=flash?'#ffffff':'#ffe89a';ctx.strokeStyle='#ffffff';ctx.lineWidth=1.2;
+        ctx.beginPath();ctx.moveTo(0,-6);ctx.lineTo(5,-3);ctx.lineTo(4,3);ctx.lineTo(0,6);ctx.lineTo(-4,3);ctx.lineTo(-5,-3);ctx.closePath();
+        ctx.fill();ctx.stroke();ctx.restore();
+      }
+      ctx.restore();
+    }
   }else if(e.big||e.variant==='big'){
     const r=e.r, moving=Math.hypot(e.vx||0,e.vy||0)>18;
     ctx.save();
@@ -3832,7 +3906,7 @@ function paintVariantFront(ctx,e,drawn,time,reduced){
       }
       break;
     case 'shield': {
-      const angle=e.shieldAngle??e.facing??0,half=Math.PI/3;
+      const angle=e.shieldAngle??e.facing??0,half=Math.PI/4;
       const radius=Math.max(e.r,drawn*.8)+7,flash=!!e.blockFlash;
       ctx.save();ctx.rotate(angle);
       for(let i=0;i<3;i++){
@@ -3859,6 +3933,29 @@ function paintVariantFront(ctx,e,drawn,time,reduced){
         ctx.globalAlpha=(1-age)*.78;ctx.lineWidth=i===1?1.2:2.1;
         ctx.beginPath();ctx.moveTo(-ux*d-uy*offset,-uy*d+ux*offset);
         ctx.lineTo(-ux*end-uy*offset,-uy*end+ux*offset);ctx.stroke();
+      }
+      ctx.restore();
+      break;
+    }
+    case 'gravity': {
+      const n=reduced?2:5;
+      ctx.save();
+      for(let i=0;i<n;i++){
+        const age=reduced?.45:(time/780+i/n+seed*.03)%1;
+        const a=i*(TAU/n)+seed*.4+age*1.4,d=r*(1.3-age*1.15);
+        ctx.globalAlpha=Math.sin(age*Math.PI)*.9;
+        variantShard(ctx,Math.cos(a)*d,Math.sin(a)*d,2.2,3.4,'#4c1d95','#c4b5fd');
+      }
+      ctx.restore();
+      break;
+    }
+    case 'aegis': {
+      const n=reduced?2:3;
+      ctx.save();
+      for(let i=0;i<n;i++){
+        const bob=reduced?0:Math.sin(time/240+i*2.1+seed)*2.5;
+        const x=(i-(n-1)/2)*9,y=-r*.95+bob;
+        variantShard(ctx,x,y,2.6,3.8,e.aegisFlash?'#ffffff':'#fde68a','#ffffff');
       }
       ctx.restore();
       break;
@@ -4623,6 +4720,14 @@ function drawEnemyBody(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), 
       const ratio=Math.max(0,Math.min(1,1-e.hatchLeft/(e.hatchTotal||2200)));
       ctx.fillStyle='#071018';ctx.fillRect(-w/2,barY+7,w,4);
       ctx.fillStyle='#ffe8b8';ctx.fillRect(-w/2,barY+7,w*ratio,4);
+    }
+  }
+  if(e.type==='crab'&&e.sutureLeft>0){
+    const w=68,by=-drawn-14,ratio=Math.max(0,Math.min(1,1-e.sutureLeft/1800));
+    ctx.fillStyle='#071018';ctx.fillRect(-w/2,by,w,5);
+    ctx.fillStyle='#ffe58f';ctx.fillRect(-w/2,by,w*ratio,5);
+    if(e.sutureBreak>0){
+      ctx.fillStyle='#ff6b6b';ctx.fillRect(-w/2,by+6,w*Math.min(1,e.sutureBreak),3);
     }
   }
   ctx.restore();
@@ -5456,6 +5561,17 @@ function drawWorld(ctx, me, size, time, reduced, deathElapsed, holdDeathPose, po
     }
     if (deathElapsed === undefined) {
       actor(ctx, me, true, width / 2, height / 2, time, reduced,{skinId:activeSkinId,skillZones:quietFx?null:map.skillZones});
+      if (me.originBlessings?.includes('originEscort')) {
+        const x=Math.round(width/2+36),y=Math.round(height/2-24+(reduced?0:Math.sin(time/240)*4));
+        ctx.fillStyle='#bd7bf0';
+        ctx.fillRect(x-2,y-8,4,16);
+        ctx.fillRect(x-8,y-2,16,4);
+        ctx.fillStyle='#fff2b3';
+        ctx.fillRect(x-2,y-5,4,10);
+        ctx.fillRect(x-5,y-2,10,4);
+        ctx.fillStyle='#fffef3';
+        ctx.fillRect(x-2,y-2,4,4);
+      }
       drawHoundBlades(ctx,me,width/2,height/2,time,reduced);
       const sk = me.skills || {};
       if (sk.fervorStacks > 0) {
@@ -5749,6 +5865,10 @@ function variantPreviewPose(kind,time,reduced){
     case 'shield':
       // Faces one way: the shield only turns when the enemy turns in play.
       return {facing:-.4,blockFlash:!reduced&&time%2800<250};
+    case 'gravity':
+      return {};
+    case 'aegis':
+      return {aegisFlash:!reduced&&time%2800<250};
     default:
       return {};
   }

@@ -135,9 +135,9 @@ function createRules(fast) {
   patch('function rank(owned,id) {return (owned || []).filter(x=>x===id).length;}','function rank(owned,id) {return owned ? hooks.owns(owned)[id]||0 : 0;}');
   patch('function upgradeTargets(a) {','function upgradeTargets(a) {return a ? hooks.cache(hooks.targetCache,a,()=>actualUpgradeTargets(a)) : [];}\nfunction actualUpgradeTargets(a) {');
   patch('function skillUpgrades(owned,id) {','function skillUpgrades(owned,id) {\n if(!owned)return 0;\n return hooks.cache(hooks.upgradeCache,owned,()=>{const tally=Object.create(null);for(const aid of owned){for(const target of upgradeTargets(hooks.byId[aid]))tally[target]=(tally[target]||0)+1;}return tally;})[id]||0;\n}\nfunction originalSkillUpgrades(owned,id) {');
-  patch('function drawAcquisition(owned,loadout,tier,random,blockedIds,blockedAbilities,skillsOnly=false) {','function drawAcquisition(owned,loadout,tier,random,blockedIds,blockedAbilities,skillsOnly=false) {\n return hooks.fastLearn(hooks.groups,acquireAbility,owned,loadout,tier,random,blockedIds,blockedAbilities,skillsOnly);\n}\nfunction originalDrawAcquisition(owned,loadout,tier,random,blockedIds,blockedAbilities,skillsOnly=false) {');
-  patch('function drawAugments(owned,loadout,tier,size,random,blockedIds) {','function drawAugments(owned,loadout,tier,size,random,blockedIds) {return hooks.fastDraw(owned,loadout,tier,size,random,blockedIds);}\nfunction originalDrawAugments(owned,loadout,tier,size,random,blockedIds) {');
-  const start=s.indexOf('    let pool=AUGMENTS.filter(a=>a.tier===cardTier');
+  patch('function drawAcquisition(owned,loadout,tier,random,blockedIds,blockedAbilities,offeredIds=blockedIds,metaArg,synergyFilter) {','function drawAcquisition(owned,loadout,tier,random,blockedIds,blockedAbilities,offeredIds=blockedIds,metaArg,synergyFilter) {\n return hooks.fastLearn(hooks.groups,acquireAbility,owned,loadout,tier,random,blockedIds,blockedAbilities,false);\n}\nfunction originalDrawAcquisition(owned,loadout,tier,random,blockedIds,blockedAbilities,offeredIds=blockedIds,metaArg,synergyFilter) {');
+  patch('function drawAugments(owned,loadout,tier,size,random,blockedIds,synergyFilter,metaArg) {','function drawAugments(owned,loadout,tier,size,random,blockedIds,synergyFilter,metaArg) {return hooks.fastDraw(owned,loadout,tier,size,random,blockedIds);}\nfunction originalDrawAugments(owned,loadout,tier,size,random,blockedIds,synergyFilter,metaArg) {');
+  const start=s.indexOf('    const eligible=a=>a.tier===cardTier');
   const end=s.indexOf('\n  }\n  const rerollCount=',start);
   if(start<0||end<0) throw Error('Reroll sampler location');
   s=s.slice(0,start)+`    pick=hooks.pickRegular(cardTier,owned,loadout,random,blockedIds,[]);
@@ -171,17 +171,19 @@ function initialize(fast) {
     globalThis.__tourneSimHooks.groups=Object.fromEntries(TIER.map(t=>[t,[...groups[t].values()]]));
   }
   const server=fs.readFileSync(path.join(root,'backend/src/game/progression.js'),'utf8');
-  const start=server.indexOf("  const offerTier = p.augmentOffer.tier || 'silver';");
+  const start=server.indexOf("  const chosenOffer = p.augmentOffer;");
   const end=server.indexOf('  if (grantAdded.length || grantReplaced.length)',start);
   if(start<0||end<0) throw Error('Server pick rules location');
   const source=server.slice(start,end).replace('const luck = rules.modifiers(p.augments).luck || 0;','const luck = [0,0.1,0.15,0.2,0.3][[0,2,4,6,9].indexOf(rules.synergyTier(p.augments,"gambler"))] || 0;');
-  const choose=new Function('p','augment','rules','kit','pickRandomAugment','nextTierUp','V','Math',source);
+  const choose=new Function('p','augment','rules','kit','pickRandomAugment','nextTierUp','V','Math','tutorialChoice','setAugments','gamblerRoll',source);
+  const nextTierFn=t=>TIER[Math.min(3,TIER.indexOf(t)+1)];
+  const gamblerRollFn=(offer)=>({tier:offer.tier||'silver',boostedTier:offer.tier==='transcendent'?'transcendent':nextTierFn(offer.tier||'silver'),boostChance:offer.tier==='transcendent'?0:(rules.AUGMENT_VALS.gamblerChoice.upChance[offer.tier||'silver']||0),bonusChance:offer.tier==='transcendent'?rules.AUGMENT_VALS.gamblerChoice.transcendentBonusChance:0});
   purchase=(p,offer,id,rng)=>{
     p.augmentOffer=offer;
     if(!offer.acquisitions[id]&&byId[id]&&!SIDE_EFFECTS.has(id)) {
       p.augments=p.augments.concat(id);
     } else {
-      choose(p,id,rules,kit,pick, t=>TIER[Math.min(3,TIER.indexOf(t)+1)],rules.AUGMENT_VALS,Object.assign(Object.create(Math),{random:rng}));
+      choose(p,id,rules,kit,pick,nextTierFn,rules.AUGMENT_VALS,Object.assign(Object.create(Math),{random:rng}),false,(pl,next)=>{pl.augments=next;},gamblerRollFn);
     }
     if(byId[id]?.learn) p.loadout=rules.learnedSkills(p.loadout,p.augments);
     if(id==='riskyGamble') p.extraPicks+=rules.AUGMENT_VALS.riskyGamble.bonusPicks;

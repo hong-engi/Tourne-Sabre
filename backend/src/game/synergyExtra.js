@@ -248,6 +248,22 @@ exports.install = function(EnemyArena) {
       }
 
       // Cartoon 9: 만화 피버 (every 20s for 3.5s)
+      if (mod.own.glitchClone) {
+        const v = rules.AUGMENT_VALS.glitchClone;
+        if (now >= (sk.glitchCloneAt || 0)) {
+          sk.glitchCloneAt = now + v.intervalMs;
+          sk.glitchCloneUntil = now + v.durationMs;
+          sk.glitchCloneTickAt = now;
+        }
+        if (now < (sk.glitchCloneUntil || 0) && now >= (sk.glitchCloneTickAt || 0)) {
+          sk.glitchCloneTickAt = now + v.tickMs;
+          const cands = this.enemies.filter(e => !(e.spawnUntil > now) && !(e.invulnUntil > now) && e.hp > 0 && !e.part && near(e, p) < v.range + (e.r || 0));
+          if (cands.length) {
+            const t = cands[Math.floor(this.random() * cands.length)];
+            this.zones.push({ id: `z-${++this.sequence}`, owner: id, skill: 'glitchClone', look: 'synAnomalyGlitch', tag: 'glitchClone', shape: 'circle', x: t.x, y: t.y, r: v.radius, born: now, armAt: now, nextAt: now, ticksLeft: 1, until: now + 260, power: v.power, base: this.skillBase(p, mod, sk, now), status: { slow: [v.slow, v.slowMs] }, hitIds: new Set(), aug: true });
+          }
+        }
+      }
       if (syn.cartoon >= 9) {
         if (now >= (sk.synCartoonFeverAt || 0)) {
           sk.synCartoonFeverAt = now + every(20000);
@@ -341,6 +357,20 @@ exports.install = function(EnemyArena) {
     },
 
     synergyExtraIncoming(p, id, sk, mod, amount, ev, now) {
+      const own = mod.own;
+      if (own.frameSkip && amount > 0 && this.icd(sk, 'frameSkip', rules.AUGMENT_VALS.frameSkip.intervalMs, now)) {
+        const v = rules.AUGMENT_VALS.frameSkip;
+        this.reward(id).hits.push({ id: `frameSkip-${++this.sequence}`, x: p.x, y: p.y, damage: 0, dodge: true });
+        this.zones.push({ id: `z-${++this.sequence}`, owner: id, skill: 'frameSkip', look: 'synAnomalyGlitch', tag: 'frameSkip', shape: 'circle', x: p.x, y: p.y, r: v.radius, born: now, armAt: now, nextAt: now, ticksLeft: 1, until: now + 300, power: v.power, push: v.push, base: this.skillBase(p, mod, sk, now), hitIds: new Set(), aug: true });
+        return true;
+      }
+      if (own.phaseError && amount > 0 && now >= (sk.phaseErrorAt || 0) && this.random() < rules.AUGMENT_VALS.phaseError.dodge) {
+        const v = rules.AUGMENT_VALS.phaseError;
+        sk.phaseErrorAt = now + v.intervalMs;
+        sk.flags.phaseErrorMs = v.durationMs;
+        this.reward(id).hits.push({ id: `phaseError-${++this.sequence}`, x: p.x, y: p.y, damage: 0, dodge: true });
+        return true;
+      }
       if (mod.anomalyDodge > 0 && amount > 0 && this.random() < luckChance(mod, mod.anomalyDodge)) {
         this.reward(id).hits.push({ id: `anomalyDodge-${++this.sequence}`, x: p.x, y: p.y, damage: 0, dodge: true });
         return true;

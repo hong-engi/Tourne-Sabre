@@ -6,12 +6,11 @@ const FRAME_MS = 1000 / 12;
 const DRIFT_SEC = 0.9;
 const STAR_INTRO_SEC = 1.1;
 // 하늘은 세 성운이 모이는 중심(성흔 좌표 500,560)을 축으로 8시간에 한 바퀴 돈다.
-const POLE_U = 0.5;
-const POLE_V = 0.9;
+const DEFAULT_POLE_V = 0.9;
 const SPIN = (Math.PI * 2) / 28800;
 
-function pole(w, h) {
-  const px = w * POLE_U, py = h * POLE_V;
+function pole(w, h, v) {
+  const px = w * 0.5, py = h * v;
   return { px, py, reach: Math.hypot(Math.max(px, w - px), Math.max(py, h - py)) };
 }
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
@@ -54,8 +53,8 @@ function milkyWay(u, v) {
   return Math.max(0, 1 - dist / 0.16);
 }
 
-function paintSky(ctx, w, h, shift, spin) {
-  const P = pole(w, h);
+function paintSky(ctx, w, h, shift, spin, poleV) {
+  const P = pole(w, h, poleV);
   const cos = Math.cos(-spin), sin = Math.sin(-spin);
   const img = ctx.createImageData(w, h);
   const d = img.data;
@@ -89,10 +88,10 @@ function paintSky(ctx, w, h, shift, spin) {
   ctx.putImageData(img, 0, 0);
 }
 
-function makeStars(w, h) {
+function makeStars(w, h, poleV) {
   const rand = rng(0x5eed + w * 31 + h);
   const stars = [];
-  const P = pole(w, h);
+  const P = pole(w, h, poleV);
   const want = Math.round((Math.PI * P.reach * P.reach) / 240);
   let tries = 0;
   while (stars.length < want && tries < want * 6) {
@@ -141,9 +140,9 @@ function drawDust(ctx, dust, time, w, h) {
   }
 }
 
-function drawStars(ctx, stars, time, introAge, spin) {
+function drawStars(ctx, stars, time, introAge, spin, poleV) {
   const w = ctx.canvas.width, h = ctx.canvas.height;
-  const P = pole(w, h);
+  const P = pole(w, h, poleV);
   for (let i = 0; i < stars.length; i++) {
     const s = stars[i];
     const since = introAge - s.appear;
@@ -180,7 +179,7 @@ function drawMeteor(ctx, m, time) {
   }
 }
 
-export default function PixelNightSky() {
+export default function PixelNightSky({ poleV = DEFAULT_POLE_V }) {
   const canvasRef = useRef(null);
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -196,7 +195,7 @@ export default function PixelNightSky() {
     const render = time => {
       ctx.drawImage(sky, 0, 0);
       if (!still) drawDust(ctx, dust, time, canvas.width, canvas.height);
-      drawStars(ctx, stars, time, still ? Infinity : time - introStart, still ? 0 : time * SPIN);
+      drawStars(ctx, stars, time, still ? Infinity : time - introStart, still ? 0 : time * SPIN, poleV);
       if (meteor) drawMeteor(ctx, meteor, time);
     };
     const resize = () => {
@@ -205,8 +204,8 @@ export default function PixelNightSky() {
       if (w === canvas.width && h === canvas.height) return;
       canvas.width = sky.width = w;
       canvas.height = sky.height = h;
-      paintSky(sky.getContext('2d'), w, h, shift, still ? 0 : (performance.now() / 1000) * SPIN);
-      stars = makeStars(w, h);
+      paintSky(sky.getContext('2d'), w, h, shift, still ? 0 : (performance.now() / 1000) * SPIN, poleV);
+      stars = makeStars(w, h, poleV);
       dust = makeDust(w, h);
       render(performance.now() / 1000);
     };
@@ -218,7 +217,7 @@ export default function PixelNightSky() {
       if (time - lastDrift > DRIFT_SEC) {
         lastDrift = time;
         shift += 1;
-        paintSky(sky.getContext('2d'), sky.width, sky.height, shift, time * SPIN);
+        paintSky(sky.getContext('2d'), sky.width, sky.height, shift, time * SPIN, poleV);
       }
       if (time > nextMeteor && !meteor) {
         const dir = rand() < 0.5 ? -1 : 1;
@@ -242,6 +241,6 @@ export default function PixelNightSky() {
       observer.disconnect();
       cancelAnimationFrame(frame);
     };
-  }, []);
+  }, [poleV]);
   return <canvas ref={canvasRef} className="pixel-night-sky" aria-hidden="true" />;
 }

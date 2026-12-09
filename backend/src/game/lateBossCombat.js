@@ -5,10 +5,10 @@ const PURSUIT_COOLDOWN=5000;
 
 function createLateBossCombat({phase,stop,aimAt,turnToward,dmg,keepRange,chase,clamp}){
   function destination(A,e,x,y,r,from){return A.bossDestination(e,x,y,r,from);}
-  function featherVolley(A,e,now,aim,homingDelay=200,turnRate=1.35){
+  function featherVolley(A,e,now,aim,homingDelay=200,turnRate=1.35,indices=null){
     e.bodyActionAt=now;
     const base=aim==null?(e.facing||0):aim;
-    for(let i=-3;i<=3;i++){
+    for(const i of (indices||[-3,-2,-1,0,1,2,3])){
       const a=base+i*18*DEG;
       A.addShot(e,{kind:'feather',x:e.x+Math.cos(a)*(e.r+8),y:e.y+Math.sin(a)*(e.r+8),vx:Math.cos(a)*340,vy:Math.sin(a)*340,r:14,
         damage:dmg(A,e,13,now),until:now+2600,finite:true,swattable:true,homing:turnRate,homingAt:now+homingDelay,homingUntil:now+1400});
@@ -17,7 +17,17 @@ function createLateBossCombat({phase,stop,aimAt,turnToward,dmg,keepRange,chase,c
   function stormray(A,e,c){
     const {now}=c,enraged=e.hp<e.hpmax*.5;
     e.armor=e.phase==='rest'?1.4:1;
-    if(e.featherAt&&now>=e.featherAt){e.featherAt=0;featherVolley(A,e,now,e.featherAngle);}
+    if(e.featherAt&&now>=e.featherAt){
+      e.featherAt=0;
+      const indices=e.featherIndices||null;e.featherIndices=null;
+      featherVolley(A,e,now,e.featherAngle,indices?350:200,indices?.9:1.35,indices);
+    }
+    if(e.featherSecondWarnAt&&now>=e.featherSecondWarnAt){
+      e.featherSecondWarnAt=0;
+      const base=Math.atan2(c.p.y-e.y,c.p.x-e.x);
+      e.featherAngle=base;e.featherAt=now+350;e.featherIndices=[-1,0,1];
+      for(const i of [-1,0,1])A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:base+i*18*DEG,length:360,width:10,armAt:e.featherAt,until:e.featherAt,telegraph:true,style:'wind'});
+    }
     if(e.phase==='glide'){
       const dx=e.glideEndX-e.x,dy=e.glideEndY-e.y,d=Math.hypot(dx,dy);
       if(d>1450*c.dt&&now<e.phaseUntil){
@@ -28,9 +38,15 @@ function createLateBossCombat({phase,stop,aimAt,turnToward,dmg,keepRange,chase,c
         if(enraged){
           const a=Math.atan2(e.y-e.glideStartY,e.x-e.glideStartX),len=Math.hypot(e.x-e.glideStartX,e.y-e.glideStartY);
           A.addHazard(e,{kind:'line',x:e.glideStartX,y:e.glideStartY,angle:a,length:len,width:68,armAt:now,until:now+2800,damage:dmg(A,e,14,now),tick:true,tickMs:400,effect:'slow',force:.65,hitSlow:{ms:600,factor:.65},art:'windWisp',fx:'stormGlideShear'});
+          const base=Math.atan2(c.p.y-e.y,c.p.x-e.x);
+          e.featherAngle=base;e.featherAt=now+350;e.featherIndices=[-3,-2,2,3];
+          for(const i of [-3,-2,2,3])A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:base+i*18*DEG,length:360,width:10,armAt:e.featherAt,until:e.featherAt,telegraph:true,style:'wind'});
+          e.featherSecondWarnAt=now+350;
+          e.restUntil=now+2100;phase(e,'rest',2100,now);e.armor=1.4;
+        }else{
+          featherVolley(A,e,now,Math.atan2(c.p.y-e.y,c.p.x-e.x),350,.9);
+          e.restUntil=now+2600;phase(e,'rest',2600,now);e.armor=1.4;
         }
-      featherVolley(A,e,now,Math.atan2(c.p.y-e.y,c.p.x-e.x),350,.9);
-      e.restUntil=now+2600;phase(e,'rest',2600,now);e.armor=1.4;
       return;
     }
     if(e.phase==='leapUp'){
@@ -55,6 +71,12 @@ function createLateBossCombat({phase,stop,aimAt,turnToward,dmg,keepRange,chase,c
       if(e.windPattern){
         if(e.vortex){
           A.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:enraged?400:360,armAt:now,until:now+(enraged?2400:2000),damage:dmg(A,e,12,now),effect:'swirl',force:enraged?420:360,wind:true,art:'windWisp',fx:'stormWindCurrent'});
+          if(enraged){
+            const cx=A.bossRing?.boss==='stormray'?A.bossRing.x:e.x,cy=A.bossRing?.boss==='stormray'?A.bossRing.y:e.y;
+            for(const a of [Math.PI/4,3*Math.PI/4]){
+              A.addHazard(e,{kind:'line',x:cx-Math.cos(a)*380,y:cy-Math.sin(a)*380,angle:a,length:760,width:70,armAt:now+650,until:now+1850,damage:0,effect:'push',force:260,wind:true});
+            }
+          }
         }else if(enraged){
           A.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:420,armAt:now,until:now+700,damage:0,effect:'pull',force:320,wind:true,art:'windWisp',fx:'stormWindCurrent'});
           A.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:360,showAt:now+700,armAt:now+700,until:now+1600,
@@ -228,7 +250,7 @@ function createLateBossCombat({phase,stop,aimAt,turnToward,dmg,keepRange,chase,c
       return;
     }
     if(e.hp<e.hpmax*.85&&now>=(e.sutureReady||0)){
-      e.sutureReady=now+(enraged?10500:14000);e.sutureEndAt=now+1800;stop(e);
+      e.sutureReady=now+(enraged?10500:14000);e.sutureEndAt=now+1800;e.sutureDamage=0;e.sutureHits=0;stop(e);
       A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing||0,length:124,width:16,armAt:now,until:e.sutureEndAt,style:'heal',fx:'crabShellSuture'});
       if(enraged)dropRubble(A,e,destination(A,e,(e.x+c.p.x)/2,(e.y+c.p.y)/2,28),now);
       return;
@@ -238,11 +260,20 @@ function createLateBossCombat({phase,stop,aimAt,turnToward,dmg,keepRange,chase,c
     if(!pursuit&&(far||now<(e.nextAttack||0))){chase(e,c,far?2.5:1);return;}
     if(!pursuit){
       e.pattern=((e.pattern??-1)+1)%3;
-      if(!cannons.length&&e.pattern===0)e.pattern=1;
     }
     const pattern=pursuit?2:e.pattern;
     e.targetId=String(c.p._id);aimAt(e,c);stop(e);
     if(pattern===0){
+      if(!cannons.length){
+        e.patternKind='bombard';
+        for(let j=0;j<2;j++){
+          const a=A.random()*TAU,r=j?110:0,armAt=now+900+j*250;
+          const p=destination(A,e,c.p.x+Math.cos(a)*r,c.p.y+Math.sin(a)*r,50);
+          A.addHazard(e,{kind:'circle',...p,r:80,armAt,until:armAt+160,damage:dmg(A,e,18,now),blast:true,hitSlow:{ms:1200,factor:.5},parentBossId:e.id});
+          A.addHazard(e,{kind:'circle',...p,r:80,showAt:armAt,born:armAt,armAt,until:armAt+3500,damage:0,effect:'slow',force:.5,frost:true,parentBossId:e.id});
+        }
+        phase(e,'windup',1310,now);
+      }else{
       e.directNext=!e.directNext;
       if(e.directNext){
         e.patternKind='bombard';
@@ -263,6 +294,7 @@ function createLateBossCombat({phase,stop,aimAt,turnToward,dmg,keepRange,chase,c
             telegraph:true,arrow:true,parentBossId:e.id});
         }
         phase(e,'windup',900,now);
+      }
       }
     }else if(pattern===1){
       e.patternKind='drop';e.patternFireAt=now+750;
@@ -328,11 +360,27 @@ function createLateBossCombat({phase,stop,aimAt,turnToward,dmg,keepRange,chase,c
         A.addHazard(e,{kind:'line',x,y,angle,length:Math.hypot(e.x-x,e.y-y),width:56,armAt:now,until:now+2400,
           damage:dmg(A,e,7,now),tick:true,tickMs:400,fire:true,art:'forgeFlame'});
       }
-      if(enraged&&!e.secondRun){e.secondRun=true;prepareRail(A,e,c,600);return;}
+      if(enraged&&!e.secondRun){e.secondRun=true;phase(e,'railTurn',650,now);return;}
       e.secondRun=false;phase(e,'coil',enraged?1000:1400,now);e.armor=1.4;
       if(enraged){
         e.coilShotAt=e.phaseUntil;e.glassAngle=Math.atan2(c.p.y-e.y,c.p.x-e.x);
         warnGlass(A,e,e.glassAngle,now+550,e.coilShotAt);
+      }
+      return;
+    }
+    if(e.phase==='railTurn'){
+      stop(e);
+      if(now>=e.phaseUntil){
+        const prevAngle=e.rail?.angle??e.facing??0;
+        const perpX=-Math.sin(prevAngle),perpY=Math.cos(prevAngle);
+        const side=Math.sign((c.p.x-e.x)*perpX+(c.p.y-e.y)*perpY)||1;
+        const shiftEnd=destination(A,e,c.p.x+perpX*side*110,c.p.y+perpY*side*110,e.r,{x:e.x,y:e.y});
+        const dx=shiftEnd.x-e.x,dy=shiftEnd.y-e.y,len=Math.hypot(dx,dy),angle=Math.atan2(dy,dx);
+        e.rail={x:e.x,y:e.y,len,angle};e.runEndX=shiftEnd.x;e.runEndY=shiftEnd.y;e.running=true;e.passThrough=false;e.facing=angle;
+        const armAt=now+650;
+        A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle,length:len,width:74,armAt,until:armAt,telegraph:true,arrow:true,art:'windWisp'});
+        A.addHazard(e,{kind:'circle',x:shiftEnd.x,y:shiftEnd.y,r:70,armAt,until:armAt,telegraph:true});
+        phase(e,'windup',650,now);
       }
       return;
     }
@@ -435,9 +483,13 @@ function followLateBossPart(A,e,now,dt=0.05){
   for(const h of A.hazards)if(h.sourceId===e.id&&h.sliding){h.x=e.x;h.y=e.y;}
 }
 
-function interruptSuture(A,e,amount,now){
+function interruptSuture(A,e,amount,now,info){
   if(amount>0&&e.sutureEndAt>now){
-    e.sutureEndAt=0;e.staggerUntil=now+600;e.phase='hunt';e.phaseUntil=now;e.nextAttack=now+600;A.cancelHazards(e.id,h=>h.style==='heal'||h.effect==='heal');
+    e.sutureDamage=(e.sutureDamage||0)+amount;
+    if(info?.sword)e.sutureHits=(e.sutureHits||0)+1;
+    if(e.sutureDamage>=e.hpmax*.04||e.sutureHits>=2){
+      e.sutureEndAt=0;e.sutureDamage=0;e.sutureHits=0;e.staggerUntil=now+600;e.phase='hunt';e.phaseUntil=now;e.nextAttack=now+600;A.cancelHazards(e.id,h=>h.style==='heal'||h.effect==='heal');
+    }
   }
 }
 

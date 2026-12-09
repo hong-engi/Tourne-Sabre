@@ -5,10 +5,12 @@ import { PixelDisc, PixelLinks } from './PixelConstellation';
 import { UpgradeGems } from './SkillStars';
 import PixelCloseIcon from './PixelCloseIcon';
 import ContractBoard from './ContractBoard';
+import CurrencyExchange from './CurrencyExchange';
 import SkinCarousel from './SkinCarousel';
 import { META_ICONS, META_BRANCH_EMBLEMS, META_NODE_ICONS } from './metaArt';
 import './meta-tree.css';
 import { formatAmount } from './almighty';
+import { localUnlockMode } from './localUnlockMode';
 import { installDescTip } from './DescriptionText';
 const {
   META_NODES,
@@ -255,6 +257,23 @@ export function MetaSkinsDockButton(props) {
   return <MetaViewDockButton view="skins" icon={<PixelSkinsIcon size={32} />} {...props} />;
 }
 
+export function MetaExchangeDockButton(props) {
+  return (
+    <MetaViewDockButton
+      view="exchange"
+      icon={(
+        <svg width={32} height={32} viewBox="0 0 16 16" aria-hidden="true">
+          <rect x="2" y="4" width="8" height="2" fill="#f5c542" />
+          <rect x="8" y="2" width="2" height="6" fill="#f5c542" />
+          <rect x="6" y="10" width="8" height="2" fill="#7ee8a2" />
+          <rect x="6" y="8" width="2" height="6" fill="#7ee8a2" />
+        </svg>
+      )}
+      {...props}
+    />
+  );
+}
+
 function CostTag({ cost, wallet }) {
   if (!cost) return <span className="meta-cost-tag is-max">MAX</span>;
   const w = wallet || {};
@@ -355,10 +374,11 @@ function PixelResetIcon() {
 const NODE_SIZES = { 'size-sm': 36, 'size-md': 42, 'size-lg': 50 };
 const NODE_FRAME_INSET = 6;
 const NODE_GLYPH_INSET = NODE_FRAME_INSET + 1;
-const GUIDE_LINES = [
-  { x1: 500, y1: 590, x2: 265, y2: 0, color: '#223540', dash: [1, 2] },
-  { x1: 500, y1: 590, x2: 735, y2: 0, color: '#223540', dash: [1, 2] },
-];
+const BRANCH_NODE_COLORS = {
+  power: { owned: '#facc15', available: '#cda51b' },
+  tempo: { owned: '#34d399', available: '#1e9e70' },
+  fortune: { owned: '#c084fc', available: '#9356d6' },
+};
 const GUIDE_RINGS = [
   { cx: 500, cy: 590, r: 185, color: '#182a34', dash: [2, 2] },
   { cx: 500, cy: 590, r: 325, color: '#15242d', dash: [2, 2] },
@@ -534,14 +554,17 @@ export default function MetaTreeModal({ onClose, view = 'tree', embedded = false
         </button>
         {tab === 'tree' && (
           <div className="meta-constellation-wrap">
-            <div className={`meta-constellation-stage${portrait ? ' is-portrait' : ''}`} onClick={() => setSelectedId(null)}>
+            <div
+              className={`meta-constellation-stage${portrait ? ' is-portrait' : ''}`}
+              onClick={() => setSelectedId(null)}
+            >
               <PixelNightSky />
-              <PixelLinks portrait={portrait} rings={GUIDE_RINGS} lines={GUIDE_LINES.concat(
-                ['b1_hp', 'unlock_diff_easy', 'b2_speed', 'b3_magnet_jackpot'].map(rootId => {
+              <PixelLinks portrait={portrait} rings={GUIDE_RINGS} lines={[
+                ...['b1_hp', 'unlock_diff_easy', 'b2_speed', 'b3_magnet_jackpot'].map(rootId => {
                   const p = NODE_POS[rootId];
                   return { x1: 500, y1: 560, x2: p[0], y2: p[1], color: '#2b4652', dash: [1, 2] };
                 }),
-                META_NODES.flatMap(node => {
+                ...META_NODES.flatMap(node => {
                   const to = NODE_POS[node.id];
                   if (!to || !node.requires) return [];
                   return node.requires.map(reqId => {
@@ -552,16 +575,17 @@ export default function MetaTreeModal({ onClose, view = 'tree', embedded = false
                     const fromOwned = (metaState.ranks[reqId] || 0) > 0;
                     const toOwned = (metaState.ranks[node.id] || 0) > 0;
                     const canBuy = canUpgradeNode(node.id, metaState, wallet);
+                    const palette = BRANCH_NODE_COLORS[node.branch] || BRANCH_NODE_COLORS.power;
                     return {
                       x1: from[0], y1: from[1], x2: to[0], y2: to[1],
-                      color: fromOwned && toOwned ? '#e6fff4' : canBuy ? '#facc15' : '#2f4a57',
+                      color: fromOwned && toOwned ? palette.owned : canBuy ? palette.available : '#2f4a57',
                       thick: fromOwned && (toOwned || canBuy),
                       dash: crossBranch ? [2, 2] : undefined,
                       alpha: crossBranch ? 0.55 : 1,
                     };
                   }).filter(Boolean);
                 })
-              )} />
+              ]} />
 
               {BRANCH_HEADERS.map(header => {
                 const stacked = portrait && header.portraitStack;
@@ -572,7 +596,7 @@ export default function MetaTreeModal({ onClose, view = 'tree', embedded = false
                     style={branchHeaderStyle(header, portrait)}
                   >
                     <span className="meta-branch-header-row">
-                      <img src={header.emblem} width={16} height={16} className="meta-branch-emblem" alt="" aria-hidden="true" />
+                      <img src={header.emblem} width={stacked ? 24 : 32} height={stacked ? 24 : 32} className="meta-branch-emblem" alt="" aria-hidden="true" />
                       <span className="meta-branch-header-title">
                         {stacked ? header.roman : `${header.roman} ${header.title}`}
                       </span>
@@ -597,11 +621,15 @@ export default function MetaTreeModal({ onClose, view = 'tree', embedded = false
                 const heartFill = isHeart ? (rank > 0 || heartReady ? 1 : heart.have / Math.max(1, heart.total)) : 0;
                 const heartLit = isHeart && rank > 0 && metaState.disabledUnlocks.indexOf(node.id) < 0;
                 const heartClass = isHeart ? ` meta-heart${heartLit ? ' is-lit' : ''}` : '';
+                const palette = BRANCH_NODE_COLORS[node.branch];
+                const anchorStyle = palette
+                  ? { left: pct(vp[0]), top: pct(vp[1]), '--b-owned': palette.owned, '--b-available': palette.available }
+                  : { left: pct(vp[0]), top: pct(vp[1]) };
                 return (
                   <div
                     key={node.id}
                     className={`meta-node-anchor branch-${node.branch} ${stateClass}${isSelected ? ' is-selected' : ''}${heartClass}`}
-                    style={{ left: pct(vp[0]), top: pct(vp[1]) }}
+                    style={anchorStyle}
                   >
                     <button
                       type="button"
@@ -690,6 +718,10 @@ export default function MetaTreeModal({ onClose, view = 'tree', embedded = false
           <SkinCarousel metaState={metaState} wallet={wallet} />
         )}
 
+        {tab === 'exchange' && (
+          <CurrencyExchange wallet={wallet} />
+        )}
+
         <footer className="meta-bottom-bar">
           <div className="meta-bottom-group">
             <ShardCounter value={wallet} />
@@ -699,7 +731,7 @@ export default function MetaTreeModal({ onClose, view = 'tree', embedded = false
           {rankFill && (
             <button type="button" className="meta-px-btn" onClick={() => setRankFill(null)}>연출 건너뛰기</button>
           )}
-          {tab === 'tree' && (
+          {tab === 'tree' && !localUnlockMode && (
             <div className="meta-bottom-group meta-reset-wrap">
               {confirmReset && (
                 <div className="meta-reset-confirm" role="alertdialog" aria-label="성흔 초기화 확인">

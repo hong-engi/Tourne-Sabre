@@ -19,6 +19,7 @@ const {
 } = require('./achievements');
 const {
   getAchievementState,
+  getMetaState,
   getUnclaimedCount,
   claimAchievement,
   claimAllAchievements,
@@ -26,6 +27,37 @@ const {
   equipBadge,
   subscribeMeta,
 } = require('./metaStore');
+
+function getAchievementProgressText(ach, achState, metaState) {
+  if (!ach || ach.scope !== 'lifetime' || !ach.condition) return null;
+  const ctx = {
+    lifetime: (achState && achState.counters) || {},
+    meta: {
+      defeatedBosses: (metaState && metaState.defeatedBosses) || [],
+      unlockedNodeCount: Object.keys((metaState && metaState.ranks) || {}).length,
+    },
+  };
+  const parts = String(ach.condition.metric || '').split('.');
+  let val = ctx;
+  for (let i = 0; i < parts.length; i += 1) {
+    if (val == null) return null;
+    val = val[parts[i]];
+  }
+  const { op, target } = ach.condition;
+  if (op === 'gte' && typeof target === 'number') {
+    const cur = Number(val) || 0;
+    return `${Math.min(cur, target)} / ${target}`;
+  }
+  if (op === 'contains_all' && Array.isArray(target)) {
+    const list = Array.isArray(val) ? val : [];
+    let matched = 0;
+    for (let i = 0; i < target.length; i += 1) {
+      if (list.indexOf(target[i]) >= 0) matched += 1;
+    }
+    return `${matched} / ${target.length}`;
+  }
+  return null;
+}
 
 const OPEN_EVENT = 'tourne-sabre-open-achievements';
 
@@ -90,6 +122,7 @@ export function AchievementsModal({ open, onClose, embedded = false }) {
 
   const unlockedMap = achState.unlocked || {};
   const claimedList = achState.claimed || [];
+  const metaState = getMetaState();
   const totalUnlocked = Object.keys(unlockedMap).length;
   const unclaimedCount = getUnclaimedCount();
   const unlockedTitles = getUnlockedTitles(achState);
@@ -109,27 +142,29 @@ export function AchievementsModal({ open, onClose, embedded = false }) {
   const modal = (
     <div className="ach-modal" role="dialog" aria-modal="true" aria-label="업적 및 보상" onClick={e => e.stopPropagation()}>
         <header className="ach-header">
-          <div className="ach-title-group">
-            <PixelScrollIcon />
-            <h2>업적 및 보상</h2>
+          <div className="ach-header-top">
+            <div className="ach-title-group">
+              <PixelScrollIcon size={24} />
+              <h2>업적 및 보상</h2>
+            </div>
+            <button type="button" className="ach-close-btn" onClick={onClose} aria-label="닫기" title="닫기">
+              <PixelCloseIcon />
+            </button>
+          </div>
+          <div className="ach-header-sub">
             <span className="ach-progress-pill">
               <span className="ach-progress-text">{totalUnlocked} / {ACHIEVEMENTS.length}</span>
               <span className="ach-progress-bar" aria-hidden="true">
                 <span className="ach-progress-fill" style={{ width: `${ACHIEVEMENTS.length ? Math.round((totalUnlocked / ACHIEVEMENTS.length) * 100) : 0}%` }} />
               </span>
             </span>
-          </div>
-          <div className="ach-header-actions">
             <button
               type="button"
-              className="ach-claim-all-btn"
+              className={`ach-claim-all-btn${unclaimedCount > 0 ? ' is-ready' : ''}`}
               disabled={unclaimedCount <= 0}
               onClick={() => showClaimedRewardShower(claimAllAchievements()?.reward)}
             >
-              모두 수령 {unclaimedCount > 0 ? `(${unclaimedCount})` : ''}
-            </button>
-            <button type="button" className="ach-close-btn" onClick={onClose} aria-label="닫기" title="닫기">
-              <PixelCloseIcon />
+              모두 수령{unclaimedCount > 0 ? ` (${unclaimedCount})` : ''}
             </button>
           </div>
         </header>
@@ -163,85 +198,102 @@ export function AchievementsModal({ open, onClose, embedded = false }) {
               ))}
             </select>
           </label>
-          {achState.equippedTitle && ACHIEVEMENT_TITLE_MAP[achState.equippedTitle] && (
-            <span
-              className="ach-title-preview"
-              style={{ color: ACHIEVEMENT_TITLE_MAP[achState.equippedTitle].color }}
-            >
-              [{ACHIEVEMENT_TITLE_MAP[achState.equippedTitle].name}]
-            </span>
-          )}
-          {achState.equippedBadge && ACHIEVEMENT_BADGE_MAP[achState.equippedBadge] && (
-            <span
-              className="ach-badge-preview"
-              style={{ borderColor: ACHIEVEMENT_BADGE_MAP[achState.equippedBadge].cssToken.borderColor }}
-            >
-              {ACHIEVEMENT_BADGE_MAP[achState.equippedBadge].name}
-            </span>
+          {((achState.equippedTitle && ACHIEVEMENT_TITLE_MAP[achState.equippedTitle]) ||
+            (achState.equippedBadge && ACHIEVEMENT_BADGE_MAP[achState.equippedBadge])) && (
+            <div className="ach-equip-previews">
+              {achState.equippedTitle && ACHIEVEMENT_TITLE_MAP[achState.equippedTitle] && (
+                <span
+                  className="ach-title-preview"
+                  style={{ color: ACHIEVEMENT_TITLE_MAP[achState.equippedTitle].color }}
+                >
+                  [{ACHIEVEMENT_TITLE_MAP[achState.equippedTitle].name}]
+                </span>
+              )}
+              {achState.equippedBadge && ACHIEVEMENT_BADGE_MAP[achState.equippedBadge] && (
+                <span
+                  className="ach-badge-preview"
+                  style={{ borderColor: ACHIEVEMENT_BADGE_MAP[achState.equippedBadge].cssToken.borderColor }}
+                >
+                  {ACHIEVEMENT_BADGE_MAP[achState.equippedBadge].name}
+                </span>
+              )}
+            </div>
           )}
         </div>
 
-        <nav className="ach-tabs" role="tablist" aria-label="업적 분류">
-          <button type="button" role="tab" aria-selected={tab === 'all'} className={`ach-tab${tab === 'all' ? ' ach-tab-on' : ''}`} onClick={() => setTab('all')}>전체</button>
-          {ACHIEVEMENT_CATEGORIES.map(c => (
-            <button
-              key={c.id}
-              type="button"
-              role="tab"
-              aria-selected={tab === c.id}
-              className={`ach-tab${tab === c.id ? ' ach-tab-on' : ''}`}
-              onClick={() => setTab(c.id)}
-            >
-              {c.name}
-            </button>
-          ))}
-        </nav>
-
-        <div className="ach-list">
-          {filtered.map(a => {
-            const unlocked = !!unlockedMap[a.id];
-            const claimed = claimedList.indexOf(a.id) >= 0;
-            const tier = ACHIEVEMENT_TIERS[a.tier] || ACHIEVEMENT_TIERS.bronze;
-            const isHiddenLocked = a.hidden && !unlocked;
-            const r = a.reward || {};
-            return (
-              <div
-                key={a.id}
-                className={`ach-card${unlocked ? ' ach-card-unlocked' : ''}${claimed ? ' ach-card-claimed' : ''}${unlocked && !claimed ? ' ach-card-ready' : ''}`}
-                style={{ '--ach-tier-color': tier.color }}
+        <div className="ach-tabs-wrap">
+          <nav className="ach-tabs" role="tablist" aria-label="업적 분류">
+            <button type="button" role="tab" aria-selected={tab === 'all'} className={`ach-tab${tab === 'all' ? ' ach-tab-on' : ''}`} onClick={() => setTab('all')}>전체</button>
+            {ACHIEVEMENT_CATEGORIES.map(c => (
+              <button
+                key={c.id}
+                type="button"
+                role="tab"
+                aria-selected={tab === c.id}
+                className={`ach-tab${tab === c.id ? ' ach-tab-on' : ''}`}
+                onClick={() => setTab(c.id)}
               >
-                <div className="ach-card-main">
+                {c.name}
+              </button>
+            ))}
+          </nav>
+        </div>
+
+        <div className="ach-list-wrap">
+          <div className="ach-list">
+            {filtered.map(a => {
+              const unlocked = !!unlockedMap[a.id];
+              const claimed = claimedList.indexOf(a.id) >= 0;
+              const tier = ACHIEVEMENT_TIERS[a.tier] || ACHIEVEMENT_TIERS.bronze;
+              const isHiddenLocked = a.hidden && !unlocked;
+              const r = a.reward || {};
+              const hasRewards = r.shards > 0 || r.seals > 0 || r.essences > 0 || r.coins > 0 || (r.titleId && ACHIEVEMENT_TITLE_MAP[r.titleId]) || r.skinId;
+              const progressText = !unlocked ? getAchievementProgressText(a, achState, metaState) : null;
+              return (
+                <div
+                  key={a.id}
+                  data-tier={a.tier}
+                  className={`ach-card${unlocked ? ' ach-card-unlocked' : ' ach-card-locked'}${claimed ? ' ach-card-claimed' : ''}${unlocked && !claimed ? ' ach-card-ready' : ''}`}
+                  style={{ '--ach-tier-color': tier.color }}
+                >
                   <div className="ach-card-head">
-                    <span className="ach-tier-tag">{tier.name}</span>
-                    <strong className="ach-card-name">{isHiddenLocked ? '???' : a.name}</strong>
-                    {a.scope === 'lifetime' && <span className="ach-scope-tag">누적</span>}
+                    <div className="ach-card-title-row">
+                      <span className="ach-tier-tag">{tier.name}</span>
+                      <strong className="ach-card-name">{isHiddenLocked ? '???' : a.name}</strong>
+                      {a.scope === 'lifetime' && <span className="ach-scope-tag">누적</span>}
+                    </div>
+                    <div className="ach-card-status">
+                      {unlocked && !claimed && (
+                        <button type="button" className="ach-claim-btn" onClick={() => showClaimedRewardShower(claimAchievement(a.id))}>수령</button>
+                      )}
+                      {claimed && <span className="ach-claimed-label">수령 완료</span>}
+                      {!unlocked && <span className="ach-locked-label">미달성</span>}
+                    </div>
                   </div>
                   <p className="ach-card-desc">
                     {isHiddenLocked ? '조건을 달성하면 공개됩니다.' : <DescriptionText text={a.description} />}
                   </p>
-                  {!isHiddenLocked && (
-                    <div className="ach-rewards-row">
-                      {r.shards > 0 && <span className="ach-rew-chip"><PixelShardIcon size={12} />{r.shards}</span>}
-                      {r.seals > 0 && <span className="ach-rew-chip"><PixelSealIcon size={12} />{r.seals}</span>}
-                      {r.essences > 0 && <span className="ach-rew-chip"><PixelEssenceIcon size={12} />{r.essences}</span>}
-                      {r.coins > 0 && <span className="ach-rew-chip"><CoinIcon size={12} />{r.coins}</span>}
-                      {r.titleId && ACHIEVEMENT_TITLE_MAP[r.titleId] && (
-                        <span className="ach-rew-chip ach-rew-title">칭호: {ACHIEVEMENT_TITLE_MAP[r.titleId].name}</span>
+                  {!isHiddenLocked && (hasRewards || progressText) && (
+                    <div className="ach-card-footer">
+                      {hasRewards && (
+                        <div className="ach-rewards-row">
+                          {r.shards > 0 && <span className="ach-rew-chip"><PixelShardIcon size={12} />{r.shards}</span>}
+                          {r.seals > 0 && <span className="ach-rew-chip"><PixelSealIcon size={12} />{r.seals}</span>}
+                          {r.essences > 0 && <span className="ach-rew-chip"><PixelEssenceIcon size={12} />{r.essences}</span>}
+                          {r.coins > 0 && <span className="ach-rew-chip"><CoinIcon size={12} />{r.coins}</span>}
+                          {r.titleId && ACHIEVEMENT_TITLE_MAP[r.titleId] && (
+                            <span className="ach-rew-chip ach-rew-title">칭호: {ACHIEVEMENT_TITLE_MAP[r.titleId].name}</span>
+                          )}
+                          {r.skinId && <span className="ach-rew-chip ach-rew-skin">검 스킨</span>}
+                        </div>
                       )}
-                      {r.skinId && <span className="ach-rew-chip ach-rew-skin">검 스킨</span>}
+                      {progressText && <span className="ach-card-progress">{progressText}</span>}
                     </div>
                   )}
                 </div>
-                <div className="ach-card-action">
-                  {unlocked && !claimed && (
-                    <button type="button" className="ach-claim-btn" onClick={() => showClaimedRewardShower(claimAchievement(a.id))}>수령</button>
-                  )}
-                  {claimed && <span className="ach-claimed-label">수령 완료</span>}
-                  {!unlocked && <span className="ach-locked-label">미달성</span>}
-                </div>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
         </div>
       </div>
   );

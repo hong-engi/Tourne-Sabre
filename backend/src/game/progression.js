@@ -65,9 +65,13 @@ function playerRecord(p, debuffs) {
     tutorialSpread: p.tutorialSpread || null,
     tutorialWindStep: p.tutorialWindStep || 0,
     invulnerableUntil: p.invulnerableUntil,
+    sleepUntil: p.sleepUntil || 0,
     augments: p.augments,
     loadout: p.loadout,
     spells: p.spells,
+    originBlessings: p.originBlessings || [],
+    originSpecialistSkill: p.originSpecialistSkill || null,
+    originReviveUsed: !!p.originReviveUsed,
     focusedSkill: p.focusedSkill,
     skipped: (p.skippedAugments || []).length,
     lostAugments: p.lostAugments || [],
@@ -143,12 +147,50 @@ function syncExtras(p) {
     goldenKills: p.goldenKills || 0,
     meta: p.meta || null,
     banned: p.bannedAugments || [],
+    originBlessings: p.originBlessings || [],
+    originSpecialistSkill: p.originSpecialistSkill || null,
   });
+}
+
+function startOriginRun(p) {
+  if (!p || p.mode === 'pvp' || p.tutorial || p.dps || p.originRollComplete) return p;
+  p.originRollComplete = true;
+  const result = rules.rollOriginBlessings(p.meta, p.augments || [], kit(p));
+  if (!result.blessings.length) return p;
+  p.originBlessings = result.blessings;
+  if (result?.augment && !p.augments.includes(result.augment)) {
+    setAugments(p, [...p.augments, result.augment]);
+    p.bonusAugments = (p.bonusAugments || 0) + 1;
+  }
+  syncExtras(p);
+  const hpmax = rules.stats(p.lv, p.augments, p.difficulty).hpmax;
+  p.hp += hpmax - p.hpmax;
+  p.hpmax = hpmax;
+  return p;
+}
+
+function originSpecialistOffer(p) {
+  if (!p?.originBlessings?.includes('originSpecialist') || p.originSpecialistSkill || (p.loadout || []).length) return null;
+  const options = rules.SKILLS
+    .filter(skill => rules.isOriginAttackSkill(skill.id, p.meta) && !(p.loadout || []).includes(skill.id))
+    .map(skill => rules.LEARN_PREFIX + skill.id)
+    .filter(id => rules.offerOptionAvailable(p.augments, kit(p), id));
+  if (!options.length) return null;
+  const acquisitions = {};
+  for (const option of options) acquisitions[option] = option.slice(rules.LEARN_PREFIX.length);
+  return {tier:'silver', options, acquisitions, abilityCount:0, skillOnly:true, startSkillChoiceAll:true, originSpecialist:true,
+    rerolled:options.map(()=>false), seen:[], boss:false};
 }
 
 function ensureOfferSync(id) {
   const p = playerdb.get(id);
-  if (!p || p.hp <= 0 || p.mode === 'pvp' || p.augmentOffer || (p.augments || []).length >= rules.offerCount(p.lv,p.bonusAugments||0)) return p;
+  if (!p || p.hp <= 0 || p.mode === 'pvp' || p.augmentOffer) return p;
+  const specialistOffer = originSpecialistOffer(p);
+  if (specialistOffer) {
+    p.augmentOffer = specialistOffer;
+    return p;
+  }
+  if ((p.augments || []).length >= rules.offerCount(p.lv,p.bonusAugments||0)) return p;
   if (p.dps && p.dps.phase !== 'draft') return p;
   syncExtras(p);
   if (p.tutorial && !p.tutorialFinished) {
@@ -365,6 +407,10 @@ function chooseSync(id, augment) {
   if (acquired) {
     p.loadout = acquired.skills;
     p.spells = acquired.spells;
+  }
+  if (chosenOffer.originSpecialist && ability && rules.isOriginAttackSkill(ability, p.meta)) {
+    p.originSpecialistSkill = ability;
+    syncExtras(p);
   }
   if (augment === 'singleFocus') p.focusedSkill = rules.lostSkillOf(p.augments, p.loadout);
   if (augment === 'augmentCopier') {
@@ -727,6 +773,9 @@ function castSpellSync(id, spellId, arena, now = Date.now()) {
   if (isStealthed(p, now)) {
     throw new Error('은신 중에는 스킬을 사용할 수 없습니다.');
   }
+  if ((p.sleepUntil || 0) > now) {
+    throw new Error('수면 중에는 스킬을 사용할 수 없습니다.');
+  }
   const key = `${id}|${spellId}`;
   if (now < (spellTimes.get(key) || 0)) throw new Error(`${spell.name} 주문이 아직 준비되지 않았습니다.`);
   spellTimes.set(key, now + spell.cooldown * 0.9 * rules.modifiers(p.augments).spellCooldown);
@@ -838,6 +887,7 @@ module.exports = {
   chooseSynergyFocusSync,
   ensureOffer,
   ensureOfferSync,
+  startOriginRun,
   castSpell,
   castSpellSync,
   applyAttackOutcome,

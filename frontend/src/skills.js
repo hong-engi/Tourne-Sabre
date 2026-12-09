@@ -1,15 +1,16 @@
 // Shared rules use CommonJS for the server; require also avoids CRA 4's
 // production named-export check after Babel inserts ES helper imports.
-const {PLAYER_BASE,AUGMENT_VALS:V,modifiers,lostSkillOf,LEARN_PREFIX,validSkills,specFor,SKILLS:SKILL_DEFS,SPELLS,DEFAULT_SKILLS,DEFAULT_SPELLS,MOVERS,dashReach,giantEvoStacks,worldLimit,bowlingBallActive,FAN_SPREAD_BLADE}=require('./gameRules');
+const {PLAYER_BASE,AUGMENT_VALS:V,modifiers,lostSkillOf,LEARN_PREFIX,validSkills,specFor,SKILLS:SKILL_DEFS,SPELLS,DEFAULT_SKILLS,DEFAULT_SPELLS,MOVERS,dashReach,giantEvoStacks,worldLimit,bowlingBallActive,FAN_SPREAD_BLADE,baseSpellCap,spellCap}=require('./gameRules');
 const {castBook,castClassic,recallTurret,detonateTurret,leapToTurret,aimNearest,startDash,bookWeapon,bookBlades,nearestEnemy,nearestGap,enemyById,liveEnemies,liveWalls}=require('./skillCasts');
 const {mainWeaponType,playerWeaponFrame,sabreHeightForBladeScale}=require('./playerWeaponGeometry');
 const {CROSS_SCAR_SWING}=require('./skillBook');
 // Skills have no keys: they are learned from 스킬 카드 and always auto-cast,
-// addressed as `skill:<id>`. D and F hold up to two spells.
+// addressed as `skill:<id>`. D/F are the base spell keys. Extra slots use S, then A.
 // The KeyQ..KeyR codes remain only as a by-index alias for the Lab.
 export const SLOTS = [
   {code:'KeyQ',key:'Q'},{code:'KeyW',key:'W'},{code:'KeyE',key:'E'},{code:'KeyR',key:'R'},
   {code:'KeyD',key:'D',spell:true},{code:'KeyF',key:'F',spell:true},
+  {code:'KeyS',key:'S',spell:true},{code:'KeyA',key:'A',spell:true},
 ];
 export const SKILL_KEYS = SLOTS.slice(0,4);
 export const SPELL_KEYS = SLOTS.slice(4);
@@ -168,7 +169,12 @@ export function skillFor(player,code) {
 export function spellFor(player,code) {
   const slot=SPELL_KEYS.findIndex(k=>k.code===code);
   if (slot<0) return null;
-  return SPELLS.find(s=>s.id===(player.spells||DEFAULT_SPELLS)[slot]) || null;
+  const fixedSlots=player.tutorial||player.mode==='pvp';
+  const base=fixedSlots?2:baseSpellCap(undefined,player.augments);
+  const index=slot<2?slot:base+slot-2;
+  const limit=slot<2||fixedSlots?base:spellCap(undefined,player.augments);
+  if (index>=limit) return null;
+  return SPELLS.find(s=>s.id===(player.spells||DEFAULT_SPELLS)[index])||null;
 }
 function spinModifier(player,mod,now) {
   const cooling=mod.own.overloadSpin?(player.loadout||DEFAULT_SKILLS)
@@ -361,14 +367,14 @@ function swordTuning(player,mod,s,now,speed,whirl) {
   return t;
 }
 // The turning part of the weapon update: the usual spin, or the augments that bend it.
-function stepSword(player,mod,s,now,dt,whirl) {
+function stepSword(player,mod,s,now,dt,whirl,iaidoPose) {
   const own=mod.own,before=player.sw_angle,dir=s.direction;
   let counts=true;
   if (own.allRoundSlash&&!whirl) {
     if (!s.burstNextAt) s.burstNextAt=now+V.allRoundSlash.intervalMs;
     if (now>=s.burstNextAt) {s.burstUntil=now+V.allRoundSlash.durationMs;s.burstNextAt=now+V.allRoundSlash.intervalMs;}
   }
-  if (now<(s.until.iaido||0)) {
+  if (iaidoPose||now<(s.until.iaido||0)) {
     // 발도를 준비하는 동안 검은 그 자리에 멈춘다.
     counts=false;
   } else if (own.refluxBlade&&s.reflux) {
@@ -469,7 +475,8 @@ function cooldownOf(player,id) {
   if (player.noCooldown) return 0;
   const mod=modifiers(player.augments);
   const perSkill=id==='reverse'?mod.reverseCooldown:id==='thrust'?mod.thrustCooldown:id==='giant'?mod.giantCooldown:id==='accel'?mod.accelCooldown:id==='boomerang'?mod.boomerangCooldown:id==='dash'?mod.dashCooldown:id==='twinBlade'?mod.twinBladeCooldown:id==='turret'?mod.turretCooldown:id==='slam'?mod.slamCooldown:1;
-  return skillDef(id).cooldown*mod.hasteCooldown*perSkill-(id==='giant'?mod.giantCooldownCut:0);
+  const specialistCut=mod.originSpecialistSkill===id&&V.originSpecialist?V.originSpecialist.cooldownCut:0;
+  return (skillDef(id).cooldown*mod.hasteCooldown*perSkill-(id==='giant'?mod.giantCooldownCut:0))*(1-specialistCut);
 }
 function durationOf(player,id,now) {
   const mod=modifiers(player.augments),ts=mod.own.timeSplitter?V.timeSplitter.durationScale:1;
@@ -547,7 +554,8 @@ function castSpell(player,spell,now) {
   // Expansion spells run through the shared skill book.
   if (specFor(spell.id)) return castBook(player,spell.id,now);
   if (!player.noCooldown && now<(s.spellCooldowns[spell.id]||0)) return false;
-  const spellCd=spell.cooldown*(spell.id==='blink'?mod.blinkCooldown*(mod.own.comboHealBlink&&now<(s.spellUntil.heal||0)?(1-V.comboHealBlink.blinkCdCut):1):spell.id==='ghost'?mod.ghostCooldown:spell.id==='ignite'?mod.igniteCooldown:spell.id==='exhaust'?mod.exhaustCooldown:spell.id==='heal'?mod.healCooldown:1)*mod.spellCooldown;
+  const specialistCut=mod.originSpecialistSkill===spell.id&&V.originSpecialist?V.originSpecialist.cooldownCut:0;
+  const spellCd=spell.cooldown*(spell.id==='blink'?mod.blinkCooldown*(mod.own.comboHealBlink&&now<(s.spellUntil.heal||0)?(1-V.comboHealBlink.blinkCdCut):1):spell.id==='ghost'?mod.ghostCooldown:spell.id==='ignite'?mod.igniteCooldown:spell.id==='exhaust'?mod.exhaustCooldown:spell.id==='heal'?mod.healCooldown:1)*mod.spellCooldown*(1-specialistCut);
   if (spell.id==='blink'&&mod.own.blinkCharge&&!player.noCooldown) {
     const c=blinkCharges(player,now,spellCd);
     if (c.left<=0) return false;
@@ -587,12 +595,6 @@ export function activate(player,code,now,passiveReverse=false) {
   if (!id||player.stationary) return id;
   player.skills.bodyCast={id,at:now};
   const own=modifiers(player.augments).own;
-  if (own.cooldownDecor&&!spellFor(player,code)) {
-    const v=V.cooldownDecor,sp=player.speed||{x:0,y:0},len=Math.hypot(sp.x,sp.y),a=Math.random()*TAU;
-    player.skills.kick=len>20?{dx:sp.x/len,dy:sp.y/len}:{dx:Math.cos(a),dy:Math.sin(a)};
-    Object.assign(player.skills.kick,{start:now,ms:v.kickMs,dist:v.kickDist,done:0});
-    player.skills.dashInvulnerableUntil=Math.max(player.skills.dashInvulnerableUntil||0,now+v.kickMs);
-  }
   if (own.shadowCloneBlade&&!spellFor(player,code)) {
     const v=V.shadowCloneBlade,list=player.skills.shadows=(player.skills.shadows||[]).filter(g=>g.until>now);
     if (list.length>=v.max) list.shift();
@@ -621,7 +623,7 @@ function castTurretCommand(t,player,code,now){
 
 function activateSkill(player,code,now,passiveReverse=false) {
   const s=player.skills;
-  if (!s || player.hp<=0 || player.augmentPaused || now<(s.until.crossScar||0)) return false;
+  if (!s || player.hp<=0 || player.augmentPaused || now<(s.until.crossScar||0) || now<(s.sleepUntil||0)) return false;
   const spell=spellFor(player,code);
   if (spell) return castSpell(player,spell,now)?spell.id:false;
   const skill=skillFor(player,code),mod=modifiers(player.augments);
@@ -1126,6 +1128,51 @@ function holdDurationsForIaido(player,mod,s,now,dt) {
   }
   for (const t of s.turrets||[]) if (t.until>now&&t.until<3600000+now) {t.until+=add;t.duration+=add;}
 }
+const IAIDO_TURN_MS=50;
+function stepIaidoSword(player,s,now,zones) {
+  if (s.castAt.iaido==null||!zones?.list) return null;
+  const elapsed=Math.max(0,now-zones.at);
+  for (let i=zones.list.length-1;i>=0;i--) {
+    const z=zones.list[i];
+    const remaining=z.armIn-elapsed;
+    if (!z.iaidoAim||z.owner!==player.id||z.left<elapsed||remaining<=-50) continue;
+    if (s.iaidoAim?.id!==z.id) s.iaidoAim={id:z.id,from:player.sw_angle,start:now};
+    const {from,start}=s.iaidoAim;
+    const aim=-Math.PI/2-z.angle;
+    const back=aim+Math.PI;
+    const windup=Math.min(1,(now-start)/IAIDO_TURN_MS);
+    const progress=Math.max(0,Math.min(1,1-remaining/IAIDO_TURN_MS));
+    const recovery=Math.max(0,-remaining/IAIDO_TURN_MS);
+    player.sw_angle=remaining>IAIDO_TURN_MS
+      ?wrapAngle(from+wrapAngle(back-from)*windup)
+      :wrapAngle(progress<.5?back:aim);
+    player.sw_speed=0;
+    return {aim,back,sweep:-s.direction*Math.PI,windup,progress,recovery};
+  }
+  return null;
+}
+function placeIaidoCompanionBlades(player,blades,pose) {
+  const extras=blades.filter(b=>b.x==null&&b.blade!=='main'&&!b.ghost&&!/^(orb-|sk-heart-|sk-bodyShard-)/.test(b.blade));
+  if (!extras.length) return;
+  const state=player.skills.iaidoAim;
+  if (!state.blades) state.blades=new Map((player.blades||[]).map(b=>[b.blade,{from:b.sw_angle}]));
+  const {back,sweep,windup,progress,recovery}=pose;
+  const direction=Math.sign(sweep);
+  for (const blade of extras) {
+    const previous=state.blades.get(blade.blade)||{from:blade.sw_angle};
+    if(previous.order==null)previous.order=((direction*(blade.sw_angle-player.sw_angle))%TAU+TAU)%TAU;
+    state.blades.set(blade.blade,previous);
+  }
+  extras.sort((a,b)=>state.blades.get(a.blade).order-state.blades.get(b.blade).order);
+  extras.forEach((blade,i)=>{
+    const slot=(i+1)/(extras.length+1);
+    const {from}=state.blades.get(blade.blade);
+    // Leave the landing direction clear until the main blade comes down.
+    const parked=back+sweep*(1+slot);
+    const angle=progress>0?parked+sweep*slot*progress:from+wrapAngle(parked-from)*windup;
+    blade.sw_angle=wrapAngle(angle+wrapAngle(blade.sw_angle-angle)*recovery);
+  });
+}
 export function updateWeapon(player,now,dt,serverTime=Date.now(),skillZones) {
   const s=player.skills,mod=modifiers(player.augments);
   if(skillZones?.list?.length){
@@ -1271,7 +1318,8 @@ export function updateWeapon(player,now,dt,serverTime=Date.now(),skillZones) {
   // These augments already specify their width. 레이피어 변환 uses a thinner blade.
   const titanLength=mod.own.titanForm&&!edgeOnly?V.titanForm.lengthScale:1;
   const rapierLength=mod.own.rapierForm&&!edgeOnly?V.rapierForm.length:0;
-  const widthLength=length*fortressLength*(additiveLength>0?1-rapierLength/additiveLength:1)/(titanLength*(edgeOnly?1:aug.pairedSize));
+  const greatswordLength=mod.own.originBigBlade&&!edgeOnly?V.originBigBlade.length:1;
+  const widthLength=length*fortressLength*(additiveLength>0?1-rapierLength/additiveLength:1)/(titanLength*greatswordLength*(edgeOnly?1:aug.pairedSize));
   const width=(giant?giantDef.width:BASE_SWORD_W)*mod.width*aug.width*sizeScale*bladeWidthScale(widthLength);
   const height=BASE_SWORD_H*giantLength*fortressLength*sizeScale*length;
   player.sw_w=width;
@@ -1291,6 +1339,7 @@ export function updateWeapon(player,now,dt,serverTime=Date.now(),skillZones) {
   const spinSlow=1-(1-(player.hazardSlow||1))*.6;
   const baseSpin=PLAYER_BASE.swSpeedDeg*Math.PI/180;
   player.sw_speed=(whirl?s.direction*Math.PI*2/(revMs/1000):baseSpin*accelSpin(mod,s,now)*(giant&&mod.own.mountainSplitter?V.mountainSplitter.spinScale:1)*s.direction*spinModifier(player,mod,now)*spinBoost)*spinSlow;
+  let iaidoPose=null;
   if(thrust){
     const progress=1-(s.until.thrust-now)/skillDef('thrust').duration;
     player.sw_r+=Math.sin(progress*Math.PI)*skillDef('thrust').distance*mod.reach;
@@ -1309,7 +1358,13 @@ export function updateWeapon(player,now,dt,serverTime=Date.now(),skillZones) {
     if (player.bound) player.bound();
     player.sw_angle=s.dash.angle+s.direction*dash.sweepHalfAngle*(1-2*t);
     player.sw_r+=dash.lungeReach*Math.sin(t*Math.PI);
-  } else stepSword(player,mod,s,now,dt,whirl);
+  } else {
+    iaidoPose=stepIaidoSword(player,s,now,skillZones);
+    stepSword(player,mod,s,now,dt,whirl,iaidoPose);
+  }
+  player.iaidoSword=!!iaidoPose;
+  player.iaidoLift=iaidoPose?.progress>0&&iaidoPose.progress<1
+    ?{aim:iaidoPose.aim,pitch:Math.PI*iaidoPose.progress}:null;
   if (now<(s.lungeUntil||0)&&!thrust) player.sw_r+=Math.sin(Math.PI*(1-(s.lungeUntil-now)/V.straightLunge.reachMs))*player.sw_h*V.straightLunge.reach;
   const dashFrom=s.dash&&s.dash.from;
   if (!dashing) s.dash=null;
@@ -1342,7 +1397,7 @@ export function updateWeapon(player,now,dt,serverTime=Date.now(),skillZones) {
   const blades=[{blade:'main',sw_angle:player.sw_angle,sw_r:player.sw_r,sw_w:player.sw_w,sw_h:player.sw_h,power:(twin?twinPower:1)*(mod.heartTwin?mod.heartTwin.mainPower:1),skillState:{...player.combatState,dash:dashSwing},...(dashPath?{x:player.pos.x,y:player.pos.y,dashPath}:{}),...(thrust?{thrustToken:s.thrustToken,thrustPhase:now-s.castAt.thrust<skillDef('thrust').duration/2?'out':'return'}:{})}];
   // Extra swords around the player share the circle evenly with the main one.
   const around=[];
-  if (mod.heartTwin) around.push({blade:'heart',sw_r:player.sw_r,sw_w:player.sw_w,sw_h:player.sw_h,power:mod.heartTwin.twinPower});
+  if (mod.heartTwin) blades.push({blade:'heart',sw_angle:player.sw_angle+Math.PI,sw_r:player.sw_r,sw_w:player.sw_w,sw_h:player.sw_h,power:mod.heartTwin.twinPower});
   const specialTwin=twin&&!mod.own.twinBladeMerge&&!mod.own.xR01&&!!(mod.own.houndTwinBlade||mod.own.shadowTwinBlade);
   if (twin && !mod.own.xR01 && !mod.own.twinBladeMerge && !specialTwin) {
     const tl=mod.own.twinLongEdge?1+V.twinLongEdge.extraLength:1,twScale=mod.own.twinLongEdge?1+V.twinLongEdge.extraLength*0.5:1;
@@ -1570,6 +1625,19 @@ export function updateWeapon(player,now,dt,serverTime=Date.now(),skillZones) {
       });
     }
   }
+  if (iaidoPose) {
+    placeIaidoCompanionBlades(player,blades,iaidoPose);
+    const main=iaidoPose.progress>0&&blades.find(b=>b.blade==='main'&&b.x==null);
+    if (main) {
+      main.iaidoLift=true;
+      if (player.iaidoLift) {
+        // Ground contacts use the shortened footprint of the lifted blade.
+        const reach=Math.abs(Math.cos(player.iaidoLift.pitch));
+        main.sw_r=(player.r+main.sw_r)*reach-player.r;
+        main.sw_h=Math.max(1,main.sw_h*reach);
+      }
+    }
+  }
   player.combatState.boomerang=!!s.boomerang;
   player.combatState.mainHidden=!blades.some(b=>b.blade==='main')||!!s.walk;
   player.combatState.glassCrack=mod.own.glassSword?Math.min(3,Math.floor((s.glassHits||0)*4/V.glassSword.hits)):undefined;
@@ -1653,7 +1721,8 @@ export function skillSnapshot(player,now) {
     const spell=spellFor(player,slot.code);
     if (!spell) return null;
     const patched=specFor(spell.id,player.augments);
-    const cd=(patched?patched.cooldown:spell.cooldown*(spell.id==='blink'?mod.blinkCooldown*(mod.own.comboHealBlink&&now<(state.spellUntil.heal||0)?(1-V.comboHealBlink.blinkCdCut):1):spell.id==='ghost'?mod.ghostCooldown:spell.id==='ignite'?mod.igniteCooldown:spell.id==='exhaust'?mod.exhaustCooldown:spell.id==='heal'?mod.healCooldown:1))*mod.spellCooldown;
+    const specialistCut=mod.originSpecialistSkill===spell.id&&V.originSpecialist?V.originSpecialist.cooldownCut:0;
+    const cd=(patched?patched.cooldown:spell.cooldown*(spell.id==='blink'?mod.blinkCooldown*(mod.own.comboHealBlink&&now<(state.spellUntil.heal||0)?(1-V.comboHealBlink.blinkCdCut):1):spell.id==='ghost'?mod.ghostCooldown:spell.id==='ignite'?mod.igniteCooldown:spell.id==='exhaust'?mod.exhaustCooldown:spell.id==='heal'?mod.healCooldown:1))*mod.spellCooldown*(1-specialistCut);
     const activeRemaining=Math.max(0,(state.spellUntil[spell.id]||0)-now);
     const remaining=Math.max(0,(state.spellCooldowns[spell.id]||0)-now);
     const stock=spell.id==='blink'&&mod.own.blinkCharge&&!player.noCooldown?blinkCharges(player,now,cd):null;
@@ -1689,7 +1758,7 @@ function autoAimRange(player,id) {
   return null;
 }
 export function nextAutoCastCodes(player,autoCast,now,lastAutoCastAt={}) {
-  if (!player || player.hp<=0 || player.augmentPaused) return [];
+  if (!player || player.hp<=0 || player.augmentPaused || now<(player.skills?.sleepUntil||0)) return [];
   const snap=skillSnapshot(player,now);
   const codes=[],extras=[],casts=[],volley=modifiers(player.augments).own.volleyCast;
   player.skills.volleyIds=[];

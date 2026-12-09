@@ -195,7 +195,7 @@ const methods={
       const v=V.flashSlash,base=ctx.base,slashAngle=ctx.angle;
       e.flashUntil=now+v.delayMs+600;
       (sk.later||(sk.later=[])).push({at:now+v.delayMs,run:t=>{
-        if (e.hp>0) this.damageEnemy(e,Math.max(1,Math.round(base*v.power)),id,{critRolled:true,flags:{aug:'flashSlash',crit:true,slashAngle}},t);
+        if (e.hp>0) this.damageEnemy(e,Math.max(1,Math.round(base*v.power)),id,{critRolled:true,sword:true,skillSword:true,swordZone:{base,forceCrit:true},flags:{aug:'flashSlash',crit:true,slashAngle}},t);
       }});
     }
     return factor;

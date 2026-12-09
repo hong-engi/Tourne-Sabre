@@ -8,6 +8,7 @@ import {soloTransport} from './soloTransport';
 import {bindGameInput} from './input';
 import {createSkills, activate, skillSnapshot, nextAutoCastCodes, setSkillPause} from './skills';
 import {reloadIfUpdated} from './updates';
+import {localUnlockMode} from './localUnlockMode';
 import augmentProgress from './augmentProgress';
 import {getCoins, spendCoins, addCoins} from './coins';
 const {offerCount,LEARN_PREFIX,SKILLS,SPELLS,stats:rulesStats,normalizeDifficulty,xpForLevel,META}=require('./gameRules');
@@ -116,7 +117,7 @@ const makePlayer = async (name, difficulty='normal', tutorial=false, dps=null, d
     next.tutorialConfirm = {text: null, nextPhase: 'about'};
   }
   // 성흔(강철 체격 등) 보너스를 포함해야 서버가 최대 체력으로 시작시킨다.
-  const startMeta = META.compileMeta(getMetaState(), !tutorial && !(dps && dps.disableMeta));
+  const startMeta = META.compileMeta(getMetaState(), !tutorial && !(dps && dps.disableMeta), difficulty);
   next.hpmax = next.hp = rulesStats(1, [], next.difficulty, false, startMeta).hpmax;
   next.augmentMenuOpen=!!dps;
   next.manualPaused=false;
@@ -284,7 +285,7 @@ export function captureScreenshot(maxSide=1600) {
   } catch(err) {return null;}
 }
 export async function sendPlaytestMemo(text,{screenshot,...ctx}={}) {
-  if(!player)throw new Error('플레이 중이 아닙니다');
+  if(!player)return map.sendMemo({id:ctx.screen||'lobby'},text,ctx,screenshot);
   const threat=map.threat||{};
   return map.sendMemo(player,text,{...ctx,mode:player.mode||'pve',threat:threat.level,combatSec:Math.round((threat.elapsed||0)/1000),lv:player.lv,hp:Math.round(player.hp),hpmax:player.hpmax},screenshot);
 }
@@ -346,7 +347,7 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
     const clearJoystick = () => setJoystickMove(0, 0);
     const endRun = (fallen, time, quit = false) => {
       quitRequested = false;
-      const scoreEligible = !fallen.tutorial && !fallen.dps && fallen.mode !== 'pvp';
+      const scoreEligible = !localUnlockMode && !fallen.tutorial && !fallen.dps && fallen.mode !== 'pvp';
       const scene = deathScene = {
         quit,
         resultReady: !fallen.dps,
@@ -447,6 +448,7 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
         name: player.name, hp: player.hp, hpmax: player.hpmax, dotDamage:player.debuffs?.dotDamage, xp: player.xp, lv: player.lv, hasMoved: !!player.hasMoved,
         skills: skillSnapshot(player, now), bonusSkills, direction: player.skills.direction,
         enemies: map.enemyList.length, bonusAugments:player.bonusAugments||0, augments: [...player.augments],
+        originBlessings: player.originBlessings || [],
         augmentProgress: augmentProgress(player, now), lostAugments: player.lostAugments,
         slowFrames: slowFrames && !lowSpecRef.current,
         intro: !reducedMotion.matches && introProgress(now) < 1,
@@ -458,7 +460,7 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
         mode: player.mode,
         dps: player.dps,
         skillCap: (player.tutorial || player.mode === 'pvp') ? 4 : require('./gameRules').skillCap(player.augments),
-        spellCap: (player.tutorial || player.mode === 'pvp') ? 2 : require('./gameRules').spellCap(undefined, player.augments),
+        baseSpellCap: (player.tutorial || player.mode === 'pvp') ? 2 : require('./gameRules').baseSpellCap(undefined, player.augments),
         skillUpgradeMax: (player.tutorial || player.mode === 'pvp') ? 5 : require('./gameRules').skillUpgradeMax(undefined, player.augments),
         tutorialCast: player.tutorialCast?.step,
         tutorialCarouselCasts: player.tutorialCarouselCasts || 0,
@@ -606,7 +608,7 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
       input.dispose();
     };
   }, [myref, onStatus]);
-  return <><canvas ref={canvasRef} className="arena-canvas" id="gameboard" aria-label="Game arena. Use arrow keys or touch joystick to move. Skills cast automatically; with spell auto-cast off, D and F cast spells."/>
+  return <><canvas ref={canvasRef} className="arena-canvas" id="gameboard" aria-label="Game arena. Use arrow keys or touch joystick to move. Skills cast automatically; with spell auto-cast off, Use the keys shown on each spell slot to cast spells."/>
     <canvas ref={lensRef} className="arena-lens" aria-hidden="true"/></>;
 }
 export {makePlayer};

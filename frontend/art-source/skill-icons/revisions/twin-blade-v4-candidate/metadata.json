@@ -1,0 +1,36 @@
+{
+  "cols": 46,
+  "rows": 46,
+  "step_x": 27.2609,
+  "step_y": 27.2609,
+  "consensus": "forced",
+  "confidence": "medium",
+  "detect_s": 0.0,
+  "recon_s": 1.341,
+  "force_step": 27.26086956521739,
+  "source_size": [
+    1254,
+    1254
+  ],
+  "size": [
+    40,
+    40
+  ],
+  "visible_colors": 14,
+  "generator": "built-in imagegen",
+  "reference": "../../../../src/assets/pixel/skills/twin-blade.png",
+  "pixel_cleanup": {
+    "cleared_to_transparent": [
+      [
+        2,
+        2
+      ],
+      [
+        37,
+        2
+      ]
+    ],
+    "reason": "Single-pixel apex on each blade"
+  },
+  "status": "review candidate"
+}

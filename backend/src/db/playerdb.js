@@ -26,13 +26,18 @@ function createRecord(player) {
   const loadout = restoring
     ? rules.learnedSkills(player.loadout, augments)
     : [];
-  const spells = restoring ? rules.validSpells(player.spells) : [];
   const level = Math.max(1, Number(player.lv) || 1);
   const metaEnabled = player.mode !== 'pvp' && player.tutorial !== true && !(player.dps && player.dps.disableMeta);
   const meta = rules.META.compileMeta(player.metaState, metaEnabled);
   const difficulty = restoring || rules.META.isDifficultyUnlocked(meta, requestedDifficulty) ? requestedDifficulty : 'normal';
   const keepClientHP = difficulty === 'hard';
-  rules.setExtras(augments, { meta, banned: [] });
+  const originBlessings = restoring && meta.originStar && Array.isArray(player.originBlessings)
+    ? [...new Set(player.originBlessings.filter(id => Object.hasOwn(rules.ORIGIN_BLESSINGS, id)))]
+    : [];
+  const originSpecialistSkill = originBlessings.includes('originSpecialist') && rules.isOriginAttackSkill(player.originSpecialistSkill, meta)
+    ? player.originSpecialistSkill : null;
+  rules.setExtras(augments, { meta, banned: [], originBlessings, originSpecialistSkill });
+  const spells = restoring ? rules.validSpells(player.spells, meta, augments) : [];
   const baseHP = rules.stats(level, augments, difficulty, false, meta).hpmax;
   const hpmax = keepClientHP ? Number(player.hpmax) || baseHP : baseHP;
   return {
@@ -58,6 +63,10 @@ function createRecord(player) {
     intentVy: 0,
     attackMultiplier: Number(player.attackMultiplier) || 1,
     augments,
+    originBlessings,
+    originSpecialistSkill,
+    originReviveUsed: restoring && originBlessings.includes('originRevive') && player.originReviveUsed === true,
+    originRollComplete: restoring,
     difficulty,
     tutorial: player.tutorial === true,
     tutorialPhase: player.tutorial === true && TUTORIAL_PHASES.has(player.tutorialPhase) ? player.tutorialPhase : undefined,

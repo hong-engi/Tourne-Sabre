@@ -31,7 +31,7 @@ function buildSweptBlades(prevBlades,curBlades,prevPos,curPos){
     if(cur.visualOnly)continue;
     out.push(cur);
     const prev=cur&&cur.blade!=null?prevByName.get(cur.blade):null;
-    if(!prev||prev.visualOnly||prev.houndSwing!==cur.houndSwing)continue;
+    if(!prev||prev.visualOnly||prev.houndSwing!==cur.houndSwing||prev.iaidoLift||cur.iaidoLift)continue;
     const px0=prev.x??prevPos.x,py0=prev.y??prevPos.y;
     const px1=cur.x??curPos.x,py1=cur.y??curPos.y;
     const moveDist=Math.hypot(px1-px0,py1-py0);
@@ -251,7 +251,11 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
   const chronoMove=mod.synergy?.chronomancer>=9&&now<(me.skills.synChronoUntil||0)?1.3:1;
   // Speed from augments and buffs before slows; the play log records it every second.
   me.moveScale=mod.movement*chronoMove*(me.skills.pursuitUntil>now?(me.skills.pursuitMove||V.pursuit.movement):1)*(ghostSpell?(mod.own.ghostRampage?V.ghostRampage.movement:SPELLS.find(s=>s.id==='ghost').movement)*(mod.own.xD02?1+V.xD02.speed:1):1)*(me.skillSpeed??1);
-  if(length){
+  if(me.originEscapeUntil>sNow) me.moveScale*=1+V.originEscape.speed;
+  if((me.skills?.phaseErrorUntil||0)>now) me.moveScale*=1+V.phaseError.movement;
+  if((me.skills?.glitchStepUntil||0)>now) me.moveScale*=1+V.glitchStep.movement;
+  const sleeping=sNow<(me.sleepUntil||0)||now<(me.skills?.sleepUntil||0);
+  if(length&&!sleeping){
     dx/=length;dy/=length;
     const movement=me.moveScale*forces.slow*((me.slowUntil||0)>sNow&&!ghost?(me.slowFactor??1):1);
     // Input against the current velocity pushes harder (up to 1+REVERSE_BOOST
@@ -261,7 +265,7 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
     me.addSpeed(dx*dt*30*PLAYER_BASE.moveAccel*movement*power*turnBoost,dy*dt*30*PLAYER_BASE.moveAccel*movement*power*turnBoost);me.skills.facing={x:dx,y:dy};
   }
   const previousPosition={x:me.pos.x,y:me.pos.y};
-  const preparing=now<(me.skills.until.iaido||0);
+  const preparing=now<(me.skills.until.iaido||0)||sleeping;
   if(preparing){me.speed.x=0;me.speed.y=0;}
   else {
     me.move(dt);
@@ -309,6 +313,7 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
       x:r2(blade.x??me.pos.x),
       y:r2(blade.y??me.pos.y),
       sw_angle:r2(blade.sw_angle),fanTravel:blade.fanTravel,houndSwing:blade.houndSwing,
+      iaidoLift:blade.iaidoLift,
       sw_r:r2(blade.sw_r),
       sw_w:r2(blade.sw_w),
       sw_h:r2(blade.sw_h),
@@ -318,6 +323,7 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
   if(me.swordPoses.length>400)me.swordPoses.splice(0,me.swordPoses.length-400);
   map.sync(me,now);
   map.attackEnemies(me,result=>{
+    if(result.originEscapeUntil)me.originEscapeUntil=result.originEscapeUntil;
     if(result.augmentProgress)me.augmentProgress=result.augmentProgress;
     me.overdriveRefund=result.overdriveRefund||0;
     result.hits.forEach(hitEffect);
@@ -329,11 +335,19 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
       if(sf.synResonanceOverdrive)me.skills.synResonanceOverdriveUntil=resNow+sf.synResonanceOverdrive;
       if(sf.synSummonFrenzy)me.skills.synSummonFrenzyUntil=resNow+sf.synSummonFrenzy;
       if(sf.synSpinOverdrive)me.skills.synSpinOverdriveUntil=resNow+sf.synSpinOverdrive;
+      if(sf.phaseErrorMs)me.skills.phaseErrorUntil=resNow+sf.phaseErrorMs;
+      if(sf.glitchStepMs){me.skills.glitchStepUntil=resNow+sf.glitchStepMs;if(me.skills.buffs)me.skills.buffs.stepUntil=Math.max(me.skills.buffs.stepUntil||0,resNow+sf.glitchStepMs);}
       if(sf.synRunnersHigh)me.skills.synRunnersHighUntil=resNow+sf.synRunnersHigh;
       if(sf.synTitanGiant)me.skills.synTitanGiantUntil=resNow+sf.synTitanGiant;
       if(sf.synWindWard!==undefined)me.skills.synWindWard=!!sf.synWindWard;
       if(sf.synChrono)me.skills.synChronoUntil=resNow+sf.synChrono;
       if(sf.synResolveInvuln)me.invulnerableUntil=Math.max(me.invulnerableUntil||0,(map.serverNow?map.serverNow():Date.now())+sf.synResolveInvuln);
+      if(sf.sleepUntil){
+        const nowServer=map.serverNow?map.serverNow():Date.now();
+        me.sleepUntil=Math.max(me.sleepUntil||0,sf.sleepUntil);
+        me.skills.sleepUntil=Math.max(me.skills.sleepUntil||0,resNow+Math.max(0,sf.sleepUntil-nowServer));
+      }
+      if(sf.sleepInvulnUntil)me.invulnerableUntil=Math.max(me.invulnerableUntil||0,sf.sleepInvulnUntil);
     }
     const count=result.hits.filter(h=>h.damage>0).length,kills=result.hits.filter(h=>h.killed).length;
     if(me.tutorialPhase&&!me.tutorialFinished){
@@ -385,7 +399,7 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
       if(reach>bladeReach)bladeReach=reach;
     }
   }
-  const metaExtra=require('./metaTree').compileMeta(me.runMetaState,!me.tutorialRun&&!me.dps?.settings?.disableMeta);
+  const metaExtra=require('./metaTree').compileMeta(me.runMetaState,!me.tutorialRun&&!me.dps?.settings?.disableMeta,me.difficulty);
   const magnetBonus=metaExtra&&metaExtra.enabled?metaExtra.magnetRadius||0:0;
   const maxItemCheck=Math.max((me.r+14)*CRYSTAL_REACH*(magnet?SCENT_PULL_MULTIPLIER:1)+frameMove+magnetBonus,bladeReach+14);
   // Kill-drop pull range ramps from 0 to 3x the previous base over 3s; 경험의 향기 triples it further.

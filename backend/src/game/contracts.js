@@ -1,8 +1,9 @@
 // 계약판 계약의 전투 효과 수치와 판정. 계약 목록·이름·보상 배율은 frontend/src/metaTree.js.
 const CONTRACT_FX = {
   bossOnePlusOne: { twinHpScale: 0.8 },
+  dualVariant: { secondVariantChance: 0.35, bonusVariantChance: 0.15 },
   enemyOverdrive: { haste: 0.2, move: 1.15 },
-  steelArmor: { platePct: 0.3 },
+  steelArmor: { platePct: 0.25, knockResist: 0.6, slowResist: 0.6 },
   swarmSurge: { eliteCount: 3, ringEveryMs: 20000 },
   toughHorde: { hp: 1.25 },
 };

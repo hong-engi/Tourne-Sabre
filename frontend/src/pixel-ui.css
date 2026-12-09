@@ -932,7 +932,7 @@ h1 em { font-style: normal; }
   .lobby-layer { padding: 12px; }
   .lobby-card { padding: 14px 18px 18px; }
   .lobby-emblem { height: 44px; margin: 0 auto 14px; }
-  .lobby-emblem img { width: 16px; height: 44px; left: 32px; }
+  .lobby-emblem img { width: 16px; height: 44px; }
   .lobby-settings-back { top: 10px; right: 10px; }
 }
 

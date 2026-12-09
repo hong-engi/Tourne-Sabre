@@ -24,7 +24,7 @@ const methods={
   batch19Sync(p,now){
     const st=this.attackState.get(String(p._id)),t=st&&st.sk&&st.sk.trial;
     // Keep the run's meta (성흔) and bans: dropping them here turns off 쌍검 각성 and other meta effects mid-strike.
-    rules.setExtras(p.augments,{trial:t&&now<t.until?t.id:null,skipped:(p.skippedAugments||[]).length,lost:p.lostAugments,devoured:p.devoured,goldenKills:p.goldenKills,meta:p.meta||null,banned:p.bannedAugments||[]});
+    rules.setExtras(p.augments,{trial:t&&now<t.until?t.id:null,skipped:(p.skippedAugments||[]).length,lost:p.lostAugments,devoured:p.devoured,goldenKills:p.goldenKills,meta:p.meta||null,banned:p.bannedAugments||[],originBlessings:p.originBlessings||[],originSpecialistSkill:p.originSpecialistSkill||null});
   },
   batch19Periodic(p,id,sk,mod,now,{timed}){
     const own=mod.own;

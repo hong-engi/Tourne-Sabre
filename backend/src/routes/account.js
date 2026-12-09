@@ -5,7 +5,6 @@ const { PVE_DIFFICULTIES } = require('../../../frontend/src/gameRules');
 const { SWORD_SKIN_SEQUENCE } = require('../../../frontend/src/secretCode');
 const {
   FIRST_KILL_BOSSES,
-  FIRST_KILL_BOUNTY,
   META_SKINS,
   normalizeMetaState,
   canUpgradeNode,
@@ -13,6 +12,7 @@ const {
   respecState,
   canBuySkin,
   applyBuySkin,
+  getExchangeRate,
 } = require('../../../frontend/src/metaTree');
 const {
   ACHIEVEMENT_MAP,
@@ -363,6 +363,26 @@ function accountRoutes({ clientId = process.env.GOOGLE_CLIENT_ID, origin = proce
       $addToSet: { 'metaState.ownedSkins': skinId },
       $set: { 'metaState.equippedSkin': applied.state.equippedSkin },
     }, { new: true }).lean();
+    if (!updated) return res.status(409).end();
+    res.json({ account: publicAccount(updated) });
+  }));
+
+  router.post('/meta/exchange', run(async (req, res) => {
+    const session = await currentSession(req);
+    if (!session) return res.status(401).end();
+    if (session.accountId !== req.body?.accountId) return res.status(409).end();
+    const from = typeof req.body?.from === 'string' ? req.body.from : '';
+    const to = typeof req.body?.to === 'string' ? req.body.to : '';
+    const count = Math.floor(Number(req.body?.count));
+    const rate = getExchangeRate(from, to);
+    if (!rate || !Number.isFinite(count) || count < 1 || count > 10000) return res.status(400).end();
+    const cost = rate.give * count;
+    const gain = rate.receive * count;
+    const updated = await Account.findOneAndUpdate(
+      { _id: session.accountId, [from]: { $gte: cost } },
+      { $inc: { [from]: -cost, [to]: gain } },
+      { new: true }
+    ).lean();
     if (!updated) return res.status(409).end();
     res.json({ account: publicAccount(updated) });
   }));

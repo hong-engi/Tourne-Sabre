@@ -1,7 +1,8 @@
 // Review-reward coins and the device id. Guests keep coins in localStorage; a signed-in
 // account keeps them on the server (POST /account/coins with deltas) and caches them here.
 const {ALMIGHTY_AMOUNT, isAlmighty} = require('./almighty');
-const COINS_KEY = 'tourne-sabre-coins';
+const {localUnlockStorageKey} = require('./localUnlockMode');
+const COINS_KEY = localUnlockStorageKey('tourne-sabre-coins');
 const DEVICE_KEY = 'tourne-sabre-device-id';
 const CHANGE_EVENT = 'tourne-sabre-coins-change';
 const ACCOUNT_PATH = process.env.NODE_ENV === 'development' ? '/api/account' : '/account';

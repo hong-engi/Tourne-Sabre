@@ -31,15 +31,22 @@ const methods={
     if (z.skill!=='sawThrow'||f.tag!=='saw'||!f.flight||ctx.source||!ctx.mod||!ctx.mod.own.sawPickup) return;
     z.saw0={ticks:z.ticksLeft,life:z.until-z.born};
   },
+  cooldownDecorSleep(player,id,sk,now){
+    const v=V.cooldownDecor;
+    if (this.random()>=v.sleepChance) return;
+    const sleepUntil=now+v.sleepMs,invulnUntil=now+v.invulnMs;
+    player.sleepUntil=sleepUntil;
+    sk.sleepUntil=sleepUntil;
+    this.invulnerableUntil.set(id,Math.max(this.invulnerableUntil.get(id)||0,invulnUntil));
+    player.invulnerableUntil=Math.max(player.invulnerableUntil||0,invulnUntil);
+    sk.flags.sleepUntil=sleepUntil;
+    sk.flags.sleepInvulnUntil=invulnUntil;
+  },
   batch27Cast(ctx,skill,spec){
     const {mod,sk,now}=ctx,own=mod.own;
     if (ctx.source||ctx.copy||ctx.echo) return;
     const add=(name,f,extra)=>this.addZone(ctx,name,f,Object.assign({aug:true},extra));
-    if (own.cooldownDecor&&!SPELL_IDS.has(skill)) {
-      const until=now+V.cooldownDecor.kickMs;
-      this.invulnerableUntil.set(ctx.id,Math.max(this.invulnerableUntil.get(ctx.id)||0,until));
-      ctx.player.invulnerableUntil=Math.max(ctx.player.invulnerableUntil||0,until);
-    }
+    if (own.cooldownDecor) this.cooldownDecorSleep(ctx.player,ctx.id,sk,now);
     if (skill==='sawThrow'&&own.sawSkate) {
       const v=V.sawSkate,until=now+v.durationMs;
       this.invulnerableUntil.set(ctx.id,Math.max(this.invulnerableUntil.get(ctx.id)||0,until));

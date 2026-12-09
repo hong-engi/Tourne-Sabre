@@ -27,7 +27,7 @@ const methods={
     if (ctx.skill&&ctx.skill.dash) {e.dashMarkBy=id;e.dashMarkUntil=now+v.durationMs;return;}
     if (e.dashMarkBy!==id||!(e.dashMarkUntil>now)) return;
     e.dashMarkUntil=0;
-    ctx.after.push(()=>{if (e.hp>0) this.damageEnemy(e,Math.max(1,Math.round(ctx.base*v.power)),id,{flags:{aug:'dashMark',crit:true}},now);});
+    ctx.after.push(()=>{if (e.hp>0) this.damageEnemy(e,Math.max(1,Math.round(ctx.base*v.power)),id,{sword:true,skillSword:true,swordZone:{base:ctx.base,forceCrit:true},flags:{aug:'dashMark',crit:true}},now);});
   },
   // Dash trail augments are laid once the dash lands, from the start to where the knight
   // really stopped, so steered and highway dashes leave the trail on the road they took.

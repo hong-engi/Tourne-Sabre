@@ -332,7 +332,7 @@ export default function TouchControls({skills, augments, autoCast, onActivate, o
         data-charging={charging ? 'true' : 'false'}
         data-autocast={isAuto ? 'true' : 'false'}
         disabled={blocked}
-        aria-label={isAuto ? `${spec.name} (자동 시전)` : spec.name}
+        aria-label={isAuto ? `${spec.name} (자동 시전)` : `${spec.key || ''} ${spec.name}`.trim()}
         aria-describedby={tooltipId}
         onPointerDown={event => castByPointer(event, spec.code, blocked)}
         onClick={() => castByClick(spec.code, blocked)}

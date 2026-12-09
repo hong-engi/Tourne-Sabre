@@ -13,13 +13,13 @@ kbd { display: grid; place-items: center; border: 1px solid #4c6461; border-bott
 .lobby-kicker { font-size: 8px; letter-spacing: 2px; }
 .lobby-kicker > span { display: inline-block; width: 5px; height: 5px; background: #bedb9b; margin-right: 8px; vertical-align: middle; }
 .lobby-emblem { display: block; position: relative; width: 80px; height: 70px; margin: 16px auto; }
-.lobby-emblem img { position: absolute; z-index: 2; pointer-events: none; width: 24px; height: 64px; top: 0; left: 28px; transform: rotate(45deg); }
-.lobby-emblem img + img { transform: rotate(-45deg); }
+.lobby-emblem img { position: absolute; z-index: 2; pointer-events: none; width: 24px; height: 64px; top: 0; inset-inline: 0; margin-inline: auto; transform: rotate(45deg); }
+.lobby-emblem img + img { transform: rotate(-45deg) scaleX(-1); }
 h1 { margin: 0; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 39px; font-weight: 400; line-height: 1.12; letter-spacing: -2px; color: #edf0dd; }
 h1 em { font-weight: 400; color: #bdd2a7; }
 .lobby-wordmark { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 6px; margin: 0 0 4px; font-size: clamp(13px, 4.4vw, 25px); letter-spacing: 0; white-space: nowrap; }
 .lobby-wordmark .lobby-emblem { flex: none; width: 68px; height: 68px; margin: 0; }
-.lobby-wordmark .lobby-emblem img { width: 24px; height: 100%; left: 22px; }
+.lobby-wordmark .lobby-emblem img { width: 24px; height: 100%; }
 .join-form { text-align: left; }
 .join-form button { display: flex; width: 100%; justify-content: space-between; align-items: center; padding: 15px 18px; margin-top: 12px; border: 0; border-radius: 0; background: #d0e8af; color: #1b3224; font-size: 10px; font-weight: 700; letter-spacing: 1.5px; cursor: pointer; box-shadow: 3px 3px 0 #071018; transition: background .15s, transform .15s; }
 .join-form button span { font-size: 20px; line-height: 16px; }
@@ -376,7 +376,7 @@ h1 em { font-weight: 400; color: #bdd2a7; }
   .lobby-layer { padding: 12px; }
   .lobby-card { width: min(520px, 100%); padding: 16px 22px; }
   .lobby-card > .lobby-emblem { height: 36px; margin: 0 auto 8px; }
-  .lobby-card > .lobby-emblem img { width: 14px; height: 36px; left: 33px; }
+  .lobby-card > .lobby-emblem img { width: 14px; height: 36px; }
   h1 { font-size: 26px; }
   .loadout { margin-top: 10px; }
   .lobby-rules { margin-top: 12px; padding-top: 10px; }
@@ -404,6 +404,7 @@ h1 em { font-weight: 400; color: #bdd2a7; }
 .pause-memo-hint, .pause-memo-status { font: 12px system-ui, sans-serif; color: #a9bdb0; }
 .pause-memo-status { margin: 8px 0 0; }
 .pause-memo-overlay { z-index: 11; }
+.playtest-memo-overlay { position: fixed; z-index: 500; }
 .revive-dialog {
   --revive-accent: #a5c9ee;
   --revive-edge: #6388aa;
@@ -629,20 +630,43 @@ h1 em { font-weight: 400; color: #bdd2a7; }
   justify-content: center;
 }
 
-.lobby-dock.lobby-modal-dock {
+.lobby-dock.lobby-dock-tree.lobby-modal-dock {
   flex: none;
   width: min(438px, 100%);
   margin-top: 0;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  padding: 6px;
-  --dock-gap: 6px;
+  padding: 4px;
+  --dock-gap: 4px;
   gap: var(--dock-gap);
+  --frame: rgba(148, 163, 184, 0.22);
   background: #0c161c;
 }
 
-.lobby-modal-dock .lobby-dock-button {
+.lobby-dock.lobby-dock-tree.lobby-modal-dock .lobby-dock-button {
+  min-height: 48px;
+  padding: 4px 4px;
+  gap: 4px;
   text-align: center;
   white-space: normal;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.4),
+    0 0 0 1px rgba(148, 163, 184, 0.2);
+}
+
+.lobby-dock.lobby-dock-tree.lobby-modal-dock .lobby-dock-button > img {
+  width: 26px;
+  height: 26px;
+}
+
+.lobby-dock.lobby-dock-tree.lobby-modal-dock .lobby-dock-button.is-active {
+  background: #213946;
+  color: #fde68a;
+  box-shadow:
+    inset 0 2px 0 rgba(254, 240, 138, 0.45),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.45),
+    0 0 0 2px #facc15,
+    0 0 10px rgba(250, 204, 21, 0.28);
 }
 
 .lobby-modal-dock .lobby-dock-button + .lobby-dock-button::before {
@@ -664,8 +688,14 @@ h1 em { font-weight: 400; color: #bdd2a7; }
     padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
     gap: 6px;
   }
-  .lobby-modal-dock .lobby-dock-button {
-    min-height: 40px;
+  .lobby-dock.lobby-dock-tree.lobby-modal-dock .lobby-dock-button {
+    min-height: 44px;
+    padding: 4px 2px;
+    gap: 3px;
+  }
+  .lobby-dock.lobby-dock-tree.lobby-modal-dock .lobby-dock-button > img {
+    width: 24px;
+    height: 24px;
   }
 }
 

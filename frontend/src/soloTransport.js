@@ -1,5 +1,6 @@
 import {API_ORIGIN} from './apiConfig';
 import {getDeviceId} from './coins';
+import {localUnlockMode} from './localUnlockMode';
 const {getAchievementState, recordRunForAchievements} = require('./metaStore');
 
 const ACK_TIMEOUT_MS = 3000;
@@ -103,7 +104,7 @@ const SCORES_PATH = process.env.NODE_ENV === 'development' ? '/api/scores' : '/s
 soloTransport.on('run:end', summary => {
   if (!summary) return;
   recordRunForAchievements(summary);
-  if (typeof fetch !== 'function') return;
+  if (localUnlockMode || typeof fetch !== 'function') return;
   const ach = getAchievementState();
   const payload = Object.assign({}, summary, {
     titleId: ach.equippedTitle || undefined,

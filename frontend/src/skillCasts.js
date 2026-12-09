@@ -74,7 +74,8 @@ export function castBook(player,id,now){
   if(!spec)return false;
   if(spec.pveOnly&&player.mode==='pvp')return false;
   const b=bookState(s),mod=modifiers(player.augments),isQ=QWER.has(id),cds=isQ?s.cooldowns:s.spellCooldowns;
-  const cooldown=player.noCooldown?0:spec.cooldown*(isQ?mod.hasteCooldown:mod.spellCooldown*(id==='bloodFuel'?mod.bloodFuelCooldown:1));
+  const specialistCut=mod.originSpecialistSkill===id&&V.originSpecialist?V.originSpecialist.cooldownCut:0;
+  const cooldown=player.noCooldown?0:spec.cooldown*(isQ?mod.hasteCooldown:mod.spellCooldown*(id==='bloodFuel'?mod.bloodFuelCooldown:1))*(1-specialistCut);
   // Recast inside the window instead of a new cast.
   const r=b.recast[id];
   if(r&&now<r.until&&r.left>0){

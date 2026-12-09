@@ -50,9 +50,10 @@ function flySabresToButton(emblem, button) {
   const {left, top, width, height} = button.getBoundingClientRect();
   const targetX = left + width / 2;
   const targetY = top + height / 2;
-  const pose = (x, y, angle, scale = 1) => `translate(${x}px, ${y}px) rotate(${angle}deg) scale(${scale})`;
   return Array.from(emblem.children, (sabre, index) => {
     const direction = index === 0 ? 1 : -1;
+    const pose = (x, y, angle, scale = 1) =>
+      `translate(${x}px, ${y}px) rotate(${angle}deg) scale(${scale}) scaleX(${direction})`;
     const bounds = sabre.getBoundingClientRect();
     const x = targetX - (bounds.left + bounds.width / 2);
     const y = targetY - (bounds.top + bounds.height / 2);

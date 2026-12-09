@@ -15,10 +15,9 @@
 .ach-scope-tag,
 .ach-rew-chip,
 .ach-claim-btn,
-.ach-toast,
-.run-ach-banner {
+.ach-toast {
   --px: 2px;
-  --frame: #2f4a5e;
+  --frame: rgba(148, 163, 184, 0.2);
   --hi: #ffffff12;
   --lo: #00000059;
   border: 0;
@@ -58,8 +57,8 @@
 
 .ach-modal {
   --px: 3px;
-  --frame: #4b6e86;
-  --hi: #9fc4dc33;
+  --frame: rgba(148, 163, 184, 0.28);
+  --hi: #9fc4dc24;
   --lo: #02060a;
   width: min(860px, 100%);
   height: min(760px, 100%);
@@ -80,51 +79,72 @@
     inset var(--px) var(--px) 0 var(--hi), inset calc(-1 * var(--px)) calc(-1 * var(--px)) 0 var(--lo);
 }
 
-/* 머리띠: 금빛 선 한 줄로 두루마리 제목을 받친다. */
+/* 머리띠: 2단 구조로 타이틀/닫기와 진행도/모두수령을 분리한다. */
 .ach-header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 16px 10px;
+  margin: 3px 3px 0;
+  background: #0e1c29;
+  box-shadow: inset 0 -2px 0 #c08a4a, inset 0 -4px 0 #3a2a17;
+}
+
+.ach-header-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 14px 18px 12px;
-  margin: 3px 3px 0;
-  background: #0e1c29;
-  box-shadow: inset 0 -3px 0 #c08a4a, inset 0 -6px 0 #3a2a17;
+  gap: 10px;
 }
 
 .ach-title-group {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+  min-width: 0;
 }
 
+.ach-title-group img,
 .ach-title-group svg {
   width: 24px;
   height: 24px;
+  flex: 0 0 auto;
   image-rendering: pixelated;
 }
 
 .ach-title-group h2 {
   margin: 0;
-  font: 700 18px/1 var(--font-pixel);
+  white-space: nowrap;
+  font: 700 18px/1.1 var(--font-pixel);
   color: #f6e7c1;
-  letter-spacing: 1px;
+  letter-spacing: 0.5px;
   text-shadow: 2px 2px 0 #000;
 }
 
-.ach-progress-pill {
-  --frame: #2c4a63;
-  display: inline-flex;
+.ach-header-sub {
+  display: flex;
   align-items: center;
   gap: 8px;
-  margin-left: 4px;
-  padding: 4px 8px;
+}
+
+.ach-progress-pill {
+  --frame: rgba(148, 163, 184, 0.22);
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: 0;
+  min-height: 36px;
+  padding: 0 10px;
   background: #0a141d;
 }
 
 .ach-progress-text {
-  font: 12px/1 var(--font-pixel);
-  color: #9fd0ff;
+  flex: 0 0 auto;
+  white-space: nowrap;
+  font: 700 12px/1 var(--font-pixel);
+  color: #b8dcff;
 }
 
 .ach-progress-bar {
@@ -133,8 +153,10 @@
   --hi: transparent;
   --lo: transparent;
   position: relative;
-  width: 72px;
-  height: 6px;
+  flex: 1;
+  min-width: 48px;
+  width: auto;
+  height: 8px;
   background: #13212e;
   overflow: hidden;
 }
@@ -146,27 +168,34 @@
   box-shadow: inset 0 2px 0 #fff0b8;
 }
 
-.ach-header-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
 .ach-claim-all-btn {
-  --frame: #f0c66e;
-  --hi: #ffe7a8;
-  --lo: #6b4a17;
-  height: 32px;
-  padding: 0 14px;
-  background: #b9822c;
-  color: #fff8e1;
+  --frame: #facc15;
+  --hi: #fef08a;
+  --lo: #713f12;
+  flex: 0 0 auto;
+  white-space: nowrap;
+  min-width: 96px;
+  min-height: 36px;
+  height: 36px;
+  padding: 0 12px;
+  background: #ca8a04;
+  color: #fffbeb;
   font: 700 12px/1 var(--font-pixel);
-  text-shadow: 1px 1px 0 #4a2f0c;
+  text-shadow: 1px 1px 0 #422006;
   cursor: pointer;
 }
 
+.ach-claim-all-btn.is-ready,
+.ach-claim-all-btn:enabled {
+  box-shadow:
+    0 calc(-1 * var(--px)) 0 var(--frame), 0 var(--px) 0 var(--frame),
+    calc(-1 * var(--px)) 0 0 var(--frame), var(--px) 0 0 var(--frame),
+    inset var(--px) var(--px) 0 var(--hi), inset calc(-1 * var(--px)) calc(-1 * var(--px)) 0 var(--lo),
+    0 0 10px rgba(250, 204, 21, 0.3);
+}
+
 .ach-claim-all-btn:hover:enabled {
-  background: #d29a3b;
+  background: #eab308;
 }
 
 .ach-claim-all-btn:active:enabled,
@@ -177,24 +206,28 @@
 }
 
 .ach-claim-all-btn:disabled {
-  --frame: #2b3c4a;
-  --hi: #ffffff0d;
-  --lo: #00000066;
-  background: #15222e;
-  color: #55687a;
+  --frame: rgba(148, 163, 184, 0.2);
+  --hi: #ffffff08;
+  --lo: #00000055;
+  background: #121e29;
+  color: #718599;
   text-shadow: none;
   cursor: default;
 }
 
 .ach-close-btn {
-  --frame: #3e5a6f;
+  --frame: rgba(148, 163, 184, 0.28);
   --hi: #9fc4dc26;
   --lo: #02060a;
+  flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  aspect-ratio: 1 / 1;
   padding: 0;
   background: #132230;
   color: #cbd5e1;
@@ -222,11 +255,11 @@
 
 /* ---------- 칭호·배지 ---------- */
 .ach-equip-bar {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: center;
-  gap: 10px 18px;
-  padding: 14px 20px 12px;
+  gap: 8px;
+  padding: 8px 16px;
   margin: 0 3px;
   background: #0a131c;
   font: 12px/1 var(--font-pixel);
@@ -235,17 +268,27 @@
 .ach-equip-field {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
+  min-width: 0;
   color: #a8b8c6;
 }
 
+.ach-equip-field > span {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
 .ach-equip-field select {
-  --frame: #2f4a5e;
+  --frame: rgba(148, 163, 184, 0.22);
   appearance: none;
   -webkit-appearance: none;
-  min-width: 150px;
-  padding: 6px 28px 6px 10px;
-  background: #101e2b url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6' shape-rendering='crispEdges'><path fill='%23c08a4a' d='M0 0h10v2H0zM2 2h6v2H2zM4 4h2v2H4z'/></svg>") no-repeat right 10px center;
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 24px 6px 8px;
+  text-overflow: ellipsis;
+  background: #101e2b url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6' shape-rendering='crispEdges'><path fill='%23c08a4a' d='M0 0h10v2H0zM2 2h6v2H2zM4 4h2v2H4z'/></svg>") no-repeat right 8px center;
   color: #e2e8f0;
   font: 12px/1.2 var(--font-pixel);
   cursor: pointer;
@@ -255,6 +298,14 @@
 .ach-equip-field select:focus {
   --frame: #c08a4a;
   outline: none;
+}
+
+.ach-equip-previews {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
 }
 
 .ach-title-preview {
@@ -268,21 +319,53 @@
 }
 
 /* ---------- 분류 탭 ---------- */
-.ach-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding: 8px 20px 12px;
+.ach-tabs-wrap {
+  position: relative;
   margin: 0 3px;
   background: #0a131c;
-  box-shadow: inset 0 -3px 0 #050a0f;
+}
+
+.ach-tabs-wrap::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 28px;
+  pointer-events: none;
+  background: linear-gradient(to right, rgba(10, 19, 28, 0), #0a131c 85%);
+}
+
+.ach-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  gap: 6px;
+  padding: 6px 28px 8px 16px;
+  margin: 0;
+  background: transparent;
+  box-shadow: none;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.ach-tabs::-webkit-scrollbar {
+  display: none;
 }
 
 .ach-tab {
-  --frame: #24394b;
-  padding: 7px 14px;
+  --frame: rgba(148, 163, 184, 0.2);
+  flex: 0 0 auto;
+  white-space: nowrap;
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 12px;
   background: #0f1c28;
-  color: #7f93a6;
+  color: #8da2b5;
   font: 12px/1 var(--font-pixel);
   cursor: pointer;
 }
@@ -294,87 +377,136 @@
 
 .ach-tab-on,
 .ach-tab-on:hover {
-  --frame: #f0c66e;
-  --hi: #ffe7a833;
+  --frame: #facc15;
+  --hi: #fef08a33;
   background: #2a2214;
-  color: #ffe9b0;
+  color: #fef08a;
+  box-shadow:
+    0 calc(-1 * var(--px)) 0 var(--frame), 0 var(--px) 0 var(--frame),
+    calc(-1 * var(--px)) 0 0 var(--frame), var(--px) 0 0 var(--frame),
+    inset var(--px) var(--px) 0 var(--hi), inset calc(-1 * var(--px)) calc(-1 * var(--px)) 0 var(--lo),
+    0 0 8px rgba(250, 204, 21, 0.25);
 }
 
 /* ---------- 목록 ---------- */
+.ach-list-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  margin: 0 3px 3px;
+  background: #070b10;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.ach-list-wrap::before,
+.ach-list-wrap::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 14px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.ach-list-wrap::before {
+  top: 0;
+  background: linear-gradient(to bottom, #070b10 0%, rgba(7, 11, 16, 0) 100%);
+}
+
+.ach-list-wrap::after {
+  bottom: 0;
+  background: linear-gradient(to top, #070b10 0%, rgba(7, 11, 16, 0) 100%);
+}
+
 .ach-list {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 16px 22px 18px;
-  margin: 0 3px 3px;
-  display: grid;
-  gap: 14px;
-  background: #081018;
-  scrollbar-color: #3e5a6f #0a141d;
+  padding: 12px 16px 16px;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: #070b10;
+  scrollbar-color: #3e5a6f #070b10;
 }
 
 .ach-list::-webkit-scrollbar { width: 10px; }
-.ach-list::-webkit-scrollbar-track { background: #0a141d; }
+.ach-list::-webkit-scrollbar-track { background: #070b10; }
 .ach-list::-webkit-scrollbar-thumb { background: #3e5a6f; box-shadow: inset 2px 2px 0 #6a8aa0, inset -2px -2px 0 #22364a; }
 
 .ach-card {
-  --frame: #1d3142;
+  --frame: rgba(148, 163, 184, 0.2);
   --tier: var(--ach-tier-color, #64748b);
   position: relative;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  padding: 10px 14px 10px 20px;
-  background: #0d1823;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  padding: 10px 12px 10px 16px;
+  background: #0e1824;
   box-shadow:
     0 -2px 0 var(--frame), 0 2px 0 var(--frame),
     -2px 0 0 var(--frame), 2px 0 0 var(--frame),
-    inset 6px 0 0 #3a4652, inset 8px 0 0 #00000066,
+    inset 5px 0 0 var(--tier), inset 7px 0 0 #00000066,
     inset -2px -2px 0 #00000059;
 }
 
-/* 등급 띠: 미달성일 땐 회색, 달성하면 등급 색으로 칠한다. */
+.ach-card-locked {
+  opacity: 0.72;
+  background: #0b141e;
+}
+
+/* 등급 띠: 달성하면 밝은 배경과 하이라이트를 더한다. */
 .ach-card-unlocked {
-  --frame: #33536d;
-  background: #112131;
+  --frame: rgba(148, 163, 184, 0.26);
+  background: #112030;
   box-shadow:
     0 -2px 0 var(--frame), 0 2px 0 var(--frame),
     -2px 0 0 var(--frame), 2px 0 0 var(--frame),
-    inset 6px 0 0 var(--tier), inset 8px 0 0 #00000066,
-    inset 8px 2px 0 #ffffff10, inset -2px -2px 0 #00000059;
+    inset 5px 0 0 var(--tier), inset 7px 0 0 #00000066,
+    inset 7px 2px 0 #ffffff10, inset -2px -2px 0 #00000059;
 }
 
 .ach-card-ready {
-  --frame: #f0c66e;
-  background: #1a1d1a;
+  --frame: #facc15;
+  background: #1a1f1b;
+  box-shadow:
+    0 -2px 0 var(--frame), 0 2px 0 var(--frame),
+    -2px 0 0 var(--frame), 2px 0 0 var(--frame),
+    inset 5px 0 0 var(--tier), inset 7px 0 0 #00000066,
+    inset 7px 2px 0 #ffffff14, inset -2px -2px 0 #00000059,
+    0 0 10px rgba(250, 204, 21, 0.24);
   animation: ach-ready-blink 1.2s steps(2, jump-none) infinite;
 }
 
 @keyframes ach-ready-blink {
-  0%, 100% { --frame: #f0c66e; }
+  0%, 100% { --frame: #facc15; }
   50% { --frame: #a07a35; }
 }
 
 .ach-card-claimed {
-  --frame: #24384a;
-  background: #0d1823;
-}
-
-.ach-card-claimed .ach-card-name,
-.ach-card-claimed .ach-card-desc {
-  color: #8a9aaa;
-}
-
-.ach-card-main {
-  min-width: 0;
+  --frame: rgba(148, 163, 184, 0.2);
+  background: #0e1824;
 }
 
 .ach-card-head {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 8px;
-  margin-bottom: 6px;
+  margin-bottom: 0;
+}
+
+.ach-card-title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
 }
 
 .ach-tier-tag {
@@ -382,36 +514,41 @@
   --frame: #000;
   --hi: #ffffff66;
   --lo: #0000004d;
+  flex: 0 0 auto;
   display: inline-block;
   min-width: 18px;
-  padding: 3px 4px;
-  background: #3a4652;
+  padding: 3px 5px;
+  background: var(--tier);
   color: #0a0f14;
   font: 700 10px/1 var(--font-pixel-sm, var(--font-pixel));
   text-align: center;
 }
 
-.ach-card-unlocked .ach-tier-tag {
-  background: var(--tier);
-}
-
-.ach-card:not(.ach-card-unlocked) .ach-tier-tag {
-  color: #9aa7b3;
+.ach-card-locked .ach-tier-tag {
+  filter: saturate(0.75) brightness(0.82);
+  color: #0a0f14;
 }
 
 .ach-card-name {
-  font: 700 12px/1.2 var(--font-pixel);
+  font: 700 12px/1.25 var(--font-pixel);
   color: #f1f5f9;
   text-shadow: 1px 1px 0 #000;
+  word-break: keep-all;
+  overflow-wrap: break-word;
 }
 
-.ach-card:not(.ach-card-unlocked) .ach-card-name {
-  color: #b5c1cc;
+.ach-card-claimed .ach-card-name {
+  color: #e2e8f0;
+}
+
+.ach-card-locked .ach-card-name {
+  color: #cbd5e1;
 }
 
 .ach-scope-tag {
   --px: 1px;
-  --frame: #2c4a63;
+  --frame: rgba(148, 163, 184, 0.25);
+  flex: 0 0 auto;
   padding: 2px 4px;
   background: #0f2232;
   color: #7fb4e6;
@@ -419,24 +556,57 @@
 }
 
 .ach-card-desc {
-  margin: 0 0 8px;
-  font: 12px/1.5 var(--font-pixel);
-  color: #c3ced8;
+  margin: 0;
+  width: 100%;
+  font-family: var(--font-pixel);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.45;
+  color: #c8d3e0;
+  word-break: keep-all;
+  overflow-wrap: break-word;
 }
 
-.ach-card:not(.ach-card-unlocked) .ach-card-desc {
-  color: #8796a5;
+.ach-card-locked .ach-card-desc {
+  color: #b4c2d1;
+}
+
+.ach-card-desc .desc-text-bold {
+  color: #f5d77f;
+  font-weight: 700;
+}
+
+.ach-card-desc .desc-effect,
+.ach-card-desc .desc-ref {
+  color: #f5d77f !important;
+  font-weight: 700;
+}
+
+.ach-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+
+.ach-card-progress {
+  font: 700 11px/1 var(--font-pixel);
+  color: #93c5fd;
+  white-space: nowrap;
+  margin-left: auto;
 }
 
 .ach-rewards-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 
 .ach-rew-chip {
-  --frame: #1f3446;
+  --frame: rgba(148, 163, 184, 0.2);
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -460,28 +630,34 @@
   color: #ffe2a0;
 }
 
-.ach-card-action {
+.ach-card-status {
   flex: 0 0 auto;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: flex-end;
-  min-width: 72px;
 }
 
 .ach-claim-btn {
-  --frame: #b8f59a;
-  --hi: #d8ffc4;
-  --lo: #1f5a2a;
-  padding: 8px 16px;
-  background: #2f9a46;
-  color: #f2fff0;
+  --frame: #4ade80;
+  --hi: #bbf7d0;
+  --lo: #166534;
+  min-height: 36px;
+  padding: 0 14px;
+  white-space: nowrap;
+  background: #22863a;
+  color: #f0fdf4;
   font: 700 12px/1 var(--font-pixel);
   text-shadow: 1px 1px 0 #10391a;
+  box-shadow:
+    0 calc(-1 * var(--px)) 0 var(--frame), 0 var(--px) 0 var(--frame),
+    calc(-1 * var(--px)) 0 0 var(--frame), var(--px) 0 0 var(--frame),
+    inset var(--px) var(--px) 0 var(--hi), inset calc(-1 * var(--px)) calc(-1 * var(--px)) 0 var(--lo),
+    0 0 8px rgba(74, 222, 128, 0.28);
   cursor: pointer;
 }
 
 .ach-claim-btn:hover {
-  background: #3db358;
+  background: #2ea043;
 }
 
 .ach-claimed-label,
@@ -565,22 +741,14 @@
   margin-top: 4px;
 }
 
-.run-ach-banner {
-  margin: 10px 0;
-  padding: 8px 10px;
-  background: #0f1c28;
-  font: 12px/1.4 var(--font-pixel);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-
 @media (max-width: 860px), (max-height: 560px) {
   .ach-backdrop { padding: 4px; }
   .ach-modal { width: 100%; height: 100%; max-height: 100%; --px: 2px; }
+  .ach-header { padding: 10px 12px 8px; gap: 8px; }
+  .ach-title-group h2 { font-size: 16px; }
+  .ach-equip-bar { padding: 8px 12px; gap: 8px; }
+  .ach-tabs { padding: 6px 24px 8px 12px; }
+  .ach-list { padding: 10px 10px 14px; gap: 8px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

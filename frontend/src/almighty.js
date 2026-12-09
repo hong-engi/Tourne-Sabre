@@ -33,12 +33,12 @@ function formatAmount(value) {
 }
 
 // Returns a function fed each typed key; it answers true when the last keys spell the word.
-function createAlmightyTracker() {
+function createCodeTracker(word) {
   let typed = '';
   return function press(key) {
     if (typeof key !== 'string' || key.length !== 1) return false;
-    typed = (typed + key.toLowerCase()).slice(-ALMIGHTY_WORD.length);
-    if (typed !== ALMIGHTY_WORD) return false;
+    typed = (typed + key.toLowerCase()).slice(-word.length);
+    if (typed !== word) return false;
     typed = '';
     return true;
   };
@@ -51,5 +51,5 @@ module.exports = {
   setAlmighty: setAlmighty,
   toggleAlmighty: toggleAlmighty,
   formatAmount: formatAmount,
-  createAlmightyTracker: createAlmightyTracker,
+  createCodeTracker: createCodeTracker,
 };

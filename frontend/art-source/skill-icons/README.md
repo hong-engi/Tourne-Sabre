@@ -50,3 +50,7 @@ After Fixer and palette reduction, finish tips, diagonal steps, gaps, and crossi
 The original broad crossed swords are the selected design. A slender ImageGen revision was rejected because its proportions did not fit the game's substantial weapon shapes. The runtime PNG, source, Fixer reconstruction, and generation prompt have been restored from `revisions/twin-blade-v1/`. The rejected version is retained in `revisions/twin-blade-v2-slender/` for history.
 
 Preserve blade width, length, crossing angle, guards, and the established steel/rose/gold palette when refining this icon. Address bluntness with local tip-pixel cleanup; do not convert the design into rapiers. Rebuild only this icon with `prepare.py /path/to/pixel-art-fixer/python --only twinBlade`. It follows the same 48-cell Fixer reconstruction and maximum 16-color reduction, then normal UI preparation at 32px and 40px. `output/twin-blade-before-after.png` is a historical comparison of the original and rejected slender revision, not the current selection.
+
+[`twin-blade-v4-candidate`](revisions/twin-blade-v4-candidate/) contains a new ImageGen source, its prompt, the 46-cell Fixer reconstruction, and a 40px review candidate. The candidate uses 14 visible colors and binary alpha. The metadata records the two pixels cleared to sharpen the tips.
+
+Replaced the runtime `twin-blade.png` using the user-provided 1024×1024 source (`sources/twinBlade.png`), reconstructed on a 46-cell grid (`force_step=1024/46`, 40×40 native, 15 visible colors, binary alpha, lossless palette PNG).

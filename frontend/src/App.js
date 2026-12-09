@@ -1,7 +1,7 @@
 import React, {useCallback, useEffect, useLayoutEffect, useRef, useState} from 'react';
 import Canvas, {activateSkill,setAugmentMenu,setManualPause,captureScreenshot,sendPlaytestMemo,chooseAugment,rerollAugment,banAugment,chooseSynergyFocus,reviveRun,declineRevive,quitRun,finishTutorial,confirmTutorial,setJoystickMove,startDpsRun,makePlayer,setAutoCast as setCanvasAutoCast} from './canvas';
-import MetaTreeModal, {MetaContractsDockButton, MetaSkinsDockButton, MetaTreeDockButton, PixelShardIcon, PixelSealIcon, PixelEssenceIcon, ShardCounter, consumePendingMetaTree, requestOpenMetaTree} from './MetaTreeModal';
-import {AchievementsDockButton, AchievementsModal, requestOpenAchievements} from './AchievementsModal';
+import MetaTreeModal, {MetaContractsDockButton, MetaExchangeDockButton, MetaSkinsDockButton, MetaTreeDockButton, PixelShardIcon, PixelSealIcon, PixelEssenceIcon, ShardCounter, consumePendingMetaTree, requestOpenMetaTree} from './MetaTreeModal';
+import {AchievementsDockButton, AchievementsModal} from './AchievementsModal';
 import AchievementToast from './AchievementToast';
 import AugmentPicker from './AugmentPicker';
 import GrantNotice from './GrantNotice';
@@ -11,7 +11,8 @@ import ReviewModal from './ReviewModal';
 import RevivePrompt from './RevivePrompt';
 import {CoinCounter, CoinIcon, CoinShower, playRewardShower} from './CoinShower';
 import {getCoins, subscribeCoins} from './coins';
-import {createAlmightyTracker, formatAmount, toggleAlmighty} from './almighty';
+import {ALMIGHTY_WORD, createCodeTracker, formatAmount, toggleAlmighty} from './almighty';
+import {LOCAL_UNLOCK_WORD, canUseLocalUnlockMode, localUnlockMode, toggleLocalUnlockMode} from './localUnlockMode';
 import SkillBar from './SkillBar';
 import ThreatHud from './ThreatHud';
 import {AugmentHud} from './augmentIcon';
@@ -32,11 +33,13 @@ import {takeSavedRun} from './updates';
 import {readPersonalBest} from './personalBest';
 import AccountPanel, {AccountSettingsRow, useAccount} from './AccountPanel';
 import sabreSprite from './assets/pixel/sabre.png';
+import swordsaintSwordSprite from './assets/pixel/weapons/307-swordsaint-sword.png';
+import {SWORDSAINT_SKIN, swordSkinArt} from './swordSkinArt';
 import VersionHistory from './VersionHistory';
 import {dotHealthBands} from './debuffFx';
 const {offerCount,xpForLevel}=require('./gameRules');
 const {compileMeta,isDifficultyUnlocked}=require('./metaTree');
-const {getWallet, getMetaState, subscribeMeta, getLastRunNewAchievements, getUnclaimedCount} = require('./metaStore');
+const {getWallet, getMetaState, subscribeMeta} = require('./metaStore');
 function formatRunShards(run) { return run && run.runShards > 0 ? ` | 결정 +${run.runShards}` : ''; }
 const LOW_SPEC_KEY = 'tourne-sabre-low-spec-mode';
 const CURRENCY_DISPLAY_MS = 1500;
@@ -193,7 +196,7 @@ function CombatVitals({hud, level, xpFloor, xpNext, xpProgress, recordNotice}) {
 export default function App({dpsPractice = false}) {
   const myref = useRef({});
   const [guestNickname, setGuestNickname] = useState(() => dpsPractice ? '' : loadNickname());
-  const account = useAccount(!dpsPractice, guestNickname);
+  const account = useAccount(!dpsPractice && !localUnlockMode, guestNickname);
   const {tutorialCompleted, rememberTutorial} = account;
   const openAccountMenu = useRef(null);
   const nickname = account.nickname ?? guestNickname;
@@ -282,16 +285,16 @@ export default function App({dpsPractice = false}) {
     if (typeof setCanvasAutoCast === 'function') setCanvasAutoCast(autoCast);
   }, [autoCast]);
 
-  const spellAuto = Boolean(autoCast.KeyD || autoCast.KeyF);
+  const spellAuto = [autoCast.KeyD, autoCast.KeyF, autoCast.KeyS, autoCast.KeyA].some(Boolean);
   const setSpellAuto = useCallback(enabled => {
-    const next = {...autoCast, KeyD: enabled, KeyF: enabled};
+    const next = {...autoCast, KeyD: enabled, KeyF: enabled, KeyS: enabled, KeyA: enabled};
     setAutoCastState(next);
     saveAutoCast(next);
     if (typeof setCanvasAutoCast === 'function') setCanvasAutoCast(next);
   }, [autoCast]);
 
   const onStatus = useCallback((next, online, error) => {
-    if (next && !dpsPractice && !next.tutorialRun && !next.dps && next.mode !== 'pvp') {
+    if (next && !localUnlockMode && !dpsPractice && !next.tutorialRun && !next.dps && next.mode !== 'pvp') {
       if (!recordAttempt.current) recordAttempt.current = {best: readPersonalBest(next.difficulty, myref.current.recordAccountId), announced: false};
       const attempt = recordAttempt.current;
       if (!attempt.announced && attempt.best !== null && next.xp > attempt.best) {
@@ -313,7 +316,6 @@ export default function App({dpsPractice = false}) {
     setActive(false);
     setRunTutorial(false);
     setPauseMenuOpen(false);
-    setMemo(null);
     if (typeof setJoystickMove === 'function') setJoystickMove(0, 0);
   };
   myref.current.saveBest = (difficulty, xp, runId) => account.saveBest(myref.current.recordAccountId, difficulty, xp, runId);
@@ -337,12 +339,22 @@ export default function App({dpsPractice = false}) {
   const highlightCooldown = useTutorialCooldown(hud, tutorialStep, controlsPaused, augmentOpen);
 
   const openMemo = useCallback((listen, fromPause = false) => {
-    const context = {screen: augmentOpen ? 'augment' : fromPause ? 'pause' : 'play', screenshot: captureScreenshot() || undefined};
-    if (augmentOpen && hud?.augmentOffer) context.offer = hud.augmentOffer.options;
-    const pausesRun = !augmentOpen && !fromPause;
+    const screen = !active
+      ? (reviewOpen ? 'review' : activeLobbyModal || (settingsOpen ? 'settings' : 'lobby'))
+      : (reviveScene ? 'revive'
+        : tutorialComplete ? 'tutorial-complete'
+        : dpsReady ? 'dps-ready'
+        : grantShown ? 'grant'
+        : augmentOpen ? 'augment'
+        : (fromPause || pauseMenuOpen) ? 'pause'
+        : hud?.intro ? 'intro'
+        : 'play');
+    const context = {screen, screenshot: captureScreenshot() || undefined};
+    if (active && augmentOpen && hud?.augmentOffer) context.offer = hud.augmentOffer.options;
+    const pausesRun = Boolean(active && hud && !augmentOpen && !fromPause && !pauseMenuOpen && !reviveScene && !tutorialComplete && !dpsReady && !grantShown && !hud.intro && !hud.manualPaused);
     setMemo({listen, pausesRun, context});
     if (pausesRun) setManualPause(true);
-  }, [augmentOpen, hud]);
+  }, [active, reviewOpen, activeLobbyModal, settingsOpen, reviveScene, tutorialComplete, dpsReady, grantShown, augmentOpen, pauseMenuOpen, hud]);
 
   const closeMemo = useCallback(() => {
     setMemo(null);
@@ -372,7 +384,7 @@ export default function App({dpsPractice = false}) {
   }, []);
 
   useEffect(() => {
-    if (tutorialComplete) rememberTutorial(myref.current.recordAccountId);
+    if (tutorialComplete && !localUnlockMode) rememberTutorial(myref.current.recordAccountId);
   }, [tutorialComplete, rememberTutorial]);
 
   const chooseAfterTutorial = async restart => {
@@ -399,14 +411,22 @@ export default function App({dpsPractice = false}) {
         if (pauseDisabled || hud.intro) return;
         e.preventDefault();
         openPauseMenu();
-      } else if (FEEDBACK_ENABLED && !dpsPractice && isMemoShortcut(e)) {
-        e.preventDefault();
-        openMemo(true);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [active, hud, menuBlocked, pauseDisabled, openPauseMenu, openMemo, dpsPractice]);
+  }, [active, hud, menuBlocked, pauseDisabled, openPauseMenu]);
+
+  useEffect(() => {
+    if (!FEEDBACK_ENABLED || memo) return;
+    const onKeyDown = e => {
+      if (e.defaultPrevented || e.repeat || !isMemoShortcut(e)) return;
+      e.preventDefault();
+      openMemo(true, pauseMenuOpen);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [memo, openMemo, pauseMenuOpen]);
 
   const recommendations = [];
   if (lastRun?.slowFrames && !lowSpec && !dismissed.includes('lowSpec')) recommendations.push('lowSpec');
@@ -448,21 +468,25 @@ export default function App({dpsPractice = false}) {
     return () => window.removeEventListener('keydown', onKey);
   }, [settingsOpen, changeLobbyView]);
 
-  // Typing "almighty" on the main screen toggles unlimited currencies.
   useEffect(() => {
     if (active) return undefined;
-    const press = createAlmightyTracker();
+    const pressAlmighty = createCodeTracker(ALMIGHTY_WORD);
+    const pressLocalUnlock = canUseLocalUnlockMode && !dpsPractice ? createCodeTracker(LOCAL_UNLOCK_WORD) : null;
     const onKey = event => {
       if (event.defaultPrevented || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
       const target = event.target;
       if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
-      if (!press(event.key)) return;
+      if (pressLocalUnlock?.(event.key)) {
+        toggleLocalUnlockMode();
+        return;
+      }
+      if (!pressAlmighty(event.key)) return;
       const on = toggleAlmighty();
       playRewardShower(null, on ? '무한 재화' : '무한 재화 해제', on ? ['coins', 'shards', 'seals', 'essences'] : []);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [active]);
+  }, [active, dpsPractice]);
 
   const joinRun = (playerId, requestedTutorial) => {
     setAchievementPlayerId(requestedTutorial ? null : playerId);
@@ -482,9 +506,12 @@ export default function App({dpsPractice = false}) {
     joinRun(null,false);
   };
 
+  const emblemSword = meta.equippedSkin === SWORDSAINT_SKIN
+    ? swordsaintSwordSprite
+    : swordSkinArt[meta.equippedSkin]?.url || sabreSprite;
   const emblem = <span ref={lobbyEmblem} className="lobby-emblem" aria-hidden="true">
-    <img className="pixel-sprite" src={sabreSprite} alt=""/>
-    <img className="pixel-sprite" src={sabreSprite} alt=""/>
+    <img className="pixel-sprite" src={emblemSword} alt=""/>
+    <img className="pixel-sprite" src={emblemSword} alt=""/>
   </span>;
 
   const tutorialInPicker = tutorialStep === 'pick';
@@ -504,7 +531,7 @@ export default function App({dpsPractice = false}) {
     <Canvas myref={myref} onStatus={onStatus} lowSpec={lowSpec}/>
     {!active && dpsPractice && <DpsLobby result={lastRun} connected={connected} transportError={transportError} onJoin={joinDps}/>}
     {!active && !dpsPractice && <div className={`lobby-layer${showResults ? ' lobby-layer-results' : ''}`}><div className={`lobby-columns${scoreboardOpen ? ' lobby-columns-open' : ''}`} data-lobby-difficulty={difficulty}><section ref={lobbyCard} className={`lobby-card${settingsOpen ? ' lobby-card-settings' : ''}`} aria-label={settingsOpen ? '설정' : showResults ? 'Reign Ended' : 'Tourne Sabre'}>
-      {account.coinsReady && <div className="lobby-currencies" role="group" aria-label="보유 재화">
+      {(account.coinsReady || localUnlockMode) && <div className="lobby-currencies" role="group" aria-label="보유 재화">
         <CoinCounter/>
         <ShardCounter/>
       </div>}
@@ -518,25 +545,16 @@ export default function App({dpsPractice = false}) {
           {lastRun.revives > 0 && ` | 부활 ${lastRun.revives}회`}
           {formatRunShards(lastRun)}
         </p>}
-        {showResults && (getLastRunNewAchievements().length > 0 || getUnclaimedCount() > 0) && (
-          <div className="run-ach-banner" role="status">
-            <span>
-              {getLastRunNewAchievements().length > 0
-                ? `이번 판 신규 업적 ${getLastRunNewAchievements().length}개 달성!`
-                : `수령 가능한 업적 보상 ${getUnclaimedCount()}개`}
-            </span>
-            <button type="button" className="mode-switch-btn" onClick={requestOpenAchievements}>업적 보상 수령</button>
-          </div>
-        )}
         {guestScoreDifficulty && account.canSignIn && <div className="run-score-save">
           <span>다른 기기에서도 최고 점수를 확인하세요.</span>
           <button type="button" className="mode-switch-btn" aria-haspopup="dialog"
             onClick={() => openAccountMenu.current?.()}>Google로 기록 저장</button>
         </div>}
         {!connected && transportError && <p role="alert">로컬 게임을 시작할 수 없습니다: {transportError}</p>}
+        {localUnlockMode && <p className="mode-badge">로컬 전체 해금 · 기록 미반영</p>}
         <DifficultySelector difficulty={difficulty} unlockedDifficulties={meta.unlockedDifficulties} onChange={setDifficulty}/>
       </>}
-      <Textbox nickname={nickname} disabled={!connected} difficulty={difficulty} emblemRef={lobbyEmblem} firstTutorial={!tutorialCompleted} onJoin={joinRun} onEnteringChange={setEntering}
+      <Textbox nickname={nickname} disabled={!connected} difficulty={difficulty} emblemRef={lobbyEmblem} firstTutorial={!tutorialCompleted && !localUnlockMode} onJoin={joinRun} onEnteringChange={setEntering}
         renderSettings={settingsOpen ? tutorialAction => <SettingsMenu key={account.id} onBack={() => changeLobbyView(false)}
           recommendations={recommendations} onDismissRecommendation={dismissRecommendation}
           lowSpec={lowSpec} onLowSpecChange={setLowSpec} controlMode={touchMode ? 'touch' : 'keyboard'} onControlModeChange={setControlMode}
@@ -548,7 +566,7 @@ export default function App({dpsPractice = false}) {
     </section>
     <div className="lobby-dock-row">
       <div className="lobby-dock lobby-dock-tree" role="group" aria-label="성장">
-        <MetaTreeDockButton active={activeLobbyModal === 'tree'} onSelect={toggleLobbyModal}/><MetaContractsDockButton active={activeLobbyModal === 'contracts'} onSelect={toggleLobbyModal}/><MetaSkinsDockButton active={activeLobbyModal === 'skins'} onSelect={toggleLobbyModal}/><AchievementsDockButton active={activeLobbyModal === 'achievements'} onSelect={toggleLobbyModal}/>
+        <MetaTreeDockButton active={activeLobbyModal === 'tree'} onSelect={toggleLobbyModal}/><MetaContractsDockButton active={activeLobbyModal === 'contracts'} onSelect={toggleLobbyModal}/><MetaSkinsDockButton active={activeLobbyModal === 'skins'} onSelect={toggleLobbyModal}/><MetaExchangeDockButton active={activeLobbyModal === 'exchange'} onSelect={toggleLobbyModal}/><AchievementsDockButton active={activeLobbyModal === 'achievements'} onSelect={toggleLobbyModal}/>
       </div>
     </div>
     <nav className="lobby-dock lobby-side-dock" aria-label="메인 메뉴">
@@ -564,7 +582,7 @@ export default function App({dpsPractice = false}) {
       </button>
     </nav>
     <div className={`scoreboard-drawer${scoreboardOpen ? ' scoreboard-drawer-open' : ''}`} aria-hidden={!scoreboardOpen}>
-      <Scoreboard id="lobby-scoreboard" accountId={account.id} nickname={nickname} difficulty={difficulty} lastRun={lastRun}/>
+      <Scoreboard id="lobby-scoreboard" accountId={account.id} nickname={nickname} difficulty={difficulty} lastRun={localUnlockMode ? null : lastRun}/>
     </div>
     </div></div>}
     {!active && !dpsPractice && <VersionHistory/>}
@@ -594,8 +612,8 @@ export default function App({dpsPractice = false}) {
 
     {showCombatHud && touchMode && <TouchControls skills={hud.skills} augments={hud.augments} autoCast={autoCast} paused={controlsPaused} movePaused={controlsPaused} moveMode={touchMoveMode} onMove={onJoystickMove} onActivate={activateSkill} highlightCooldown={highlightCooldown}/>}
     {showCombatHud && <div className="combat-hud">
-      {!touchMode && <SkillBar skills={hud.skills} augments={hud.augments} bonusSkills={hud.bonusSkills} autoCast={autoCast} paused={controlsPaused} onActivate={activateSkill} highlightCooldown={highlightCooldown} spellCap={hud.spellCap} skillUpgradeMax={hud.skillUpgradeMax}/>}
-      <AugmentHud augments={hud.augments}/>
+      {!touchMode && <SkillBar skills={hud.skills} augments={hud.augments} bonusSkills={hud.bonusSkills} autoCast={autoCast} paused={controlsPaused} onActivate={activateSkill} highlightCooldown={highlightCooldown} spellCap={hud.baseSpellCap} skillUpgradeMax={hud.skillUpgradeMax}/>}
+      <AugmentHud augments={hud.augments} originBlessings={hud.originBlessings}/>
       <section className="experience-dock" aria-label="체력 및 경험치 상태">
         {touchMode && hud.threat && <ThreatHud threat={hud.threat} touch/>}
         <CombatVitals hud={hud} level={level} xpFloor={xpFloor} xpNext={xpNext} xpProgress={xpProgress} recordNotice={recordNotice}/>
@@ -606,8 +624,8 @@ export default function App({dpsPractice = false}) {
       tutorialGuide={tutorialInPicker ? tutorial : null} onCancelDraft={dpsPractice?quitGame:undefined}/>}
     {tutorialComplete && <TutorialComplete onChoose={chooseAfterTutorial} onOpenMetaTree={() => { requestOpenMetaTree(); chooseAfterTutorial(true); }} busy={tutorialBusy} error={tutorialError}/>}
     {showCombatHud && pauseMenuOpen && (
-      <PauseMenu augments={hud.augments||[]} onResume={closePauseMenu} onQuit={quitGame} onOpenMemo={FEEDBACK_ENABLED&&!dpsPractice?openPauseMemo:undefined} memoOpen={!!memo}
-        modeBadge={hud.tutorialRun ? <span className="mode-badge">기록 미반영</span> :
+      <PauseMenu augments={hud.augments||[]} onResume={closePauseMenu} onQuit={quitGame} onOpenMemo={FEEDBACK_ENABLED?openPauseMemo:undefined} memoOpen={!!memo}
+        modeBadge={hud.tutorialRun || localUnlockMode ? <span className="mode-badge">기록 미반영</span> :
           !hud.dps && DIFFICULTY_LABELS[hud.difficulty] &&
           <span className="mode-badge" data-difficulty={hud.difficulty}>{DIFFICULTY_LABELS[hud.difficulty]} 모드</span>}
         augmentProgress={hud.augmentProgress} lostAugments={hud.lostAugments} pendingAugments={pending} onChooseAugment={openPauseAugments}
@@ -623,8 +641,8 @@ export default function App({dpsPractice = false}) {
     {reviveScene && !hud.revivePrompt.animating && !reviewOpen && <RevivePrompt cost={hud.revivePrompt.cost} busy={hud.reviveBusy}
       reviewInvite={endRunReviewInvite} onChoose={chooseReviveAction} onSkip={closeReview} onReview={() => setReviewOpen(true)}/>}
     {reviewOpen && <ReviewModal nickname={nickname} lastRun={active ? hud : lastRun} onClose={closeReview}/>}
-    {FEEDBACK_ENABLED && showCombatHud && memo && (
-      <PauseMemo augments={hud.augments||[]} context={memo.context} onSave={sendPlaytestMemo} onClose={closeMemo}/>
+    {FEEDBACK_ENABLED && memo && (
+      <PauseMemo augments={(active && hud?.augments) || []} context={memo.context} onSave={sendPlaytestMemo} onClose={closeMemo}/>
     )}
     <AchievementToast playerId={dpsPractice ? null : achievementPlayerId} lowSpec={lowSpec}/>
     {activeLobbyModal && (
@@ -640,6 +658,7 @@ export default function App({dpsPractice = false}) {
             <MetaTreeDockButton active={activeLobbyModal === 'tree'} onSelect={toggleLobbyModal}/>
             <MetaContractsDockButton active={activeLobbyModal === 'contracts'} onSelect={toggleLobbyModal}/>
             <MetaSkinsDockButton active={activeLobbyModal === 'skins'} onSelect={toggleLobbyModal}/>
+            <MetaExchangeDockButton active={activeLobbyModal === 'exchange'} onSelect={toggleLobbyModal}/>
             <AchievementsDockButton active={activeLobbyModal === 'achievements'} onSelect={toggleLobbyModal}/>
           </div>
         </div>
