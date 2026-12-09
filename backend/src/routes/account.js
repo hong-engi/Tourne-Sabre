@@ -2,9 +2,9 @@ const express = require('express');
 const mongoose = require('mongoose');
 const { createHash, randomBytes } = require('node:crypto');
 const { PVE_DIFFICULTIES } = require('../../../frontend/src/gameRules');
-const { SWORD_SKIN_SEQUENCE } = require('../../../frontend/src/secretCode');
 const {
   FIRST_KILL_BOSSES,
+  META_NODES,
   META_SKINS,
   normalizeMetaState,
   canUpgradeNode,
@@ -44,6 +44,7 @@ const accountSchema = new mongoose.Schema({
   essences: Number,
   metaState: { type: mongoose.Schema.Types.Mixed, default: undefined },
   secretSwordSkins: { type: [String], default: undefined },
+  secretUnlockAll: { type: Boolean, default: undefined },
   achievementState: { type: mongoose.Schema.Types.Mixed, default: undefined },
   achievementGuestMerged: Boolean,
   createdAt: Date,
@@ -71,9 +72,12 @@ function tokenHash(token) {
 
 function accountMetaState(account) {
   const meta = account.metaState || {};
-  if (!account.secretSwordSkins?.length) return normalizeMetaState(meta);
+  if (!account.secretSwordSkins?.length && !account.secretUnlockAll) return normalizeMetaState(meta);
   const owned = Array.isArray(meta.ownedSkins) ? meta.ownedSkins : [];
-  return normalizeMetaState({ ...meta, ownedSkins: owned.concat(account.secretSwordSkins) });
+  const ranks = account.secretUnlockAll
+    ? Object.fromEntries(META_NODES.map(node => [node.id, node.maxRank]))
+    : meta.ranks;
+  return normalizeMetaState({ ...meta, ranks, ownedSkins: owned.concat(account.secretSwordSkins || []) });
 }
 
 function publicAccount(account) {
@@ -317,7 +321,7 @@ function accountRoutes({ clientId = process.env.GOOGLE_CLIENT_ID, origin = proce
     if (session.accountId !== req.body?.accountId) return res.status(409).end();
     const updated = await Account.findByIdAndUpdate(session.accountId, {
       $set: { coins: 0, shards: 0, seals: 0, essences: 0, achievementGuestMerged: true },
-      $unset: { metaState: '', secretSwordSkins: '', achievementState: '', best: '', tutorialCompleted: '' },
+      $unset: { metaState: '', secretSwordSkins: '', secretUnlockAll: '', achievementState: '', best: '', tutorialCompleted: '' },
     }, { new: true }).lean();
     if (!updated) return res.status(401).end();
     res.json({ account: publicAccount(updated) });
@@ -400,16 +404,15 @@ function accountRoutes({ clientId = process.env.GOOGLE_CLIENT_ID, origin = proce
     res.json({ account: publicAccount(updated) });
   }));
 
-  router.post('/meta/skin-code', run(async (req, res) => {
+  router.post('/meta/code', run(async (req, res) => {
     const session = await currentSession(req);
     if (!session) return res.status(401).end();
     if (session.accountId !== req.body?.accountId) return res.status(409).end();
-    const sequence = req.body?.sequence;
-    if (!Array.isArray(sequence) || sequence.length !== SWORD_SKIN_SEQUENCE.length ||
-      !SWORD_SKIN_SEQUENCE.every((token, index) => token === sequence[index])) return res.status(400).end();
-    const updated = await Account.findByIdAndUpdate(session.accountId, {
-      $addToSet: { secretSwordSkins: { $each: META_SKINS.map(skin => skin.id) } },
-    }, { new: true }).lean();
+    const code = req.body?.code;
+    if (code !== 'unlockskin' && code !== 'allunlock') return res.status(400).end();
+    const update = { $addToSet: { secretSwordSkins: { $each: META_SKINS.map(skin => skin.id) } } };
+    if (code === 'allunlock') update.$set = { secretUnlockAll: true };
+    const updated = await Account.findByIdAndUpdate(session.accountId, update, { new: true }).lean();
     if (!updated) return res.status(401).end();
     res.json({ account: publicAccount(updated) });
   }));

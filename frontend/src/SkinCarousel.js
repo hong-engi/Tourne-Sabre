@@ -3,6 +3,7 @@ import './skin-carousel.css';
 import sabreSprite from './assets/pixel/sabre.png';
 import { SWORDSAINT_SKIN, swordsaintKnightArt, swordSkinArt } from './swordSkinArt';
 import swordsaintSwordSprite from './assets/pixel/weapons/307-swordsaint-sword.png';
+import SkinParticles from './SkinParticles';
 const { META_SKINS, canBuySkin } = require('./metaTree');
 const { buySkin, equipSkin } = require('./metaStore');
 
@@ -13,6 +14,24 @@ const DEFAULT_SKIN = {
   description: '처음부터 함께한 기본 사브르입니다.',
 };
 const SKINS = [DEFAULT_SKIN].concat(META_SKINS);
+
+// 스킨별 무대 테마: accent는 무대 조명·프레임 색, particle은 SkinParticles 종류.
+const LOCKED_ACCENT = '#6b7a8f';
+export const SKIN_THEMES = {
+  default: { accent: '#8fb7d6', particle: 'dust' },
+  skin_swordsaint_blade: { accent: '#e8c06a', particle: 'dust' },
+  skin_crimson_sovereign: { accent: '#e5484d', particle: 'petal' },
+  skin_astral_eclipse: { accent: '#9b7bff', particle: 'star' },
+  skin_prism_kaleidoscope: { accent: '#b781f2', particle: 'prism' },
+  skin_hellfire_obsidian: { accent: '#ff6a2a', particle: 'ember' },
+  skin_gilded_aegis: { accent: '#ffd75e', particle: 'dust' },
+};
+
+export function skinTheme(skin, owned) {
+  if (!owned) return { accent: LOCKED_ACCENT, particle: 'dust', locked: true };
+  const t = SKIN_THEMES[skin.id] || SKIN_THEMES.default;
+  return { accent: t.accent, particle: t.particle, locked: false };
+}
 
 function isOwned(skin, metaState) {
   return skin.isDefault || metaState.ownedSkins.indexOf(skin.id) >= 0;
@@ -160,6 +179,7 @@ export default function SkinCarousel({ metaState, wallet }) {
     return i >= 0 ? i : 0;
   });
   const [lockPull, setLockPull] = useState(null);
+  const [burst, setBurst] = useState(null);
   const lockLayouts = useMemo(
     () => Object.fromEntries(SKINS.map(s => [s.id, createSkinLockLayout()])),
     [],
@@ -478,11 +498,22 @@ export default function SkinCarousel({ metaState, wallet }) {
   const owned = isOwned(skin, metaState);
   const equipped = isEquipped(skin, metaState);
   const canBuy = !skin.isDefault && canBuySkin(skin.id, metaState, wallet);
+  const theme = skinTheme(skin, owned);
+
+  // 장착 연출은 약 500ms 뒤 정리한다.
+  useEffect(() => {
+    if (!burst) return undefined;
+    const t = setTimeout(() => setBurst(null), 560);
+    return () => clearTimeout(t);
+  }, [burst]);
 
   let action;
   if (owned) {
     action = (
-      <button type="button" className={`skin-action-btn${equipped ? ' is-equipped' : ''}`} disabled={equipped} onClick={() => equip(skin, metaState)}>
+      <button type="button" className={`skin-action-btn${equipped ? ' is-equipped' : ''}`} disabled={equipped} onClick={() => {
+        equip(skin, metaState);
+        setBurst(prev => ({ id: skin.id, count: (prev ? prev.count : 0) + 1 }));
+      }}>
         {equipped ? '장착 중' : '장착'}
       </button>
     );
@@ -497,8 +528,14 @@ export default function SkinCarousel({ metaState, wallet }) {
   }
 
   return (
-    <div className="skin-carousel">
+    <div className="skin-carousel" data-locked={theme.locked ? '' : undefined} style={{ '--skin-accent': theme.accent }}>
       <div className="skin-stage">
+        <div className="skin-backdrop" aria-hidden="true">
+          <span className="skin-sil is-left" />
+          <span className="skin-sil is-right" />
+          <span className="skin-floor" />
+        </div>
+        <SkinParticles accent={theme.accent} kind={theme.particle} locked={theme.locked} />
         <button type="button" className="skin-arrow is-left" onClick={() => go(-1)} aria-label="이전 스킨">
           <svg viewBox="0 0 6 10" width="18" height="30" shapeRendering="crispEdges"><path d="M4 0h2v2H4zM2 2h2v2H2zM0 4h2v2H0zM2 6h2v2H2zM4 8h2v2H4z" fill="currentColor" /></svg>
         </button>
@@ -601,6 +638,9 @@ export default function SkinCarousel({ metaState, wallet }) {
                     </span>
                   );
                 })()}
+                {isCenter && sOwned && burst && burst.id === s.id && (
+                  <span key={burst.count} className="skin-burst" aria-hidden="true" />
+                )}
                 <span className="skin-card-name">{s.name}</span>
                 {sEquipped && <span className="skin-card-badge">장착 중</span>}
               </button>

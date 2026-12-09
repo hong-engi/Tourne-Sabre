@@ -787,7 +787,7 @@ export default function CodexLab({section,devTools=FEEDBACK_ENABLED,names=NO_NAM
   const [feedback,setFeedback]=useState({});
   const [query,setQuery]=useState('');
   const [written,setWritten]=useState('all');
-  const [sort,setSort]=useState(()=>{try{const v=localStorage.getItem(SORT_KEY);return SORTS.some(s=>s[0]===v)?v:'tier';}catch{return 'tier';}});
+  const [sort,setSort]=useState(()=>{try{const v=new URLSearchParams(window.location.search).get('sort')||localStorage.getItem(SORT_KEY);return SORTS.some(s=>s[0]===v)?v:'tier';}catch{return 'tier';}});
   const changeSort=useCallback(v=>{
     setSort(v);
     try{localStorage.setItem(SORT_KEY,v);}catch{}

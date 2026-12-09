@@ -442,10 +442,13 @@ function equipSkin(skinId) {
   });
 }
 
-async function unlockSwordSkins(sequence) {
-  if (accountId) return Boolean(await postAccountMeta('/meta/skin-code', 'POST', { sequence: sequence }));
+async function unlockByCode(code) {
+  if (accountId) return Boolean(await postAccountMeta('/meta/code', 'POST', { code: code }));
   const state = getMetaState();
   state.ownedSkins = META_SKINS.map(skin => skin.id);
+  if (code === 'allunlock') {
+    state.ranks = META_NODES.reduce((ranks, node) => { ranks[node.id] = node.maxRank; return ranks; }, {});
+  }
   writeMetaState(state);
   return true;
 }
@@ -683,6 +686,7 @@ module.exports = {
   getShards: getShards,
   addShards: addShards,
   addCurrencies: addCurrencies,
+  unlockByCode: unlockByCode,
   getMetaState: getMetaState,
   upgradeMetaNode: upgradeMetaNode,
   respecMetaTree: respecMetaTree,
@@ -691,7 +695,6 @@ module.exports = {
   clearContracts: clearContracts,
   buySkin: buySkin,
   equipSkin: equipSkin,
-  unlockSwordSkins: unlockSwordSkins,
   recordBossDefeat: recordBossDefeat,
   exchangeCurrency: exchangeCurrency,
   subscribeMeta: subscribeMeta,

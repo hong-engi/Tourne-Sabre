@@ -1,8 +1,7 @@
 import React, {useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
 import {createPortal} from 'react-dom';
 import {playRewardShower} from './CoinShower';
-import {createSecretCodeTracker} from './secretCode';
-import {unlockSwordSkins} from './metaStore';
+import {redeemCode} from './cheatCodes';
 import PixelCloseIcon from './PixelCloseIcon';
 import {resetAccountProgress} from './accountReset';
 
@@ -475,7 +474,7 @@ export function AccountResetRow({accountId}) {
 export function LowSpecToggle({enabled, onChange, recommended = false, onDismissRecommendation}) {
   if (!onChange) return null;
   return <button type="button" className={`setting-toggle${enabled ? ' setting-on' : ''}${recommended ? ' settings-recommended' : ''}`}
-    data-secret="low" role="switch" aria-checked={enabled} aria-describedby={recommended ? 'mode-recommendation-lowSpec' : undefined}
+    role="switch" aria-checked={enabled} aria-describedby={recommended ? 'mode-recommendation-lowSpec' : undefined}
     onClick={() => {
       onChange(recommended ? true : !enabled);
       if (recommended) onDismissRecommendation?.('lowSpec');
@@ -488,7 +487,7 @@ export function LowSpecToggle({enabled, onChange, recommended = false, onDismiss
 export function SpellAutoToggle({enabled, onChange}) {
   if (!onChange) return null;
   return <button type="button" className={`setting-toggle${enabled ? ' setting-on' : ''}`}
-    data-secret="spell" role="switch" aria-checked={enabled} onClick={() => onChange(!enabled)}>
+    role="switch" aria-checked={enabled} onClick={() => onChange(!enabled)}>
     <span className="setting-switch" aria-hidden="true"><span/></span>
     <strong>주문도 자동 시전</strong>
   </button>;
@@ -534,22 +533,26 @@ export default function SettingsMenu({onBack, nickname, onNicknameChange, nickna
   const trimmedNickname = nicknameDraft?.trim();
   const canSaveNickname = trimmedNickname && (!nicknameSaved || trimmedNickname !== nickname) && !savingNickname;
   const recommended = new Set(recommendations);
-  const tracker = useRef(null);
-  if (!tracker.current) tracker.current = createSecretCodeTracker();
-  const watchSecret = async e => {
-    const button = e.target.closest && e.target.closest('button');
-    if (!button) return;
-    const hit = tracker.current(button.dataset.secret || '');
-    if (!hit) return;
-    if (hit.id === 'swordSkins') {
-      const unlocked = await unlockSwordSkins(hit.sequence);
-      playRewardShower(null, unlocked ? hit.label : '검 스킨을 해금하지 못했습니다.');
-      return;
+  const [codeDraft, setCodeDraft] = useState('');
+  const [codeBusy, setCodeBusy] = useState(false);
+  const codeDialog = useRef(null);
+  const submitCode = async event => {
+    event.preventDefault();
+    if (!codeDraft.trim() || codeBusy) return;
+    setCodeBusy(true);
+    try {
+      const result = await redeemCode(codeDraft);
+      playRewardShower(null, result.label, result.icons);
+      if (result.ok) {
+        setCodeDraft('');
+        codeDialog.current?.close();
+      }
+    } finally {
+      setCodeBusy(false);
     }
-    playRewardShower(hit.reward, hit.label);
   };
 
-  return <div className="lobby-settings" onClickCapture={watchSecret}>
+  return <div className="lobby-settings">
     <header className="lobby-settings-header">
       <h1 className="settings-title">설정</h1>
       <button type="button" className="settings-button lobby-settings-back"
@@ -565,34 +568,59 @@ export default function SettingsMenu({onBack, nickname, onNicknameChange, nickna
         onDismissRecommendation?.(kind);
       }}
       onSkip={() => onDismissRecommendation?.(kind)}/>) }
-    {onNicknameChange && <form className="settings-nickname" onSubmit={event => {
-      event.preventDefault();
-      if (!canSaveNickname) return;
-      onNicknameChange(trimmedNickname);
-      setNicknameDraft(trimmedNickname);
-    }}>
-      <label className="settings-label" htmlFor="player-name">닉네임</label>
-      <div className="settings-nickname-controls">
-        <input id="player-name" maxLength={18} value={nicknameDraft} onChange={event => setNicknameDraft(event.target.value)}
-          disabled={savingNickname} autoComplete="off"/>
-        <button type="submit" className="settings-option" disabled={!canSaveNickname}>{savingNickname ? '저장 중…' : '저장'}</button>
+    {onNicknameChange && <section className="settings-group">
+      <form className="settings-nickname" onSubmit={event => {
+        event.preventDefault();
+        if (!canSaveNickname) return;
+        onNicknameChange(trimmedNickname);
+        setNicknameDraft(trimmedNickname);
+      }}>
+        <label className="settings-label" htmlFor="player-name">닉네임</label>
+        <div className="settings-nickname-controls">
+          <input id="player-name" maxLength={18} value={nicknameDraft} onChange={event => setNicknameDraft(event.target.value)}
+            disabled={savingNickname} autoComplete="off"/>
+          <button type="submit" className="settings-option" disabled={!canSaveNickname}>{savingNickname ? '저장 중…' : '저장'}</button>
+        </div>
+        {nicknameSaveFailed && <span role="alert">닉네임을 저장하지 못했습니다. 다시 시도해 주세요.</span>}
+      </form>
+    </section>}
+    <section className="settings-group">
+      <LowSpecToggle enabled={lowSpec} onChange={onLowSpecChange} recommended={recommended.has('lowSpec')} onDismissRecommendation={onDismissRecommendation}/>
+      <SpellAutoToggle enabled={spellAuto} onChange={onSpellAutoChange}/>
+      <div className="settings-row">
+        <span className="settings-label" id="settings-control-label">조작 방식</span>
+        <div className="settings-segment" role="radiogroup" aria-labelledby="settings-control-label">
+          {[['keyboard', '키보드'], ['touch', '터치']].map(([value, label]) =>
+            <button key={value} type="button" role="radio" aria-checked={controlMode === value}
+              className={`settings-option${controlMode === value ? ' settings-option-on' : ''}`}
+              onClick={() => onControlModeChange(value)}>{label}</button>)}
+        </div>
       </div>
-      {nicknameSaveFailed && <span role="alert">닉네임을 저장하지 못했습니다. 다시 시도해 주세요.</span>}
-    </form>}
-    <LowSpecToggle enabled={lowSpec} onChange={onLowSpecChange} recommended={recommended.has('lowSpec')} onDismissRecommendation={onDismissRecommendation}/>
-    <SpellAutoToggle enabled={spellAuto} onChange={onSpellAutoChange}/>
-    <div className="settings-row">
-      <span className="settings-label" id="settings-control-label">조작 방식</span>
-      <div className="settings-segment" role="radiogroup" aria-labelledby="settings-control-label">
-        {[['keyboard', '키보드'], ['touch', '터치']].map(([value, label]) =>
-          <button key={value} type="button" role="radio" aria-checked={controlMode === value}
-            className={`settings-option${controlMode === value ? ' settings-option-on' : ''}`}
-            onClick={() => onControlModeChange(value)}>{label}</button>)}
+      {controlMode === 'touch' && <TouchMoveSelector mode={touchMoveMode} onChange={onTouchMoveModeChange}/>}
+    </section>
+    <section className="settings-group settings-group-minor">
+      {tutorialAction}
+      {accountSection}
+      <div className="settings-row">
+        <span className="settings-label">코드 입력</span>
+        <button type="button" className="settings-option" aria-haspopup="dialog"
+          onClick={() => codeDialog.current.showModal()}>입력</button>
       </div>
-    </div>
-    {controlMode === 'touch' && <TouchMoveSelector mode={touchMoveMode} onChange={onTouchMoveModeChange}/>}
-    {tutorialAction}
-    {accountSection}
-    <AccountResetRow accountId={accountId}/>
+      <dialog ref={codeDialog} className="account-sign-in-dialog" aria-labelledby="settings-code-title"
+        onClose={() => setCodeDraft('')}
+        onKeyDown={event => { if (event.key === 'Escape') event.stopPropagation(); }}>
+        <h2 id="settings-code-title">코드 입력</h2>
+        <form className="settings-nickname" onSubmit={submitCode}>
+          <input id="settings-code" aria-labelledby="settings-code-title" maxLength={24} value={codeDraft}
+            onChange={event => setCodeDraft(event.target.value)} disabled={codeBusy}
+            autoComplete="off" autoCapitalize="off" spellCheck={false}/>
+          <div className="account-dialog-actions">
+            <button type="button" className="mode-switch-btn" disabled={codeBusy} onClick={() => codeDialog.current.close()}>취소</button>
+            <button type="submit" className="mode-switch-btn" disabled={!codeDraft.trim() || codeBusy}>입력</button>
+          </div>
+        </form>
+      </dialog>
+      <AccountResetRow accountId={accountId}/>
+    </section>
   </div>;
 }

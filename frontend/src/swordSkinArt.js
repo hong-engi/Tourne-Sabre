@@ -25,7 +25,7 @@ export const swordsaintKnightArt = {
 export const swordSkinArt = {
   skin_crimson_sovereign: { url: crimsonSovereignUrl, guardRow: 92 },
   skin_astral_eclipse: { url: astralEclipseUrl, guardRow: 92 },
-  skin_prism_kaleidoscope: { url: prismKaleidoscopeUrl, guardRow: 101, hueShift: true },
+  skin_prism_kaleidoscope: { url: prismKaleidoscopeUrl, guardRow: 88 },
   skin_hellfire_obsidian: { url: hellfireObsidianUrl, guardRow: 95 },
   skin_gilded_aegis: { url: gildedAegisUrl, guardRow: 88 },
 };
@@ -54,8 +54,8 @@ export const swordSkinEffects = {
     ],
   },
   skin_prism_kaleidoscope: {
-    slam: {body: '#188d74', edge: '#60efb8', spark: '#f38bda'},
-    cut: {body: '35,182,137', edge: '133,255,203', shard: '246,117,220', sheetFilter: 'sepia(1) saturate(2) hue-rotate(101deg)'},
+    slam: {body: '#663b98', edge: '#b781f2', spark: '#e9d4ff'},
+    cut: {body: '125,69,185', edge: '222,186,255', shard: '173,107,235', sheetFilter: 'sepia(1) saturate(2) hue-rotate(232deg)'},
   },
   skin_hellfire_obsidian: {
     slam: {body: '#1c1216', edge: '#dc2626', spark: '#ff4d4d'},

@@ -47,10 +47,10 @@ const methods={
     const own=mod.own,sk=this.sk(state),k=reach/SLAM_RADIUS,aim=sk.slamAim||{x:0,y:-1};
     const ctx=this.ctxAt(player,id,sk,mod,now,{x:at.x,y:at.y},aim.x,aim.y);
     const add=(name,f,extra)=>this.addZone(ctx,name,f,Object.assign({aug:true},extra));
-    const drop=(name,v,delayOf)=>{
+    const drop=(name,v,delayOf,look='meteor')=>{
       for (let i=0;i<v.count;i++) {
         const a=this.random()*Math.PI*2,d=Math.sqrt(this.random())*v.areaRadius*k;
-        this.demoBlast(add(name,{look:'meteor',shape:'circle',at:'self',r:v.radius,delay:delayOf(i),power:v.power,warn:true,tag:'meteor'},{x:at.x+Math.cos(a)*d,y:at.y+Math.sin(a)*d}),now);
+        this.demoBlast(add(name,{look,shape:'circle',at:'self',r:v.radius,delay:delayOf(i),power:v.power,warn:true,tag:'meteor'},{x:at.x+Math.cos(a)*d,y:at.y+Math.sin(a)*d}),now);
       }
     };
     if (own.crackedEarth) {
@@ -67,7 +67,7 @@ const methods={
       for (let i=1;i<=v.count;i++) add('quakeLine',{look:'quakeLine',shape:'circle',at:'point',off:i*v.step,r:v.radius,delay:i*v.delayStepMs,power:v.power,warn:true,tag:'quake'});
     }
     if (own.fallingSlamBlades) drop('fallingSlamBlades',V.fallingSlamBlades,()=>V.fallingSlamBlades.delayMs);
-    if (own.meteorSlam) drop('meteorSlam',V.meteorSlam,i=>300+i*V.meteorSlam.staggerMs);
+    if (own.meteorSlam) drop('meteorSlam',V.meteorSlam,i=>300+i*V.meteorSlam.staggerMs,'meteorSword');
     if (own.doubleTremor) {
       const v=V.doubleTremor;
       add('doubleTremor',{look:'doubleTremor',shape:'circle',at:'self',r:Math.round(SLAM_RADIUS*v.radiusScale*k),delay:v.delayMs,power:v.power,warn:true,tag:'tremor'});

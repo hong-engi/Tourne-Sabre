@@ -133,8 +133,7 @@
   // Tinted outline (dashed while arming) for zones that have no art of their own.
   function plain(q){
     const ctx=q.ctx,z=q.z,tint=q.L.tint||q.tint;
-    const reach=Math.max(q.r,(z.length||0)+(z.width||0))+6;
-    pixelGround(ctx,reach,pixels=>{
+    isolated(ctx,pixels=>{
       hazardShape(pixels,z);
       if(z.armIn>0){
         pixels.fillStyle=`rgba(${tint},.08)`;pixels.fill();
@@ -144,7 +143,7 @@
         pixels.fillStyle=`rgba(${tint},${z.support?.1:.2})`;pixels.fill();
         pixels.strokeStyle=`rgba(${tint},.8)`;pixels.lineWidth=3;pixels.stroke();
       }
-    },z.kind==='circle'?0:z.angle);
+    });
     return true;
   }
   function plainRaw(q){return q.z.echo?standard(q):plain(q);}
@@ -505,64 +504,24 @@
     return true;
   }
 
-  let groundBuffer;
-  // Effect pixel size in world units. The effect is rasterized in its own
-  // frame first, then the pixel image is rotated and placed with the effect,
-  // so the cells turn with it instead of snapping to the screen grid.
-  const EFFECT_PIXEL=3,MAX_EFFECT_CELLS=1024;
-  // gridAngle turns the cell grid for shapes that rotate inside paint (lines, cones).
-  function pixelGround(ctx,reach,paint,gridAngle){
-    const m=ctx.getTransform?.(),doc=ctx.canvas?.ownerDocument;
-    if(m&&doc&&!groundBuffer)groundBuffer=doc.createElement('canvas').getContext('2d');
-    if(!m||!groundBuffer){
-      ctx.save();
-      try{return paint(ctx);}finally{ctx.restore();}
-    }
-    if(!(reach>0))return;
-
-    const pixels=groundBuffer,buffer=pixels.canvas;
-    let cell=EFFECT_PIXEL,n=Math.ceil(reach*2/cell);
-    if(n>MAX_EFFECT_CELLS){n=MAX_EFFECT_CELLS;cell=reach*2/n;}
-    if(buffer.width<n||buffer.height<n){
-      buffer.width=Math.max(buffer.width,n);
-      buffer.height=Math.max(buffer.height,n);
-    }
-    const angle=gridAngle||0;
-    pixels.setTransform(1,0,0,1,0,0);
-    pixels.clearRect(0,0,n,n);
-    pixels.setTransform(1/cell,0,0,1/cell,n/2,n/2);
-    if(angle)pixels.rotate(-angle);
-    pixels.save();
-    pixels.lineCap=ctx.lineCap;
-    try{paint(pixels);}finally{pixels.restore();}
-
-    const half=n*cell/2;
+  // Paints with the canvas state saved and restored around it. Effects draw at
+  // full screen resolution; there is no pixel-grid rasterization step.
+  function isolated(ctx,paint){
     ctx.save();
-    if(angle)ctx.rotate(angle);
-    ctx.imageSmoothingEnabled=false;
-    ctx.drawImage(buffer,0,0,n,n,-half,-half,half*2,half*2);
-    ctx.restore();
+    try{paint(ctx);}finally{ctx.restore();}
   }
 
   function groundDisk(ctx,r,fill,edge){
     if(!(r>0))return;
-    pixelGround(ctx,r+4,pixels=>{
+    isolated(ctx,pixels=>{
       pixels.beginPath();pixels.arc(0,0,r,0,TAU);
       pixels.fillStyle=fill;pixels.fill();
       pixels.strokeStyle=edge;pixels.lineWidth=3;pixels.stroke();
     });
   }
 
-  // turnsInside: drawShape applies z.angle itself, so the grid is turned to match.
-  function pixelIaido(drawShape,turnsInside){
-    return function(q,frame){
-      const z=q.z;
-      const reach=z.kind==='line'
-        ? Math.hypot(z.length||100,(z.width||60)/2)+26
-        : q.r*1.18+12;
-      const gridAngle=turnsInside&&z.kind==='line'?z.angle||0:0;
-      return pixelGround(q.ctx,reach,pixels=>drawShape(Object.assign({},q,{ctx:pixels}),frame),gridAngle);
-    };
+  function isolatedShape(drawShape){
+    return function(q,frame){isolated(q.ctx,()=>drawShape(q,frame));};
   }
 
   function cutEdge(q,alpha){
@@ -691,7 +650,7 @@
       arc(q.ctx,q.r,0,TAU,'rgba(105,232,160,.45)',1.5);
       return;
     }
-    pixelGround(q.ctx,q.r+6,ctx=>sanctuaryGlyphs(ctx,q.r,q.reduced?0:q.t.active/11000));
+    isolated(q.ctx,ctx=>sanctuaryGlyphs(ctx,q.r,q.reduced?0:q.t.active/11000));
   }
 
   function sanctuaryGlyphs(ctx,r,spin){
@@ -725,7 +684,7 @@
     groundDisk(ctx,r,ink(.065),ink(.55));
     if(banner){
       if(!paintFx?.(ctx,'warBannerWave',0,-22,76,t.active,{reduced})){
-        pixelGround(ctx,54,pixels=>{
+        isolated(ctx,pixels=>{
           line(pixels,0,14,0,-45,ink(.95),4);
           pixels.beginPath();pixels.moveTo(0,-45);pixels.lineTo(35,-35);pixels.lineTo(0,-23);
           pixels.closePath();pixels.fillStyle=ink(.65);pixels.fill();
@@ -735,7 +694,7 @@
     }
     if(paintFx?.(ctx,'art697',0,0,r*2*(48/43),t.active,{reduced,alpha:.92}))return;
     const spin=reduced?0:t.active/4000;
-    pixelGround(ctx,r+4,pixels=>{
+    isolated(ctx,pixels=>{
       for(let i=0;i<12;i++){
         const a=i*TAU/12;
         line(pixels,Math.cos(a)*r*.88,Math.sin(a)*r*.88,Math.cos(a)*r*.96,Math.sin(a)*r*.96,ink(.65),3);
@@ -1433,7 +1392,7 @@
     const width=z.width||50;
     const distance=z.moveLeft==null?(z.length||0)*(reduced?1:clamp(.25+t.active/160)):0;
     const wake=Math.min(width*.46,Math.max(0,t.active)*.9);
-    pixelGround(ctx,distance+width+4,pixels=>{
+    isolated(ctx,pixels=>{
       pixels.rotate(z.angle||0);
       pixels.translate(distance,0);
       if(!reduced&&wake>width*.12){
@@ -1445,7 +1404,7 @@
       windBladeCrescent(pixels,width,width*.24,'#68bfff');
       windBladeCrescent(pixels,width,width*.13,'#b4edff');
       windBladeCrescent(pixels,width,width*.06,'#f3fdff');
-    },z.angle||0);
+    });
     return true;
   }
 
@@ -2125,15 +2084,15 @@
   def('sabreThrow',reuse({line:sabreThrowLine}));
 
   def('crescent',{warn:'hidden',draw:kinds(null,crescentCone,null)});
-  const pixelIaidoLine=pixelIaido(iaidoLine);
-  def('iaido',{warnLine:pixelIaido(iaidoWarnLine,true),warnRing:pixelIaido(iaidoWarnRing),
+  const iaidoLineShape=isolatedShape(iaidoLine);
+  def('iaido',{warnLine:isolatedShape(iaidoWarnLine),warnRing:isolatedShape(iaidoWarnRing),
     draw:kinds((q,f)=>{
       const sheath=q.z.sheath, key=sheath?'iaidoSheathReturn':q.z.horizonCut?'horizonCutArea':null;
       const drawn=key&&alignedSheet(q,key,f.len,f.w,sheath?90:88,sheath?14:27,true);
-      if(!drawn)return pixelIaidoLine(q,f);
+      if(!drawn)return iaidoLineShape(q,f);
       q.ctx.fillStyle=q.ink(.14*(1-q.t.progress));
       q.ctx.fillRect(0,-f.w/2,f.len,f.w);
-    },null,pixelIaido(function(q){
+    },null,isolatedShape(function(q){
       if(q.z.kind==='circle'&&q.r)iaidoCircleBurst(q);else ringBurstDraw(q);
     }))});
   function iaidoTrailLine(q,f){
@@ -2145,15 +2104,15 @@
     line(ctx,0,0,f.len,0,ink(.7*a),3);
     line(ctx,0,0,f.len,0,cutEdge(q,.6*a),1.5);
   }
-  def('iaidoTrail',{draw:kinds(pixelIaido(iaidoTrailLine),null,pixelIaido(function(q){
+  def('iaidoTrail',{draw:kinds(isolatedShape(iaidoTrailLine),null,isolatedShape(function(q){
     const a=clamp(q.z.left/600)*.5;
     arc(q.ctx,q.r,0,TAU,q.ink(.7*a),3);
     arc(q.ctx,q.r,0,TAU,cutEdge(q,.5*a),1.5);
   }))});
   def('phoenix',{tint:ORANGE,draw:kinds(phoenixLine)});
-  const pixelCrossScarLine=pixelIaido(crossScarLine);
-  def('crossScar',{draw:kinds(pixelCrossScarLine)});
-  def('scarEcho',{linger:true,draw:kinds(pixelCrossScarLine)});
+  const crossScarLineShape=isolatedShape(crossScarLine);
+  def('crossScar',{draw:kinds(crossScarLineShape)});
+  def('scarEcho',{linger:true,draw:kinds(crossScarLineShape)});
   def('needleRain',{draw:kinds(function(q,f){needleLine(q,f,false);})});
   def('needleFlight',{raw:q=>{
     const {ctx,z,t,ink,paintArt,skinCut}=q;
@@ -2238,7 +2197,7 @@
   def('blink',{tint:'140,185,255',draw:circleOnly(blinkCircle)});
   def('afterimage',{warnExtra:afterimageWarnExtra,draw:circleOnly(function(q){afterimageCircle(q,false);})});
   def('afterimageEcho2',{tint:'165,200,255',warnRing:afterimageEcho2Warn,draw:circleOnly(function(q){afterimageCircle(q,true);})});
-  def('decoy',{tint:'155,220,255',warnRing:pixelIaido(decoyWarn),draw:circleOnly(pixelIaido(decoyCircle))});
+  def('decoy',{tint:'155,220,255',warnRing:isolatedShape(decoyWarn),draw:circleOnly(isolatedShape(decoyCircle))});
   def('clockSaw',{tint:GOLD,draw:circleOnly(clockSawCircle)});
   def('bladeRing',{draw:circleOnly(function(q){bladeRingCircle(q,'ring');})});
   def('moonBlade',{draw:circleOnly(function(q){bladeRingCircle(q,'moon');})});
@@ -2348,7 +2307,7 @@
   def('cartoonFeverBox cartoonCrash',{tint:ORANGE2,draw:withBurst('fireworkBurst',undefined,generic)});
   def('goldJackpot',{tint:GOLD,draw:withBurst('coinBurst',undefined,generic)});
 
-  def('meteorSword',{fall:{key:'meteorSword',frames:6,land:3},draw:withFall(generic)});
+  def('meteorSword',{tint:ORANGE,fall:{key:'meteorSword',frames:6,land:3},draw:withFall(circleOnly(function(q){meteorCircle(q,false);}))});
   def('needleDownpour',{fall:{key:'needleDownpour',frames:6,land:3,scale:1.45,offset:.57,downpour:true},draw:withFall(generic)});
   def('meteor',{tint:ORANGE,fall:{key:'meteorRock',frames:6,land:3},draw:withFall(circleOnly(function(q){meteorCircle(q,false);}))});
   def('anvil',{tint:GOLD,fall:{key:'anvilDrop',frames:4,land:1},draw:withFall(generic)});
@@ -2375,7 +2334,7 @@
   })});
   def('lightThread',{draw:kinds(threadLine)});
   def('needleBinding soulBondTether',{draw:kinds(bindingLine)});
-  def('wallNet',{draw:kinds(pixelIaido(netLine))});
+  def('wallNet',{draw:kinds(isolatedShape(netLine))});
   def('lightningLink',{tint:'255,236,140',draw:kinds(boltLine)});
   def('chainBlade',{draw:kinds(chainLine)});
   def('swordLine',{draw:kinds(plantedSwords)});
@@ -2415,8 +2374,8 @@
     }
   })});
   def('barrelBlast killChain critChainBlast anchorBlast tauntFlag',{tint:ORANGE,draw:circleOnly(boomArt('bombExplosion'))});
-  def('crossBurst',{tint:'255,135,158',draw:circleOnly(pixelIaido(boomArt('bombExplosion',{filter:'hue-rotate(-30deg) saturate(1.5)'})))});
-  def('twinCross carvedX',{draw:circleOnly(pixelIaido(boomArt('executionCross')))});
+  def('crossBurst',{tint:'255,135,158',draw:circleOnly(isolatedShape(boomArt('bombExplosion',{filter:'hue-rotate(-30deg) saturate(1.5)'})))});
+  def('twinCross carvedX',{draw:circleOnly(isolatedShape(boomArt('executionCross')))});
   def('twinCrossBlast tipBlast houndDash hookStep blinkPinball parryDash',{draw:circleOnly(q=>{
     if(!q.paintFx?.(q.ctx,'art380',0,0,q.r*2,q.t.active,{left:q.z.left,reduced:q.reduced}))boomArt('criticalImpact')(q);
   })});
@@ -2546,6 +2505,6 @@
     }
     ctx.restore();
   }
-  const api={timing,draw,wall,topAura,flames,pixelGround,groundDisk,LOOKS};
+  const api={timing,draw,wall,topAura,flames,isolated,groundDisk,LOOKS};
   if(typeof module!=='undefined')module.exports=api;else window.skillZoneFx=api;
 }());

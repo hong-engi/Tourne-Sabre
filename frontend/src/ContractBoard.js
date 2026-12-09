@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import PixelNightSky from './PixelNightSky';
 import { PixelHex, PixelLinks } from './PixelConstellation';
+import { PixelCornerFrame, PixelRuneCircle, PixelSealChains } from './ContractSigil';
 const { META_CONTRACTS } = require('./metaTree');
 const { toggleContract, clearContracts } = require('./metaStore');
 
@@ -29,7 +30,7 @@ function tierName(count, total) {
 
 const SOCKETS = META_CONTRACTS.map((c, i) => {
   const a = -Math.PI / 2 + (i * Math.PI * 2) / META_CONTRACTS.length;
-  return { id: c.id, x: Math.round(CENTER[0] + Math.cos(a) * SOCKET_R), y: Math.round(CENTER[1] + Math.sin(a) * SOCKET_R) };
+  return { id: c.id, a, x: Math.round(CENTER[0] + Math.cos(a) * SOCKET_R), y: Math.round(CENTER[1] + Math.sin(a) * SOCKET_R) };
 });
 
 function styleOf(id) {
@@ -44,6 +45,17 @@ function ContractGlyph({ id, size = 14 }) {
   return (
     <svg width={size} height={size} viewBox="0 0 14 14" aria-hidden="true" shapeRendering="crispEdges">
       <path d={styleOf(id).glyph} fill="currentColor" />
+    </svg>
+  );
+}
+
+// 잠금 자물쇠(해금 전 계약판 표시용).
+function PixelLock({ size = 14 }) {
+  return (
+    <svg className="contract-lock-icon" width={size} height={size} viewBox="0 0 14 14" aria-hidden="true" shapeRendering="crispEdges">
+      <path d="M5 1h4v1H5zM4 2h2v3H4zM8 2h2v3H8z" fill="currentColor" />
+      <path d="M3 5h8v7H3z" fill="currentColor" />
+      <path d="M6 7h2v2H6zM6.5 9h1v2h-1z" fill="#060b10" />
     </svg>
   );
 }
@@ -106,6 +118,8 @@ export default function ContractBoard({ metaState, unlocked }) {
   const shownId = hoverId || focusId;
   const shown = shownId ? META_CONTRACTS.find(c => c.id === shownId) : null;
 
+  const coreStyle = { left: `${CENTER[0] / (STAGE_SIZE / 100)}%`, top: `${CENTER[1] / (STAGE_SIZE / 100)}%` };
+
   const pick = id => {
     if (!unlocked) return;
     setFocusId(id);
@@ -114,7 +128,7 @@ export default function ContractBoard({ metaState, unlocked }) {
 
   return (
     <div className={`contract-board${unlocked ? '' : ' is-sealed'}${complete ? ' is-complete' : ''}`}>
-      <aside className="contract-inventory">
+      {unlocked && <aside className="contract-inventory">
         <div className="contract-inventory-head">
           <span>계약 목록</span>
           <span className="contract-count">{count} / {META_CONTRACTS.length}</span>
@@ -128,7 +142,6 @@ export default function ContractBoard({ metaState, unlocked }) {
                 type="button"
                 className={`contract-row${on ? ' is-on' : ''}${shownId === c.id ? ' is-focus' : ''}`}
                 style={hexVars(c.id)}
-                disabled={!unlocked}
                 onClick={() => pick(c.id)}
                 onMouseEnter={() => setHoverId(c.id)}
                 onMouseLeave={() => setHoverId(null)}
@@ -147,9 +160,7 @@ export default function ContractBoard({ metaState, unlocked }) {
           })}
         </div>
         <div className="contract-detail">
-          {!unlocked ? (
-            <p className="contract-detail-desc">변칙의 성운에서 &apos;계약&apos;을 해금하면 계약을 맺을 수 있습니다.</p>
-          ) : shown ? (
+          {shown ? (
             <>
               <div className="contract-detail-head" style={hexVars(shown.id)}>
                 <span className="contract-detail-name">{shown.name}</span>
@@ -165,28 +176,32 @@ export default function ContractBoard({ metaState, unlocked }) {
         <button
           type="button"
           className="meta-px-btn meta-px-btn-respec contract-clear-btn"
-          disabled={!unlocked || count === 0}
+          disabled={count === 0}
           onClick={() => { clearContracts(); setFocusId(null); }}
         >
           모든 계약 파기
         </button>
-      </aside>
+      </aside>}
 
       <div className="contract-stage-wrap">
-        <PixelNightSky poleV={0.5} />
+        <PixelNightSky poleV={0.5} aurora />
+        <PixelCornerFrame />
         <div className="contract-stage">
           <PixelLinks rings={BOARD_RINGS} lines={boardLines(active, unlocked)} viewW={STAGE_SIZE} viewH={STAGE_SIZE} />
+          <PixelRuneCircle state={!unlocked ? 'sealed' : complete ? 'complete' : 'open'} socketAngles={SOCKETS.map(s => s.a)} />
 
-          <div className="contract-core" style={{ left: `${CENTER[0] / (STAGE_SIZE / 100)}%`, top: `${CENTER[1] / (STAGE_SIZE / 100)}%` }}>
+          <div className="contract-core" style={coreStyle}>
             <PixelHex size={156} />
-            <div className="contract-core-text">
-              <span className="contract-core-tier">{unlocked ? tierName(count, META_CONTRACTS.length) : '봉인됨'}</span>
-              <span className="contract-core-pct">+{bonusPct}%</span>
-              <span className="contract-core-sub">재화 보상</span>
-              <span className="contract-core-gauge" aria-hidden="true">
-                <span style={{ width: `${maxPct ? (bonusPct / maxPct) * 100 : 0}%` }} />
-              </span>
-            </div>
+            {unlocked ? (
+              <div className="contract-core-text">
+                <span className="contract-core-tier">{tierName(count, META_CONTRACTS.length)}</span>
+                <span className="contract-core-pct">+{bonusPct}%</span>
+                <span className="contract-core-sub">재화 보상</span>
+                <span className="contract-core-gauge" aria-hidden="true">
+                  <span style={{ width: `${maxPct ? (bonusPct / maxPct) * 100 : 0}%` }} />
+                </span>
+              </div>
+            ) : null}
           </div>
 
           {SOCKETS.map((s, i) => {
@@ -213,11 +228,21 @@ export default function ContractBoard({ metaState, unlocked }) {
                 </button>
                 <span className="contract-socket-label">
                   <span className="contract-socket-name">{c.name}</span>
-                  <span className="contract-socket-pct">+{pctOf(c)}%</span>
+                  <span className="contract-socket-pct">{unlocked ? `+${pctOf(c)}%` : '???'}</span>
                 </span>
               </div>
             );
           })}
+          {!unlocked && <PixelSealChains center={CENTER} sockets={SOCKETS} />}
+          {!unlocked && (
+            <div className="contract-core contract-core-overlay" style={coreStyle}>
+              <span className="contract-core-sealed"><PixelLock size={40} /></span>
+              <div className="contract-seal-banner">
+                <span className="contract-seal-banner-title">봉인됨</span>
+                <span className="contract-seal-banner-sub">변칙의 성운에서 해금</span>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>

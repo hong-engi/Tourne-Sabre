@@ -301,15 +301,25 @@ function drawSabrePixels(ctx,img,sourceX,sourceW,w,h,{sourceRows,rows,stretchBla
     if (bottom>top) ctx.drawImage(img,sourceX,middleRow,sourceW,1,0,top,w,bottom-top);
   }
 }
-function getPreparedSprite(ctx, key, width, height, filter, frame=0, frames=1, slices) {
+function spriteBucket(size) {
+  const n = Math.max(1, Math.ceil(size));
+  if (n <= 32) return n;
+  const step = 2 ** (Math.floor(Math.log2(n)) - 4);
+  return Math.ceil(n / step) * step;
+}
+function getPreparedSprite(ctx, key, width, height, filter, frame=0, frames=1, slices, bucket=false) {
   const img = sprites[key];
   if (!img || img.complete === false || !(img.naturalWidth || img.width)) return null;
   const sourceW = (img.naturalWidth || img.width) / frames;
   const sourceH = img.naturalHeight || img.height;
   const transform = ctx.getTransform();
   const dpr = Math.hypot(transform.a, transform.b);
-  const w = Math.max(1, Math.round(width * dpr));
-  const h = Math.max(1, Math.round(height * dpr));
+  // Snap the cached size up to a ~6% bucket: effects whose size animates every
+  // frame (fire-cone flames, growing clouds) otherwise built a new canvas per
+  // draw and churned the whole LRU. drawImage scales the bucket to the exact size.
+  const exact = slices || !bucket;
+  const w = exact ? Math.max(1, Math.round(width * dpr)) : spriteBucket(width * dpr);
+  const h = exact ? Math.max(1, Math.round(height * dpr)) : spriteBucket(height * dpr);
   const cacheKey = `${key}:${frame}:${w}:${h}:${filter}${slices?':sliced':''}`;
   let prepared = cachedSprite(cacheKey);
   if (!prepared) {
@@ -341,7 +351,7 @@ function sprite(ctx, key, x, y, width, height, frame=0, frames=1, slices) {
   // A CSS filter on the live canvas is re-run on every draw (the mirror clone's
   // trail drew dozens of filtered blades a frame), so bake it into the cache.
   const filter = typeof ctx.filter === 'string' && ctx.filter !== 'none' ? ctx.filter : '';
-  const prepared = getPreparedSprite(ctx, key, width, height, filter, frame, frames, slices);
+  const prepared = getPreparedSprite(ctx, key, width, height, filter, frame, frames, slices, true);
   if (!prepared) return;
   if (filter) {
     ctx.save();
@@ -501,6 +511,8 @@ let recentRecoilByTarget = new Map();
 let recentFlashIds = new Set();
 const recentBleedIds = new Set();
 const crystalHashCache = new Map();
+// 로비 배경 전투에서는 체력 막대를 그리지 않는다.
+let hideHealthBars = false;
 const KILL_ORB_HEIGHT = 38;
 const ORB_ART={chip:'xp-chip',gem:'xp-gem',super:'xp-cluster',elite:'xp-crown'};
 const ORB_HEIGHT={chip:38,gem:44,super:50,elite:56};
@@ -793,13 +805,6 @@ function floor(ctx, width, height, camera, time, reduced, theme, difficulty) {
   ctx.strokeStyle = '#d7937370'; ctx.setLineDash([8, 10]); ctx.strokeRect(-W, -W, 2*W, 2*W); ctx.setLineDash([]);
   ctx.restore();
   if (mood) drawDifficultyMood(ctx, width, height, camera, time, reduced, mood);
-  if (camera.idle) {
-    for (let i = 0; i < 26; i++) {
-      const x = ((i * 237 + 57) % Math.max(1, width));
-      const y = ((i * 173 + 130) % Math.max(1, height));
-      crystal(ctx, x, y, 2 + i % 13, time, reduced, `lobby-${i}`);
-    }
-  }
 }
 // Blade afterimages are sampled from the blade's real recent poses, so a
 // reversal, a faster spin or a thrust leaves its own trail. Giant blade has
@@ -1479,7 +1484,7 @@ function drawPlayerDashTrail(ctx, player, active, x, y, time, reduced) {
 const HEALTH_COLOR='#e85b57';
 const PLAYER_HEALTH_COLOR='#63db78';
 const VARIANT_HEALTH_COLOR='#bd92ff';
-const VARIANT_HEALTH_COLORS={big:'#b8bcc8',swift:'#4fb0f0',frenzy:'#f82898',fire:'#f86808',frost:'#98e8f8',toxic:'#a850c0',split:'#5f86ac',shadow:'#8a62a0',rift:'#08e8f0',golden:'#f8a818',shield:'#7f9fc0',gravity:'#8b5cf6',aegis:'#f6e39c'};
+const VARIANT_HEALTH_COLORS={big:'#b8bcc8',swift:'#4fb0f0',frenzy:'#f82898',fire:'#f86808',frost:'#98e8f8',toxic:'#a850c0',split:'#5f86ac',shadow:'#8a62a0',rift:'#08e8f0',golden:'#f8a818',shield:'#7f9fc0',gravity:'#8b5cf6'};
 const variantHealthColor=e=>VARIANT_HEALTH_COLORS[e?.variant||(e?.big?'big':'')]||VARIANT_HEALTH_COLOR;
 const hasEnemyVariant=e=>Boolean(e.variant||e.big);
 
@@ -1574,8 +1579,7 @@ function paintActorProtection(ctx,p,own,time,reduced,{invuln,shieldEnd,shieldNow
   }
   if(shieldNow>0)drawShieldBubble(ctx,p.r+13,time,reduced,{left:shieldEnd===undefined?Infinity:shieldEnd-time});
   if(own){
-    const miniReach=(p.skills?.mini?.sz||1)*(AUGMENT_VALS.miniShield.orbit+AUGMENT_VALS.miniShield.radius);
-    skillZoneFx.pixelGround(ctx,p.r+Math.max(64,miniReach+4),pixels=>{
+    skillZoneFx.isolated(ctx,pixels=>{
       drawDefenseFx(pixels,p,time,reduced);
     });
   }
@@ -1669,9 +1673,11 @@ function actor(ctx, p, own, x, y, time, reduced, {debuffs=p.debuffs, debuffNow, 
   if(own&&!stealthed){dashArc(ctx,p);extraBlades(ctx,p,time,reduced);}
   if(stealthed){
     ctx.save();ctx.globalAlpha*=.25;blade(ctx,p,time,reduced,undefined,undefined,own,skillZones);ctx.restore();
-    const leftSec=((p.stealthUntil-sNow)/1000).toFixed(1);
-    ctx.font='bold 11px monospace, sans-serif';ctx.fillStyle='#9ff3ff';ctx.textAlign='center';
-    ctx.fillText(`은신 ${leftSec}s`,0,-height/2-12);
+    if(!p.lobby){
+      const leftSec=((p.stealthUntil-sNow)/1000).toFixed(1);
+      ctx.font='bold 11px monospace, sans-serif';ctx.fillStyle='#9ff3ff';ctx.textAlign='center';
+      ctx.fillText(`은신 ${leftSec}s`,0,-height/2-12);
+    }
   }
   else if(!own&&!bladePaint&&!p.tamed){ctx.save();ctx.filter='sepia(.9) saturate(3.5) hue-rotate(-38deg) brightness(.95)';blade(ctx,p,time,reduced,undefined,undefined,own,skillZones);ctx.restore();}
   else blade(ctx, p, time, reduced, bladePaint, bladePaintCurrent, own, skillZones);
@@ -1680,6 +1686,10 @@ function actor(ctx, p, own, x, y, time, reduced, {debuffs=p.debuffs, debuffNow, 
     top:hasMark?Math.min(-height/2-12,-p.r-34):-height/2-12,feet:height/2-2,side:width/2+8,
     fieldSlow:fieldSlow||(p.slowUntil>sNow&&p.slowFactor<1),ignoreSlow:slowImmune,vulnerable,enemyId,burnRadius:width/2,
   });
+  // 졸음 쿨타임: the 714 sheet loops z → Z → fade → dots, rising from just above the head's right side.
+  if(p.sleepUntil>sNow||p.skills?.sleepUntil>time||debuffs?.sleep>statusTime){
+    paintProcessedEffect(ctx,'playerSleepZzz',width*.35,-height/2-14,40,time,{reduced});
+  }
   const zigzag=own?(p.augmentProgress?.zigzagRun||0):0;
   if(zigzag>0){
     ctx.lineWidth=2;ctx.strokeStyle='#9af0ff';ctx.lineJoin='round';
@@ -1691,7 +1701,7 @@ function actor(ctx, p, own, x, y, time, reduced, {debuffs=p.debuffs, debuffNow, 
   ctx.shadowBlur=0;
   if(isVariant)ctx.translate(10,0);
   const health = Math.max(0, Math.min(1, p.hp / p.hpmax));
-  ctx.fillStyle = '#061018'; ctx.fillRect(-27, height / 2 + 10, 54, 7);
+  if(!hideHealthBars){ctx.fillStyle = '#061018'; ctx.fillRect(-27, height / 2 + 10, 54, 7);}
   // 유리 대포: the locked part of the bar stays hatched and empty.
   const capRatio=p.hpCapRatio||1;
   if(capRatio<1){
@@ -1729,7 +1739,7 @@ function drawCountdownBar(ctx,x,y,w,fraction){
   ctx.fillStyle='#ffd45a';ctx.fillRect(x,y,w*ratio,3);
 }
 function drawHealthFill(ctx,id,x,y,w,h,hp,max,color,time,reduced,dots){
-  if(!(max>0))return;
+  if(hideHealthBars||!(max>0))return;
   const health=Math.max(0,Math.min(1,hp/max));
   let trail=healthTrails.get(id);
   if(!trail||trail.max!==max||time<trail.seen||time-trail.seen>900||health>trail.health){
@@ -2020,7 +2030,7 @@ function drawSkillZones(ctx,me,size,time,reduced,source=map.skillZones,hero=me,f
     const fade=Math.min(1,left/220),prog=d.hpmax?Math.max(0,Math.min(1,(d.hp||0)/d.hpmax)):Math.max(0,Math.min(1,left/2500));
     const jitter=reduced?0:(Math.sin(time/55)*1.4);
     ctx.save();ctx.translate(x+jitter,y);ctx.globalAlpha*=.82*fade;
-    skillZoneFx.pixelGround(ctx,Math.max(d.r||0,80)+8,pixels=>{
+    skillZoneFx.isolated(ctx,pixels=>{
       if(!reduced){
         for(let i=0;i<2;i++){
           const wave=((time/900+i*.5)%1);
@@ -2721,8 +2731,7 @@ function drawHazardBlade(ctx,h,bladeType,time,reduced,showBladeHitboxes){
   }
 }
 function paintHazardGround(ctx,h,radius,{fill,edge,width=3,dashed=false,offset=0,charge=0}){
-  const reach=Math.max(h.r||0,(h.length||0)+(h.width||0),radius+(h.band||0)/2)+8;
-  skillZoneFx.pixelGround(ctx,reach,pixels=>{
+  skillZoneFx.isolated(ctx,pixels=>{
     hazardShape(pixels,h,radius);
     pixels.fillStyle=fill;pixels.fill();
     if(charge>0){
@@ -2733,7 +2742,7 @@ function paintHazardGround(ctx,h,radius,{fill,edge,width=3,dashed=false,offset=0
     }
     pixels.setLineDash(dashed?[8,7]:[]);pixels.lineDashOffset=offset;
     pixels.strokeStyle=edge;pixels.lineWidth=width;pixels.stroke();
-  },h.kind==='line'||h.kind==='cone'?h.angle:0);
+  });
 }
 function drawHazardArea(ctx,h,{warning,radius,tint,element,saintSlam,time,reduced}){
   if(warning){
@@ -2796,7 +2805,7 @@ function drawHazardArea(ctx,h,{warning,radius,tint,element,saintSlam,time,reduce
     const dur=Math.max(1,h.left-h.armIn),f=Math.max(0,Math.min(1,-h.armIn/dur));
     const a0=h.angle-h.spread/2,cur=a0+h.spread*(h.sweepReverse?1-f:f);
     const back=h.sweepReverse?1:-1;
-    skillZoneFx.pixelGround(ctx,h.length+6,pixels=>{
+    skillZoneFx.isolated(ctx,pixels=>{
       hazardShape(pixels,h,radius);
       pixels.fillStyle=`rgba(${tint},.08)`;pixels.fill();
       // The wake trails the 34° sector used by the server hit check.
@@ -2805,7 +2814,7 @@ function drawHazardArea(ctx,h,{warning,radius,tint,element,saintSlam,time,reduce
       hazardShape(pixels,{...h,angle:cur,spread:34*Math.PI/180},radius);
       pixels.fillStyle=`rgba(${tint},.36)`;pixels.fill();
       pixels.strokeStyle='rgba(255,222,187,.9)';pixels.lineWidth=3;pixels.stroke();
-    },h.angle);
+    });
   }else if(h.style==='fire'&&h.kind==='cone'){
     const fade=Math.min(1,Math.max(0,h.left/700)),pulse=reduced?.5:.5+.5*Math.sin(time/75);
     // Once armed the fire pours out of the mouth (the cone's tip) over 350ms.
@@ -2849,7 +2858,7 @@ function drawHazardArea(ctx,h,{warning,radius,tint,element,saintSlam,time,reduce
     skillZoneFx.groundDisk(ctx,rad,`rgba(255,125,45,${(.19+.05*pulse)*fade})`,`rgba(255,166,90,${.68*fade})`);
     {
       const seed=Math.abs(Math.round(h.x*11+h.y*17))%100;
-      for(let i=0;i<(reduced?2:5);i++){
+      for(let i=0,n=reduced||fireTrailCrowded?2:5;i<n;i++){
         const a=seed+i*1.26;
         const d=rad*(.25+(i%3)*.22);
         paintProcessedEffect(ctx,'localFlame',Math.cos(a)*d,Math.sin(a)*d-8,32,time+i*70,{reduced,alpha:fade*.8});
@@ -2872,24 +2881,61 @@ function drawHazardArea(ctx,h,{warning,radius,tint,element,saintSlam,time,reduce
   }
   return true;
 }
+const FIRE_TRAIL_FULL_FLAMES=12;
+let fireTrailCrowded=false;
 function isActiveFrostTrail(h,elapsed){
   return h.trail&&h.style==='frost'&&h.kind==='circle'&&h.armIn<=elapsed;
 }
+const FROST_CELL=4;
+const FROST_TIERS=[
+  {max:.33,color:'rgba(224,247,255,.9)'},
+  {max:.55,color:'rgba(115,199,242,.75)'},
+  {max:9,color:'rgba(71,148,217,.65)'},
+];
+function frostNoise(gx,gy){
+  let n=(Math.imul(gx,374761393)+Math.imul(gy,668265263))|0;
+  n=Math.imul(n^(n>>>13),1274126177);
+  return ((n^(n>>>16))>>>0)/4294967296;
+}
+// 월드 픽셀 격자에 중심 1·외곽 0 브러시를 Max로 모은 뒤 노이즈를 빼 임계값으로 자른다.
+// 칸마다 한 번만 칠하므로 장판이 겹쳐도 투명도가 쌓이지 않고, 이동해도 노이즈는 월드에 고정된다.
 function drawFrostTrail(ctx,hazards,size,viewX,viewY,elapsed){
-  let path;
+  let mask;
   for(const h of hazards){
     if(!isActiveFrostTrail(h,elapsed)||h.showIn>elapsed||h.left<elapsed)continue;
     const x=viewX+h.x,y=viewY+h.y,r=h.r;
     if(x+r<0||x-r>size.width||y+r<0||y-r>size.height)continue;
-    if(!path)path=new Path2D();
-    path.moveTo(x+r,y);
-    path.arc(x,y,r,0,TAU);
-    path.closePath();
+    const fade=Math.min(1,(h.left-elapsed)/700);
+    const g0x=Math.floor((h.x-r)/FROST_CELL),g1x=Math.floor((h.x+r)/FROST_CELL);
+    const g0y=Math.floor((h.y-r)/FROST_CELL),g1y=Math.floor((h.y+r)/FROST_CELL);
+    if(!mask)mask=new Map();
+    for(let gy=g0y;gy<=g1y;gy++){
+      const dy=(gy+.5)*FROST_CELL-h.y;
+      for(let gx=g0x;gx<=g1x;gx++){
+        const dx=(gx+.5)*FROST_CELL-h.x;
+        const v=(1-Math.sqrt(dx*dx+dy*dy)/r)*fade;
+        if(v<=0)continue;
+        const key=gx*65536+gy;
+        if(v>(mask.get(key)||0))mask.set(key,v);
+      }
+    }
   }
-  if(!path)return;
+  if(!mask)return;
+  const paths=FROST_TIERS.map(()=>null);
+  mask.forEach((v,key)=>{
+    const gy=((key%65536)+65536+32768)%65536-32768,gx=(key-gy)/65536;
+    const frost=v-frostNoise(gx,gy)*.35;
+    if(frost<.25)return;
+    const t=frost<FROST_TIERS[0].max?0:frost<FROST_TIERS[1].max?1:2;
+    const path=paths[t]||(paths[t]=new Path2D());
+    path.rect(Math.round(viewX+gx*FROST_CELL),Math.round(viewY+gy*FROST_CELL),FROST_CELL,FROST_CELL);
+  });
   ctx.save();
-  ctx.fillStyle='rgba(190,238,255,.56)';
-  ctx.fill(path);
+  for(let i=0;i<paths.length;i++){
+    if(!paths[i])continue;
+    ctx.fillStyle=FROST_TIERS[i].color;
+    ctx.fill(paths[i]);
+  }
   ctx.restore();
 }
 function drawHazards(ctx,me,size,time,reduced,source=map.hazards,showBladeHitboxes=false){
@@ -2897,6 +2943,10 @@ function drawHazards(ctx,me,size,time,reduced,source=map.hazards,showBladeHitbox
   const hazards=source.list||[];
   const viewX=size.width/2-me.pos.x,viewY=size.height/2-me.pos.y;
   drawFrostTrail(ctx,hazards,size,viewX,viewY,elapsed);
+  // Many overlapping fire trails (salamanders) draw fewer flames each.
+  let fireCircles=0;
+  for(let i=0;i<hazards.length;i++){const h=hazards[i];if(h.style==='fire'&&h.kind==='circle'&&h.armIn<=elapsed)fireCircles++;}
+  fireTrailCrowded=fireCircles>FIRE_TRAIL_FULL_FLAMES;
   for(const raw of hazards){
     if(raw.showIn>elapsed||isActiveFrostTrail(raw,elapsed))continue;
     const h={...raw,art:BOSS_HAZARD_ART[raw.art]||raw.art,armIn:raw.armIn-elapsed,left:raw.left-elapsed};
@@ -3177,6 +3227,7 @@ const SPRITE_SIZE={
   egg:[24,38],balloonPart:[30,48],stake:[28,44],resobell:[32,44],cannon:[32,54],bannerFlag:[32,66],segment:[48,58],
   knot:[68,136],galeHunter:[60,115],slagWarden:[70,106],gateMarshal:[68,103],plateStriker:[70,106],rubbleGuard:[74,110],mortarHermit:[76,110],rootBinder:[68,94],ventKeeper:[64,85],
   forgeTurret:[32,41],windCaller:[58,72],magnet:[140,171],sporeShepherd:[58,69],
+  sabreBlade:[36,50],marshalGate:[84,96],rubbleWall:[72,80],
 };
 function enemySpriteExtent(art,r){
   const size=SPRITE_SIZE[art];
@@ -3549,7 +3600,6 @@ const VARIANT_FILTER={
   golden:'sepia(1) saturate(3.2) hue-rotate(5deg) brightness(1.35)',
   shield:'grayscale(.45) brightness(1.12) contrast(1.1)',
   gravity:'sepia(.7) saturate(2.2) hue-rotate(230deg) brightness(.88)',
-  aegis:'sepia(.35) saturate(1.4) brightness(1.22)',
 };
 const fragmentPalettes=new Map();
 const DRUM_COLORS=['#8d3b2e','#f5c66c','#f2dfb0','#c68a3c'];
@@ -3690,29 +3740,6 @@ function drawVariantBack(ctx,e,time,reduced){
       ctx.quadraticCurveTo(x+side*r*.63,y+r*.17,x+side*r*.38,y-r*.32);ctx.stroke();
     }
     ctx.restore();
-  }else if(e.variant==='aegis'){
-    const links=Array.isArray(e.aegisLinkIds)?e.aegisLinkIds:[];
-    if(links.length&&lastEnemyList){
-      ctx.save();
-      const flash=!!e.aegisFlash;
-      ctx.strokeStyle=flash?'#ffffff':'#ffe89a';
-      ctx.lineWidth=flash?3.2:1.8;
-      ctx.globalAlpha=flash?.95:reduced?.6:.5+.2*Math.sin(time/180);
-      ctx.setLineDash([7,5]);
-      ctx.lineDashOffset=reduced?0:-time/35;
-      for(const tid of links){
-        const t=lastEnemyList.find(o=>o.id===tid);
-        if(!t)continue;
-        const tx=t.x-e.x,ty=t.y-e.y;
-        ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(tx,ty);ctx.stroke();
-        // Small shield crest above the protected ally (no border aura).
-        ctx.save();ctx.setLineDash([]);ctx.translate(tx,ty-(t.r||20)-10);
-        ctx.fillStyle=flash?'#ffffff':'#ffe89a';ctx.strokeStyle='#ffffff';ctx.lineWidth=1.2;
-        ctx.beginPath();ctx.moveTo(0,-6);ctx.lineTo(5,-3);ctx.lineTo(4,3);ctx.lineTo(0,6);ctx.lineTo(-4,3);ctx.lineTo(-5,-3);ctx.closePath();
-        ctx.fill();ctx.stroke();ctx.restore();
-      }
-      ctx.restore();
-    }
   }else if(e.big||e.variant==='big'){
     const r=e.r, moving=Math.hypot(e.vx||0,e.vy||0)>18;
     ctx.save();
@@ -3949,17 +3976,6 @@ function paintVariantFront(ctx,e,drawn,time,reduced){
       ctx.restore();
       break;
     }
-    case 'aegis': {
-      const n=reduced?2:3;
-      ctx.save();
-      for(let i=0;i<n;i++){
-        const bob=reduced?0:Math.sin(time/240+i*2.1+seed)*2.5;
-        const x=(i-(n-1)/2)*9,y=-r*.95+bob;
-        variantShard(ctx,x,y,2.6,3.8,e.aegisFlash?'#ffffff':'#fde68a','#ffffff');
-      }
-      ctx.restore();
-      break;
-    }
     default:
   }
 }
@@ -3972,6 +3988,7 @@ function drawEnemyMarks(ctx,e,x,y,time,reduced,statusTime){
   if(e.guardBrokenLeft>0||e.bossStaggerLeft>0)marks.push(['staggerMark',28,e.staggerAge||0]);
   if(e.infightingLeft>0)marks.push(['infightingMark',25,time]);
   if(e.commandMarked)marks.push(['summonerCommandMark',26,0]);
+  if(e.pinLeft>0)marks.push(['stakePinMark',26,time,'stakePinFallback']);
   const dashMark=e.dashMarkUntil>statusTime;
   if(marks.length||dashMark){
     paintPixelEffect(ctx,x,y-e.r-15,Math.max(35,marks.length*12+16),pixels=>{
@@ -3984,7 +4001,15 @@ function paintEnemyMarks(ctx,marks,dashMark,time,reduced){
   for(let i=0;i<marks.length;i++){
     const [key,extent,age,fallback]=marks[i],mx=(i-(marks.length-1)/2)*23;
     if(!paintProcessedEffect(ctx,key,mx,0,extent,age,{reduced})&&fallback){
-      paintProcessedEffect(ctx,fallback,mx,0,extent);
+      if(fallback==='stakePinFallback'){
+        ctx.save();ctx.translate(mx,0);
+        ctx.fillStyle='#cbd5e1';ctx.strokeStyle='#1e293b';ctx.lineWidth=1.5;
+        ctx.beginPath();ctx.moveTo(-2,-8);ctx.lineTo(2,-8);ctx.lineTo(1,3);ctx.lineTo(0,9);ctx.lineTo(-1,3);ctx.closePath();ctx.fill();ctx.stroke();
+        ctx.fillStyle='#f59e0b';ctx.fillRect(-5,-10,10,3);ctx.strokeRect(-5,-10,10,3);
+        ctx.restore();
+      }else{
+        paintProcessedEffect(ctx,fallback,mx,0,extent);
+      }
     }
   }
   if(dashMark){
@@ -4710,7 +4735,7 @@ function drawEnemyBody(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), 
     const hpOwner=e.maskRole==='decoy'?renderEnemies.find(o=>o.id===e.maskLinkId)||e:e;
     const barY=SPRITE_SIZE[art]||e.type==='banner'?Math.max(e.r+12,drawn+4):e.r+12;
     const bx=isVariant?11-w/2:-w/2;
-    ctx.fillStyle = '#071018'; ctx.fillRect(bx,barY,w,5);
+    if(!hideHealthBars){ctx.fillStyle = '#071018'; ctx.fillRect(bx,barY,w,5);}
     drawHealthFill(ctx,e.id,bx,barY,w,5,hpOwner.hp,hpOwner.hpmax,e.tamed?PLAYER_HEALTH_COLOR:isVariant?variantHealthColor(e):HEALTH_COLOR,time,reduced,debuffs?.dotDamage);
     if(vulnerable||debuffs?.vulnerable>debuffNow)drawVulnerableBar(ctx,bx,barY,w,5,time,reduced);
     if(e.plate>0&&e.platemax)drawPlateBar(ctx,bx,barY-4,w,3,e.plate,e.platemax);
@@ -5065,7 +5090,7 @@ function drawFeedback(ctx,camera,width,height,time,reduced,slamPalette){
       if(fx.type==='exhaust'&&elapsed<EXHAUST_FX_MS){
         const t=elapsed/EXHAUST_FX_MS,fade=1-t;
         ctx.save();ctx.translate(x,y);
-        skillZoneFx.pixelGround(ctx,64,pixels=>{
+        skillZoneFx.isolated(ctx,pixels=>{
           pixels.fillStyle=`rgba(140,90,210,${.22*fade})`;pixels.strokeStyle=`rgba(190,150,255,${.9*fade})`;pixels.lineWidth=3*fade+1;
           pixels.beginPath();pixels.ellipse(0,18,16+t*14,7+t*6,0,0,TAU);pixels.fill();pixels.stroke();
           pixels.lineCap='round';
@@ -5093,9 +5118,9 @@ function drawFeedback(ctx,camera,width,height,time,reduced,slamPalette){
       if(fx.type==='nova'&&elapsed<NOVA_DURATION)drawNova(ctx,x,y,elapsed/NOVA_DURATION,fx.seed);
       if(fx.type==='lightning'&&!critTransfer&&elapsed<220&&fx.fromX!=null){
         const fx0=width/2+fx.fromX-camera.x,fy0=height/2+fx.fromY-camera.y;
-        const mx=(fx0+x)/2,my=(fy0+y)/2,dx=(x-fx0)/2,dy=(y-fy0)/2,reach=Math.hypot(dx,dy)+24;
+        const mx=(fx0+x)/2,my=(fy0+y)/2,dx=(x-fx0)/2,dy=(y-fy0)/2;
         ctx.save();ctx.translate(mx,my);
-        skillZoneFx.pixelGround(ctx,reach,pixels=>{
+        skillZoneFx.isolated(ctx,pixels=>{
           pixels.strokeStyle='#cfe8ff';pixels.lineWidth=2.5;pixels.beginPath();pixels.moveTo(-dx,-dy);
           for(let i=1;i<6;i++){const f=i/6;pixels.lineTo(-dx+2*dx*f+Math.sin(fx.seed*7+i*3)*10,-dy+2*dy*f+Math.cos(fx.seed*5+i*2)*10);}
           pixels.lineTo(dx,dy);pixels.stroke();
@@ -5112,7 +5137,7 @@ function drawFeedback(ctx,camera,width,height,time,reduced,slamPalette){
       if(fx.type==='smite'&&elapsed<260){
         const f=1-elapsed/260;
         ctx.save();ctx.translate(x,y-130);
-        skillZoneFx.pixelGround(ctx,150,pixels=>{
+        skillZoneFx.isolated(ctx,pixels=>{
           pixels.strokeStyle='#fff1a8';pixels.lineWidth=4*f+1;pixels.beginPath();pixels.moveTo(8,-130);
           for(let i=1;i<6;i++)pixels.lineTo(Math.sin(fx.seed*9+i*2.1)*12,-130+i*52);
           pixels.stroke();
@@ -5427,10 +5452,12 @@ function drawWorld(ctx, me, size, time, reduced, deathElapsed, holdDeathPose, po
           ctx.stroke();
         }
         crystal(ctx, x, y, orb.xp, time, reduced, orb.id);
-        ctx.font = '700 12px "Pretendard Variable", sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillStyle = '#f8e6b4';
-        ctx.fillText(`+${orb.xp} XP`, x, y + r + 16);
+        if (!me.lobby) {
+          ctx.font = '700 12px "Pretendard Variable", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#f8e6b4';
+          ctx.fillText(`+${orb.xp} XP`, x, y + r + 16);
+        }
         ctx.restore();
       } else if (orb.kind === 'heal') {
         const r = (orb.r || 9) + (reduced ? 0 : Math.sin(time / 180) * 1.2);
@@ -5588,7 +5615,7 @@ function drawWorld(ctx, me, size, time, reduced, deathElapsed, holdDeathPose, po
         }
         ctx.restore();
       }
-      if (Array.isArray(sk.gambleFx) && sk.gambleFx.length) {
+      if (!me.lobby && Array.isArray(sk.gambleFx) && sk.gambleFx.length) {
         ctx.save();
         ctx.font = 'bold 12px monospace, sans-serif';
         ctx.textAlign = 'center';
@@ -5633,7 +5660,9 @@ export function arenaZoom(size) {
 
 // Draw directly at the device resolution configured by Canvas. Text, effects,
 // camera motion and blade transforms are never downsampled with the assets.
-export default function draw(ctx, me, size, time, reduced, {deathElapsed, holdDeathPose = false, zoomScale = 1} = {}) {
+// cameraAt: 로비처럼 카메라를 영웅이 아닌 고정된 월드 지점에 둘 때 쓴다. 영웅 중심으로 넓게 그린 뒤
+// 화면을 옮겨 붙이므로, 영웅을 화면 가운데에 두고 짠 그리기 코드를 그대로 쓴다.
+export default function draw(ctx, me, size, time, reduced, {deathElapsed, holdDeathPose = false, zoomScale = 1, cameraAt = null} = {}) {
   if (!size.width || !size.height) return;
   activeSkinId = (me?.runMetaState ?? getMetaState()).equippedSkin ?? null;
   activeSkinTime = reduced ? null : time;
@@ -5641,12 +5670,18 @@ export default function draw(ctx, me, size, time, reduced, {deathElapsed, holdDe
   const pointerScale = finePointer?.matches ? 1.75 : 1;
   renderPlayers=map.playerMotion.sample(time);renderEnemies=map.enemyMotion.sample(time);
   const enemyStatusTime=map.enemyMotion.stampAt(time)??map.serverNow();
-  const activeBoss=me&&deathElapsed===undefined&&renderEnemies.find(e=>e.tier==='boss'&&e.hp>0&&!(e.spawnUntil>enemyStatusTime));
+  const activeBoss=me&&deathElapsed===undefined&&!cameraAt&&renderEnemies.find(e=>e.tier==='boss'&&e.hp>0&&!(e.spawnUntil>enemyStatusTime));
   if(activeBoss){
     const id=bossEncounterId(activeBoss);
     if(bossIntro?.id!==id)bossIntro={id,at:time,name:ENEMY_NAMES[activeBoss.type]||activeBoss.type};
   }
-  const world = zoom === 1 ? size : {width: size.width / zoom, height: size.height / zoom, dpr: size.dpr};
+  let view = size, viewShift = null;
+  if (me && cameraAt) {
+    const ox = (me.pos.x - cameraAt.x) * zoom, oy = (me.pos.y - cameraAt.y) * zoom, ax = Math.abs(ox), ay = Math.abs(oy);
+    viewShift = {x: ox - ax, y: oy - ay};
+    view = {width: size.width + 2 * ax, height: size.height + 2 * ay, dpr: size.dpr};
+  }
+  const world = zoom === 1 ? view : {width: view.width / zoom, height: view.height / zoom, dpr: size.dpr};
   if(me && deathElapsed === undefined){
     // Interpolation may otherwise visually merge bodies even when the server's
     // newer positions are separated. Keep this correction cosmetic and keep
@@ -5673,15 +5708,17 @@ export default function draw(ctx, me, size, time, reduced, {deathElapsed, holdDe
     const recent=effects.filter(fx=>['impact','kill','hurt','shockwave'].includes(fx.type)&&time-fx.born<150);
     if(recent.length){const fx=recent[recent.length-1],fade=1-(time-fx.born)/150,force=fx.type==='hurt'?3:fx.type==='kill'?2.5:1.2;ctx.translate(Math.sin(time*.13)*force*fade,Math.cos(time*.17)*force*fade);}
   }
+  if (viewShift) ctx.translate(viewShift.x, viewShift.y);
   if (zoom !== 1) ctx.scale(zoom, zoom);
   hideEnemyWarnings=!!holdDeathPose;
+  hideHealthBars=!!cameraAt;
   try{drawWorld(ctx, me, world, time, reduced, deathElapsed, holdDeathPose, pointerScale);}
-  finally{hideEnemyWarnings=false;}
+  finally{hideEnemyWarnings=false;hideHealthBars=false;}
   if (!me) {ctx.restore();return;}
   ctx.textAlign='center';
   if(!holdDeathPose)effects.forEach(fx => {
     const blocked=fx.type==='shield'&&fx.blocked;
-    if(fx.type==='levelUp'||(!blocked&&!fx.text))return;
+    if(fx.type==='levelUp'||(!blocked&&(me.lobby||!fx.text)))return;
     const t = Math.max(0, time - fx.born) / 1000;
     const alpha = Math.max(0, 1 - t);
     if(alpha<=0.01)return;
@@ -5702,7 +5739,7 @@ export default function draw(ctx, me, size, time, reduced, {deathElapsed, holdDe
   });
   ctx.globalAlpha = 1;
   ctx.restore();
-  if (deathElapsed === undefined){
+  if (deathElapsed === undefined && !cameraAt){
     bossBar(ctx,size,me,zoom,time,reduced,pointerScale);
     drawGoldenPointers(ctx,size,me,zoom,time,reduced,pointerScale);
     if(activeBoss)drawBossIntro(ctx,size,time,reduced);
@@ -5867,8 +5904,6 @@ function variantPreviewPose(kind,time,reduced){
       return {facing:-.4,blockFlash:!reduced&&time%2800<250};
     case 'gravity':
       return {};
-    case 'aegis':
-      return {aegisFlash:!reduced&&time%2800<250};
     default:
       return {};
   }

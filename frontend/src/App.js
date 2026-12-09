@@ -1,5 +1,6 @@
 import React, {useCallback, useEffect, useLayoutEffect, useRef, useState} from 'react';
 import Canvas, {activateSkill,setAugmentMenu,setManualPause,captureScreenshot,sendPlaytestMemo,chooseAugment,rerollAugment,banAugment,chooseSynergyFocus,reviveRun,declineRevive,quitRun,finishTutorial,confirmTutorial,setJoystickMove,startDpsRun,makePlayer,setAutoCast as setCanvasAutoCast} from './canvas';
+import {CurrencyExchangeModal} from './CurrencyExchange';
 import MetaTreeModal, {MetaContractsDockButton, MetaExchangeButton, MetaSkinsDockButton, MetaTreeDockButton, PixelShardIcon, PixelSealIcon, PixelEssenceIcon, ShardCounter, consumePendingMetaTree, requestOpenMetaTree} from './MetaTreeModal';
 import {AchievementsDockButton, AchievementsModal} from './AchievementsModal';
 import AchievementToast from './AchievementToast';
@@ -11,7 +12,7 @@ import ReviewModal from './ReviewModal';
 import RevivePrompt from './RevivePrompt';
 import {CoinCounter, CoinIcon, CoinShower, playRewardShower} from './CoinShower';
 import {getCoins, subscribeCoins} from './coins';
-import {ALMIGHTY_WORD, createCodeTracker, formatAmount, toggleAlmighty} from './almighty';
+import {createCodeTracker, formatAmount} from './almighty';
 import {LOCAL_UNLOCK_WORD, canUseLocalUnlockMode, localUnlockMode, toggleLocalUnlockMode} from './localUnlockMode';
 import SkillBar from './SkillBar';
 import ThreatHud from './ThreatHud';
@@ -36,6 +37,7 @@ import sabreSprite from './assets/pixel/sabre.png';
 import swordsaintSwordSprite from './assets/pixel/weapons/307-swordsaint-sword.png';
 import {SWORDSAINT_SKIN, swordSkinArt} from './swordSkinArt';
 import VersionHistory from './VersionHistory';
+import PixelCloseIcon from './PixelCloseIcon';
 import {dotHealthBands} from './debuffFx';
 const {offerCount,xpForLevel}=require('./gameRules');
 const {compileMeta,isDifficultyUnlocked}=require('./metaTree');
@@ -209,6 +211,8 @@ export default function App({dpsPractice = false}) {
   const [recordNotice, setRecordNotice] = useState(false);
   const lobbyEmblem = useRef(null);
   const lobbyCard = useRef(null);
+  const lobbyFocusBeforeWatch = useRef(null);
+  const [watchingLobbyBattle, setWatchingLobbyBattle] = useState(false);
   useEffect(() => {
     const pending = consumePendingMetaTree();
     if (pending) setActiveLobbyModal(pending);
@@ -245,6 +249,8 @@ export default function App({dpsPractice = false}) {
   const [activeLobbyModal, setActiveLobbyModal] = useState(null);
   const toggleLobbyModal = view => setActiveLobbyModal(prev => (prev === view ? null : view));
   const closeLobbyModal = () => setActiveLobbyModal(null);
+  const [exchangeOpen, setExchangeOpen] = useState(false);
+  const closeExchange = useCallback(() => setExchangeOpen(false), []);
   const [endRunReviewInvite, setEndRunReviewInvite] = useState(false);
   const chooseReviveAction = choice => {
     if (choice === 'revive') reviveRun();
@@ -344,7 +350,7 @@ export default function App({dpsPractice = false}) {
 
   const openMemo = useCallback((listen, fromPause = false) => {
     const screen = !active
-      ? (reviewOpen ? 'review' : activeLobbyModal || (settingsOpen ? 'settings' : 'lobby'))
+      ? (reviewOpen ? 'review' : (exchangeOpen ? 'exchange' : activeLobbyModal) || (settingsOpen ? 'settings' : 'lobby'))
       : (reviveScene ? 'revive'
         : tutorialComplete ? 'tutorial-complete'
         : dpsReady ? 'dps-ready'
@@ -473,8 +479,27 @@ export default function App({dpsPractice = false}) {
   }, [settingsOpen, changeLobbyView]);
 
   useEffect(() => {
+    if (active || dpsPractice || entering || settingsOpen || activeLobbyModal || exchangeOpen || reviewOpen || memo) return;
+    const onKeyDown = event => {
+      if (event.defaultPrevented || event.repeat || event.isComposing) return;
+      if (event.key !== 'Escape' && event.code !== 'Escape') return;
+      if (document.querySelector('dialog[open]')) return;
+      event.preventDefault();
+      if (!watchingLobbyBattle) lobbyFocusBeforeWatch.current = document.activeElement;
+      setWatchingLobbyBattle(!watchingLobbyBattle);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [active, dpsPractice, entering, settingsOpen, activeLobbyModal, exchangeOpen, reviewOpen, memo, watchingLobbyBattle]);
+
+  useLayoutEffect(() => {
+    if (watchingLobbyBattle) return;
+    lobbyFocusBeforeWatch.current?.focus({preventScroll: true});
+    lobbyFocusBeforeWatch.current = null;
+  }, [watchingLobbyBattle]);
+
+  useEffect(() => {
     if (active) return undefined;
-    const pressAlmighty = createCodeTracker(ALMIGHTY_WORD);
     const pressLocalUnlock = canUseLocalUnlockMode && !dpsPractice ? createCodeTracker(LOCAL_UNLOCK_WORD) : null;
     const onKey = event => {
       if (event.defaultPrevented || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
@@ -484,9 +509,6 @@ export default function App({dpsPractice = false}) {
         toggleLocalUnlockMode();
         return;
       }
-      if (!pressAlmighty(event.key)) return;
-      const on = toggleAlmighty();
-      playRewardShower(null, on ? '무한 재화' : '무한 재화 해제', on ? ['coins', 'shards', 'seals', 'essences'] : []);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -534,11 +556,13 @@ export default function App({dpsPractice = false}) {
   return <main className={`game-shell${touchMode ? ' touch-ui' : ''}${highlightExperience ? ' tutorial-experience-active' : ''}`}>
     <Canvas myref={myref} onStatus={onStatus} lowSpec={lowSpec}/>
     {!active && dpsPractice && <DpsLobby result={lastRun} connected={connected} transportError={transportError} onJoin={joinDps}/>}
-    {!active && !dpsPractice && <div className={`lobby-layer${showResults ? ' lobby-layer-results' : ''}`}><div className={`lobby-columns${scoreboardOpen ? ' lobby-columns-open' : ''}`} data-lobby-difficulty={difficulty}><section ref={lobbyCard} className={`lobby-card${settingsOpen ? ' lobby-card-settings' : ''}`} aria-label={settingsOpen ? '설정' : showResults ? 'Reign Ended' : 'Tourne Sabre'}>
+    {!active && !dpsPractice && <>
+    <div className="lobby-ui" inert={watchingLobbyBattle ? '' : undefined}>
+    <div className={`lobby-layer${showResults ? ' lobby-layer-results' : ''}`}><div className={`lobby-columns${scoreboardOpen ? ' lobby-columns-open' : ''}`} data-lobby-difficulty={difficulty}><section ref={lobbyCard} className={`lobby-card${settingsOpen ? ' lobby-card-settings' : ''}`} aria-label={settingsOpen ? '설정' : showResults ? 'Reign Ended' : 'Tourne Sabre'}>
       {(account.coinsReady || localUnlockMode) && <div className="lobby-currencies" role="group" aria-label="보유 재화">
         <CoinCounter/>
         <ShardCounter/>
-        <MetaExchangeButton onSelect={toggleLobbyModal}/>
+        <MetaExchangeButton onSelect={() => setExchangeOpen(true)}/>
       </div>}
       {!settingsOpen && <>
         {showResults ? <>{emblem}<h1 id="lobby-title">Reign Ended</h1></> : (
@@ -590,8 +614,14 @@ export default function App({dpsPractice = false}) {
     <div className={`scoreboard-drawer${scoreboardOpen ? ' scoreboard-drawer-open' : ''}`} aria-hidden={!scoreboardOpen}>
       <Scoreboard id="lobby-scoreboard" accountId={account.id} nickname={nickname} difficulty={difficulty} lastRun={localUnlockMode ? null : lastRun}/>
     </div>
-    </div></div>}
-    {!active && !dpsPractice && <VersionHistory/>}
+    </div></div>
+    <VersionHistory/>
+    </div>
+    <button type="button" className="lobby-watch-close"
+      disabled={!watchingLobbyBattle} aria-label="메인 화면으로 돌아가기" onClick={() => setWatchingLobbyBattle(false)}>
+      <PixelCloseIcon size={20}/>
+    </button>
+    </>}
     <CoinShower/>
     {active && dpsReady && !grantShown && <DpsReady run={hud.dps} augments={hud.augments} onStart={startDpsRun} onCancel={quitGame}/>}
 
@@ -651,6 +681,7 @@ export default function App({dpsPractice = false}) {
       <PauseMemo augments={(active && hud?.augments) || []} context={memo.context} onSave={sendPlaytestMemo} onClose={closeMemo}/>
     )}
     <AchievementToast playerId={dpsPractice ? null : achievementPlayerId} lowSpec={lowSpec}/>
+    {exchangeOpen && <CurrencyExchangeModal onClose={closeExchange}/>}
     {activeLobbyModal && (
         <div className="lobby-modal-shell" onClick={closeLobbyModal}>
           <div className="lobby-modal-stage">

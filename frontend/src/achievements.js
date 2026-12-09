@@ -1773,7 +1773,7 @@ const ACHIEVEMENTS = [
     "hidden": true,
     "scope": "run",
     "name": "쌍둥이 대 쌍둥이",
-    "description": "{text=쌍두 보스 (1+1)} 계약을 켠 채로 {text=쌍둥이 수문장}을 처치합니다.",
+    "description": "{text=쌍둥이 보스} 계약을 켠 채로 {text=쌍둥이 수문장}을 처치합니다.",
     "condition": {
       "metric": "run.ach.bossEncounters.types",
       "op": "includes",
@@ -1802,7 +1802,7 @@ const ACHIEVEMENTS = [
     "hidden": true,
     "scope": "run",
     "name": "지옥의 이중주",
-    "description": "{text=지옥 난이도}에서 {text=쌍두 보스 (1+1)} 계약을 켠 채 보스 조우를 2회 이상 돌파합니다.",
+    "description": "{text=지옥 난이도}에서 {text=쌍둥이 보스} 계약을 켠 채 보스 조우를 2회 이상 돌파합니다.",
     "condition": {
       "metric": "run.bosses",
       "op": "gte",

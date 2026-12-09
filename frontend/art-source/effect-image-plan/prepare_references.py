@@ -65,7 +65,8 @@ def compose(entry, fonts):
     draw.text((24, 18), entry["name"], font=title, fill="#eff8ff")
     draw.text((24, 56), entry["id"], font=small, fill="#8fbdca")
     asset_names = {'effect': '이펙트', 'body': '몸체 스프라이트', 'weapon': '무기',
-                   'projectile': '투사체', 'icon': '아이콘', 'tile': '타일'}
+                   'projectile': '투사체', 'icon': '아이콘', 'tile': '타일',
+                   'backdrop': '배경'}
     requested = asset_names.get(entry.get('asset_type', 'effect'), '요청한 스프라이트')
     draw.text((24, 83), f"참고 그림은 맥락·재질 기준입니다. 생성할 것은 {requested}입니다.",
               font=small, fill="#b3c8d5")

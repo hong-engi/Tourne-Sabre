@@ -34,21 +34,52 @@
   image-rendering: pixelated;
 }
 .lobby-exchange-button {
-  display: grid;
-  place-items: center;
-  padding: 0;
-  width: 40px;
-  height: 40px;
-  border: 0;
-  background: transparent;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-left: auto;
+  padding: 4px 11px 4px 8px;
+  border: 2px solid #3a2412;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 5px, #4a2e1655 5px 6px, transparent 6px 11px),
+    repeating-linear-gradient(90deg, transparent 0 13px, #8a5e3322 13px 14px, transparent 14px 29px),
+    linear-gradient(#9a6a3c, #7d5230);
+  color: #fff1cf;
+  text-shadow: 1px 1px 0 #3a2412;
+  font: 700 clamp(12px, 3.6vw, 14px)/1 var(--font-pixel);
+  letter-spacing: 0;
+  white-space: nowrap;
   cursor: pointer;
+  /* 픽셀 테두리: 2px 계단 모서리 + 하이라이트/그늘 베벨 */
+  clip-path: polygon(0 4px, 2px 4px, 2px 2px, 4px 2px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 2px, calc(100% - 2px) 2px, calc(100% - 2px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 2px) calc(100% - 4px), calc(100% - 2px) calc(100% - 2px), calc(100% - 4px) calc(100% - 2px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 2px), 2px calc(100% - 2px), 2px calc(100% - 4px), 0 calc(100% - 4px));
+  box-shadow: inset 2px 2px 0 #b88a55, inset -2px -2px 0 #5a3a1c;
 }
+.lobby-exchange-button::before,
+.lobby-exchange-button::after {
+  --screw-size: 4px;
+  --screw-face: linear-gradient(#3a2412, #3a2412);
+  content: "";
+  position: absolute;
+  inset-block: 4px;
+  width: var(--screw-size);
+  background:
+    var(--screw-face) top / 100% var(--screw-size) no-repeat,
+    var(--screw-face) bottom / 100% var(--screw-size) no-repeat;
+  pointer-events: none;
+}
+.lobby-exchange-button::before { left: 4px; }
+.lobby-exchange-button::after { right: 4px; }
+.lobby-exchange-button > img { flex: none; width: 24px; height: 24px; image-rendering: pixelated; }
+.lobby-exchange-button:hover { filter: brightness(1.12); }
 .lobby-exchange-button:hover > img { filter: brightness(1.18); }
+.lobby-exchange-button:active { transform: translate(1px, 1px); box-shadow: inset 2px 2px 0 #5a3a1c, inset -2px -2px 0 #b88a55; }
 .coin-counter:focus-visible,
 .lobby-exchange-button:focus-visible {
   outline: 2px solid #c4eca6;
   outline-offset: 2px;
 }
+.lobby-exchange-button:focus-visible { clip-path: none; }
 .coin-counter-value { display: inline-block; min-width: 1ch; font-variant-numeric: tabular-nums; }
 .coin-counter-bump { animation: coin-counter-bump 420ms ease-out; }
 @keyframes coin-counter-bump {

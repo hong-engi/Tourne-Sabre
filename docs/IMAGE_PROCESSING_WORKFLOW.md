@@ -63,6 +63,14 @@ node tools/effect-images/server.js
 
 가공된 모든 항목의 편집용 `.aseprite`는 `effect-image-plan/aseprite/`에 있다. 검사 결과를 확인할 때는 `preview`가 만든 한 장만 본다. 게임 연결과 manifest 밖 세트(스킬 아이콘 등)의 개별 `prepare.py`는 자동화 범위가 아니다.
 
+### macOS에서 Aseprite가 예기치 않게 종료될 때
+
+2026-12-09 만화경 프리즘검 작업에서 Codex 샌드박스 안의 Aseprite 1.3은 `doctor`의 버전 조회와 `to-aseprite` 실행 중 종료됐다. 충돌 리포트에는 `NSApplication` 초기화 중 `_RegisterApplication`에서 발생한 `EXC_CRASH (SIGABRT)`가 남았다. 앱 번들 내부 실행 파일을 사용해도 샌드박스에서 충돌했고, 같은 `to-aseprite` 명령을 샌드박스 밖에서 실행하자 편집 파일 생성과 PNG 왕복 검증이 통과했다.
+
+- 자동 가공에서는 `python3 tools/pixel/pixel.py run ID=원본.png --no-aseprite`로 PNG 가공·검사·미리보기까지 진행한다. 샌드박스 안에서는 Aseprite 실행을 포함하는 `doctor`도 이 문제를 일으킬 수 있다.
+- 편집 파일이 필요하면 macOS 터미널이나 승인된 샌드박스 밖 실행으로 `python3 tools/pixel/pixel.py to-aseprite ID`를 실행한다. 기존 편집 파일을 새 출력으로 교체할 때만 `--overwrite`를 붙인다. 편집 결과를 PNG로 가져오는 `from-aseprite`도 같은 환경에서 실행한다.
+- Finder에서 실행하거나 샌드박스 밖에서 변환해도 종료되면 `~/Library/Logs/DiagnosticReports/aseprite-*.ips`에서 해당 시각의 충돌 지점을 확인한다. `SIGABRT`나 `sandbox/home access blocked` 문구만으로는 원인을 확정할 수 없다.
+
 ## 작업 순서
 
 1. **항목 확인**: Web UI에서 대상 ID, 실제 사용자·적용 대상, 최종 셀 크기, 프레임 수·배열, 현재 상태를 확인합니다. 기존 이미지를 편집해 해결할 수 있는지도 먼저 판단합니다.

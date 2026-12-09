@@ -172,7 +172,7 @@ export function spellFor(player,code) {
   const fixedSlots=player.tutorial||player.mode==='pvp';
   const base=fixedSlots?2:baseSpellCap(undefined,player.augments);
   const index=slot<2?slot:base+slot-2;
-  const limit=slot<2||fixedSlots?base:spellCap(undefined,player.augments);
+  const limit=player.lobby?(player.spells||[]).length:slot<2||fixedSlots?base:spellCap(undefined,player.augments);
   if (index>=limit) return null;
   return SPELLS.find(s=>s.id===(player.spells||DEFAULT_SPELLS)[index])||null;
 }

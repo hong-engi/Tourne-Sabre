@@ -141,36 +141,102 @@ const FEET = ['exhaust', 'shrink'];
 const LEFT = ['overheat', 'poison'];
 const RIGHT = ['shock'];
 
-function flameTongue(ctx, x, y, width, height, lean) {
-  ctx.beginPath();
-  ctx.moveTo(x - width, y);
-  ctx.quadraticCurveTo(x - width * 1.5, y - height * .32, x + lean, y - height);
-  ctx.quadraticCurveTo(x + lean - width * .3, y - height * .57, x + width * .68, y - height * .44);
-  ctx.quadraticCurveTo(x + width * 1.55, y - height * .13, x + width, y);
-  ctx.quadraticCurveTo(x, y + width * .65, x - width, y);
-  ctx.fill();
+// 화상 불꽃: 벡터 곡선 대신 외곽선이 있는 도트 프레임을 한 번 구워 두고, 반지름에 맞춘 정수 배율·스텝 애니메이션으로 찍는다.
+const FLAME_STEP_MS = 110;
+const FLAME_PALETTE = {'1':'#4a0f18', '2':'#ec512b', '3':'#ff9b39', '4':'#ffe1a1'};
+const SMALL_FLAME_FRAMES = [
+  ['...2...', '..121..', '..1321.', '.12331.', '.124321', '1234421', '1234321', '.12321.', '..111..'],
+  ['..2..3.', '.121...', '.1321..', '.12321.', '1234321', '1244321', '1234321', '.12321.', '..111..'],
+  ['.3..2..', '...121.', '..1231.', '.12321.', '1234321', '1234421', '1234321', '.12321.', '..111..'],
+  ['.......', '..2.2..', '.12121.', '.13331.', '1234321', '1244421', '1234321', '.12321.', '..111..'],
+];
+const MEDIUM_FLAME_FRAMES = [
+  ['....2.....', '...121..3.', '...131....', '..12321...', '..12321.2.', '.123432121', '.123433221', '1234443321', '1234444321', '1234443321', '.12344321.', '..123321..', '...1111...'],
+  ['...2......', '..121.....', '..1321..2.', '.12331.121', '.123421231', '1234432321', '1234443321', '1234444321', '1234444321', '1234443321', '.12344321.', '..123321..', '...1111...'],
+  ['.....2....', '.3..121...', '....131...', '...12321..', '.2.12321..', '121234321.', '122334321.', '1233444321', '1234444321', '1233444321', '.12344321.', '..123321..', '...1111...'],
+  ['......2...', '.....121..', '.2..1231..', '121.13321.', '132124321.', '1232344321', '1233444321', '1234444321', '1234444321', '1233444321', '.12344321.', '..123321..', '...1111...'],
+];
+const LARGE_FLAME_FRAMES = [
+  ['......2......', '.....121...3.', '.....1321....', '..2..1331....', '.121.12321.2.', '.132123432121', '1233234433221', '1234344443321', '1234444444321', '1234444444321', '1234444443321', '1233444443221', '.12344443221.', '..123443321..', '...1233321...', '....11111....'],
+  ['.....2.......', '....121......', '....1321..2..', '...12331.121.', '.3.123421231.', '..1234432321.', '.12344433321.', '1234444433221', '1234444443321', '1234444444321', '1234444443321', '1233444443221', '.12344443221.', '..123443321..', '...1233321...', '....11111....'],
+  ['.......2.....', '.3....121....', '.....1231....', '....13321..2.', '.2.12321..121', '121234321231.', '1223344323321', '1233444434321', '1234444444321', '1234444444321', '1233444444321', '1223444443321', '.12234444321.', '..123344321..', '...1233321...', '....11111....'],
+  ['....2...2....', '...121.121...', '...1321231...', '..123323321..', '.12343334321.', '.12344444321.', '1234444444321', '1234444444321', '1234444444321', '1234444444321', '1234444444321', '1233444443321', '.12344444321.', '..123444321..', '...1233321...', '....11111....'],
+];
+const EMBER_COLORS = ['#ffe1a1', '#ff9b39', '#ec512b', '#553333'];
+let flameSprites = null;
+
+function bakeFlameFrames(frames) {
+  const width = Math.max(...frames.map(rows => Math.max(...rows.map(row => row.length))));
+  return frames.map(rows => {
+    const canvas = document.createElement('canvas');
+    canvas.width = width; canvas.height = rows.length;
+    const g = canvas.getContext('2d');
+    for (let y = 0; y < rows.length; y++) {
+      for (let x = 0; x < rows[y].length; x++) {
+        const color = FLAME_PALETTE[rows[y][x]];
+        if (!color) continue;
+        g.fillStyle = color;
+        g.fillRect(x, y, 1, 1);
+      }
+    }
+    return canvas;
+  });
+}
+
+function flameSet() {
+  if (!flameSprites) flameSprites = {
+    small: bakeFlameFrames(SMALL_FLAME_FRAMES),
+    medium: bakeFlameFrames(MEDIUM_FLAME_FRAMES),
+    large: bakeFlameFrames(LARGE_FLAME_FRAMES),
+  };
+  return flameSprites;
+}
+
+function resolveFlameSpec(r, heightRatio, minPixelSize = 2) {
+  const targetH = r * heightRatio;
+  const sets = flameSet();
+  const frames = targetH >= 34 ? sets.large : targetH >= 20 ? sets.medium : sets.small;
+  const pixelSize = Math.max(minPixelSize, Math.min(4, Math.round(targetH / frames[0].height)));
+  return {frames, pixelSize};
+}
+
+const flameFrame = (time, offset, reduced) => reduced ? 0 : (Math.floor(time / FLAME_STEP_MS) + offset) % 4;
+
+// 불꽃은 (x, y) 바닥 가운데에서 위로 선다.
+function drawPixelFlame(ctx, x, y, canvas, pixelSize, flip) {
+  const w = canvas.width * pixelSize, h = canvas.height * pixelSize;
+  const left = Math.round((x - w / 2) / pixelSize) * pixelSize;
+  const top = Math.round((y - h) / pixelSize) * pixelSize;
+  const smoothing = ctx.imageSmoothingEnabled;
+  ctx.imageSmoothingEnabled = false;
+  if (flip) {
+    ctx.save();
+    ctx.translate(left + w, top);
+    ctx.scale(-1, 1);
+    ctx.drawImage(canvas, 0, 0, w, h);
+    ctx.restore();
+  } else {
+    ctx.drawImage(canvas, left, top, w, h);
+  }
+  ctx.imageSmoothingEnabled = smoothing;
+}
+
+function drawPixelEmber(ctx, x, y, progress, seed, size) {
+  const step = Math.floor(progress * 6) / 6;
+  const sway = Math.round(Math.sin(step * TAU + seed)) * size;
+  ctx.fillStyle = EMBER_COLORS[progress < .3 ? 0 : progress < .65 ? 1 : progress < .85 ? 2 : 3];
+  ctx.fillRect(Math.round((x + sway) / size) * size, Math.round((y - step * 10 * size) / size) * size, size, size);
 }
 
 export function drawBodyFlames(ctx, radius, time, reduced) {
+  const {frames, pixelSize} = resolveFlameSpec(radius, 1.05);
   ctx.save();
   for (const side of [-1, 1]) {
-    const offset = side === 1 ? .42 : 0;
-    const flicker = reduced ? .5 : .5 + .5 * Math.sin(time / 96 + offset * TAU);
-    const x = side * radius * .69, y = radius * (.44 - offset * .3);
-    const height = radius * (.66 + .24 * flicker), width = radius * .19;
-    ctx.fillStyle = '#ec512bd6';
-    flameTongue(ctx, x, y, width, height, side * width);
-    ctx.fillStyle = '#ff9b39';
-    flameTongue(ctx, x + side * width * .24, y, width * .63, height * .71, side * width * .44);
-    ctx.fillStyle = '#ffe1a1';
-    flameTongue(ctx, x, y, width * .35, height * .39, -side * width * .17);
-    for (let i = 0; i < 2; i++) {
-      const age = reduced ? .36 + i * .44 : (time / 850 + offset + i / 2) % 1;
-      ctx.fillStyle = i ? '#ff8f4f' : '#ffdf9d';
-      ctx.save();
-      ctx.globalAlpha *= Math.sin(age * Math.PI);
-      diamond(ctx, x + side * width * (i + age), y - height * (.4 + age * 1.28), 1.4 - age * .5, 2.5 - age);
-      ctx.restore();
+    const x = side * radius * .69, y = radius * .44;
+    drawPixelFlame(ctx, x, y, frames[flameFrame(time, side === 1 ? 2 : 0, reduced)], pixelSize, side === 1);
+    for (let i = 0; i < (reduced ? 1 : 2); i++) {
+      const age = reduced ? .3 : (time / 850 + (side === 1 ? .42 : 0) + i / 2) % 1;
+      drawPixelEmber(ctx, x + side * pixelSize * (i + 3), y - frames[0].height * pixelSize, age, i + side, pixelSize);
     }
   }
   ctx.restore();
@@ -182,39 +248,29 @@ function drawEnemyBurnFlames(ctx, radius, time, reduced, enemyId) {
   for (let i = 0; i < id.length; i++) seed = (seed * 31 + id.charCodeAt(i)) >>> 0;
   seed = Math.imul(seed, 0x9e3779b1) >>> 0;
 
-  const baseWidth = radius * .18;
-  const baseHeight = radius * .68;
-  const alpha = ctx.globalAlpha;
-  const count = reduced ? 1 : 4;
+  const count = reduced ? 1 : 3;
+  const period = 2200 + seed % 301;
+  const seedPhase = (seed % 1000) / 1000;
+  const zone = 1.6 * radius / count;
   ctx.save();
   for (let i = 0; i < count; i++) {
-    const flameSeed = (seed + i * 0x9e3779b1) >>> 0;
-    const period = 3000 + flameSeed % 301;
-    const clock = time + flameSeed % period;
-    // Keep each flame's size and position stable while it is visible.
-    const cycle = reduced ? 0 : Math.floor(clock / period);
+    const slotSeed = (seed + i * 0x9e3779b1) >>> 0;
+    // 같은 주기를 1/3씩 어긋나게 해 한 번에 최대 하나만 꺼진다.
+    const clock = reduced ? .4 : time / period + seedPhase + i / count;
+    const cycle = Math.floor(clock), cycleT = clock - cycle;
+    if (cycleT >= .75) continue;
+    // 한 번 켜진 불꽃은 꺼질 때까지 자리를 유지한다.
     const rand = offset => {
-      const value = Math.sin(flameSeed * .0137 + cycle * 12.9898 + offset) * 43758.5453;
+      const value = Math.sin(slotSeed * .0137 + cycle * 12.9898 + offset) * 43758.5453;
       return value - Math.floor(value);
     };
-    const duration = 500 + rand(2) * 2500;
-    const start = rand(1) * (period - duration);
-    const age = reduced ? .45 : (clock % period - start) / duration;
-    if (age <= 0 || age >= 1) continue;
-
-    const angle = rand(3) * TAU;
-    const distance = radius * (.32 + rand(4) * .52);
-    const x = Math.cos(angle) * distance;
-    const y = radius * .16 + Math.sin(angle) * distance * .74;
-    const scale = reduced ? 1 : rand(5) * 2;
-    const width = baseWidth * scale;
-    const height = baseHeight * scale;
-    const lean = (rand(6) - .5) * width * 2;
-    ctx.globalAlpha = alpha * .8 * Math.min(1, age / .17, (1 - age) / .22);
-    ctx.fillStyle = '#e63829';
-    flameTongue(ctx, x, y, width, height, lean);
-    ctx.fillStyle = '#ff7756';
-    flameTongue(ctx, x, y, width * .55, height * .58, lean * .4);
+    const x = -.8 * radius + zone * (i + .08 + rand(1) * .84);
+    const y = radius * (reduced ? .1 + rand(2) * .65 : -.55 + rand(2) * 1.25);
+    const small = !reduced && rand(4) < .45;
+    const ratio = (small ? .4 : .8) + rand(5) * .15;
+    const edgeScale = cycleT < .08 || cycleT > .65 ? .6 : 1;
+    const {frames, pixelSize} = resolveFlameSpec(radius, ratio * edgeScale, 1);
+    drawPixelFlame(ctx, x, y, frames[flameFrame(time, i, reduced)], pixelSize, rand(3) < .5);
   }
   ctx.restore();
 }

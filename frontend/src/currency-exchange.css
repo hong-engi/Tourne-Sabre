@@ -12,6 +12,118 @@
   gap: 4px;
 }
 
+/* 팔라독 상점처럼 주인 상반신과 큰 말풍선이 화면 가운데 무대를 차지한다. */
+.exchange-stage {
+  /* One keeper pixel on screen, and the counter front below the keeper's last body row. */
+  --keeper-px: 2px;
+  --counter-face: 34px;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 18px;
+  min-height: 210px;
+  padding: 12px 20px var(--counter-face);
+  background: linear-gradient(180deg, #1d2a3c 0%, #2b3b52 100%);
+  background-repeat: no-repeat;
+  background-position: center top;
+  background-size: cover;
+  image-rendering: pixelated;
+  border: 2px solid #30415d;
+  overflow: hidden;
+}
+
+/* The counter sits in front of the keeper. Its top rim (row 12 of the 32px-tall sprite,
+   leaving rows 0-11 transparent above the desk) aligns with the keeper's forearms. */
+.exchange-counter {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc((var(--counter-face) + 9 * var(--keeper-px)) * 32 / 20);
+  background-repeat: no-repeat;
+  background-position: center bottom;
+  background-size: 100% 100%;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.exchange-owner-sprite {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: 192px;
+  height: 192px;
+  background-repeat: no-repeat;
+  background-size: 1200% 100%;
+  background-position: 0 0;
+  image-rendering: pixelated;
+  animation: exchange-keeper-coin 3.2s steps(1, end) infinite;
+}
+
+/* 717 sheet (12 frames): 0-2 idle/blink/windup held long, 3-11 coin toss & catch at ~100ms each. */
+@keyframes exchange-keeper-coin {
+  0% { background-position: 0 0; }
+  58% { background-position: 9.0909% 0; }
+  64% { background-position: 18.1818% 0; }
+  71.875% { background-position: 27.2727% 0; }
+  75% { background-position: 36.3636% 0; }
+  78.125% { background-position: 45.4545% 0; }
+  81.25% { background-position: 54.5455% 0; }
+  84.375% { background-position: 63.6364% 0; }
+  87.5% { background-position: 72.7273% 0; }
+  90.625% { background-position: 81.8182% 0; }
+  93.75% { background-position: 90.9091% 0; }
+  96.875% { background-position: 100% 0; }
+  100% { background-position: 0 0; }
+}
+
+.exchange-owner-bubble {
+  position: relative;
+  z-index: 3;
+  align-self: center;
+  flex: 1 1 auto;
+  max-width: 420px;
+  margin: 0 0 24px;
+  padding: 16px 20px;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #f4ecd2;
+  background: rgba(14, 18, 28, 0.92);
+  border: 2px solid #f4ecd2;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.45);
+}
+
+.exchange-owner-bubble::before,
+.exchange-owner-bubble::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  border-style: solid;
+  border-color: transparent;
+}
+
+.exchange-owner-bubble::before {
+  left: -16px;
+  margin-top: -9px;
+  border-width: 9px 16px 9px 0;
+  border-right-color: #f4ecd2;
+}
+
+.exchange-owner-bubble::after {
+  left: -12px;
+  margin-top: -7px;
+  border-width: 7px 13px 7px 0;
+  border-right-color: rgba(14, 18, 28, 0.92);
+}
+
+@media (max-width: 560px) {
+  .exchange-stage { --keeper-px: calc(128px / 96); --counter-face: 26px; min-height: 150px; gap: 10px; padding: 8px 10px var(--counter-face); }
+  .exchange-owner-sprite { width: 128px; height: 128px; }
+  .exchange-owner-bubble { font-size: 13px; padding: 10px 12px; }
+}
+
 .exchange-title {
   margin: 0;
   font-size: 16px;
@@ -26,8 +138,8 @@
 
 .exchange-slots {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  gap: 12px;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 8px;
   align-items: center;
 }
 
@@ -35,7 +147,8 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 12px;
+  padding: 10px;
+  min-width: 0;
   background: rgba(15, 22, 34, 0.86);
   border: 2px solid #30415d;
 }
@@ -55,9 +168,10 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  padding: 6px 4px;
+  gap: 3px;
+  padding: 6px 2px;
   font-size: 11px;
+  white-space: nowrap;
   color: #c2cee0;
   background: #172233;
   border: 1px solid #334663;
@@ -87,14 +201,17 @@
 .exchange-slot-name {
   font-size: 13px;
   font-weight: 700;
+  white-space: nowrap;
 }
 
 .exchange-slot-owned {
+  white-space: nowrap;
   font-size: 11px;
   color: #8b9bb4;
 }
 
 .exchange-slot-amount {
+  flex-shrink: 0;
   font-size: 15px;
   font-weight: 700;
 }
@@ -160,4 +277,42 @@
   .exchange-swap-btn {
     justify-self: center;
   }
+}
+
+/* 교환소 전용 창: 성장 독 창과 별개의 작은 크기. */
+.exchange-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  background: rgba(3, 6, 9, 0.9);
+  animation: lobby-backdrop-in 200ms ease-out both;
+}
+
+.exchange-window {
+  --px: 3px;
+  --frame: #8a6a3a;
+  --hi: rgba(255, 220, 150, 0.18);
+  --lo: #04090d;
+  position: relative;
+  width: min(560px, 100%);
+  max-height: 100%;
+  overflow-y: auto;
+  background: #0b1018;
+  color: #e6ecf5;
+  font-family: var(--font-pixel);
+  animation: lobby-modal-expand 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  box-shadow:
+    0 calc(-1 * var(--px)) 0 var(--frame), 0 var(--px) 0 var(--frame),
+    calc(-1 * var(--px)) 0 0 var(--frame), var(--px) 0 0 var(--frame),
+    inset var(--px) var(--px) 0 var(--hi), inset calc(-1 * var(--px)) calc(-1 * var(--px)) 0 var(--lo);
+}
+
+.exchange-window .exchange-board { padding-right: 56px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .exchange-backdrop, .exchange-window, .exchange-owner-sprite { animation: none; }
 }

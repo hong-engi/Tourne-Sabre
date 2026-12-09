@@ -267,7 +267,7 @@ const methods={
     if (clientPicks.length) sk.flags.mystery=clientPicks;
   },
   // 보스 1+1: the first boss each player meets arrives as a pair.
-  // 계약 '쌍두 보스'는 매 보스를 각각 체력 80%의 한 쌍으로 부른다(증강과 겹치면 증강 수치·보상을 쓴다).
+  // 계약 '쌍둥이 보스'은 매 보스를 각각 체력 80%의 한 쌍으로 부른다(증강과 겹치면 증강 수치·보상을 쓴다).
   batch17Boss(A,e,player,now){
     if (!player||A.spawningTwin||e.part||e.tier!=='boss'||e.type==='gatekeeper'||A.mode!=='pve') return;
     const own=modifiers(player.augments).own;

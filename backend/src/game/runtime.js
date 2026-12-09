@@ -27,6 +27,7 @@ function createPveArena(id, difficulty = 'normal', meta = playerdb.get(id)?.meta
   const a = new EnemyArena(Math.random, {
     mode: 'pve',
     difficulty,
+    lobby: !!playerdb.get(id)?.lobby,
     bossPool: meta?.unlockedBossSets,
     onBossDefeat: publishBossDefeat,
     onBossStart: (pid, bossType) => playLog.bossStart(pid, bossType, Date.now()),
@@ -176,7 +177,10 @@ function tick(now = Date.now()) {
   if (!players.length && !pveArenas.size && !connected) return;
 
   for (const p of pvePlayers) {
+    // 로비 배경 영웅: 주문·증강의 체력 소모까지 매 틱 되돌려 체력을 무한으로 유지한다.
+    if (p.lobby && p.hp < p.hpmax) p.hp = p.hpmax;
     const targetArena = arenaFor(p._id);
+    if (p.lobby) targetArena.lobbyView = p.lobbyView;
     if (dpsPractice.canFight(p, now)) applyArenaStep(targetArena, [p], now);
     const autoShards = targetArena.drainAutoShards(now);
     if (autoShards.length && ioRef) {

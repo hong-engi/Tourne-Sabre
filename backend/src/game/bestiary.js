@@ -98,7 +98,7 @@ const SPECS={
 };
 // Timer fields shifted forward while the room is paused for augment choices.
 const TIME_FIELDS=['phaseUntil','nextShot','nextAttack','nextSpecial','expireAt','hatchAt','regrowAt','exposedUntil',
-  'leapAt','leapStart','reactAt','arriveAt','cooledUntil','guardUntil','echoAt','vulnerableUntil','lootAt','blockFlashUntil','pulseAt','trailAt','thrustStart','tpAt','linkHealAt','slideUntil','roleCheckAt','trialUntil','cannonVolleyAt','dashSweepAt','sparkAt','slagAt','mortarReady','eruptReady','hugSince','shockReady','secondPathAt','featherAt','shieldCdAt',
+  'leapAt','leapStart','reactAt','arriveAt','cooledUntil','guardUntil','echoAt','vulnerableUntil','lootAt','blockFlashUntil','pulseAt','trailAt','trailHoldUntil','thrustStart','tpAt','linkHealAt','slideUntil','roleCheckAt','trialUntil','cannonVolleyAt','dashSweepAt','sparkAt','slagAt','mortarReady','eruptReady','hugSince','shockReady','secondPathAt','featherAt','shieldCdAt',
   'roleSwapAt','coreUntil','dashEndAt','decoyExpireAt','bellExpireAt','stunUntil','guardDisabledUntil','saintDashReadyAt','pursuitReadyAt',
   'seedVolleyAt','eggDropAt','restUntil','leapReady','patternFireAt','sutureReady','sutureEndAt','frostTrailAt','coilShotAt','railEndAt','chargeEndAt','maskSwapSince','maskSwapUntil','bodyActionAt','bodyWindupUntil',
   'intermissionSecondAt','intermissionSecondFireAt','secondWaveAt','regrowWarnAt',
@@ -828,8 +828,9 @@ const AI={
         e.dashA=A.random()*TAU;phase(e,'dash',550,now);return;
       }
       keepRange(e,c,155,60,.45);aimAt(e,c);
-      if (now>=(e.trailAt||0)) {
-        e.trailAt=now+320;
+      // A salamander holding range does not stack puddles on one spot.
+      if (now>=(e.trailAt||0)&&!(Math.hypot(e.x-(e.trailX??Infinity),e.y-(e.trailY??Infinity))<14&&now<(e.trailHoldUntil||0))) {
+        e.trailAt=now+320;e.trailX=e.x;e.trailY=e.y;e.trailHoldUntil=now+2200;
         A.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:22,armAt:now,until:now+2800,damage:dmg(A,e,2,now),tick:true,dot:true,fire:true});
       }
     } else stop(e);
@@ -971,7 +972,7 @@ const AI={
       return;
     }
     if (e.phase==='recover'&&now>=e.phaseUntil) {e.phase='hunt';e.snailFrostCd=now+4500;}
-    if (now>=(e.nextAttack||0)) {e.nextAttack=now+450;A.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:52,armAt:now,until:now+4000,damage:0,effect:'slow',force:.6,frost:true});}
+    if (now>=(e.nextAttack||0)) e.nextAttack=now+A.addFrostTrail(e,now);
     if (e.phase==='hunt'&&now>=(e.snailFrostCd||0)) {
       const doSlide=!e.snailLastSlide&&c.dist<340;
       if (doSlide) {

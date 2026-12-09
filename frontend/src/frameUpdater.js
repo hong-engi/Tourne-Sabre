@@ -80,7 +80,7 @@ export function gainXp(me,xp,now=performance.now()){
     addEffect('levelUp',{...me.pos,id:me.id},`Lv. ${me.lv}`,now);
     // Nova: every level-up detonates around the player (the server checks it).
   }
-  if(me.dps||offerCount(me.lv)<=offers)return;
+  if(me.dps||me.lobby||offerCount(me.lv)<=offers)return;
   // Opening the picker covers the arena, so leave the visual cue time to read.
   me.augmentMenuAt=me.augmentMenuAt||now+LEVEL_UP_MENU_DELAY;
 }
@@ -185,6 +185,8 @@ function updateTutorialActions(me,previousAngle,previousBlades,previousPosition,
   }
 }
 export function updateAugmentMenu(me,now){
+  // 로비 배경 영웅은 증강 메뉴 없이 계속 싸운다.
+  if(me.lobby){me.augmentMenuAt=0;me.augmentMenuOpen=false;}
   if(me.augmentMenuAt&&now>=me.augmentMenuAt&&tutorialLessonReady(me,now)){
     me.augmentMenuAt=0;
     me.augmentMenuOpen=true;
@@ -244,7 +246,7 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
   // Frost trails, magnet pulls and wind lanes act on the local body; the
   // server only decides damage.
   const elapsed=Math.max(0,now-(map.hazards.at??now));
-  const forces=ghost?{slow:1,px:0,py:0}:hazardForces((map.hazards.list||[]).map(h=>({...h,armIn:h.armIn-elapsed,left:h.left-elapsed})),me.pos.x,me.pos.y,me.r);
+  const forces=ghost?{slow:1,px:0,py:0}:hazardForces(map.hazards.list||[],me.pos.x,me.pos.y,me.r,elapsed);
   if(me.cleansing){forces.slow=1;forces.px=0;forces.py=0;}
   me.hazardSlow=forces.slow;
   const ghostSpell=now<(me.skills.spellUntil.ghost||0);

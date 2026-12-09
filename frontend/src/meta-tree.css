@@ -179,9 +179,9 @@
   z-index: 5;
 }
 
-.branch-power { --b-color: #f5c97a; --b-dim: #665029; --b-bg: #17120a; --b-owned: #facc15; --b-available: #cda51b; --b-available-bg: #221f0c; --b-owned-bg: #26200b; }
-.branch-tempo { --b-color: #6ee7b7; --b-dim: #26614d; --b-bg: #0a1914; --b-owned: #34d399; --b-available: #1e9e70; --b-available-bg: #0c241b; --b-owned-bg: #102e23; }
-.branch-fortune { --b-color: #d8b4fe; --b-dim: #543578; --b-bg: #140d1f; --b-owned: #c084fc; --b-available: #9356d6; --b-available-bg: #1e122e; --b-owned-bg: #26163b; }
+.branch-power { --b-color: #f5c97a; --b-dim: #665029; --b-bg: #17120a; --b-owned: #ffd43b; --b-available: #7d6420; --b-available-bg: #14110a; --b-owned-bg: #3a2f0c; }
+.branch-tempo { --b-color: #6ee7b7; --b-dim: #26614d; --b-bg: #0a1914; --b-owned: #3ef0ad; --b-available: #1d6b50; --b-available-bg: #0a1712; --b-owned-bg: #12402f; }
+.branch-fortune { --b-color: #d8b4fe; --b-dim: #543578; --b-bg: #140d1f; --b-owned: #cf9bff; --b-available: #6a3fa0; --b-available-bg: #150d20; --b-owned-bg: #351c52; }
 
 .meta-node-btn {
   --node-fill: var(--b-bg);
@@ -238,9 +238,9 @@
   .meta-inspector-gems .upgrade-gem.is-set { animation: none; }
 }
 
-.meta-node-btn.size-sm { width: 36px; height: 36px; }
-.meta-node-btn.size-md { width: 42px; height: 42px; }
-.meta-node-btn.size-lg { width: 50px; height: 50px; }
+.meta-node-btn.size-sm { width: 44px; height: 44px; }
+.meta-node-btn.size-md { width: 50px; height: 50px; }
+.meta-node-btn.size-lg { width: 58px; height: 58px; }
 
 .meta-node-btn:hover {
   filter: brightness(1.25);
@@ -270,10 +270,10 @@
 }
 
 .meta-node-btn.is-max {
-  --node-fill: var(--b-color);
+  --node-fill: color-mix(in srgb, var(--b-color) 52%, var(--b-owned-bg));
   --node-ring: var(--b-owned);
   --node-ring2: var(--node-ring);
-  color: #061014;
+  color: var(--b-color);
 }
 
 .meta-node-anchor.is-selected .meta-node-btn {
@@ -694,11 +694,33 @@
   container-type: size;
 }
 
+/* 무대 네 모서리의 별·호 장식(왼쪽 위 그림을 뒤집어 쓴다). */
+.contract-corner {
+  position: absolute;
+  z-index: 1;
+  width: 192px;
+  height: 192px;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.contract-corner.is-tl { left: 10px; top: 10px; }
+.contract-corner.is-tr { right: 10px; top: 10px; transform: scaleX(-1); }
+.contract-corner.is-bl { left: 10px; bottom: 10px; transform: scaleY(-1); }
+.contract-corner.is-br { right: 10px; bottom: 10px; transform: scale(-1, -1); }
+@media (max-width: 860px), (max-height: 560px) {
+  .contract-corner { width: 120px; height: 120px; }
+  .contract-corner.is-tl, .contract-corner.is-tr { top: 6px; }
+  .contract-corner.is-bl, .contract-corner.is-br { bottom: 6px; }
+  .contract-corner.is-tl, .contract-corner.is-bl { left: 6px; }
+  .contract-corner.is-tr, .contract-corner.is-br { right: 6px; }
+}
+
 .contract-stage {
   position: relative;
   z-index: 1;
-  width: min(100cqw, 100cqh);
-  height: min(100cqw, 100cqh);
+  /* 위아래 이름표가 가장자리에 붙지 않도록 짧은 변의 88%만 쓴다. */
+  width: min(88cqw, 88cqh);
+  height: min(88cqw, 88cqh);
 }
 
 .contract-core,
@@ -744,12 +766,65 @@
 .contract-board.is-sealed .contract-core-pct,
 .contract-board.is-sealed .contract-core-tier { color: #4b5a64; }
 
+/* 봉인 상태: 인장은 어두운 실루엣, 가운데 자물쇠만 숨 쉬듯 깜빡이고, 문구는 핵 아래 배너에 둔다. */
+.contract-lock-icon { display: block; flex: 0 0 auto; }
+.contract-core-sealed { position: relative; display: flex; filter: drop-shadow(2px 2px 0 #000); }
+.contract-core-sealed .contract-lock-icon { color: #8a9aa4; animation: contract-seal-breath 2.4s steps(4, end) infinite; }
+.contract-board.is-sealed .contract-core { box-shadow: none; }
+.contract-board.is-sealed .contract-socket { filter: grayscale(1) brightness(0.55); }
+.contract-board.is-sealed .contract-socket > svg:not(.pixel-disc) { opacity: 0.35; }
+.contract-board.is-sealed .contract-socket-name { color: #a3b2ba; }
+.contract-board.is-sealed .contract-socket-pct { color: #6c7c86; letter-spacing: 2px; }
+
+.contract-seal-banner {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 14px 8px;
+  background: #070c11;
+  box-shadow: 0 0 0 2px #070c11, 0 0 0 4px #39434a, 0 0 0 6px #070c11;
+  white-space: nowrap;
+}
+.contract-seal-banner-title { font: 700 18px/1 var(--font-pixel); color: #d3dde2; letter-spacing: 4px; }
+.contract-seal-banner-sub { font: 14px/1 var(--font-pixel-sm); color: #93a4ad; }
+
+/* 봉인 사슬·룬 고리 캔버스(320칸을 무대 크기로 늘린다). 사슬은 인장 위, 봉인 문구는 사슬 위. */
+.contract-sigil-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.contract-runes { z-index: 1; animation: contract-sigil-fade 700ms steps(5, end) 200ms backwards; }
+.contract-chains { z-index: 3; animation: contract-sigil-fade 500ms steps(4, end) 500ms backwards; }
+.contract-core-overlay { z-index: 4; animation: none; }
+@keyframes contract-sigil-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes contract-seal-breath {
+  0%, 100% { opacity: 0.55; transform: translateY(0); }
+  50% { opacity: 1; transform: translateY(-2px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .contract-core-sealed .contract-lock-icon,
+  .contract-sigil-canvas { animation: none; }
+}
+
 .contract-socket-anchor {
   display: flex;
   flex-direction: column;
   align-items: center;
 }
-.contract-socket-anchor.label-above { flex-direction: column-reverse; }
+
 
 .contract-socket {
   --node-fill: var(--c-bg);
@@ -789,15 +864,21 @@
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  margin: 6px 0;
-  padding: 2px 5px;
-  background: rgba(6, 11, 16, 0.85);
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  padding: 3px 7px;
+  background: #070c11;
+  box-shadow: 0 0 0 1px #070c11, 0 0 0 3px #2e3b44;
   white-space: nowrap;
   pointer-events: none;
   text-shadow: 1px 1px 0 #000;
 }
-.contract-socket-name { font: 700 14px/1.1 var(--font-pixel); color: #7d8f8c; }
-.contract-socket-pct { font: 13px/1 var(--font-pixel-sm); color: #5b6b69; }
+.contract-socket-anchor.label-above .contract-socket-label { bottom: calc(100% + 6px); }
+.contract-socket-anchor.label-below .contract-socket-label { top: calc(100% + 6px); }
+.contract-socket-anchor.is-on .contract-socket-label { box-shadow: 0 0 0 1px #080d12, 0 0 0 3px #4a4430; }
+.contract-socket-name { font: 700 14px/1.1 var(--font-pixel); color: #b4c4c0; }
+.contract-socket-pct { font: 13px/1 var(--font-pixel-sm); color: #8b9c99; }
 .contract-socket-anchor.is-on .contract-socket-name { color: var(--c-color); }
 .contract-socket-anchor.is-on .contract-socket-pct { color: #fde68a; }
 
@@ -834,8 +915,8 @@
 
 .meta-heart-empty { --heart-core: #879ab7; --heart-ray: #566c8b; --heart-spark: #415574; }
 .meta-heart-fill { --heart-core: #b8965a; --heart-ray: #7a6a48; --heart-spark: #4a4334; }
-.meta-heart.is-available .meta-heart-fill { --heart-core: var(--meta-node-available); }
-.meta-heart.is-lit .meta-heart-fill { --heart-core: var(--meta-node-owned); --heart-ray: #f5d27a; --heart-spark: #e8b85a; }
+.meta-heart.is-available .meta-heart-fill { --heart-core: #facc15; --heart-ray: #cda51b; --heart-spark: #9c7a2c; }
+.meta-heart.is-lit .meta-heart-fill { --heart-core: #fff7d6; --heart-ray: #f5d27a; --heart-spark: #e8b85a; }
 .meta-heart.is-lit .meta-heart-star { filter: drop-shadow(0 0 6px rgba(245, 210, 122, 0.55)); }
 
 .meta-heart-core { fill: var(--heart-core); }
@@ -879,7 +960,7 @@
 
 .meta-constellation-wrap { overflow: hidden; }
   .meta-constellation-stage { min-width: 0; min-height: 0; }
-  .meta-node-anchor { transform: translate(-50%, -50%) scale(0.7); }
+  .meta-node-anchor { transform: translate(-50%, -50%) scale(0.85); }
   .meta-px-icon,
 .meta-node-icon,
 .meta-branch-emblem {
@@ -904,7 +985,7 @@
   .meta-bottom-bar { gap: 6px; padding: 6px 10px; }
 }
 @media (max-width: 560px), (max-height: 420px) {
-  .meta-node-anchor { transform: translate(-50%, -50%) scale(0.56); }
+  .meta-node-anchor { transform: translate(-50%, -50%) scale(0.72); }
   .meta-px-icon,
 .meta-node-icon,
 .meta-branch-emblem {
@@ -956,6 +1037,8 @@
   .contract-inventory { flex: none; box-shadow: 0 3px 0 #142029; padding: 6px 8px; gap: 5px; }
   .contract-inventory-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: visible; }
   .contract-stage-wrap { min-height: 0; }
+  /* 문양을 가로로 꽉 채우도록 무대를 화면 너비보다 크게 잡는다(바깥 고리는 잘려도 된다). */
+  .contract-stage { width: min(136cqw, 88cqh); height: min(136cqw, 88cqh); flex: none; }
   .contract-core, .contract-socket-anchor { scale: 0.72; }
 }
 @media (orientation: portrait) and (max-width: 400px) {
@@ -966,3 +1049,21 @@
 .meta-bottom-bar .shard-counter { gap: 18px; font-size: 18px; }
 .meta-bottom-bar .shard-counter-item { gap: 8px; }
 .meta-bottom-bar .shard-counter-item > img { width: 24px; height: 24px; }
+
+/* ---------- 성흔 튜토리얼 ---------- */
+.meta-tree-tutorial {
+  position: absolute; z-index: 6; left: 50%; top: 56px; transform: translateX(-50%);
+  width: min(420px, calc(100% - 32px));
+  pointer-events: none;
+}
+.meta-tree-tutorial .run-tutorial-confirm { pointer-events: auto; }
+.meta-node-anchor.is-tutorial-target .meta-node-btn {
+  animation: meta-tutorial-target 1s steps(2, jump-none) infinite;
+}
+@keyframes meta-tutorial-target {
+  from { filter: drop-shadow(0 0 2px #ffe091); }
+  to { filter: drop-shadow(0 0 8px #ffe091) brightness(1.25); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .meta-node-anchor.is-tutorial-target .meta-node-btn { animation: none; filter: drop-shadow(0 0 6px #ffe091); }
+}

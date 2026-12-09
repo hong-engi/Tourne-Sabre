@@ -29,7 +29,6 @@ const VARIANTS={
   rift:   {chance:.02,hp:1.2,xp:1.8,every:3600,jitter:1000,warnMs:600,near:170,far:290,tearDelay:700,tearR:70,tearDamage:12,warpNear:300,warpFar:1000,warpCooldownMs:1000},
   shield: {chance:.02,hp:1.3,xp:1.8,taken:.7,arcDeg:90,turnDeg:90,alignDeg:15,alignBeatMs:200},
   gravity:{chance:.02,hp:1.35,xp:2.0,speed:.9,minThreat:15,every:4500,jitter:600,pullWarnMs:750,pullMs:600,pullR:170,pullForce:380,blastWarnMs:500,blastMs:180,blastR:95,blastDamage:14,deathWarnMs:900,deathMs:600,deathR:130,deathPullForce:320},
-  aegis:  {chance:.02,hp:1.25,xp:2.0,minThreat:20,range:280,maxLinks:2,taken:.55,cooldownMs:5500,warnMs:650,lanceLength:340,lanceWidth:24,lanceMs:180,lanceDamage:15},
   // Rolled on its own, so effects that raise other variants' share never change it.
   // 황금: alternates its own attack (up to attackMs, until one attack ends) with fleeing for fleeMs.
   golden: {chance:.01,hp:.8,xp:5,lifeMs:8000,flee:2.2,minSpeed:300,attackMs:3000,fleeMs:2200,separate:true},
@@ -44,8 +43,7 @@ const NO_SPLIT=new Set(['splitter','mite','egg','banner','bomber','bannerFlag'])
 const NO_GOLD=new Set(['bomber']);
 const NO_SHIELD=new Set(['shellback','valveKnight']);
 const NO_GRAVITY=new Set(['knotstump','magnet','bomber','splitter','mite']);
-const NO_AEGIS=new Set(['knotstump','banner','mender','splitter','mite']);
-const SERVER_KEYS=['secondVariantNextAt','variantNextAt','goldMode','goldModeUntil','goldAttacked','swiftWarnUntil','swiftDashUntil','swiftDashAngle','tearAt','tearX','tearY','tamedBurnUntil','tamedBurnAt','tamedBurnBy','tamedBurnDamage','goldShotAt','goldShotTarget','goldNextShotAt','gravStage','gravAt','gravBlastAt','gravX','gravY','aegisCdUntil','aegisFlashUntil','aegisRetaliate'];
+const SERVER_KEYS=['secondVariantNextAt','variantNextAt','goldMode','goldModeUntil','goldAttacked','swiftWarnUntil','swiftDashUntil','swiftDashAngle','tearAt','tearX','tearY','tamedBurnUntil','tamedBurnAt','tamedBurnBy','tamedBurnDamage','goldShotAt','goldShotTarget','goldNextShotAt','gravStage','gravAt','gravBlastAt','gravX','gravY'];
 const PLAIN_ATTACKERS=new Set(['spitter','charger']);
 const TAMED_TIME_FIELDS=['until','nextAttackAt','variantNextAt','hiddenUntil','riftAt','riftDoneAt','blockFlashUntil'];
 
@@ -75,11 +73,16 @@ function fits(kind,e){
   if (kind==='golden') return !NO_GOLD.has(e.type);
   if (kind==='shield') return !NO_SHIELD.has(e.type);
   if (kind==='gravity') return !TYPES[e.type]?.fixed&&!NO_GRAVITY.has(e.type);
-  if (kind==='aegis') return !TYPES[e.type]?.fixed&&!NO_AEGIS.has(e.type);
   return true;
 }
 
 const methods={
+  // 냉기 개체와 서리 달팽이가 함께 쓰는 이동 냉기 장판.
+  addFrostTrail(e,now){
+    const v=VARIANTS.frost;
+    this.addHazard(e,{kind:'circle',x:Math.round(e.x),y:Math.round(e.y),r:v.trailR,armAt:now,until:now+v.trailMs,damage:0,effect:'slow',force:v.trailSlow,frost:true,trail:true,variantOrigin:'frost'});
+    return v.trailEvery;
+  },
   rollVariant(e,now=this.lastTime??0){
     if (!this.variantsAllowed()||!e||e.tier||e.part||e.parentId||TYPES[e.type].fixed) return e;
     const isEasy=this.difficulty==='easy';
@@ -106,7 +109,7 @@ const methods={
       this.applyVariant(e,'golden',now);
       if (dualContract&&this.random()<dualSecondChance) {
         const threat=this.threatLevel??1;
-        const secondary=POOL.filter(kind=>kind!=='swift'&&kind!=='aegis'&&threat>=(VARIANTS[kind].minThreat||0)&&fits(kind,e)&&(!allowedVariants||allowedVariants.includes(kind)));
+        const secondary=POOL.filter(kind=>kind!=='swift'&&threat>=(VARIANTS[kind].minThreat||0)&&fits(kind,e)&&(!allowedVariants||allowedVariants.includes(kind)));
         if (secondary.length) this.applyVariant(e,secondary[Math.floor(this.random()*secondary.length)],now,true);
       }
       if (!isEasy&&anyContract(this.lastPlayers,'steelArmor')) addPlate(e);
@@ -127,7 +130,7 @@ const methods={
       }
       const res=picked?this.applyVariant(e,picked,now):this.makeBig(e,1);
       if (dualContract&&(picked||res.big)&&this.random()<dualSecondChance) {
-        const pool2=pool.filter(k=>k!==picked&&!(picked==='gravity'&&k==='rift')&&!(picked==='rift'&&k==='gravity')&&!(picked==='aegis'&&k==='shield')&&!(picked==='shield'&&k==='aegis'));
+        const pool2=pool.filter(k=>k!==picked&&!(picked==='gravity'&&k==='rift')&&!(picked==='rift'&&k==='gravity'));
         if (pool2.length) {
           const second=pool2[Math.floor(this.random()*pool2.length)];
           this.applyVariant(res,second,now,true);
@@ -157,7 +160,6 @@ const methods={
     if (v.r) e.r=Math.round(e.r*v.r*10)/10;
     if (v.speed) e.speedScale=(e.speedScale||1)*v.speed;
     if (kind==='shadow'||kind==='rift'||kind==='swift'||kind==='toxic'||kind==='frost'||kind==='gravity') e[secondary?'secondVariantNextAt':'variantNextAt']=now+(v.every||v.dashEvery||v.puffEvery||0)*.5+this.random()*(v.jitter||800);
-    if (kind==='aegis') e.aegisLinkIds=[];
     if (kind==='golden') {e.variantUntil=now+v.lifeMs;e.goldMode='flee';e.goldModeUntil=now+v.fleeMs*.5;}
     if (kind==='shield') e.shieldAngle=Number.isFinite(e.facing)?e.facing:0;
     return e;
@@ -179,7 +181,7 @@ const methods={
     }
     if (kind==='frost') {
       if (now>=e[nextAt]&&Math.hypot(e.vx||0,e.vy||0)>20) {
-        this.addHazard(e,{kind:'circle',x:Math.round(e.x),y:Math.round(e.y),r:v.trailR,armAt:now,until:now+v.trailMs,damage:0,effect:'slow',force:v.trailSlow,frost:true,trail:true,variantOrigin:'frost'});
+        this.addFrostTrail(e,now);
         e[nextAt]=now+v.trailEvery;
       }
       return false;
@@ -307,34 +309,6 @@ const methods={
         e.gravBlastAt=e.gravAt+v.pullMs;
         this.addHazard(e,{kind:'circle',x:e.gravX,y:e.gravY,r:v.pullR,armAt:now+v.pullWarnMs,until:now+v.pullWarnMs+v.pullMs,
           damage:0,effect:'pull',force:v.pullForce,style:'gravity'});
-      }
-      return false;
-    }
-    if (kind==='aegis') {
-      const range=v.range*attackRange(e),hasFrenzy=e.variant==='frenzy'||e.secondVariant==='frenzy';
-      const prevIds=e.aegisLinkIds||[];
-      let linkedDied=false;
-      for (const pid of prevIds) {
-        const prev=this.byId(pid);
-        if (!prev||prev.hp<=0) {linkedDied=true;break;}
-      }
-      const candidates=[];
-      for (const o of this.enemies) {
-        if (o===e||o.hp<=0||o.part||o.tier||o.spawnUntil>now||TYPES[o.type]?.fixed) continue;
-        const d=Math.hypot(o.x-e.x,o.y-e.y);
-        if (d<=range) candidates.push({id:o.id,d});
-      }
-      candidates.sort((a,b)=>a.d-b.d);
-      e.aegisLinkIds=candidates.slice(0,v.maxLinks).map(x=>x.id);
-      if ((linkedDied||e.aegisRetaliate)&&now>=(e.aegisCdUntil||0)&&c.p) {
-        e.aegisRetaliate=false;
-        e.aegisCdUntil=now+(hasFrenzy?v.cooldownMs*.5:v.cooldownMs);
-        e.aegisFlashUntil=now+280;
-        const angle=Math.atan2(c.p.y-e.y,c.p.x-e.x);
-        this.addHazard(e,{kind:'line',x:e.x,y:e.y,angle,length:v.lanceLength,width:v.lanceWidth,
-          armAt:now+v.warnMs,until:now+v.warnMs+v.lanceMs,damage:Math.round(v.lanceDamage*(e.power||1)),style:'aegis'});
-      } else {
-        e.aegisRetaliate=false;
       }
       return false;
     }

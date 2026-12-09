@@ -74,12 +74,13 @@ function dashPathTouches(path,circle){
 // Movement effects on the local player from armed hazards: frost slows (the
 // strongest one only, never stacking), magnets pull, wind pushes. Returns a
 // speed multiplier and a velocity push in units per second.
-function hazardForces(list,x,y,r){
-  var slow=1,px=0,py=0,pulled=false,push=0,pushX=0,pushY=0;
+// elapsed: ms since the list's armIn/left were measured (avoids copying every hazard each frame).
+function hazardForces(list,x,y,r,elapsed){
+  var slow=1,px=0,py=0,pulled=false,push=0,pushX=0,pushY=0,late=elapsed||0;
   const box=playerHurtbox(x,y,r||25);
   for (var i=0;i<list.length;i++) {
     var h=list[i];
-    if (!h.effect||h.armIn>0||h.left<0||!hazardTouchesBox(h,box,0)) continue;
+    if (!h.effect||h.armIn-late>0||h.left-late<0||!hazardTouchesBox(h,box,0)) continue;
     if (h.effect==='slow') slow=Math.min(slow,h.force||.7);
     else if (h.effect==='pull'&&!pulled) {
       // Multiple magnets never add up.

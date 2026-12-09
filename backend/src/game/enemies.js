@@ -208,6 +208,9 @@ function enemyXp(spec,threat,mode) {
 // Hard ceiling on ordinary enemies alive at once: past this the screen is too
 // busy to read, so strength comes from threat scaling and elites instead.
 const MAX_ENEMIES=34;
+// 로비 배경 전투의 동시 등장 상한.
+const LOBBY_MAX_ENEMIES=10;
+const LOBBY_SWORD_HP_RATE=.1;
 function spawnPlan(level,players=1,mode='pvp'){
   if (mode==='pve') return {cap:Math.min(12,6+2*players),interval:1000,pack:1};
   const n=Math.max(0,level-1);
@@ -407,13 +410,13 @@ function healFactor(player,mod) {
 const SERVER_ONLY=new Set(['fieldEventId','rushFodder','convoy','shellShot','waveCast','thrustStart','saintDashHits','saintDashLeft','ventHazard','ventFrom','ventSweep','sparkAt','slagAt','mortarReady','eruptReady','hugSince','shockReady','secondPathAt','knotAngle','bossEgg','burnBy','burnDamage','burnTick','name','level','xp','power','contact','seed','path','leapFromX','leapFromY','phaseUntil','nextAttack','speedScale','nextShot','moveVx','moveVy','pushVx','pushVy',
   'saintDashReadyAt','saintResumeSpin','guardPursuitLength','pursuitReadyAt',
   'staggerUntil','iceBreak','needleFocusStacks','twinHit','basicSwordRecoilUntil','reverseKnock','reverseStunUntil','weightReadyAt','hopVx','hopVy','nextHop','recoveringMovement','chargeElapsed','chargeFromX','chargeFromY','ramp','leapToX','leapToY','fieldSlowed',
-  'leapStart','tpAt','pulseAt','motherId','hatchAt','keepAfterParent','dashX','dashY','spiralR','fullHp','coreContact','trailAt','buildX','buildY',
+  'leapStart','tpAt','pulseAt','motherId','hatchAt','keepAfterParent','dashX','dashY','spiralR','fullHp','coreContact','trailAt','trailX','trailY','trailHoldUntil','buildX','buildY',
   'nextSpecial','expireAt','launchPillarId','launchAngle','arriveAt','arriveX','arriveY','callCount','offsetSide','baseSpeedScale','stakeSide',
   'regrowAt','chainTurn','swapPending','orbTurn','brewing','brewDamage','planted','exposedUntil','exposeUntil','seen','revenge','combo','critHits','breakAt','igniteBurstAt','wallPush','needleHits','lastBy','lastByAt','phSeen','openAt','preemptAt','healRef','shotBurstAt','isolate','bang','bangSkip','lootStage','preyBy','emberGen','collideAt','shooter','summonerId','sparkAt','featherAt','pyroHeat','solarPillarAt','dominatedUntil','domHits','domStunCd',
   'gliding','attach','clawing','runEndX','runEndY','running','invulnUntil','volleyAngle','linkHealAt','dashA','slideVx','slideVy','slideUntil','slideDmg','slideAttack','hitIds','roleCheckAt','maskInit','maskRingA','maskSlot','pendingStake','burstLeft','burstAt','slamStart','participants','dashToX','dashToY','punched','compound','revHit','lightAt','arenaSized','sweptUntil','sweptBy','hookedUntil','thiefAt','sawAt','rpsStunAt','commandMarkUntil','commandMarkBy','titanStunCd','demoStunCd','windKnock','infightUntil','infightBy','infightHitAt','bladeDanceAt','bladeDanceUntil',
   'eggPoints','seedHeading','seedVolleyAt','eggDropAt','stakePoints','slamPoint','roleSwapAt','coreUntil','dashEndAt','guardDisabledUntil','maskDashTargets','maskDashAt','maskDashWarnUntil','maskDashUntil','maskSwapSince','maskSwapRoll','maskSwapLowHp','maskSwapUntil',
   'decoyExpireAt','bellExpireAt','blastPoints','drumPoints','patternFireAt','dropPoints','sutureReady','frostTrailAt',
-  'gravStage','gravAt','gravBlastAt','gravX','gravY','aegisCdUntil','aegisFlashUntil','aegisRetaliate',
+  'gravStage','gravAt','gravBlastAt','gravX','gravY',
   'sutureDamage','sutureHits','featherSecondWarnAt','featherIndices','secondNoteAngle','turretWarnAt','enragePattern','ventSideHazards']);
 // Two decimals are plenty on screen and halve the size of every float.
 const wire=v=>typeof v==='number'&&!Number.isInteger(v)?Math.round(v*100)/100:v;
@@ -444,6 +447,7 @@ class EnemyArena {
     this.random = random;
     this.mode = options.mode === 'pvp' ? 'pvp' : 'pve';
     this.pveBossPool = options.bossPool?.length ? options.bossPool.slice() : bestiary.BOSSES;
+    this.lobby = !!options.lobby;
     this.onBossDefeat = options.onBossDefeat;
     this.onBossStart = options.onBossStart;
     this.onVariantKill = options.onVariantKill;
@@ -1032,6 +1036,28 @@ class EnemyArena {
     if (level%5!==0&&level%5!==3) return null;
     return bestiary.encounterFor(level,this.pveBossAt(level));
   }
+  // 로비: 화면 밖 적은 척력으로 화면 안으로 밀려 들어오고, 안에 있는 적은 화면 밖으로 나가지 못한다.
+  confineLobby(dt){
+    const {hx,hy}=this.lobbyView,PUSH=520;
+    for (const e of this.enemies) {
+      if (e.hp<=0||e.part||e.parentId||TYPES[e.type].fixed) continue;
+      const mx=Math.max(0,hx-e.r),my=Math.max(0,hy-e.r);
+      const ox=Math.abs(e.x)-mx,oy=Math.abs(e.y)-my;
+      if (ox<=0&&oy<=0) {e.lobbyIn=true;continue;}
+      if (e.lobbyIn) {e.x=Math.max(-mx,Math.min(mx,e.x));e.y=Math.max(-my,Math.min(my,e.y));continue;}
+      if (ox>0) e.x-=Math.sign(e.x)*Math.min(ox,PUSH*dt);
+      if (oy>0) e.y-=Math.sign(e.y)*Math.min(oy,PUSH*dt);
+    }
+  }
+  // 보스는 한 번에 한 마리만 등장한다(쌍둥이는 한 명으로 센다).
+  pickLobbyType(){
+    const bossUp=this.enemies.some(e=>e.hp>0&&e.tier==='boss');
+    const open=Object.entries(TYPES).filter(([type,spec])=>
+      type!=='herald'&&!spec.fixed&&!spec.beta&&!spec.part&&
+      (spec.tier||Number.isFinite(spec.unlock))&&!(spec.tier==='boss'&&bossUp)
+    ).map(([type])=>type);
+    return open[Math.floor(this.random()*open.length)];
+  }
   pveNormalPool(level){
     return bestiary.pveNormalPool(this.pveBossAt(level),level);
   }
@@ -1087,6 +1113,23 @@ class EnemyArena {
     if (!spec) throw new Error(`unknown enemy type ${type}`);
     let spawnX,spawnY;
     if (at) {spawnX=at.x;spawnY=at.y;}
+    else if (this.lobby) {
+      // 로비: 용사 주변이 아니라 필드 전체(반대편 포함)에서 용사와 떨어진 빈자리를 고른다.
+      const view=this.lobbyView,lim=worldLimit(this.mode)-spec.r;
+      const limX=view?Math.min(lim,Math.max(0,view.hx-spec.r)):lim,limY=view?Math.min(lim,Math.max(0,view.hy-spec.r)):lim;
+      let best=null,bestScore=-Infinity;
+      for (let c=0;c<14;c++) {
+        const x=clampWorld((this.random()*2-1)*limX,this.mode,spec.r),y=clampWorld((this.random()*2-1)*limY,this.mode,spec.r);
+        const fromPlayer=Math.hypot(x-player.x,y-player.y);
+        if (fromPlayer<360) continue;
+        let gap=Infinity;
+        for (const o of this.enemies) if (o.hp>0&&!o.part) gap=Math.min(gap,Math.hypot(o.x-x,o.y-y));
+        const score=Math.min(gap,500)+this.random()*200;
+        if (score>bestScore) {bestScore=score;best={x,y};}
+      }
+      if (best) {spawnX=best.x;spawnY=best.y;}
+      else {const a=this.random()*Math.PI*2;spawnX=clampWorld(player.x+Math.cos(a)*520,this.mode,spec.r);spawnY=clampWorld(player.y+Math.sin(a)*520,this.mode,spec.r);}
+    }
     else {
       // Spread packs around the player: of several candidate bearings, take the one with the fewest living enemies within 90 degrees.
       // A running player meets new enemies ahead of them more often than not.
@@ -1274,22 +1317,11 @@ class EnemyArena {
     if (mod&&info.flags?.crit&&mod.own.critJackpot) amount=this.critJackpot(e,amount,credit,now);
     if (mod&&mod.own.delayStamp&&this.stampHit(e,amount,credit,info,now)) return amount;
     if (mod) this.batch21Pre(e,credit,mod,info,now);
+    // 로비: 용사의 검에 맞으면 대상 최대 체력의 10%가 깎인다.
+    if (this.lobby&&info.sword&&!spread) amount=Math.max(1,Math.ceil(e.hpmax*LOBBY_SWORD_HP_RATE));
     this.hitBy=credit;
     if (bestiary.AI[e.type]) amount=bestiary.onDamage(this,e,amount,info,now);
     if (e.variant==='shield'||e.secondVariant==='shield') amount=this.variantDamage(e,amount,info,now);
-    if (amount>0&&!e.part&&!e.tier) {
-      let aegisSource=null;
-      for (const o of this.enemies) {
-        if (o!==e&&o.hp>0&&(o.variant==='aegis'||o.secondVariant==='aegis')&&o.aegisLinkIds&&o.aegisLinkIds.includes(e.id)) {
-          aegisSource=o;break;
-        }
-      }
-      if (aegisSource) {
-        amount=Math.max(1,Math.round(amount*VARIANTS.aegis.taken));
-        aegisSource.aegisFlashUntil=now+220;
-      }
-      if (e.variant==='aegis'||e.secondVariant==='aegis') e.aegisRetaliate=true;
-    }
     // 계약 '강철 갑옷': 갑옷이 남아 있으면 피해를 먼저 갑옷이 받는다(타격 수치는 그대로 보인다).
     const struck=amount;
     if (e.plate>0&&amount>0) {const soak=Math.min(e.plate,amount);e.plate-=soak;amount-=soak;}
@@ -1932,7 +1964,7 @@ class EnemyArena {
     this.threatLevel = level;
     const tutorial=this.tutorialActive();
     const bossResting=now<this.pveBossRestUntil;
-    if (this.mode === 'pve'&&!limitTutorialWaves&&!bossResting) {
+    if (this.mode === 'pve'&&!this.lobby&&!limitTutorialWaves&&!bossResting) {
       if (!this.seededMilestones) {
         this.seededMilestones = true;
         for (let m = 1; m < level; m++) if (bestiary.encounterFor(m)) this.encounters.add(m);
@@ -1996,8 +2028,8 @@ class EnemyArena {
     }
     const plan=spawnPlan(level,players.length,this.mode);
     const bossUp=this.bossFightActive();
-    if (!bossResting) this.stepFieldEvent(players,level,elapsed-this.pveThreatOffset,now,dt,bossUp);
-    if (this.mode==='pve'&&!bossResting&&!limitTutorialWaves&&this.fieldEvent?.kind!=='rush') this.stepRingWave(players,level,now,bossUp);
+    if (!bossResting&&!this.lobby) this.stepFieldEvent(players,level,elapsed-this.pveThreatOffset,now,dt,bossUp);
+    if (this.mode==='pve'&&!this.lobby&&!bossResting&&!limitTutorialWaves&&this.fieldEvent?.kind!=='rush') this.stepRingWave(players,level,now,bossUp);
     const firstTutorialFight=tutorialPhase==='basic'&&!this.tutorialIntroSpawned;
     if(firstTutorialFight||(tutorialPhase==='thrust'&&!this.enemies.some(e=>e.hp>0))){
       const distance=firstTutorialFight?240:130;
@@ -2032,9 +2064,20 @@ class EnemyArena {
         spawnLevel = levelToThreat(nearMaxLv);
       }
       const spawnCadence = spawnPlan(spawnLevel,players.length,this.mode);
-      const cap = tutorialPhase==='pickup'?2:this.batch19Cap(bossUp ? Math.ceil(spawnCadence.cap * .45) : spawnCadence.cap,players);
-      if (!holdTutorialWaves&&regular < cap) {
-        if (!limitTutorialWaves&&!this.enemies.length&&(this.mode==='pvp'||spawnLevel===1)) bestiary.PVE_STARTERS.forEach(type => this.spawn(player, type, now, undefined, spawnLevel));
+      const cap = this.lobby?LOBBY_MAX_ENEMIES:tutorialPhase==='pickup'?2:this.batch19Cap(bossUp ? Math.ceil(spawnCadence.cap * .45) : spawnCadence.cap,players);
+      if (!holdTutorialWaves&&(this.lobby?this.enemies.filter(e=>!e.part&&!e.twinB).length:regular) < cap) {
+        if (this.lobby) {
+          const lobbyCount=()=>this.enemies.filter(e=>!e.part&&!e.twinB).length;
+          const pack=Math.min(cap-lobbyCount(),spawnCadence.pack);
+          for (let i=0;i<pack;i++) {
+            if (lobbyCount()>=cap) break;
+            const picked=this.pickLobbyType();
+            if (!picked) break;
+            const foe=this.spawn(player,picked,now,undefined,spawnLevel);
+            if (!foe.tier) this.rollVariant(foe,now);
+          }
+        }
+        else if (!limitTutorialWaves&&!this.enemies.length&&(this.mode==='pvp'||spawnLevel===1)) bestiary.PVE_STARTERS.forEach(type => this.spawn(player, type, now, undefined, spawnLevel));
         else {
           const refillBonus=regular<Math.floor(cap*.5)?1:0;
           const pack=Math.min(cap-regular,spawnCadence.pack+refillBonus+(this.mode==='pvp'&&this.random()<.25?1:0));
@@ -2387,6 +2430,7 @@ class EnemyArena {
     parts.sort((a,b)=>(a.index??0)-(b.index??0));
     for (const e of parts) bestiary.followParent(this,e,now,dt);
     for (const e of this.enemies) if (e.hp>0) {e.x=clampWorld(e.x,this.mode,e.r);e.y=clampWorld(e.y,this.mode,e.r);}
+    if (this.lobby&&this.lobbyView) this.confineLobby(dt);
     for (const e of this.enemies) if (e.hp>0) bestiary.recordPath(e);
     if (this.pendingPillarDamage&&this.pendingPillarDamage.length) {damage.push(...this.pendingPillarDamage);this.pendingPillarDamage=[];}
     this.stepTamedVariants(living,now,dt);
@@ -4311,6 +4355,7 @@ class EnemyArena {
     if (e.magUntil>now) row.magnetizedLeft=remaining(e.magUntil);
     if (e.guardBrokenUntil>now) row.guardBrokenLeft=remaining(e.guardBrokenUntil);
     if (e.bossStaggerUntil>now) row.bossStaggerLeft=remaining(e.bossStaggerUntil);
+    if (e.pinUntil>now) row.pinLeft=remaining(e.pinUntil);
     if (e.reverseStunUntil>now) row.reverseStunLeft=remaining(e.reverseStunUntil);
     if (e.superconductContactUntil>now) row.superconductContactLeft=remaining(e.superconductContactUntil);
     if (e.snowman&&e.snowman.until>now) row.snowmanLeft=remaining(e.snowman.until);
@@ -4327,7 +4372,6 @@ class EnemyArena {
       row.goldLeft=remaining(e.variantUntil);
     }
     if ((e.variant==='shield'||e.secondVariant==='shield')&&now<(e.blockFlashUntil||0)) row.blockFlash=true;
-    if ((e.variant==='aegis'||e.secondVariant==='aegis')&&now<(e.aegisFlashUntil||0)) row.aegisFlash=true;
     if (e.type==='crab'&&e.sutureEndAt>now) {
       row.sutureLeft=e.sutureEndAt-now;
       row.sutureBreak=wire(Math.min(1,Math.max((e.sutureDamage||0)/Math.max(1,e.hpmax*.04),(e.sutureHits||0)/2)));

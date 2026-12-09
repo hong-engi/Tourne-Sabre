@@ -1,9 +1,28 @@
 import React, { useEffect, useState } from 'react';
+import PixelCloseIcon from './PixelCloseIcon';
 import { getCoins, subscribeCoins } from './coins';
-import { exchangeCurrency } from './metaStore';
+import { exchangeCurrency, getWallet, subscribeMeta } from './metaStore';
 import { EXCHANGE_CURRENCIES, getExchangeRate, canExchange } from './metaTree';
 import { PixelShardIcon, PixelSealIcon, PixelEssenceIcon } from './MetaTreeModal';
+import ownerSprite from './assets/pixel/meta/exchange-keeper.png';
+import stageBackdrop from './assets/pixel/meta/exchange-backdrop.png';
+import stageCounter from './assets/pixel/meta/exchange-counter.png';
 import './currency-exchange.css';
+
+// 교환소 주인 대사. 상황별 후보 중 하나를 무작위로 고른다.
+const OWNER_LINES = {
+  greet: ['어서 와, 뭐 바꿔줄까?', '그래그래, 오늘은 뭘 바꿔 갈래?', '재화라면 내가 제일 잘 알지.'],
+  rich: ['너 돈이 그 정도로 많아?', '오호, 지갑이 두둑한데?', '그렇게 들고 다니면 무겁지 않아?'],
+  poor: ['그래그래… 근데 가진 게 모자라는데?', '이걸로는 어림도 없지.', '주머니부터 채우고 와.'],
+  done: ['그래그래, 거래 성사!', '믿고 맡겼다니 고맙구먼.', '또 와, 단골 대접 해줄게.'],
+  fail: ['어라, 이상하네. 다시 해봐.', '잠깐, 장부가 꼬였어. 한 번 더!'],
+};
+
+const pickLine = (kind, prev) => {
+  const pool = OWNER_LINES[kind];
+  const options = pool.length > 1 ? pool.filter(l => l !== prev) : pool;
+  return options[Math.floor(Math.random() * options.length)];
+};
 
 const CURRENCY_META = {
   shards: { label: '에메랄드 결정', short: '결정' },
@@ -33,6 +52,7 @@ export default function CurrencyExchange({ wallet }) {
   const [count, setCount] = useState(1);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState('');
+  const [ownerLine, setOwnerLine] = useState(() => pickLine('greet', ''));
 
   useEffect(() => subscribeCoins(setCoins), []);
 
@@ -47,6 +67,15 @@ export default function CurrencyExchange({ wallet }) {
   const maxCount = rate ? Math.max(1, Math.floor(fullWallet[from] / rate.give)) : 1;
   const safeCount = Math.max(1, Math.min(10000, Math.floor(Number(count) || 1)));
   const affordable = canExchange(fullWallet, from, to, safeCount);
+
+  const say = kind => setOwnerLine(prev => pickLine(kind, prev));
+
+  useEffect(() => {
+    if (!rate) return;
+    if (!affordable) setOwnerLine(prev => pickLine('poor', prev));
+    else if (rate.give * safeCount >= 1000) setOwnerLine(prev => pickLine('rich', prev));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [from, to, safeCount]);
 
   const selectFrom = kind => {
     setStatus('');
@@ -82,8 +111,10 @@ export default function CurrencyExchange({ wallet }) {
       if (ok) {
         setStatus(`${CURRENCY_META[to].short} +${rate.receive * safeCount} 교환 완료`);
         setCount(1);
+        say('done');
       } else {
         setStatus('교환에 실패했습니다.');
+        say('fail');
       }
     } finally {
       setBusy(false);
@@ -95,6 +126,12 @@ export default function CurrencyExchange({ wallet }) {
       <div className="exchange-header">
         <h3 className="exchange-title">재화 교환소</h3>
         <p className="exchange-subtitle">보유한 재화를 다른 재화로 교환합니다. (교환 비율 2:1 기준)</p>
+      </div>
+
+      <div className="exchange-stage" style={{ backgroundImage: `url(${stageBackdrop}), linear-gradient(180deg, #1d2a3c 0%, #2b3b52 100%)` }}>
+        <div className="exchange-owner-sprite" role="img" aria-label="교환소 주인" style={{backgroundImage:`url(${ownerSprite})`}} />
+        <p className="exchange-owner-bubble" role="status" aria-live="polite">{ownerLine}</p>
+        <div className="exchange-counter" aria-hidden="true" style={{ backgroundImage: `url(${stageCounter})` }} />
       </div>
 
       <div className="exchange-slots">
@@ -191,6 +228,35 @@ export default function CurrencyExchange({ wallet }) {
       </div>
 
       {status && <p className="exchange-status" role="status">{status}</p>}
+    </div>
+  );
+}
+
+// 성장 독(성흔·계약·스킨·업적)과 별개로 열리는 교환소 전용 창.
+export function CurrencyExchangeModal({ onClose }) {
+  const [wallet, setWallet] = useState(() => getWallet());
+
+  useEffect(() => subscribeMeta(next => setWallet(next.wallet)), []);
+
+  useEffect(() => {
+    const onKey = e => {
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+
+  return (
+    <div className="exchange-backdrop" onClick={onClose}>
+      <section className="exchange-window" role="dialog" aria-modal="true" aria-label="재화 교환소" onClick={e => e.stopPropagation()}>
+        <button type="button" className="meta-close-btn" onClick={onClose} aria-label="닫기" title="닫기">
+          <PixelCloseIcon />
+        </button>
+        <CurrencyExchange wallet={wallet} />
+      </section>
     </div>
   );
 }

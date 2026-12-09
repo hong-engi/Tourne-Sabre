@@ -47,6 +47,8 @@ python3 frontend/art-source/skill-icons/prepare.py /private/tmp/tourne-pixel-fix
 
 Aseprite 같은 픽셀 편집기나 좌표를 지정하는 이미지 처리 스크립트로 수정한다. 재현 가능한 작은 수정에는 스크립트를 사용해도 된다. 효과 이미지 계획 항목은 `pixel.py to-aseprite <ID>`로 편집용 `.aseprite`를 만들고, 손본 뒤 `pixel.py from-aseprite <ID>`로 검사·반영한다. Aseprite는 `/opt/homebrew/bin/aseprite` 같은 심볼릭 링크로 실행하면 `gui.xml`을 찾지 못하므로 앱 내부 실행 파일을 쓴다(스크립트가 자동으로 고른다). 먼저 수정 전 파일을 보존하고, 해당 이미지의 정수 픽셀 격자에서 작업한다.
 
+자동 변환 중 종료 팝업이 뜨면 [macOS Aseprite 종료 대응](IMAGE_PROCESSING_WORKFLOW.md#macos에서-aseprite가-예기치-않게-종료될-때)을 따른다.
+
 | 문제 | 직접 할 수정 |
 | --- | --- |
 | 뭉툭한 칼끝 | 끝의 불필요한 픽셀을 지우고 짧은 계단으로 한 점에 모이도록 정리 |

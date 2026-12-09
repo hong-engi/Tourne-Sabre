@@ -121,7 +121,16 @@ const UPGRADES=[
 const words=s=>s.split(' ');
 const conceptsOf=id=>CONCEPTS.filter(([k])=>words(TAGS[k]).includes(id)).map(([k])=>k);
 const TIER_ORDER=['silver','gold','prismatic','transcendent'];
-const SORTS=[['tier','등급'],['synergy','시너지'],['concept','컨셉'],['skill','스킬'],['upgrade','강화 단계']];
+const SORTS=[['tier','등급'],['synergy','시너지'],['concept','컨셉'],['skill','스킬'],['upgrade','강화 단계'],['effectPending','이펙트 검토']];
+
+// Temporary review list from docs/EFFECT_ART_PENDING.md: augments whose effects are
+// still drawn with plain canvas shapes. Remove this sort once that list is handled.
+const EFFECT_PENDING=[
+  ['effectCustom','1) 커스텀 캔버스 드로잉','prismBoomerang aoeAbsorb reverseWindBlade comboIaidoDash eraOfCross dimShield portal bladeFall bladeShards runawayTrain discoBall laserPointer slamBastion exhaustDullShots'],
+  ['effectShape','2A) 전용 도형식 장판·투사체','elementalist mirrorGiant mirrorGuard clockHands miniShield guardianAura glassCannonApex stormTrail collapse turretGate turretBond codeEcho glitchClone frameSkip timeSplitter skillEchoMark scratchTicket'],
+  ['effectRingBurst','2B) ringBurst 장판','bloodFuelBloodBoil bloodFuelCrimsonLord bloodFuelCrimsonBlades comboDecoyBlink decoyFireworks decoyMarchingGolem decoyVortexDoll ghostPhantomLord ghostHauntMark healImmortalDawn healVitalGrowth healRadiantBlades healCleansingPulse healSanctuaryTrail healEternalSpring exhaustMiasmaAura exhaustCurseDomain exhaustWideWave ignitePyreExecute igniteSolarBlade igniteSupernova comboSlamIgnite slamShatterWave wallResonancePulse giantSeismicHits accelPhantomOrbit veilRetaliateWave veilRazorAura veilOrbitBlades needleSplinter'],
+  ['effectLightning','2C) 번개선 · 파편선','lightning stormLord staticCharge rainbowKing eraOfSmite slotMachine thunderLedger shards healReflect'],
+];
 
 const CONCEPT_RANK=new Map();
 CONCEPTS.forEach(([key],rank)=>{
@@ -160,6 +169,9 @@ function groupAugments(items,sort,rules,synergyOpts){
     groups.push(rest('스킬 조건 없음',groups));
   }else if(sort==='upgrade'){
     return upgradeLines(items).filter(g=>g.items.length);
+  }else if(sort==='effectPending'){
+    return EFFECT_PENDING.map(([key,title,line])=>({key,title,items:words(line).map(id=>items.find(i=>i.id===id)).filter(Boolean)}))
+      .filter(g=>g.items.length);
   }else{
     groups=TIER_ORDER.map(t=>({key:t,title:rules.TIERS.find(x=>x.id===t).name,items:items.filter(i=>i.tier===t)}));
   }

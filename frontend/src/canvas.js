@@ -1,7 +1,8 @@
 import {createIntroLens} from './introLens';
 import {useRef, useEffect} from 'react';
 import {Player} from './object';
-import draw, {resetEffects, addEffect, resumeEffects, drawReviveIris, DEATH_ANIM_MS} from './mapdraw';
+import draw, {resetEffects, addEffect, resumeEffects, drawReviveIris, DEATH_ANIM_MS, arenaZoom} from './mapdraw';
+import {lobbyBotMove, lobbyStartPoint, holdLobbyHero} from './lobbyBot';
 import {map} from './map';
 import frameUpdate, {LEVEL_UP_MENU_DELAY,tutorialLessonReady} from './frameUpdater';
 import {soloTransport} from './soloTransport';
@@ -11,7 +12,7 @@ import {reloadIfUpdated} from './updates';
 import {localUnlockMode} from './localUnlockMode';
 import augmentProgress from './augmentProgress';
 import {getCoins, spendCoins, addCoins} from './coins';
-const {offerCount,LEARN_PREFIX,SKILLS,SPELLS,stats:rulesStats,normalizeDifficulty,xpForLevel,META}=require('./gameRules');
+const {offerCount,LEARN_PREFIX,SKILLS,SPELLS,RETIRED,stats:rulesStats,normalizeDifficulty,xpForLevel,META}=require('./gameRules');
 const {getMetaState}=require('./metaStore');
 const DEATH_HOLD_MS = DEATH_ANIM_MS + 150;
 const DEATH_FADE_MS = 650;
@@ -20,6 +21,31 @@ const socket = soloTransport;
 map.attachSocket(socket);
 let player = null;
 let runStartedAt;
+// 로비 배경 영웅: 실제 런과 같은 Worker·frameUpdate로 싸우는 자동 조종 플레이어.
+// 기록·재화·업적에는 남지 않으며(lobby 표시), 런이 시작되면 먼저 내보낸다.
+const LOBBY_CAMERA = {x: 0, y: 0};
+const LOBBY_RETRY_MS = 1800;
+const LOBBY_SKILLS = 6;
+const LOBBY_SPELLS = 3;
+const LOBBY_AUTO_CAST = new Proxy({}, {get: () => true});
+function pickRandom(list, count) {
+  const pool = list.slice(), picked = [];
+  while (pool.length && picked.length < count) picked.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+  return picked;
+}
+let lobbyBot = null;
+let lobbyJoining = false;
+let lobbyBlocked = false;
+let lobbyRetryAt = 0;
+let lobbyFallen = null;
+function dismissLobbyBot() {
+  lobbyBlocked = true;
+  lobbyFallen = null;
+  if (lobbyBot) {
+    map.kill(lobbyBot, 'quit');
+    lobbyBot = null;
+  }
+}
 // Run-start camera: the arena's own pixels start bent by a fisheye bulge, then the lens
 // flattens while the camera closes in on the hero. The lobby can hold the intro at its first
 // frame until its own lens exit has finished (holdIntro / releaseIntro).
@@ -105,6 +131,15 @@ export function setJoystickMove(x = 0, y = 0) {
   joystickMove.y = Number.isFinite(y) ? y : 0;
 }
 const makePlayer = async (name, difficulty='normal', tutorial=false, dps=null, dpsDraft='manual') => {
+  dismissLobbyBot();
+  try {
+    return await joinRun(name, difficulty, tutorial, dps, dpsDraft);
+  } catch (err) {
+    if (!player) lobbyBlocked = false;
+    throw err;
+  }
+};
+const joinRun = async (name, difficulty, tutorial, dps, dpsDraft) => {
   const next = new Player(name);
   next.loadout = [];
   next.spells = [];
@@ -149,6 +184,10 @@ const makePlayer = async (name, difficulty='normal', tutorial=false, dps=null, d
 };
 export function activateSkill(code) {
   if (!player || player.tutorialConfirm) return;
+  castAs(player, code);
+}
+// 스킬·주문 시전과 그 연출. 로비 배경 영웅도 같은 경로로 시전한다.
+function castAs(player, code) {
   const from={x:player.pos.x,y:player.pos.y};
   const cast=activate(player, code, performance.now());
   if(cast!=='ignite')noteTutorialCast(player,cast);
@@ -414,6 +453,79 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
       canvas.height = Math.round(size.height * size.dpr);
     };
     const requestResize = () => { resizePending = true; };
+    // 로비 배경 전투: 화면 크기와 로비 카드가 덮은 영역을 월드 좌표(로비 카메라 기준)로 바꿔 조종에 넘긴다.
+    const lobbySteer = {orbitUntil: 0, orbitDir: 1};
+    const mobileLobby = window.matchMedia('(max-width: 760px), (pointer: coarse)');
+    let lobbyArea = null, lobbyAreaAt = -1e9;
+    const lobbyBounds = time => {
+      if (lobbyArea && time - lobbyAreaAt < 400 && time >= lobbyAreaAt) return lobbyArea;
+      lobbyAreaAt = time;
+      const zoom = arenaZoom(size) || 1;
+      const bounds = {hx: Math.max(120, size.width / 2 / zoom - 40), hy: Math.max(120, size.height / 2 / zoom - 50)};
+      const panel = document.querySelector('.lobby-columns'), c = canvas.getBoundingClientRect();
+      let block = null;
+      if (panel && c.width) {
+        const a = panel.getBoundingClientRect(), k = size.width / c.width;
+        const sx = v => ((v - c.left) * k - size.width / 2) / zoom, sy = v => ((v - c.top) * k - size.height / 2) / zoom;
+        block = {x0: sx(a.left), x1: sx(a.right), y0: sy(a.top), y1: sy(a.bottom)};
+      }
+      lobbyArea = {bounds, block};
+      return lobbyArea;
+    };
+    const startLobbyBot = async time => {
+      lobbyJoining = true;
+      try {
+        const {bounds, block} = lobbyBounds(time);
+        const start = lobbyStartPoint(bounds, block);
+        const bot = new Player('lobby', start.x, start.y);
+        if (!mobileLobby.matches) holdLobbyHero(bot, bounds, block);
+        bot.lobby = true;
+        const usable = list => list.map(item => item.id).filter(id => !RETIRED.has(id));
+        bot.loadout = pickRandom(usable(SKILLS), LOBBY_SKILLS);
+        bot.spells = pickRandom(usable(SPELLS), LOBBY_SPELLS);
+        bot.skills = createSkills();
+        bot.difficulty = 'normal';
+        bot.hpmax = bot.hp = rulesStats(1, [], 'normal', false, META.compileMeta(getMetaState(), true, 'normal')).hpmax;
+        bot.augmentMenuOpen = false;
+        bot.manualPaused = false;
+        bot.introPaused = false;
+        await map.addPlayer(bot);
+        // 기다리는 사이 실제 런이 시작됐으면 바로 내보낸다.
+        if (lobbyBlocked || player) { map.kill(bot, 'quit'); return; }
+        map.reset();
+        map.onBlast = blast => addEffect(blast.kind === 'pop' ? 'balloonPop' : 'bomb', blast, '');
+        resetEffects();
+        map.setActivePlayer(bot);
+        lobbyBot = bot;
+      } catch (err) {
+        lobbyRetryAt = performance.now() + LOBBY_RETRY_MS * 2;
+      } finally {
+        lobbyJoining = false;
+      }
+    };
+    const onLobbyDeath = (fallen, time) => {
+      if (lobbyBot !== fallen) return;
+      map.kill(fallen, 'kill');
+      lobbyBot = null;
+      lobbyFallen = {fallen, at: time};
+      lobbyRetryAt = time + LOBBY_RETRY_MS;
+    };
+    const updateLobby = (time, dt) => {
+      if (lobbyBot) {
+        const {bounds, block} = lobbyBounds(time);
+        // 서버가 화면 밖 적을 안으로 밀어 넣고 못 나가게 하도록 화면 반경(월드 좌표)을 알린다.
+        lobbyBot.lobbyView = {hx: bounds.hx + 20, hy: bounds.hy + 20};
+        const pickups = (map.itemList || []).concat((map.orbs || []).filter(o => o.xp > 0 && !o.heal && !['capture', 'chest', 'augment'].includes(o.kind)));
+        const move = lobbyBotMove(lobbyBot, map.enemyList || [], pickups, bounds, block, lobbySteer, time);
+        const bot = lobbyBot;
+        if (!bot.dead()) runAutoCast(performance.now(), bot, code => castAs(bot, code), LOBBY_AUTO_CAST);
+        frameUpdate(bot, {}, onLobbyDeath, time, dt, move);
+        // 모바일은 로비 카드가 화면 대부분을 덮으므로 여백 제한을 두지 않는다.
+        if (!mobileLobby.matches) holdLobbyHero(bot, bounds, block);
+      } else if (!lobbyJoining && !lobbyBlocked && time >= lobbyRetryAt && socket.connected && activeForeground() && size.width) {
+        startLobbyBot(time);
+      }
+    };
     const drawReviveScene = (fallen, time) => {
       if (!canvas.width || !canvas.height) return false;
       const reduced = reducedMotion.matches;
@@ -532,7 +644,7 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
         }
         if(!player.dead()&&!player.augmentPaused&&!player.tutorialConfirm)runAutoCast(performance.now());
         frameUpdate(player,input.keys,onDeath,time,dt,joystickMove);
-      }
+      } else if (!deathScene) updateLobby(time, dt);
       const intro = player && !reducedMotion.matches ? introProgress(time) : 1;
       if (intro >= 1 && introStartedAt) {
         introStartedAt = 0;
@@ -577,6 +689,8 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
           deathScene = null;
           reviveFrame = undefined;
           resetEffects();
+          lobbyBlocked = false;
+          lobbyRetryAt = time + 600;
         }
       } else if (canvas.style.opacity !== '0') {
         if (player?.revivePrompt) {
@@ -589,7 +703,13 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
             const eased = 1 - Math.pow(1 - intro, 3);
             draw(ctx, player, size, time, false, {zoomScale: INTRO_WIDE_ZOOM + (1 - INTRO_WIDE_ZOOM) * eased});
             lens.render(canvas, INTRO_BULGE * (1 - eased));
-          } else draw(ctx, player, size, time, reducedMotion.matches);
+          } else if (player || !(lobbyBot || lobbyFallen)) draw(ctx, player, size, time, reducedMotion.matches);
+          else if (lobbyBot) draw(ctx, lobbyBot, size, time, reducedMotion.matches, {cameraAt: LOBBY_CAMERA});
+          else {
+            const elapsed = time - lobbyFallen.at;
+            if (elapsed > DEATH_ANIM_MS + 900) { lobbyFallen = null; draw(ctx, null, size, time, reducedMotion.matches); }
+            else draw(ctx, lobbyFallen.fallen, size, time, reducedMotion.matches, {deathElapsed: elapsed, cameraAt: LOBBY_CAMERA});
+          }
         }
         if (player) lastBattleDrawAt = time;
       }
@@ -606,6 +726,9 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
       window.removeEventListener('focus', resetFrameTracking);
       setJoystickMove(0, 0);
       input.dispose();
+      // 화면을 떠나면 로비 영웅도 Worker에서 내보내고, 다시 그려질 때 새로 세운다.
+      dismissLobbyBot();
+      lobbyBlocked = false;
     };
   }, [myref, onStatus]);
   return <><canvas ref={canvasRef} className="arena-canvas" id="gameboard" aria-label="Game arena. Use arrow keys or touch joystick to move. Skills cast automatically; with spell auto-cast off, Use the keys shown on each spell slot to cast spells."/>

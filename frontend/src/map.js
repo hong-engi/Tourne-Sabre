@@ -18,6 +18,7 @@ export function compactPlayerSync(player){
   }
   return {
     id:player.id,
+    lobbyView:player.lobby?player.lobbyView:undefined,
     pos:{x:r2(player.pos.x),y:r2(player.pos.y)},
     speed:{x:r2(player.speed.x),y:r2(player.speed.y)},
     impactIntent:player.impactIntent?{x:r2(player.impactIntent.x),y:r2(player.impactIntent.y)}:undefined,
@@ -38,6 +39,7 @@ export function compactPlayerSync(player){
 function compactPlayerJoin(player){
   return {
     id:player.id,
+    lobby:player.lobby||undefined,
     name:player.name,
     pos:{x:player.pos.x,y:player.pos.y},
     speed:{x:player.speed.x,y:player.speed.y},
@@ -208,11 +210,12 @@ class MapState {
     socket.on('items:init',rows=>this.applyItemList(rows));
     socket.on('items:patch',rows=>this.applyItemPatch(rows));
     socket.on('orb:award',award=>{if(award&&award.xp)this.pendingOrbAwards.push(award);});
+    // 로비 배경 영웅이 얻은 보스 처치·재화는 플레이어 기록에 넣지 않는다.
     socket.on('boss:defeated',bossType=>{
-      if(bossType) recordBossDefeat(bossType);
+      if(bossType&&!this.activePlayer?.lobby) recordBossDefeat(bossType);
     });
     socket.on('currencies:earn',ev=>{
-      if (!ev) return;
+      if (!ev||this.activePlayer?.lobby) return;
       addCurrencies(ev);
     });
     socket.on('arena:state',data=>this.applyArenaState(data,performance.now()));

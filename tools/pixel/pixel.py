@@ -89,6 +89,14 @@ def require_aseprite():
     return exe
 
 
+def aseprite_error_message(returncode, stderr):
+    """Format an Aseprite CLI failure with a clear hint when sandboxed on macOS."""
+    detail = (stderr or '').strip()[:200]
+    if returncode in (-6, 134) or 'Error creating directory' in detail:
+        return f'sandbox/home access blocked (run outside sandbox or pass --no-aseprite): {detail}'
+    return f'exit {returncode}: {detail}' if detail else f'exit {returncode}'
+
+
 def fixer_commit():
     result = subprocess.run(['git', '-C', str(FIXER_DIR), 'rev-parse', 'HEAD'], capture_output=True, text=True)
     return result.stdout.strip() if result.returncode == 0 else None
@@ -264,8 +272,14 @@ def cmd_doctor(_args):
         ('ok' if commit == FIXER_COMMIT else f'commit {str(commit)[:8]} != {FIXER_COMMIT[:8]}')
     print(f'fixer       : {FIXER_DIR} {state}')
     exe = find_aseprite()
-    version = subprocess.run([exe, '--version'], capture_output=True, text=True).stdout.strip() if exe else ''
-    print(f"aseprite    : {exe + ' ' + version if exe else 'not found (only to/from-aseprite need it)'}")
+    if not exe:
+        print('aseprite    : not found (only to/from-aseprite need it)')
+    else:
+        version_run = subprocess.run([exe, '--version'], capture_output=True, text=True)
+        if version_run.returncode == 0:
+            print(f"aseprite    : {exe} {version_run.stdout.strip()}")
+        else:
+            print(f"aseprite    : {exe} (FAILED: {aseprite_error_message(version_run.returncode, version_run.stderr)})")
     ok = deps and state == 'ok'
     return 0 if ok else 1
 
@@ -418,7 +432,7 @@ def write_aseprite(exe, entry, overwrite):
             command += ['--script-param', f'{key}={value}']
         result = subprocess.run(command + ['--script', str(LUA)], capture_output=True, text=True)
         if result.returncode or not out.is_file():
-            return 'fail', 'aseprite failed ' + result.stderr.strip()[:200]
+            return 'fail', 'aseprite failed: ' + aseprite_error_message(result.returncode, result.stderr)
         try:
             same = export_aseprite(exe, out, Path(folder)).tobytes() == sheet.tobytes()
         except (subprocess.CalledProcessError, OSError) as error:
@@ -455,7 +469,7 @@ def export_aseprite(exe, source, folder):
     from PIL import Image
     sheet = folder / 'export.png'
     subprocess.run([exe, '-b', str(source), '--sheet', str(sheet), '--sheet-type', 'horizontal'],
-                   check=True, capture_output=True)
+                   check=True, capture_output=True, text=True)
     return Image.open(sheet).convert('RGBA')
 
 
@@ -471,8 +485,13 @@ def cmd_from_aseprite(args):
         if not processing or not source.is_file():
             print(f'skip {id}: needs processing and aseprite/{source.name}')
             continue
-        with tempfile.TemporaryDirectory() as folder:
-            image = export_aseprite(exe, source, Path(folder))
+        try:
+            with tempfile.TemporaryDirectory() as folder:
+                image = export_aseprite(exe, source, Path(folder))
+        except subprocess.CalledProcessError as error:
+            print(f'fail {id}: aseprite failed: {aseprite_error_message(error.returncode, error.stderr)}')
+            code = 1
+            continue
         record = records.get(id, {})
         tails = {i for i, frame in enumerate(record.get('frames', [])) if isinstance(frame, dict) and frame.get('transparent_tail')}
         problems, warnings, colors = check_image(image, *sheet_spec(entry), entry.get('asset_type') == 'tile', tails)

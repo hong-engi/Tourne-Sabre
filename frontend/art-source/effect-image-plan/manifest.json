@@ -52972,19 +52972,16 @@
       128
     ],
     "source_request_size": [
-      724,
-      2172
+      1122,
+      1402
     ],
     "sources": [
       "frontend/src/swordSkinArt.js",
       "frontend/src/mapdraw.js",
       "frontend/src/SkinCarousel.js"
     ],
-    "art_references": [
-      "sabre.png",
-      "weapons/307-swordsaint-sword.png"
-    ],
-    "reference_context": "기본 사브르와 종루의 검성 검의 크기와 비례를 참고했습니다.",
+    "art_references": [],
+    "reference_context": "사용자가 첨부한 나선검의 휘어진 칼날, 겹친 보라색 금속판과 갈고리형 코등이를 참고했습니다.",
     "reason": "업적 검에 전용 실루엣을 부여해 작은 전투 화면과 로비에서 구분합니다.",
     "frames_description": [
       "검끝이 위, 손잡이가 아래를 향하는 세로 검 한 자루. 회전과 길이 조절은 게임에서 처리합니다."
@@ -52997,9 +52994,9 @@
       "source": "sources/693-skin-prism-kaleidoscope.png",
       "fixer": "fixer/693-skin-prism-kaleidoscope.png",
       "output": "processed/693-skin-prism-kaleidoscope.png",
-      "force_step": 17.42,
-      "visible_colors": 14,
-      "notes": "원본 알파 180에서 본체를 분리하고 Fixer full 모드로 세밀한 격자를 복원했습니다. 48×128 중앙 배치, 최대 16색, 디더링 없음, 이진 알파. 적용본의 픽셀 격자에서 검신 중간부를 10px에서 21px로 넓히고 비대칭 수정면을 살렸습니다. 검날 외곽을 22~96행에서 x=14·34인 평행 직선으로 다듬고 칼끝과 코등이 쪽은 사선으로 좁혔습니다."
+      "force_step": 11.25,
+      "visible_colors": 16,
+      "notes": "ImageGen 보라색 재생성본의 알파를 180에서 자르고 Fixer full 모드로 높이 122px의 격자를 복원했습니다. 48×128 중앙 배치, 16색, 디더링 없음, 이진 알파. 칼끝 (29, 4)을 (28, 3)의 어두운 외곽선 색으로 다듬었습니다."
     },
     "runtime": {
       "key": "skin_prism_kaleidoscope",
@@ -54413,7 +54410,24 @@
     ],
     "prompt": "prompts/711-sabre-blade.txt",
     "reference": "references/711-sabre-blade.png",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/711-sabre-blade.png",
+      "preview": "previews/711-sabre-blade.gif",
+      "frame_size": [
+        32,
+        42
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        32,
+        42
+      ],
+      "status": "가공 완료",
+      "source": "sources/711-sabre-blade.png"
+    }
   },
   {
     "id": "712-marshal-gate",
@@ -54459,7 +54473,24 @@
     ],
     "prompt": "prompts/712-marshal-gate.txt",
     "reference": "references/712-marshal-gate.png",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/712-marshal-gate.png",
+      "preview": "previews/712-marshal-gate.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        64,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/712-marshal-gate.png"
+    }
   },
   {
     "id": "713-rubble-wall",
@@ -54505,7 +54536,24 @@
     ],
     "prompt": "prompts/713-rubble-wall.txt",
     "reference": "references/713-rubble-wall.png",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/713-rubble-wall.png",
+      "preview": "previews/713-rubble-wall.gif",
+      "frame_size": [
+        48,
+        48
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        48,
+        48
+      ],
+      "status": "가공 완료",
+      "source": "sources/713-rubble-wall.png"
+    }
   },
   {
     "id": "714-player-sleep-zzz",
@@ -54561,6 +54609,400 @@
     ],
     "prompt": "prompts/714-player-sleep-zzz.txt",
     "reference": "references/714-player-sleep-zzz.png",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/714-player-sleep-zzz.png",
+      "preview": "previews/714-player-sleep-zzz.gif",
+      "frame_size": [
+        32,
+        32
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        128,
+        32
+      ],
+      "status": "가공 완료",
+      "source": "sources/714-player-sleep-zzz.png"
+    }
+  },
+  {
+    "id": "715-exchange-keeper",
+    "name": "재화 교환소 주인 · 대기 애니메이션",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 1200,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      960,
+      960
+    ],
+    "source_scale": 5,
+    "sources": [
+      "frontend/src/CurrencyExchange.js · ownerSprite (현재 smith.png 임시 사용, 192px 표시)"
+    ],
+    "art_references": [
+      "smith.png",
+      "meta/icon-exchange.png",
+      "shard.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "smith.png",
+        "label": "대장장이(프로토타입 참고)",
+        "role": "style"
+      },
+      {
+        "path": "meta/icon-exchange.png",
+        "label": "교환소 아이콘 색감",
+        "role": "style"
+      },
+      {
+        "path": "shard.png",
+        "label": "에메랄드 결정 재화",
+        "role": "style"
+      }
+    ],
+    "reference_context": "재화 교환소 화면 가운데 무대에서 큰 말풍선으로 손님에게 말을 거는 주인 캐릭터입니다(팔라독 상점 주인처럼 카운터 뒤 상반신을 크게 보여주는 구도). 아직 전용 몸체가 없어 대장장이를 프로토타입 참고로 쓰고, 교환소 아이콘의 금빛·청록 재화 팔레트를 따릅니다.",
+    "reason": "교환소 UI 개편에서 주인 캐릭터가 대사를 말풍선으로 건네려면 전용 몸체 스프라이트가 필요합니다. 기존 몬스터·스킬 이미지로는 대체할 수 없어 새로 등록합니다. 말풍선은 UI(CSS)로 그리므로 스프라이트에 포함하지 않습니다.",
+    "frames_description": [
+      "카운터에 팔을 걸친 능청스러운 상인 상반신이 금화를 쥐고 비스듬히 정면을 보는 기본 자세.",
+      "금화를 손끝으로 튕겨 올리며 어깨와 눈썹이 한 칸 올라간 자세.",
+      "금화가 가장 높이 뜬 순간, 눈을 가늘게 뜨고 입꼬리를 크게 올려 씩 웃는 자세.",
+      "금화를 받아 쥐고 어깨가 내려오며 기본 자세로 돌아오는 자세."
+    ],
+    "prompt": "prompts/715-exchange-keeper.txt",
+    "reference": "references/715-exchange-keeper.png",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/715-exchange-keeper.png",
+      "preview": "previews/715-exchange-keeper.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/715-exchange-keeper.png"
+    }
+  },
+  {
+    "id": "716-exchange-backdrop",
+    "name": "재화 교환소 · 가게 안쪽 배경",
+    "asset_type": "backdrop",
+    "priority": "B",
+    "frame_size": [
+      320,
+      112
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      320,
+      112
+    ],
+    "source_request_size": [
+      1280,
+      448
+    ],
+    "source_scale": 4,
+    "sources": [
+      "frontend/src/currency-exchange.css · .exchange-stage (현재 단색 그라데이션)",
+      "frontend/src/CurrencyExchange.js · exchange-stage"
+    ],
+    "art_references": [
+      "meta/exchange-keeper.png",
+      "meta/icon-exchange.png",
+      "meta/emerald-shard-pickup.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "meta/exchange-keeper.png",
+        "label": "배경 앞에 서는 교환소 주인(배경에 그리지 않음)",
+        "role": "target"
+      },
+      {
+        "path": "meta/icon-exchange.png",
+        "label": "교환소 아이콘 색감",
+        "role": "style"
+      },
+      {
+        "path": "meta/emerald-shard-pickup.png",
+        "label": "에메랄드 결정 재화",
+        "role": "style"
+      }
+    ],
+    "reference_context": "재화 교환소 무대 뒤쪽 벽입니다. 주인 상반신이 화면 왼쪽 가운데, 말풍선이 오른쪽에 겹치고, 아래 약 30%는 CSS로 그린 카운터가 가립니다. 주인과 카운터·말풍선은 그리지 않고 가게 안쪽 벽만 그립니다.",
+    "reason": "교환소 무대 배경이 단색 그라데이션이라 상점 분위기가 없습니다. 기존 맵·스킨 배경은 실내 상점이 아니어서 새로 등록합니다. 카운터는 주인 몸체 아래 선에 맞춰야 해서 CSS에 남깁니다.",
+    "frames_description": [
+      "어두운 남색 판자벽과 나무 선반이 있는 상점 안쪽. 왼쪽 위에 금화 단지와 저울, 오른쪽 위에 에메랄드 결정 병과 장부 더미, 가운데 위에 매달린 작은 등불. 주인과 말풍선이 겹치는 가운데·오른쪽 아래는 낮은 대비로 비워 둡니다."
+    ],
+    "prompt": "prompts/716-exchange-backdrop.txt",
+    "reference": "references/716-exchange-backdrop.png",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/716-exchange-backdrop.png",
+      "preview": "previews/716-exchange-backdrop.gif",
+      "frame_size": [
+        320,
+        112
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        320,
+        112
+      ],
+      "status": "가공 완료",
+      "source": "sources/716-exchange-backdrop.png"
+    }
+  },
+  {
+    "id": "718-stake-pin-mark",
+    "name": "말뚝 박기 · 고정 핀 표식",
+    "priority": "B",
+    "asset_type": "icon",
+    "frame_size": [
+      16,
+      16
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      16,
+      16
+    ],
+    "source_request_size": [
+      512,
+      512
+    ],
+    "sources": [
+      "frontend/src/skillBook.js (stakePin)",
+      "backend/src/game/batch31.js",
+      "frontend/src/mapdraw.js (stakePinMark)"
+    ],
+    "art_references": [
+      "knight.png",
+      "enemy.png",
+      "effects/04-blood-seal.png"
+    ],
+    "prompt": "prompts/718-stake-pin-mark.txt",
+    "reference": "references/718-stake-pin-mark.png",
+    "reason": "말뚝 박기 증강으로 찌르기에 맞아 고정된 적의 머리 위에 띄우는 작은 쇠 말뚝(핀) 표식입니다. 혈인·자성·지휘·감전 표식과 구별되는 수직 쇠 말뚝 실루엣입니다.",
+    "frames_description": [
+      "위쪽에는 작은 황동빛 납작한 말뚝 머리, 아래쪽에는 적을 향해 수직으로 뾰족하게 뻗은 은회색 쇠 말뚝 몸체를 배치한 단일 표식."
+    ],
+    "status": "게임 연결 완료 · 빌드 확인",
+    "reference_subjects": [
+      {
+        "path": "knight.png",
+        "label": "플레이어 · 시전자",
+        "role": "caster"
+      },
+      {
+        "path": "enemy.png",
+        "label": "고정 대상 · 기본 적",
+        "role": "target"
+      },
+      {
+        "path": "effects/04-blood-seal.png",
+        "label": "혈인 · 표식 크기 참고",
+        "role": "style"
+      }
+    ],
+    "reference_context": "말뚝 박기 증강으로 제자리에 고정된 적의 머리 위에 붙는 수직 쇠 말뚝 표식입니다. 작은 황동 머리와 은회색 뾰족한 몸체의 실루엣을 유지합니다. 글자나 원형 테두리는 그리지 않습니다.",
+    "runtime": {
+      "key": "stakePinMark",
+      "asset": "frontend/src/assets/pixel/effects/718-stake-pin-mark.png",
+      "renderer": "frontend/src/mapdraw.js",
+      "connected": true
+    },
+    "processing": {
+      "output": "processed/718-stake-pin-mark.png",
+      "preview": "previews/718-stake-pin-mark.gif",
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        16,
+        16
+      ],
+      "status": "가공 완료",
+      "source": "sources/718-stake-pin-mark.png"
+    }
+  },
+  {
+    "id": "717-exchange-keeper-inbetween",
+    "name": "재화 교환소 주인 · 12프레임 중간 동작 보강",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 12,
+    "columns": 4,
+    "rows": 3,
+    "mode": "loop",
+    "duration_ms": 3200,
+    "sheet_size": [
+      384,
+      288
+    ],
+    "source_request_size": [
+      1536,
+      1152
+    ],
+    "source_scale": 4,
+    "sources": [
+      "frontend/src/CurrencyExchange.js · exchange-owner-sprite",
+      "frontend/src/currency-exchange.css · @keyframes exchange-keeper-coin",
+      "frontend/src/assets/pixel/meta/exchange-keeper.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "meta/exchange-keeper.png",
+        "label": "현재 4프레임 교환소 주인(1·4프레임 눈 수정본)",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "생성 요청에는 715 원본 4프레임 시트 한 장만 첨부합니다. 기존 4장을 1·4·7·10번 열쇠 프레임으로 두고 사이 동작을 채웁니다.",
+    "reason": "4프레임 금화 튕기기가 뚝뚝 끊겨 보입니다. 같은 캐릭터·구도를 유지한 채 사이 동작을 세 배로 늘립니다. 재생은 1~3번을 길게 머물고 4~12번을 프레임당 약 100ms로 빠르게 돌리는 것을 기준으로 합니다.",
+    "frames_description": [
+      "[기존 1번] 카운터에 팔을 걸치고 금화를 쥔 채 옆으로 흘겨보는 기본 자세(눈동자 보임).",
+      "기본 자세 그대로, 눈꺼풀이 반쯤 내려온 느린 깜빡임.",
+      "기본 자세에서 손목을 살짝 뒤로 젖혀 금화를 엄지 위에 올려 튕길 준비, 눈이 금화로 향함.",
+      "[기존 2번] 엄지로 금화를 튕긴 직후. 금화가 손 바로 위, 어깨와 눈썹이 한 칸 올라감.",
+      "금화가 머리 높이로 상승 중, 눈동자가 금화를 따라 왼쪽 위를 봄, 입꼬리가 올라가기 시작.",
+      "금화가 정점 직전, 눈이 가늘어지고 입이 벌어지며 웃음이 커짐.",
+      "[기존 3번] 금화가 가장 높이 뜬 순간, 눈을 감고 금니가 보이게 씩 웃음.",
+      "금화가 내려오기 시작, 웃음은 유지하고 눈을 반쯤 뜸.",
+      "금화가 손 근처로 내려오고 손바닥을 펼쳐 받을 준비.",
+      "[기존 4번] 금화를 받아 쥔 순간, 어깨가 한 칸 내려옴.",
+      "쥔 손을 가슴 앞에서 한 번 살짝 까딱이며 만족한 표정.",
+      "기본 자세로 돌아가기 직전, 1번과 거의 같고 어깨·손만 한 픽셀 차이(1번과 자연스럽게 이어짐)."
+    ],
+    "animation_source": "sources/715-exchange-keeper.png",
+    "attach_reference": false,
+    "redraw_of": "715-exchange-keeper",
+    "prompt": "prompts/717-exchange-keeper-inbetween.txt",
+    "reference": "references/717-exchange-keeper-inbetween.png",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/717-exchange-keeper-inbetween.png",
+      "preview": "previews/717-exchange-keeper-inbetween.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 12,
+      "columns": 12,
+      "rows": 1,
+      "sheet_size": [
+        1152,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/717-exchange-keeper-inbetween.png"
+    }
+  },
+  {
+    "id": "719-exchange-counter",
+    "name": "재화 교환소 · 나무 카운터",
+    "asset_type": "backdrop",
+    "priority": "B",
+    "frame_size": [
+      320,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      320,
+      32
+    ],
+    "source_request_size": [
+      1280,
+      128
+    ],
+    "source_scale": 4,
+    "sources": [
+      "frontend/src/currency-exchange.css · .exchange-stage::before",
+      "frontend/src/CurrencyExchange.js · exchange-stage"
+    ],
+    "art_references": [
+      "meta/exchange-keeper.png",
+      "meta/exchange-backdrop.png"
+    ],
+    "reference_subjects": [
+      {
+        "path": "meta/exchange-keeper.png",
+        "label": "카운터 뒤에 서는 교환소 주인(그리지 않음)",
+        "role": "target"
+      },
+      {
+        "path": "meta/exchange-backdrop.png",
+        "label": "뒤쪽 가게 벽 배경(색감·픽셀 밀도 참고)",
+        "role": "style"
+      }
+    ],
+    "reference_context": "재화 교환소 무대 맨 앞 아래쪽에 놓이는 나무 카운터입니다. 주인 팔뚝 아래를 가리며 앞뒤 원근감을 줍니다. 주인이나 뒷벽은 그리지 않고 카운터만 그립니다.",
+    "reason": "주인과 뒷벽이 픽셀 아트로 완성된 상태에서 CSS 단색 그라데이션 카운터가 이질적으로 보여 전용 픽셀 카운터를 등록합니다.",
+    "frames_description": [
+      "황동·참나무 상판 테두리와 어두운 나무 판자 앞면, 황동 리벳 장식이 있는 가로 320×32픽셀 나무 카운터."
+    ],
+    "prompt": "prompts/719-exchange-counter.txt",
+    "reference": "references/719-exchange-counter.png",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/719-exchange-counter.png",
+      "preview": "previews/719-exchange-counter.gif",
+      "frame_size": [
+        320,
+        32
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        320,
+        32
+      ],
+      "status": "가공 완료",
+      "source": "sources/719-exchange-counter.png"
+    }
   }
 ]

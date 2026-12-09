@@ -31,7 +31,7 @@ const LESSONS = [
 const TYPING_STEP_MS = 16;
 let typingClock = {key: null, start: 0};
 
-function TutorialSpeech({speechKey, title, children, action}) {
+export function TutorialSpeech({speechKey, title, children, action}) {
   const [finished, setFinished] = useState(false);
   // A remount (pause menu, grant notice) must resume the typing, not blank already shown glyphs.
   const [elapsed] = useState(() => {
@@ -83,7 +83,7 @@ export function getTutorialStep(hud) {
   return 'practice';
 }
 
-function TutorialContinueButton({label, onClick}) {
+export function TutorialContinueButton({label, onClick}) {
   return <button type="button" className="run-tutorial-confirm" aria-keyshortcuts="Enter" onClick={onClick}>
     {label}
     <kbd className="tutorial-enter-key" aria-hidden="true" title="Enter">↵</kbd>

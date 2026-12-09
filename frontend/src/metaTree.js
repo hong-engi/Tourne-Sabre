@@ -19,7 +19,7 @@ const SHARD_DIFFICULTY_MULT = {};
 
 const FIRST_KILL_BOSSES = ['gatekeeper', 'maestro', 'stormray', 'crab', 'centipede'];
 
-const DEFAULT_UNLOCKED_DIFFICULTIES = ['easy', 'normal'];
+const DEFAULT_UNLOCKED_DIFFICULTIES = ['normal'];
 const DEFAULT_UNLOCKED_BOSS_SETS = ['swordsaint', 'forge', 'rootcrown'];
 const DEFAULT_UNLOCKED_SKILLS = ['reverse', 'giant', 'accel', 'thrust', 'twinBlade', 'boomerang', 'slam'];
 const DEFAULT_UNLOCKED_SPELLS = ['blink', 'ghost', 'heal', 'ignite'];
@@ -59,7 +59,7 @@ const META_NODES = [
   { id: 'unlock_transcendent_tempo', branch: 'tempo', subBranch: 'crit_flow', name: '폭풍과 관통의 초월', category: 'unlock_augment', maxRank: 1, costs: [{ seals: 6, essences: 3 }], vals: { unlockGroup: 'transcendent_tempo', transcendentTrees: ['storm', 'lance'] }, description: '{text=폭풍}과 {text=관통} 계열의 {text=초월 등급} 증강이 선택지와 등급 승격에서 등장하도록 해금합니다.', requires: ['b2_crit_chance', 'unlock_synergy_tactical'], toggleableInLobby: true },
   { id: 'unlock_variant_t1', branch: 'tempo', subBranch: 'variants', name: '원소 변칙 생태', category: 'unlock_variant', maxRank: 1, costs: [{ shards: 60, seals: 2 }], vals: { variants: ['big', 'fire', 'frost', 'toxic'] }, description: '{text=거대, 화염, 냉기, 역병} 변칙 개체가 필드에 등장하며, 처치 시 높은 경험치와 결정을 떨어뜨립니다.', requires: ['b2_speed'], toggleableInLobby: false },
   { id: 'unlock_diff_superhard', branch: 'tempo', subBranch: 'variants', name: '슈퍼하드 개방', category: 'unlock_difficulty', maxRank: 1, costs: [{ seals: 4, essences: 1 }], vals: { difficulty: 'super-hard' }, description: '일반 적의 절반이 변칙 개체로 등장하고 결정 {text=1.75배}와 추가 인장·정수를 얻는 {text=슈퍼하드 난이도}를 해금합니다.', requires: ['unlock_variant_t1', 'unlock_diff_hard'], toggleableInLobby: false },
-  { id: 'unlock_variant_t2', branch: 'tempo', subBranch: 'variants', name: '이공간 변칙 생태', category: 'unlock_variant', maxRank: 1, costs: [{ shards: 160, seals: 4, essences: 2 }], vals: { variants: ['swift', 'frenzy', 'split', 'shadow', 'rift', 'shield', 'gravity', 'aegis'], variantBonusShard: 1, variantEssenceChance: 0.01, variantEssenceCap: 5 }, description: '{text=질풍, 광란, 분열, 그림자, 균열, 방패, 중력, 연결 방벽} 변칙 개체를 해금하고, 모든 변칙 개체 처치 시 고정 결정 {text=+1개} 및 {text=1%} 확률로 초월 정수(판당 최대 5개)를 얻습니다.', requires: ['unlock_variant_t1'], toggleableInLobby: false },
+  { id: 'unlock_variant_t2', branch: 'tempo', subBranch: 'variants', name: '이공간 변칙 생태', category: 'unlock_variant', maxRank: 1, costs: [{ shards: 160, seals: 4, essences: 2 }], vals: { variants: ['swift', 'frenzy', 'split', 'shadow', 'rift', 'shield', 'gravity'], variantBonusShard: 1, variantEssenceChance: 0.01, variantEssenceCap: 5 }, description: '{text=질풍, 광란, 분열, 그림자, 균열, 방패, 중력} 변칙 개체를 해금하고, 모든 변칙 개체 처치 시 고정 결정 {text=+1개} 및 {text=1%} 확률로 초월 정수(판당 최대 5개)를 얻습니다.', requires: ['unlock_variant_t1'], toggleableInLobby: false },
   { id: 'unlock_diff_hell', branch: 'tempo', subBranch: 'variants', name: '지옥 개방', category: 'unlock_difficulty', maxRank: 1, costs: [{ seals: 6, essences: 4 }], vals: { difficulty: 'hell' }, description: '모든 일반 적이 변칙 개체로 등장하고 결정 {text=2.25배}와 최고 수준의 인장·정수를 얻는 {text=지옥 난이도}를 해금합니다.', requires: ['unlock_variant_t2', 'unlock_diff_superhard'], toggleableInLobby: false },
   { id: 'unlock_contracts', branch: 'tempo', subBranch: 'variants', name: '고난도 계약', category: 'mechanic', maxRank: 1, costs: [{ seals: 8, essences: 6 }], vals: { contractsBoard: true }, description: '보스 1+1, 이중 변칙, 강철 갑옷 등 {text=자발적 고난도 계약}을 켜고 재화 보상을 증폭할 수 있는 계약판을 해금합니다.', requires: ['unlock_diff_hell'], toggleableInLobby: false },
 
@@ -80,7 +80,7 @@ const META_NODES = [
 ];
 
 const META_CONTRACTS = [
-  { id: 'bossOnePlusOne', name: '쌍두 보스 (1+1)', bonusRewardPct: 0.60, description: '보스가 매번 2체씩, 각각 체력 80%로 함께 등장합니다.' },
+  { id: 'bossOnePlusOne', name: '쌍둥이 보스', bonusRewardPct: 0.60, description: '보스가 매번 2체씩, 각각 체력 80%로 함께 등장합니다.' },
   { id: 'dualVariant', name: '이중 변칙', bonusRewardPct: 0.30, description: '변칙 출현 확률이 15%p 늘어나고, 변칙 개체 생성 시 35% 확률로 2번째 변칙이 중첩됩니다.' },
   { id: 'enemyOverdrive', name: '광폭화', bonusRewardPct: 0.45, description: '적의 공격 주기가 20% 빨라지고 이동 속도가 1.15배가 됩니다.' },
   { id: 'steelArmor', name: '강철 갑옷', bonusRewardPct: 0.30, description: '정예·보스·변칙 개체가 최대 체력 25%의 갑옷을 두릅니다. 갑옷이 남아 있는 동안 넉백과 둔화 효과가 60% 줄어듭니다.' },
@@ -118,7 +118,7 @@ const META_SKINS = [
     unlockType: 'achievement',
     condition: { achievementId: 'build_fortune_chaos', label: "업적 '운명의 변칙자' 달성" },
     cost: { shards: 0, seals: 0, essences: 0 },
-    description: '비대칭으로 깎은 수정의 여러 면이 청록빛과 자홍빛으로 번갈아 빛납니다.',
+    description: '휘어진 검날의 보랏빛 수정판 사이로 밝은 자주색 틈이 이어집니다.',
   },
   {
     id: 'skin_hellfire_obsidian',
@@ -344,7 +344,7 @@ const NOOP_META = {
   fieldEventsEnabled: false, contractsEnabled: false, activeContracts: [], contractRewardMult: 1,
   unlockedDifficulties: ['easy', 'normal', 'hard', 'super-hard', 'hell'],
   unlockedBossSets: ['swordsaint', 'forge', 'rootcrown', 'gatekeeper', 'maestro', 'stormray', 'crab', 'centipede'],
-  unlockedVariants: ['golden', 'big', 'fire', 'frost', 'toxic', 'swift', 'frenzy', 'split', 'shadow', 'rift', 'shield', 'gravity', 'aegis'],
+  unlockedVariants: ['golden', 'big', 'fire', 'frost', 'toxic', 'swift', 'frenzy', 'split', 'shadow', 'rift', 'shield', 'gravity'],
   lockedAbilities: [], lockedSynergies: [], lockedTiers: [],
   baseSkillCap: 4, baseSpellCap: 2, skillUpgradeMax: 5,
   unlockedTranscendentTrees: ['titan', 'resolve', 'storm', 'lance', 'skill'],
@@ -374,6 +374,7 @@ function compileMeta(state, enabled, difficulty) {
   const rDouble = rankOf('b3_double_pick', norm);
 
   const unlockedDifficulties = DEFAULT_UNLOCKED_DIFFICULTIES.slice();
+  if (rankOf('unlock_diff_easy', norm) > 0) unlockedDifficulties.unshift('easy');
   if (rankOf('unlock_diff_hard', norm) > 0) unlockedDifficulties.push('hard');
   if (rankOf('unlock_diff_superhard', norm) > 0) unlockedDifficulties.push('super-hard');
   if (rankOf('unlock_diff_hell', norm) > 0) unlockedDifficulties.push('hell');
@@ -392,7 +393,7 @@ function compileMeta(state, enabled, difficulty) {
   const unlockedVariants = [];
   if (rankOf('unlock_variant_golden', norm) > 0) unlockedVariants.push('golden');
   if (rankOf('unlock_variant_t1', norm) > 0) unlockedVariants.push('big', 'fire', 'frost', 'toxic');
-  if (rankOf('unlock_variant_t2', norm) > 0) unlockedVariants.push('swift', 'frenzy', 'split', 'shadow', 'rift', 'shield', 'gravity', 'aegis');
+  if (rankOf('unlock_variant_t2', norm) > 0) unlockedVariants.push('swift', 'frenzy', 'split', 'shadow', 'rift', 'shield', 'gravity');
 
   const lockedAbilities = [];
   if (!isUnlockActive('unlock_spells_tactical', norm)) {

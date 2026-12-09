@@ -89,6 +89,9 @@ import railRavagerUrl from './assets/pixel/enemies/617-rail-ravager-crawl.png';
 import bladedancerUnarmedUrl from './assets/pixel/enemies/618-bladedancer-unarmed.png';
 import splitterUrl from './assets/pixel/enemies/619-splitter-crystal-sheet.png';
 import sculptorWalkUrl from './assets/pixel/enemies/620-sculptor-walk.png';
+import sabreBladeUrl from './assets/pixel/enemies/711-sabre-blade.png';
+import marshalGateUrl from './assets/pixel/enemies/712-marshal-gate.png';
+import rubbleWallUrl from './assets/pixel/enemies/713-rubble-wall.png';
 
 export const enemySheetArt={
   gatekeeperMace: {url:gatekeeperMaceUrl,frames:2,duration:360,mode:'once'},
@@ -181,4 +184,7 @@ export const enemySheetArt={
   rootlet: {url:rootletUrl,frames:1,duration:0,mode:'static'},
   galewing: {url:galewingUrl,frames:1,duration:0,mode:'static'},
   railCrawler: {url:railCrawlerUrl,frames:1,duration:0,mode:'static'},
+  sabreBlade: {url:sabreBladeUrl,frames:1,duration:0,mode:'static'},
+  marshalGate: {url:marshalGateUrl,frames:1,duration:0,mode:'static'},
+  rubbleWall: {url:rubbleWallUrl,frames:1,duration:0,mode:'static'},
 };

@@ -109,7 +109,8 @@ function playerRecord(p, debuffs) {
 
 function damageSync(id, amount, now = Date.now(), brinkUntil = 0) {
   const p = playerdb.get(id);
-  if (!p || isStealthed(p, now)) return undefined;
+  // 로비 배경 영웅은 체력이 줄지 않는다.
+  if (!p || p.lobby || isStealthed(p, now)) return undefined;
   let change = rules.resolveDamage(p, Math.max(0, Number(amount) || 0), now, brinkUntil);
   const before = {
     hp: p.hp,

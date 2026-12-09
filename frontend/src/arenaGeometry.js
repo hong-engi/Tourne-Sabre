@@ -97,7 +97,7 @@ function firstCircleHit(x0,y0,x1,y1,cx,cy,r){
 }
 
 function playerHurtbox(x,y,r=25){
-  return {x,y,halfW:r*.8,halfH:r*1.12};
+  return {x,y,halfW:r*.64,halfH:r*.896};
 }
 
 function circleTouchesBox(x,y,r,box){

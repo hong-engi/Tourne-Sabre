@@ -76,7 +76,6 @@ export const VARIANTS=[
   {id:'shield',name:'방패 개체',type:'charger',summary:'고개를 느리게 돌리며, 앞쪽 90°로 들어오는 공격을 막습니다. 검을 막으면 회전 방향이 뒤집힙니다. 다른 방향의 피해도 줄여 받습니다.'},
   {id:'golden',name:'황금 개체',type:'charger',summary:'원래 공격을 한 번 하고 도망치기를 반복하다 8초 뒤 사라집니다. 잡으면 경험치를 많이 줍니다.'},
   {id:'gravity',name:'중력 개체',type:'lancer',summary:'주기적으로 주변을 끌어당긴 뒤 중심에 중력 붕괴 폭발을 일으킵니다. 처치 시에도 잠시 뒤 끌어당기는 붕괴 우물(피해 없음)을 남깁니다.'},
-  {id:'aegis',name:'연결 방벽 개체',type:'charger',summary:'주변 아군 최대 2명과 선으로 이어져 받는 피해를 크게 줄입니다. 본체가 맞거나 연결된 아군이 쓰러지면 직선 반격을 가합니다.'},
 ];
 export const BOSS_PATTERNS={
   gatekeeper:[

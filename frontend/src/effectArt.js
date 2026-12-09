@@ -333,6 +333,8 @@ import art707Url from './assets/pixel/effects/707-dominator-bind.png';
 import art708Url from './assets/pixel/effects/708-resolve-aegis.png';
 import art709Url from './assets/pixel/effects/709-gravity-pull.png';
 import art710Url from './assets/pixel/effects/710-spin-wind-wave.png';
+import playerSleepZzzUrl from './assets/pixel/effects/714-player-sleep-zzz.png';
+import stakePinMarkUrl from './assets/pixel/effects/718-stake-pin-mark.png';
 
 import frozenGardenReleaseUrl from './assets/pixel/effects/518-frozen-garden-release.png';
 import criticalMassBlastUrl from './assets/pixel/effects/519-critical-mass-detonation.png';
@@ -725,4 +727,7 @@ export const effectArt={
   art708: {url:art708Url,frames:4,cols:4,rows:1,duration:352,mode:'loop'},
   art709: {url:art709Url,frames:4,cols:4,rows:1,duration:480,mode:'loop'},
   art710: {url:art710Url,frames:4,cols:4,rows:1,duration:320,mode:'once'},
+  // 714: 0 small z appears low, 1 it rises as a big Z follows, 2 the first fades high while a new z starts low, 3 the top Z breaks into dots.
+  playerSleepZzz: {url:playerSleepZzzUrl,frames:4,cols:4,rows:1,duration:800,mode:'loop'},
+  stakePinMark: {url:stakePinMarkUrl,frames:1,duration:0,mode:'static'},
 };

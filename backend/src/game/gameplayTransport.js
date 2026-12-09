@@ -66,8 +66,15 @@ function attachGameplay(io, { reconnectGraceMs = RECONNECT_GRACE_MS, allowDpsPra
         const existing = payload && payload.rejoin ? playerdb.get(id) : null;
         const record = existing || playerdb.addSync(payload);
         socket.data.pid = record._id;
+        // 로비 배경 영웅: 실제 전투를 돌리되 기록·출발 증강·기원 축복은 남기지 않는다.
+        if (payload?.lobby) {
+          record.lobby = true;
+          // 로비 영웅은 페이지가 뽑은 스킬·주문(슬롯 제한 없이)을 들고 시작한다.
+          record.loadout = rules.validSkills(payload.loadout);
+          record.spells = (Array.isArray(payload.spells) ? payload.spells : []).filter((id, i, list) => rules.SPELLS.some(s => s.id === id) && list.indexOf(id) === i);
+        }
         if (!existing) {
-          if (!payload?.rejoin && !dps && !record.tutorial) progression.startOriginRun(record);
+          if (!payload?.rejoin && !dps && !record.tutorial && !record.lobby) progression.startOriginRun(record);
           runtime.createPveArena(record._id, record.difficulty);
           if (dps) {
             if (repeat) {
@@ -85,7 +92,7 @@ function attachGameplay(io, { reconnectGraceMs = RECONNECT_GRACE_MS, allowDpsPra
             else if (!repeat) progression.ensureOfferSync(record._id);
           } else {
             const startingAugments = rules.PVE_DIFFICULTIES[record.difficulty].startingAugments;
-            if (!record.tutorial) {
+            if (!record.tutorial && !record.lobby) {
               if (!payload.rejoin && startingAugments) record.bonusAugments = (record.bonusAugments || 0) + startingAugments;
               if (startingAugments || record.originBlessings.includes('originSpecialist')) {
                 progression.ensureOfferSync(record._id);
@@ -128,6 +135,9 @@ function attachGameplay(io, { reconnectGraceMs = RECONNECT_GRACE_MS, allowDpsPra
           socket.emit('player:missing');
         }
         return;
+      }
+      if (known.lobby && payload.lobbyView && Number.isFinite(payload.lobbyView.hx) && Number.isFinite(payload.lobbyView.hy)) {
+        known.lobbyView = {hx: Math.min(4000, Math.max(100, payload.lobbyView.hx)), hy: Math.min(4000, Math.max(100, payload.lobbyView.hy))};
       }
       const beforeOffer = known.augmentOffer;
       const row = progression.syncSync(payload);
