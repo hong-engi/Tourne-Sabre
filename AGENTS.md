@@ -26,7 +26,7 @@
 | 이펙트 / 픽셀 아트·새 콘텐츠 스프라이트 | [이펙트](docs/EFFECT_DESIGN.md) / [이미지 Web UI와 등록](docs/IMAGE_PROCESSING_WORKFLOW.md)부터 읽고 [픽셀 아트](docs/PIXEL_ART_WORKFLOW.md)를 따른다. ImageGen은 명시 요청 시에만 사용한다. |
 | Gemini 프롬프트·첨부 | [Gemini 전달 절차](docs/GEMINI_PROMPT.md). 코딩 외 분석·기획·밸런스·리뷰를 Gemini에 맡길 수 있으면 제안한다. |
 | 통계·스코어보드 | [운영 명령](docs/OPERATIONS.md) |
-| 배포 요청 / 배포판 접속·동작 장애 | [배포 절차](docs/DEPLOY.md#배포-절차-scriptsdeployjs) / [배포 사이트 점검](docs/DEPLOY.md#배포-사이트-점검) |
+| 푸시·배포 요청 / 배포판 접속·동작 장애 | [푸시 및 배포 체크리스트](docs/DEPLOY.md#푸시-및-배포-체크리스트-haiku-서브에이전트용)(Haiku 위임 가능) / [배포 사이트 점검](docs/DEPLOY.md#배포-사이트-점검) |
 
 ## 커밋·배포·세션
 

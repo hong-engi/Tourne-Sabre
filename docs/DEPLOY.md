@@ -87,6 +87,40 @@ Tourne-Sabre serves the browser game, Lab API, and historical scoreboard from on
 
 배포 뒤에는 새 번들이 올라올 때까지(최대 20분) 기다린 다음, 배포 사이트에서도 `/healthz`와 4번 검사를 다시 한다. 점검 중 하나라도 실패하면 `release`는 건드리지 않는다.
 
+### 푸시 및 배포 체크리스트 (Haiku 서브에이전트용)
+
+사용자가 "푸시 및 배포"를 요청하면 아래를 순서대로 실행한다. 모든 명령은 저장소 루트(`/Users/stonegi/git/Tourne-Sabre`)에서 실행하고, 판단이 필요한 곳은 **멈춤 조건**에 따라 메인 세션에 보고한다. 임의로 건너뛰거나 다른 방법(`git push origin release`, `--force` 등)을 쓰지 않는다.
+
+1. **현재 상태 확인**: `git status --short`, `git log origin/main..HEAD --oneline`. 미커밋 변경(새 파일 `??` 포함)과 미푸시 커밋을 모두 파악한다. `.env.local`, 자격 증명, `backend/node_modules/` 변경이 보이면 **멈추고 보고**한다.
+2. **버전 단계 판정**: `frontend/VERSION_HISTORY.md`의 `## 미출시` 항목을 읽는다. 항목이 없으면 `git diff`로 변경을 보고 `- [단계] 한 줄`(플레이어 말투, 게임에 안 드러나면 `[내부]`)을 직접 추가한다.
+   - `[리비전]`(이펙트·UI 미세 조정) → `gameRevision`만 +1 (`0.7.17` → `0.7.17.1`).
+   - `[패치]`(국소 버그 수정, 작은 기능, 소폭 수치) → 패치 +1 (`0.7.17` → `0.7.18`). 사용자에게 묻지 않는다.
+   - `[마이너]`·`[메이저]` 또는 출시 단계 전환 → **멈추고** 목표 버전을 사용자에게 확인한다. 사용자가 이미 정한 버전이 있으면 그대로 쓴다.
+   - 여러 단계가 섞이면 가장 높은 단계를 따른다.
+3. **버전 기록 정리**: `## 미출시` 아래 항목을 새 `## v<버전>` 제목(예: `## v0.7.18`) 밑으로 옮긴다. 항목 앞의 `[단계]` 표시는 지우고 `[내부]` 항목은 삭제한다. 위에는 **빈 `## 미출시`**를 남긴다. 결과 모양:
+   ```
+   ## 미출시
+
+   ## v0.7.18
+
+   - 변경 내용...
+   ```
+4. **버전 반영**: `npm run version:sync --prefix frontend`. `frontend/package.json`, `frontend/package-lock.json`, `frontend/src/version.js`가 바뀐다.
+5. **색인 갱신**(코드 파일을 추가·삭제했거나 용도를 바꾼 경우만): `tools/codeindex/descriptions.json`에 새 파일 설명을 추가하고 `node tools/codeindex/build.js`.
+6. **프런트 빌드 확인**(프런트·공유 코드·빌드 입력이 바뀐 경우, 의심스러우면 항상): `node scripts/run-logged.js frontend-build`. 마지막 줄의 `exit 0`을 확인한다. `exit 0`이 아니면 **멈추고** 로그 경로(`output/run-logs/...`)와 오류 줄을 보고한다. "경고 있음"은 종료 코드가 0이면 정상이다. 자동 테스트는 사용자가 요청하지 않으면 돌리지 않는다.
+7. **커밋**: 변경된 경로를 지정해 추가한다(예: `git add backend/src frontend/VERSION_HISTORY.md frontend/package.json frontend/package-lock.json frontend/src tools`, 새 파일 포함). 추가 전에 `git status --short`로 시크릿·`output/` 로그가 섞이지 않았는지 본다. 커밋 제목은 `v<버전>: <한 줄 요약>`, 본문 끝에 시스템이 지정한 `Co-Authored-By` 줄을 붙인다. 커밋 후 `git status --short`가 비어 있어야 한다.
+8. **푸시**: `node scripts/run-logged.js push-main`. 마지막 줄이 `[push-main] exit 0`이어야 한다. 실패하면 **멈추고** 보고한다.
+9. **배포 실행**: 5~20분 걸리므로 Bash 도구의 `run_in_background: true`로 실행하고 완료 알림이 올 때까지 기다린다(대기 중 `sleep`·반복 조회 금지).
+   ```
+   node scripts/deploy.js > <스크래치>/deploy.log 2>&1; echo exit $?; tail -25 <스크래치>/deploy.log
+   ```
+   `release`에 직접 푸시하지 않는다.
+10. **결과 판독**: 로그에서 점검 4단계(CommonJS 검사, 프런트 빌드, 서버 기동·`/healthz`·메인 번들, 헤드리스 Chrome 로비)와 배포 후 새 번들 확인·`/healthz`·로비 재확인이 통과했는지 본다. 점검이 실패하면 `release`는 건드리지 않은 상태다. **멈추고** 실패 단계와 오류 줄을 보고한다(원인 수정은 메인 세션).
+11. **사이트 확인**: `node scripts/deploy.js --verify`로 https://tourne-sabre-sg.onrender.com/ 을 확인하고, 내장 브라우저(`mcp__Claude_Browser__*`)로 사이트를 열어 로비 제목(`lobby-title`)이 보이는지 본다.
+12. **보고**: 한국어로 짧게. 배포 버전, 커밋 해시(`git rev-parse --short HEAD`), 새 번들 이름, 점검·사이트 확인 결과, 로그 경로를 적는다. 하지 않은 단계는 이유와 함께 밝힌다.
+
+**멈춤 조건 요약**: 시크릿·`backend/node_modules/` 변경 / 마이너 이상 버전 판단 / 빌드·푸시·점검 실패 / `git push` 거부(원격이 앞섬: `git pull --rebase`는 하지 말고 보고) / 예상 밖 파일이 커밋 대상에 섞임. 어느 경우에도 `--force`, `--no-verify`, `release` 직접 푸시를 쓰지 않는다.
+
 ### 빌드·푸시 로그
 
 프런트 빌드, `push-main`, 배포 중 CommonJS 검사·프런트 빌드·`release` 푸시는 원본 출력을 `output/run-logs/`에 실행별로 저장한다. 터미널에는 종료 코드, 실행 시간, 로그 경로를 표시하고, 실패하면 마지막 진단 줄을 덧붙인다. 추가 정보가 필요하면 출력된 경로에서 오류를 검색한다. 배포 스크립트가 새 번들을 기다리는 동안에는 완료나 오류를 받은 뒤 확인한다.
