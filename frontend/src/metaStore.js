@@ -27,6 +27,7 @@ const {
   evaluateLifetimeAchievements,
   applyClaimAchievement,
   applyClaimAllAchievements,
+  getClaimedAchievementSkins,
   getUnclaimedCount: calcUnclaimedCount,
 } = require('./achievements');
 const { getCoins, addCoins, spendCoins, bindCoinAccount } = require('./coins');
@@ -50,6 +51,7 @@ const ACCOUNT_PATH = process.env.NODE_ENV === 'development' ? '/api/account' : '
 let accountId = null;
 let flushing = null;
 const syncingBossDefeats = new Set();
+const syncingAchievements = new Map();
 let lastRunNewAchievements = [];
 
 const walletCacheKey = id => 'tourne-sabre-wallet:' + id;
@@ -113,9 +115,12 @@ function writeWallet(wallet, earned = false, delta = null) {
 
 function getMetaState() {
   const saved = readJson(accountId ? metaCacheKey(accountId) : META_KEY);
-  return normalizeMetaState(localUnlockMode
-    ? Object.assign({}, saved, { ranks: localRanks, ownedSkins: localSkins })
-    : saved);
+  if (localUnlockMode) return normalizeMetaState(Object.assign({}, saved, { ranks: localRanks, ownedSkins: localSkins }));
+  if (accountId) return normalizeMetaState(saved);
+  const owned = saved && Array.isArray(saved.ownedSkins) ? saved.ownedSkins : [];
+  return normalizeMetaState(Object.assign({}, saved, {
+    ownedSkins: owned.concat(getClaimedAchievementSkins(readJson(ACH_KEY))),
+  }));
 }
 
 function writeMetaState(state) {
@@ -284,7 +289,7 @@ function bindMetaAccount(account) {
       const hasGuest = Object.keys(guestAch.unlocked).length > 0 || guestAch.counters.totalKills > 0 || guestAch.counters.totalBossKills > 0;
       if (hasGuest && typeof fetch === 'function') {
         writeJson(ACH_KEY, emptyAchievementState());
-        postAccountMeta('/achievements/merge-guest', 'POST', { guestAchievementState: guestAch });
+        syncAchievements('/achievements/merge-guest', { guestAchievementState: guestAch });
       }
     }
   }
@@ -333,6 +338,21 @@ function postAccountMeta(path, method, payload) {
     }
     return res.ok && accountId === id ? result : null;
   }).catch(() => null);
+}
+
+function syncAchievements(path, payload) {
+  const id = accountId;
+  const pending = Promise.all([syncingAchievements.get(id), postAccountMeta(path, 'POST', payload)]).then(() => {
+    if (syncingAchievements.get(id) === pending) syncingAchievements.delete(id);
+  });
+  syncingAchievements.set(id, pending);
+}
+
+async function claimAccountAchievements(path, payload) {
+  const id = accountId;
+  await syncingAchievements.get(id);
+  if (accountId !== id) return null;
+  return postAccountMeta(path, 'POST', payload);
 }
 
 // In almighty mode a signed-in account is first credited the cost, so the server's balance check passes and nets to zero.
@@ -545,50 +565,39 @@ function recordRunForAchievements(summary) {
   lastRunNewAchievements = newly;
   writeAchievementState(lifeEval.state);
   if (accountId) {
-    postAccountMeta('/achievements/sync-run', 'POST', { runId: runId, summary: summary });
+    syncAchievements('/achievements/sync-run', { runId: runId, summary: summary });
   }
   return newly;
 }
 
-function claimAchievement(id) {
-  const ach = getAchievementState();
-  const meta = getMetaState();
-  const res = applyClaimAchievement(id, ach, meta);
-  if (!res) return null;
+function saveGuestAchievementClaim(res) {
   writeAchievementState(res.achState);
   writeMetaState(res.metaState);
-  if (!accountId) {
-    const w = readWallet();
-    writeWallet({
-      shards: w.shards + res.reward.shards,
-      seals: w.seals + res.reward.seals,
-      essences: w.essences + res.reward.essences,
-    }, true, res.reward);
-    if (res.reward.coins > 0) addCoins(res.reward.coins);
-  } else {
-    postAccountMeta('/achievements/claim', 'POST', { achievementId: id });
+  const w = readWallet();
+  writeWallet({
+    shards: w.shards + res.reward.shards,
+    seals: w.seals + res.reward.seals,
+    essences: w.essences + res.reward.essences,
+  }, true, res.reward);
+  if (res.reward.coins > 0) addCoins(res.reward.coins);
+}
+
+async function claimAchievement(id) {
+  if (accountId) {
+    const res = await claimAccountAchievements('/achievements/claim', { achievementId: id });
+    return res ? res.reward : null;
   }
+  const res = applyClaimAchievement(id, getAchievementState(), getMetaState());
+  if (!res) return null;
+  saveGuestAchievementClaim(res);
   return res.reward;
 }
 
-function claimAllAchievements() {
-  const ach = getAchievementState();
-  const meta = getMetaState();
-  const res = applyClaimAllAchievements(ach, meta);
+async function claimAllAchievements() {
+  if (accountId) return claimAccountAchievements('/achievements/claim-all', {});
+  const res = applyClaimAllAchievements(getAchievementState(), getMetaState());
   if (!res.claimedIds.length) return null;
-  writeAchievementState(res.achState);
-  writeMetaState(res.metaState);
-  if (!accountId) {
-    const w = readWallet();
-    writeWallet({
-      shards: w.shards + res.reward.shards,
-      seals: w.seals + res.reward.seals,
-      essences: w.essences + res.reward.essences,
-    }, true, res.reward);
-    if (res.reward.coins > 0) addCoins(res.reward.coins);
-  } else {
-    postAccountMeta('/achievements/claim-all', 'POST', {});
-  }
+  saveGuestAchievementClaim(res);
   return res;
 }
 

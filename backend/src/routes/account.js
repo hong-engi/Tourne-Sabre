@@ -18,14 +18,13 @@ const {
   ACHIEVEMENT_MAP,
   ACHIEVEMENT_TITLE_MAP,
   ACHIEVEMENT_BADGE_MAP,
-  normalizeAchievementState,
   migrateLegacyFirstKills,
   applyRunCountersToLifetime,
   evaluateRunAchievements,
   evaluateLifetimeAchievements,
-  canClaimAchievement,
   applyClaimAchievement,
   applyClaimAllAchievements,
+  getClaimedAchievementSkins,
   computeUnlockedBadges,
   getUnlockedTitles,
   mergeGuestAchievements,
@@ -72,18 +71,44 @@ function tokenHash(token) {
 
 function accountMetaState(account) {
   const meta = account.metaState || {};
-  if (!account.secretSwordSkins?.length && !account.secretUnlockAll) return normalizeMetaState(meta);
   const owned = Array.isArray(meta.ownedSkins) ? meta.ownedSkins : [];
   const ranks = account.secretUnlockAll
     ? Object.fromEntries(META_NODES.map(node => [node.id, node.maxRank]))
     : meta.ranks;
-  return normalizeMetaState({ ...meta, ranks, ownedSkins: owned.concat(account.secretSwordSkins || []) });
+  const achievementSkins = getClaimedAchievementSkins(account.achievementState);
+  return normalizeMetaState({ ...meta, ranks, ownedSkins: owned.concat(achievementSkins, account.secretSwordSkins || []) });
+}
+
+function accountAchievementState(account, meta = accountMetaState(account)) {
+  return evaluateLifetimeAchievements(migrateLegacyFirstKills(account.achievementState, meta), meta);
+}
+
+async function updateAccountAchievements(account, apply) {
+  for (let attempt = 0; account && attempt < 5; attempt++) {
+    const { update, filter, ...result } = apply(account);
+    if (!update) return { account, ...result };
+    const saved = await Account.findOneAndUpdate({
+      _id: account._id,
+      achievementState: { $eq: account.achievementState ?? null },
+      ...filter,
+    }, update, { new: true }).lean();
+    if (saved) return { account: saved, ...result };
+    account = await Account.findById(account._id).lean();
+  }
+  return { account, conflict: true };
+}
+
+function saveLifetimeAchievements(account) {
+  return updateAccountAchievements(account, current => {
+    const { state, newlyUnlocked } = accountAchievementState(current, normalizeMetaState(current.metaState));
+    return { update: newlyUnlocked.length ? { $set: { achievementState: state } } : null };
+  });
 }
 
 function publicAccount(account) {
   if (!account) return null;
   const normMeta = accountMetaState(account);
-  const normAch = migrateLegacyFirstKills(normalizeAchievementState(account.achievementState), normMeta);
+  const { state: normAch } = accountAchievementState(account, normMeta);
   return {
     id: account._id,
     nickname: account.nickname ?? null,
@@ -278,13 +303,8 @@ function accountRoutes({ clientId = process.env.GOOGLE_CLIENT_ID, origin = proce
       const latest = await Account.findById(session.accountId).lean();
       return latest ? res.status(409).json({ account: publicAccount(latest) }) : res.status(401).end();
     }
-    const curAch = migrateLegacyFirstKills(normalizeAchievementState(updated.achievementState), normalizeMetaState(updated.metaState));
-    const evalRes = evaluateLifetimeAchievements(curAch, updated.metaState);
-    if (evalRes.newlyUnlocked.length) {
-      const saved = await Account.findByIdAndUpdate(session.accountId, { $set: { achievementState: evalRes.state } }, { new: true }).lean();
-      return res.json({ account: publicAccount(saved || updated) });
-    }
-    res.json({ account: publicAccount(updated) });
+    const saved = await saveLifetimeAchievements(updated);
+    res.json({ account: publicAccount(saved.account) });
   }));
 
   router.post('/meta/respec', run(async (req, res) => {
@@ -426,19 +446,13 @@ function accountRoutes({ clientId = process.env.GOOGLE_CLIENT_ID, origin = proce
     const existing = await Account.findById(session.accountId).lean();
     if (!existing) return res.status(401).end();
     const normMeta = normalizeMetaState(existing.metaState);
-    if (normMeta.defeatedBosses.indexOf(bossType) < 0) normMeta.defeatedBosses.push(bossType);
-    const metaUpdate = existing.metaState && typeof existing.metaState === 'object'
-      ? { $addToSet: { 'metaState.defeatedBosses': bossType } }
-      : { $set: { metaState: normMeta } };
+    const metaUpdate = existing.metaState === null
+      ? { $set: { metaState: { ...normMeta, defeatedBosses: [bossType] } } }
+      : { $addToSet: { 'metaState.defeatedBosses': bossType } };
     const updated = await Account.findByIdAndUpdate(session.accountId, metaUpdate, { new: true }).lean();
     if (!updated) return res.status(401).end();
-    const curAch = migrateLegacyFirstKills(normalizeAchievementState(updated.achievementState), normalizeMetaState(updated.metaState));
-    const evalRes = evaluateLifetimeAchievements(curAch, updated.metaState);
-    if (evalRes.newlyUnlocked.length) {
-      const saved = await Account.findByIdAndUpdate(session.accountId, { $set: { achievementState: evalRes.state } }, { new: true }).lean();
-      return res.json({ account: publicAccount(saved || updated) });
-    }
-    res.json({ account: publicAccount(updated) });
+    const saved = await saveLifetimeAchievements(updated);
+    res.json({ account: publicAccount(saved.account) });
   }));
 
   router.post('/achievements/sync-run', run(async (req, res) => {
@@ -453,108 +467,75 @@ function accountRoutes({ clientId = process.env.GOOGLE_CLIENT_ID, origin = proce
     const summary = req.body?.summary;
     const existing = await Account.findById(session.accountId).lean();
     if (!existing) return res.status(401).end();
-    const normMeta = normalizeMetaState(existing.metaState);
-    const check = validateRunSummaryForAchievements(summary, normMeta);
-    if (!check.ok) return res.status(400).json({ error: check.reason });
+    const result = await updateAccountAchievements(existing, account => {
+      const normMeta = normalizeMetaState(account.metaState);
+      const check = validateRunSummaryForAchievements(summary, normMeta);
+      if (!check.ok) return { error: check.reason };
 
-    const bossTypes = Array.isArray(summary?.ach?.bossEncounters?.types) ? summary.ach.bossEncounters.types : [];
-    let metaChanged = false;
-    for (let i = 0; i < bossTypes.length; i++) {
-      const bt = typeof bossTypes[i] === 'string' ? bossTypes[i] : '';
-      if (bt && FIRST_KILL_BOSSES.indexOf(bt) >= 0 && normMeta.defeatedBosses.indexOf(bt) < 0) {
-        normMeta.defeatedBosses.push(bt);
-        metaChanged = true;
+      const runId = String(req.body?.runId || summary.runId || '');
+      let ach = migrateLegacyFirstKills(account.achievementState, normMeta);
+      if (runId && ach.processedRunIds.includes(runId)) return { newlyUnlocked: [] };
+      if (runId) ach.processedRunIds.push(runId);
+
+      const bossTypes = Array.isArray(summary.ach?.bossEncounters?.types) ? summary.ach.bossEncounters.types : [];
+      const newBosses = [...new Set(bossTypes.filter(id => FIRST_KILL_BOSSES.includes(id) && !normMeta.defeatedBosses.includes(id)))];
+      normMeta.defeatedBosses.push(...newBosses);
+      ach = applyRunCountersToLifetime(summary, ach);
+      const runEval = evaluateRunAchievements(summary, ach, normMeta);
+      const lifeEval = evaluateLifetimeAchievements(runEval.state, normMeta);
+      const update = { $set: { achievementState: lifeEval.state } };
+      let filter;
+      if (newBosses.length && account.metaState === null) {
+        filter = { metaState: { $type: 'null' } };
+        update.$set.metaState = normMeta;
+      } else if (newBosses.length) {
+        update.$addToSet = { 'metaState.defeatedBosses': { $each: newBosses } };
       }
-    }
-
-    let ach = migrateLegacyFirstKills(normalizeAchievementState(existing.achievementState), normMeta);
-    const runId = String(req.body?.runId || summary.runId || '');
-    if (runId && ach.processedRunIds.indexOf(runId) >= 0) {
-      return res.json({ account: publicAccount(existing), newlyUnlocked: [] });
-    }
-    if (runId) {
-      ach.processedRunIds.push(runId);
-      if (ach.processedRunIds.length > 30) ach.processedRunIds.splice(0, ach.processedRunIds.length - 30);
-    }
-    ach = applyRunCountersToLifetime(summary, ach);
-    const runEval = evaluateRunAchievements(summary, ach, normMeta);
-    const lifeEval = evaluateLifetimeAchievements(runEval.state, normMeta);
-    const newlyUnlocked = runEval.newlyUnlocked.concat(lifeEval.newlyUnlocked);
-    const setFields = { achievementState: lifeEval.state };
-    if (metaChanged) {
-      if (existing.metaState && typeof existing.metaState === 'object') setFields['metaState.defeatedBosses'] = normMeta.defeatedBosses;
-      else setFields.metaState = normMeta;
-    }
-    const updated = await Account.findByIdAndUpdate(
-      session.accountId,
-      { $set: setFields },
-      { new: true },
-    ).lean();
-    res.json({ account: publicAccount(updated || existing), newlyUnlocked });
+      return { update, filter, newlyUnlocked: runEval.newlyUnlocked.concat(lifeEval.newlyUnlocked) };
+    });
+    if (!result.account) return res.status(401).end();
+    if (result.error) return res.status(400).json({ error: result.error });
+    const account = publicAccount(result.account);
+    if (result.conflict) return res.status(409).json({ account });
+    res.json({ account, newlyUnlocked: result.newlyUnlocked });
   }));
 
-  router.post('/achievements/claim', run(async (req, res) => {
-    const session = await currentSession(req);
-    if (!session) return res.status(401).end();
-    if (session.accountId !== req.body?.accountId) return res.status(409).end();
-    const achievementId = typeof req.body?.achievementId === 'string' ? req.body.achievementId : '';
-    if (!ACHIEVEMENT_MAP[achievementId]) return res.status(400).end();
+  function claimAchievements(all) {
+    return run(async (req, res) => {
+      const session = await currentSession(req);
+      if (!session) return res.status(401).end();
+      if (session.accountId !== req.body?.accountId) return res.status(409).end();
+      const id = req.body?.achievementId;
+      if (!all && (typeof id !== 'string' || !Object.hasOwn(ACHIEVEMENT_MAP, id))) return res.status(400).end();
 
-    const existing = await Account.findById(session.accountId).lean();
-    if (!existing) return res.status(401).end();
-    const normMeta = normalizeMetaState(existing.metaState);
-    const normAch = migrateLegacyFirstKills(normalizeAchievementState(existing.achievementState), normMeta);
-    if (!canClaimAchievement(achievementId, normAch)) return res.status(400).end();
-    const applied = applyClaimAchievement(achievementId, normAch, normMeta);
-    if (!applied) return res.status(400).end();
+      const existing = await Account.findById(session.accountId).lean();
+      const result = await updateAccountAchievements(existing, account => {
+        const meta = accountMetaState(account);
+        const { state: ach } = accountAchievementState(account, meta);
+        const applied = all ? applyClaimAllAchievements(ach, meta) : applyClaimAchievement(id, ach, meta);
+        if (!applied) return { invalid: true };
+        const claimedIds = all ? applied.claimedIds : [id];
+        const { reward } = applied;
+        if (!claimedIds.length) return { claimedIds, reward };
 
-    const inc = {};
-    if (applied.reward.shards) inc.shards = applied.reward.shards;
-    if (applied.reward.seals) inc.seals = applied.reward.seals;
-    if (applied.reward.essences) inc.essences = applied.reward.essences;
-    if (applied.reward.coins) inc.coins = applied.reward.coins;
-    const update = {
-      ...(Object.keys(inc).length ? { $inc: inc } : {}),
-      $set: { achievementState: applied.achState, 'metaState.ownedSkins': applied.metaState.ownedSkins },
-    };
-    const updated = await Account.findOneAndUpdate(
-      { _id: session.accountId, 'achievementState.claimed': { $ne: achievementId } },
-      update,
-      { new: true },
-    ).lean();
-    if (!updated) return res.status(409).end();
-    res.json({ account: publicAccount(updated), reward: applied.reward });
-  }));
+        const inc = {};
+        for (const currency of ['shards', 'seals', 'essences', 'coins']) {
+          if (reward[currency]) inc[currency] = reward[currency];
+        }
+        const update = { $set: { achievementState: applied.achState } };
+        if (Object.keys(inc).length) update.$inc = inc;
+        return { update, claimedIds, reward };
+      });
+      if (!result.account) return res.status(401).end();
+      const account = publicAccount(result.account);
+      if (result.conflict) return res.status(409).json({ account });
+      if (result.invalid) return res.status(400).json({ account });
+      res.json({ account, claimedIds: result.claimedIds, reward: result.reward });
+    });
+  }
 
-  router.post('/achievements/claim-all', run(async (req, res) => {
-    const session = await currentSession(req);
-    if (!session) return res.status(401).end();
-    if (session.accountId !== req.body?.accountId) return res.status(409).end();
-
-    const existing = await Account.findById(session.accountId).lean();
-    if (!existing) return res.status(401).end();
-    const normMeta = normalizeMetaState(existing.metaState);
-    const normAch = migrateLegacyFirstKills(normalizeAchievementState(existing.achievementState), normMeta);
-    const applied = applyClaimAllAchievements(normAch, normMeta);
-    if (!applied.claimedIds.length) {
-      return res.json({ account: publicAccount(existing), claimedIds: [], reward: applied.reward });
-    }
-    const inc = {};
-    if (applied.reward.shards) inc.shards = applied.reward.shards;
-    if (applied.reward.seals) inc.seals = applied.reward.seals;
-    if (applied.reward.essences) inc.essences = applied.reward.essences;
-    if (applied.reward.coins) inc.coins = applied.reward.coins;
-    const updated = await Account.findOneAndUpdate(
-      { _id: session.accountId, 'achievementState.claimed': { $nin: applied.claimedIds } },
-      {
-        ...(Object.keys(inc).length ? { $inc: inc } : {}),
-        $set: { achievementState: applied.achState, 'metaState.ownedSkins': applied.metaState.ownedSkins },
-      },
-      { new: true },
-    ).lean();
-    if (!updated) return res.status(409).end();
-    res.json({ account: publicAccount(updated), claimedIds: applied.claimedIds, reward: applied.reward });
-  }));
+  router.post('/achievements/claim', claimAchievements(false));
+  router.post('/achievements/claim-all', claimAchievements(true));
 
   router.put('/achievements/preferences', run(async (req, res) => {
     const session = await currentSession(req);
@@ -563,8 +544,7 @@ function accountRoutes({ clientId = process.env.GOOGLE_CLIENT_ID, origin = proce
     const existing = await Account.findById(session.accountId).lean();
     if (!existing) return res.status(401).end();
 
-    const normMeta = normalizeMetaState(existing.metaState);
-    const normAch = migrateLegacyFirstKills(normalizeAchievementState(existing.achievementState), normMeta);
+    const { state: normAch } = accountAchievementState(existing);
     const unlockedTitles = getUnlockedTitles(normAch);
     const unlockedBadges = computeUnlockedBadges(normAch);
 
@@ -586,19 +566,22 @@ function accountRoutes({ clientId = process.env.GOOGLE_CLIENT_ID, origin = proce
     if (!session) return res.status(401).end();
     if (session.accountId !== req.body?.accountId) return res.status(409).end();
     const existing = await Account.findById(session.accountId).lean();
-    if (!existing) return res.status(401).end();
-    if (existing.achievementGuestMerged) return res.json({ account: publicAccount(existing), merged: false });
-
-    const normMeta = normalizeMetaState(existing.metaState);
-    const curAch = migrateLegacyFirstKills(normalizeAchievementState(existing.achievementState), normMeta);
-    const merged = mergeGuestAchievements(curAch, req.body?.guestAchievementState);
-    const evalRes = evaluateLifetimeAchievements(merged, normMeta);
-    const updated = await Account.findOneAndUpdate(
-      { _id: session.accountId, achievementGuestMerged: { $ne: true } },
-      { $set: { achievementState: evalRes.state, achievementGuestMerged: true } },
-      { new: true },
-    ).lean();
-    res.json({ account: publicAccount(updated || existing), merged: !!updated });
+    const result = await updateAccountAchievements(existing, account => {
+      if (account.achievementGuestMerged) return { merged: false };
+      const normMeta = normalizeMetaState(account.metaState);
+      const curAch = migrateLegacyFirstKills(account.achievementState, normMeta);
+      const merged = mergeGuestAchievements(curAch, req.body?.guestAchievementState);
+      const evalRes = evaluateLifetimeAchievements(merged, normMeta);
+      return {
+        filter: { achievementGuestMerged: { $ne: true } },
+        update: { $set: { achievementState: evalRes.state, achievementGuestMerged: true } },
+        merged: true,
+      };
+    });
+    if (!result.account) return res.status(401).end();
+    const account = publicAccount(result.account);
+    if (result.conflict) return res.status(409).json({ account });
+    res.json({ account, merged: result.merged });
   }));
 
   router.post('/logout', run(async (req, res) => {

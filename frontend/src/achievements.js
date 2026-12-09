@@ -2214,6 +2214,12 @@ function applyClaimAllAchievements(achState, metaState) {
   };
 }
 
+function getClaimedAchievementSkins(achState) {
+  return normalizeAchievementState(achState).claimed
+    .map(id => ACHIEVEMENT_MAP[id].reward?.skinId)
+    .filter(Boolean);
+}
+
 function getUnclaimedCount(achState) {
   const norm = normalizeAchievementState(achState);
   const uKeys = Object.keys(norm.unlocked);
@@ -2327,6 +2333,7 @@ module.exports = {
   applyClaimAchievement: applyClaimAchievement,
   applyClaimAllAchievements: applyClaimAllAchievements,
   getUnclaimedCount: getUnclaimedCount,
+  getClaimedAchievementSkins: getClaimedAchievementSkins,
   computeUnlockedBadges: computeUnlockedBadges,
   getUnlockedTitles: getUnlockedTitles,
   mergeGuestAchievements: mergeGuestAchievements,

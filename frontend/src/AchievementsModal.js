@@ -97,9 +97,12 @@ export function AchievementsDockButton({ active = false, onSelect }) {
 export function AchievementsModal({ open, onClose, embedded = false }) {
   const [achState, setAchState] = useState(() => getAchievementState());
   const [tab, setTab] = useState('all');
+  const [claiming, setClaiming] = useState(false);
+  const [claimFailed, setClaimFailed] = useState(false);
 
   useEffect(() => {
     if (!open) return undefined;
+    setClaimFailed(false);
     setAchState(getAchievementState());
     return subscribeMeta(snap => {
       if (snap.achievementState) setAchState(snap.achievementState);
@@ -119,6 +122,18 @@ export function AchievementsModal({ open, onClose, embedded = false }) {
   }, [open, onClose]);
 
   if (!open) return null;
+
+  async function handleClaim(id) {
+    setClaiming(true);
+    setClaimFailed(false);
+    try {
+      const reward = id ? await claimAchievement(id) : (await claimAllAchievements())?.reward;
+      if (reward) showClaimedRewardShower(reward);
+      else setClaimFailed(true);
+    } finally {
+      setClaiming(false);
+    }
+  }
 
   const unlockedMap = achState.unlocked || {};
   const claimedList = achState.claimed || [];
@@ -161,12 +176,13 @@ export function AchievementsModal({ open, onClose, embedded = false }) {
             <button
               type="button"
               className={`ach-claim-all-btn${unclaimedCount > 0 ? ' is-ready' : ''}`}
-              disabled={unclaimedCount <= 0}
-              onClick={() => showClaimedRewardShower(claimAllAchievements()?.reward)}
+              disabled={claiming || unclaimedCount <= 0}
+              onClick={() => handleClaim()}
             >
               모두 수령{unclaimedCount > 0 ? ` (${unclaimedCount})` : ''}
             </button>
           </div>
+          {claimFailed && <span role="alert">보상 수령을 완료하지 못했습니다.</span>}
         </header>
 
         <div className="ach-equip-bar">
@@ -264,7 +280,7 @@ export function AchievementsModal({ open, onClose, embedded = false }) {
                     </div>
                     <div className="ach-card-status">
                       {unlocked && !claimed && (
-                        <button type="button" className="ach-claim-btn" onClick={() => showClaimedRewardShower(claimAchievement(a.id))}>수령</button>
+                        <button type="button" className="ach-claim-btn" disabled={claiming} onClick={() => handleClaim(a.id)}>수령</button>
                       )}
                       {claimed && <span className="ach-claimed-label">수령 완료</span>}
                       {!unlocked && <span className="ach-locked-label">미달성</span>}
