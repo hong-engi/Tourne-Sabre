@@ -2159,7 +2159,7 @@ class EnemyArena {
       e.fieldSlowed=areaSlow*arenaSpeed<1;
       const moveScale=(e.moveScale??1)*(this.enemyMoveScale??1)*(this.pveRules.enemySpeed??1);
       const rawSlow=areaSlow*(now<(e.exhaustUntil||0)?spellDefs.exhaust.slow:1)*this.skillSpeedFactor(e,now)*arenaSpeed*moveScale;
-      const slow=e.plate>0&&rawSlow<1?1-(1-rawSlow)*(1-(CONTRACT_FX.steelArmor.slowResist||0)):rawSlow;
+      const slow=e.plate>0&&rawSlow<1?1-(1-rawSlow)*(1-(contracts.CONTRACT_FX.steelArmor.slowResist||0)):rawSlow;
       const speedScale=(e.speedScale||1)*slow*this.variantSpeed(e,now)*(hasted.has(e.id)?1.3:1)*this.pace(e,dist),base=TYPES[e.type].speed*speedScale;
       e.hasted=hasted.has(e.id);
       if (e.hasted) {
@@ -2369,7 +2369,7 @@ class EnemyArena {
       e.pushVx=pushX*decay;e.pushVy=pushY*decay;
       // Integrate the decaying impulse over the whole tick; keep the velocity
       // at the tick's end in snapshots for client interpolation/extrapolation.
-      const plateKnock=e.plate>0?(1-(CONTRACT_FX.steelArmor.knockResist||0)):1;
+      const plateKnock=e.plate>0?(1-(contracts.CONTRACT_FX.steelArmor.knockResist||0)):1;
       const pushStep=(1-decay)/PUSH_DRAG*(arena?arena.knock:1)*pushScale*plateKnock;
       if(e.type==='segment'){e.pushVx=0;e.pushVy=0;return;}
       if(e.type==='bomber'&&e.phase==='fuse'){

@@ -102,6 +102,20 @@ test('in-memory progression preserves physics ledger corrections, offers, choice
   assert.ok(healed && hot, 'heal-over-time started');
 });
 
+test('Origin Specialist accepts a starting skill and applies the blessing to it', () => {
+  const p = playerdb.addSync({ id: 'specialist', hp: 100 });
+  p.originBlessings = ['originSpecialist'];
+  const offer = progression.ensureOfferSync(p._id).augmentOffer;
+  assert.equal(offer.originSpecialist, true);
+  const option = offer.options[0];
+  const skill = option.slice(rules.LEARN_PREFIX.length);
+
+  const chosen = progression.chooseSync(p._id, option);
+  assert.deepEqual(chosen.loadout, [skill]);
+  assert.equal(rules.modifiers(chosen.augments).originSpecialistSkill, skill);
+  assert.equal(chosen.augmentOffer, null);
+});
+
 test('shield break is reported only when damage depletes a live shield', () => {
   const p = playerdb.addSync({ id: 'p1', hp: 100 });
   Object.assign(p, { shield: 20, shieldUntil: 2000 });

@@ -1041,12 +1041,14 @@ function offerOptionAvailable(owned,loadout,id,ability,metaArg) {
   if (id===GAMBLER_HIDDEN_ID) return (owned||[]).includes('gamblerChoice');
   const a=AUGMENTS.find(a=>a.id===id);
   if (!a) return false;
+  if (a.learn) {
+    return (!ability||ability===a.learn)&&!!acquireAbility(loadout,owned,a.learn,metaArg)&&rank(owned,id)<stackMax(a);
+  }
   if (ability) {
     if (acquisitionTargets.get(id)!==ability) return false;
     const kit=acquireAbility(loadout,owned,ability,metaArg);
     return !!kit&&available(a,owned,kit,metaArg);
   }
-  if (a.learn) return !!acquireAbility(loadout,owned,a.learn,metaArg)&&rank(owned,id)<stackMax(a);
   return available(a,owned,loadout,metaArg);
 }
 
