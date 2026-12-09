@@ -1,5 +1,6 @@
 // Generated from VERSION_HISTORY.md by npm run version:sync.
 export const RELEASES = [
+  {"version":"0.7.15.4","changes":["교환소 화살촉을 위에는 윗반쪽, 아래에는 아랫반쪽이 보이도록 바꿨습니다."]},
   {"version":"0.7.15.3","changes":["재화 교환소 아이콘의 화살촉을 안쪽으로 향하는 반쪽 화살촉으로 다듬었습니다."]},
   {"version":"0.7.15.2","changes":["재화 교환소에 금색과 에메랄드색 화살표를 쌓은 새 픽셀 아이콘을 적용했습니다."]},
   {"version":"0.7.15.1","changes":["로비의 재화 교환소를 보유 재화 옆 아이콘 버튼으로 옮겼습니다."]},
