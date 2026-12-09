@@ -1,6 +1,7 @@
 import shardIconUrl from './assets/pixel/meta/icon-shard.png';
 import sealIconUrl from './assets/pixel/meta/icon-seal.png';
 import essenceIconUrl from './assets/pixel/meta/icon-essence.png';
+import exchangeIconUrl from './assets/pixel/meta/icon-exchange.png';
 import contractsIconUrl from './assets/pixel/meta/icon-contracts.png';
 import skinsIconUrl from './assets/pixel/meta/icon-skins.png';
 import dockTreeUrl from './assets/pixel/meta/dock-tree.png';
@@ -62,6 +63,7 @@ export const META_ICONS = {
   shard: shardIconUrl,
   seal: sealIconUrl,
   essence: essenceIconUrl,
+  exchange: exchangeIconUrl,
   contracts: contractsIconUrl,
   skins: skinsIconUrl,
   dockTree: dockTreeUrl,

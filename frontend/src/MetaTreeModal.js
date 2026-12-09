@@ -267,12 +267,7 @@ export function MetaExchangeButton({ onSelect }) {
       title="재화 교환소"
       onClick={() => onSelect('exchange')}
     >
-      <svg width={24} height={24} viewBox="0 0 16 16" aria-hidden="true">
-        <rect x="2" y="4" width="8" height="2" fill="#f5c542" />
-        <rect x="8" y="2" width="2" height="6" fill="#f5c542" />
-        <rect x="6" y="10" width="8" height="2" fill="#7ee8a2" />
-        <rect x="6" y="8" width="2" height="6" fill="#7ee8a2" />
-      </svg>
+      <img src={META_ICONS.exchange} width={24} height={24} className="meta-px-icon" alt="" />
     </button>
   );
 }
