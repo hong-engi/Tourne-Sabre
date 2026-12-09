@@ -416,7 +416,8 @@ class MapState {
     this.activePlayer=player;
     if(!this.hasLiveSocket())return;
     // A contact or a sharp turn can affect combat before the next regular sync.
-    if(now>=this.nextSync||(this.urgentSync&&now-this.lastSyncAt>=16)){
+    // After unpausing, the engine needs the new state before it receives a cast.
+    if(now>=this.nextSync||(this.urgentSync&&(player.skills?.bursts?.length||now-this.lastSyncAt>=16))){
       const transport=this.urgentSync?this.socket:(this.socket.volatile||this.socket);
       this.nextSync=now+50;this.lastSyncAt=now;this.urgentSync=false;
       transport.emit('player:sync',{...compactPlayerSync(player),vt:this.viewStamp(now)});

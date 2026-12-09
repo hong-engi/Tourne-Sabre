@@ -85,6 +85,29 @@ test('player sync stamps the position with the timestamp used for drawing the fr
   expect(socket.sent[0].payload.vt).toBe(5025);
 });
 
+test('the first cast after a tutorial pause reaches the engine after the resume sync', () => {
+  const state = new MapState();
+  const socket = createMockSocket();
+  state.attachSocket(socket);
+  const p = new Player('Hero');
+  p.skills = createSkills();
+  p.tutorial = true;
+  p.augmentMenuOpen = true;
+  state.sync(p, 100);
+
+  const burst = {kind: 'cast', id: 'reverse'};
+  p.augmentMenuOpen = false;
+  p.skills.bursts.push(burst);
+  state.requestSync();
+  state.sync(p, 108);
+  state.attackEnemies(p, () => {}, 108);
+
+  expect(socket.sent.map(row => row.event)).toEqual(['player:sync', 'player:sync', 'enemy:attack']);
+  expect(socket.sent[1].payload.augmentMenuOpen).toBe(false);
+  expect(socket.sent[2].payload.bursts).toEqual([burst]);
+  socket.sent[2].ack({hits: [], xp: 0});
+});
+
 test('delayed hazard packets preserve the countdown on the arena clock', () => {
   const state = new MapState();
   state.applyArenaState({ t: 5000, hazards: [{ id: 'h', armIn: 200 }] }, 1000);

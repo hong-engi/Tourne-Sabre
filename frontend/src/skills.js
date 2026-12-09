@@ -1761,6 +1761,8 @@ export function nextAutoCastCodes(player,autoCast,now,lastAutoCastAt={}) {
   if (!player || player.hp<=0 || player.augmentPaused || now<(player.skills?.sleepUntil||0)) return [];
   const snap=skillSnapshot(player,now);
   const codes=[],extras=[],casts=[],volley=modifiers(player.augments).own.volleyCast;
+  const practicingWind=player.tutorial&&!player.tutorialFinished&&(player.tutorialPhase==='wind'
+    ||(player.tutorialPhase==='carousel'&&(player.tutorialCarouselCasts||0)<2));
   player.skills.volleyIds=[];
   // A newly learned skill waits a moment before its first auto-cast; the run's opening kit doesn't.
   const firstLook=!player.skills.castReadyAt,readyAt=player.skills.castReadyAt||(player.skills.castReadyAt={});
@@ -1768,6 +1770,8 @@ export function nextAutoCastCodes(player,autoCast,now,lastAutoCastAt={}) {
     if (readyAt[item.code]==null) readyAt[item.code]=firstLook?0:now+LEARN_CAST_DELAY_MS;
     if (now<readyAt[item.code]) continue;
     if (item.spell && !(autoCast&&autoCast[item.code])) continue;
+    // Thrust reaches enemies first and occupies the blade before Reverse can cast.
+    if (practicingWind&&item.id==='thrust') continue;
     if (item.remaining>0||item.locked) continue;
     const spec=specFor(item.id,player.augments);
     if (spec && spec.pveOnly && player.mode==='pvp') continue;

@@ -190,6 +190,25 @@ test('nextAutoCastCodes always casts skills when an enemy is in reach, and spell
   setWorld([]);
 });
 
+test('wind blade practice saves the sword for Reverse until the guided casts are done', () => {
+  const p = new Player('hero');
+  p.skills = createSkills();
+  p.tutorial = true;
+  p.tutorialPhase = 'wind';
+  p.loadout = ['thrust', 'reverse'];
+  p.augments = ['learn_thrust', 'cyclone', 'emberBloom', 'reverseWindBlade'];
+  setWorld([{x: p.pos.x + 100, y: p.pos.y, r: 20, hp: 10}]);
+
+  expect(nextAutoCastCodes(p, {}, 1000)).toEqual(['skill:reverse']);
+  p.tutorialPhase = 'carousel';
+  p.augments.push('merryGoRound');
+  p.tutorialCarouselCasts = 1;
+  expect(nextAutoCastCodes(p, {}, 1000)).toEqual(['skill:reverse']);
+  p.tutorialCarouselCasts = 2;
+  expect(nextAutoCastCodes(p, {}, 1000)).toContain('skill:thrust');
+  setWorld([]);
+});
+
 test('the tutorial waits through the thrust return before showing its confirmation', () => {
   const me = new Player('hero');
   me.skills = createSkills();
