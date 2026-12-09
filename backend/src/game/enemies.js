@@ -1,5 +1,7 @@
 const {META,PLAYER_BASE,AUGMENT_VALS,modifiers,stats,hpCap,levelToThreat,timeToThreat,threatStartMs,pveWaveMs,xpForLevel,SPELLS,SKILLS,kitOf,worldLimit,BASE_RULES,PVE_DIFFICULTIES,normalizeDifficulty,bowlingBallActive,FAN_SPREAD_BLADE}=require('../../../frontend/src/gameRules');
 const contracts=require('./contracts');
+const rules=require('../../../frontend/src/gameRules');
+const cooldownSync=require('./cooldownSync');
 const V=AUGMENT_VALS;
 const {CollisionWorld,ENEMY_PUSHBACK}=require('./collisions');
 const augmentProgress=require('./augmentProgress');
@@ -4004,7 +4006,7 @@ class EnemyArena {
     const healFeedback=mod.breather ? heal : Math.round(otherHeal*healScale)+extra.heal;
     return {hits:result.hits,kills,xp:result.xp,thrustKills:result.thrustKills,bossKill:!!result.bossKill,shieldGained:mod.spoils ? Math.round(kills*V.spoils.shield*(player.hpmax||100)) : 0,
       heal,healFeedback,augmentProgress:augmentProgress(this,player,mod,this.sk(state),now),
-      shield:extra.shield,shieldMs:extra.shieldMs,shieldAdd:extra.shieldAdd,hpCost:extra.hpCost,refunds:extra.refunds,flags:extra.flags,marks:result.marks||[],wallPassageMs:result.wallPassageMs,
+      shield:extra.shield,shieldMs:extra.shieldMs,shieldAdd:extra.shieldAdd,hpCost:extra.hpCost,refunds:extra.refunds,cooldownSync:extra.cooldownSync,flags:extra.flags,marks:result.marks||[],wallPassageMs:result.wallPassageMs,
       originEscapeUntil:result.originEscapeUntil,
       dashInvulnerableUntil:state.sk&&state.sk.dashInvulnerableUntil||0,overdriveRefund:state.sk&&state.sk.overdrive&&state.sk.overdrive.until>now?state.sk.overdrive.spent:0,turrets:turretResults,mini:extra.mini,ward:extra.ward,...(orbs?{orbs:orbs.up.slice()}:{})};
   }
@@ -4232,12 +4234,19 @@ class EnemyArena {
     }
     if (burst.kind!=='aftershock' && Math.hypot(burst.x-origin.x,burst.y-origin.y)>(source?1:400)) return;
     castState.aftershocks=(castState.aftershocks||[]).filter(shock=>now<shock.expires);
+    const sk=this.sk(state);
+    cooldownSync.applyServerRefunds(state,sk,player,mod,now,rules,V);
     if (burst.kind==='slam'&&combo) {
       scale*=combo.scale;
     } else if (burst.kind==='slam') {
-      if (!kitFor(player).includes('slam') || (!this.noCooldown&&now<(castState.burstAt.slam||0))) return;
+      if (!kitFor(player).includes('slam')) return;
+      if (!this.noCooldown&&now<(castState.burstAt.slam||0)) {
+        if (source===undefined) cooldownSync.rejectCast(state,sk,player,mod,'slam','burstCooldown',Math.max(0,(castState.burstAt.slam||0)-now),now,undefined,rules,V);
+        return;
+      }
       const specialistCut=mod.originSpecialistSkill==='slam'?V.originSpecialist.cooldownCut:0;
-      castState.burstAt.slam=now+SKILLS.find(s=>s.id==='slam').cooldown*mod.hasteCooldown*mod.slamCooldown*.8*(1-specialistCut);
+      const baseCd=SKILLS.find(s=>s.id==='slam').cooldown;
+      castState.burstAt.slam=now+cooldownSync.computeCooldownGap({baseCd,skillCdMult:mod.slamCooldown,isQ:true,mod,sk,player,now,rules,V,hasRefund:false,charged:false,specialistCut});
     }
     if (burst.kind==='slam') {
       if (mod.aftershock) for (const delay of [V.aftershock.firstMs,V.aftershock.secondMs]) {
@@ -4249,8 +4258,13 @@ class EnemyArena {
       castState.aftershocks.splice(index,1);
     } else if (!mod[burst.kind]) return;
     if (burst.kind==='blinkStrike') {
-      if (!this.noCooldown&&now<(state.burstAt.blinkStrike||0)) return;
-      state.burstAt.blinkStrike=now+SPELLS.find(s=>s.id==='blink').cooldown*mod.blinkCooldown*mod.spellCooldown*.8;
+      if (!this.noCooldown&&now<(state.burstAt.blinkStrike||0)) {
+        cooldownSync.rejectCast(state,sk,player,mod,'blink','burstCooldown',Math.max(0,(state.burstAt.blinkStrike||0)-now),now,undefined,rules,V);
+        return;
+      }
+      const baseCd=SPELLS.find(s=>s.id==='blink').cooldown;
+      const hasBlinkRefund=!!mod.own.dashRefund;
+      state.burstAt.blinkStrike=now+cooldownSync.computeCooldownGap({baseCd,skillCdMult:mod.blinkCooldown,isQ:false,mod,sk,player,now,rules,V,hasRefund:hasBlinkRefund,charged:false,specialistCut:0});
     }
     const follow=burst.kind==='aftershock'&&source===undefined&&mod.own.followingAftershock;
     if (follow) burst={...burst,x:player.x,y:player.y};
@@ -4296,7 +4310,6 @@ class EnemyArena {
     if (isSlam) this.batch24Rebound(state,player,mod,burst,hits,now);
     if (isSlam&&!combo&&source===undefined&&mod.own.slamEcho&&hits>0) {
       const pct=Math.min(V.slamEcho.max,hits*V.slamEcho.perHit);
-      castState.burstAt.slam=now+Math.max(0,(castState.burstAt.slam||0)-now)*(1-pct);
       this.sk(state).refunds.push({id:'slam',pct});
     }
     if (isSlam&&source===undefined) this.batch24SlamLand(player,id,state,mod,burst,reach,now);

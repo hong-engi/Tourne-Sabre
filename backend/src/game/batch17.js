@@ -1,6 +1,7 @@
 // Augment batch 17 (Gemini spec 04): installed onto EnemyArena beside skillEngine.js.
 const rules=require('../../../frontend/src/gameRules');
 const contracts=require('./contracts');
+const cooldownSync=require('./cooldownSync');
 const {modifiers,SPELLS}=rules,V=rules.AUGMENT_VALS;
 const QWER=new Set(rules.SKILLS.map(s=>s.id));
 const near=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -206,7 +207,11 @@ const methods={
       const v=V.sonicBlast;
       this.boom(id,'sonicBlast',{x:player.x,y:player.y},v.radius,v.power,now,{look:'sonicBlast',tag:'sonic',status:{slow:[v.slow,v.slowMs]}});
     }
-    if (own.accelZone) sk.flags.garden={x:player.x,y:player.y,r:V.accelZone.radius,ms:V.accelZone.durationMs,rate:V.accelZone.rate};
+    if (own.accelZone) {
+      sk.flags.garden={x:player.x,y:player.y,r:V.accelZone.radius,ms:V.accelZone.durationMs,rate:V.accelZone.rate};
+      sk.gardenUntil=Math.max(sk.gardenUntil||0,now+V.accelZone.durationMs+500);
+      sk.gardenRate=Math.max(sk.gardenRate||1,V.accelZone.rate||1.75);
+    }
   },
   batch17Kill(e,credit,killer,mod,sk,now){
     if (!mod.own.copyPaste||e.part) return;
@@ -241,9 +246,10 @@ const methods={
     }
   },
   goldenGem(p){
-    const sk=this.sk(this.combatState(String(p._id),p.lv||1));
+    const state=this.combatState(String(p._id),p.lv||1),sk=this.sk(state);
     sk.refunds.push({allSkills:true,pct:1});
     sk.flags.resetAll=1;
+    cooldownSync.applyServerRefunds(state,sk,p,modifiers(p.augments),this.lastTime||Date.now(),rules,V);
   },
   mysteryBox(p,now=this.lastTime||Date.now()){
     const id=String(p._id),state=this.combatState(id,p.lv||1),sk=this.sk(state),mod=modifiers(p.augments);

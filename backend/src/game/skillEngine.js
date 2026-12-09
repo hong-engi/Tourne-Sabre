@@ -9,6 +9,7 @@ const rules=require('../../../frontend/src/gameRules');
 const {CROSS_SCAR_SWING,crossScarDuration}=require('../../../frontend/src/skillBook');
 const {hazardTouches}=require('../../../frontend/src/hazardGeometry');
 const {clampArenaPoint,firstCircleHit}=require('../../../frontend/src/arenaGeometry');
+const cooldownSync=require('./cooldownSync');
 const {modifiers,stats,specFor,SKILLS,SPELLS,PLAYER_BASE}=rules,V=rules.AUGMENT_VALS;
 const QWER=new Set(SKILLS.map(s=>s.id)),ALL=SKILLS.concat(SPELLS),SPELL_IDS=new Set(SPELLS.map(s=>s.id));
 const def=id=>ALL.find(s=>s.id===id);
@@ -121,7 +122,7 @@ const methods={
   sk(state){
     if (!state.sk) state.sk={castAt:{},casts:[],guards:[],buffs:[],shots:[],marks:0,hot:null,record:null,parry:null,
       undyingUntil:0,anchor:null,trail:null,beat:null,recasts:{},hits:0,tipHits:0,sevenHits:0,kills:0,smallWins:0,
-      distinct:[],icd:{},forge:0,last:{},pendingHeal:0,pendingShield:0,shieldSrc:null,refunds:[],flags:{}};
+      distinct:[],icd:{},forge:0,last:{},pendingHeal:0,pendingShield:0,shieldSrc:null,refunds:[],cooldownSync:[],flags:{}};
     return state.sk;
   },
   skillBase(player,mod,sk,now){
@@ -171,18 +172,21 @@ const methods={
     // Allow for the cast reports to arrive on different sync frames.
     if (passiveReverse&&(!mod.own.passiveReverse||now-(sk.lastPassiveReverseAt??-Infinity)<V.passiveReverse.intervalMs-250)) return;
     if (!recast&&!copy&&!ownerMatched) {
+      cooldownSync.applyServerRefunds(state,sk,player,mod,now,rules,V);
       const maxCharges=(spec&&spec.charges)||d.charges;
-      const rush=sk.cdRushUntil>now?V.warLord.rate:1;
+      const accelRate=cooldownSync.effectiveAccelRate(sk,mod,player,now,rules,V);
       const chronoCut=(mod.synergy&&mod.synergy.chronomancer>=6&&sk.synChronoUntil>now)?0.67:1;
       if(maxCharges&&!this.noCooldown){
-        const charges=sk.charges||(sk.charges={}),cooldown=baseCd*(QWER.has(spellId)?mod.hasteCooldown:mod.spellCooldown)*chronoCut/rush;
+        const charges=sk.charges||(sk.charges={}),cooldown=baseCd*(QWER.has(spellId)?mod.hasteCooldown:mod.spellCooldown)*chronoCut;
         const c=charges[spellId]||(charges[spellId]={left:maxCharges,next:0});
         // The server's refill timeline starts when the cast arrives, so network
-        // jitter (and client-side refunds) can put the client a little ahead.
-        // Accept a refill up to 40% early, the same slack as the plain cooldown gap.
-        const slack=cooldown*.4;
+        // jitter, refunds, and real-time accelerators can put the client ahead.
+        const slack=cooldown*Math.max(0.4,1-0.85/accelRate);
         if(c.left<maxCharges&&now>=c.next-slack){const n=1+Math.floor(Math.max(0,now+slack-c.next)/cooldown);c.left=Math.min(maxCharges,c.left+n);c.next+=n*cooldown;}
-        if(c.left<=0)return;
+        if(c.left<=0){
+          cooldownSync.rejectCast(state,sk,player,mod,spellId,'charge',Math.max(0,(c.next||0)-now),now,c.left,rules,V);
+          return;
+        }
         if(c.left>=maxCharges)c.next=now+cooldown;
         c.left--;lastCharge=c.left===0;
       }
@@ -190,12 +194,17 @@ const methods={
       const turretRoom=spellId==='turret'&&(sk.liveTurrets||[]).filter(t=>t.until>now).length<this.turretCap(mod);
       const charged=maxCharges||(spellId==='blink'&&mod.own.blinkCharge)||turretRoom;
       const skillCdMult=mod[`${spellId}Cooldown`]??1;
+      const specialistCut=mod.originSpecialistSkill===spellId?V.originSpecialist.cooldownCut:0;
       const hasRefund=(spellId==='accel'&&mod.own.chain)||(spellId==='thrust'&&mod.own.execute)||(spellId==='boomerang'&&(mod.own.xQ03||mod.own.boomerangCatch||mod.own.wildBoomerang))||(spellId==='crossScar'&&mod.own.critRhythmCross)||(spellId==='parryStance'&&mod.own.parryAbsolute)||(spellId==='blink'&&mod.own.dashRefund);
-      const gap=baseCd*skillCdMult*(QWER.has(spellId)?mod.hasteCooldown:mod.spellCooldown)*chronoCut*(hasRefund?.15:.6)*(charged?0:1)/rush;
+      const gap=cooldownSync.computeCooldownGap({baseCd,skillCdMult,isQ:QWER.has(spellId),mod,sk,player,now,rules,V,hasRefund,charged,specialistCut});
       const freed=sk.free&&sk.free[spellId];
       if (!passiveReverse) {
         if (freed) sk.free[spellId]=false;
-        if (!this.noCooldown&&!freed&&now-(sk.castAt[spellId]??-Infinity)<gap) return;
+        if (!this.noCooldown&&!freed&&now-(sk.castAt[spellId]??-Infinity)<gap) {
+          const readyIn=Math.max(0,(sk.castAt[spellId]??0)+gap-now);
+          cooldownSync.rejectCast(state,sk,player,mod,spellId,'gap',readyIn,now,undefined,rules,V);
+          return;
+        }
       }
       if (spellId==='blink') {sk.rushChain=freed&&now-(sk.rushHitAt||0)<=V.chainRush.windowMs?(sk.rushChain||0)+1:0;sk.rushHit=false;sk.dashRefundSeen=new Set();sk.exhaustBlinkRefunded=false;}
       if (QWER.has(spellId)) {
@@ -527,13 +536,10 @@ const methods={
   },
   // Takes ms off every equipped Q/W/E/R cooldown, on the client display and on the server's own timeline.
   shaveCooldowns(ctx,ms){
-    const {sk,player,state}=ctx;
+    const {sk,player,mod,now}=ctx;
+    const state=ctx.state||(player&&this.attackState.get(String(player._id)));
     sk.refunds.push({allSkills:true,ms});
-    for (const sid of rules.validSkills(player.loadout)) {
-      if (sk.castAt[sid]) sk.castAt[sid]-=ms;
-      if (sk.charges&&sk.charges[sid]&&sk.charges[sid].next) sk.charges[sid].next-=ms;
-      if (sid==='slam'&&state.burstAt&&state.burstAt.slam) state.burstAt.slam-=ms;
-    }
+    cooldownSync.applyServerRefunds(state,sk,player,mod||modifiers(player.augments),now||Date.now(),rules,V);
   },
   freeCast(ctx,skill){
     const {sk,player}=ctx;
@@ -711,7 +717,7 @@ const methods={
     e.staggerUntil=Math.max(e.staggerUntil||0,now+def('reverse').staggerMs);
   },
   skillTailHooks(ctx,skill){
-    const {mod,sk,now,burst}=ctx,own=mod.own;
+    const {mod,sk,now,burst}=ctx,own=mod.own,spec=specFor(skill,ctx.player.augments);
     const add=(o,extra)=>this.addZone(ctx,skill,o,extra);
     const later=(ms,run)=>{(sk.later||(sk.later=[])).push({at:now+ms,run});};
     if (skill==='reverse'&&own.reverseGale) {
@@ -1103,6 +1109,8 @@ const methods={
       const z=this.addZone(ctx,'timeGarden',{...V.timeGarden.zone,...(own.frozenGarden?{status:null}:{}),look:own.sereneYard?'sereneGarden':'timeGarden'});
       if (own.frozenGarden&&z) this.batch33Garden(z);
       sk.flags.garden={x:p.x,y:p.y,r:V.timeGarden.zone.r,ms:V.timeGarden.zone.last};
+      sk.gardenUntil=Math.max(sk.gardenUntil||0,ctx.now+V.timeGarden.zone.last+500);
+      sk.gardenRate=Math.max(sk.gardenRate||1,V.timeGarden.rate||1.25);
     };
     if (!own.sereneYard) timed('sanctuary',V.sanctuary.intervalMs,sanctuaryFx);
     aimed('bladeRain',V.bladeRain.intervalMs,V.bladeRain.range,ctx=>this.addZone(ctx,'bladeRain',{...V.bladeRain.zone,look:'bladeRain'}));
@@ -1630,11 +1638,7 @@ const methods={
     if (turn('endlessDance',V.endlessDance.skills)) {
       const dance=V.endlessDance;
       sk.buffs.push({dmg:dance.damage,steal:0,until:now+dance.durationMs});sk.refunds.push({allSkills:true,ms:dance.refundMs});sk.flags.dance=dance.durationMs;
-      for (const sid of rules.validSkills(player.loadout)) {
-        if (sk.castAt[sid]) sk.castAt[sid]-=dance.refundMs;
-        if (sk.charges&&sk.charges[sid]&&sk.charges[sid].next) sk.charges[sid].next-=dance.refundMs;
-        if (sid==='slam'&&ctx.state.burstAt&&ctx.state.burstAt.slam) ctx.state.burstAt.slam-=dance.refundMs;
-      }
+      cooldownSync.applyServerRefunds(ctx.state,sk,player,mod,now,rules,V);
     }
     if (turn('chaosConcert',V.chaosConcert.skills)) {
       const concert=V.chaosConcert;
@@ -3389,11 +3393,12 @@ const methods={
     if (sk.shieldSrc&&!(player.shield>0)&&now>=sk.shieldSrcUntil) sk.shieldSrc=null;
     if (own.healToHarm&&nonVampHeal>0) sk.harmUntil=now+V.healToHarm.durationMs;
     if (heal+nonVampExtra>0&&own.dawnForge) sk.forge=Math.min(V.dawnForge.cap*this.skillBase(player,mod,sk,now),(sk.forge||0)+(heal+nonVampExtra)*V.dawnForge.gain);
+    cooldownSync.applyServerRefunds(state,sk,player,mod,now,rules,V);
     this.batch26ParrySync(sk,now);
-    const extra={heal,shield:sk.pendingShield||0,shieldMs:sk.pendingShieldMs||0,shieldAdd:Math.round(sk.shieldAdd||0),hpCost:sk.hpCost||0,refunds:sk.refunds,flags:sk.flags,
+    const extra={heal,shield:sk.pendingShield||0,shieldMs:sk.pendingShieldMs||0,shieldAdd:Math.round(sk.shieldAdd||0),hpCost:sk.hpCost||0,refunds:sk.refunds,cooldownSync:sk.cooldownSync||[],flags:sk.flags,
       ...(own.miniShield&&sk.mini?{mini:{up:sk.mini.back.slice(0,V.miniShield.count+(mod.synergy&&mod.synergy.summoner>=9&&now<(sk.synSummonFrenzyUntil||0)?2:0)).map(t=>now>=t),a:now/1000*V.miniShield.turnSpeed%(Math.PI*2),sz:sk.mini.size||1}}:{}),...(wardOn(own)?{ward:!!sk.wardReady}:{})};
     if (sk.immortalSelfHeal>0) {sk.immortalWaveHeal=(sk.immortalWaveHeal||0)+sk.immortalSelfHeal;sk.immortalSelfHeal=0;}
-    sk.pendingShield=0;sk.pendingShieldMs=0;sk.shieldAdd=0;sk.hpCost=0;sk.refunds=[];sk.flags={};
+    sk.pendingShield=0;sk.pendingShieldMs=0;sk.shieldAdd=0;sk.hpCost=0;sk.refunds=[];sk.cooldownSync=[];sk.flags={};sk._resetAllApplied=false;
     return extra;
   },
   // Trails (E12) sample the player's position on each attack.
@@ -4867,12 +4872,10 @@ const methods={
     // 9. 시간술사 (6+): accelerate server-side skill cooldowns during 시간 왜곡
     if (syn.chronomancer>=6&&now<(sk.synChronoUntil||0)) {
       const shave=dt*500;
-      for (const sid of rules.validSkills(p.loadout)) {
-        if (sk.castAt[sid]) sk.castAt[sid]-=shave;
-        if (sk.charges&&sk.charges[sid]&&sk.charges[sid].next>now) sk.charges[sid].next-=shave;
-      }
       const st=this.attackState.get(id);
-      if (st&&st.burstAt&&st.burstAt.slam) st.burstAt.slam-=shave;
+      for (const sid of rules.validSkills(p.loadout)) {
+        cooldownSync.shaveServerCooldown(st,sk,p,mod,sid,{ms:shave},now,rules,V);
+      }
     }
     // 10. 지배자 (9): 절대 지배 viewport bind/stun + forced domination
     if (syn.dominator>=9&&now>=(sk.synDomBindAt||0)) {
@@ -4970,20 +4973,7 @@ const methods={
     sk.flags.synChrono=dur;
     if (tier>=9) {
       sk.refunds.push({allSkills:true,pct:0.5});
-      const st=this.attackState.get(id);
-      for (const sid of rules.validSkills(player.loadout)) {
-        const sp=specFor(sid,player.augments),dd=def(sid);
-        const cd=((sp?sp.cooldown:dd&&dd.cooldown)||0)*mod.hasteCooldown;
-        if (sk.castAt[sid]&&cd>0) {
-          const left=sk.castAt[sid]+cd-now;
-          if (left>0) sk.castAt[sid]-=left*0.5;
-        }
-        if (sk.charges&&sk.charges[sid]&&sk.charges[sid].next>now) sk.charges[sid].next-=(sk.charges[sid].next-now)*0.5;
-        if (sid==='slam'&&st&&st.burstAt&&st.burstAt.slam&&cd>0) {
-          const left=st.burstAt.slam+cd-now;
-          if (left>0) st.burstAt.slam-=left*0.5;
-        }
-      }
+      cooldownSync.applyServerRefunds(this.attackState.get(id),sk,player,mod,now,rules,V);
     }
   },
   onDomHit(e,credit,attacker,mod,info,now){

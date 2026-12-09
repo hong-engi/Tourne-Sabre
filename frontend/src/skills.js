@@ -639,6 +639,7 @@ function activateSkill(player,code,now,passiveReverse=false) {
   }
   if (swordBusy(player,id,now)) return false;
   if (id==='reverse'&&now<(s.until.reverse||0)) return false;
+  if (id==='slam'&&s.slamChargeAt&&now<s.slamChargeAt) return false;
   if (specFor(id)){
     if(!castBook(player,id,now))return false;
     if(mod.own.quickStart)s.launchLeft=TAU;

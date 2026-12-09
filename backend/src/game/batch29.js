@@ -1,4 +1,5 @@
 const rules = require('../../../frontend/src/gameRules');
+const cooldownSync = require('./cooldownSync');
 const V = rules.AUGMENT_VALS;
 const { SKILLS, SPELLS } = rules;
 const SKILL_IDS = new Set(SKILLS.map(s => s.id));
@@ -68,8 +69,7 @@ exports.install = function(EnemyArena) {
         sk.wildBoom = { mode, dropped: 0 };
         sk.flags.wildBoomerang = mode;
         if (mode === 'dud') {
-          const cd = (rules.SKILLS.find(s => s.id === 'boomerang')?.cooldown || 4000) * mod.boomerangCooldown * mod.hasteCooldown;
-          sk.castAt.boomerang = Math.min(sk.castAt.boomerang || now, now - Math.round(cd * v.dudRefund));
+          cooldownSync.shaveServerCooldown(ctx.state, sk, ctx.player, mod, 'boomerang', { pct: v.dudRefund }, now, rules, V);
         }
       }
       if (!ctx.copy && !ctx.source && (mod.synergy?.anomaly || 0) >= 4) {

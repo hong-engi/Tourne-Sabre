@@ -349,6 +349,21 @@ export function applyBookResult(player,result,now){
     if(r.allSkills){for(const id of loadout)refundOne(id,r.ms,r.pct);continue;}
     refundOne(r.longest?longest():r.id,r.ms,r.pct);
   }
+  for(const sync of result.cooldownSync||[]){
+    if(!sync||!sync.id)continue;
+    const isQ=QWER.has(sync.id),cds=isQ?s.cooldowns:s.spellCooldowns,spec=specFor(sync.id,player.augments);
+    const targetAt=now+Math.max(0,sync.readyIn||0);
+    if(spec&&spec.charges){
+      b.charges[sync.id]=sync.charges!==undefined?sync.charges:0;
+      b.chargeAt[sync.id]=targetAt;
+      cds[sync.id]=b.charges[sync.id]>0?0:targetAt;
+    }else if(sync.id==='dash'&&mod.own.dashCharge&&s.dashStock){
+      s.dashStock.next=targetAt;
+      cds.dash=s.dashStock.left>0?0:targetAt;
+    }else{
+      cds[sync.id]=targetAt;
+    }
+  }
   if(Array.isArray(result.orbs))s.orbsUp=result.orbs;
   if(result.mini&&Array.isArray(result.mini.up))s.mini={up:result.mini.up,a:result.mini.a,sz:result.mini.sz,at:now};
   if(typeof result.ward==='boolean')s.wardReady=result.ward;
@@ -380,6 +395,12 @@ export function applyBookResult(player,result,now){
     for(const id of Object.keys(s.cooldowns))s.cooldowns[id]=0;
     for(const id of Object.keys(s.spellCooldowns))s.spellCooldowns[id]=0;
     for(const id of Object.keys(b.chargeAt))b.chargeAt[id]=0;
+    for(const id of new Set([...Object.keys(b.charges),...Object.keys(b.chargeAt)])){
+      const sp=specFor(id,player.augments);
+      if(sp&&sp.charges)b.charges[id]=sp.charges;
+    }
+    if(s.dashStock){s.dashStock.left=V.dashCharge.charges;s.dashStock.next=0;}
+    if(mod.thrustCharges)s.charges=mod.thrustCharges;
   }
   if(f.switchBoost){
     b.buffs.push({speed:1+V.speedSwitch.moveBoost,until:now+f.switchBoost});

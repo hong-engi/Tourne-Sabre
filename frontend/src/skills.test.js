@@ -3,6 +3,7 @@ import {BASE_SWORD_H as H,BASE_SWORD_W as W} from './skills';
 const SK=id=>SKILLS.find(x=>x.id===id);
 import {Player} from './object';
 import {createSkills, activate, updateWeapon, skillSnapshot, chainRefund, setSkillPause} from './skills';
+import {applyBookResult} from './skillCasts';
 function player() {const p = new Player('test'); p.skills = createSkills(); return p;}
 test('reversal persists, cooldown prevents repeated toggles', () => {
   const p = player();
@@ -127,4 +128,27 @@ test('pause shifts expansion charge, recast and turret timers but not durations 
   expect(p.skills.book.recast.markShot.until).toBe(7000);
   expect(p.skills.book.history[0]).toEqual({x:0,y:2,t:4000});
   expect(p.skills.turrets[0]).toEqual({x:10,y:20,born:4100,until:10100,duration:6000});
+});
+
+test('applyBookResult syncs rejected cooldown to server remaining time and refills charges on resetAll',()=>{
+  const p=player();p.loadout=['slam','needleRain','giant','accel'];
+  p.skills.cooldowns.slam=100;
+  applyBookResult(p,{cooldownSync:[{id:'slam',gate:'gap',readyIn:450}],refunds:[],flags:{}},1000);
+  expect(p.skills.cooldowns.slam).toBe(1450);
+
+  p.augments=['wallNet'];
+  p.skills.book={charges:{swordWall:0},chargeAt:{swordWall:5000}};
+  applyBookResult(p,{refunds:[],flags:{resetAll:1}},1200);
+  expect(p.skills.book.chargeAt.swordWall).toBe(0);
+  expect(p.skills.book.charges.swordWall).toBe(2);
+});
+
+test('chargedSlam blocks duplicate slam cast while charge is pending',()=>{
+  const p=player();p.augments=['chargedSlam'];p.loadout=['slam','reverse','giant','accel'];
+  expect(activate(p,'KeyQ',1000)).toBe('slam');
+  const firstChargeAt=p.skills.slamChargeAt;
+  expect(firstChargeAt).toBeGreaterThan(1000);
+  p.skills.cooldowns.slam=1100;
+  expect(activate(p,'KeyQ',1200)).toBe(false);
+  expect(p.skills.slamChargeAt).toBe(firstChargeAt);
 });

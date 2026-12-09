@@ -36,6 +36,7 @@
   "backend/src/game/lateBossCombat.js": "후반 보스 공격 패턴과 부위(파츠) 추적 처리",
   "backend/src/game/playLog.js": "런별 플레이 로그 기록과 종료 시 파일 저장",
   "backend/src/game/progression.js": "주문 시전·스탯 동기화·레벨·증강 제안 진행 로직",
+  "backend/src/game/cooldownSync.js": "서버 스킬·주문·버스트 쿨타임 단일 갱신, 가속 하한선 계산, 거절 동기화·로깅",
   "backend/src/game/runtime.js": "PvE 아레나 관리·틱 루프·공격 처리 런타임",
   "backend/src/game/skillEngine.js": "스킬·주문·증강의 서버 측 판정과 효과 적용(대형 파일)",
   "backend/src/game/soloWorker.js": "브라우저 Worker 안에서 솔로 PvE 아레나 실행, 끝난 런 요약을 run:end로 전달",
