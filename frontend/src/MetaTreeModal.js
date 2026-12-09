@@ -267,7 +267,7 @@ export function MetaExchangeButton({ onSelect }) {
       title="재화 교환소"
       onClick={() => onSelect('exchange')}
     >
-      <img src={META_ICONS.exchange} width={36} height={33} alt="" />
+      <img src={META_ICONS.exchange} width={38} height={38} alt="" />
     </button>
   );
 }

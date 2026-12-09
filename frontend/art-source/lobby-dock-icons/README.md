@@ -1,6 +1,10 @@
 # 재화 교환소 아이콘
 
-현재 로비 아이콘은 `frontend/src/assets/pixel/meta/icon-exchange.png`입니다. Codex 내장 ImageGen에서 반쪽 화살촉을 새로 그린 1312×1199 투명 PNG를 생성된 크기와 색상 그대로 사용합니다. 게임에서는 36×33 CSS 픽셀로 표시합니다. 실제 생성 프롬프트는 `currency-exchange-hd-prompt.txt`에 보관합니다.
+현재 로비 아이콘은 `frontend/src/assets/pixel/meta/icon-exchange.png`입니다. 로비의 재화 스프라이트를 참고해 Codex 내장 ImageGen으로 새로 그린 1254×1254 투명 PNG를 원본 크기와 색상 그대로 사용합니다. 게임에서는 38×38 CSS 픽셀 캔버스 안에서 실제 화살표가 약 25×24픽셀을 차지합니다. 실제 생성 프롬프트는 `currency-exchange-hud-prompt.txt`에 보관합니다.
+
+## 이전 고해상도 버전
+
+금속 광택이 있는 1312×1199 투명 PNG는 `v0.7.15.5` 변경 커밋에 있고, 프롬프트는 `currency-exchange-hd-prompt.txt`에 보관합니다.
 
 ## 이전 픽셀 버전
 
