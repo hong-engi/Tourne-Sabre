@@ -257,20 +257,23 @@ export function MetaSkinsDockButton(props) {
   return <MetaViewDockButton view="skins" icon={<PixelSkinsIcon size={32} />} {...props} />;
 }
 
-export function MetaExchangeDockButton(props) {
+export function MetaExchangeButton({ onSelect }) {
   return (
-    <MetaViewDockButton
-      view="exchange"
-      icon={(
-        <svg width={32} height={32} viewBox="0 0 16 16" aria-hidden="true">
-          <rect x="2" y="4" width="8" height="2" fill="#f5c542" />
-          <rect x="8" y="2" width="2" height="6" fill="#f5c542" />
-          <rect x="6" y="10" width="8" height="2" fill="#7ee8a2" />
-          <rect x="6" y="8" width="2" height="6" fill="#7ee8a2" />
-        </svg>
-      )}
-      {...props}
-    />
+    <button
+      type="button"
+      className="lobby-exchange-button"
+      aria-label="재화 교환소"
+      aria-haspopup="dialog"
+      title="재화 교환소"
+      onClick={() => onSelect('exchange')}
+    >
+      <svg width={24} height={24} viewBox="0 0 16 16" aria-hidden="true">
+        <rect x="2" y="4" width="8" height="2" fill="#f5c542" />
+        <rect x="8" y="2" width="2" height="6" fill="#f5c542" />
+        <rect x="6" y="10" width="8" height="2" fill="#7ee8a2" />
+        <rect x="6" y="8" width="2" height="6" fill="#7ee8a2" />
+      </svg>
+    </button>
   );
 }
 

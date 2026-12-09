@@ -33,7 +33,20 @@
   cursor: pointer;
   image-rendering: pixelated;
 }
-.coin-counter:focus-visible {
+.lobby-exchange-button {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--lobby-dock-frame);
+  border-radius: 4px;
+  background: #0c161c;
+  cursor: pointer;
+}
+.lobby-exchange-button:hover { background: #23404b; }
+.coin-counter:focus-visible,
+.lobby-exchange-button:focus-visible {
   outline: 2px solid #c4eca6;
   outline-offset: 2px;
 }

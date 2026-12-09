@@ -1,6 +1,6 @@
 import React, {useCallback, useEffect, useLayoutEffect, useRef, useState} from 'react';
 import Canvas, {activateSkill,setAugmentMenu,setManualPause,captureScreenshot,sendPlaytestMemo,chooseAugment,rerollAugment,banAugment,chooseSynergyFocus,reviveRun,declineRevive,quitRun,finishTutorial,confirmTutorial,setJoystickMove,startDpsRun,makePlayer,setAutoCast as setCanvasAutoCast} from './canvas';
-import MetaTreeModal, {MetaContractsDockButton, MetaExchangeDockButton, MetaSkinsDockButton, MetaTreeDockButton, PixelShardIcon, PixelSealIcon, PixelEssenceIcon, ShardCounter, consumePendingMetaTree, requestOpenMetaTree} from './MetaTreeModal';
+import MetaTreeModal, {MetaContractsDockButton, MetaExchangeButton, MetaSkinsDockButton, MetaTreeDockButton, PixelShardIcon, PixelSealIcon, PixelEssenceIcon, ShardCounter, consumePendingMetaTree, requestOpenMetaTree} from './MetaTreeModal';
 import {AchievementsDockButton, AchievementsModal} from './AchievementsModal';
 import AchievementToast from './AchievementToast';
 import AugmentPicker from './AugmentPicker';
@@ -538,6 +538,7 @@ export default function App({dpsPractice = false}) {
       {(account.coinsReady || localUnlockMode) && <div className="lobby-currencies" role="group" aria-label="보유 재화">
         <CoinCounter/>
         <ShardCounter/>
+        <MetaExchangeButton onSelect={toggleLobbyModal}/>
       </div>}
       {!settingsOpen && <>
         {showResults ? <>{emblem}<h1 id="lobby-title">Reign Ended</h1></> : (
@@ -571,7 +572,7 @@ export default function App({dpsPractice = false}) {
     </section>
     <div className="lobby-dock-row">
       <div className="lobby-dock lobby-dock-tree" role="group" aria-label="성장">
-        <MetaTreeDockButton active={activeLobbyModal === 'tree'} onSelect={toggleLobbyModal}/><MetaContractsDockButton active={activeLobbyModal === 'contracts'} onSelect={toggleLobbyModal}/><MetaSkinsDockButton active={activeLobbyModal === 'skins'} onSelect={toggleLobbyModal}/><MetaExchangeDockButton active={activeLobbyModal === 'exchange'} onSelect={toggleLobbyModal}/><AchievementsDockButton active={activeLobbyModal === 'achievements'} onSelect={toggleLobbyModal}/>
+        <MetaTreeDockButton active={activeLobbyModal === 'tree'} onSelect={toggleLobbyModal}/><MetaContractsDockButton active={activeLobbyModal === 'contracts'} onSelect={toggleLobbyModal}/><MetaSkinsDockButton active={activeLobbyModal === 'skins'} onSelect={toggleLobbyModal}/><AchievementsDockButton active={activeLobbyModal === 'achievements'} onSelect={toggleLobbyModal}/>
       </div>
     </div>
     <nav className="lobby-dock lobby-side-dock" aria-label="메인 메뉴">
@@ -663,7 +664,6 @@ export default function App({dpsPractice = false}) {
             <MetaTreeDockButton active={activeLobbyModal === 'tree'} onSelect={toggleLobbyModal}/>
             <MetaContractsDockButton active={activeLobbyModal === 'contracts'} onSelect={toggleLobbyModal}/>
             <MetaSkinsDockButton active={activeLobbyModal === 'skins'} onSelect={toggleLobbyModal}/>
-            <MetaExchangeDockButton active={activeLobbyModal === 'exchange'} onSelect={toggleLobbyModal}/>
             <AchievementsDockButton active={activeLobbyModal === 'achievements'} onSelect={toggleLobbyModal}/>
           </div>
         </div>
