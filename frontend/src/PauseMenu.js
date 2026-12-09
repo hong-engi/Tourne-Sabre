@@ -1,7 +1,9 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {OwnedAugments} from './AugmentPicker';
+import {AugmentIcon} from './augmentIcon';
 import {LowSpecToggle, SpellAutoToggle, TouchMoveSelector} from './SettingsMenu';
 import {isMemoShortcut} from './PauseMemo';
+const rules = require('./gameRules');
 
 function QuitControl({onQuit}) {
   const [confirm, setConfirm] = useState(false);
@@ -14,7 +16,7 @@ function QuitControl({onQuit}) {
   </span>;
 }
 
-export default function PauseMenu({onResume, onQuit, onOpenMemo, memoOpen, modeBadge, augments = [], augmentProgress, lostAugments, pendingAugments, onChooseAugment, lowSpec, onLowSpecChange, lowSpecRecommended, onDismissLowSpecRecommendation, spellAuto, onSpellAutoChange, touchMode, touchMoveMode, onTouchMoveModeChange, children}) {
+export default function PauseMenu({onResume, onQuit, onOpenMemo, memoOpen, modeBadge, augments = [], originBlessings = [], augmentProgress, lostAugments, pendingAugments, onChooseAugment, lowSpec, onLowSpecChange, lowSpecRecommended, onDismissLowSpecRecommendation, spellAuto, onSpellAutoChange, touchMode, touchMoveMode, onTouchMoveModeChange, children}) {
   const resumeRef = useRef(null);
   const openMemoRef = useRef(onOpenMemo);
   openMemoRef.current = onOpenMemo;
@@ -46,6 +48,13 @@ export default function PauseMenu({onResume, onQuit, onOpenMemo, memoOpen, modeB
       <SpellAutoToggle enabled={spellAuto} onChange={onSpellAutoChange}/>
       {touchMode && <TouchMoveSelector mode={touchMoveMode} onChange={onTouchMoveModeChange}/>}
       {children}
+      {originBlessings.length > 0 && <div className="pause-memo-augments pause-origin-blessings">
+        <h3>기원의 별</h3>
+        <ul>{originBlessings.map(id => {
+          const b = rules.ORIGIN_BLESSINGS[id];
+          return b && <li key={id}><AugmentIcon id={id} name={b.name} tier={b.tier}/><strong>{b.name}</strong> {b.description}</li>;
+        })}</ul>
+      </div>}
       {(augments.length > 0 || canChoose) && <div className="pause-memo-augments">
         <h3>내 증강</h3>
         <OwnedAugments owned={augments} augmentProgress={augmentProgress} lostAugments={lostAugments}/>

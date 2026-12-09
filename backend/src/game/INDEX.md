@@ -16,7 +16,7 @@
 | [batch24.js](batch24.js) | 184 | 증강 24차 서버 구현(내려찍기 피해·끌어당김·반사 충격) | `install` `batch24SlamHit` `batch24Pull` `batch24Rebound` `batch24Damage` `batch24SlamLand` `batch24Tail` `batch24Fx` `batch24Cross` `batch24Embed` `batch24Strike` `batch24CritRhythm` |
 | [batch25.js](batch25.js) | 214 | 증강 25차 서버 구현(유도 바늘·바늘 폭우·칼집 발도) | `install` `batch25Zone` `batch25Fx` `batch25Tail` `batch25Bind` `batch25Hit` `batch25Incoming` `batch25Kill` `batch25Periodic` `batch25SawEnd` `batch25SawBounce` `batch25Bleed` … |
 | [batch26.js](batch26.js) | 221 | 증강 26차 서버 구현(톱날 둥지·찌르기 고정·반격 표식) | `install` `batch26Fx` `batch26Cast` `batch26AutoParry` `batch26ParrySync` `batch26Absolute` `batch26Satellite` `atParryEnd` `batch26Parry` `batch26Saved` `batch26Reflect` `batch26Mark` … |
-| [batch27.js](batch27.js) | 253 | 증강 27차 서버 구현(돌진 여세·톱날 탑승 등) | `install` `batch27Bonus` `batch27Zone` `batch27Cast` `batch27Echo` `batch27Spell` `batch27Tick` `batch27SawWall` `batch27SawPickup` `batch27DecoyTurret` `batch27Taken` `batch27Incoming` … |
+| [batch27.js](batch27.js) | 260 | 증강 27차 서버 구현(돌진 여세·톱날 탑승 등) | `install` `batch27Bonus` `batch27Zone` `cooldownDecorSleep` `batch27Cast` `batch27Echo` `batch27Spell` `batch27Tick` `batch27SawWall` `batch27SawPickup` `batch27DecoyTurret` `batch27Taken` … |
 | [batch28.js](batch28.js) | 260 | 증강 28차 서버 구현(주문·존 생성 계열 효과) | `install` `batch28Cast` `batch28Allow` `batch28Can` `batch28Hit` `batch28Tick` `batch28Vortex` `batch28Rings` `batch28Kill` `batch28Periodic` |
 | [batch29.js](batch29.js) | 386 | 증강 29차 서버 구현 보조 함수(거리 계산 등) | `install` `near` |
 | [batch30.js](batch30.js) | 210 | 증강 30차 서버 구현(소용돌이·현기증 등 상태 효과) | `install` `batch30Bonus` `batch30Cast` `batch30Spirit` `batch30Hit` `batch30Strike` `batch30Whirl` `batch30Reflect` `batch30Cross` `batch30Attack` `batch30Tick` `batch30Periodic` |
@@ -25,22 +25,22 @@
 | [batch33.js](batch33.js) | 233 | 증강 33차 서버 구현(존 생성·상태 효과 계열) | `install` `batch33Cast` `batch33Hound` `batch33Strike` `batch33TipSlash` `batch33Tri` `batch33Corpse` `batch33Mark` `batch33Thermal` `batch33Brink` `stormMathHit` `batch33Trample` … |
 | [batch34.js](batch34.js) | 158 | 증강 34차 서버 구현(해머 던지기·요요, 적을 무기로) | `install` `toyCatch` `dashMarkHit` `dashPathAt` `dashSquadCast` `toyRelease` `toyHold` `toyBump` `toyPeriodic` |
 | [batchAnomaly.js](batchAnomaly.js) | 78 | 황금의 시대·변칙 포식: 황금 개체 소환·처치 누적, 변칙 흡수 효과(화상·둔화·독 구름·그림자 무적·균열 돌격) | `install` `DEVOUR_KINDS` `devourMask` `batchAnomalyHit` `batchAnomalyKill` `batchAnomalyPeriodic` |
-| [bestiary.js](bestiary.js) | 2299 | 적 종류별 스탯·행동 패턴 정의와 보스 목록 | `THEME_TUNING` `BANNER_SPAWN_WEIGHT` `BANNER_MAX_ALIVE` `slagHitsForge` `SPECS` `AI` `DASHERS` `SHOOTERS` `TIME_FIELDS` `reacted` `ELITES` `BOSSES` … |
+| [bestiary.js](bestiary.js) | 2463 | 적 종류별 스탯·행동 패턴 정의와 보스 목록 | `THEME_TUNING` `BANNER_SPAWN_WEIGHT` `BANNER_MAX_ALIVE` `slagHitsForge` `SPECS` `AI` `DASHERS` `SHOOTERS` `TIME_FIELDS` `reacted` `ELITES` `BOSSES` … |
 | [bossArenas.js](bossArenas.js) | 63 | 보스별 아레나 경계 프로필과 가장자리 충돌 처리 | `bossArenaProfile` `edgeClearance` `cocoons` |
-| [bossElites.js](bossElites.js) | 233 | 정예 적 사양 목록과 정예 AI 핸들러 | `ELITE_SPECS` `createEliteAI` |
+| [bossElites.js](bossElites.js) | 415 | 정예 적 사양 목록과 정예 AI 핸들러 | `ELITE_SPECS` `createEliteAI` |
 | [collisions.js](collisions.js) | 134 | 적 충돌 물리(밀어내기·넉백·돌진 충돌) 월드 | `CollisionWorld` `ENEMY_PUSHBACK` `constructor` `clear` `resolve` `heldSpearHits` |
 | [contracts.js](contracts.js) | 27 | 계약판 계약의 전투 효과 수치와 판정(맺음 여부, 강철 갑옷 부여) | `CONTRACT_FX` `hasContract` `anyContract` `addPlate` |
 | [dpsPractice.js](dpsPractice.js) | 146 | 실전 DPS 실험의 사전 증강 선택, 예열·측정 구간, 피해 로그 | `create` `completePick` `start` `update` `canFight` `add` `finish` `snapshot` |
-| [enemies.js](enemies.js) | 4431 | EnemyArena 핵심: 적 스폰·이동·피해 공유 시스템 | `EnemyArena` `SERVER_ONLY` `swordHits` `REWIND_MS` `TYPES` `threatScale` `spawnPlan` `BLADE_POWER` `TUNING` `DASH_PHASES` `constructor` `recordPoses` … |
+| [enemies.js](enemies.js) | 4506 | EnemyArena 핵심: 적 스폰·이동·피해 공유 시스템 | `EnemyArena` `SERVER_ONLY` `swordHits` `REWIND_MS` `TYPES` `threatScale` `spawnPlan` `BLADE_POWER` `TUNING` `DASH_PHASES` `constructor` `recordPoses` … |
 | [gameplayTransport.js](gameplayTransport.js) | 295 | 서버 소켓과 솔로 Worker가 공유하는 전투 명령 처리 | `attachGameplay` `debugBoss` |
 | [lab.js](lab.js) | 747 | 도감용 적 시뮬 아레나, 메모·피드백·아이디어 파일 입출력 | `readIconBadges` `writeIconBadge` `ICON_BADGES_FILE` `writeName` `writeDescription` `writeBossPattern` `readCoeffs` `writeCoeff` `writeEnemyStat` `readVariantStats` `writeVariantStat` `readPlayerStats` … |
-| [lateBossCombat.js](lateBossCombat.js) | 458 | 후반 보스 공격 패턴과 부위(파츠) 추적 처리 | `createLateBossCombat` `followLateBossPart` `interruptSuture` `onLateBossPartKilled` |
+| [lateBossCombat.js](lateBossCombat.js) | 510 | 후반 보스 공격 패턴과 부위(파츠) 추적 처리 | `createLateBossCombat` `followLateBossPart` `interruptSuture` `onLateBossPartKilled` |
 | [playLog.js](playLog.js) | 320 | 런별 플레이 로그 기록과 종료 시 파일 저장 | `PlayLogger` `playLog` `SAMPLE_MS` `LOW_HP` `RECOVERED_HP` `onProgress` `publishProgress` `get` `event` `watchHealth` `closeLow` `sample` … |
-| [progression.js](progression.js) | 898 | 주문 시전·스탯 동기화·레벨·증강 제안 진행 로직 | `damage` `damageSync` `sync` `syncSync` `choose` `chooseSync` `chooseRandomDpsBuild` `grantBossChoiceSync` `grantFieldChoiceSync` `reroll` `rerollSync` `banOfferSync` … |
+| [progression.js](progression.js) | 902 | 주문 시전·스탯 동기화·레벨·증강 제안 진행 로직 | `damage` `damageSync` `sync` `syncSync` `choose` `chooseSync` `chooseRandomDpsBuild` `grantBossChoiceSync` `grantFieldChoiceSync` `reroll` `rerollSync` `banOfferSync` … |
 | [runtime.js](runtime.js) | 251 | PvE 아레나 관리·틱 루프·공격 처리 런타임 | `pveArenas` `arenaFor` `createPveArena` `removePveArena` `reset` `start` `stop` `tick` `setIo` `handleAttack` `stateForPlayer` `filterStateForPlayer` |
-| [skillEngine.js](skillEngine.js) | 5032 | 스킬·주문·증강의 서버 측 판정과 효과 적용(대형 파일) | `install` `SUMMON_POWER` `SK_BLADES` `skillInit` `sk` `skillBase` `evoMult` `icd` `rotationStep` `castSkill` `perfectTimed` `copyLast` … |
+| [skillEngine.js](skillEngine.js) | 5042 | 스킬·주문·증강의 서버 측 판정과 효과 적용(대형 파일) | `install` `SUMMON_POWER` `SK_BLADES` `skillInit` `sk` `skillBase` `evoMult` `icd` `rotationStep` `castSkill` `perfectTimed` `copyLast` … |
 | [soloWorker.js](soloWorker.js) | 64 | 브라우저 Worker 안에서 솔로 PvE 아레나 실행, 끝난 런 요약을 run:end로 전달 | `on` |
-| [synergyExtra.js](synergyExtra.js) | 361 | 스택·확률 등 시너지용 보너스 스킬 계산 | `install` `near` `luckChance` `stackStep` `stackCap` `countFullStacks` `buildBonusSkills` |
-| [variants.js](variants.js) | 544 | 변칙 개체(변종) 정의와 일반 스폰 대체 롤 | `install` `VARIANTS` `KINDS` `POOL` `BASE_HP` `GIANT` `attackRange` `rollVariant` `variantXp` `applyVariant` `variantTick` `variantDamage` … |
+| [synergyExtra.js](synergyExtra.js) | 391 | 스택·확률 등 시너지용 보너스 스킬 계산 | `install` `near` `luckChance` `stackStep` `stackCap` `countFullStacks` `buildBonusSkills` |
+| [variants.js](variants.js) | 608 | 변칙 개체(변종) 정의와 일반 스폰 대체 롤 | `install` `VARIANTS` `KINDS` `POOL` `BASE_HP` `GIANT` `attackRange` `rollVariant` `variantXp` `applyVariant` `variantTick` `variantDamage` … |
 
 - **테스트**: `augments.test.js`, `bestiary.test.js`, `collisions.test.js`, `difficulty.test.js`, `enemies.test.js`, `expansion.test.js`, `lab.test.js`, `looks.test.js`, `multiplayer.test.js`, `pause.test.js`, `playLog.test.js`, `realtime.test.js`, `skills.test.js`, `teleport.test.js`

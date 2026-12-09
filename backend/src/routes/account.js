@@ -310,6 +310,19 @@ function accountRoutes({ clientId = process.env.GOOGLE_CLIENT_ID, origin = proce
     res.json({ account: publicAccount(updated) });
   }));
 
+  // Full progress wipe: currencies, meta tree, unlocks, achievements, best scores. Nickname and login stay.
+  router.post('/reset', run(async (req, res) => {
+    const session = await currentSession(req);
+    if (!session) return res.status(401).end();
+    if (session.accountId !== req.body?.accountId) return res.status(409).end();
+    const updated = await Account.findByIdAndUpdate(session.accountId, {
+      $set: { coins: 0, shards: 0, seals: 0, essences: 0, achievementGuestMerged: true },
+      $unset: { metaState: '', secretSwordSkins: '', achievementState: '', best: '', tutorialCompleted: '' },
+    }, { new: true }).lean();
+    if (!updated) return res.status(401).end();
+    res.json({ account: publicAccount(updated) });
+  }));
+
   router.put('/meta/preferences', run(async (req, res) => {
     const session = await currentSession(req);
     if (!session) return res.status(401).end();

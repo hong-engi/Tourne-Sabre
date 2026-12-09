@@ -4,6 +4,7 @@ import {playRewardShower} from './CoinShower';
 import {createSecretCodeTracker} from './secretCode';
 import {unlockSwordSkins} from './metaStore';
 import PixelCloseIcon from './PixelCloseIcon';
+import {resetAccountProgress} from './accountReset';
 
 const {PVE_DIFFICULTIES} = require('./gameRules');
 const {DIFFICULTY_DROPS} = require('./metaTree');
@@ -423,6 +424,54 @@ export function SettingsButton({onClick, expanded}) {
   </button>;
 }
 
+const RESET_STEPS = [
+  {title: '계정을 초기화할까요?', body: '모든 재화, 진행 사항, 해금 요소가 사라집니다.', layout: 'row'},
+  {title: '정말 초기화할까요?', body: '되돌릴 수 없습니다. 성흔·계약·스킨·업적이 모두 삭제됩니다.', layout: 'row-reverse'},
+  {title: '마지막 확인입니다', body: '확인을 누르면 즉시 초기화되고 게임이 새로 시작됩니다.', layout: 'column-reverse'},
+];
+
+export function AccountResetRow({accountId}) {
+  const dialog = useRef(null);
+  const [step, setStep] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const current = RESET_STEPS[step];
+  const close = () => { dialog.current?.close(); setStep(0); };
+  const confirm = async () => {
+    if (step < RESET_STEPS.length - 1) { setStep(step + 1); return; }
+    setBusy(true);
+    const ok = await resetAccountProgress(accountId);
+    if (ok) { window.location.reload(); return; }
+    setBusy(false);
+    setFailed(true);
+    close();
+  };
+  return <div className="settings-account">
+    <div className="settings-row">
+      <span className="settings-label">계정 초기화</span>
+      <button type="button" className="settings-option" aria-haspopup="dialog" onClick={() => {
+        setFailed(false);
+        setStep(0);
+        dialog.current.showModal();
+      }}>초기화</button>
+    </div>
+    {failed && <span className="settings-account-status" role="alert">초기화하지 못했습니다. 다시 시도해 주세요.</span>}
+    <dialog ref={dialog} className="account-sign-in-dialog" aria-labelledby="account-reset-title"
+      onClose={() => setStep(0)}
+      onKeyDown={event => { if (event.key === 'Escape') event.stopPropagation(); }}>
+      <h2 id="account-reset-title">{current.title}</h2>
+      <p>{current.body}</p>
+      <p>{step + 1} / {RESET_STEPS.length}</p>
+      <div className="account-dialog-actions" style={{flexDirection: current.layout, alignItems: 'center'}}>
+        <button type="button" className="mode-switch-btn" disabled={busy} onClick={close}>취소</button>
+        <button type="button" className="mode-switch-btn" disabled={busy} onClick={confirm}>
+          {step === RESET_STEPS.length - 1 ? (busy ? '초기화 중…' : '모두 삭제') : '확인'}
+        </button>
+      </div>
+    </dialog>
+  </div>;
+}
+
 export function LowSpecToggle({enabled, onChange, recommended = false, onDismissRecommendation}) {
   if (!onChange) return null;
   return <button type="button" className={`setting-toggle${enabled ? ' setting-on' : ''}${recommended ? ' settings-recommended' : ''}`}
@@ -479,7 +528,7 @@ export function ModeRecommendation({kind, onEnable, onSkip}) {
 
 export default function SettingsMenu({onBack, nickname, onNicknameChange, nicknameSaved = true, savingNickname, nicknameSaveFailed,
   lowSpec = false, onLowSpecChange, controlMode, onControlModeChange, touchMoveMode = 'joystick', onTouchMoveModeChange,
-  spellAuto, onSpellAutoChange, recommendations = [], onDismissRecommendation, tutorialAction, accountSection}) {
+  spellAuto, onSpellAutoChange, recommendations = [], onDismissRecommendation, tutorialAction, accountSection, accountId}) {
   const [nicknameDraft, setNicknameDraft] = useState(nickname);
   useEffect(() => setNicknameDraft(nickname), [nickname]);
   const trimmedNickname = nicknameDraft?.trim();
@@ -544,5 +593,6 @@ export default function SettingsMenu({onBack, nickname, onNicknameChange, nickna
     {controlMode === 'touch' && <TouchMoveSelector mode={touchMoveMode} onChange={onTouchMoveModeChange}/>}
     {tutorialAction}
     {accountSection}
+    <AccountResetRow accountId={accountId}/>
   </div>;
 }

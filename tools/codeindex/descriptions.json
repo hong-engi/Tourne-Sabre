@@ -75,6 +75,7 @@
   "frontend/src/RevivePrompt.js": "쓰러졌을 때 코인 부활 선택 창",
   "frontend/src/Scoreboard.js": "로비 점수판(보드별 최고 기록 표시)",
   "frontend/src/SettingsMenu.js": "설정 메뉴: 난이도·조작 방식·자동 시전 설정",
+  "frontend/src/accountReset.js": "계정 초기화: 서버 진행 삭제 요청과 로컬 진행 키 제거",
   "frontend/src/SkillBar.js": "데스크톱 스킬·주문 바와 보너스 스킬 바 표시",
   "frontend/src/SkillIcon.js": "스킬 아이콘 표시(아이콘 id와 키 조합)",
   "frontend/src/SkillStars.js": "스킬 강화 단계를 보석·별 픽셀로 표시",

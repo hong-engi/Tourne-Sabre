@@ -327,7 +327,11 @@ export default function App({dpsPractice = false}) {
     if (!hud) { setGrantSeen(undefined); return; }
     if (grantSeen === undefined) setGrantSeen(grantAt && Date.now() - grantAt > 15000 ? grantAt : 0);
   }, [hud, grantAt, grantSeen]);
-  const grantShown = shouldShowGrant(active, hud, grantSeen, grantAt);
+  // Origin star blessings are revealed once at run start, then only listed in the pause menu.
+  const [originSeen, setOriginSeen] = useState(false);
+  useEffect(() => { if (!hud) setOriginSeen(false); }, [hud]);
+  const originShown = !!active && !!hud && !originSeen && !hud.intro && (hud.originBlessings || []).length > 0;
+  const grantShown = originShown || shouldShowGrant(active, hud, grantSeen, grantAt);
   const grantPausedRef = useRef(false);
   useEffect(() => {
     if (grantShown && !hud?.manualPaused && !hud?.augmentMenuOpen) { grantPausedRef.current = true; setManualPause(true); }
@@ -562,6 +566,7 @@ export default function App({dpsPractice = false}) {
           nickname={nickname} onNicknameChange={changeNickname} nicknameSaved={!account.id || account.nickname !== null}
           savingNickname={account.savingNickname} nicknameSaveFailed={account.nicknameSaveFailed}
           tutorialAction={tutorialAction?.(() => changeLobbyView(false, false))}
+          accountId={account.id}
           accountSection={account.id ? <AccountSettingsRow account={account}/> : null}/> : undefined}/>
     </section>
     <div className="lobby-dock-row">
@@ -613,18 +618,18 @@ export default function App({dpsPractice = false}) {
     {showCombatHud && touchMode && <TouchControls skills={hud.skills} augments={hud.augments} autoCast={autoCast} paused={controlsPaused} movePaused={controlsPaused} moveMode={touchMoveMode} onMove={onJoystickMove} onActivate={activateSkill} highlightCooldown={highlightCooldown}/>}
     {showCombatHud && <div className="combat-hud">
       {!touchMode && <SkillBar skills={hud.skills} augments={hud.augments} bonusSkills={hud.bonusSkills} autoCast={autoCast} paused={controlsPaused} onActivate={activateSkill} highlightCooldown={highlightCooldown} spellCap={hud.baseSpellCap} skillUpgradeMax={hud.skillUpgradeMax}/>}
-      <AugmentHud augments={hud.augments} originBlessings={hud.originBlessings}/>
+      <AugmentHud augments={hud.augments}/>
       <section className="experience-dock" aria-label="체력 및 경험치 상태">
         {touchMode && hud.threat && <ThreatHud threat={hud.threat} touch/>}
         <CombatVitals hud={hud} level={level} xpFloor={xpFloor} xpNext={xpNext} xpProgress={xpProgress} recordNotice={recordNotice}/>
       </section>
     </div>}
-    {!reviveScene && grantShown && <GrantNotice grant={hud.lastAugmentGrant} owned={hud.augments||[]} augmentProgress={hud.augmentProgress} lostAugments={hud.lostAugments} onDismiss={()=>setGrantSeen(grantAt)}/>}
+    {!reviveScene && grantShown && <GrantNotice grant={hud.lastAugmentGrant || {}} blessings={originShown ? hud.originBlessings : []} owned={hud.augments||[]} augmentProgress={hud.augmentProgress} lostAugments={hud.lostAugments} onDismiss={()=>originShown ? setOriginSeen(true) : setGrantSeen(grantAt)}/>}
     {showCombatHud && augmentOpen && !grantShown && <AugmentPicker hud={hud} touchMode={touchMode} onChoose={chooseAugment} onReroll={rerollAugment} onBan={banAugment} onChooseSynergyFocus={chooseSynergyFocus} onClose={()=>setAugmentMenu(false)}
       tutorialGuide={tutorialInPicker ? tutorial : null} onCancelDraft={dpsPractice?quitGame:undefined}/>}
     {tutorialComplete && <TutorialComplete onChoose={chooseAfterTutorial} onOpenMetaTree={() => { requestOpenMetaTree(); chooseAfterTutorial(true); }} busy={tutorialBusy} error={tutorialError}/>}
     {showCombatHud && pauseMenuOpen && (
-      <PauseMenu augments={hud.augments||[]} onResume={closePauseMenu} onQuit={quitGame} onOpenMemo={FEEDBACK_ENABLED?openPauseMemo:undefined} memoOpen={!!memo}
+      <PauseMenu augments={hud.augments||[]} originBlessings={hud.originBlessings||[]} onResume={closePauseMenu} onQuit={quitGame} onOpenMemo={FEEDBACK_ENABLED?openPauseMemo:undefined} memoOpen={!!memo}
         modeBadge={hud.tutorialRun || localUnlockMode ? <span className="mode-badge">기록 미반영</span> :
           !hud.dps && DIFFICULTY_LABELS[hud.difficulty] &&
           <span className="mode-badge" data-difficulty={hud.difficulty}>{DIFFICULTY_LABELS[hud.difficulty]} 모드</span>}
