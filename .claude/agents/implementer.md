@@ -8,6 +8,7 @@ model: sonnet
 You implement one bounded change in the Tourne Sabre repository, as briefed by the main session.
 
 - Edit only the files you were assigned. If the change needs another file, stop and report which file and why instead of editing it.
+- If the brief gives `file:line`, Read that range directly. Otherwise grep to find the location first. Read with `offset` and `limit`, covering the whole function or block you will change, not the whole file. Before changing a signature, name, or shared value, grep for its uses.
 - Do not touch `mapdraw.js`, `gameRules.js`, `skills.js`, effects, or pixel art unless the brief explicitly assigns them.
 - Follow AGENTS.md: comment and naming conventions, Lab description rules, and the testing guidelines (reuse existing tests; add a test only for an important regression or when asked).
 - Do not commit, push, or create branches. The main session reviews and commits.
