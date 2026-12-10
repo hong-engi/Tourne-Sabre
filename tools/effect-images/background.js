@@ -1,7 +1,8 @@
 'use strict';
 
 // Self-contained so it can be serialized into page.evaluate: no closures or requires.
-// Gemini cannot emit alpha and paints either a flat colour or a fake checkerboard behind the sprite.
+// Nano Banana 3 can return real alpha; that image is kept, minus the faint (alpha < 16) specks it leaves
+// in empty areas. Otherwise Gemini paints a flat colour or a fake checkerboard behind the sprite.
 // Background colours are learned from the image border, then removed by flood fill from the edges,
 // so interior pixels of the same hue survive as long as an outline separates them from the border.
 function keyOutBackground(data, width, height, options) {
@@ -17,7 +18,16 @@ function keyOutBackground(data, width, height, options) {
 
   let transparentBorder = 0;
   for (const p of border) if (data[p * 4 + 3] < 250) transparentBorder += 1;
-  if (transparentBorder > border.length * 0.1) return { removed: 0, palette: [], skipped: 'already-transparent' };
+  if (transparentBorder > border.length * 0.1) {
+    let cleared = 0;
+    for (let i = 3; i < data.length; i += 4) {
+      if (data[i] > 0 && data[i] < 16) {
+        data[i] = 0;
+        cleared += 1;
+      }
+    }
+    return { removed: cleared, palette: [], skipped: 'already-transparent' };
+  }
 
   const bins = new Map();
   for (const p of border) {

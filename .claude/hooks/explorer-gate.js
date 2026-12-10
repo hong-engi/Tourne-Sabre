@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Code exploration belongs to the explorer subagent. For the main session only (subagents carry agent_id):
-// - PreToolUse: deny searching code (grep/rg/git grep/find, Grep, Glob) and dumping code through the shell;
+// Wide code exploration belongs to the explorer subagent. For the main session only (subagents carry agent_id):
+// - PreToolUse: deny searching code directories or more than MAX_FILES named files per call, and dumping code through the shell;
 // - PreToolUse: while an explorer is running, deny every code read, so the main session waits for its report.
 // SubagentStart/SubagentStop keep the list of running explorers.
 // EXPLORER_GATE_DISABLED=1 turns it off. Scripts that open files themselves (python, node -e) are not parsed.
@@ -10,12 +10,15 @@ const path = require('path');
 
 // A missed SubagentStop must not lock the session out for good.
 const RUNNING_TTL_MS = 15 * 60 * 1000;
+// Searching a few files already known by name costs less than starting an explorer.
+const MAX_FILES = 3;
 const DIR = path.join(os.tmpdir(), 'claude-explorer-gate');
 const CODE_FILE = /\.(jsx?|cjs|mjs|tsx?|css|py|sh)$/i;
 const CODE_DIR = /(^|\/)(frontend|backend|tools|scripts)(\/|$)/;
 const NOT_CODE = /(^|\/)(docs|output|logs|node_modules|scratchpad)(\/|$)|\.(md|jsonl?|log|txt)$/i;
 
-const ASK = 'Ask Agent(subagent_type: "explorer") for file:line + a one-line summary, wait for its report, then Read only those lines with offset/limit.';
+const ASK = `Search at most ${MAX_FILES} code files by name, or ask Agent(subagent_type: "explorer") for file:line + a one-line summary, wait for its report, then Read only those lines with offset/limit.`;
+const READ = 'Use Read with offset/limit.';
 const WAIT = 'An explorer is still running. Do not read or search code until its report arrives: do work that needs no code, or end the turn; you are resumed automatically. Do not poll.';
 
 const safe = s => String(s).replace(/[^\w-]/g, '_');
@@ -47,6 +50,7 @@ function track(data) {
   } catch (e) { /* tracking must never break a subagent */ }
 }
 
+const isNamedFile = p => CODE_FILE.test(p) && !/[*?[{$]/.test(p);
 const isCode = p => !NOT_CODE.test(p) && (CODE_FILE.test(p) || CODE_DIR.test(p));
 
 // Splits a command into simple commands: [{words, piped}]. Quotes are respected, heredoc bodies dropped.
@@ -79,6 +83,7 @@ const SEARCH = new Set(['grep', 'egrep', 'fgrep', 'rg', 'ag']);
 const DUMP = new Set(['cat', 'head', 'tail', 'less', 'more', 'nl', 'bat', 'awk']);
 
 function checkBash(command, running) {
+  const searched = new Set();
   for (const { words, piped } of parse(command)) {
     let w = words.slice();
     while (w.length && (WRAPPERS.has(w[0]) || /^\w+=/.test(w[0]))) w.shift();
@@ -94,13 +99,16 @@ function checkBash(command, running) {
       const paths = flags.some(f => f === '-e' || f === '-f') ? args : args.slice(1);
       const recursive = name === 'rg' || name === 'ag' || flags.some(f => /^-[a-zA-Z]*[rR]/.test(f) || f === '--recursive');
       const wide = recursive && !piped && (!paths.length || paths.some(p => /^\.{0,2}\/?$/.test(p)));
-      if (wide || paths.some(isCode)) deny(running ? WAIT : `the main session does not search code. ${ASK}`);
-    } else if (name === 'find' && args.some(isCode)) deny(running ? WAIT : `the main session does not search code. ${ASK}`);
-    else if (DUMP.has(name) && args.some(isCode)) deny(running ? WAIT : `do not print code through the shell. ${ASK}`);
+      const code = paths.filter(isCode);
+      code.forEach(p => searched.add(p));
+      const small = !wide && code.every(isNamedFile) && searched.size <= MAX_FILES;
+      if (wide || code.length) { if (running) deny(WAIT); if (!small) deny(`this search is too wide for the main session. ${ASK}`); }
+    } else if (name === 'find' && args.some(isCode)) deny(running ? WAIT : `this search is too wide for the main session. ${ASK}`);
+    else if (DUMP.has(name) && args.some(isCode)) deny(running ? WAIT : `do not print code through the shell. ${READ}`);
     else if (name === 'sed' && flags.some(f => /^-[a-zA-Z]*n/.test(f)) && !flags.some(f => /^-i/.test(f)) && args.some(isCode)) {
       if (running) deny(WAIT);
       // token-guard budgets numeric ranges; anything else would go uncounted.
-      if (!/^\d+(,\d+)?p$/.test(args[0])) deny(`use a plain numeric range (sed -n 10,40p file) or Read with offset/limit. ${ASK}`);
+      if (!/^\d+(,\d+)?p$/.test(args[0])) deny(`use a plain numeric range (sed -n 10,40p file) or Read with offset/limit.`);
     } else if (running && name === 'node' && args.some(a => /codeindex\/find\.js$/.test(a))) deny(WAIT);
   }
 }
@@ -115,7 +123,9 @@ function checkTool(data) {
     if (running && input.file_path && isCode(rel(input.file_path)) && CODE_FILE.test(input.file_path)) deny(WAIT);
   } else if (data.tool_name === 'Grep' || data.tool_name === 'Glob') {
     const target = input.path ? rel(input.path) : '';
-    if (!target || isCode(target)) deny(running ? WAIT : `the main session does not search code. ${ASK}`);
+    if (target && !isCode(target)) return;
+    if (running) deny(WAIT);
+    if (!isNamedFile(target)) deny(`this search is too wide for the main session. ${ASK}`);
   }
 }
 

@@ -127,7 +127,7 @@ class MapState {
     this.itemList=[];this.itemById=new Map();this.orbs=[];this.orbsAt=0;this.pendingOrbs=new Set();this.pendingOrbAwards=[];this.playerList=[];this.enemyList=[];this.pendingItems=new Set();
     this.attackPending=false;this.nextSync=0;this.nextAttack=0;this.lastSyncAt=-Infinity;this.urgentSync=false;
     this.enemyMotion=new MotionBuffer(60);this.playerMotion=new MotionBuffer();
-    this.projectiles={list:[],at:0};this.threat={level:1,elapsed:0};this.bossRing=null;this.fieldEvent=null;this.seenBlasts=new Set();this.hazards={list:[],at:0};this.skillZones={list:[],walls:[],decoys:[],at:0};
+    this.projectiles={list:[],at:0};this.threat={level:1,elapsed:0};this.bossRing=null;this.stageTheme=null;this.fieldEvent=null;this.seenBlasts=new Set();this.hazards={list:[],at:0};this.skillZones={list:[],walls:[],decoys:[],at:0};
     this.socket=null;this.activePlayer=null;this.clockOffset=0;
   }
   serverNow(){
@@ -135,7 +135,7 @@ class MapState {
   }
   reset(){
     this.nextSync=0;this.nextAttack=0;this.enemyList=[];this.orbs=[];this.orbsAt=0;this.pendingOrbs.clear();this.pendingOrbAwards=[];this.enemyMotion.clear();this.playerMotion.clear();
-    this.projectiles={list:[],at:0};this.threat={level:1,elapsed:0};this.bossRing=null;this.fieldEvent=null;this.seenBlasts.clear();this.hazards={list:[],at:0};this.skillZones={list:[],walls:[],decoys:[],at:0};
+    this.projectiles={list:[],at:0};this.threat={level:1,elapsed:0};this.bossRing=null;this.stageTheme=null;this.fieldEvent=null;this.seenBlasts.clear();this.hazards={list:[],at:0};this.skillZones={list:[],walls:[],decoys:[],at:0};
     this.attackPending=false;
   }
   setActivePlayer(player){
@@ -184,6 +184,7 @@ class MapState {
       const sentAt=stamp===undefined?at:Math.min(at,stamp+this.enemyMotion.offset);
       this.hazards={list:payload.hazards||[],at:sentAt,stamp};
       this.bossRing=payload.bossRing||null;
+      this.stageTheme=payload.stageTheme||null;
       this.fieldEvent=payload.fieldEvent||null;
     }
     this.skillZones={list:payload.skillZones||[],walls:payload.walls||[],decoys:payload.decoys||[],tamedVariants:payload.tamedVariants||[],at};

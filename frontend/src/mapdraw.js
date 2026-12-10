@@ -86,6 +86,7 @@ import broodUrl from './assets/pixel/brood.png';
 import menderUrl from './assets/pixel/mender.png';
 import sabreUrl from './assets/pixel/sabre.png';
 import { SWORDSAINT_SKIN, swordsaintKnightArt, swordSkinArt, swordSkinEffects } from './swordSkinArt';
+import { drawBladeHitFlash } from './bladeHitFx';
 import turretBaseUrl from './assets/pixel/sword-turret-base.png';
 import {XP_CLUSTER_ALT, XP_PICKUPS, getXpPickup} from './xpPickups';
 import augmentGemUrl from './assets/pixel/augment-gem.png';
@@ -2886,8 +2887,24 @@ function drawHazardArea(ctx,h,{warning,radius,tint,element,saintSlam,time,reduce
 }
 const FIRE_TRAIL_FULL_FLAMES=12;
 let fireTrailCrowded=false;
+const FIRE_CELL=4;
+const FIRE_FADE_MS=700;
+const FIRE_FRAME_MS=85;
+const FIRE_FLICKER_AMP=.28;
+// 바깥에서 중심 순서. 변칙 속성으로 바뀐 화염 자국은 그 속성의 색으로 탄다.
+const FIRE_TRAIL_TIER_MAX=[.09,.24,.48,.72];
+const FIRE_TRAIL_PALETTES={
+  fire:['rgba(110,22,12,.52)','rgba(164,34,14,.8)','rgba(232,82,20,.88)','rgba(255,148,32,.93)','rgba(255,238,142,.96)'],
+  poison:['rgba(52,22,74,.52)','rgba(86,38,118,.8)','rgba(138,70,178,.88)','rgba(184,118,224,.93)','rgba(238,206,255,.96)'],
+  frost:['rgba(24,62,118,.52)','rgba(42,102,178,.8)','rgba(76,160,232,.88)','rgba(142,216,255,.93)','rgba(232,250,255,.96)'],
+  rift:['rgba(8,66,72,.52)','rgba(14,108,116,.8)','rgba(20,170,178,.88)','rgba(70,228,232,.93)','rgba(214,255,252,.96)'],
+};
+// 피해를 주는 냉기 자국(냉기 도롱뇽)은 가장자리를 깎지 않는 화염 자국 쪽에서 그린다.
 function isActiveFrostTrail(h,elapsed){
-  return h.trail&&h.style==='frost'&&h.kind==='circle'&&h.armIn<=elapsed;
+  return h.trail&&h.style==='frost'&&h.kind==='circle'&&(!h.harmful||h.effect==='slow')&&h.armIn<=elapsed;
+}
+function isActiveFireTrail(h,elapsed){
+  return h.trail&&h.harmful&&h.kind==='circle'&&!!FIRE_TRAIL_PALETTES[h.style]&&h.armIn<=elapsed&&!isActiveFrostTrail(h,elapsed);
 }
 const FROST_CELL=4;
 const FROST_TIERS=[
@@ -2900,28 +2917,32 @@ function frostNoise(gx,gy){
   n=Math.imul(n^(n>>>13),1274126177);
   return ((n^(n>>>16))>>>0)/4294967296;
 }
-// 월드 픽셀 격자에 중심 1·외곽 0 브러시를 Max로 모은 뒤 노이즈를 빼 임계값으로 자른다.
-// 칸마다 한 번만 칠하므로 장판이 겹쳐도 투명도가 쌓이지 않고, 이동해도 노이즈는 월드에 고정된다.
+// 월드 픽셀 격자에 중심 1·외곽 0 브러시를 Max로 모은다.
+// 칸마다 한 번만 칠하므로 장판이 겹쳐도 투명도가 쌓이지 않고, 이동해도 무늬는 월드에 고정된다.
+function stampTrailCircle(mask,h,elapsed,cell,fadeMs){
+  const r=h.r,fade=Math.min(1,(h.left-elapsed)/fadeMs);
+  const g0x=Math.floor((h.x-r)/cell),g1x=Math.floor((h.x+r)/cell);
+  const g0y=Math.floor((h.y-r)/cell),g1y=Math.floor((h.y+r)/cell);
+  for(let gy=g0y;gy<=g1y;gy++){
+    const dy=(gy+.5)*cell-h.y;
+    for(let gx=g0x;gx<=g1x;gx++){
+      const dx=(gx+.5)*cell-h.x;
+      const v=(1-Math.sqrt(dx*dx+dy*dy)/r)*fade;
+      if(v<=0)continue;
+      const key=gx*65536+gy;
+      if(v>(mask.get(key)||0))mask.set(key,v);
+    }
+  }
+}
+// 모은 값에서 노이즈를 빼 임계값으로 자른다.
 function drawFrostTrail(ctx,hazards,size,viewX,viewY,elapsed){
   let mask;
   for(const h of hazards){
     if(!isActiveFrostTrail(h,elapsed)||h.showIn>elapsed||h.left<elapsed)continue;
     const x=viewX+h.x,y=viewY+h.y,r=h.r;
     if(x+r<0||x-r>size.width||y+r<0||y-r>size.height)continue;
-    const fade=Math.min(1,(h.left-elapsed)/700);
-    const g0x=Math.floor((h.x-r)/FROST_CELL),g1x=Math.floor((h.x+r)/FROST_CELL);
-    const g0y=Math.floor((h.y-r)/FROST_CELL),g1y=Math.floor((h.y+r)/FROST_CELL);
     if(!mask)mask=new Map();
-    for(let gy=g0y;gy<=g1y;gy++){
-      const dy=(gy+.5)*FROST_CELL-h.y;
-      for(let gx=g0x;gx<=g1x;gx++){
-        const dx=(gx+.5)*FROST_CELL-h.x;
-        const v=(1-Math.sqrt(dx*dx+dy*dy)/r)*fade;
-        if(v<=0)continue;
-        const key=gx*65536+gy;
-        if(v>(mask.get(key)||0))mask.set(key,v);
-      }
-    }
+    stampTrailCircle(mask,h,elapsed,FROST_CELL,700);
   }
   if(!mask)return;
   const paths=FROST_TIERS.map(()=>null);
@@ -2941,17 +2962,58 @@ function drawFrostTrail(ctx,hazards,size,viewX,viewY,elapsed){
   }
   ctx.restore();
 }
+// 실제 피해 반지름이 보이도록 원 안의 칸을 모두 칠하고, 위로 흐르는 노이즈로 일렁이게 한다.
+function drawFireTrail(ctx,hazards,size,viewX,viewY,elapsed,time,reduced){
+  let masks;
+  for(const h of hazards){
+    if(!isActiveFireTrail(h,elapsed)||h.showIn>elapsed||h.left<elapsed)continue;
+    const x=viewX+h.x,y=viewY+h.y,r=h.r;
+    if(x+r<0||x-r>size.width||y+r<0||y-r-FIRE_CELL*2>size.height)continue;
+    if(!masks)masks=new Map();
+    let mask=masks.get(h.style);
+    if(!mask){mask=new Map();masks.set(h.style,mask);}
+    stampTrailCircle(mask,h,elapsed,FIRE_CELL,FIRE_FADE_MS);
+  }
+  if(!masks)return;
+  const step=reduced?0:Math.floor(time/FIRE_FRAME_MS),halfStep=step>>1,T=FIRE_TRAIL_TIER_MAX;
+  ctx.save();
+  masks.forEach((mask,style)=>{
+    const colors=FIRE_TRAIL_PALETTES[style],paths=colors.map(()=>null);
+    const paint=(t,x,y)=>(paths[t]||(paths[t]=new Path2D())).rect(x,y,FIRE_CELL,FIRE_CELL);
+    mask.forEach((v,key)=>{
+      const gy=((key%65536)+65536+32768)%65536-32768,gx=(key-gy)/65536;
+      const n1=frostNoise(gx,gy+step),n2=frostNoise(gx+17,gy+halfStep+31);
+      const wave=reduced?(n1-.5)*FIRE_FLICKER_AMP*.5:(n1*.65+n2*.35-.5)*FIRE_FLICKER_AMP;
+      // 가장자리로 갈수록 일렁임을 줄여 테두리 색을 고르게 유지한다.
+      const heat=v+wave*Math.min(1,v*2.2);
+      const sx=Math.round(viewX+gx*FIRE_CELL),sy=Math.round(viewY+gy*FIRE_CELL);
+      paint(heat<T[0]?0:heat<T[1]?1:heat<T[2]?2:heat<T[3]?3:4,sx,sy);
+      // 뜨거운 칸 위로 솟는 불꽃 끝과 불티.
+      if(heat<.56)return;
+      const lick=frostNoise(gx+53,gy+step*2);
+      if(lick>.58)paint(3,sx,sy-FIRE_CELL);
+      if(!reduced&&lick>.88)paint(4,sx,sy-FIRE_CELL*2);
+    });
+    for(let i=0;i<paths.length;i++){
+      if(!paths[i])continue;
+      ctx.fillStyle=colors[i];
+      ctx.fill(paths[i]);
+    }
+  });
+  ctx.restore();
+}
 function drawHazards(ctx,me,size,time,reduced,source=map.hazards,showBladeHitboxes=false){
   const elapsed=Math.max(0,time-(source.at??time));
   const hazards=source.list||[];
   const viewX=size.width/2-me.pos.x,viewY=size.height/2-me.pos.y;
   drawFrostTrail(ctx,hazards,size,viewX,viewY,elapsed);
-  // Many overlapping fire trails (salamanders) draw fewer flames each.
+  drawFireTrail(ctx,hazards,size,viewX,viewY,elapsed,time,reduced);
+  // Many overlapping fire circles draw fewer flames each.
   let fireCircles=0;
-  for(let i=0;i<hazards.length;i++){const h=hazards[i];if(h.style==='fire'&&h.kind==='circle'&&h.armIn<=elapsed)fireCircles++;}
+  for(let i=0;i<hazards.length;i++){const h=hazards[i];if(h.style==='fire'&&h.kind==='circle'&&h.armIn<=elapsed&&!isActiveFireTrail(h,elapsed))fireCircles++;}
   fireTrailCrowded=fireCircles>FIRE_TRAIL_FULL_FLAMES;
   for(const raw of hazards){
-    if(raw.showIn>elapsed||isActiveFrostTrail(raw,elapsed))continue;
+    if(raw.showIn>elapsed||isActiveFrostTrail(raw,elapsed)||isActiveFireTrail(raw,elapsed))continue;
     const h={...raw,art:BOSS_HAZARD_ART[raw.art]||raw.art,armIn:raw.armIn-elapsed,left:raw.left-elapsed};
     if(h.left<0)continue;
     const x=viewX+h.x,y=viewY+h.y;
@@ -3210,7 +3272,7 @@ function drawWeaponVariantFx(ctx,variant,cx,y0,y1,half,time,reduced,seed=0){
   }
   ctx.restore();
 }
-const SHOT_COLORS={spitRed:['#ff5e57','#7a1616'],golden:['#ff9078','#912c23'],sickle:['#e8d8a0','#6a5a2a'],seed:['#a8a050','#3c3420'],wheel:['#9aa0a8','#3a3026'],glass:['#bff4ff','#2a6070'],spark:['#ff9a4a','#6a2a10'],feather:['#e0f4ff','#3a5a78'],lantern:['#ffe082','#7a4f10'],mud:['#9c7a56','#3d2c1c'],frost:['#a8e6ff','#3a7a9c'],poison:['#a8e04a','#3c5a1a'],potionG:['#7bf08a','#245e30'],potionR:['#ff7d70','#6e2018'],potionB:['#7cc8ff','#1e4a78'],cannonball:['#4b535e','#1e2228'],slag:['#3a2a24','#ff8a3a']};
+const SHOT_COLORS={spitRed:['#ff5e57','#7a1616'],golden:['#ff9078','#912c23'],sickle:['#e8d8a0','#6a5a2a'],seed:['#a8a050','#3c3420'],wheel:['#9aa0a8','#3a3026'],glass:['#bff4ff','#2a6070'],spark:['#ff9a4a','#6a2a10'],feather:['#e0f4ff','#3a5a78'],lantern:['#ffe082','#7a4f10'],mud:['#9c7a56','#3d2c1c'],frost:['#a8e6ff','#3a7a9c'],poison:['#a8e04a','#3c5a1a'],potionG:['#7bf08a','#245e30'],potionR:['#ff7d70','#6e2018'],potionB:['#7cc8ff','#1e4a78'],cannonball:['#4b535e','#1e2228'],slag:['#3a2a24','#ff8a3a'],scrapShard:['#3a2a24','#ff8a3a']};
 const SPRITE_SCALE={banner:2.1,shellback:1.1,balloon:1.35};
 // [base collision diameter, visible canvas long edge]. Keeps hitbox-to-visual
 // hierarchy (small < medium ≈ knight < large < elite < boss) without crushing
@@ -3264,7 +3326,7 @@ const PROJECTILE_ART = {
   glass: 'glassShot', feather: 'featherShot', note: 'musicNote',
   spit: 'spitShot', spitRed: 'spitRedShot', lantern: 'lanternShot', mud: 'mudShot',
   frost: 'frostShot', spark: 'sparkShot', cannonball: 'cannonballShot',
-  slag: 'slagShot',
+  slag: 'slagShot', scrapShard: 'slagShot',
   potionG: 'potionGreenShot', potionR: 'potionRedShot', potionB: 'potionBlueShot',
 };
 function drawPoisonFlask(ctx,k,reduced) {
@@ -3348,7 +3410,7 @@ function paintProjectile(ctx,shot,x,y,time,reduced,halo,tint,blade,direction){
   if(shot.kind==='spear'||blade||ready){
     ctx.save();
     ctx.translate(x,y);
-    const spinning=shot.kind==='wheel'||shot.kind==='slag';
+    const spinning=shot.kind==='wheel'||shot.kind==='slag'||shot.kind==='scrapShard';
     if(shot.kind!=='note')ctx.rotate(spinning ? (reduced?direction:direction+time/80) : direction);
     if(mine||blade){
       const glow=blade?`rgb(${enemyWeaponArt[blade.type].tint})`:'#ffe4a4';
@@ -4859,12 +4921,9 @@ function drawHitContactShapes(ctx,fx,{age,elapsed,reduced,hurt,target,boss,drawS
   ctx.lineJoin='round';
   if(drawFlash){
     ctx.globalAlpha=reduced?Math.min(1,(1-age)*2):Math.min(1,(BLADE_CONTACT_FLASH_MS-elapsed)/BLADE_CONTACT_FLASH_FADE_MS);
-    ctx.fillStyle='#fafafa';
-    ctx.lineWidth=4;
-    ctx.beginPath();
-    ctx.moveTo(-20,0);ctx.lineTo(-4,-3);ctx.lineTo(0,-10);ctx.lineTo(4,-3);
-    ctx.lineTo(20,0);ctx.lineTo(4,3);ctx.lineTo(0,10);ctx.lineTo(-4,3);
-    ctx.closePath();ctx.stroke();ctx.fill();
+    const bladeHit=!hurt&&fx.type!=='shield';
+    drawBladeHitFlash(ctx,{hit:bladeHit?activeSwordEffects().hit:null,critical:bladeHit&&!!fx.crit,
+      progress:Math.min(1,elapsed/BLADE_CONTACT_FLASH_MS),reduced});
   }
   if(!drawShards){ctx.restore();return;}
   const spread=reduced?.45:1-(1-age)**2;
@@ -5002,7 +5061,7 @@ function drawFeedback(ctx,camera,width,height,time,reduced,slamPalette){
     const lightning=fx.aug==='thunderLedger'?['thunderLedgerStrike',94,230,-38]:fx.aug==='slotMachine'?['art491',84,200]:fx.aug==='eraOfSmite'?['art503',56,220]:['smiteImpact',44,200];
     if(fx.type==='bomb')drawMonsterBlast(ctx,fx,x,y,elapsed,reduced);
     const fxArt={smite,lightning:critTransfer?null:lightning,
-      critical:['criticalImpact',48,200],crit:['bombExplosion',240,380],burn:['localFlame',36,300],blink:['blinkRift',72,360],
+      critical:['criticalHit',60,200],crit:['bombExplosion',240,380],burn:['localFlame',36,300],blink:['blinkRift',72,360],
       highRollerJackpot:['art494',100,650]};
     const art=fxArt[fx.type];
     if(art&&elapsed<art[2]){
@@ -5422,7 +5481,7 @@ function drawWorld(ctx, me, size, time, reduced, deathElapsed, holdDeathPose, po
       drawPracticeTarget(ctx,width/2+x-camera.x,height/2+y-camera.y,r,time-(hitAt??-Infinity)<180,hp);
     }
     const sNow=map.serverNow?map.serverNow():Date.now();
-    drawBossArena(ctx,camera,size,time,reduced,map.bossRing,sNow);
+    drawBossArena(ctx,camera,size,time,reduced,map.bossRing,sNow,map.stageTheme);
     if (deathElapsed===undefined) drawFieldEvent(ctx,map.fieldEvent,camera,width,height);
     const enemyStatusTime=map.enemyMotion.stampAt(time)??sNow;
     const playerStatusTime=map.playerMotion.stampAt(time)??sNow;
@@ -5804,7 +5863,7 @@ export function drawLabScene(ctx,scene,size,time,{at=time,zoom=1,reduced=false,s
   ctx.stroke();
   const fxReduced=reduced||simple;
   const labStatusTime=Number.isFinite(scene.t)?scene.t+time-at:Date.now();
-  if(!simple)drawBossArena(ctx,me.pos,world,time,fxReduced,scene.bossRing,labStatusTime);
+  if(!simple)drawBossArena(ctx,me.pos,world,time,fxReduced,scene.bossRing,labStatusTime,scene.stageTheme);
   for(const orb of scene.orbs||[]){
     if(orb.kind==='chest')drawChest(ctx,orb,world.width/2+orb.x-cx,world.height/2+orb.y-cy,time,fxReduced);
   }

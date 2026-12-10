@@ -1,1 +1,0 @@
-- `stakePin` 고정 핀 표식 (`718-stake-pin-mark`, Web UI 등록 완료): 원본 수령 후 가공하여 `effectArt.js`의 `stakePinMark`로 연결(현재 `pinLeft` 동기화 및 임시 캔버스 핀 마커 표시까지 적용됨).

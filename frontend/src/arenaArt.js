@@ -1,5 +1,5 @@
 import {drawArenaTerrain} from './terrainArt';
-const {arenaRadiusAt,getArenaVertices}=require('./arenaGeometry');
+const {arenaRadiusAt,getArenaVertices,stageArena}=require('./arenaGeometry');
 
 const TAU=Math.PI*2;
 const COLORS={
@@ -217,9 +217,17 @@ function drawProp(ctx,o,time,reduced,serverNow){
   }
 }
 
-export function drawBossArena(ctx,camera,size,time,reduced,arena,serverNow){
-  if(!arena)return;
+export function drawBossArena(ctx,camera,size,time,reduced,arena,serverNow,stageTheme){
   const {width,height}=size,ox=width/2-camera.x,oy=height/2-camera.y;
+  if(!arena){
+    // Normal and elite phases: only the theme's pillars, no boundary or floor.
+    const stage=stageArena(stageTheme);
+    if(!stage)return;
+    ctx.save();ctx.translate(ox,oy);
+    for(const obstacle of stage.obstacles)drawProp(ctx,obstacle,time,reduced,serverNow);
+    ctx.restore();
+    return;
+  }
   const vertices=getArenaVertices(arena),palette=COLORS[arena.boss]||COLORS.swordsaint;
   ctx.save();ctx.translate(ox,oy);
   ctx.beginPath();ctx.rect(-ox,-oy,width,height);outline(ctx,vertices);

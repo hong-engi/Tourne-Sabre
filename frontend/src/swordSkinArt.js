@@ -38,6 +38,7 @@ export const swordSkinEffects = {
   [SWORDSAINT_SKIN]: {
     slam: {body: '#19171e', edge: '#9f826c', spark: '#785d4e', smoke: true},
     cut: {body: '28,23,34', edge: '188,153,127', shard: '90,65,60', sheetFilter: 'sepia(1) saturate(.65) brightness(.67)', needleEdge: '157,117,95'},
+    hit: {fill: '#17131c', stroke: '#d9a441', toll: {color: '#d9a441', shade: '#2a1c10'}},
   },
   skin_crimson_sovereign: {
     slam: {body: '#9b1742', edge: '#f15c8e', spark: '#ffb1cb'},

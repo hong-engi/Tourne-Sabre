@@ -39,7 +39,9 @@ Entries with a valid `processing` manifest record also show a processed-result p
 
 `manifest.json`의 `미제작` 항목(`references/<ID>.png` + `prompts/<ID>.txt`)을 ChatGPT 웹에 순서대로 첨부·전송하고, 생성된 이미지를 `frontend/art-source/effect-image-plan/sources/<ID>.png`로 저장합니다.
 
-`animation_source`가 있는 항목은 `manifest.json` 설정에 따라 첨부 방식이 달라집니다.
+`attachments: [{ path, label, description }]`가 있는 항목은 `frontend/art-source/effect-image-plan/attachments/`의 낱장 이미지를 목록 순서대로 모두 첨부하고, 참고판과 원본은 첨부하지 않습니다. 새 항목의 기본 방식입니다. Web UI는 낱장마다 설명과 복사·다운로드 버튼을 보여 줍니다. 프롬프트에는 장마다 `첨부 N (label): description` 줄이 그대로 있어야 하며, 없으면 `--check`와 배치가 그 항목을 거부합니다.
+
+아래는 `attachments`가 없는 기존 항목의 방식입니다. `animation_source`가 있는 항목은 `manifest.json` 설정에 따라 첨부 방식이 달라집니다.
 - `attach_reference: false`: 일러스트 원본 1장만 첨부합니다(타 캐릭터 스타일 참고 제외).
 - `attach_order: "original-first"`: 일러스트 원본(1번) → 맥락 참고판(2번) 순서로 첨부합니다.
 - 기본값(구형 항목): 참고판(1번) → 일러스트 원본(2번) 순서로 첨부합니다.
@@ -78,13 +80,19 @@ node tools/effect-images/chatgpt-batch.js
 `chatgpt-batch.js`와 같은 대상·옵션으로 Gemini 웹에 첨부·전송하고 생성 이미지를 `sources/<ID>.png`로 저장합니다. 공통 로직은 `batch-common.js`에 있습니다.
 
 ```sh
+scripts/gemini-batch.sh --only <ID1,ID2,...>
+```
+
+이 스크립트는 디버깅 Chrome 실행, Gemini 탭 열기, 일괄 생성을 한 번에 합니다. 뒤에 붙인 옵션은 `gemini-batch.js`로 전달됩니다. 아래 두 명령을 차례로 실행하는 것과 같습니다.
+
+```sh
 npm run chrome:gemini --prefix tools/effect-images   # 백그라운드 옵션을 켠 디버깅 Chrome
 node tools/effect-images/gemini-batch.js --cdp http://127.0.0.1:9222 --no-new-chat --update-manifest --timeout 300 --max-restarts 3
 ```
 
 - 연결한 탭의 계정(`/u/N/`)으로 새 채팅 주소를 정합니다. 다른 주소는 `--url`로 넘깁니다.
-- 프롬프트 앞에 이미지 생성 지시와 "배경은 순수 마젠타(#FF00FF) 단색" 지시를 붙입니다. 바꾸려면 `--prefix "<문장>"`, 빼려면 `--no-prefix`.
-- Gemini는 투명 PNG를 만들지 못하므로 저장할 때 테두리에서 배경색(단색 또는 가짜 체크무늬)을 찾아 가장자리부터 이어진 부분을 투명 처리합니다(`background.js`). 받은 그대로의 원본은 `sources/raw/<ID>.png`에 남깁니다. 끄려면 `--keep-background`, 너무 많이/적게 지워지면 `--bg-tolerance <N>`(기본 48)을 조정합니다.
+- 프롬프트 앞에 이미지 생성 지시와 투명 배경 PNG 지시를 붙입니다(나노바나나 3 기준). 투명 출력이 안 되는 모델이면 `--magenta`로 마젠타 단색 배경을 요청합니다. 문장을 바꾸려면 `--prefix "<문장>"`, 빼려면 `--no-prefix`.
+- 투명하게 받은 이미지는 알파를 유지하고 빈 곳의 옅은 픽셀(알파 16 미만)만 지웁니다. 불투명하게 오면 저장할 때 테두리에서 배경색(단색 또는 가짜 체크무늬)을 찾아 가장자리부터 이어진 부분을 투명 처리합니다(`background.js`). 받은 그대로의 원본은 `sources/raw/<ID>.png`에 남깁니다. 끄려면 `--keep-background`, 너무 많이/적게 지워지면 `--bg-tolerance <N>`(기본 48)을 조정합니다.
 - 모든 조작을 DOM 이벤트로 하므로 Chrome 창이 다른 데스크톱(Space)에 있거나 다른 창 뒤에 있어도 동작합니다. Gemini 탭은 그 창에서 선택된 탭으로 둡니다. 기본으로 탭을 앞으로 가져오지 않으며, 필요하면 `--front`를 줍니다.
 - 이미지가 없는 답이 끝나면(거절·한도 등) 답 내용을 보여 주고 재시도·건너뛰기를 묻습니다.
 - 저장하는 이미지는 화면에 표시된 생성 이미지입니다(Gemini가 `blob:` 주소를 바로 해제하므로 canvas로 복사). 오른쪽 아래 워터마크가 남으면 가공 단계에서 정리합니다.

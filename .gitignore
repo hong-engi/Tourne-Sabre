@@ -1,6 +1,7 @@
 # See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 
 # dependencies
+node_modules/
 /node_modules
 frontend/node_modules/
 tools/effect-images/node_modules/
@@ -18,6 +19,19 @@ frontend/public/solo-engine.js
 
 # misc
 .DS_Store
+.env
+.env.*
+!.env.example
+!.env.*.example
+.cache/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.py[cod]
+*.log
+*.tmp
+*.swp
+*.swo
 .env.local
 .env.development.local
 .env.test.local
@@ -33,9 +47,8 @@ backend/logs/*
 backend/logs/play/*
 !backend/logs/play/memos.jsonl
 
-# Gemini prompt bundles and answers (docs/GEMINI_PROMPT.md)
-output/gemini/
-/output/run-logs/
+# Generated reports, prompt bundles, and run logs
+/output/
 __pycache__/
 tools/synergy-sim/out/
 

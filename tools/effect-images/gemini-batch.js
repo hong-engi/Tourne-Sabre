@@ -17,8 +17,15 @@ const { keyOutBackground } = require('./background');
 
 const DEFAULT_PROFILE_DIR = path.join(__dirname, '.chatgpt-profile');
 const DEFAULT_URL = 'https://gemini.google.com/app';
+const IMAGE_REQUEST = '아래 지시에 맞는 이미지를 한 장 생성해 주세요. 설명 글 없이 이미지만 출력합니다.';
+// Naming a background colour or a checkerboard here makes Nano Banana 3 paint it, so ask for alpha only.
 const DEFAULT_PREFIX = [
-  '아래 지시에 맞는 이미지를 한 장 생성해 주세요. 설명 글 없이 이미지만 출력합니다.',
+  IMAGE_REQUEST,
+  '배경은 완전히 투명하게 비운 투명 배경 PNG(알파 채널)로 만들어 주세요.',
+].join(' ');
+// For models without alpha output.
+const MAGENTA_PREFIX = [
+  IMAGE_REQUEST,
   '투명 배경은 만들 수 없으니 배경 전체를 순수 마젠타(#FF00FF) 한 가지 색으로 평평하게 칠해 주세요. 체크무늬, 그라데이션, 그림자는 넣지 않습니다.',
 ].join(' ');
 
@@ -68,7 +75,8 @@ Tourne-Sabre Effect Image Plan → Gemini 웹 자동화 스크립트
 Gemini 전용 옵션:
   --prefix <문장>          프롬프트 앞에 붙일 이미지 생성 지시 (기본값: "${DEFAULT_PREFIX}")
   --no-prefix              프롬프트 파일 내용만 그대로 전송
-  --keep-background        배경을 지우지 않고 받은 그대로 저장 (기본값: 테두리 배경색을 투명 처리하고 원본은 sources/raw/에 보존)
+  --magenta                투명 배경 대신 마젠타 단색 배경을 요청 (투명 출력이 안 되는 모델용)
+  --keep-background        배경을 지우지 않고 받은 그대로 저장 (기본값: 투명하게 오지 않았으면 테두리 배경색을 지우고 원본은 sources/raw/에 보존)
   --bg-tolerance <N>       배경색으로 볼 채널별 최대 차이 (기본값: 48)
   --front                  시작할 때 Gemini 탭을 앞으로 가져옴 (기본값: 창을 건드리지 않음)
   -h, --help               도움말 출력
@@ -85,6 +93,9 @@ const GEMINI_ARGS = {
   },
   '--no-prefix': (opts) => {
     opts.prefix = '';
+  },
+  '--magenta': (opts) => {
+    opts.prefix = MAGENTA_PREFIX;
   },
   '--keep-background': (opts) => {
     opts.keyBackground = false;
@@ -103,7 +114,50 @@ const GEMINI_ARGS = {
 // wait for requestAnimationFrame stability, which never comes while the Chrome window sits on another
 // macOS Space or behind other windows, so they would hang in a background run.
 
+// Gemini sometimes answers with two options and asks which one is more useful. The chat stays blocked
+// until one is picked, so pick the first option whose image has loaded; it then becomes the normal reply.
+// Buttons are matched by label because the panel's element names are not known to be stable.
+async function pickComparisonOption(page, allowWithoutImage) {
+  return page.evaluate((allowEmpty) => {
+    const label = /(대답|답변|응답)이 더 (유용|좋|마음)|response is (more helpful|more useful|better)|prefer this response/i;
+    const matches = Array.from(document.querySelectorAll('button, [role="button"]')).filter((b) => {
+      const text = (b.innerText || b.getAttribute('aria-label') || '').trim();
+      return text.length <= 60 && label.test(text) && b.getClientRects().length > 0;
+    });
+    const buttons = matches.filter((b) => !matches.some((other) => other !== b && b.contains(other)));
+    if (buttons.length < 2) return { active: false, picked: 0 };
+
+    const hasImage = (btn) => {
+      let card = btn;
+      while (card.parentElement && !buttons.some((b) => b !== btn && card.parentElement.contains(b))) card = card.parentElement;
+      return Array.from(card.querySelectorAll('img')).some((img) => img.complete && img.naturalWidth >= 256 && img.naturalHeight >= 256);
+    };
+    const enabled = buttons.filter((b) => !b.disabled && b.getAttribute('aria-disabled') !== 'true');
+    const choice = enabled.find(hasImage) || (allowEmpty ? enabled[0] : null);
+    if (!choice) return { active: true, picked: 0 };
+    choice.click();
+    return { active: true, picked: buttons.indexOf(choice) + 1 };
+  }, allowWithoutImage).catch(() => ({ active: false, picked: 0 }));
+}
+
+// The composer is visible before Gemini's paste handler works, so an image pasted during load is lost.
+async function waitForPageLoad(page, timeoutMs = 20000) {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    const settled = await page.evaluate(() => {
+      const nav = performance.getEntriesByType('navigation')[0];
+      return document.readyState === 'complete' && (!nav || performance.now() - nav.loadEventEnd > 1500);
+    }).catch(() => false);
+    if (settled) return;
+    await sleep(300);
+  }
+}
+
 async function ensureReadyForPrompt(page, targetUrl) {
+  await waitForPageLoad(page);
+  // A comparison left over from an earlier item or run would block the next prompt.
+  for (let i = 0; i < 5 && (await pickComparisonOption(page, true)).active; i += 1) await sleep(2000);
+
   const composer = await findVisibleLocator(page, COMPOSER_SELECTORS, 6000);
   if (composer) return composer;
 
@@ -202,8 +256,13 @@ async function dropImage(page, imagePath) {
 
 async function attachImages(page, composer, imagePaths) {
   for (let i = 0; i < imagePaths.length; i += 1) {
-    await pasteImage(composer, imagePaths[i]).catch(() => {});
-    if (await waitForAttachments(page, i + 1, 8000)) continue;
+    let attached = false;
+    for (let attempt = 0; attempt < 3 && !attached; attempt += 1) {
+      // Paste again only if nothing appeared; a preview that is still uploading just needs time.
+      if ((await readAttachmentState(page)).count === i) await pasteImage(composer, imagePaths[i]).catch(() => {});
+      attached = await waitForAttachments(page, i + 1, 8000);
+    }
+    if (attached) continue;
     if ((await readAttachmentState(page)).count === i) {
       await dropImage(page, imagePaths[i]).catch(() => {});
     }
@@ -323,7 +382,8 @@ async function inspectLatestResponse(page, baseline) {
 }
 
 async function waitForGeneratedImage(page, baseline, timeoutSec) {
-  const deadline = Date.now() + timeoutSec * 1000;
+  let deadline = Date.now() + timeoutSec * 1000;
+  let comparisonPicked = false;
   let stablePolls = 0;
   let noImagePolls = 0;
   let lastImg = null;
@@ -331,6 +391,21 @@ async function waitForGeneratedImage(page, baseline, timeoutSec) {
 
   while (Date.now() < deadline) {
     polls += 1;
+    const comparison = await pickComparisonOption(page, false);
+    if (comparison.active) {
+      if (comparison.picked && !comparisonPicked) {
+        comparisonPicked = true;
+        console.log(`   두 응답 비교 화면이 떠서 옵션 ${comparison.picked === 1 ? 'A' : 'B'}를 선택했습니다.`);
+        // The chosen reply is rendered again, so leave time for it even near the limit.
+        deadline = Math.max(deadline, Date.now() + 60000);
+      }
+      stablePolls = 0;
+      noImagePolls = 0;
+      lastImg = null;
+      await sleep(2000);
+      continue;
+    }
+
     const state = await inspectLatestResponse(page, baseline).catch(() => null);
 
     if (state && state.images.length > 0) {
@@ -418,9 +493,10 @@ function saveCapture(capture, outputPath) {
 
 function describeKey(key) {
   if (!key) return '';
+  if (key.skipped === 'already-transparent') return `투명 배경으로 받음 (옅은 찌꺼기 ${key.removed}px 정리), 원본은 sources/raw/`;
   if (key.skipped) return `배경 제거 생략 (${key.skipped})`;
   const colours = key.palette.map((c) => `rgb(${c.join(',')})`).join(' ');
-  return `배경 ${key.removed}px 투명 처리 (${colours}), 원본은 sources/raw/`;
+  return `불투명 배경으로 받아 ${key.removed}px 투명 처리 (${colours}), 원본은 sources/raw/`;
 }
 
 async function restartInNewChat(page, opts) {

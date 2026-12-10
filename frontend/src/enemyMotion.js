@@ -38,7 +38,7 @@ function ease(t){t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);}
 
 // Shooters: muzzle flash + body recoil (px) when the shot leaves.
 const SHOOTERS={spitter:3,slagWarden:4,scrapper:6,masker:3,decoy:3,roller:4,bellows:4,windCaller:3,forge:5,
-  seeder:2,snail:2,lancer:4,shotbug:3,scrapCaptain:5,alchemist:1.5,galewing:2,stormray:3,centipede:3,sickler:3};
+  seeder:2,snail:2,lancer:4,shotbug:3,alchemist:1.5,galewing:2,stormray:3,centipede:3,sickler:3};
 // Heavy hitters: squash on the release moment.
 const SLAMMERS=new Set(['bell','magnet','rubbleGuard','gateMarshal','skeleton','plateStriker','valveKnight',
   'gatekeeper','smith','knotstump','echoDrummer','clockJudge','pendulum','brood','sculptor','gardener','warden',
@@ -347,6 +347,11 @@ function bodyMotion(e,time,now,reduced){
     const k=1-aa/240;
     m.sx*=1+.09*k;m.sy*=1-.11*k;m.dy+=3*k;
   }
+  // scrapCaptain: mortar recoil on the barrage (pattern 0), squash on the hammer smash (pattern 1).
+  if(t==='scrapCaptain'&&aa>=0&&aa<240){
+    if(e.pattern===1){const k=1-aa/240;m.sx*=1+.09*k;m.sy*=1-.11*k;m.dy+=3*k;}
+    else if(aa<170){const k=5*(1-aa/170);m.dx-=aim.x*k;m.dy-=aim.y*k;}
+  }
   if(ph==='windup'&&LIFTERS.has(t)){
     const k=ease(pa/650);
     m.dy-=6*k;m.sy*=1+.05*k;m.sx*=1-.02*k;
@@ -365,7 +370,7 @@ function bodyMotion(e,time,now,reduced){
   if(t==='clockJudge'&&ph==='active'&&pa<160){const k=1-pa/160;m.dx+=aim.x*8*k;m.dy+=aim.y*8*k;}
   if(t==='sabreSentinel'&&(ph==='active'||ph==='secondTell')&&pa<200){const k=1-pa/200;m.dx+=aim.x*7*k;m.dy+=aim.y*7*k;}
   if(t==='pendulum'&&ph==='active'&&pa<180){const k=1-pa/180;m.dx-=aim.x*4*k;m.dy-=aim.y*4*k;}
-  if(t==='scrapCaptain'&&ph==='recover'&&pa<200&&!e.slagThrow){const k=1-pa/200;m.sy*=1-.1*k;m.sx*=1+.08*k;m.dy+=4*k;}
+  if(t==='scrapCaptain'&&ph==='recover'&&pa<200&&e.pattern===1){const k=1-pa/200;m.sy*=1-.1*k;m.sx*=1+.08*k;m.dy+=4*k;}
   if((t==='railCrawler'||t==='centipede'||t==='segment')&&ph==='coil'){m.sy*=.9;m.sx*=1.04;}
   if(t==='knotstump'&&e.armor>1){m.sy*=.92;m.dy+=4;}
   if(t==='valveKnight'&&ph==='cooled'){m.dy+=3;m.sy*=.95;}

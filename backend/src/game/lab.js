@@ -6,7 +6,7 @@
 const fs=require('fs');
 const path=require('path');
 const {EnemyArena,TYPES}=require('./enemies');
-const {SPECS}=require('./bestiary');
+const {SPECS,themeOf}=require('./bestiary');
 const {ELITE_SPECS}=require('./bossElites');
 const rules=require('../../../frontend/src/gameRules');
 
@@ -48,6 +48,8 @@ class EnemyLab {
     // Only the chosen enemy: no random spawns, no elite/boss encounters.
     arena.nextSpawn=Infinity;arena.startedAt=now;arena.lastTime=now;
     for (let l=1;l<=200;l++) arena.encounters.add(l);
+    // A normal or elite of the forge theme fights among its iron pillars (a new arena per subject clears this).
+    if (TYPES[type].tier!=='boss'&&themeOf(type)==='forge') arena.stageThemeOverride='forge';
     const dummy={_id:'lab-dummy',name:'dummy',x:0,y:0,r:25,hp:100,hpmax:100,lv:5,augments:[],sw_angle:0,...SWORD};
     const sim={type,arena,dummy,clock:now,last:now,seen:now,angle:0,hits:0,damage:0,variant:labVariant(variant)||''};
     this.sims.set(simKey(type,session),sim);

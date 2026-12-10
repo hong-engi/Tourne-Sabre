@@ -25,21 +25,26 @@
 | [batch33.js](batch33.js) | 233 | 증강 33차 서버 구현(존 생성·상태 효과 계열) | `install` `batch33Cast` `batch33Hound` `batch33Strike` `batch33TipSlash` `batch33Tri` `batch33Corpse` `batch33Mark` `batch33Thermal` `batch33Brink` `stormMathHit` `batch33Trample` … |
 | [batch34.js](batch34.js) | 158 | 증강 34차 서버 구현(해머 던지기·요요, 적을 무기로) | `install` `toyCatch` `dashMarkHit` `dashPathAt` `dashSquadCast` `toyRelease` `toyHold` `toyBump` `toyPeriodic` |
 | [batchAnomaly.js](batchAnomaly.js) | 78 | 황금의 시대·변칙 포식: 황금 개체 소환·처치 누적, 변칙 흡수 효과(화상·둔화·독 구름·그림자 무적·균열 돌격) | `install` `DEVOUR_KINDS` `devourMask` `batchAnomalyHit` `batchAnomalyKill` `batchAnomalyPeriodic` |
-| [bestiary.js](bestiary.js) | 2464 | 적 종류별 스탯·행동 패턴 정의와 보스 목록 | `THEME_TUNING` `BANNER_SPAWN_WEIGHT` `BANNER_MAX_ALIVE` `slagHitsForge` `SPECS` `AI` `DASHERS` `SHOOTERS` `TIME_FIELDS` `reacted` `ELITES` `BOSSES` … |
+| [bestiary.js](bestiary.js) | 2540 | 적 종류별 스탯·행동 패턴 정의와 보스 목록 | `THEME_TUNING` `themeOf` `BANNER_SPAWN_WEIGHT` `BANNER_MAX_ALIVE` `slagHitsForge` `SPECS` `AI` `DASHERS` `SHOOTERS` `TIME_FIELDS` `reacted` `ELITES` … |
 | [bossArenas.js](bossArenas.js) | 63 | 보스별 아레나 경계 프로필과 가장자리 충돌 처리 | `bossArenaProfile` `edgeClearance` `cocoons` |
 | [bossElites.js](bossElites.js) | 415 | 정예 적 사양 목록과 정예 AI 핸들러 | `ELITE_SPECS` `createEliteAI` |
 | [collisions.js](collisions.js) | 134 | 적 충돌 물리(밀어내기·넉백·돌진 충돌) 월드 | `CollisionWorld` `ENEMY_PUSHBACK` `constructor` `clear` `resolve` `heldSpearHits` |
 | [contracts.js](contracts.js) | 27 | 계약판 계약의 전투 효과 수치와 판정(맺음 여부, 강철 갑옷 부여) | `CONTRACT_FX` `hasContract` `anyContract` `addPlate` |
 | [cooldownSync.js](cooldownSync.js) | 249 | 서버 스킬·주문·버스트 쿨타임 단일 갱신, 가속 하한선 계산, 거절 동기화·로깅 | `isQwerSkill` `findDef` `skillCooldownMs` `effectiveAccelRate` `computeCooldownGap` `serverCooldownRemaining` `refillChargesFromTimeline` `shaveServerCooldown` `resetServerCooldown` `applyServerRefunds` `rejectCast` |
 | [dpsPractice.js](dpsPractice.js) | 146 | 실전 DPS 실험의 사전 증강 선택, 예열·측정 구간, 피해 로그 | `create` `completePick` `start` `update` `canFight` `add` `finish` `snapshot` |
-| [enemies.js](enemies.js) | 4563 | EnemyArena 핵심: 적 스폰·이동·피해 공유 시스템 | `EnemyArena` `SERVER_ONLY` `swordHits` `REWIND_MS` `TYPES` `threatScale` `spawnPlan` `BLADE_POWER` `TUNING` `DASH_PHASES` `constructor` `recordPoses` … |
+| [enemies.js](enemies.js) | 4711 | EnemyArena 핵심: 적 스폰·이동·피해 공유 시스템 | `EnemyArena` `SERVER_ONLY` `swordHits` `REWIND_MS` `TYPES` `threatScale` `spawnPlan` `BLADE_POWER` `TUNING` `DASH_PHASES` `constructor` `recordPoses` … |
 | [gameplayTransport.js](gameplayTransport.js) | 305 | 서버 소켓과 솔로 Worker가 공유하는 전투 명령 처리 | `attachGameplay` `debugBoss` |
-| [lab.js](lab.js) | 747 | 도감용 적 시뮬 아레나, 메모·피드백·아이디어 파일 입출력 | `readIconBadges` `writeIconBadge` `ICON_BADGES_FILE` `writeName` `writeDescription` `writeBossPattern` `readCoeffs` `writeCoeff` `writeEnemyStat` `readVariantStats` `writeVariantStat` `readPlayerStats` … |
+| [lab.js](lab.js) | 749 | 도감용 적 시뮬 아레나, 메모·피드백·아이디어 파일 입출력 | `readIconBadges` `writeIconBadge` `ICON_BADGES_FILE` `writeName` `writeDescription` `writeBossPattern` `readCoeffs` `writeCoeff` `writeEnemyStat` `readVariantStats` `writeVariantStat` `readPlayerStats` … |
 | [lateBossCombat.js](lateBossCombat.js) | 510 | 후반 보스 공격 패턴과 부위(파츠) 추적 처리 | `createLateBossCombat` `followLateBossPart` `interruptSuture` `onLateBossPartKilled` |
 | [playLog.js](playLog.js) | 320 | 런별 플레이 로그 기록과 종료 시 파일 저장 | `PlayLogger` `playLog` `SAMPLE_MS` `LOW_HP` `RECOVERED_HP` `onProgress` `publishProgress` `get` `event` `watchHealth` `closeLow` `sample` … |
 | [progression.js](progression.js) | 903 | 주문 시전·스탯 동기화·레벨·증강 제안 진행 로직 | `damage` `damageSync` `sync` `syncSync` `choose` `chooseSync` `chooseRandomDpsBuild` `grantBossChoiceSync` `grantFieldChoiceSync` `reroll` `rerollSync` `banOfferSync` … |
 | [runtime.js](runtime.js) | 255 | PvE 아레나 관리·틱 루프·공격 처리 런타임 | `pveArenas` `arenaFor` `createPveArena` `removePveArena` `reset` `start` `stop` `tick` `setIo` `handleAttack` `stateForPlayer` `filterStateForPlayer` |
-| [skillEngine.js](skillEngine.js) | 5032 | 스킬·주문·증강의 서버 측 판정과 효과 적용(대형 파일) | `install` `SUMMON_POWER` `SK_BLADES` `skillInit` `sk` `skillBase` `evoMult` `icd` `rotationStep` `castSkill` `perfectTimed` `copyLast` … |
+| [skillCasting.js](skillCasting.js) | 1053 | 스킬·주문 시전, 재시전, 시전 시 증강 효과와 포탑 동기화 | `install` `castSkill` `perfectTimed` `copyLast` `applyFx` `giveShield` `giveHeal` `shaveCooldowns` `freeCast` `castHooks` `reverseTurnCount` `comboIgniteFuel` … |
+| [skillCombatHooks.js](skillCombatHooks.js) | 999 | 검 타격·피해·처치 시 증강 훅과 전리품 | `install` `prismBoomerangHit` `bladeHooks` `levelAugments` `recoilSpin` `vacuumPull` `critStreak` `comboMark` `strikeHooks` `attackExtras` `sampleTrail` `huntDamage` … |
+| [skillDefense.js](skillDefense.js) | 676 | 받는 피해 처리, 보호막, 탄 반사, 방어형 증강 틱 | `install` `endOfEffects` `bodyBash` `shieldBroke` `rearGuard` `shapeIncoming` `soulShare` `damageTakenAugments` `linkShare` `absorbArea` `releaseArea` `enemyHealed` … |
+| [skillEngine.js](skillEngine.js) | 85 | 스킬 엔진 진입점: 공용 상수·헬퍼, 코어 메서드, skill* 보조 모듈 설치 | `install` `SUMMON_POWER` `SK_BLADES` `skillInit` `sk` `skillBase` `evoMult` `icd` `rotationStep` `ctxAt` |
+| [skillPeriodicSynergy.js](skillPeriodicSynergy.js) | 739 | 주기 발동 증강, 소환물 배율, 시너지 효과 | `install` `periodicAugments` `batch11Periodic` `batch13Periodic` `batch14Periodic` `batch15Periodic` `batch16Periodic` `summonSizeMult` `summonDamageMult` `summonOf` `summonSpeedMult` `onCritSynergy` … |
+| [skillZones.js](skillZones.js) | 1542 | 스킬 장판 생성·갱신·타격, 상태 이상, 밀치기(대형 파일) | `install` `boom` `demoMods` `demoBlast` `zoneAt` `addZone` `addTravelingLine` `rescarCut` `addRenderZone` `decoyDamage` `wallDamageBonus` `aimZone` … |
 | [soloWorker.js](soloWorker.js) | 64 | 브라우저 Worker 안에서 솔로 PvE 아레나 실행, 끝난 런 요약을 run:end로 전달 | `on` |
 | [synergyExtra.js](synergyExtra.js) | 391 | 스택·확률 등 시너지용 보너스 스킬 계산 | `install` `near` `luckChance` `stackStep` `stackCap` `countFullStacks` `buildBonusSkills` |
 | [variants.js](variants.js) | 582 | 변칙 개체(변종) 정의와 일반 스폰 대체 롤 | `install` `VARIANTS` `KINDS` `POOL` `BASE_HP` `GIANT` `attackRange` `addFrostTrail` `rollVariant` `variantXp` `applyVariant` `variantTick` … |

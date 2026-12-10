@@ -9,20 +9,21 @@
 | [../scripts/codex-usage.js](../scripts/codex-usage.js) | 155 | Codex 로컬 토큰 기록을 이 저장소와 원래 사용자 턴별로 합산 | `parseDate` `isProjectDirectory` `summarize` `collect` `groupBy` `printRow` `main` |
 | [../scripts/deploy.js](../scripts/deploy.js) | 207 | release 브랜치 배포 전 점검·푸시·배포 사이트 확인 | `fail` `run` `out` `freePort` `fetchText` `mainChunk` `checkLobby` `assembleImage` `startImage` `check` `verify` |
 | [../scripts/dev.sh](../scripts/dev.sh) | 24 | 백엔드 watch(8080)와 프론트 dev 서버(3000) 동시 실행 |  |
+| [../scripts/gemini-batch.sh](../scripts/gemini-batch.sh) | 46 | 디버깅 Chrome(9222) 실행·Gemini 탭 열기·일괄 이미지 생성 실행 |  |
 | [../scripts/reset-scoreboard.js](../scripts/reset-scoreboard.js) | 131 | 운영 스코어보드 점수 보관·순위 내림 초기화 CLI | `loadUri` `publicScores` `verifyTarget` `resetScores` `main` |
 | [../scripts/run-logged.js](../scripts/run-logged.js) | 70 | 프런트 빌드·Git 푸시의 원본 로그 저장과 결과 요약 | `buildFrontend` `runLogged` `readLog` |
 | [codeindex/build.js](codeindex/build.js) | 122 | 디렉터리별 INDEX.md 코드 맵 생성·검사 CLI | `tracked` `symbols` `collect` `render` |
-| [codeindex/descriptions.json](codeindex/descriptions.json) | 206 | 코드 맵의 파일별 한 줄 설명 원본 |  |
+| [codeindex/descriptions.json](codeindex/descriptions.json) | 213 | 코드 맵의 파일별 한 줄 설명 원본 |  |
 | [codeindex/find.js](codeindex/find.js) | 81 | 심볼·id 조회 CLI: 정의(+앞뒤 몇 줄)와 사용처를 길이 제한해 출력 | `grep` `isDefinition` `lines` |
-| [effect-images/app.js](effect-images/app.js) | 443 | 효과 이미지 제작실 웹 UI 클라이언트 스크립트 | `currentItem` `dimensions` `showToast` `updateCopyButtons` `filteredItems` `renderList` `selectItem` `updateNavigation` `applyFilters` `renderProcessedResult` `renderDetail` `moveSelection` … |
-| [effect-images/background.js](effect-images/background.js) | 117 | 이미지 테두리 배경색 플러드필 제거(투명화) 함수 | `keyOutBackground` |
-| [effect-images/batch-common.js](effect-images/batch-common.js) | 559 | ChatGPT·Gemini 일괄 생성 공통 인자·매니페스트 처리 | `REPO_ROOT` `PLAN_DIR` `SOURCES_DIR` `parseArgs` `attachmentPaths` `sleep` `askTerminal` `writeNormalizedPng` `findVisibleLocator` `fetchImageInPage` `runBatch` |
+| [effect-images/app.js](effect-images/app.js) | 494 | 효과 이미지 제작실 웹 UI 클라이언트 스크립트 | `currentItem` `dimensions` `showToast` `updateCopyButtons` `filteredItems` `renderList` `selectItem` `updateNavigation` `applyFilters` `renderProcessedResult` `renderDetail` `moveSelection` … |
+| [effect-images/background.js](effect-images/background.js) | 127 | 이미지 테두리 배경색 플러드필 제거(투명화) 함수 | `keyOutBackground` |
+| [effect-images/batch-common.js](effect-images/batch-common.js) | 574 | ChatGPT·Gemini 일괄 생성 공통 인자·매니페스트 처리 | `REPO_ROOT` `PLAN_DIR` `SOURCES_DIR` `parseArgs` `attachmentPaths` `sleep` `askTerminal` `writeNormalizedPng` `findVisibleLocator` `fetchImageInPage` `runBatch` |
 | [effect-images/chatgpt-batch.js](effect-images/chatgpt-batch.js) | 688 | ChatGPT 웹 자동화로 효과 이미지 일괄 생성 CLI | `printHelp` `ensureReadyForPrompt` `countAttachmentsInComposer` `waitForAttachmentCount` `waitForAttachmentPreview` `focusComposer` `readComposerText` `clearComposer` `pasteImageIntoComposer` `dropImageOntoComposer` `attachReferenceImages` `fillPrompt` … |
-| [effect-images/gemini-batch.js](effect-images/gemini-batch.js) | 535 | Gemini 웹 자동화로 효과 이미지 일괄 생성 CLI | `captureGeneratedImage` `readImagePixels` `saveCapture` `ensureReadyForPrompt` `clearComposer` `attachImages` `fillPrompt` `readAttachmentState` `readComposerText` |
-| [effect-images/index.html](effect-images/index.html) | 134 | 효과 이미지 제작실 웹 UI 페이지 골격 |  |
-| [effect-images/originals.js](effect-images/originals.js) | 44 | 효과 이미지 원본 파일 경로 안전 조회 | `originalPath` `allowedFile` |
+| [effect-images/gemini-batch.js](effect-images/gemini-batch.js) | 611 | Gemini 웹 자동화로 효과 이미지 일괄 생성 CLI | `captureGeneratedImage` `readImagePixels` `saveCapture` `ensureReadyForPrompt` `clearComposer` `attachImages` `fillPrompt` `readAttachmentState` `readComposerText` |
+| [effect-images/index.html](effect-images/index.html) | 139 | 효과 이미지 제작실 웹 UI 페이지 골격 |  |
+| [effect-images/originals.js](effect-images/originals.js) | 51 | 효과 이미지 원본 파일 경로 안전 조회 | `originalPath` `attachmentPath` `allowedFile` |
 | [effect-images/package.json](effect-images/package.json) | 17 | 효과 이미지 도구 패키지 정의와 실행 스크립트 |  |
-| [effect-images/server.js](effect-images/server.js) | 215 | 효과 이미지 제작실 로컬 HTTP 서버(목록·원본·계획) | `createServer` `readProcessingRecords` `restoreProcessing` `send` `safeFileResponse` |
+| [effect-images/server.js](effect-images/server.js) | 229 | 효과 이미지 제작실 로컬 HTTP 서버(목록·원본·계획) | `createServer` `readProcessingRecords` `restoreProcessing` `send` `safeFileResponse` |
 | [feedback/feedback.json](feedback/feedback.json) | 1 | 스킬·증강 피드백 저장 데이터(항목별 메모) |  |
 | [feedback/index.html](feedback/index.html) | 106 | 스킬·증강 피드백 입력 웹 페이지(포트 3002) |  |
 | [feedback/server.js](feedback/server.js) | 39 | 스킬·증강 피드백 페이지 HTTP 서버와 저장 API | `catalog` |

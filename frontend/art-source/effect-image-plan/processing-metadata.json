@@ -56679,7 +56679,12 @@
     ],
     "mode": "static",
     "runtime_connected": true,
-    "runtime_asset": "frontend/src/assets/pixel/enemies/618-bladedancer-unarmed.png"
+    "runtime_asset": "frontend/src/assets/pixel/enemies/618-bladedancer-unarmed.png",
+    "aseprite_edit": {
+      "file": "aseprite/618-bladedancer-unarmed.aseprite",
+      "sha256": "f5730c037b99b4bd65c2d6640287312742af6fc6f602c6abb8e9a92af80e1cd1",
+      "date": "2026-12-10"
+    }
   },
   "619-splitter-crystal-sheet": {
     "force_step": 15.5,

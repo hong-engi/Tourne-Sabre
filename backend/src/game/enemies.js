@@ -9,7 +9,7 @@ const dpsPractice=require('./dpsPractice');
 const bestiary=require('./bestiary');
 const {install:installVariants,VARIANTS,GIANT,attackRange}=require('./variants');
 const geometry=require('../../../frontend/src/hazardGeometry');
-const {arenaExtents,clampArenaPoint,limitArenaVelocity,firstCircleHit,playerHurtbox,circleTouchesBox,firstCircleBoxHit}=require('../../../frontend/src/arenaGeometry');
+const {arenaExtents,clampArenaPoint,limitArenaVelocity,firstCircleHit,stageArena,playerHurtbox,circleTouchesBox,firstCircleBoxHit}=require('../../../frontend/src/arenaGeometry');
 const {bossArenaProfile}=require('./bossArenas');
 const {orbitalBladePose,bladeHazardType,hazardBladePose,shotBladePose,bladeTouches,bladeTouchesBox,bladeTouchesSword}=require('../../../frontend/src/enemyWeaponGeometry');
 const {preparePlayerAttackWeapon,playerWeaponTouches,playerWeaponContact}=require('../../../frontend/src/playerWeaponGeometry');
@@ -44,6 +44,8 @@ const FIELD_EVENT_ENEMIES=['stalker','mite','leech','flea'];
 const ENEMY_SPAWN_FX_MS=700;
 const ENEMY_SPAWN_IDLE_MS=500;
 const BOSS_RING_R=560,BOSS_RING_SHRINK_MS=3500;
+// Enemy shots that fly through iron pillars: arcing, returning or tethered kinds.
+const SHOT_WALL_EXEMPT=new Set(['sickle','sabreWave','spear','poison','cannonball','guardianOrb']);
 const worldEdge=(mode)=>worldLimit(mode);
 // Leash: beyond LEASH_FROM an ordinary enemy is moved to LEASH_TO..+LEASH_SPREAD from the player.
 const LEASH_FROM={pve:1150,pvp:1400},LEASH_TO=820,LEASH_SPREAD=100,LEASH_MIN=700;
@@ -410,7 +412,7 @@ function healFactor(player,mod) {
 // AI bookkeeping the client never reads (timers, internal targets, movement
 // parts). It stays on the server so each 20Hz state stays small; telegraphs
 // and shot paths are drawn by the client from phase/aim and velocity.
-const SERVER_ONLY=new Set(['fieldEventId','rushFodder','convoy','shellShot','waveCast','thrustStart','saintDashHits','saintDashLeft','ventHazard','ventFrom','ventSweep','sparkAt','slagAt','mortarReady','eruptReady','hugSince','shockReady','secondPathAt','knotAngle','bossEgg','burnBy','burnDamage','burnTick','name','level','xp','power','contact','seed','path','leapFromX','leapFromY','phaseUntil','nextAttack','speedScale','nextShot','moveVx','moveVy','pushVx','pushVy',
+const SERVER_ONLY=new Set(['fieldEventId','stuckAt','detourUntil','detourDir','detourX','detourY','hammerStreak','rushFodder','convoy','shellShot','waveCast','thrustStart','saintDashHits','saintDashLeft','ventHazard','ventFrom','ventSweep','sparkAt','slagAt','mortarReady','eruptReady','hugSince','shockReady','secondPathAt','knotAngle','bossEgg','burnBy','burnDamage','burnTick','name','level','xp','power','contact','seed','path','leapFromX','leapFromY','phaseUntil','nextAttack','speedScale','nextShot','moveVx','moveVy','pushVx','pushVy',
   'thrustDual','saintResumeSpin','guardPursuitLength','pursuitReadyAt',
   'staggerUntil','iceBreak','needleFocusStacks','twinHit','basicSwordRecoilUntil','reverseKnock','reverseStunUntil','weightReadyAt','hopVx','hopVy','nextHop','recoveringMovement','chargeElapsed','chargeFromX','chargeFromY','ramp','leapToX','leapToY','fieldSlowed',
   'leapStart','tpAt','pulseAt','motherId','hatchAt','keepAfterParent','dashX','dashY','spiralR','fullHp','coreContact','trailAt','trailX','trailY','trailHoldUntil','buildX','buildY',
@@ -779,6 +781,10 @@ class EnemyArena {
     const sizeScale=attackRange(e);
     const scaled=sizeScale>1?{...h,sizeScale,...(h.r?{r:Math.round(h.r*sizeScale)}:{}),...(h.from?{from:Math.round(h.from*sizeScale)}:{}),...(h.to?{to:Math.round(h.to*sizeScale)}:{}),...(h.band?{band:Math.round(h.band*sizeScale)}:{}),...(h.length&&!h.fixedLength?{length:Math.round(h.length*sizeScale)}:{}),...(h.width?{width:Math.round(h.width*sizeScale)}:{})}:h;
     const hazard={id:`h-${++this.sequence}`,sourceId:e.id,sourceType:e.type,born:this.lastTime??0,hitIds:[],damage:0,...scaled};
+    if (hazard.clipWalls) {
+      if (hazard.kind==='line') this.clipLineToPillars(hazard);
+      delete hazard.clipWalls;delete hazard.clipX;delete hazard.clipY;
+    }
     if ((e.variant==='frenzy'||e.secondVariant==='frenzy')&&!hazard.style&&!hazard.poison&&!hazard.fire&&!hazard.frost&&!hazard.art) hazard.style='frenzy';
     const element=h.variantOrigin||(ELEMENTAL_VARIANTS.has(e.variant)?e.variant:e.secondVariant);
     if (ELEMENTAL_VARIANTS.has(element)&&hazard.kind!=='visual'&&(hazard.damage>0||hazard.telegraph||hazard.effect)) {
@@ -835,6 +841,7 @@ class EnemyArena {
       if (s.vfx) s.secondVfx=e.secondVariant;
       else s.vfx=e.secondVariant;
     }
+    if (s.bouncesLeft>0) s.bounces=true;
     this.projectiles.push(s);return s;
   }
   shotSource(s){
@@ -1168,6 +1175,7 @@ class EnemyArena {
         if(far&&!fallback)fallback={x:spawnX,y:spawnY};
         if(attempt===23&&fallback){spawnX=fallback.x;spawnY=fallback.y;}
       }
+      ({x:spawnX,y:spawnY}=this.clearOfPillars(spawnX,spawnY,spec.r,now));
     }
     const strong=spec.tier==='elite'||spec.tier==='boss';
     const power=(strong?scale.elitePower:scale.power*REGULAR_DAMAGE)*(this.pveRules.enemyAttack??1)*(this.enemyAttackScale??1);
@@ -2112,8 +2120,9 @@ class EnemyArena {
       this.nextSpawn = now + interval;
     }
     const bossArena=this.currentBossArena(now);
+    const stageWalls=bossArena?null:stageArena(this.stageTheme());
     if(bossArena)for(const o of bossArena.obstacles)if(o.regenAt&&now>=o.regenAt)o.regenAt=0;
-    if(bossArena) for(const p of players) this.clampBossPlayer(p,now,undefined,bossArena);
+    if(bossArena||stageWalls) for(const p of players) this.clampBossPlayer(p,now,undefined,bossArena||stageWalls);
     // Hounds follow where each player was about a second ago.
     for (const p of players) {
       const id=String(p._id),trail=this.trails.get(id)||[];
@@ -2137,7 +2146,7 @@ class EnemyArena {
       if (e.hp<=0||e.spawnReadyAt>now) return;
       const golden=e.variant==='golden';
       if (golden&&now>=e.variantUntil) {e.hp=0;e.silent=true;return;}
-      const previous=bossArena?{x:e.x,y:e.y}:null;
+      const previous=bossArena||stageWalls?{x:e.x,y:e.y}:null,warp0=e.warp||0;
       const railRunning=e.type==='centipede'&&e.phase==='run';
       if (arena) this.sizeEnemy(e,arena);
       if (e.frozenUntil>now) {
@@ -2368,6 +2377,8 @@ class EnemyArena {
         }else e.recoveringMovement=false;
       }
       if(e.phase==='hunt'&&e.basicSwordRecoilUntil>now){e.vx=0;e.vy=0;}
+      const pillarBound=!!(bossArena||stageWalls)&&this.pillarBound(e),want={x:e.vx,y:e.vy};
+      if(pillarBound&&e.detourUntil>now&&e.phase==='hunt'&&!stunned&&!staggered){e.vx=e.detourX*base;e.vy=e.detourY*base;}
       const saintDash=e.type==='swordsaint'&&e.phase==='dash'&&(e.vx||e.vy)?{x:e.x,y:e.y}:null;
       const pushX=e.pushVx||0,pushY=e.pushVy||0,decay=Math.exp(-PUSH_DRAG*dt);
       e.pushVx=pushX*decay;e.pushVy=pushY*decay;
@@ -2404,6 +2415,7 @@ class EnemyArena {
         const distance=Math.hypot(target.x-e.x,target.y-e.y);
         if (pull.tempest && target.skillState?.fast && distance>110 && distance<300) {e.x+=(target.x-e.x)/distance*160*dt;e.y+=(target.y-e.y)/distance*160*dt;if(e.phase==='charge'){e.phase='hunt';e.phaseUntil=now;}}
       });
+      let wallHit=null;
       if(bossArena){
         if(railRunning||e.type==='centipede'&&e.phase==='run'){
           for(const o of bossArena.obstacles){
@@ -2416,8 +2428,13 @@ class EnemyArena {
             }
           }
         }
-        this.clampBossEnemy(e,bossArena,previous);
+        wallHit=this.clampBossEnemy(e,bossArena,previous);
+      }else if(stageWalls&&pillarBound)wallHit=this.clampBossEnemy(e,stageWalls,(e.warp||0)===warp0?previous:undefined);
+      if(wallHit&&e.type==='charger'&&e.phase==='charge'){
+        e.phase='recover';e.phaseUntil=now+bestiary.THEME_TUNING.charger.recoverMs;
+        e.vx=0;e.vy=0;e.pushVx=0;e.pushVy=0;
       }
+      if(pillarBound)this.pillarDetour(e,wallHit,previous,want,dt,now,nx,ny);
       if(saintDash&&(e.x!==saintDash.x||e.y!==saintDash.y)){
         const tuning=bestiary.THEME_TUNING.swordsaint;
         for(const target of players){
@@ -2571,6 +2588,7 @@ class EnemyArena {
     const betrayers=players.filter(p=>modifiers(p.augments).own.shotBetrayal),traitors=players.filter(p=>modifiers(p.augments).own.shotTreason),mirrors=new Set();
     for (const p of players) {const sk=this.attackState.get(String(p._id))?.sk;if (sk&&now<(sk.mirrorUntil||0)) mirrors.add(String(p._id));}
     if (betrayers.length) this.betrayShots(betrayers,now);
+    const ironWalls=this.currentObstacles(now).some(o=>o.kind==='iron');
     for (const s of this.projectiles) {
       if(s.until<=0||s.until<=now&&!s.land)continue;
       if(s.kind==='guardianOrb'){this.stepOrbShot(s,now,dt);continue;}
@@ -2654,17 +2672,22 @@ class EnemyArena {
       }
       if (s.kind!=='sickle'&&!s.turnMs&&s.returnAt&&now>=s.returnAt) {const mult=s.returnSpeed||1;s.returnAt=0;s.vx=-s.vx*mult;s.vy=-s.vy*mult;s.hitIds=[];}
       const prevX=s.x,prevY=s.y;
-      s.x+=s.vx*dt*slow;s.y+=s.vy*dt*slow;
-      if (s.owner==='enemy'&&s.bouncesLeft>0) {
-        const hit=this.reflectBouncePoint(s.x,s.y,s.vx,s.vy,s.r,now);
-        if (hit) {
-          s.x=hit.x;s.y=hit.y;s.vx=hit.vx;s.vy=hit.vy;s.bouncesLeft--;s.hitIds=[];
+      const wallRule=s.owner==='enemy'?this.shotWallRule(s,ironWalls):null;
+      if (wallRule) {
+        const moved=this.advanceShot(s.x,s.y,s.vx,s.vy,s.r,dt*slow,now,wallRule);
+        s.x=moved.x;s.y=moved.y;s.vx=moved.vx;s.vy=moved.vy;
+        for (const c of moved.contacts) {
+          if (!c.bounced) {s.until=0;break;}
+          s.hitIds=[];
+          if (wallRule.wheel) {this.wheelStrip(s,now,c);s.passX=c.x;s.passY=c.y;continue;}
+          s.bouncesLeft--;
           if (s.bounceLava) {
             const L=s.bounceLava;
-            this.addHazard(this.shotSource(s),{kind:'circle',x:s.x,y:s.y,r:L.r,armAt:now+L.arm,until:now+L.arm+L.last,damage:L.damage,tick:true,tickMs:400,fire:true});
+            this.addHazard(this.shotSource(s),{kind:'circle',x:c.x,y:c.y,r:L.r,armAt:now+L.arm,until:now+L.arm+L.last,damage:L.damage,tick:true,tickMs:400,fire:true});
           }
         }
-      }
+        if (s.until===0) continue;
+      } else {s.x+=s.vx*dt*slow;s.y+=s.vy*dt*slow;}
       if (mirrors.size&&s.owner==='player'&&!s.mirrored&&mirrors.has(String(s.sourceId))) this.mirrorShot(s);
       if (s.rollDrag) {
         const drag=Math.exp((s.launchAt?-8:-1.5)*dt);s.vx*=drag;s.vy*=drag;
@@ -2908,9 +2931,9 @@ class EnemyArena {
     const span=(now-past.t)/1000;
     return span>.05?{x:(p.x-past.x)/span,y:(p.y-past.y)/span}:null;
   }
-  wheelStrip(s,now){
+  wheelStrip(s,now,at=s){
     if (s.passX==null) return;
-    const dx=s.x-s.passX,dy=s.y-s.passY,length=Math.hypot(dx,dy);
+    const dx=at.x-s.passX,dy=at.y-s.passY,length=Math.hypot(dx,dy);
     if (length<WHEEL_STRIP_MIN) return;
     const src=this.shotSource(s);
     this.addHazard(src,{kind:'line',x:s.passX,y:s.passY,angle:Math.atan2(dy,dx),length,width:WHEEL_STRIP_WIDTH,armAt:now,until:now+WHEEL_STRIP_MS,
@@ -3064,7 +3087,7 @@ class EnemyArena {
     const chasers=open.filter(type=>type==='stalker'||type==='charger');
     for (let i=0;i<count;i++) {
       const a=start+(i+1)*Math.PI*2/slots;
-      const x=clampWorld(player.x+Math.cos(a)*RING_WAVE_R,this.mode,30),y=clampWorld(player.y+Math.sin(a)*RING_WAVE_R,this.mode,30);
+      const {x,y}=this.clearOfPillars(clampWorld(player.x+Math.cos(a)*RING_WAVE_R,this.mode,30),clampWorld(player.y+Math.sin(a)*RING_WAVE_R,this.mode,30),30);
       // Spots squashed against a wall would land on the player: the wall closes that side anyway.
       if (Math.hypot(x-player.x,y-player.y)<RING_WAVE_R*.6) continue;
       const pool=chasers.length&&this.random()<.5?chasers:open;
@@ -3080,10 +3103,10 @@ class EnemyArena {
       const a=start+i*Math.PI/6;
       const x=clampWorld(player.x+Math.cos(a)*d,this.mode,pad),y=clampWorld(player.y+Math.sin(a)*d,this.mode,pad);
       const got=Math.hypot(x-player.x,y-player.y);
-      if (got>=d-1) return {x,y};
+      if (got>=d-1) return this.clearOfPillars(x,y,pad);
       if (got>bestD) {best={x,y};bestD=got;}
     }
-    return best;
+    return this.clearOfPillars(best.x,best.y,pad);
   }
   // Where the player has been heading over the last ~0.6s (unit vector), or
   // null while standing still.
@@ -3110,6 +3133,7 @@ class EnemyArena {
         const a=base+(this.random()*2-1)*(55+i*10)*Math.PI/180;
         at={x:clampWorld(player.x+Math.cos(a)*d,this.mode,e.r),y:clampWorld(player.y+Math.sin(a)*d,this.mode,e.r)};
       } else at=this.aroundPlayer(player,d,e.r);
+      at=this.clearOfPillars(at.x,at.y,e.r);
       const got=Math.hypot(at.x-player.x,at.y-player.y);
       const free=this.enemies.every(o=>o===e||o.hp<=0||Math.hypot(o.x-at.x,o.y-at.y)>o.r+e.r+8);
       const score=(got>=LEASH_MIN?2:0)+(free?1:0)+got/10000;
@@ -3138,6 +3162,18 @@ class EnemyArena {
     const from=arena.fromScale??((arena.from||arena.r)/arena.r);
     return {...arena,obstacles:arena.obstacles||[],scale:1+(from-1)*(1-t)**2,phase:t<1?'closing':'settled'};
   }
+  // Derived, never stored: the theme whose iron pillars stand during its normal and elite phases (the Lab may force one).
+  stageTheme(){
+    if(this.bossRing||this.mode!=='pve')return null;
+    if(this.stageThemeOverride)return this.stageThemeOverride;
+    if(this.lobby||this.dps||this.tutorialActive())return null;
+    const level=this.threatLevel||1,slot=Math.floor((level-1)/5);
+    // The boss order is rolled by the HUD preview; reading it here must not consume randomness.
+    if(slot>0&&slot>=this.pveBossOrder.length)return null;
+    return this.pveBossAt(level)==='forge'?'forge':null;
+  }
+  currentWalls(now){return this.currentBossArena(now)||stageArena(this.stageTheme());}
+  currentObstacles(now){return this.currentWalls(now)?.obstacles||[];}
   bossRingRadius(now){
     const arena=this.currentBossArena(now);
     return arena?arena.r*arena.scale:0;
@@ -3146,7 +3182,7 @@ class EnemyArena {
     const {bossId,pairId,born,shrinkMs,fromScale,obstacles,...shape}=this.currentBossArena(now);
     return {...shape,r:wire(shape.r*shape.scale),to:shape.r,obstacles};
   }
-  clampBossPlayer(player,now,from,arena=this.currentBossArena(now)){
+  clampBossPlayer(player,now,from,arena=this.currentWalls(now)){
     if(!arena)return;
     const point=clampArenaPoint(arena,player.x,player.y,player.r||25,{from});
     player.x=point.x;player.y=point.y;
@@ -3160,53 +3196,145 @@ class EnemyArena {
     if(!arena||arena.boss!==e.type)return {x,y};
     return clampArenaPoint(arena,x,y,r,{from,obstacles:false});
   }
-  reflectBouncePoint(x,y,vx,vy,r,now){
-    const arena=this.currentBossArena(now);
-    let nx=0,ny=0,cx=x,cy=y,hit=false;
-    if (arena) {
-      const pt=clampArenaPoint(arena,x,y,r,{obstacles:true});
-      if (pt.normals.length) {
-        cx=pt.x;cy=pt.y;nx=pt.normals[0].x;ny=pt.normals[0].y;hit=true;
-      }
+  // First wall a shot meets on its way from (x0,y0) along (vx,vy) for dt seconds: iron-or-any pillars,
+  // the boss ring and the world edge. The normal points out of the wall, toward free space.
+  firstShotContact(arena,x0,y0,vx,vy,r,dt,kind,world){
+    const x1=x0+vx*dt,y1=y0+vy*dt;
+    let best=null;
+    const consider=(t,x,y,nx,ny,id)=>{if(!best||t<best.t)best={t,x,y,nx,ny,id};};
+    for(const o of arena?arena.obstacles:[]){
+      if(o.regenAt||(kind&&o.kind!==kind))continue;
+      const t=firstCircleHit(x0,y0,x1,y1,o.x,o.y,o.r+r);
+      if(t===null)continue;
+      const hx=x0+(x1-x0)*t,hy=y0+(y1-y0)*t,d=Math.hypot(hx-o.x,hy-o.y)||1;
+      const nx=(hx-o.x)/d,ny=(hy-o.y)/d;
+      if(vx*nx+vy*ny>=0)continue;
+      consider(t,hx,hy,nx,ny,o.id);
     }
+    if(!world)return best;
     const lim=worldEdge(this.mode)-r;
-    if (!hit) {
-      if (x<-lim){cx=-lim;nx=1;hit=true;} else if (x>lim){cx=lim;nx=-1;hit=true;}
-      if (y<-lim){cy=-lim;ny=1;hit=true;} else if (y>lim){cy=lim;ny=-1;hit=true;}
-      const len=Math.hypot(nx,ny);
-      if (len>0){nx/=len;ny/=len;}
-    }
-    if (!hit) return null;
-    const dot=vx*nx+vy*ny;
-    if (dot<0){vx-=2*dot*nx;vy-=2*dot*ny;}
-    return {x:cx,y:cy,vx,vy};
-  }
-  traceBouncePath(x,y,angle,speed,r,maxBounces,maxMs,now){
-    const segs=[];
-    let cx=x,cy=y,vx=Math.cos(angle)*speed,vy=Math.sin(angle)*speed,sx=x,sy=y,bounces=0;
-    const dt=0.02,steps=Math.ceil(maxMs/1000/dt);
-    for (let i=0;i<steps;i++) {
-      cx+=vx*dt;cy+=vy*dt;
-      const hit=this.reflectBouncePoint(cx,cy,vx,vy,r,now);
-      if (hit) {
-        segs.push({x1:sx,y1:sy,x2:hit.x,y2:hit.y});
-        sx=hit.x;sy=hit.y;cx=hit.x;cy=hit.y;vx=hit.vx;vy=hit.vy;bounces++;
-        if (bounces>maxBounces) break;
+    if(x1>lim&&vx>0){const t=Math.max(0,(lim-x0)/(x1-x0));consider(t,lim,y0+(y1-y0)*t,-1,0,'edge');}
+    else if(x1<-lim&&vx<0){const t=Math.max(0,(-lim-x0)/(x1-x0));consider(t,-lim,y0+(y1-y0)*t,1,0,'edge');}
+    if(y1>lim&&vy>0){const t=Math.max(0,(lim-y0)/(y1-y0));consider(t,x0+(x1-x0)*t,lim,0,-1,'edge');}
+    else if(y1<-lim&&vy<0){const t=Math.max(0,(-lim-y0)/(y1-y0));consider(t,x0+(x1-x0)*t,-lim,0,1,'edge');}
+    if(arena&&arena.type!=='open'){
+      const outside=(x,y)=>clampArenaPoint(arena,x,y,r,{obstacles:false}).normals.length>0;
+      let lo=0,hi=null;
+      if(outside(x0,y0))hi=0;
+      else{
+        const steps=Math.max(1,Math.ceil(Math.hypot(x1-x0,y1-y0)/16));
+        for(let i=1;i<=steps&&hi===null;i++){
+          if(outside(x0+(x1-x0)*i/steps,y0+(y1-y0)*i/steps)){hi=i/steps;lo=(i-1)/steps;}
+        }
+        if(hi!==null)for(let pass=0;pass<14;pass++){
+          const mid=(lo+hi)/2;
+          if(outside(x0+(x1-x0)*mid,y0+(y1-y0)*mid))hi=mid;else lo=mid;
+        }
+      }
+      if(hi!==null){
+        const pt=clampArenaPoint(arena,x0+(x1-x0)*hi,y0+(y1-y0)*hi,r,{obstacles:false}),n=pt.normals[0];
+        if(n&&vx*n.x+vy*n.y>0)consider(hi,pt.x,pt.y,-n.x,-n.y,'wall');
       }
     }
-    if (bounces<=maxBounces) segs.push({x1:sx,y1:sy,x2:cx,y2:cy});
+    return best;
+  }
+  // Moves a shot for dt seconds with exact contacts: the leftover motion continues along the reflected
+  // direction. `bounces` reflections are allowed; the next contact ends the shot. Both the live shots and
+  // the telegraph path (traceBouncePath) use this, so they agree whatever the tick length.
+  advanceShot(x,y,vx,vy,r,dt,now,{bounces=Infinity,kind=null,world=true}={}){
+    const contacts=[];
+    let used=0;
+    for(let pass=0;pass<8&&dt>1e-9;pass++){
+      const hit=this.firstShotContact(this.currentWalls(now+used*1000),x,y,vx,vy,r,dt,kind,world);
+      if(!hit){x+=vx*dt;y+=vy*dt;break;}
+      const spent=dt*hit.t,bounced=contacts.length<bounces;
+      used+=spent;dt-=spent;
+      contacts.push({x:hit.x,y:hit.y,id:hit.id,bounced});
+      x=hit.x;y=hit.y;
+      if(!bounced)return {x,y,vx,vy,contacts,ended:true};
+      const dot=vx*hit.nx+vy*hit.ny;
+      vx-=2*dot*hit.nx;vy-=2*dot*hit.ny;
+      x+=hit.nx*.01;y+=hit.ny*.01;
+    }
+    return {x,y,vx,vy,contacts,ended:false};
+  }
+  // How an enemy shot meets walls: bouncing shots reflect off everything, roller wheels off iron pillars,
+  // other straight shots stop at iron. Shots that pierce, land, return, turn or recall pass through.
+  shotWallRule(s,ironWalls){
+    if(s.bounces)return {bounces:Math.max(0,s.bouncesLeft)};
+    if(!ironWalls)return null;
+    if(s.kind==='wheel')return {bounces:Infinity,kind:'iron',world:false,wheel:true};
+    if(s.pierce||s.land||s.returnAt||s.returnStart!=null||s.recallBlade||s.turnMs||s.magnet||!(s.damage>0)||SHOT_WALL_EXEMPT.has(s.kind))return null;
+    return {bounces:0,kind:'iron',world:false};
+  }
+  traceBouncePath(x,y,angle,speed,r,maxBounces,maxMs,now,startDelayMs=0){
+    const moved=this.advanceShot(x,y,Math.cos(angle)*speed,Math.sin(angle)*speed,r,maxMs/1000,now+startDelayMs,{bounces:maxBounces});
+    const segs=[];
+    let sx=x,sy=y;
+    for(const c of moved.contacts){
+      segs.push({x1:sx,y1:sy,x2:c.x,y2:c.y,bounced:c.bounced,obstacleId:c.id});
+      sx=c.x;sy=c.y;
+    }
+    if(!moved.ended)segs.push({x1:sx,y1:sy,x2:moved.x,y2:moved.y,bounced:false,obstacleId:null});
     return segs;
+  }
+  // Iron pillars push spawns and drops out so nothing lands where the player cannot reach.
+  clearOfPillars(x,y,r,now=this.lastTime??0){
+    const pillars=this.currentObstacles(now).filter(o=>o.kind==='iron'&&!o.regenAt);
+    for(let pass=0;pass<2&&pillars.length;pass++)for(const o of pillars){
+      const dx=x-o.x,dy=y-o.y,d=Math.hypot(dx,dy),lim=o.r+r+4;
+      if(d>=lim)continue;
+      x=o.x+(d?dx/d:1)*lim;y=o.y+(d?dy/d:0)*lim;
+    }
+    return {x,y};
+  }
+  // Ground enemies that cannot cross pillars.
+  pillarBound(e){
+    const spec=TYPES[e.type];
+    return !(e.passThrough||e.airborne||e.fixed||e.part||e.parentId||spec.fixed||spec.sharesHp||spec.tier==='part');
+  }
+  // A hunter held against a pillar (under 25% of its wanted progress for 250 ms) slides along the pillar
+  // toward the player at base speed, holding that heading for 400 ms so it does not jitter.
+  pillarDetour(e,hit,from,want,dt,now,nx,ny){
+    const speed=Math.hypot(want.x,want.y),n=e.phase==='hunt'&&hit?hit.normals[0]:null;
+    if(!n||!(speed>1)){e.stuckAt=0;return;}
+    if(!(e.detourUntil>now)){
+      const progress=((e.x-from.x)*want.x+(e.y-from.y)*want.y)/speed;
+      if(progress>=.25*speed*dt||want.x*nx+want.y*ny<.2*speed){e.stuckAt=0;return;}
+      if(!e.stuckAt){e.stuckAt=now;return;}
+      if(now-e.stuckAt<250)return;
+      e.detourDir=-n.y*nx+n.x*ny>=0?1:-1;e.stuckAt=0;
+    }
+    e.detourX=-n.y*e.detourDir;e.detourY=n.x*e.detourDir;e.detourUntil=now+400;
+  }
+  // A flame strip stops where its centre line first meets an iron pillar (measured from clipX/clipY when given).
+  clipLineToPillars(h){
+    const ox=h.clipX??h.x,oy=h.clipY??h.y,off=Math.hypot(h.x-ox,h.y-oy),total=off+h.length;
+    const ex=ox+Math.cos(h.angle)*total,ey=oy+Math.sin(h.angle)*total;
+    let reach=total;
+    for(const o of this.currentObstacles(this.lastTime??0)){
+      if(o.kind!=='iron'||o.regenAt)continue;
+      const t=firstCircleHit(ox,oy,ex,ey,o.x,o.y,o.r);
+      if(t!==null)reach=Math.min(reach,t*total);
+    }
+    if(reach<total)h.length=Math.max(12,Math.round(reach-off));
   }
   clampBossEnemy(e,arena,from){
     const point=clampArenaPoint(arena,e.x,e.y,e.r,{from,obstacles:!TYPES[e.type]?.fixed&&!e.fixed&&!TYPES[e.type]?.sharesHp});
-    if(!point.normals.length)return;
+    if(!point.normals.length)return null;
     e.x=point.x;e.y=point.y;
     const v=limitArenaVelocity(point,{x:e.vx||0,y:e.vy||0});
     const push=limitArenaVelocity(point,{x:e.pushVx||0,y:e.pushVy||0});
     e.vx=v.x;e.vy=v.y;e.pushVx=push.x;e.pushVy=push.y;
+    return point;
   }
   updateBossRing(now){
-    const g=this.bossRing;if (!g) return;
+    const g=this.bossRing;
+    if (!g) {
+      const stage=stageArena(this.stageTheme());
+      if (stage) for (const e of this.enemies) if (e.hp>0&&this.pillarBound(e)) this.clampBossEnemy(e,stage);
+      return;
+    }
     if (!this.enemies.some(e=>(e.id===g.bossId||e.id===g.pairId)&&e.hp>0)) {this.bossRing=null;return;}
     const arena=this.currentBossArena(now);
     for (const e of this.enemies) {
@@ -4551,7 +4679,8 @@ class EnemyArena {
       orbs:this.orbs.map(o=>compactObj({id:o.id,kind:o.kind,x:o.x,y:o.y,r:o.r,xp:o.xp,age:o.born!=null?Math.max(0,Math.round(now-o.born)):undefined,vac:o.vac||undefined,mystery:o.mystery||undefined,vending:o.vending||undefined,energy:o.energy||undefined,progress:o.kind==='capture'?Math.round(((o.progress||0)/o.holdMs)*100)/100:undefined,holder:o.holderId||undefined,owner:o.owner,prismatic:o.prismatic})),
       fieldEvent:this.fieldEvent?this.fieldEventSnapshot(now):null,
       physics:Object.fromEntries(this.physicsLedger||[]),
-      ...(this.bossRing?{bossRing:this.bossArenaSnapshot(now)}:{})};
+      ...(this.bossRing?{bossRing:this.bossArenaSnapshot(now)}:{}),
+      ...(this.stageTheme()?{stageTheme:this.stageTheme()}:{})};
   }
 }
 require('./skillEngine').install(EnemyArena);

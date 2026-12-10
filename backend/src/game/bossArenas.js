@@ -8,8 +8,8 @@ const forgeRadius=540/Math.cos(Math.PI/8);
 const PROFILES={
   swordsaint:{type:'circle',r:560,fromScale:1100/560},
   forge:{type:'polygon',r:forgeRadius,vertices:regularPolygon(8,forgeRadius),
-    props:[0,Math.PI].map(angle=>({...radial(300,Math.PI/4+angle),r:36,kind:'iron'}))},
-  rootcrown:{type:'polarWave',r:530,waves:[{frequency:3,amplitude:65}],
+    props:[0,1,2,3].map(i=>({...radial(310,Math.PI/4+i*Math.PI/2),r:38,kind:'iron'}))},
+  rootcrown:{type:'polarWave',r:620,waves:[{frequency:3,amplitude:65}],
     props:[0,1,2].map(i=>({...radial(228,TAU*i/3+Math.PI*5/12),r:32,kind:'stump'}))},
   gatekeeper:{type:'roundedRect',r:620,halfWidth:620,halfHeight:440,corner:100,
     props:[-240,240].map(x=>({x,y:0,r:42,kind:'column'}))},

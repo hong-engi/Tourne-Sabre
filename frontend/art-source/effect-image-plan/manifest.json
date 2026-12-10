@@ -45276,7 +45276,7 @@
     "art_references": [
       "bladedancer.png"
     ],
-    "reason": "적 프레임 레드팀 감사(2026-12)에서 기존 시트로 표현할 수 없다고 판단한 동작입니다. 초승달 검기를 날려 보낸 동안(받는 피해 130%) 몸에는 곡도가 그대로 그려져 설명과 그림이 어긋납니다.",
+    "reason": "적 프레임 레드팀 감사(2026-12)에서 기존 시트로 표현할 수 없다고 판단한 동작입니다. 초승달 검기를 날려 보낸 동안(받는 피해 130%) 몸에는 곡도가 그대로 그려져 설명과 그림이 어긋납니다. 2026-12-10: 생성본은 몸 높이가 58px로 평상시 몸체(42px)보다 커서 취약 상태에서 비율이 튀었습니다. bladedancer.png에서 두 곡도만 지우고 손 외곽선 3픽셀을 더한 직접 편집본으로 교체했습니다.",
     "frames_description": [
       "원본과 같은 자세에서 두 곡도만 지운 맨손 자세(리본·치마 유지)."
     ],
@@ -45315,7 +45315,8 @@
         64
       ],
       "status": "게임 연결 완료 · 빌드 확인",
-      "source": "sources/618-bladedancer-unarmed.png"
+      "source": "sources/618-bladedancer-unarmed.png",
+      "edited_from": "frontend/src/assets/pixel/bladedancer.png"
     }
   },
   {
@@ -55004,5 +55005,1348 @@
       "status": "가공 완료",
       "source": "sources/719-exchange-counter.png"
     }
+  },
+  {
+    "id": "720-pendulum-scar",
+    "name": "진자 파수병 · 하나로 이어진 칼자국",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      192,
+      192
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 4200,
+    "sheet_size": [
+      384,
+      384
+    ],
+    "source_request_size": [
+      1536,
+      1536
+    ],
+    "source_scale": 4,
+    "sources": [
+      "frontend/src/mapdraw.js · drawSlashScar",
+      "backend/src/game/bestiary.js · GROUND.pendulumScar"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/203-pendulum.png",
+        "label": "진자 파수병",
+        "role": "caster"
+      },
+      {
+        "path": "weapons/355-pendulum-axe.png",
+        "label": "휘두르는 도끼",
+        "role": "style"
+      }
+    ],
+    "reference_context": "위쪽은 게임의 drawSlashScar를 그대로 실행한 현재 렌더(sources/720-pendulum-scar-current.png)입니다. 범위와 방향만 유지하고 그림은 새로 만듭니다.",
+    "reason": "진자 파수병 메모(2026-12-09): 칼자국이 여러 도형으로 나뉘어 보입니다. 하나의 큰 도형 안을 이펙트로 채웁니다.",
+    "frames_description": [
+      "막 베인 순간. 휘어진 틈 전체가 흰색에 가까운 밝은 금빛으로 타오르고 안쪽 깊은 곳만 어두움.",
+      "유지 1. 가장자리는 깨진 검은 돌, 안쪽은 주황색 잔불과 금빛 열기가 호를 따라 흐름.",
+      "유지 2. 바깥 윤곽은 2번과 같고 안쪽 잔불과 열기의 위치만 호를 따라 옮겨 감. 2·3번을 번갈아 반복.",
+      "식는 순간. 윤곽은 같고 안쪽이 거의 검게 식어 가는 붉은 틈만 남음."
+    ],
+    "prompt": "prompts/720-pendulum-scar.txt",
+    "reference": "references/720-pendulum-scar.png",
+    "reference_pinned": true,
+    "status": "원본 수령"
+  },
+  {
+    "id": "721-duelist-slash",
+    "name": "거울 결투가 · 부채꼴 참격",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1300,
+    "sheet_size": [
+      192,
+      128
+    ],
+    "source_request_size": [
+      1536,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js (duelist)",
+      "frontend/src/mapdraw.js (enemySheetPose)",
+      "backend/src/game/bestiary.js (duelist)"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/166-duelist-sprite-animation.png",
+        "label": "거울 결투가 · 현재 자세 3장",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "pixel/enemies/166-duelist-sprite-animation.png만 첨부합니다. 캐릭터·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "거울 결투가 메모(2026-12-09): 프레임이 더 필요합니다. 지금은 참격 준비와 타격이 자세 한 장씩을 돌려 씁니다.",
+    "frames_description": [
+      "참격 준비. 무릎을 살짝 굽히고 오른손 주먹을 왼쪽 허리 옆으로 당김.",
+      "준비의 끝. 상체를 왼쪽으로 최대한 비틀고 외투 자락이 몸에 감김. 이 자세로 잠시 멈춤.",
+      "휘두르기 시작. 상체가 정면으로 풀리며 오른팔이 몸 앞을 지남.",
+      "휘두른 직후. 오른팔이 오른쪽으로 끝까지 뻗고 외투가 왼쪽으로 크게 펼쳐짐.",
+      "여세. 팔이 내려오고 외투 자락이 뒤따라 가라앉음.",
+      "회수. 무릎을 펴며 기준 자세로 거의 돌아옴."
+    ],
+    "animation_source": "pixel/enemies/166-duelist-sprite-animation.png",
+    "attach_reference": false,
+    "prompt": "prompts/721-duelist-slash.txt",
+    "reference": "references/721-duelist-slash.png",
+    "status": "원본 수령"
+  },
+  {
+    "id": "722-duelist-dash",
+    "name": "거울 결투가 · 발도 돌진",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1620,
+    "sheet_size": [
+      128,
+      128
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js (duelist)",
+      "frontend/src/mapdraw.js (enemySheetPose)",
+      "backend/src/game/bestiary.js (duelist)"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/166-duelist-sprite-animation.png",
+        "label": "거울 결투가 · 현재 자세 3장",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "pixel/enemies/166-duelist-sprite-animation.png만 첨부합니다. 캐릭터·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "거울 결투가 메모(2026-12-09): 프레임이 더 필요합니다. 지금은 돌진 내내 같은 자세 한 장을 씁니다.",
+    "frames_description": [
+      "돌진 준비. 뒷다리에 무게를 싣고 몸을 낮춘 채 오른쪽을 봄. 이 자세로 잠시 멈춤.",
+      "박차는 순간. 뒷다리가 펴지고 상체가 오른쪽으로 기울며 외투가 들리기 시작함.",
+      "돌진 중. 앞무릎을 깊게 굽힌 긴 런지, 주먹을 앞으로 뻗고 외투가 왼쪽 뒤로 길게 날림.",
+      "제동. 앞발로 버티며 상체를 세우고 외투가 앞으로 쏠림."
+    ],
+    "animation_source": "pixel/enemies/166-duelist-sprite-animation.png",
+    "attach_reference": false,
+    "prompt": "prompts/722-duelist-dash.txt",
+    "reference": "references/722-duelist-dash.png",
+    "status": "원본 수령"
+  },
+  {
+    "id": "723-duelist-triple-wave",
+    "name": "거울 결투가 · 세 갈래 검기",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1200,
+    "sheet_size": [
+      128,
+      128
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js (duelist)",
+      "frontend/src/mapdraw.js (enemySheetPose)",
+      "backend/src/game/bestiary.js (duelist)"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/166-duelist-sprite-animation.png",
+        "label": "거울 결투가 · 현재 자세 3장",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "pixel/enemies/166-duelist-sprite-animation.png만 첨부합니다. 캐릭터·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "거울 결투가 메모(2026-12-09): 프레임이 더 필요합니다. 검기 전용 자세가 없어 참격 자세를 함께 씁니다.",
+    "frames_description": [
+      "검기 준비. 두 발을 모으고 오른손 주먹을 머리 옆으로 들어 올림.",
+      "준비의 끝. 두 손을 머리 위에서 모으고 가슴을 폄. 이 자세로 잠시 멈춤.",
+      "내려치는 순간. 두 주먹을 몸 앞 아래로 내리고 무릎을 굽히며 외투가 양옆으로 퍼짐.",
+      "회수. 손을 내리고 외투가 가라앉으며 기준 자세로 거의 돌아옴."
+    ],
+    "animation_source": "pixel/enemies/166-duelist-sprite-animation.png",
+    "attach_reference": false,
+    "prompt": "prompts/723-duelist-triple-wave.txt",
+    "reference": "references/723-duelist-triple-wave.png",
+    "status": "원본 수령"
+  },
+  {
+    "id": "724-duelist-walk-8f",
+    "name": "거울 결투가 · 걷기 8프레임",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 8,
+    "columns": 4,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 960,
+    "sheet_size": [
+      192,
+      128
+    ],
+    "source_request_size": [
+      1536,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js (duelist)",
+      "frontend/src/mapdraw.js (enemySheetPose)",
+      "backend/src/game/bestiary.js (duelist)"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/690-duelist-walk-proportions.png",
+        "label": "거울 결투가 · 현재 걷기 4장",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "pixel/enemies/690-duelist-walk-proportions.png만 첨부합니다. 캐릭터·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "거울 결투가 메모(2026-12-09): 프레임이 더 필요합니다. 지금 걷기는 4장입니다.",
+    "frames_description": [
+      "[기존 1번] 왼발 착지, 오른발 뒤쪽.",
+      "오른쪽 부츠 뒤꿈치가 들리고 외투 자락이 1px 왼쪽으로 쏠림.",
+      "[기존 2번] 두 부츠가 거의 평행, 오른쪽 무릎이 앞으로 움직임.",
+      "오른발이 앞으로 나가 바닥에 닿기 직전.",
+      "[기존 3번] 오른발 착지, 왼발 뒤쪽.",
+      "왼쪽 부츠 뒤꿈치가 들리고 외투 자락이 1px 오른쪽으로 쏠림.",
+      "[기존 4번] 두 부츠가 거의 평행, 왼쪽 무릎이 앞으로 움직임.",
+      "왼발이 앞으로 나가 바닥에 닿기 직전(1번과 자연스럽게 이어짐)."
+    ],
+    "animation_source": "pixel/enemies/690-duelist-walk-proportions.png",
+    "attach_reference": false,
+    "prompt": "prompts/724-duelist-walk-8f.txt",
+    "reference": "references/724-duelist-walk-8f.png",
+    "status": "원본 수령"
+  },
+  {
+    "id": "725-clock-judge-walk",
+    "name": "시계탑 대심판관 · 무거운 걸음",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      80,
+      80
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 900,
+    "sheet_size": [
+      240,
+      160
+    ],
+    "source_request_size": [
+      1440,
+      960
+    ],
+    "source_scale": 6,
+    "sources": [
+      "frontend/src/enemySheetArt.js (clockJudge)",
+      "frontend/src/enemyMotion.js",
+      "backend/src/game/bestiary.js (clockJudge)"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/205-elite-clock-judge.png",
+        "label": "시계탑 대심판관 · 현재 몸체",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "sources/725-clock-judge-reference.png만 첨부합니다. 캐릭터·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "시계탑 대심판관 메모(2026-12-09): 걷는 프레임이 필요합니다. 지금은 정지 그림 한 장입니다. 몸 중심은 그림에서 잰 좌표로 코드가 맞춥니다.",
+    "frames_description": [
+      "왼발을 앞으로 내디뎌 착지. 몸이 1px 내려감.",
+      "왼발에 무게를 싣고 오른발 뒤꿈치가 들림.",
+      "오른발이 왼발 옆을 지남. 몸이 가장 높음.",
+      "오른발을 앞으로 내디뎌 착지. 몸이 1px 내려감.",
+      "오른발에 무게를 싣고 왼발 뒤꿈치가 들림.",
+      "왼발이 오른발 옆을 지남. 몸이 가장 높고 1번과 자연스럽게 이어짐."
+    ],
+    "animation_source": "sources/725-clock-judge-reference.png",
+    "attach_reference": false,
+    "prompt": "prompts/725-clock-judge-walk.txt",
+    "reference": "references/725-clock-judge-walk.png",
+    "status": "원본 수령"
+  },
+  {
+    "id": "726-clock-judge-thrust",
+    "name": "시계탑 대심판관 · 분침 찌르기",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      80,
+      80
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1700,
+    "sheet_size": [
+      240,
+      160
+    ],
+    "source_request_size": [
+      1440,
+      960
+    ],
+    "source_scale": 6,
+    "sources": [
+      "frontend/src/enemySheetArt.js (clockJudge)",
+      "frontend/src/enemyMotion.js",
+      "backend/src/game/bestiary.js (clockJudge)"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/205-elite-clock-judge.png",
+        "label": "시계탑 대심판관 · 현재 몸체",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "sources/725-clock-judge-reference.png만 첨부합니다. 캐릭터·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "시계탑 대심판관 메모(2026-12-09): 공격 프레임이 필요합니다. 지금은 몸 그림에 검이 붙어 있어 찌르기 때 검이 두 자루로 보입니다.",
+    "frames_description": [
+      "준비. 검을 두 손으로 쥐고 허리 옆으로 당기며 무릎을 굽힘.",
+      "준비의 끝. 상체를 비틀어 검을 몸 옆에 바짝 붙임.",
+      "찌르는 순간, 검 없음. 한 발을 내디디며 두 주먹을 가슴 앞으로 힘껏 뻗음.",
+      "찌른 자세 유지, 검 없음. 두 주먹을 뻗은 채 몸을 1px 낮춤.",
+      "회수. 다시 손에 든 검을 몸 앞으로 끌어당김.",
+      "검을 비스듬히 든 기본 자세로 거의 돌아옴."
+    ],
+    "animation_source": "sources/725-clock-judge-reference.png",
+    "attach_reference": false,
+    "prompt": "prompts/726-clock-judge-thrust.txt",
+    "reference": "references/726-clock-judge-thrust.png",
+    "status": "원본 수령"
+  },
+  {
+    "id": "727-clock-judge-shockwave",
+    "name": "시계탑 대심판관 · 고리 충격파",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      80,
+      80
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 2250,
+    "sheet_size": [
+      240,
+      160
+    ],
+    "source_request_size": [
+      1440,
+      960
+    ],
+    "source_scale": 6,
+    "sources": [
+      "frontend/src/enemySheetArt.js (clockJudge)",
+      "frontend/src/enemyMotion.js",
+      "backend/src/game/bestiary.js (clockJudge)"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/205-elite-clock-judge.png",
+        "label": "시계탑 대심판관 · 현재 몸체",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "sources/725-clock-judge-reference.png만 첨부합니다. 캐릭터·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "시계탑 대심판관 메모(2026-12-09): 공격 프레임이 필요합니다. 충격파의 중심은 그림에서 잰 몸 중심 좌표로 코드가 맞춥니다.",
+    "frames_description": [
+      "준비 시작. 검을 두 손으로 잡고 칼끝을 아래로 돌려 몸 앞에 세움.",
+      "검을 가슴 높이까지 수직으로 들어 올림. 고리 장식이 1px 올라감.",
+      "준비의 끝. 검을 가장 높이 들고 가슴을 폄. 이 자세로 잠시 멈춤.",
+      "내리찍는 순간. 무릎을 깊게 굽히고 두 발 앞 바닥에 검을 꽂음.",
+      "꽂은 검에 몸을 실은 채 멈춤. 어깨가 1px 내려감.",
+      "검을 뽑아 비스듬히 든 기본 자세로 거의 돌아옴."
+    ],
+    "animation_source": "sources/725-clock-judge-reference.png",
+    "attach_reference": false,
+    "prompt": "prompts/727-clock-judge-shockwave.txt",
+    "reference": "references/727-clock-judge-shockwave.png",
+    "status": "원본 수령"
+  },
+  {
+    "id": "728-forge-flame-band",
+    "name": "공용 바닥 불길 띠 (불씨 풀무병·고철 굴림꾼)",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      192,
+      48
+    ],
+    "frames": 8,
+    "columns": 2,
+    "rows": 4,
+    "mode": "loop",
+    "duration_ms": 800,
+    "sheet_size": [
+      384,
+      192
+    ],
+    "source_request_size": [
+      1536,
+      768
+    ],
+    "source_scale": 4,
+    "sources": [
+      "backend/src/game/bestiary.js · bellows",
+      "backend/src/game/enemies.js · wheelStrip",
+      "frontend/src/mapdraw.js · drawHazardArt"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/206-bellows.png",
+        "label": "불씨 풀무병",
+        "role": "caster"
+      },
+      {
+        "path": "enemies/155-roller-sprite-animation.png",
+        "label": "고철 굴림꾼",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "현재 모습과 시전자를 낱장으로 첨부합니다.",
+    "reason": "불씨 풀무병·고철 굴림꾼 메모(2026-12-09): 불길이 반복돼 보이고 범위에 꽉 차지 않습니다.",
+    "frames_description": [
+      "띠 전체가 타오름. 밝은 노란 중심 줄기가 구불구불 이어지고 가장자리는 짙은 붉은 불길.",
+      "밝은 덩어리 몇 개가 오른쪽으로 조금 옮겨 가고 가장자리 불길 일부가 갈라짐.",
+      "왼쪽 덩어리가 커지고 가운데가 가늘어짐.",
+      "가운데에서 새 불길이 솟아 폭을 채움.",
+      "오른쪽 덩어리가 가장 커지고 왼쪽에 짙은 틈이 생김.",
+      "짙은 틈이 오른쪽으로 흐르고 왼쪽이 다시 밝아짐.",
+      "큰 덩어리들이 잘게 나뉘어 고르게 퍼짐.",
+      "1번과 이어지도록 밝은 줄기가 처음 위치로 돌아감."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/forge-flame-band-current.png",
+        "label": "현재 이펙트",
+        "description": "현재 게임의 그림과 판정 범위를 그리기 방식대로 겹친 모습입니다. 낮은 불꽃이 반복되고 위쪽이 비어 있습니다. 색만 참고하고 모양은 버립니다. 옅은 도형과 외곽선은 판정 범위 표시이므로 결과에 넣지 않습니다."
+      },
+      {
+        "path": "attachments/bellows-body.png",
+        "label": "불씨 풀무병",
+        "description": "이 불길을 뿜는 몬스터입니다. 픽셀 굵기와 불의 색만 참고하고 결과에는 그리지 않습니다."
+      },
+      {
+        "path": "attachments/roller-body.png",
+        "label": "고철 굴림꾼",
+        "description": "굴린 바퀴 뒤에 같은 불길을 남기는 몬스터입니다. 픽셀 굵기만 참고하고 결과에는 그리지 않습니다."
+      }
+    ],
+    "prompt": "prompts/728-forge-flame-band.txt",
+    "status": "원본 수령"
+  },
+  {
+    "id": "729-smith-spark",
+    "name": "풀무 대장장이 · 불똥 탄",
+    "asset_type": "projectile",
+    "priority": "A",
+    "frame_size": [
+      40,
+      40
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 320,
+    "sheet_size": [
+      80,
+      80
+    ],
+    "source_request_size": [
+      960,
+      960
+    ],
+    "source_scale": 12,
+    "sources": [
+      "backend/src/game/bestiary.js · smith"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/184-elite-smith-sprite-animation.png",
+        "label": "풀무 대장장이",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "현재 모습과 시전자를 낱장으로 첨부합니다.",
+    "reason": "풀무 대장장이 메모(2026-12-09)와 확인 답변: 불똥 탄이 작습니다.",
+    "frames_description": [
+      "하얗게 달군 쇳덩이와 짧은 주황 불꼬리.",
+      "불꼬리가 왼쪽으로 휘고 불티 두 개가 떨어짐.",
+      "쇳덩이 표면의 밝은 부분이 옮겨 가고 불꼬리가 길어짐.",
+      "불꼬리가 오른쪽으로 휘며 1번으로 이어짐."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/smith-spark-current.png",
+        "label": "현재 그림",
+        "description": "지금 게임에서 쓰는 그림의 한 프레임입니다. 불의 색만 참고하고 더 굵고 둥근 쇳덩이로 다시 그립니다."
+      },
+      {
+        "path": "attachments/smith-body.png",
+        "label": "풀무 대장장이",
+        "description": "풀무 대장장이의 몸체입니다. 쇠와 불의 색, 픽셀 굵기만 참고하고 결과에는 그리지 않습니다."
+      }
+    ],
+    "prompt": "prompts/729-smith-spark.txt",
+    "status": "원본 수령"
+  },
+  {
+    "id": "730-smith-hammer-slam",
+    "name": "풀무 대장장이 · 망치 내려찍기",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 8,
+    "columns": 4,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 640,
+    "sheet_size": [
+      384,
+      192
+    ],
+    "source_request_size": [
+      1536,
+      768
+    ],
+    "source_scale": 4,
+    "sources": [
+      "backend/src/game/bestiary.js · smith",
+      "frontend/src/mapdraw.js · drawHazardArt"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/184-elite-smith-sprite-animation.png",
+        "label": "풀무 대장장이",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "현재 모습과 채울 범위, 시전자를 낱장으로 첨부합니다.",
+    "reason": "풀무 대장장이 메모(2026-12-09)와 확인 답변: 스프라이트가 어색하고 애니메이션 없이 바로 끝납니다.",
+    "frames_description": [
+      "충돌 순간. 중심에 하얗게 달아오른 납작한 섬광.",
+      "충격이 원 전체로 퍼지며 바닥이 움푹 꺼지고 주황 균열이 뻗음.",
+      "가장 큰 순간. 깨진 돌판과 빛나는 용암 균열이 원 전체를 채움.",
+      "돌 조각이 가장자리까지 밀려나고 중심의 빛이 주황색으로 바뀜.",
+      "균열의 빛이 붉게 줄고 돌 조각이 가라앉음.",
+      "가장자리부터 검게 식고 가운데 균열만 붉게 남음.",
+      "어두운 균열과 잔불 몇 점만 남음.",
+      "옅은 그을음 조각 몇 개만 남아 사라지기 직전."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/smith-slam-current.png",
+        "label": "현재 이펙트",
+        "description": "현재 게임의 그림과 판정 범위를 그리기 방식대로 겹친 모습입니다. 네 방향 연기 때문에 원이 비어 보입니다. 색만 참고합니다. 옅은 도형과 외곽선은 판정 범위 표시이므로 결과에 넣지 않습니다."
+      },
+      {
+        "path": "attachments/range-disc.png",
+        "label": "채울 범위",
+        "description": "흰 부분이 실제로 피해를 주는 원입니다. 가장 크게 퍼진 프레임이 이 원을 가운데까지 채워야 합니다. 흰색과 배경색은 따라 그리지 않습니다."
+      },
+      {
+        "path": "attachments/smith-body.png",
+        "label": "풀무 대장장이",
+        "description": "풀무 대장장이의 몸체입니다. 쇠와 불의 색, 픽셀 굵기만 참고하고 결과에는 그리지 않습니다."
+      }
+    ],
+    "prompt": "prompts/730-smith-hammer-slam.txt",
+    "status": "원본 수령"
+  },
+  {
+    "id": "731-smith-lava-crack",
+    "name": "풀무 대장장이 · 용암 균열 줄기",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      192,
+      32
+    ],
+    "frames": 8,
+    "columns": 2,
+    "rows": 4,
+    "mode": "once",
+    "duration_ms": 1180,
+    "sheet_size": [
+      384,
+      128
+    ],
+    "source_request_size": [
+      1536,
+      512
+    ],
+    "source_scale": 4,
+    "sources": [
+      "backend/src/game/bestiary.js · smith",
+      "frontend/src/mapdraw.js · drawHazardArt"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/184-elite-smith-sprite-animation.png",
+        "label": "풀무 대장장이",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "현재 모습과 시전자를 낱장으로 첨부합니다.",
+    "reason": "풀무 대장장이 메모(2026-12-09)와 확인 답변: 균열 줄기 스프라이트가 어색하고 애니메이션이 없습니다.",
+    "frames_description": [
+      "띠 전체에 가는 검은 실금과 희미한 붉은 빛.",
+      "실금이 벌어지고 안쪽이 주황색으로 달아오름.",
+      "균열이 띠의 폭 전체로 벌어지고 노란 용암이 차오름.",
+      "가장 밝은 순간. 용암이 넘치고 깨진 돌 가장자리가 들림.",
+      "유지 1. 밝은 용암 덩어리가 오른쪽으로 흐름.",
+      "유지 2. 윤곽은 5번과 같고 밝은 덩어리의 위치만 바뀜.",
+      "용암이 붉게 식고 검은 껍질이 덮임.",
+      "검은 균열과 붉은 점 몇 개만 남음."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/smith-crack-current.png",
+        "label": "현재 이펙트",
+        "description": "현재 게임의 그림과 판정 범위를 그리기 방식대로 겹친 모습입니다. 낮은 불꽃이 반복되고 균열이 보이지 않습니다. 모양은 버립니다. 옅은 도형과 외곽선은 판정 범위 표시이므로 결과에 넣지 않습니다."
+      },
+      {
+        "path": "attachments/smith-body.png",
+        "label": "풀무 대장장이",
+        "description": "풀무 대장장이의 몸체입니다. 쇠와 불의 색, 픽셀 굵기만 참고하고 결과에는 그리지 않습니다."
+      }
+    ],
+    "prompt": "prompts/731-smith-lava-crack.txt",
+    "status": "원본 수령"
+  },
+  {
+    "id": "732-smith-steam-vent",
+    "name": "풀무 대장장이 · 증기 분출",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      136,
+      120
+    ],
+    "frames": 8,
+    "columns": 4,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 700,
+    "sheet_size": [
+      544,
+      240
+    ],
+    "source_request_size": [
+      1632,
+      720
+    ],
+    "source_scale": 3,
+    "sources": [
+      "backend/src/game/bestiary.js · smith",
+      "frontend/src/mapdraw.js · drawHazardAccents"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/184-elite-smith-sprite-animation.png",
+        "label": "풀무 대장장이",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "현재 모습과 채울 범위, 시전자를 낱장으로 첨부합니다.",
+    "reason": "풀무 대장장이 메모(2026-12-09)와 확인 답변: 불꽃 세 개를 붙인 모양이고 잘리며 범위와 어긋납니다.",
+    "frames_description": [
+      "꼭짓점에서 주황색으로 달아오른 짧은 분출.",
+      "흰 증기 줄기가 길이의 절반까지 뻗고 안쪽은 주황색.",
+      "부채꼴 끝까지 닿은 굵은 증기. 꼭짓점 쪽은 주황, 바깥은 흰색과 회색.",
+      "유지 1. 증기 덩어리가 바깥으로 흐르며 전체를 채움.",
+      "유지 2. 윤곽은 같고 덩어리의 위치만 바깥으로 옮겨 감.",
+      "유지 3. 덩어리가 더 커지고 4번으로 이어질 수 있음.",
+      "꼭짓점 쪽부터 끊기고 바깥에 증기 덩어리가 남음.",
+      "옅은 회색 증기 조각 몇 개만 남음."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/smith-vent-current.png",
+        "label": "현재 이펙트",
+        "description": "현재 게임의 그림과 판정 범위를 그리기 방식대로 겹친 모습입니다. 불꽃 세 개가 겹치고 옆이 잘리며 끝이 비어 있습니다. 모양은 버립니다. 옅은 도형과 외곽선은 판정 범위 표시이므로 결과에 넣지 않습니다."
+      },
+      {
+        "path": "attachments/range-cone-50deg.png",
+        "label": "채울 범위",
+        "description": "흰 부분이 실제로 피해를 주는 50도 부채꼴입니다. 왼쪽 꼭짓점에서 뿜어 나와 이 모양을 채워야 합니다. 흰색과 배경색은 따라 그리지 않습니다."
+      },
+      {
+        "path": "attachments/smith-body.png",
+        "label": "풀무 대장장이",
+        "description": "풀무 대장장이의 몸체입니다. 쇠와 불의 색, 픽셀 굵기만 참고하고 결과에는 그리지 않습니다."
+      }
+    ],
+    "prompt": "prompts/732-smith-steam-vent.txt",
+    "status": "원본 수령"
+  },
+  {
+    "id": "733-rootcrown-root-wave",
+    "name": "뿌리 왕관 · 세 갈래 뿌리 파동",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      210,
+      44
+    ],
+    "frames": 6,
+    "columns": 2,
+    "rows": 3,
+    "mode": "once",
+    "duration_ms": 300,
+    "sheet_size": [
+      420,
+      132
+    ],
+    "source_request_size": [
+      1260,
+      396
+    ],
+    "source_scale": 3,
+    "sources": [
+      "backend/src/game/bestiary.js · rootcrown",
+      "frontend/src/mapdraw.js · drawHazardArt"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/173-rootcrown-sprite-animation.png",
+        "label": "뿌리 왕관",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "현재 모습과 시전자를 낱장으로 첨부합니다.",
+    "reason": "뿌리 왕관 메모(2026-12-09)와 확인 답변: 이펙트와 판정 크기가 맞지 않습니다.",
+    "frames_description": [
+      "흙이 띠 모양으로 갈라지고 뿌리 끝이 비침.",
+      "굵은 뿌리들이 얽히며 폭의 절반을 채움.",
+      "가장 큰 순간. 얽힌 뿌리와 가시가 폭 전체를 채움.",
+      "뿌리의 물결이 오른쪽으로 옮겨 가며 폭을 유지.",
+      "뿌리가 흙 속으로 가라앉기 시작.",
+      "갈라진 흙과 부러진 뿌리 조각만 남음."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/rootcrown-wave-current.png",
+        "label": "현재 이펙트",
+        "description": "현재 게임의 그림과 판정 범위를 그리기 방식대로 겹친 모습입니다. 작은 가지 사이가 모두 비어 있습니다. 모양은 버립니다. 옅은 도형과 외곽선은 판정 범위 표시이므로 결과에 넣지 않습니다."
+      },
+      {
+        "path": "attachments/rootcrown-body.png",
+        "label": "뿌리 왕관",
+        "description": "이 공격을 쓰는 보스 뿌리 왕관의 몸체입니다. 나무껍질의 색과 재질, 픽셀 굵기를 따르고 몸체는 그리지 않습니다."
+      }
+    ],
+    "prompt": "prompts/733-rootcrown-root-wave.txt",
+    "status": "원본 수령"
+  },
+  {
+    "id": "734-rootcrown-root-bog",
+    "name": "뿌리 왕관 · 뿌리 늪",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      112,
+      112
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 900,
+    "sheet_size": [
+      336,
+      224
+    ],
+    "source_request_size": [
+      1344,
+      896
+    ],
+    "source_scale": 4,
+    "sources": [
+      "backend/src/game/bestiary.js · rootcrown",
+      "frontend/src/mapdraw.js · drawHazardArt"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/173-rootcrown-sprite-animation.png",
+        "label": "뿌리 왕관",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "현재 모습과 채울 범위, 시전자를 낱장으로 첨부합니다.",
+    "reason": "뿌리 왕관 메모(2026-12-09)와 확인 답변: 가시 왕관 고리 모양인데 실제 판정은 꽉 찬 원입니다.",
+    "frames_description": [
+      "검은 갈색 늪에 얽힌 뿌리가 원 전체를 채움.",
+      "가운데에 기포가 부풀고 뿌리가 조금 조여듦.",
+      "기포가 터지며 둥근 물결이 퍼짐.",
+      "물결이 가장자리에 닿고 왼쪽에 새 기포가 생김.",
+      "뿌리가 느슨해지고 왼쪽 기포가 터짐.",
+      "물결이 잦아들며 1번으로 이어짐."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/rootcrown-bog-current.png",
+        "label": "현재 이펙트",
+        "description": "현재 게임의 그림과 판정 범위를 그리기 방식대로 겹친 모습입니다. 고리 안쪽이 비어 있어 안전해 보입니다. 옅은 도형과 외곽선은 판정 범위 표시이므로 결과에 넣지 않습니다."
+      },
+      {
+        "path": "attachments/range-disc.png",
+        "label": "채울 범위",
+        "description": "흰 부분이 실제로 피해를 주는 원입니다. 가장 크게 퍼진 프레임이 이 원을 가운데까지 채워야 합니다. 흰색과 배경색은 따라 그리지 않습니다."
+      },
+      {
+        "path": "attachments/rootcrown-body.png",
+        "label": "뿌리 왕관",
+        "description": "이 공격을 쓰는 보스 뿌리 왕관의 몸체입니다. 나무껍질의 색과 재질, 픽셀 굵기를 따르고 몸체는 그리지 않습니다."
+      }
+    ],
+    "prompt": "prompts/734-rootcrown-root-bog.txt",
+    "status": "원본 수령"
+  },
+  {
+    "id": "735-rootcrown-seed-trap",
+    "name": "뿌리 왕관 · 씨앗 함정",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      80,
+      80
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 480,
+    "sheet_size": [
+      240,
+      160
+    ],
+    "source_request_size": [
+      1200,
+      800
+    ],
+    "source_scale": 5,
+    "sources": [
+      "backend/src/game/bestiary.js · rootcrown",
+      "frontend/src/mapdraw.js · drawHazardArt"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/173-rootcrown-sprite-animation.png",
+        "label": "뿌리 왕관",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "현재 모습과 채울 범위, 시전자를 낱장으로 첨부합니다.",
+    "reason": "뿌리 왕관 메모(2026-12-09)와 확인 답변: 이펙트와 판정 크기가 맞지 않습니다.",
+    "frames_description": [
+      "땅에 박힌 씨앗과 작은 흙 자국.",
+      "씨앗이 갈라지고 짧은 뿌리가 사방으로 뻗음.",
+      "가시 잎이 절반 크기로 벌어짐.",
+      "가시 잎이 원 끝까지 활짝 벌어짐.",
+      "잎이 1~2px 튕기며 톱니 같은 가시가 드러남.",
+      "완전히 열린 함정. 잎과 뿌리가 원 전체를 채운 유지 자세."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/rootcrown-trap-current.png",
+        "label": "현재 이펙트",
+        "description": "현재 게임의 그림과 판정 범위를 그리기 방식대로 겹친 모습입니다. 가시 끝과 원 사이가 비어 있습니다. 색과 씨앗의 느낌은 이어 갑니다. 옅은 도형과 외곽선은 판정 범위 표시이므로 결과에 넣지 않습니다."
+      },
+      {
+        "path": "attachments/range-disc.png",
+        "label": "채울 범위",
+        "description": "흰 부분이 실제로 피해를 주는 원입니다. 가장 크게 퍼진 프레임이 이 원을 가운데까지 채워야 합니다. 흰색과 배경색은 따라 그리지 않습니다."
+      },
+      {
+        "path": "attachments/rootcrown-body.png",
+        "label": "뿌리 왕관",
+        "description": "이 공격을 쓰는 보스 뿌리 왕관의 몸체입니다. 나무껍질의 색과 재질, 픽셀 굵기를 따르고 몸체는 그리지 않습니다."
+      }
+    ],
+    "prompt": "prompts/735-rootcrown-seed-trap.txt",
+    "status": "원본 수령"
+  },
+  {
+    "id": "736-rootcrown-path-burst",
+    "name": "뿌리 왕관 · 조준 뿌리 길 파열",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      80,
+      80
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 420,
+    "sheet_size": [
+      240,
+      160
+    ],
+    "source_request_size": [
+      1200,
+      800
+    ],
+    "source_scale": 5,
+    "sources": [
+      "backend/src/game/bestiary.js · rootcrown",
+      "frontend/src/mapdraw.js · drawHazardArt"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/173-rootcrown-sprite-animation.png",
+        "label": "뿌리 왕관",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "현재 모습과 채울 범위, 시전자를 낱장으로 첨부합니다.",
+    "reason": "뿌리 왕관 메모(2026-12-09)와 확인 답변: 이펙트와 판정 크기가 맞지 않습니다.",
+    "frames_description": [
+      "흙이 둥글게 부풀고 방사형으로 갈라짐.",
+      "중심에서 굵은 뿌리 여러 개가 사방으로 솟음.",
+      "가장 큰 순간. 뿌리와 흙덩이가 원 끝까지 채움.",
+      "뿌리 끝이 안쪽으로 말리고 흙덩이가 떨어짐.",
+      "뿌리가 가라앉고 갈라진 흙이 남음.",
+      "흙 자국과 작은 뿌리 조각만 남음."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/rootcrown-path-current.png",
+        "label": "현재 이펙트",
+        "description": "현재 게임의 그림과 판정 범위를 그리기 방식대로 겹친 모습입니다. 뿌리가 원을 벗어나고 한쪽으로 치우쳤습니다. 옅은 도형과 외곽선은 판정 범위 표시이므로 결과에 넣지 않습니다."
+      },
+      {
+        "path": "attachments/range-disc.png",
+        "label": "채울 범위",
+        "description": "흰 부분이 실제로 피해를 주는 원입니다. 가장 크게 퍼진 프레임이 이 원을 가운데까지 채워야 합니다. 흰색과 배경색은 따라 그리지 않습니다."
+      },
+      {
+        "path": "attachments/rootcrown-body.png",
+        "label": "뿌리 왕관",
+        "description": "이 공격을 쓰는 보스 뿌리 왕관의 몸체입니다. 나무껍질의 색과 재질, 픽셀 굵기를 따르고 몸체는 그리지 않습니다."
+      }
+    ],
+    "prompt": "prompts/736-rootcrown-path-burst.txt",
+    "status": "원본 수령"
+  },
+  {
+    "id": "737-rootcrown-shockwave",
+    "name": "뿌리 왕관 · 근접 충격파",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      144,
+      144
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 420,
+    "sheet_size": [
+      432,
+      288
+    ],
+    "source_request_size": [
+      1296,
+      864
+    ],
+    "source_scale": 3,
+    "sources": [
+      "backend/src/game/bestiary.js · rootcrown",
+      "frontend/src/mapdraw.js · drawHazardArt"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/173-rootcrown-sprite-animation.png",
+        "label": "뿌리 왕관",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "현재 모습과 채울 범위, 시전자를 낱장으로 첨부합니다.",
+    "reason": "뿌리 왕관 메모(2026-12-09)와 확인 답변: 고리 모양인데 실제 판정은 꽉 찬 원입니다.",
+    "frames_description": [
+      "중심의 흙이 눌리며 어두운 원이 생김.",
+      "중심에서 갈라진 흙과 뿌리가 절반까지 퍼짐.",
+      "가장 큰 순간. 방사형으로 뒤집힌 흙과 뿌리가 중심부터 원 끝까지 채움.",
+      "흙덩이가 바깥으로 밀리지만 안쪽에도 갈라진 바닥이 남음.",
+      "뿌리가 가라앉고 균열만 원 전체에 남음.",
+      "균열과 흙 조각이 드문드문 남음."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/rootcrown-shockwave-current.png",
+        "label": "현재 이펙트",
+        "description": "현재 게임의 그림과 판정 범위를 그리기 방식대로 겹친 모습입니다. 가운데가 비어 있고 자홍색 테두리가 어울리지 않습니다. 옅은 도형과 외곽선은 판정 범위 표시이므로 결과에 넣지 않습니다."
+      },
+      {
+        "path": "attachments/range-disc.png",
+        "label": "채울 범위",
+        "description": "흰 부분이 실제로 피해를 주는 원입니다. 가장 크게 퍼진 프레임이 이 원을 가운데까지 채워야 합니다. 흰색과 배경색은 따라 그리지 않습니다."
+      },
+      {
+        "path": "attachments/rootcrown-body.png",
+        "label": "뿌리 왕관",
+        "description": "이 공격을 쓰는 보스 뿌리 왕관의 몸체입니다. 나무껍질의 색과 재질, 픽셀 굵기를 따르고 몸체는 그리지 않습니다."
+      }
+    ],
+    "prompt": "prompts/737-rootcrown-shockwave.txt",
+    "status": "원본 수령"
+  },
+  {
+    "id": "738-rootcrown-root-strand",
+    "name": "뿌리 매듭 · 속박 뿌리줄기",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      160,
+      28
+    ],
+    "frames": 6,
+    "columns": 2,
+    "rows": 3,
+    "mode": "loop",
+    "duration_ms": 720,
+    "sheet_size": [
+      320,
+      84
+    ],
+    "source_request_size": [
+      1280,
+      336
+    ],
+    "source_scale": 4,
+    "sources": [
+      "backend/src/game/bestiary.js · knot",
+      "frontend/src/mapdraw.js · drawHazardArt"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/181-knot-sprite-animation.png",
+        "label": "뿌리 매듭",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "현재 모습과 시전자를 낱장으로 첨부합니다.",
+    "reason": "뿌리 왕관 메모(2026-12-09)와 확인 답변: 이펙트와 판정 크기가 맞지 않습니다.",
+    "frames_description": [
+      "굵은 뿌리 두세 가닥이 꼬여 폭 전체를 채움.",
+      "꼬인 마디가 오른쪽으로 조금 옮겨 감.",
+      "가시가 솟고 줄기가 조여듦.",
+      "조여든 부분이 오른쪽으로 흐름.",
+      "가시가 들어가고 줄기가 느슨해짐.",
+      "마디가 1번과 이어지는 위치로 돌아감."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/rootcrown-strand-current.png",
+        "label": "현재 이펙트",
+        "description": "현재 게임의 그림과 판정 범위를 그리기 방식대로 겹친 모습입니다. 가는 줄기가 반복되고 폭이 비어 있습니다. 모양은 버립니다. 옅은 도형과 외곽선은 판정 범위 표시이므로 결과에 넣지 않습니다."
+      },
+      {
+        "path": "attachments/rootcrown-knot-body.png",
+        "label": "뿌리 매듭",
+        "description": "뿌리 왕관이 세우는 매듭의 몸체입니다. 색과 재질을 따르고 매듭 몸체는 그리지 않습니다."
+      }
+    ],
+    "prompt": "prompts/738-rootcrown-root-strand.txt",
+    "status": "원본 수령"
+  },
+  {
+    "id": "739-rootcrown-knot-spore",
+    "name": "뿌리 매듭 · 파괴 포자 폭발",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      112,
+      112
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 480,
+    "sheet_size": [
+      336,
+      224
+    ],
+    "source_request_size": [
+      1344,
+      896
+    ],
+    "source_scale": 4,
+    "sources": [
+      "backend/src/game/bestiary.js · sporeBurst",
+      "frontend/src/mapdraw.js · drawHazardArt"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/181-knot-sprite-animation.png",
+        "label": "뿌리 매듭",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "현재 모습과 채울 범위, 시전자를 낱장으로 첨부합니다.",
+    "reason": "뿌리 왕관 메모(2026-12-09)와 확인 답변: 고리 모양인데 실제 판정은 꽉 찬 원입니다.",
+    "frames_description": [
+      "부서진 매듭 자리에서 포자 주머니가 부풂.",
+      "주머니가 터지며 포자 구름이 절반까지 퍼짐.",
+      "가장 큰 순간. 포자 구름과 나뭇조각이 원 전체를 채움.",
+      "구름이 뭉게뭉게 나뉘지만 안쪽도 채워져 있음.",
+      "구름에 틈이 생기고 포자 알갱이가 떠다님.",
+      "포자 알갱이와 나뭇조각만 남음."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/rootcrown-spore-current.png",
+        "label": "현재 이펙트",
+        "description": "현재 게임의 그림과 판정 범위를 그리기 방식대로 겹친 모습입니다. 고리 안팎이 비어 있습니다. 포자의 보라와 연두는 조금만 남기고 나무의 갈색과 섞습니다. 옅은 도형과 외곽선은 판정 범위 표시이므로 결과에 넣지 않습니다."
+      },
+      {
+        "path": "attachments/range-disc.png",
+        "label": "채울 범위",
+        "description": "흰 부분이 실제로 피해를 주는 원입니다. 가장 크게 퍼진 프레임이 이 원을 가운데까지 채워야 합니다. 흰색과 배경색은 따라 그리지 않습니다."
+      },
+      {
+        "path": "attachments/rootcrown-knot-body.png",
+        "label": "뿌리 매듭",
+        "description": "뿌리 왕관이 세우는 매듭의 몸체입니다. 색과 재질을 따르고 매듭 몸체는 그리지 않습니다."
+      }
+    ],
+    "prompt": "prompts/739-rootcrown-knot-spore.txt",
+    "status": "원본 수령"
+  },
+  {
+    "id": "740-rootcrown-knot-regrowth",
+    "name": "뿌리 매듭 · 재생",
+    "asset_type": "effect",
+    "priority": "B",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 420,
+    "sheet_size": [
+      192,
+      128
+    ],
+    "source_request_size": [
+      1152,
+      768
+    ],
+    "source_scale": 6,
+    "sources": [
+      "backend/src/game/bestiary.js · rootcrown"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/181-knot-sprite-animation.png",
+        "label": "뿌리 매듭",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "현재 모습과 채울 범위, 시전자를 낱장으로 첨부합니다.",
+    "reason": "뿌리 왕관 메모(2026-12-09)와 확인 답변: 이펙트를 전부 다시 만듭니다.",
+    "frames_description": [
+      "흙이 원 모양으로 갈라짐.",
+      "굵은 뿌리들이 원 가장자리에서 솟음.",
+      "가장 큰 순간. 뿌리와 흙덩이가 원 전체를 채움.",
+      "뿌리가 가운데로 휘감김.",
+      "매듭 모양으로 단단히 조여듦.",
+      "매듭 둘레에 흙 조각만 남음."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/rootcrown-regrowth-current.png",
+        "label": "현재 그림",
+        "description": "지금 게임에서 쓰는 그림의 한 프레임입니다. 밝은 새싹 모양과 색은 버립니다."
+      },
+      {
+        "path": "attachments/range-disc.png",
+        "label": "채울 범위",
+        "description": "흰 부분이 실제로 피해를 주는 원입니다. 가장 크게 퍼진 프레임이 이 원을 가운데까지 채워야 합니다. 흰색과 배경색은 따라 그리지 않습니다."
+      },
+      {
+        "path": "attachments/rootcrown-knot-body.png",
+        "label": "뿌리 매듭",
+        "description": "뿌리 왕관이 세우는 매듭의 몸체입니다. 색과 재질을 따르고 매듭 몸체는 그리지 않습니다."
+      }
+    ],
+    "prompt": "prompts/740-rootcrown-knot-regrowth.txt",
+    "status": "원본 수령"
+  },
+  {
+    "id": "741-rootcrown-egg-hatch",
+    "name": "뿌리 왕관 · 거머리 알 부화",
+    "asset_type": "effect",
+    "priority": "B",
+    "frame_size": [
+      48,
+      48
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 420,
+    "sheet_size": [
+      144,
+      96
+    ],
+    "source_request_size": [
+      1152,
+      768
+    ],
+    "source_scale": 8,
+    "sources": [
+      "backend/src/game/bestiary.js · rootcrown"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/180-egg-sprite-animation.png",
+        "label": "거머리 알",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "현재 모습과 시전자를 낱장으로 첨부합니다.",
+    "reason": "뿌리 왕관 메모(2026-12-09)와 확인 답변: 이펙트를 전부 다시 만듭니다.",
+    "frames_description": [
+      "알 표면에 금이 가고 안쪽이 호박색으로 빛남.",
+      "금이 벌어지고 알이 부풂.",
+      "껍질이 터지며 점액이 사방으로 튐.",
+      "큰 껍질 조각이 바깥으로 벌어짐.",
+      "껍질이 바닥에 떨어지고 점액이 퍼짐.",
+      "작은 껍질과 점액 자국만 남음."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/rootcrown-hatch-current.png",
+        "label": "현재 그림",
+        "description": "지금 게임에서 쓰는 그림의 한 프레임입니다. 조각이 너무 적어 부화로 보이지 않습니다."
+      },
+      {
+        "path": "attachments/rootcrown-egg-body.png",
+        "label": "거머리 알",
+        "description": "부화하기 전의 알입니다. 껍질의 색과 크기를 첫 프레임의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/741-rootcrown-egg-hatch.txt",
+    "status": "원본 수령"
+  },
+  {
+    "id": "742-rootcrown-seed-shot",
+    "name": "뿌리 왕관 · 씨앗 탄",
+    "asset_type": "projectile",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 320,
+    "sheet_size": [
+      64,
+      64
+    ],
+    "source_request_size": [
+      768,
+      768
+    ],
+    "source_scale": 12,
+    "sources": [
+      "backend/src/game/bestiary.js · rootcrown"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/173-rootcrown-sprite-animation.png",
+        "label": "뿌리 왕관",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "현재 모습과 시전자를 낱장으로 첨부합니다.",
+    "reason": "뿌리 왕관 메모(2026-12-09)와 확인 답변: 이펙트를 전부 다시 만듭니다.",
+    "frames_description": [
+      "가시 돋은 씨앗의 정면.",
+      "껍질의 밝은 줄이 오른쪽으로 돌고 잔뿌리가 휨.",
+      "씨앗의 뒷면이 보이고 잔뿌리가 펴짐.",
+      "밝은 줄이 왼쪽에서 나타나며 1번으로 이어짐."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/rootcrown-seed-current.png",
+        "label": "현재 그림",
+        "description": "지금 게임에서 쓰는 그림의 한 프레임입니다. 초록 새순 모양 대신 갈색 씨앗으로 다시 그립니다."
+      },
+      {
+        "path": "attachments/rootcrown-body.png",
+        "label": "뿌리 왕관",
+        "description": "이 공격을 쓰는 보스 뿌리 왕관의 몸체입니다. 나무껍질의 색과 재질, 픽셀 굵기를 따르고 몸체는 그리지 않습니다."
+      }
+    ],
+    "prompt": "prompts/742-rootcrown-seed-shot.txt",
+    "status": "원본 수령"
   }
 ]

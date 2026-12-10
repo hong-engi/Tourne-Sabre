@@ -3,7 +3,7 @@
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
-const { originalPath } = require('./originals');
+const { originalPath, attachmentPath } = require('./originals');
 
 const ROOT = path.resolve(__dirname, '../..');
 const PLAN_DIR = path.join(ROOT, 'frontend/art-source/effect-image-plan');
@@ -130,6 +130,20 @@ function createServer(options = {}) {
         try { item = JSON.parse(raw).find((entry) => entry.id === id && entry.reference === `references/${id}.png`); } catch (_error) { send(res, 500, 'Invalid manifest'); return; }
         if (!item) { send(res, 404, 'Not found'); return; }
         safeFileResponse(req, res, path.join(planDir, 'references', `${id}.png`), { 'Cache-Control': 'no-store' });
+      });
+      return;
+    }
+
+    const attachmentMatch = /^\/attachments\/([a-z0-9-]+)\/([1-9]\d?)\.png$/.exec(pathname);
+    if (attachmentMatch) {
+      const [, id, number] = attachmentMatch;
+      fs.readFile(path.join(planDir, 'manifest.json'), 'utf8', (error, raw) => {
+        if (error) { send(res, 500, 'Manifest unavailable'); return; }
+        let item;
+        try { item = JSON.parse(raw).find((entry) => entry.id === id); } catch (_error) { send(res, 500, 'Invalid manifest'); return; }
+        const filePath = attachmentPath(item, Number(number) - 1, planDir);
+        if (!filePath) { send(res, 404, 'Not found'); return; }
+        safeFileResponse(req, res, filePath, { 'Cache-Control': 'no-store' });
       });
       return;
     }

@@ -13,6 +13,7 @@
     originalPanel: byId('original-panel'), originalDownload: byId('original-download'), originalView: byId('original-view'),
     originalImage: byId('original-image'), originalLoading: byId('original-loading'), copyOriginal: byId('copy-original'), originalNote: byId('original-note'),
     copyPromptQuick: byId('copy-prompt-quick'),
+    attachmentsPanel: byId('attachments-panel'), attachmentList: byId('attachment-list'),
     prompt: byId('prompt-text'), promptFilename: byId('prompt-filename'), imageDownload: byId('image-download'),
     promptDownload: byId('prompt-download'),
     processedPanel: byId('processed-panel'), processedDownload: byId('processed-download'),
@@ -49,6 +50,7 @@
     const item = currentItem();
     elements.copyImage.disabled = !item || item.attach_reference === false || imageBusy || imageReadyId !== selectedId;
     elements.copyOriginal.disabled = !item || imageBusy || !item.animation_source || originalReadyId !== selectedId;
+    elements.attachmentList.querySelectorAll('button').forEach((button) => { button.disabled = imageBusy; });
     elements.copyPrompt.disabled = !item || textBusy || !elements.prompt.value;
     elements.copyPromptQuick.disabled = elements.copyPrompt.disabled;
   }
@@ -212,7 +214,8 @@
     elements.prompt.value = typeof item.prompt_text === 'string' ? item.prompt_text : '';
     elements.promptFilename.textContent = `prompts/${item.id}.txt`;
     elements.promptDownload.href = `/prompts/${encodeURIComponent(item.id)}.txt`;
-    const hideReference = item.attach_reference === false;
+    renderAttachments(item);
+    const hideReference = item.attach_reference === false || Boolean(item.attachments?.length);
     elements.referencePanel.hidden = hideReference;
     elements.imageDownload.href = `/references/${encodeURIComponent(item.id)}.png`;
     elements.imageView.href = elements.imageDownload.href;
@@ -313,10 +316,52 @@
     const next = visible[visibleIndex + delta];
     if (next) selectItem(next.id);
   }
-  function downloadImage(item, isOriginal = false) {
+  function renderAttachments(item) {
+    const attachments = Array.isArray(item.attachments) ? item.attachments : [];
+    elements.attachmentsPanel.hidden = attachments.length === 0;
+    elements.attachmentList.replaceChildren(...attachments.map((attachment, index) => {
+      const asset = {
+        url: `/attachments/${encodeURIComponent(item.id)}/${index + 1}.png`,
+        filename: attachment.path.split('/').pop(),
+        label: `첨부 ${index + 1}번`
+      };
+      const row = document.createElement('li');
+      const title = document.createElement('b');
+      title.textContent = `${index + 1}. ${attachment.label}`;
+      const view = document.createElement('a');
+      view.className = 'attachment-view';
+      view.href = asset.url;
+      view.target = '_blank';
+      view.rel = 'noreferrer';
+      const image = document.createElement('img');
+      image.src = asset.url;
+      image.alt = attachment.label;
+      image.draggable = false;
+      view.append(image);
+      const actions = document.createElement('div');
+      actions.className = 'attachment-actions';
+      const copy = document.createElement('button');
+      copy.type = 'button';
+      copy.className = 'copy-image-button';
+      copy.textContent = '이미지 복사';
+      copy.addEventListener('click', () => copyAsset(item.id, asset));
+      const download = document.createElement('a');
+      download.className = 'small-link';
+      download.href = asset.url;
+      download.download = asset.filename;
+      download.textContent = 'PNG 다운로드';
+      actions.append(copy, download);
+      const description = document.createElement('p');
+      description.className = 'attachment-description';
+      description.textContent = attachment.description || '';
+      row.append(title, view, description, actions);
+      return row;
+    }));
+  }
+  function downloadAsset(asset) {
     const link = document.createElement('a');
-    link.href = `/${isOriginal ? 'originals' : 'references'}/${encodeURIComponent(item.id)}.png`;
-    link.download = isOriginal ? item.animation_source.split('/').pop() : `${item.id}.png`;
+    link.href = asset.url;
+    link.download = asset.filename;
     document.body.append(link);
     link.click();
     link.remove();
@@ -324,16 +369,22 @@
   async function copyImage(isOriginal = false) {
     const item = currentItem();
     const readyId = isOriginal ? originalReadyId : imageReadyId;
-    if (!item || imageBusy || readyId !== item.id) return;
-    const requestedId = item.id;
-    const assetRoute = isOriginal ? 'originals' : 'references';
+    if (!item || readyId !== item.id) return;
+    await copyAsset(item.id, {
+      url: `/${isOriginal ? 'originals' : 'references'}/${encodeURIComponent(item.id)}.png`,
+      filename: isOriginal ? item.animation_source.split('/').pop() : `${item.id}.png`,
+      label: isOriginal ? '일러스트 원본' : '참고 그림'
+    });
+  }
+  async function copyAsset(requestedId, asset) {
+    if (imageBusy) return;
     imageBusy = true;
     updateCopyButtons();
     try {
       if (!navigator.clipboard || typeof navigator.clipboard.write !== 'function' || typeof ClipboardItem === 'undefined') {
         throw new Error('unsupported');
       }
-      const blobPromise = fetch(`/${assetRoute}/${encodeURIComponent(requestedId)}.png`, { cache: 'no-store' }).then((response) => {
+      const blobPromise = fetch(asset.url, { cache: 'no-store' }).then((response) => {
         if (!response.ok) throw new Error('fetch');
         return response.blob();
       }).then((blob) => {
@@ -343,10 +394,10 @@
       });
       const clipboardWrite = navigator.clipboard.write([new ClipboardItem({ 'image/png': blobPromise })]);
       await clipboardWrite;
-      if (selectedId === requestedId) showToast(`${isOriginal ? '일러스트 원본' : '참고 그림'} PNG를 클립보드에 복사했습니다.`);
+      if (selectedId === requestedId) showToast(`${asset.label} PNG를 클립보드에 복사했습니다.`);
     } catch (_error) {
       if (selectedId !== requestedId) return;
-      downloadImage(item, isOriginal);
+      downloadAsset(asset);
       showToast('클립보드 이미지 복사를 사용할 수 없어 PNG 다운로드를 요청했습니다.', 'error');
     } finally {
       imageBusy = false;

@@ -117,7 +117,7 @@ def main():
     chosen = [e for e in entries if not args.only or e["id"] == args.only]
     if not chosen:
         parser.error("Unknown effect ID")
-    generated = [e for e in chosen if not e.get('reference_pinned')]
+    generated = [e for e in chosen if e.get('reference') and not e.get('reference_pinned')]
     fonts = get_fonts() if generated else None
     for entry in generated:
         compose(entry, fonts)

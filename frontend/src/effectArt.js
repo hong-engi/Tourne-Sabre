@@ -13,6 +13,7 @@ import lifeAnchorUrl from './assets/pixel/effects/12-life-anchor.png';
 import blinkRiftUrl from './assets/pixel/effects/13-blink-rift.png';
 import executionCrossUrl from './assets/pixel/effects/14-execution-cross.png';
 import criticalImpactUrl from './assets/pixel/effects/15-critical-impact.png';
+import criticalHitUrl from './assets/pixel/effects/15-critical-impact-yellow.png';
 import healingMoteUrl from './assets/pixel/effects/16-healing-mote.png';
 import shroomMistUrl from './assets/pixel/effects/17-shroom-teleport-mist.png';
 import poisonBubbleUrl from './assets/pixel/effects/18-poison-bubble.png';
@@ -609,6 +610,7 @@ export const effectArt={
   blinkRift: {url:blinkRiftUrl,frames:6,duration:360,mode:'once'},
   executionCross: {url:executionCrossUrl,frames:4,duration:240,mode:'once'},
   criticalImpact: {url:criticalImpactUrl,frames:4,duration:200,mode:'once'},
+  criticalHit: {url:criticalHitUrl,frames:4,duration:200,mode:'once'},
   healingMote: {url:healingMoteUrl,frames:4,duration:400,mode:'once'},
   shroomMist: {url:shroomMistUrl,frames:4,duration:320,mode:'once'},
   poisonBubble: {url:poisonBubbleUrl,frames:4,duration:400,mode:'once'},

@@ -10,7 +10,7 @@ const SCENT_PULL_MULTIPLIER=V.scent.pull;
 const {predictPlayer}=require('./bodyPhysics');
 const {predictContactKnocks}=require('./knockPrediction');
 const {hazardForces}=require('./hazardGeometry');
-const {clampArenaPoint,limitArenaVelocity}=require('./arenaGeometry');
+const {clampArenaPoint,limitArenaVelocity,stageArena}=require('./arenaGeometry');
 const {preparePlayerAttackWeapon,playerWeaponContact}=require('./playerWeaponGeometry');
 const {setWorld,applyBookResult}=require('./skillCasts');
 const CRYSTAL_REACH=3;
@@ -274,8 +274,9 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
     if(!me.hasMoved&&length&&(me.pos.x!==previousPosition.x||me.pos.y!==previousPosition.y))me.hasMoved=true;
   }
   if(!preparing&&(forces.px||forces.py))me.pos.move(forces.px*dt,forces.py*dt);
-  holdInBossRing(me,map.bossRing,previousPosition);
-  const beforeContact=map.bossRing?{x:me.pos.x,y:me.pos.y}:undefined;
+  const walls=map.bossRing||stageArena(map.stageTheme);
+  holdInBossRing(me,walls,previousPosition);
+  const beforeContact=walls?{x:me.pos.x,y:me.pos.y}:undefined;
   me.impactIntent={x:me.speed.x*30,y:me.speed.y*30};
   // Use the same obstacle positions as the renderer so a predicted bump
   // does not occur before the approaching body is visible at that position.
@@ -284,7 +285,7 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
     const obstacles=map.enemyMotion.sample(now);
     touched=predictPlayer(me,obstacles,previousPosition)||[];
   }
-  holdInBossRing(me,map.bossRing,beforeContact);
+  holdInBossRing(me,walls,beforeContact);
   // Knock the player back the moment it touches an enemy here; the server's
   // matching knockback is skipped when it arrives. Either a contact or a sharp
   // change of input direction sends the position right away.
@@ -297,7 +298,7 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
   const previousAngle=me.sw_angle;
   updateWeapon(me,now,dt,sNow,map.skillZones);
   updateTutorialActions(me,previousAngle,prevBlades,previousPosition,length>0?dt:0,now);
-  holdInBossRing(me,map.bossRing);
+  holdInBossRing(me,walls);
   for(const event of me.skills.events.splice(0))addEffect(event.type,event,'');
   if(me.tutorialConfirm){map.sync(me,now);return;}
   // Every drawn blade pose is sent with the next attack so the server can

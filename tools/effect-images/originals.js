@@ -40,4 +40,11 @@ function originalPath(item, planDir = DEFAULT_PLAN_DIR, pixelDir = DEFAULT_PIXEL
   return null;
 }
 
-module.exports = { originalPath };
+// Separate key-frame images, attached one by one in list order: attachments: [{ path: 'attachments/<name>.png', label, description }].
+function attachmentPath(item, index, planDir = DEFAULT_PLAN_DIR) {
+  const source = item?.attachments?.[index]?.path;
+  if (typeof source !== 'string' || !/^attachments\/[a-z0-9]+(?:-[a-z0-9]+)*\.png$/.test(source)) return null;
+  return allowedFile(path.join(planDir, 'attachments'), source.split('/').slice(1));
+}
+
+module.exports = { originalPath, attachmentPath };

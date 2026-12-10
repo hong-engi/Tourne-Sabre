@@ -2,7 +2,7 @@ import {useEffect, useRef} from 'react';
 import {map} from './map';
 import {arenaZoom} from './mapdraw';
 const {worldLimit} = require('./gameRules');
-const {getArenaVertices} = require('./arenaGeometry');
+const {getArenaVertices, stageArena} = require('./arenaGeometry');
 
 // Top-right minimap. Drawn on a tiny native-resolution canvas (one canvas
 // pixel = one art pixel) and scaled up 2x with pixelated rendering, so it
@@ -24,7 +24,7 @@ export function minimapPoint(x, y, limit, size) {
   };
 }
 
-export function drawMinimap(ctx, size, {me, enemies = [], players = [], orbs = [], bossRing = null, fieldEvent = null, view = null, time = 0}) {
+export function drawMinimap(ctx, size, {me, enemies = [], players = [], orbs = [], bossRing = null, stageTheme = null, fieldEvent = null, view = null, time = 0}) {
   const limit = worldLimit(me && me.mode);
   const scale = (size - 2) / (2 * limit);
   const dot = (x, y, color, r = 0) => {
@@ -53,6 +53,8 @@ export function drawMinimap(ctx, size, {me, enemies = [], players = [], orbs = [
     const steps=Math.max(96,Math.ceil(bossRing.r*scale*7));
     for(const vertex of getArenaVertices(bossRing,steps))dot(vertex.x,vertex.y,COLORS.ring);
   }
+  const stage = bossRing ? null : stageArena(stageTheme);
+  if (stage) for (const o of stage.obstacles) dot(o.x, o.y, COLORS.ring, 1);
   for (const o of orbs) {
     if (o.vac || o.pulled) continue;
     if (o.kind === 'capture') dot(o.x, o.y, COLORS.capture, 1);
@@ -109,7 +111,7 @@ export default function Minimap({touch = false}) {
       const boardH = (board && board.clientHeight) || window.innerHeight;
       const zoom = arenaZoom({width: boardW, height: boardH});
       drawMinimap(ctx, size, {
-        me, enemies: map.enemyList, players: (map.playerList || []).filter(p => !((p.stealthUntil || 0) > map.serverNow())), orbs: map.orbs, bossRing: map.bossRing, fieldEvent: map.fieldEvent,
+        me, enemies: map.enemyList, players: (map.playerList || []).filter(p => !((p.stealthUntil || 0) > map.serverNow())), orbs: map.orbs, bossRing: map.bossRing, stageTheme: map.stageTheme, fieldEvent: map.fieldEvent,
         view: {w: boardW / 2 / zoom, h: boardH / 2 / zoom}, time: now,
       });
     };

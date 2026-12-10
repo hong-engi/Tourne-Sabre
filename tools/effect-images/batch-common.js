@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const readline = require('node:readline');
 const { execFileSync } = require('node:child_process');
-const { originalPath } = require('./originals');
+const { originalPath, attachmentPath } = require('./originals');
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
 const PLAN_DIR = path.join(REPO_ROOT, 'frontend', 'art-source', 'effect-image-plan');
@@ -175,6 +175,20 @@ function batchFiles(item) {
   if (!fileExists(promptPath)) throw new Error(`prompt 파일 없음: ${prompt}`);
   if (!fs.readFileSync(promptPath, 'utf8').trim()) throw new Error(`prompt 파일이 비어 있습니다: ${prompt}`);
 
+  if (item.attachments !== undefined) {
+    if (!Array.isArray(item.attachments) || !item.attachments.length) throw new Error('attachments에 첨부 이미지가 한 장 이상 필요합니다.');
+    const promptLines = fs.readFileSync(promptPath, 'utf8').split(/\r?\n/);
+    const attachments = item.attachments.map((attachment, index) => {
+      const file = attachmentPath(item, index);
+      if (!file) throw new Error(`attachments ${index + 1}번 파일 없음 또는 경로 오류: ${attachment?.path ?? '(누락)'}`);
+      if (!attachment.label?.trim() || !attachment.description?.trim()) throw new Error(`attachments ${index + 1}번에 label과 description이 필요합니다.`);
+      const line = `첨부 ${index + 1} (${attachment.label}): ${attachment.description}`;
+      if (!promptLines.includes(line)) throw new Error(`prompt에 다음 줄이 필요합니다: ${line}`);
+      return file;
+    });
+    return { promptPath, refPath: null, animationPath: null, attachments };
+  }
+
   const animationPath = originalPath(item);
   if ((item.animation_source !== undefined || item.attach_reference === false) && !animationPath) {
     throw new Error(`animation_source 원본 없음 또는 경로 오류: ${item.animation_source ?? '(누락)'}`);
@@ -211,7 +225,7 @@ function checkRegistration(item) {
   if (!Array.isArray(item.frames_description) || !item.frames_description.some(text => typeof text === 'string' && text.trim())) {
     errors.push('frames_description 누락');
   }
-  if (item.attach_reference !== false || item.reference !== undefined) {
+  if (!item.attachments && (item.attach_reference !== false || item.reference !== undefined)) {
     const reference = `references/${item.id}.png`;
     if (item.reference !== reference || !fileExists(path.join(PLAN_DIR, reference))) {
       errors.push(`Web UI reference 경로 또는 파일 확인: ${reference}`);
@@ -270,6 +284,7 @@ function selectTargets(manifest, opts) {
 }
 
 function attachmentPaths(entry) {
+  if (entry.attachments) return entry.attachments;
   if (entry.animationPath) {
     if (entry.item && entry.item.attach_reference === false) {
       return [entry.animationPath];

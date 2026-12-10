@@ -65,11 +65,11 @@ const SPECS={
   bladedancer:{r:40,hp:110,speed:70,xp:45,contact:10,tier:'elite'},
   smith:     {r:40,hp:140,speed:50,xp:45,contact:12,tier:'elite',mass:2},
   scrapper:  {r:40,hp:135,speed:52,xp:45,contact:10,tier:'elite'},
-  gardener:  {r:24,hp:100,speed:45,xp:42,contact:8, tier:'elite'},
+  gardener:  {r:30,hp:100,speed:45,xp:42,contact:8, tier:'elite'},
   bogroot:   {r:32,hp:160,speed:32,xp:48,contact:14,tier:'elite',mass:3},
   clockJudge:{r:70,hp:125,speed:54,xp:48,contact:12,tier:'elite',mass:2.6},
   valveKnight:{r:32,hp:150,speed:52,xp:48,contact:14,tier:'elite',mass:2.8},
-  scrapCaptain:{r:50,hp:135,speed:44,xp:46,contact:12,tier:'elite',mass:2.4},
+  scrapCaptain:{r:50,hp:155,speed:48,xp:46,contact:12,tier:'elite',mass:2.4},
   ...ELITE_SPECS,
   gatekeeper:{r:32,hp:300,speed:74,xp:165,contact:14,tier:'boss',mass:2.5},
   swordsaint:{r:60,hp:560,speed:42,xp:155,contact:18,tier:'boss',mass:6},
@@ -99,7 +99,7 @@ const SPECS={
   rubbleWall:{r:36,hp:45,speed:0,xp:0,contact:0,tier:'part',mass:60,fixed:true,blocksShots:true},
 };
 // Timer fields shifted forward while the room is paused for augment choices.
-const TIME_FIELDS=['phaseUntil','nextShot','nextAttack','nextSpecial','expireAt','hatchAt','regrowAt','exposedUntil',
+const TIME_FIELDS=['stuckAt','detourUntil','phaseUntil','nextShot','nextAttack','nextSpecial','expireAt','hatchAt','regrowAt','exposedUntil',
   'leapAt','leapStart','reactAt','arriveAt','cooledUntil','guardUntil','echoAt','vulnerableUntil','lootAt','blockFlashUntil','pulseAt','trailAt','trailHoldUntil','thrustStart','tpAt','linkHealAt','slideUntil','roleCheckAt','trialUntil','cannonVolleyAt','dashSweepAt','sparkAt','slagAt','mortarReady','eruptReady','hugSince','shockReady','secondPathAt','featherAt','shieldCdAt',
   'roleSwapAt','coreUntil','dashEndAt','decoyExpireAt','bellExpireAt','stunUntil','guardDisabledUntil','pursuitReadyAt',
   'seedVolleyAt','eggDropAt','restUntil','leapReady','patternFireAt','sutureReady','sutureEndAt','frostTrailAt','coilShotAt','railEndAt','chargeEndAt','maskSwapSince','maskSwapUntil','bodyActionAt','bodyWindupUntil',
@@ -119,6 +119,10 @@ const PVE_THEME_INTROS={
   crab:[['sculptor'],['snail'],['mender'],[]],
   centipede:[['shotbug'],['railCrawler'],[],[]],
 };
+// The boss theme a normal or elite type belongs to, for the Lab's pillars (null for bosses and parts).
+function themeOf(type){
+  return BOSSES.find(boss=>THEME_ELITES[boss].includes(type)||PVE_THEME_INTROS[boss].some(row=>row.includes(type)))||null;
+}
 function pveNormalPool(boss,level){
   const stage=(level-1)%5+1;
   const introductions=PVE_THEME_INTROS[boss].slice(0,stage).flat();
@@ -155,6 +159,24 @@ const GROUND={
 function keepGround(A,e,tag,cap,now){
   const own=A.hazards.filter(h=>h.sourceId===e.id&&h.groundTag===tag&&h.until>now).sort((a,b)=>a.born-b.born);
   while (own.length>=cap) own.shift().until=0;
+}
+// Dash heading that crosses in front of the player: toward a point ahead of their recent heading (the gap
+// between the two nearest iron pillars when there are any), turned sideways if it would run along that
+// heading. Standing still, it aims past the player's flank. One random roll keeps the draw count constant.
+const SALAMANDER_LEAD=240,SALAMANDER_GAP_REACH=360,SALAMANDER_FLANK=110;
+function salamanderDashAngle(A,e,c){
+  const roll=A.random(),side=roll<.5?-1:1,heading=A.playerHeading(c.p,c.now);
+  let tx,ty;
+  if (heading) {
+    tx=c.p.x+heading.x*SALAMANDER_LEAD;ty=c.p.y+heading.y*SALAMANDER_LEAD;
+    const near=A.currentObstacles(c.now).filter(o=>o.kind==='iron'&&!o.regenAt)
+      .map(o=>({o,d:Math.hypot(o.x-tx,o.y-ty)})).sort((a,b)=>a.d-b.d);
+    if (near.length>1&&near[1].d<SALAMANDER_GAP_REACH) {tx=(near[0].o.x+near[1].o.x)/2;ty=(near[0].o.y+near[1].o.y)/2;}
+  } else {tx=c.p.x-c.ny*side*SALAMANDER_FLANK;ty=c.p.y+c.nx*side*SALAMANDER_FLANK;}
+  let dx=tx-e.x,dy=ty-e.y;
+  const d=Math.hypot(dx,dy)||1;dx/=d;dy/=d;
+  if (heading&&Math.abs(dx*heading.x+dy*heading.y)>.7) {dx=-heading.y*side;dy=heading.x*side;}
+  return Math.atan2(dy,dx);
 }
 // Where a sculptor's pillar stops sliding or is broken, mud stays behind.
 function pillarMud(A,parent,x,y,now){
@@ -300,16 +322,13 @@ function tryMaskSwap(A,e,now){
 const FORGE_COOL_MS=3000,FORGE_COOL_TAKEN=1.6,FORGE_VENT_WINDUP=750,FORGE_VENT_MS=800,FORGE_SPARK_MS=1600,FORGE_SLAG_SPEED=300,FORGE_SLAG_MS=2400,
   FORGE_MORTAR_RANGE=420,FORGE_MORTAR_COOLDOWN=2600,FORGE_FAR_SPEED=3.5,FORGE_HUG_RANGE=150,FORGE_HUG_MS=1500,FORGE_ERUPT_COOLDOWN=5000;
 // A batted scrap shot that hits the forge: +1 heat (max 3) and a short stagger.
-function A_cancel(e){e.phase='recover';e.phaseUntil=e.staggerUntil;e.slagAt=0;}
-// The scrap gunner is knocked out by its own batted slag: a long stagger and a weak spot.
 function slagHitsForge(e,now){
-  if (e.type==='scrapCaptain') {e.staggerUntil=now+THEME_TUNING.scrapCaptain.batStaggerMs;A_cancel(e);return;}
   if (e.type!=='forge') return;e.heat=Math.min(3,(e.heat||0)+1);e.staggerUntil=now+400;}
 // Theme monsters added 2026-12-01 (normals for bosses 1, 2, 3, 6, 8 and elites
 // for bosses 1-2). Tests import these instead of repeating the numbers.
 const THEME_TUNING={
   balloon:{regrowMs:3000},
-  charger:{windupMs:400,dashLength:286,dashMs:500,recoverMs:1100,staggerRecoverMs:700},
+  charger:{windupMs:600,dashLength:286,dashMs:500,recoverMs:1100,staggerRecoverMs:700},
   masker:{windup:450,recover:700,cooldown:1600,maskDashWarnMs:650,maskDashSpeed:450,maskDashEveryMs:5000,
     ringRadius:340,minShotRange:240,shotRange:620,shotSpeed:420,maskSwapMinMs:1000,maskSwapMaxMs:8000,maskSwapLowMaxMs:4000,maskSwapFxMs:520},
   // heldLength: reach of the held spear from the body centre (the client draws it to the same length);
@@ -322,9 +341,16 @@ const THEME_TUNING={
   bellows:{range:380,keep:240,windup:650,active:350,recover:950,cooldown:1400,pullForce:120,
     coneLength:180,coneSpread:65*DEG,coneDamage:13,flameLength:340,flameWidth:48,flameMs:2800,flameTick:4},
   valveKnight:{turn:.95,shieldHalf:70*DEG,blockCdMs:150,maxPressure:3,slamRange:190,slamWindup:750,slamLength:170,slamWidth:84,slamMs:220,slamDamage:22,
-    slamRecover:900,cooldown:1200,ventWindup:850,ventMs:750,ventLength:240,ventSpread:55*DEG,ventTick:12,cooledMs:2500,cooledTaken:1.5},
-  scrapCaptain:{keep:320,anvilRange:440,anvilWindup:750,anvilR:75,anvilDamage:20,flameDelay:120,flameLength:420,flameWidth:28,flameDamage:15,anvilRecover:850,
-    slagRange:480,slagWindup:700,slagSpeed:310,slagR:20,slagMs:2200,slagDamage:18,slagRecover:1000,cooldown:1300,batStaggerMs:500},
+    slamRecover:900,cooldown:1200,ventWindup:850,ventMs:750,ventLength:240,ventSpread:55*DEG,ventTick:12,cooledMs:1700,cooledTaken:1.5},
+  // Mortar barrage (three shells, pillar resonance), mace smash (cone and three reflecting shards).
+  scrapCaptain:{keep:260,band:80,strafe:.55,chaseRange:520,chaseSpeed:1.15,
+    barrageWindup:700,barrageGap:220,barrageR:72,barrageLast:150,barrageAhead:110,barrageSide:75,barrageMinSpeed:30,
+    barrageDamage:20,barrageSideDamage:16,barrageRecover:900,barrageCooldown:1400,
+    poolR:62,poolMs:3000,poolTick:400,poolDamage:4,poolMax:2,
+    heatDelay:450,heatLast:150,heatBonus:76,heatDamage:14,
+    hammerRange:220,hammerStreakMax:2,hammerWindup:750,hammerActive:180,hammerLength:195,hammerSpread:110*DEG,hammerDamage:24,hammerForce:480,
+    hammerRecover:1050,hammerCooldown:1300,
+    shardAngle:28*DEG,shardSpeed:330,shardMs:950,shardR:10,shardDamage:12,shardMuzzle:12},
   knotstump:{keep:280,range:440,knots:2,knotDist:115,knotGuard:.25,exposedMs:2200,exposedTaken:1.45,regrowMs:6000,staggerMs:600,
     windup:750,recover:850,cooldown:1800,bursts:4,burstStart:55,burstGap:68,burstStep:140,burstR:38,burstMs:150,damage:15,slowMs:1000,slowFactor:.6,
     strandWidth:22,strandMs:5000,strandSlow:.55,sprawl:2,sprawlMin:180,sprawlMax:300},
@@ -337,7 +363,7 @@ const THEME_TUNING={
   // One blade, then two when enraged; the slam fan is per blade.
   swordsaint:{swordLen:130,swordLenDual:130,swordWidth:50,spinSlow:120*DEG,spinFast:241*DEG,slowMs:3600,fastMs:2800,dashWindup:380,
     thrustLength:360,thrustWidth:46,thrustDamage:28,slamReach:230,slamFan:100*DEG,slamDamage:24,dashThrough:260,dashSpeed:1500,dashDamage:22,dashKnockback:650,
-    pursuitRange:380,waveWarnMs:450,waveWarnR:195,
+    pursuitRange:380,pursuitCooldown:2000,waveWarnMs:450,waveWarnR:195,
     waveSpeed:460,waveDamage:18},
 };
 // Flag-bearers: relative spawn weight in the normal pick (others are 1) and the most alive at once.
@@ -812,7 +838,7 @@ const AI={
       start:()=>A.addHazard(e,{kind:'ring',x:e.x,y:e.y,from:36,to:190,band:34,gapAngle:0,gapSize:0,armAt:now+850,until:now+1300,damage:dmg(A,e,16,now),fx:'skeletonShockwave'})});
     if (e.phase==='hunt') chase(e,c);else stop(e);
   },
-  // 25 Furnace salamander: long-burning fire cone (DoT) + random-direction fire-trail dashes.
+  // 25 Furnace salamander: long-burning fire cone (DoT) + fire-trail dashes that cut across the player's path.
   salamander(A,e,c){
     const now=c.now;
     if (e.phase==='dash') {
@@ -820,7 +846,7 @@ const AI={
       e.facing=e.dashA;
       if (now>=(e.trailAt||0)) {
         e.trailAt=now+140;
-        A.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:24,armAt:now,until:now+2800,damage:dmg(A,e,2,now),tick:true,dot:true,fire:true});
+        A.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:24,armAt:now,until:now+2800,damage:dmg(A,e,2,now),tick:true,dot:true,fire:true,trail:true});
       }
       if (now>=e.phaseUntil) {e.phase='hunt';e.nextSpecial=now+3500+A.random()*1500;}
       return;
@@ -830,13 +856,13 @@ const AI={
       start:()=>{aimAt(e,c);A.addHazard(e,{kind:'cone',x:e.x+Math.cos(e.facing)*e.r*.8,y:e.y+Math.sin(e.facing)*e.r*.8,angle:e.facing,length:220,spread:75*DEG,armAt:now+800,until:now+5800,damage:dmg(A,e,3,now),tick:true,dot:true,fire:true});}});
     if (e.phase==='hunt') {
       if (now>=(e.nextSpecial||0)) {
-        e.dashA=A.random()*TAU;phase(e,'dash',550,now);return;
+        e.dashA=salamanderDashAngle(A,e,c);phase(e,'dash',550,now);return;
       }
       keepRange(e,c,155,60,.45);aimAt(e,c);
       // A salamander holding range does not stack puddles on one spot.
       if (now>=(e.trailAt||0)&&!(Math.hypot(e.x-(e.trailX??Infinity),e.y-(e.trailY??Infinity))<14&&now<(e.trailHoldUntil||0))) {
         e.trailAt=now+320;e.trailX=e.x;e.trailY=e.y;e.trailHoldUntil=now+2200;
-        A.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:22,armAt:now,until:now+2800,damage:dmg(A,e,2,now),tick:true,dot:true,fire:true});
+        A.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:22,armAt:now,until:now+2800,damage:dmg(A,e,2,now),tick:true,dot:true,fire:true,trail:true});
       }
     } else stop(e);
   },
@@ -1358,16 +1384,16 @@ const AI={
   },
   // Bellows smith (forge theme): hammer slam with a lava crack, spark
   // fan; every attack adds heat, and at 3 heat it vents steam and cools down
-  // for 2 s taking 160% damage (the forge's heat cycle in small).
+  // for 1.4 s taking 160% damage (the forge's heat cycle in small).
   smith(A,e,c){
     const now=c.now;e.heat=e.heat||0;
     e.armor=e.phase==='cooled'?1.6:1;
     if (e.sparkAt&&now>=e.sparkAt) {
       e.sparkAt=0;
-      for (let i=-2;i<=2;i++) {const a=e.facing+i*13*DEG;A.addShot(e,{kind:'spark',x:e.x+Math.cos(a)*(e.r+6),y:e.y+Math.sin(a)*(e.r+6),vx:Math.cos(a)*320,vy:Math.sin(a)*320,r:9,damage:dmg(A,e,11,now),until:now+1400,finite:true});}
+      for (let i=-2;i<=2;i++) {const a=e.facing+i*13*DEG;A.addShot(e,{kind:'spark',x:e.x+Math.cos(a)*(e.r+6),y:e.y+Math.sin(a)*(e.r+6),vx:Math.cos(a)*320,vy:Math.sin(a)*320,r:14,damage:dmg(A,e,11,now),until:now+1400,finite:true});}
     }
     if (e.phase!=='hunt'&&now<e.phaseUntil) {stop(e);return;}
-    if (e.phase==='vent') {phase(e,'cooled',2000,now);e.heat=0;stop(e);return;}
+    if (e.phase==='vent') {phase(e,'cooled',1400,now);e.heat=0;stop(e);return;}
     if (e.phase!=='hunt') {e.phase='hunt';e.nextAttack=now+700*(1+A.random()*(A.cooldownJitter??COOLDOWN_JITTER));}
     if (now>=(e.nextAttack||0)&&reacted(A,e,now,c.dist<360)) {
       aimAt(e,c);e.targetId=String(c.p._id);
@@ -1380,7 +1406,7 @@ const AI={
       if (!e.pattern) {
         const arm=now+650;
         A.addHazard(e,{kind:'circle',x:c.p.x,y:c.p.y,r:70,armAt:arm,until:arm+150,damage:dmg(A,e,18,now),blast:true,art:'forgeSlam'});
-        A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:Math.min(420,c.dist+140),width:26,armAt:arm+120,until:arm+1300,damage:dmg(A,e,6,now),tick:true,tickMs:400,fire:true,art:'forgeFlame'});
+        A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:Math.min(420,c.dist+140),width:26,armAt:arm+120,until:arm+1300,damage:dmg(A,e,6,now),tick:true,tickMs:400,fire:true,art:'forgeFlame',clipWalls:true});
         phase(e,'windup',900,now);
       } else {
         for (let i=-2;i<=2;i++) {const a=e.facing+i*13*DEG;A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:a,length:280,width:10,armAt:now+450,until:now+450,damage:0,telegraph:true});}
@@ -1406,7 +1432,7 @@ const AI={
       start:()=>{
         aimAt(e,c);
         const sx=e.x+e.aimX*(e.r+20),sy=e.y+e.aimY*(e.r+20);
-        const segs=A.traceBouncePath?A.traceBouncePath(sx,sy,e.facing,340,18,2,2600,now):[{x1:sx,y1:sy,x2:sx+e.aimX*420,y2:sy+e.aimY*420}];
+        const segs=A.traceBouncePath?A.traceBouncePath(sx,sy,e.facing,340,18,2,2600,now,750):[{x1:sx,y1:sy,x2:sx+e.aimX*420,y2:sy+e.aimY*420}];
         for (const seg of segs) {
           const dx=seg.x2-seg.x1,dy=seg.y2-seg.y1,len=Math.hypot(dx,dy);
           if (len>4) A.addHazard(e,{kind:'line',x:seg.x1,y:seg.y1,angle:Math.atan2(dy,dx),length:len,width:34,armAt:now+750,until:now+750,damage:0,telegraph:true});
@@ -1553,14 +1579,14 @@ const AI={
         const sx=e.x+Math.cos(e.facing)*T.coneLength,sy=e.y+Math.sin(e.facing)*T.coneLength;
         keepGround(A,e,'bellowsFlame',2,now);
         A.addHazard(e,{kind:'line',x:sx,y:sy,angle:e.facing,length:T.flameLength-T.coneLength+T.coneLength,width:T.flameWidth,
-          showAt:now+T.windup,born:now+T.windup,armAt:now+T.windup,until:now+T.windup+T.flameMs,damage:dmg(A,e,T.flameTick,now),tick:true,tickMs:400,dot:true,fire:true,art:'forgeFlame',groundTag:'bellowsFlame',fixedLength:true});
+          showAt:now+T.windup,born:now+T.windup,armAt:now+T.windup,until:now+T.windup+T.flameMs,damage:dmg(A,e,T.flameTick,now),tick:true,tickMs:400,dot:true,fire:true,art:'forgeFlame',groundTag:'bellowsFlame',fixedLength:true,clipWalls:true,clipX:e.x,clipY:e.y});
       }});
     e.puffed=e.phase==='windup';
     if (e.phase==='hunt') {keepRange(e,c,T.keep,80,.8);aimAt(e,c);} else stop(e);
   },
   // Steam valve knight (forge elite): a slow-turning front shield. Blocked hits
   // and its shield slam each add pressure; at 3 it vents steam out both sides,
-  // then stands open for 2.5 s taking 150% damage (the forge's heat cycle).
+  // then stands open for 1.7 s taking 150% damage (the forge's heat cycle).
   valveKnight(A,e,c){
     const T=THEME_TUNING.valveKnight,now=c.now;e.heat=e.heat||0;
     e.armor=e.phase==='cooled'?T.cooledTaken:1;
@@ -1593,31 +1619,58 @@ const AI={
     const speed=c.dist>T.slamRange*.6?c.base*Math.max(0,Math.cos(angleDiff(Math.atan2(c.ny,c.nx),e.facing))):0;
     e.vx=Math.cos(e.facing)*speed;e.vy=Math.sin(e.facing)*speed;
   },
-  // Scrap bombardier (forge elite): the forge's anvil shot with a crossing
-  // flame line, then one heavy slag ball the sword can bat back for a stagger.
+  // Scrap bombardier (forge elite): a mortar barrage of three shells around the player that heats nearby
+  // pillars into extra blasts, and up close a mace smash followed by three reflecting shards.
   scrapCaptain(A,e,c){
     const T=THEME_TUNING.scrapCaptain,now=c.now;
-    if (now<(e.staggerUntil||0)) {stop(e);return;}
-    if (e.slagAt&&now>=e.slagAt) {
-      e.slagAt=0;
-      A.addShot(e,{kind:'slag',x:e.x+e.aimX*(e.r+20),y:e.y+e.aimY*(e.r+20),vx:e.aimX*T.slagSpeed,vy:e.aimY*T.slagSpeed,r:T.slagR,damage:dmg(A,e,T.slagDamage,now),
-        until:now+T.slagMs,finite:true,batable:true,pierce:true,unblockable:true});
-    }
-    const slagOut=A.projectiles.some(s=>s.kind==='slag'&&s.owner==='enemy'&&s.sourceId===e.id&&s.until>now);
-    // Only one slag ball in the air at a time: with one out it throws the anvil again.
-    const slag=e.pattern===1&&!slagOut;
-    cycle(A,e,c,{windup:slag?T.slagWindup:T.anvilWindup,recover:e.slagThrow?T.slagRecover:T.anvilRecover,cooldown:T.cooldown,
-      ready:()=>c.dist<(slag?T.slagRange:T.anvilRange),
+    const hammer=e.phase==='hunt'?c.dist<T.hammerRange&&(e.hammerStreak||0)<T.hammerStreakMax:e.pattern===1;
+    cycle(A,e,c,{windup:hammer?T.hammerWindup:T.barrageWindup,active:hammer?T.hammerActive:0,
+      recover:hammer?T.hammerRecover:T.barrageRecover,cooldown:hammer?T.hammerCooldown:T.barrageCooldown,
+      ready:()=>c.dist<=T.chaseRange,
       start:()=>{
-        aimAt(e,c);e.slagThrow=slag;
-        if (slag) {A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:280,width:38,armAt:now+T.slagWindup,until:now+T.slagWindup,damage:0,telegraph:true,arrow:true});return;}
-        const arm=now+T.anvilWindup,cross=e.facing+Math.PI/2,half=T.flameLength/2;
-        A.addHazard(e,{kind:'circle',x:c.p.x,y:c.p.y,r:T.anvilR,armAt:arm,until:arm+150,damage:dmg(A,e,T.anvilDamage,now),blast:true,art:'forgeSlam'});
-        A.addHazard(e,{kind:'line',x:c.p.x-Math.cos(cross)*half,y:c.p.y-Math.sin(cross)*half,angle:cross,length:T.flameLength,width:T.flameWidth,
-          armAt:arm+T.flameDelay,until:arm+T.flameDelay+380,damage:dmg(A,e,T.flameDamage,now),fire:true,art:'forgeFlame'});
+        aimAt(e,c);e.pattern=hammer?1:0;e.hammerStreak=hammer?(e.hammerStreak||0)+1:0;
+        if (hammer) {
+          A.addHazard(e,{kind:'cone',x:e.x,y:e.y,angle:e.facing,length:T.hammerLength,spread:T.hammerSpread,armAt:now+T.hammerWindup,until:now+T.hammerWindup+T.hammerActive,
+            damage:dmg(A,e,T.hammerDamage,now),effect:'push',force:T.hammerForce,blast:true,art:'forgeSlam'});
+          return;
+        }
+        const v=A.playerVelocity(c.p,now),moving=v&&Math.hypot(v.x,v.y)>T.barrageMinSpeed;
+        const ax=moving?v.x/Math.hypot(v.x,v.y):c.nx,ay=moving?v.y/Math.hypot(v.x,v.y):c.ny;
+        const lim=edgeOf(A,T.barrageR),spots=[{x:c.p.x,y:c.p.y,arm:T.barrageWindup,damage:T.barrageDamage},
+          {x:c.p.x+ax*T.barrageAhead-ay*T.barrageSide,y:c.p.y+ay*T.barrageAhead+ax*T.barrageSide,arm:T.barrageWindup+T.barrageGap,damage:T.barrageSideDamage},
+          {x:c.p.x+ax*T.barrageAhead+ay*T.barrageSide,y:c.p.y+ay*T.barrageAhead-ax*T.barrageSide,arm:T.barrageWindup+T.barrageGap,damage:T.barrageSideDamage}];
+        const heated=new Set();
+        spots.forEach((spot,i)=>{
+          const x=clamp(spot.x,-lim,lim),y=clamp(spot.y,-lim,lim);
+          const shell=A.addHazard(e,{kind:'circle',x,y,r:T.barrageR,fromX:e.x,fromY:e.y,armAt:now+spot.arm,until:now+spot.arm+T.barrageLast,
+            damage:dmg(A,e,spot.damage,now),blast:true,bomb:true,art:'forgeSlam'});
+          if (i===0) {
+            keepGround(A,e,'captainSlag',T.poolMax,now);
+            A.addHazard(e,{kind:'circle',x,y,r:T.poolR,armAt:now+spot.arm+T.barrageLast,until:now+spot.arm+T.barrageLast+T.poolMs,damage:dmg(A,e,T.poolDamage,now),
+              tick:true,tickMs:T.poolTick,fire:true,groundTag:'captainSlag'});
+          }
+          // The first shell to land within reach of a pillar sets it off; each pillar goes off once per barrage.
+          for (const o of A.currentObstacles(now)) {
+            if (o.kind!=='iron'||o.regenAt||heated.has(o.id)||Math.hypot(x-o.x,y-o.y)>o.r+shell.r) continue;
+            heated.add(o.id);
+            A.addHazard(e,{kind:'circle',x:o.x,y:o.y,r:o.r+T.heatBonus,armAt:now+spot.arm+T.heatDelay,until:now+spot.arm+T.heatDelay+T.heatLast,
+              damage:dmg(A,e,T.heatDamage,now),fire:true,blast:true,art:'forgeSlam'});
+          }
+        });
       },
-      strike:()=>{if (e.slagThrow) e.slagAt=now;e.pattern=e.slagThrow?0:1;}});
-    if (e.phase==='hunt') {keepRange(e,c,T.keep,90,.6);aimAt(e,c);} else stop(e);
+      strike:()=>{
+        if (!hammer) return;
+        const k=e.big?e.r/SPECS.scrapCaptain.r:1;
+        for (const off of [-T.shardAngle,0,T.shardAngle]) {
+          const a=e.facing+off,muzzle=A.clearOfPillars(e.x+Math.cos(a)*(e.r+T.shardMuzzle),e.y+Math.sin(a)*(e.r+T.shardMuzzle),T.shardR*k,now);
+          A.addShot(e,{kind:'scrapShard',x:muzzle.x,y:muzzle.y,vx:Math.cos(a)*T.shardSpeed,vy:Math.sin(a)*T.shardSpeed,r:T.shardR,damage:dmg(A,e,T.shardDamage,now),
+            until:now+T.shardMs,finite:true,bouncesLeft:1,unblockable:true});
+        }
+      }});
+    if (e.phase==='hunt') {
+      if (c.dist>T.chaseRange) chase(e,c,T.chaseSpeed);else keepRange(e,c,T.keep,T.band,T.strafe);
+      aimAt(e,c);
+    } else stop(e);
   },
   // Knot stump (rootcrown theme): plants two rootlets that each cut its damage
   // taken by 25%. With both cut it opens for 2.2 s at 145% and regrows them
@@ -1686,7 +1739,7 @@ const AI={
     const far=c.dist>=T.pursuitRange;
     const scheduledDash=e.phase==='slow'&&e.pattern===3&&now>=e.phaseUntil;
     const spinningToPursue=e.phase==='slow'||e.phase==='fast';
-    if(spinningToPursue&&far&&!scheduledDash){
+    if(spinningToPursue&&far&&!scheduledDash&&now>=(e.pursuitReadyAt||0)){
       e.saintResumeSpin={phase:e.phase,left:Math.max(0,e.phaseUntil-now)};
       startSaintDash(A,e,c);
     }
@@ -1703,8 +1756,11 @@ const AI={
       }
     }
     if (e.phase==='dash') {
-      if (e.saintDashLeft<=0) phase(e,'recover',1000*rest,now);
-      else {
+      if (e.saintDashLeft<=0) {
+        // Counted from the end of any dash, so it overlaps the recovery.
+        e.pursuitReadyAt=now+T.pursuitCooldown;
+        phase(e,'recover',1000*rest,now);
+      } else {
         const step=Math.min(T.dashSpeed*c.dt,e.saintDashLeft),speed=c.dt>0?step/c.dt:0;
         e.vx=e.aimX*speed;e.vy=e.aimY*speed;
         e.saintDashLeft-=step;
@@ -2129,7 +2185,7 @@ const AI={
       }
     }
     const fireRootPath=a=>{
-      for (let i=0;i<6;i++) {
+      for (let i=0;i<7;i++) {
         const d=80+i*80,arm=now+650+i*140;
         const {x,y}=A.bossDestination(e,e.x+Math.cos(a)*d,e.y+Math.sin(a)*d,12);
         A.addHazard(e,{kind:'circle',x,y,r:68,angle:a,armAt:arm,until:arm+150,damage:dmg(A,e,20,now),hitSlow:{ms:600,factor:0},blast:true,art:'rootBurst',fx:'rootPathBurst'});
@@ -2142,7 +2198,7 @@ const AI={
     if (e.secondWaveAt&&now>=e.secondWaveAt) {
       e.secondWaveAt=0;
       for (const off of [-15*DEG,15*DEG]) {
-        A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.secondWaveAngle+off,length:540,width:38,armAt:now+650,until:now+950,damage:dmg(A,e,18,now),blast:true,art:'rootWave'});
+        A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.secondWaveAngle+off,length:630,width:38,armAt:now+650,until:now+950,damage:dmg(A,e,18,now),blast:true,art:'rootWave'});
       }
     }
     if (c.dist<=180) e.hugSince=e.hugSince||now;else e.hugSince=0;
@@ -2158,7 +2214,7 @@ const AI={
       const baseA=Math.atan2(c.p.y-e.y,c.p.x-e.x);
       if (e.pattern===0) {
         for (const off of [-30*DEG,0,30*DEG]) {
-          A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:baseA+off,length:540,width:42,armAt:now+750,until:now+1050,damage:dmg(A,e,20,now),blast:true,art:'rootWave'});
+          A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:baseA+off,length:630,width:42,armAt:now+750,until:now+1050,damage:dmg(A,e,20,now),blast:true,art:'rootWave'});
         }
         if (enraged) {e.secondWaveAngle=baseA;e.secondWaveAt=now+550;}
       } else if (e.pattern===1) {
@@ -2480,4 +2536,4 @@ function onPartKilled(A,parent,part,now,credit){
     }
   }
 }
-module.exports={THEME_TUNING,BANNER_SPAWN_WEIGHT,BANNER_MAX_ALIVE,slagHitsForge,SPECS,AI,DASHERS,SHOOTERS,TIME_FIELDS,reacted,ELITES,BOSSES,THEME_ELITES,PVE_STARTERS,pveNormalPool,encounterFor,onSpawn,onDamage,onLethal,onPartKilled,followParent,recordPath,resetRailPath,stopRailRunIfInterrupted,angleDiff,saintSword,tryMaskSwap};
+module.exports={THEME_TUNING,themeOf,BANNER_SPAWN_WEIGHT,BANNER_MAX_ALIVE,slagHitsForge,SPECS,AI,DASHERS,SHOOTERS,TIME_FIELDS,reacted,ELITES,BOSSES,THEME_ELITES,PVE_STARTERS,pveNormalPool,encounterFor,onSpawn,onDamage,onLethal,onPartKilled,followParent,recordPath,resetRailPath,stopRailRunIfInterrupted,angleDiff,saintSword,tryMaskSwap};

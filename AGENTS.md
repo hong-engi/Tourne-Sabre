@@ -2,9 +2,11 @@
 
 아래 공통 규칙을 적용하고, **현재 작업에 해당하는 링크의 관련 절만** 읽는다. [전체 문서 목록](docs/README.md)은 아래에서 경로를 찾지 못할 때 참고한다. “AGENTS.md에 적어” 요청은 주제 문서에 기록하고 여기서 해당 절을 링크한다.
 
+**토큰을 아끼려면 Gemini 활용이 필요하다. 작업을 시작할 때 Gemini에 맡길 부분부터 찾고, 코드 작성을 포함해 맡길 수 있는 일은 먼저 적극적으로 제안한다.** 기준과 예외는 [언제 맡기나](docs/GEMINI_PROMPT.md#언제-맡기나)를 따른다.
+
 ## 코드 변경과 검증
 
-- 코드 탐색은 대상 색인부터 시작한다. [프런트](frontend/src/INDEX.md) · [백엔드](backend/src/INDEX.md) · [전투 엔진](backend/src/game/INDEX.md) · [도구](tools/INDEX.md). **탐색은 작업 크기와 관계없이 `explorer` 서브에이전트가 맡고, 메인 세션은 보고가 올 때까지 코드를 읽거나 검색하지 않는다.** 보고를 받은 뒤 고칠 줄 주변만 읽는다([규칙과 예외](docs/SUBAGENTS.md#shared-rules-claude-code-and-codex)). 코드 파일을 추가·삭제하거나 용도를 바꾸면 `tools/codeindex/descriptions.json`을 갱신하고 `node tools/codeindex/build.js`를 실행한다.
+- 코드 탐색은 대상 색인부터 시작한다. [프런트](frontend/src/INDEX.md) · [백엔드](backend/src/INDEX.md) · [전투 엔진](backend/src/game/INDEX.md) · [도구](tools/INDEX.md). **볼 파일이 3개 이하로 좁혀지면 메인 세션이 직접 검색하고 필요한 줄만 읽는다. 더 넓은 탐색은 `explorer` 서브에이전트에 맡기고, 보고가 올 때까지 코드를 읽거나 검색하지 않는다**([규칙과 예외](docs/SUBAGENTS.md#shared-rules-claude-code-and-codex)). 코드 파일을 추가·삭제하거나 용도를 바꾸면 `tools/codeindex/descriptions.json`을 갱신하고 `node tools/codeindex/build.js`를 실행한다.
 - 공유 객체·동작을 바꾸면 프런트와 백엔드를 모두 확인한다. `frontend/src`의 공유 CommonJS 모듈에는 배열 구조 분해, 전개(`...`), `for...of`를 쓰지 않는다. 백엔드가 require하는 프런트 파일은 Docker에 포함되는 `frontend/src/` 바로 아래에 둔다.
 - 프런트 코드·공유 코드·프런트 빌드 입력을 바꾸면 `node scripts/run-logged.js frontend-build`를 실행하고 종료 코드와 로그 경로를 확인한다. 백엔드 전용 변경과 문서 변경은 이 빌드를 생략한다. **자동 테스트, 서버 실행·재시작, 브라우저·Lab 확인은 사용자가 명시 요청한 범위에서만 한다.** 다른 문서나 스킬의 기본 검증 절차에도 이 기준이 우선한다. UI·비주얼 결과 확인은 에이전트가 직접 하지 않고 사용자에게 맡기며([UI·비주얼 결과 확인](docs/DEVELOPMENT.md#ui비주얼-결과-확인)), 구현 후 변경 사항과 확인할 화면·경로를 짧게 보고한다.
 - 코드 수정은 [코드 스타일](docs/DEVELOPMENT.md#코드-스타일), 테스트 작성·실행은 [테스트](docs/DEVELOPMENT.md#테스트), 설치·서버·버전 작업은 [로컬 개발과 버전](docs/DEVELOPMENT.md#로컬-개발과-버전)을 따른다. 여러 파일 탐색·독립 구현·요청받은 테스트를 위임할 때는 [서브에이전트](docs/SUBAGENTS.md)를 따른다. 작은 작업과 공유 핫 파일은 메인 세션이 맡는다.
@@ -24,7 +26,7 @@
 | 솔로 엔진·서버 전투 경로·멀티플레이 | [전투 엔진과 서버 구조](docs/DEPLOY.md#architecture) |
 | 증강 성장·적 체력 / 재미·판 구조·메타 성장(보류) | [DPS 실험](docs/PVE_DPS_EXPERIMENT.md) / [재미 방향](docs/FUN_DIRECTION.md) |
 | 이펙트 / 픽셀 아트·새 콘텐츠 스프라이트 | [이펙트](docs/EFFECT_DESIGN.md) / [이미지 Web UI와 등록](docs/IMAGE_PROCESSING_WORKFLOW.md)부터 읽고 [픽셀 아트](docs/PIXEL_ART_WORKFLOW.md)를 따른다. ImageGen은 명시 요청 시에만 사용한다. |
-| Gemini 프롬프트·첨부 | [Gemini 전달 절차](docs/GEMINI_PROMPT.md). 코딩 외 분석·기획·밸런스·리뷰를 Gemini에 맡길 수 있으면 제안한다. |
+| Gemini 프롬프트·첨부 | [Gemini 전달 절차](docs/GEMINI_PROMPT.md). 짧은 코드 조각을 넘겨 코드 작성도 맡긴다. |
 | 통계·스코어보드 | [운영 명령](docs/OPERATIONS.md) |
 | 푸시·배포 요청 / 배포판 접속·동작 장애 | [푸시 및 배포 체크리스트](docs/DEPLOY.md#푸시-및-배포-체크리스트-haiku-서브에이전트용)(Haiku 위임 가능) / [배포 사이트 점검](docs/DEPLOY.md#배포-사이트-점검) |
 

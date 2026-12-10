@@ -11,6 +11,7 @@ import {holdInBossRing} from './frameUpdater';
 const {predictPlayer}=require('./bodyPhysics');
 const {hazardForces}=require('./hazardGeometry');
 const {modifiers,SPELLS}=require('./gameRules');
+const {stageArena}=require('./arenaGeometry');
 
 export const POLL_MS=33;
 export const INTERP_DELAY=90;
@@ -182,11 +183,12 @@ export const LabStage=React.memo(function LabStage({type,tier,scenes,reduced,cam
           if(preparing){me.speed.x=0;me.speed.y=0;}
           else me.move(dt);
           if(!preparing&&(forces.px||forces.py))me.pos.move(forces.px*dt,forces.py*dt);
-          holdInBossRing(me,entry.scene.bossRing,previousPosition);
+          const walls=entry.scene.bossRing||stageArena(entry.scene.stageTheme);
+          holdInBossRing(me,walls,previousPosition);
           me.impactIntent={x:me.speed.x*30,y:me.speed.y*30};
           if(!ghost)predictPlayer(me,enemies,previousPosition);
           updateWeapon(me,time,dt,Number.isFinite(entry.scene.t)?entry.scene.t+elapsed:Date.now(),{list:entry.scene.skillZones,at:entry.at});
-          holdInBossRing(me,entry.scene.bossRing);
+          holdInBossRing(me,walls);
           for(const ev of me.skills.events.splice(0))addEffect(ev.type,ev,'');
           me.swordPoses=me.swordPoses||[];
           for(const b of me.blades||[])if(!b.visualOnly)me.swordPoses.push(b);

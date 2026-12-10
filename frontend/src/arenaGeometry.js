@@ -217,5 +217,26 @@ function limitArenaVelocity(point,velocity){
   return {x,y};
 }
 
-module.exports={arenaRadiusAt,getArenaVertices,arenaExtents,firstCircleHit,clampArenaPoint,limitArenaVelocity,
+// Fixed iron pillars of a theme's normal and elite phases. The arena is open
+// (infinite radius), so clampArenaPoint only resolves the pillars. Shared and
+// cached: never mutate it.
+const STAGE_ARENAS={};
+function stageArena(theme){
+  if(theme!=='forge')return null;
+  if(!STAGE_ARENAS.forge){
+    const obstacles=[];
+    for(let i=0;i<4;i++){
+      const a=(45+90*i)*Math.PI/180;
+      obstacles.push({id:`stage-in-${i}`,x:Math.cos(a)*380,y:Math.sin(a)*380,r:44,kind:'iron'});
+    }
+    for(let i=0;i<8;i++){
+      const a=(22.5+45*i)*Math.PI/180;
+      obstacles.push({id:`stage-out-${i}`,x:Math.cos(a)*780,y:Math.sin(a)*780,r:44,kind:'iron'});
+    }
+    STAGE_ARENAS.forge={type:'open',x:0,y:0,r:Infinity,obstacles};
+  }
+  return STAGE_ARENAS.forge;
+}
+
+module.exports={arenaRadiusAt,getArenaVertices,arenaExtents,firstCircleHit,clampArenaPoint,limitArenaVelocity,stageArena,
   playerHurtbox,circleTouchesBox,orientedBoxTouchesBox,firstBoxHit,firstCircleBoxHit};
