@@ -1,6 +1,7 @@
 ---
 name: implementer
 description: Implements a well-scoped Tourne Sabre change in files no other in-flight work touches (e.g. a backend-only feature, PauseMemo.js + playLog.js). Brief it with goal, files, constraints, and done criteria.
+tools: Read, Edit, Write, Grep, Glob, Bash
 model: sonnet
 ---
 
