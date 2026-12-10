@@ -63,7 +63,6 @@ function hazardShape(ctx,h,radius){
 }
 const HAZARD_IMPACT_START={
   bombExplosion:3, crabBombard:2, gatekeeperSlam:1, magnetSlam:2, mortarImpact:1,
-  rootShockwave:1, sporeBurst:1,
 };
 function hazardEffectFrame(key,spec,age,options){
   if(!spec)return 0;
@@ -78,7 +77,7 @@ function hazardSprite(h,reduced){
   const image=sprites[key],spec=effectArt[key],age=-h.armIn;
   if(image?.complete&&image.naturalWidth){
     if(spec){
-      const matchLifetime=['forgeSlam','burrowStrike','rootWave','rootShockwave','sporeBurst'].includes(h.art);
+      const matchLifetime=['forgeSlam','burrowStrike'].includes(h.art);
       const frame=hazardEffectFrame(h.art,spec,age,{reduced,left:matchLifetime?h.left:undefined});
       return {key,frame,frames:spec.frames};
     }
@@ -368,9 +367,72 @@ function drawGateChain(ctx,h,time,reduced){
   }
   ctx.restore();
 }
+// Finished sheets drawn straight into the hit area. `peak` is the opaque extent at the fullest frame (diameter, band height or cone mouth),
+// `lead` the peak frame that is reached within the first 80 ms, `hold` and `holdN` the looping middle of open/hold/close sheets,
+// `silent` a damaging hazard whose animation comes from a paired visual hazard.
+const SHEET_FX={
+  forgeFlameBand:{shape:'band',peak:44,fade:true,still:3},
+  smithHammerSlam:{shape:'circle',peak:96,lead:2,silent:true},
+  smithLavaCrack:{shape:'band',peak:28,hold:4,holdN:2},
+  smithSteamVent:{shape:'cone',peak:110,apex:5,reach:125,hold:3,holdN:3},
+  rootWaveAnimation:{shape:'band',peak:42,lead:2},
+  rootcrownBog:{shape:'circle',peak:106,fade:true,still:2},
+  rootcrownSeedTrap:{shape:'circle',peak:76,fade:true},
+  rootPathBurst:{shape:'circle',peak:75,lead:2,silent:true},
+  rootShockwaveAnimation:{shape:'circle',peak:132,lead:2,silent:true},
+  rootcrownStrand:{shape:'band',peak:25,fade:true,still:2},
+  sporeBurstAnimation:{shape:'circle',peak:104,lead:2,silent:true},
+  rootKnotRegrowth:{shape:'circle',peak:60,lead:2,silent:true},
+};
+function sheetFrame(c,spec,age,left,reduced){
+  const n=spec.frames;
+  if(reduced)return c.still??c.hold??c.lead??n-1;
+  age=Math.max(0,age);
+  if(c.hold!=null){
+    const close=c.hold+c.holdN;
+    if(age<200)return Math.min(c.hold-1,Math.floor(age/200*c.hold));
+    if(left<200)return Math.min(n-1,close+Math.floor((200-Math.max(0,left))/200*(n-close)));
+    return c.hold+Math.floor(age/120)%c.holdN;
+  }
+  if(spec.mode==='loop')return Math.floor(age/spec.duration*n)%n;
+  if(c.lead){
+    if(age<80)return Math.floor(age/80*c.lead);
+    return c.lead+Math.min(n-c.lead-1,Math.floor((age-80)/((spec.duration-80)/(n-c.lead))));
+  }
+  return Math.min(n-1,Math.floor(age/spec.duration*n));
+}
+function drawSheetFx(ctx,h,key,visual,reduced){
+  const c=SHEET_FX[key],spec=effectArt[key],image=sprites[key];
+  if(!c||!spec||!image?.complete||!image.naturalWidth)return false;
+  if(c.silent&&!visual)return true;
+  const fw=image.naturalWidth/spec.frames,fh=image.naturalHeight;
+  const frame=sheetFrame(c,spec,-h.armIn,h.left,reduced);
+  const alpha=c.fade?Math.max(0,Math.min(1,h.left/150)):1;
+  if(c.shape==='circle'){
+    const size=2*h.r*fw/c.peak;
+    paintProcessedEffect(ctx,key,0,0,size,0,{frame,alpha,height:size*fh/fw});
+  }else if(c.shape==='band'){
+    const height=h.width*fh/c.peak,count=Math.max(1,Math.round(h.length/(height*fw/fh))),span=h.length/count;
+    ctx.save();ctx.rotate(h.angle||0);
+    for(let i=0;i<count;i++){
+      ctx.save();ctx.translate((i+.5)*span,0);
+      if(i%2)ctx.scale(-1,1);
+      paintProcessedEffect(ctx,key,0,0,span,0,{frame,alpha,height});
+      ctx.restore();
+    }
+    ctx.restore();
+  }else{
+    const run=c.reach-c.apex,scaleX=h.length/run,scaleY=scaleX*Math.tan(h.spread/2)*run/(c.peak/2);
+    ctx.save();hazardShape(ctx,h,0);ctx.clip();ctx.rotate(h.angle||0);
+    paintProcessedEffect(ctx,key,(fw/2-c.apex)*scaleX,0,fw*scaleX,0,{frame,alpha,height:fh*scaleY});
+    ctx.restore();
+  }
+  return true;
+}
 function drawBossHazardEffect(ctx,h,tint,reduced,sharedEdge){
   const key=h.fx,image=sprites[key];
   if(!image?.complete||!image.naturalWidth)return false;
+  if(SHEET_FX[key])return drawSheetFx(ctx,h,key,false,reduced);
   const age=-h.armIn, angle=h.angle||0, opts={reduced,left:h.left,angle};
   if(h.kind==='circle'&&(key==='pillarMud'||key==='plateStrike')){
     // The perimeter is about 28 px from centre in the mud frames and 26 in the plate frames.
@@ -443,6 +505,7 @@ function drawBossHazardEffect(ctx,h,tint,reduced,sharedEdge){
 function drawCombatEffect(ctx,h,reduced){
   const spec=effectArt[h.art],image=sprites[h.art];
   if(!spec||!image?.naturalWidth||h.armIn>0)return;
+  if(SHEET_FX[h.art]){drawSheetFx(ctx,h,h.art,true,reduced);return;}
   const width=h.r*2,angle=h.angle||0;
   const offset=h.art==='crabMuzzle'||h.art==='centipedeGlassFlash'?width*.34:0;
   const height=width*image.naturalHeight*spec.frames/image.naturalWidth;

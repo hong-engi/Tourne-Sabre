@@ -235,6 +235,7 @@ const PROJECTILE_ART = {
   slag: 'slagShot', scrapShard: 'slagShot',
   potionG: 'potionGreenShot', potionR: 'potionRedShot', potionB: 'potionBlueShot',
 };
+const SHOT_SHEET_FIT={spark:{frame:40,body:20,cy:13},seed:{frame:32,body:18,cy:16}};
 function drawPoisonFlask(ctx,k,reduced) {
   const lift=reduced?0:Math.sin(k*Math.PI)*130,size=reduced?26:24+Math.sin(k*Math.PI)*8;
   circle(ctx,0,4,8*(1-.55*Math.sin(k*Math.PI)),'rgba(7,16,24,.35)');
@@ -339,9 +340,12 @@ function paintProjectile(ctx,shot,x,y,time,reduced,halo,tint,blade,direction){
       const half=r+(shot.kind==='feather'||shot.kind==='glass'?3:1);
       const frame=animated?effectFrame(spec,time-(shot.firstSeenAt??0),{reduced}):0;
       const frames=animated?spec.frames:1;
-      withProjectilePalette(ctx,palette,()=>sprite(ctx,art,-half,-half,half*2,half*2,frame,frames));
+      // These sheets place the body inside a larger frame; the body is sized to the shot and centred on it.
+      const fit=animated&&SHOT_SHEET_FIT[shot.kind];
+      const size=fit?r*2*fit.frame/fit.body:half*2,left=-size/2,top=fit?-size*fit.cy/fit.frame:-half;
+      withProjectilePalette(ctx,palette,()=>sprite(ctx,art,left,top,size,size,frame,frames));
       // A returned shot takes on its owner's colour.
-      if(mine&&tint){ctx.globalAlpha*=.6;spriteSilhouette(ctx,art,-half,-half,half*2,half*2,tint,frame,frames);}
+      if(mine&&tint){ctx.globalAlpha*=.6;spriteSilhouette(ctx,art,left,top,size,size,tint,frame,frames);}
     }
     ctx.restore();
     if(mine&&ready)circle(ctx,x,y,r+2,null,tint||'#ffe4a488',1.5);

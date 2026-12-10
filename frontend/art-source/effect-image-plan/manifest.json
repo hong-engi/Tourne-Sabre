@@ -55483,7 +55483,30 @@
       }
     ],
     "prompt": "prompts/728-forge-flame-band.txt",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/728-forge-flame-band.png",
+      "preview": "previews/728-forge-flame-band.gif",
+      "frame_size": [
+        192,
+        48
+      ],
+      "frames": 8,
+      "columns": 8,
+      "rows": 1,
+      "sheet_size": [
+        1536,
+        48
+      ],
+      "status": "가공 완료",
+      "source": "sources/728-forge-flame-band.png"
+    },
+    "runtime": {
+      "key": "forgeFlameBand",
+      "asset": "frontend/src/assets/pixel/effects/728-forge-flame-band.png",
+      "renderer": "frontend/src/drawHazards.js",
+      "connected": true
+    }
   },
   {
     "id": "729-smith-spark",
@@ -55539,7 +55562,30 @@
       }
     ],
     "prompt": "prompts/729-smith-spark.txt",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/729-smith-spark.png",
+      "preview": "previews/729-smith-spark.gif",
+      "frame_size": [
+        40,
+        40
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        160,
+        40
+      ],
+      "status": "가공 완료",
+      "source": "sources/729-smith-spark.png"
+    },
+    "runtime": {
+      "key": "sparkShotAnimation",
+      "asset": "frontend/src/assets/pixel/effects/729-smith-spark.png",
+      "renderer": "frontend/src/drawVariants.js",
+      "connected": true
+    }
   },
   {
     "id": "730-smith-hammer-slam",
@@ -55605,7 +55651,30 @@
       }
     ],
     "prompt": "prompts/730-smith-hammer-slam.txt",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/730-smith-hammer-slam.png",
+      "preview": "previews/730-smith-hammer-slam.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 8,
+      "columns": 8,
+      "rows": 1,
+      "sheet_size": [
+        768,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/730-smith-hammer-slam.png"
+    },
+    "runtime": {
+      "key": "smithHammerSlam",
+      "asset": "frontend/src/assets/pixel/effects/730-smith-hammer-slam.png",
+      "renderer": "frontend/src/drawHazards.js",
+      "connected": true
+    }
   },
   {
     "id": "731-smith-lava-crack",
@@ -55666,7 +55735,30 @@
       }
     ],
     "prompt": "prompts/731-smith-lava-crack.txt",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/731-smith-lava-crack.png",
+      "preview": "previews/731-smith-lava-crack.gif",
+      "frame_size": [
+        192,
+        32
+      ],
+      "frames": 8,
+      "columns": 8,
+      "rows": 1,
+      "sheet_size": [
+        1536,
+        32
+      ],
+      "status": "가공 완료",
+      "source": "sources/731-smith-lava-crack.png"
+    },
+    "runtime": {
+      "key": "smithLavaCrack",
+      "asset": "frontend/src/assets/pixel/effects/731-smith-lava-crack.png",
+      "renderer": "frontend/src/drawHazards.js",
+      "connected": true
+    }
   },
   {
     "id": "732-smith-steam-vent",
@@ -55732,7 +55824,30 @@
       }
     ],
     "prompt": "prompts/732-smith-steam-vent.txt",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/732-smith-steam-vent.png",
+      "preview": "previews/732-smith-steam-vent.gif",
+      "frame_size": [
+        136,
+        120
+      ],
+      "frames": 8,
+      "columns": 8,
+      "rows": 1,
+      "sheet_size": [
+        1088,
+        120
+      ],
+      "status": "가공 완료",
+      "source": "sources/732-smith-steam-vent.png"
+    },
+    "runtime": {
+      "key": "smithSteamVent",
+      "asset": "frontend/src/assets/pixel/effects/732-smith-steam-vent.png",
+      "renderer": "frontend/src/drawHazards.js",
+      "connected": true
+    }
   },
   {
     "id": "733-rootcrown-root-wave",
@@ -55791,7 +55906,30 @@
       }
     ],
     "prompt": "prompts/733-rootcrown-root-wave.txt",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/733-rootcrown-root-wave.png",
+      "preview": "previews/733-rootcrown-root-wave.gif",
+      "frame_size": [
+        210,
+        44
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        1260,
+        44
+      ],
+      "status": "가공 완료",
+      "source": "sources/733-rootcrown-root-wave.png"
+    },
+    "runtime": {
+      "key": "rootWaveAnimation",
+      "asset": "frontend/src/assets/pixel/effects/733-rootcrown-root-wave.png",
+      "renderer": "frontend/src/drawHazards.js",
+      "connected": true
+    }
   },
   {
     "id": "734-rootcrown-root-bog",
@@ -55855,7 +55993,30 @@
       }
     ],
     "prompt": "prompts/734-rootcrown-root-bog.txt",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/734-rootcrown-root-bog.png",
+      "preview": "previews/734-rootcrown-root-bog.gif",
+      "frame_size": [
+        112,
+        112
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        672,
+        112
+      ],
+      "status": "가공 완료",
+      "source": "sources/734-rootcrown-root-bog.png"
+    },
+    "runtime": {
+      "key": "rootcrownBog",
+      "asset": "frontend/src/assets/pixel/effects/734-rootcrown-root-bog.png",
+      "renderer": "frontend/src/drawHazards.js",
+      "connected": true
+    }
   },
   {
     "id": "735-rootcrown-seed-trap",
@@ -55919,7 +56080,30 @@
       }
     ],
     "prompt": "prompts/735-rootcrown-seed-trap.txt",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/735-rootcrown-seed-trap.png",
+      "preview": "previews/735-rootcrown-seed-trap.gif",
+      "frame_size": [
+        80,
+        80
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        480,
+        80
+      ],
+      "status": "가공 완료",
+      "source": "sources/735-rootcrown-seed-trap.png"
+    },
+    "runtime": {
+      "key": "rootcrownSeedTrap",
+      "asset": "frontend/src/assets/pixel/effects/735-rootcrown-seed-trap.png",
+      "renderer": "frontend/src/drawHazards.js",
+      "connected": true
+    }
   },
   {
     "id": "736-rootcrown-path-burst",
@@ -55983,7 +56167,30 @@
       }
     ],
     "prompt": "prompts/736-rootcrown-path-burst.txt",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/736-rootcrown-path-burst.png",
+      "preview": "previews/736-rootcrown-path-burst.gif",
+      "frame_size": [
+        80,
+        80
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        480,
+        80
+      ],
+      "status": "가공 완료",
+      "source": "sources/736-rootcrown-path-burst.png"
+    },
+    "runtime": {
+      "key": "rootPathBurst",
+      "asset": "frontend/src/assets/pixel/effects/736-rootcrown-path-burst.png",
+      "renderer": "frontend/src/drawHazards.js",
+      "connected": true
+    }
   },
   {
     "id": "737-rootcrown-shockwave",
@@ -56047,7 +56254,30 @@
       }
     ],
     "prompt": "prompts/737-rootcrown-shockwave.txt",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/737-rootcrown-shockwave.png",
+      "preview": "previews/737-rootcrown-shockwave.gif",
+      "frame_size": [
+        144,
+        144
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        864,
+        144
+      ],
+      "status": "가공 완료",
+      "source": "sources/737-rootcrown-shockwave.png"
+    },
+    "runtime": {
+      "key": "rootShockwaveAnimation",
+      "asset": "frontend/src/assets/pixel/effects/737-rootcrown-shockwave.png",
+      "renderer": "frontend/src/drawHazards.js",
+      "connected": true
+    }
   },
   {
     "id": "738-rootcrown-root-strand",
@@ -56106,7 +56336,30 @@
       }
     ],
     "prompt": "prompts/738-rootcrown-root-strand.txt",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/738-rootcrown-root-strand.png",
+      "preview": "previews/738-rootcrown-root-strand.gif",
+      "frame_size": [
+        160,
+        28
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        960,
+        28
+      ],
+      "status": "가공 완료",
+      "source": "sources/738-rootcrown-root-strand.png"
+    },
+    "runtime": {
+      "key": "rootcrownStrand",
+      "asset": "frontend/src/assets/pixel/effects/738-rootcrown-root-strand.png",
+      "renderer": "frontend/src/drawHazards.js",
+      "connected": true
+    }
   },
   {
     "id": "739-rootcrown-knot-spore",
@@ -56170,7 +56423,30 @@
       }
     ],
     "prompt": "prompts/739-rootcrown-knot-spore.txt",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/739-rootcrown-knot-spore.png",
+      "preview": "previews/739-rootcrown-knot-spore.gif",
+      "frame_size": [
+        112,
+        112
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        672,
+        112
+      ],
+      "status": "가공 완료",
+      "source": "sources/739-rootcrown-knot-spore.png"
+    },
+    "runtime": {
+      "key": "sporeBurstAnimation",
+      "asset": "frontend/src/assets/pixel/effects/739-rootcrown-knot-spore.png",
+      "renderer": "frontend/src/drawHazards.js",
+      "connected": true
+    }
   },
   {
     "id": "740-rootcrown-knot-regrowth",
@@ -56233,7 +56509,30 @@
       }
     ],
     "prompt": "prompts/740-rootcrown-knot-regrowth.txt",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/740-rootcrown-knot-regrowth.png",
+      "preview": "previews/740-rootcrown-knot-regrowth.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/740-rootcrown-knot-regrowth.png"
+    },
+    "runtime": {
+      "key": "rootKnotRegrowth",
+      "asset": "frontend/src/assets/pixel/effects/740-rootcrown-knot-regrowth.png",
+      "renderer": "frontend/src/drawHazards.js",
+      "connected": true
+    }
   },
   {
     "id": "741-rootcrown-egg-hatch",
@@ -56291,7 +56590,30 @@
       }
     ],
     "prompt": "prompts/741-rootcrown-egg-hatch.txt",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/741-rootcrown-egg-hatch.png",
+      "preview": "previews/741-rootcrown-egg-hatch.gif",
+      "frame_size": [
+        48,
+        48
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        48
+      ],
+      "status": "가공 완료",
+      "source": "sources/741-rootcrown-egg-hatch.png"
+    },
+    "runtime": {
+      "key": "rootEggHatch",
+      "asset": "frontend/src/assets/pixel/effects/741-rootcrown-egg-hatch.png",
+      "renderer": "frontend/src/drawHazards.js",
+      "connected": true
+    }
   },
   {
     "id": "742-rootcrown-seed-shot",
@@ -56347,6 +56669,29 @@
       }
     ],
     "prompt": "prompts/742-rootcrown-seed-shot.txt",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/742-rootcrown-seed-shot.png",
+      "preview": "previews/742-rootcrown-seed-shot.gif",
+      "frame_size": [
+        32,
+        32
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        128,
+        32
+      ],
+      "status": "가공 완료",
+      "source": "sources/742-rootcrown-seed-shot.png"
+    },
+    "runtime": {
+      "key": "seedShotAnimation",
+      "asset": "frontend/src/assets/pixel/effects/742-rootcrown-seed-shot.png",
+      "renderer": "frontend/src/drawVariants.js",
+      "connected": true
+    }
   }
 ]

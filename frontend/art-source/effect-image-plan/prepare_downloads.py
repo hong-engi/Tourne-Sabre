@@ -35,6 +35,16 @@ CELL_ANCHOR_SHEETS = {
     '452-augment-light-trail-cut', '454-augment-mini-king-dash',
     '700-sword-wall-wind', '701-sword-wall-net',
 }
+# Strips join end to end, so their art reaches both ends of the cell.
+BAND_SHEETS = {
+    '728-forge-flame-band', '731-smith-lava-crack', '733-rootcrown-root-wave', '738-rootcrown-root-strand',
+}
+# These sources already follow the requested grid. Keeping it preserves the origin and the full damage area.
+NATIVE_GRID_SHEETS = BAND_SHEETS | {
+    '730-smith-hammer-slam', '732-smith-steam-vent', '735-rootcrown-seed-trap', '736-rootcrown-path-burst',
+    '737-rootcrown-shockwave', '740-rootcrown-knot-regrowth', '741-rootcrown-egg-hatch',
+}
+CELL_ANCHOR_SHEETS |= NATIVE_GRID_SHEETS
 FILAMENT_SHEETS = {
     '420-augment-binding-thread-strip', '425-augment-soul-bond-tether',
     '700-sword-wall-wind', '702-wind-path',
@@ -87,6 +97,8 @@ def reconstruct(entry, process, probe, cells=None, anchors=None, target_anchor=N
                     (y - top) / (target_anchor[1] - 2.5),
                     (bottom - y) / (height - target_anchor[1] - 2.5))
     pitch = math.ceil(pitch * 4) / 4
+    if entry['id'] in NATIVE_GRID_SHEETS:
+        pitch = cells[0].height / height
     frames = []
     metadata = []
     fixer_dir = BASE / 'fixer' / entry['id']
@@ -258,6 +270,19 @@ def cleanup(entry, frames, corrections):
 
 
 def finish_animation(id, frames):
+    if id in BAND_SHEETS:
+        for frame in frames:
+            left, _, right, _ = frame.getbbox()
+            for x in [*range(left), *range(right, frame.width)]:
+                edge = left if x < left else right - 1
+                frame.paste(frame.crop((edge, 0, edge + 1, frame.height)), (x, 0))
+        edits = [{'reason': '이어 붙일 때 틈이 없도록 양 끝 열을 채움'}]
+        if id == '731-smith-lava-crack':
+            region = (148, 2, 174, 10)
+            frames[7].paste(frames[7].crop((98, 2, 124, 10)), region)
+            edits.append({'frames': [7], 'region': region, 'reason': '생성 워터마크 자국을 같은 프레임의 바닥 무늬로 덮음'})
+        return edits
+
     if id in {'521-thermal-shock-impact', '630-flying-wall-prison-burst'}:
         ceiling = 65 if id.startswith('521-') else 44
         for frame in frames[1:]:

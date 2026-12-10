@@ -94,11 +94,11 @@ import turretBaseAnimationUrl from './assets/pixel/effects/197-sword-turret-base
 import bloodSealAnimationUrl from './assets/pixel/effects/198-04-blood-seal-effect-sprite-animation.png';
 import lifeAnchorAnimationUrl from './assets/pixel/effects/199-12-life-anchor-effect-sprite-animation.png';
 import lanternShotAnimationUrl from './assets/pixel/effects/200-lantern-effect-sprite-animation.png';
-import sparkShotAnimationUrl from './assets/pixel/effects/201-spark-effect-sprite-animation.png';
+import sparkShotAnimationUrl from './assets/pixel/effects/729-smith-spark.png';
 import crescentAnimationUrl from './assets/pixel/effects/202-crescent-effect-sprite-animation.png';
-import rootWaveAnimationUrl from './assets/pixel/effects/204-rootcrown-wave-spike.png';
-import rootShockwaveAnimationUrl from './assets/pixel/effects/205-rootcrown-shockwave-ring.png';
-import sporeBurstAnimationUrl from './assets/pixel/effects/206-rootcrown-knot-spore-burst.png';
+import rootWaveAnimationUrl from './assets/pixel/effects/733-rootcrown-root-wave.png';
+import rootShockwaveAnimationUrl from './assets/pixel/effects/737-rootcrown-shockwave.png';
+import sporeBurstAnimationUrl from './assets/pixel/effects/739-rootcrown-knot-spore.png';
 import energyDrinkUrl from './assets/pixel/effects/213-energy-drink-can.png';
 import buffRouletteUrl from './assets/pixel/effects/214-buff-roulette-wheel.png';
 import fateCoinUrl from './assets/pixel/effects/215-fate-coin-flip.png';
@@ -117,9 +117,9 @@ import saintSlamWaveUrl from './assets/pixel/effects/319-swordsaint-slam-shockwa
 import forgeSteamVentUrl from './assets/pixel/effects/332-forge-steam-vent.png';
 import forgeSlagImpactUrl from './assets/pixel/effects/333-forge-slag-rebound-impact.png';
 import forgeCoolingUrl from './assets/pixel/effects/334-forge-cooling-exhaust.png';
-import rootPathBurstUrl from './assets/pixel/effects/335-rootcrown-path-burst.png';
-import rootKnotRegrowthUrl from './assets/pixel/effects/336-rootcrown-knot-regrowth.png';
-import rootEggHatchUrl from './assets/pixel/effects/337-rootcrown-egg-hatch.png';
+import rootPathBurstUrl from './assets/pixel/effects/736-rootcrown-path-burst.png';
+import rootKnotRegrowthUrl from './assets/pixel/effects/740-rootcrown-knot-regrowth.png';
+import rootEggHatchUrl from './assets/pixel/effects/741-rootcrown-egg-hatch.png';
 import gateTwinResonanceUrl from './assets/pixel/effects/338-gatekeeper-twin-resonance.png';
 import gateShieldRushUrl from './assets/pixel/effects/339-gatekeeper-shield-rush-front.png';
 import gateRiftRevivalUrl from './assets/pixel/effects/340-gatekeeper-rift-revival.png';
@@ -336,6 +336,14 @@ import art709Url from './assets/pixel/effects/709-gravity-pull.png';
 import art710Url from './assets/pixel/effects/710-spin-wind-wave.png';
 import playerSleepZzzUrl from './assets/pixel/effects/714-player-sleep-zzz.png';
 import stakePinMarkUrl from './assets/pixel/effects/718-stake-pin-mark.png';
+import forgeFlameBandUrl from './assets/pixel/effects/728-forge-flame-band.png';
+import smithHammerSlamUrl from './assets/pixel/effects/730-smith-hammer-slam.png';
+import smithLavaCrackUrl from './assets/pixel/effects/731-smith-lava-crack.png';
+import smithSteamVentUrl from './assets/pixel/effects/732-smith-steam-vent.png';
+import rootcrownBogUrl from './assets/pixel/effects/734-rootcrown-root-bog.png';
+import rootcrownSeedTrapUrl from './assets/pixel/effects/735-rootcrown-seed-trap.png';
+import rootcrownStrandUrl from './assets/pixel/effects/738-rootcrown-root-strand.png';
+import seedShotAnimationUrl from './assets/pixel/effects/742-rootcrown-seed-shot.png';
 
 import frozenGardenReleaseUrl from './assets/pixel/effects/518-frozen-garden-release.png';
 import criticalMassBlastUrl from './assets/pixel/effects/519-critical-mass-detonation.png';
@@ -481,11 +489,11 @@ export const effectArt={
   bloodSealAnimation: {url:bloodSealAnimationUrl,frames:3,duration:210,mode:'once'},
   lifeAnchorAnimation: {url:lifeAnchorAnimationUrl,frames:3,duration:240,mode:'once'},
   lanternShotAnimation: {url:lanternShotAnimationUrl,frames:3,duration:240,mode:'loop'},
-  sparkShotAnimation: {url:sparkShotAnimationUrl,frames:3,duration:240,mode:'loop'},
+  sparkShotAnimation: {url:sparkShotAnimationUrl,frames:4,duration:320,mode:'loop'},
   crescentAnimation: {url:crescentAnimationUrl,frames:3,duration:180,mode:'once'},
-  rootWaveAnimation: {url:rootWaveAnimationUrl,frames:4,duration:300,mode:'once'},
-  rootShockwaveAnimation: {url:rootShockwaveAnimationUrl,frames:4,duration:220,mode:'once'},
-  sporeBurstAnimation: {url:sporeBurstAnimationUrl,frames:4,duration:260,mode:'once'},
+  rootWaveAnimation: {url:rootWaveAnimationUrl,frames:6,duration:300,mode:'once'},
+  rootShockwaveAnimation: {url:rootShockwaveAnimationUrl,frames:6,duration:420,mode:'once'},
+  sporeBurstAnimation: {url:sporeBurstAnimationUrl,frames:6,duration:480,mode:'once'},
   energyDrink: {url:energyDrinkUrl,frames:4,duration:640,mode:'loop'},
   buffRoulette: {url:buffRouletteUrl,frames:4,duration:480,mode:'loop'},
   fateCoin: {url:fateCoinUrl,frames:6,duration:720,mode:'once'},
@@ -504,9 +512,9 @@ export const effectArt={
   forgeSteamVent: {url:forgeSteamVentUrl,frames:6,duration:400,mode:'loop'},
   forgeSlagImpact: {url:forgeSlagImpactUrl,frames:4,duration:240,mode:'once'},
   forgeCooling: {url:forgeCoolingUrl,frames:4,duration:1200,mode:'loop'},
-  rootPathBurst: {url:rootPathBurstUrl,frames:6,duration:150,mode:'once'},
+  rootPathBurst: {url:rootPathBurstUrl,frames:6,duration:420,mode:'once'},
   rootKnotRegrowth: {url:rootKnotRegrowthUrl,frames:6,duration:420,mode:'once'},
-  rootEggHatch: {url:rootEggHatchUrl,frames:4,duration:240,mode:'once'},
+  rootEggHatch: {url:rootEggHatchUrl,frames:6,duration:420,mode:'once'},
   gateTwinResonance: {url:gateTwinResonanceUrl,frames:6,duration:200,mode:'once'},
   gateShieldRush: {url:gateShieldRushUrl,frames:6,duration:320,mode:'once'},
   gateRiftRevival: {url:gateRiftRevivalUrl,frames:4,duration:400,mode:'once'},
@@ -732,4 +740,12 @@ export const effectArt={
   // 714: 0 small z appears low, 1 it rises as a big Z follows, 2 the first fades high while a new z starts low, 3 the top Z breaks into dots.
   playerSleepZzz: {url:playerSleepZzzUrl,frames:4,cols:4,rows:1,duration:800,mode:'loop'},
   stakePinMark: {url:stakePinMarkUrl,frames:1,duration:0,mode:'static'},
+  forgeFlameBand: {url:forgeFlameBandUrl,frames:8,duration:800,mode:'loop'},
+  smithHammerSlam: {url:smithHammerSlamUrl,frames:8,duration:640,mode:'once'},
+  smithLavaCrack: {url:smithLavaCrackUrl,frames:8,duration:1180,mode:'once'},
+  smithSteamVent: {url:smithSteamVentUrl,frames:8,duration:700,mode:'once'},
+  rootcrownBog: {url:rootcrownBogUrl,frames:6,duration:900,mode:'loop'},
+  rootcrownSeedTrap: {url:rootcrownSeedTrapUrl,frames:6,duration:480,mode:'once'},
+  rootcrownStrand: {url:rootcrownStrandUrl,frames:6,duration:720,mode:'loop'},
+  seedShotAnimation: {url:seedShotAnimationUrl,frames:4,duration:320,mode:'loop'},
 };
