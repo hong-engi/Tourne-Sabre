@@ -4,7 +4,7 @@ const V=AUGMENT_VALS;
 const {CollisionWorld}=require('./collisions');
 const bestiary=require('./bestiary');
 const {install:installVariants,GIANT,attackRange}=require('./variants');
-const {firstCircleHit,stageArena,playerHurtbox,firstCircleBoxHit}=require('../../../frontend/src/arenaGeometry');
+const {firstCircleHit,stageArena,playerHurtbox,enemyHurtbox,firstEllipseHit}=require('../../../frontend/src/arenaGeometry');
 const {orbitalBladePose,bladeTouches,bladeTouchesBox}=require('../../../frontend/src/enemyWeaponGeometry');
 const {install:installSnapshot,SERVER_ONLY}=require('./enemySnapshot');
 const {install:installArenaWalls,BOSS_RING_R}=require('./arenaWalls');
@@ -232,15 +232,15 @@ class EnemyArena {
     if (this.mode === 'pve'&&!this.lobby&&!limitTutorialWaves&&!bossResting) {
       if (!this.seededMilestones) {
         this.seededMilestones = true;
-        for (let m = 1; m < level; m++) if (bestiary.encounterFor(m)) this.encounters.add(m);
+        for (let m = 1; m < level; m++) if (this.pveEncounter(m)) this.encounters.add(m);
       }
       for (let m = 1; m <= level; m++) {
         const encounter = this.pveEncounter(m);
         if (encounter && !this.encounters.has(m)) {
           // Elite packs wait until no boss is up or about to arrive.
-          if (encounter.tier!=='boss'&&(this.bossDelay||this.bossFightActive())) continue;
+          if (encounter.tier!=='boss'&&!encounter.miniboss&&(this.bossDelay||this.bossFightActive())) continue;
           this.encounters.add(m);
-          if (encounter.tier==='boss') {
+          if (encounter.tier==='boss'||encounter.miniboss) {
             this.pveBossMilestone=m;
             level=m;
             this.threatLevel=level;
@@ -263,7 +263,7 @@ class EnemyArena {
         const player = players[Math.floor(this.random()*players.length)];
         const foe=this.spawn(player,encounter.type,now,this.aroundPlayer(player,520),m);
         this.bossRing=this.makeBossRing(player,foe,now);
-        this.onBossStart?.(player._id,foe.type);
+        if (!foe.miniboss) this.onBossStart?.(player._id,foe.type);
       }
       // 보스 소환권: the summoned boss waits until no other boss is up.
       if (!this.bossDelay&&!this.bossFightActive()) {
@@ -319,7 +319,7 @@ class EnemyArena {
       }
       this.nextTutorialFireTargets=now+3000;
     }
-    const regular=this.enemies.filter(e=>!e.part).length+(this.ringWave?.spots.length||0);
+    const regular=this.spawnWeightCount()+(this.ringWave?.spots.length||0);
     if (!bossResting&&now>=this.nextSpawn&&this.fieldEvent?.kind!=='rush') {
       const player = players[Math.floor(this.random() * players.length)];
       let spawnLevel = level;
@@ -347,7 +347,7 @@ class EnemyArena {
           const refillBonus=regular<Math.floor(cap*.5)?1:0;
           const pack=Math.min(cap-regular,spawnCadence.pack+refillBonus+(this.mode==='pvp'&&this.random()<.25?1:0));
           for (let i=0;i<pack;i++) {
-            const currentRegular=this.enemies.filter(e=>!e.part).length;
+            const currentRegular=this.spawnWeightCount();
             if (currentRegular>=cap) break;
             const picked=this.pickType(spawnLevel);
             if (!picked) break;
@@ -692,8 +692,8 @@ class EnemyArena {
         for(const target of players){
           const id=String(target._id);
           if(e.saintDashHits.has(id)||target.skillState?.ghost||now<(target.invulnerableUntil||0)||now<(this.invulnerableUntil.get(id)||0))continue;
-          const box=playerHurtbox(target.x,target.y,target.r||25);
-          if(firstCircleBoxHit(saintDash.x,saintDash.y,e.x,e.y,e.r,box)===null)continue;
+          const box=playerHurtbox(target.x,target.y,target.r||25),eb=enemyHurtbox(e.x,e.y,e.r,e.type);
+          if(firstEllipseHit(saintDash.x,saintDash.y,e.x,e.y,box.x,box.y,box.rx+eb.rx,box.ry+eb.ry)===null)continue;
           e.saintDashHits.add(id);
           damage.push({id,amount:this.outgoing(e,tuning.dashDamage*(e.power||1),now),source:'swordsaint:dash',
             knockback:{src:`${e.id}:dash`,dvx:e.aimX*tuning.dashKnockback,dvy:e.aimY*tuning.dashKnockback}});

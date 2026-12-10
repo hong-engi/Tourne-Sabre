@@ -6,6 +6,8 @@ node_modules/
 frontend/node_modules/
 tools/effect-images/node_modules/
 tools/effect-images/.chatgpt-profile/
+tools/effect-images/.gemini-profile-*/
+tools/effect-images/.batch-claims/
 /.pnp
 .pnp.js
 

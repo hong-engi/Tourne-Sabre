@@ -9,7 +9,7 @@ import {
   TAU, drawState, activeSwordEffects,
   renderEnemyById, seenShieldBreaks, knightFacing, addEffect, circle,
   HEALTH_COLOR, variantHealthColor, hasEnemyVariant,
-  drawHealthFill, combinedDotDamage, drawVulnerableBar, drawPlateBar, drawVariantHealthMark,
+  drawHealthFill, combinedDotDamage, drawVulnerableBar, drawHealthTicks, drawPlateBar, drawVariantHealthMark,
   paintPixelEffect, paintEffectArt, paintProcessedEffect,
 } from './drawSprites';
 import {
@@ -309,6 +309,7 @@ function bossBar(ctx,size,me,zoom,time,reduced,pointerScale){
   ctx.save();ctx.fillStyle='#071018cc';ctx.fillRect(x-4,y-4,w+8,16);
   ctx.fillStyle='#3a1a18';ctx.fillRect(x,y,w,8);
   drawHealthFill(ctx,`boss:${boss.id}`,x,y,w,8,health,maximum,isVariant?variantHealthColor(group.find(hasEnemyVariant)):HEALTH_COLOR,time,reduced,combinedDotDamage(group));
+  drawHealthTicks(ctx,x,y,w,8,10,5);
   if(bossVuln)drawVulnerableBar(ctx,x,y,w,8,time,reduced);
   if(plate>0&&plateMax)drawPlateBar(ctx,x,y+9,w,3,plate,plateMax);
   if(isVariant)drawVariantHealthMark(ctx,x-6,y+4,group.find(hasEnemyVariant));

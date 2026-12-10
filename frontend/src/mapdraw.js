@@ -1,3 +1,4 @@
+import {playerHurtbox,enemyHurtbox} from './arenaGeometry';
 import {map,shotAt,isSwordsaintWave} from './map';
 import {Player} from './object';
 import { swordSkinEffects } from './swordSkinArt';
@@ -7,7 +8,7 @@ import {
   sprites, enemySprites, sprite, drawState, activeSwordEffects,
   enemyHealth, seenShieldBreaks, trails, syncFrameLookups, circle,
   HEALTH_COLOR, variantHealthColor, hasEnemyVariant,
-  drawHealthFill, combinedDotDamage, drawVulnerableBar, drawVariantHealthMark,
+  drawHealthFill, combinedDotDamage, drawVulnerableBar, drawHealthTicks, drawVariantHealthMark,
   paintProcessedEffect,
   resetEffects, resumeEffects, addEffect,
   drawNativeEffectSampleSprite, loadEffectSampleSprites, arenaZoom,
@@ -482,9 +483,29 @@ export function drawLabScene(ctx,scene,size,time,{at=time,zoom=1,reduced=false,s
   const hitCamera={x:cx,y:cy};
   drawHitContacts(ctx,hitCamera,world.width,world.height,time,fxReduced,false,hero);
   actor(ctx,hero,true,dx,dy,time,fxReduced,{debuffs:player?scene.dummy?.debuffs:d.debuffs,debuffNow:labStatusTime-statusDelay,fieldSlow,skinId:drawState.activeSkinId,skillZones});
-  if(showBladeHitboxes)drawPlayerBladeBounds(ctx,hero,dx,dy);
+  if(showBladeHitboxes){
+    drawPlayerBladeBounds(ctx,hero,dx,dy);
+    const pb=playerHurtbox(dx,dy,hero.r||25);
+    ctx.save();
+    ctx.strokeStyle='rgba(110,235,255,0.9)';ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.ellipse(pb.x,pb.y,pb.rx,pb.ry,0,0,Math.PI*2);ctx.stroke();
+    ctx.restore();
+  }
   drawState.lastEnemyList=enemies;
   drawOrder(enemies).forEach(e=>drawEnemy(ctx,e,me,world,time,fxReduced,labStatusTime-delay,hero,showBladeHitboxes));
+  if(showBladeHitboxes){
+    ctx.save();
+    for(const e of enemies){
+      if(!(e.hp>0))continue;
+      const ex=world.width/2+e.x-cx,ey=world.height/2+e.y-cy;
+      const eb=enemyHurtbox(ex,ey,e.r,e.type);
+      ctx.strokeStyle='rgba(110,245,160,0.7)';ctx.lineWidth=1;ctx.setLineDash([4,3]);
+      ctx.beginPath();ctx.arc(ex,ey,e.r||20,0,Math.PI*2);ctx.stroke();
+      ctx.strokeStyle='rgba(255,115,85,0.92)';ctx.lineWidth=1.5;ctx.setLineDash([]);
+      ctx.beginPath();ctx.ellipse(eb.x,eb.y,eb.rx,eb.ry,0,0,Math.PI*2);ctx.stroke();
+    }
+    ctx.restore();
+  }
   drawSkillZones(ctx,me,world,time,fxReduced,skillZones,zoneOwner,true);
   drawHoundBlades(ctx,hero,dx,dy,time,fxReduced);
   const renderTime=time-delay;
@@ -527,6 +548,7 @@ export function drawLabScene(ctx,scene,size,time,{at=time,zoom=1,reduced=false,s
     const x=isVariant?22:8,w=size.width-x-8;
     ctx.fillStyle='#3a1a18';ctx.fillRect(x,8,w,5);
     drawHealthFill(ctx,`lab-boss:${boss.id}`,x,8,w,5,health,maximum,isVariant?variantHealthColor(group.find(hasEnemyVariant)):HEALTH_COLOR,time,fxReduced,combinedDotDamage(group));
+    drawHealthTicks(ctx,x,8,w,5,10,5);
     if(boss.armor>1)drawVulnerableBar(ctx,x,8,w,5,time,fxReduced);
     if(isVariant)drawVariantHealthMark(ctx,x,10.5,group.find(hasEnemyVariant));
   }

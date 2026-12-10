@@ -43,7 +43,7 @@ const NO_SPLIT=new Set(['splitter','mite','egg','banner','bomber','bannerFlag'])
 const NO_GOLD=new Set(['bomber']);
 const NO_SHIELD=new Set(['shellback','valveKnight']);
 const NO_GRAVITY=new Set(['knotstump','magnet','bomber','splitter','mite']);
-const SERVER_KEYS=['secondVariantNextAt','variantNextAt','goldMode','goldModeUntil','goldAttacked','swiftWarnUntil','swiftDashUntil','swiftDashAngle','tearAt','tearX','tearY','tamedBurnUntil','tamedBurnAt','tamedBurnBy','tamedBurnDamage','goldShotAt','goldShotTarget','goldNextShotAt','gravStage','gravAt','gravBlastAt','gravX','gravY'];
+const SERVER_KEYS=['variantBaseHp','secondVariantNextAt','variantNextAt','goldMode','goldModeUntil','goldAttacked','swiftWarnUntil','swiftDashUntil','swiftDashAngle','tearAt','tearX','tearY','tamedBurnUntil','tamedBurnAt','tamedBurnBy','tamedBurnDamage','goldShotAt','goldShotTarget','goldNextShotAt','gravStage','gravAt','gravBlastAt','gravX','gravY'];
 const PLAIN_ATTACKERS=new Set(['spitter','charger']);
 const TAMED_TIME_FIELDS=['until','nextAttackAt','variantNextAt','hiddenUntil','riftAt','riftDoneAt','blockFlashUntil'];
 
@@ -154,8 +154,16 @@ const methods={
   applyVariant(e,kind,now=this.lastTime??0,secondary=false){
     const v=VARIANTS[kind];
     if (!this.variantsAllowed()||!v||!e) return e;
-    e[secondary?'secondVariant':'variant']=kind;
-    e.hp=e.hpmax=Math.max(1,Math.round(e.hp*v.hp*(secondary?1:BASE_HP)));
+    if (secondary) {
+      e.secondVariant=kind;
+      const base=e.variantBaseHp;
+      const secondHp=base!=null?Math.max(1,Math.round(base*v.hp*BASE_HP)):Math.max(1,Math.round(e.hp*v.hp));
+      e.hp=e.hpmax=Math.max(e.hp,secondHp);
+    } else {
+      if (e.variantBaseHp==null) e.variantBaseHp=e.hp;
+      e.variant=kind;
+      e.hp=e.hpmax=Math.max(1,Math.round(e.hp*v.hp*BASE_HP));
+    }
     e.xp=this.variantXp(e.xp,e.xp*v.xp);
     if (v.r) e.r=Math.round(e.r*v.r*10)/10;
     if (v.speed) e.speedScale=(e.speedScale||1)*v.speed;

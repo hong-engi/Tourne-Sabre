@@ -3,7 +3,7 @@ import spinnerUrl from './assets/pixel/weapons/308-spinner-sword.png';
 import duelistUrl from './assets/pixel/weapons/309-duelist-sword.png';
 import bladedancerUrl from './assets/pixel/weapons/310-bladedancer-sword.png';
 import sabreSentinelUrl from './assets/pixel/weapons/311-sabre-sentinel-sword.png';
-import clockJudgeUrl from './assets/pixel/weapons/312-clock-judge-sword.png';
+import clockJudgeUrl from './assets/pixel/weapons/854-clock-judge-sword-redraw.png';
 import sicklerBladeUrl from './assets/pixel/effects/sickle.png';
 import lancerUrl from './assets/pixel/weapons/354-lancer-long-spear.png';
 import pendulumUrl from './assets/pixel/weapons/355-pendulum-axe.png';

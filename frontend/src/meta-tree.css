@@ -28,10 +28,11 @@
   outline-offset: 2px;
 }
 
-.meta-bottom-bar .shard-counter {
+.meta-bottom-overlay .shard-counter {
   padding-inline: 0;
   background: transparent;
   box-shadow: none;
+  text-shadow: 0 2px 0 rgba(4, 9, 13, 0.92), 0 0 8px rgba(4, 9, 13, 0.8);
 }
 
 .shard-counter-lobby {
@@ -89,9 +90,6 @@
   --hi: rgba(255, 255, 255, 0.2);
   background: #18191f;
   color: #ffffff;
-}
-.meta-tree-modal.is-skins .meta-bottom-bar {
-  background-image: linear-gradient(90deg, rgba(255, 255, 255, 0.28) 50%, transparent 0);
 }
 
 .meta-constellation-wrap {
@@ -386,18 +384,22 @@
   gap: 6px;
 }
 
-.meta-bottom-bar {
+.meta-bottom-overlay {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 20;
+  pointer-events: none;
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
   gap: 10px;
-  padding: 10px 14px;
-  background: #0b141b;
-  background-image: linear-gradient(90deg, #91b4a055 50%, transparent 0);
-  background-size: 6px 2px;
-  background-repeat: repeat-x;
-  background-position: top left;
+  padding: 12px 14px;
+}
+
+.meta-bottom-overlay > * {
+  pointer-events: auto;
 }
 
 .meta-action-status,
@@ -954,9 +956,6 @@
   background: #18191f;
   color: #ffffff;
 }
-.meta-tree-modal.is-skins .meta-bottom-bar {
-  background-image: linear-gradient(90deg, rgba(255, 255, 255, 0.28) 50%, transparent 0);
-}
 
 .meta-constellation-wrap { overflow: hidden; }
   .meta-constellation-stage { min-width: 0; min-height: 0; }
@@ -982,7 +981,7 @@
 
 .meta-branch-header-title { font-size: 15px; letter-spacing: 0; }
   .meta-node-popover { --meta-popover-half: 110px; padding: 8px 10px; }
-  .meta-bottom-bar { gap: 6px; padding: 6px 10px; }
+  .meta-bottom-overlay { gap: 6px; padding: 8px 10px; }
 }
 @media (max-width: 560px), (max-height: 420px) {
   .meta-node-anchor { transform: translate(-50%, -50%) scale(0.72); }
@@ -1046,9 +1045,9 @@
 }
 
 /* 하단 재화 표시: 글자와 아이콘을 크게 */
-.meta-bottom-bar .shard-counter { gap: 18px; font-size: 18px; }
-.meta-bottom-bar .shard-counter-item { gap: 8px; }
-.meta-bottom-bar .shard-counter-item > img { width: 24px; height: 24px; }
+.meta-bottom-overlay .shard-counter { gap: 18px; font-size: 18px; }
+.meta-bottom-overlay .shard-counter-item { gap: 8px; }
+.meta-bottom-overlay .shard-counter-item > img { width: 24px; height: 24px; }
 
 /* ---------- 성흔 튜토리얼 ---------- */
 .meta-tree-tutorial {
@@ -1066,4 +1065,178 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .meta-node-anchor.is-tutorial-target .meta-node-btn { animation: none; filter: drop-shadow(0 0 6px #ffe091); }
+}
+
+
+/* === 성흔 애니메이션 연출 (3px 픽셀 스텝 기반) === */
+
+/* 1. 강화 가능 노드 은은한 후광 호흡 */
+.meta-node-anchor.is-available:not(.is-selected) .meta-node-btn .pixel-disc-halo {
+  fill: var(--b-owned);
+  opacity: 0;
+  animation: meta-available-breath 2.2s steps(3, end) infinite;
+}
+@keyframes meta-available-breath {
+  0%, 100% { opacity: 0; }
+  45% { opacity: 0.42; }
+  70% { opacity: 0.2; }
+}
+
+/* 2. 강화 시 노드 원 플래시 & 팝 */
+.meta-node-anchor.is-just-upgraded .meta-node-btn {
+  animation: meta-node-upgrade-flash 480ms steps(5, end);
+}
+.meta-node-anchor.is-just-upgraded .pixel-disc-ring,
+.meta-node-anchor.is-just-upgraded .pixel-disc-ring2 {
+  animation: meta-ring-flare 440ms steps(4, end);
+}
+@keyframes meta-node-upgrade-flash {
+  0% { transform: scale(1); filter: brightness(1); }
+  22% { transform: scale(1.22); filter: brightness(2.6) drop-shadow(0 0 8px var(--b-owned)); }
+  55% { transform: scale(0.96); filter: brightness(1.5) drop-shadow(0 0 4px var(--b-owned)); }
+  100% { transform: scale(1); filter: none; }
+}
+@keyframes meta-ring-flare {
+  0% { fill: #ffffff; }
+  45% { fill: #fff7d6; }
+  100% { fill: var(--node-ring); }
+}
+
+/* 3. MAX 달성 / 단일 해금 성좌 각성 플래시 */
+.meta-node-anchor.is-just-maxed .meta-node-btn {
+  animation: meta-node-max-flash 680ms steps(6, end);
+}
+.meta-node-anchor.is-just-maxed .pixel-disc-ring,
+.meta-node-anchor.is-just-maxed .pixel-disc-ring2 {
+  animation: meta-ring-flare 620ms steps(5, end);
+}
+@keyframes meta-node-max-flash {
+  0% { transform: scale(1); filter: brightness(1); }
+  20% { transform: scale(1.3); filter: brightness(3.2) drop-shadow(0 0 12px #ffffff); }
+  48% { transform: scale(1.06); filter: brightness(2.1) drop-shadow(0 0 8px var(--b-owned)); }
+  76% { transform: scale(0.96); filter: brightness(1.35); }
+  100% { transform: scale(1); filter: none; }
+}
+
+/* 4. 하위 성흔 연쇄 해금 예고 떨림 */
+.meta-node-anchor.is-unlocking .meta-node-btn {
+  animation: meta-node-unlock-wake 540ms steps(5, end);
+}
+@keyframes meta-node-unlock-wake {
+  0% { transform: translateX(0) scale(0.92); filter: brightness(0.8); }
+  20% { transform: translateX(-2px) scale(1.08); filter: brightness(2.2) drop-shadow(0 0 6px var(--b-owned)); }
+  40% { transform: translateX(2px) scale(1.12); filter: brightness(2); }
+  65% { transform: translateX(-1px) scale(1.04); filter: brightness(1.4); }
+  100% { transform: translateX(0) scale(1); filter: none; }
+}
+
+/* 5. 초기화 역순 소등 연출 */
+.meta-node-anchor.is-respeccing .meta-node-btn {
+  animation: meta-node-respec-out 420ms steps(5, end) var(--respec-delay, 0ms);
+}
+@keyframes meta-node-respec-out {
+  0% { transform: scale(1.12); filter: brightness(2.4) drop-shadow(0 0 6px #fde68a); }
+  45% { transform: scale(0.82); filter: brightness(1.4); opacity: 0.65; }
+  75% { transform: scale(0.94); filter: brightness(0.75); opacity: 0.9; }
+  100% { transform: scale(1); filter: none; opacity: 1; }
+}
+
+/* 6. 중앙 심장 별 에너지 흡수 맥동 */
+.meta-heart.is-absorbing .meta-heart-star {
+  animation: meta-heart-absorb 460ms steps(4, end);
+}
+@keyframes meta-heart-absorb {
+  0% { transform: scale(1); filter: brightness(1); }
+  30% { transform: scale(1.16); filter: brightness(2.2) drop-shadow(0 0 10px #f5d27a); }
+  70% { transform: scale(1.04); filter: brightness(1.35) drop-shadow(0 0 6px rgba(245, 210, 122, 0.7)); }
+  100% { transform: scale(1); filter: none; }
+}
+
+/* 7. 성운 완주 엠블럼 광택 스캔 */
+.meta-branch-header {
+  overflow: hidden;
+}
+.meta-branch-header.is-complete {
+  filter: drop-shadow(0 0 4px color-mix(in srgb, currentColor 55%, transparent));
+}
+.meta-branch-header.is-celebrating::after {
+  content: '';
+  position: absolute;
+  inset: -4px -24px;
+  background: linear-gradient(115deg, transparent 36%, rgba(255, 255, 255, 0.85) 48%, rgba(255, 245, 196, 0.55) 54%, transparent 66%);
+  pointer-events: none;
+  animation: meta-branch-sheen 900ms steps(8, end) forwards;
+}
+.meta-branch-header.is-celebrating .meta-branch-emblem {
+  animation: meta-node-upgrade-flash 700ms steps(5, end);
+}
+@keyframes meta-branch-sheen {
+  0% { transform: translateX(-110%); opacity: 0; }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: translateX(110%); opacity: 0; }
+}
+
+/* 8. 팝오버 픽셀 스텝 전개 & 재화 부족 흔들림 */
+.meta-node-popover.is-below {
+  animation: meta-popover-in-below 160ms steps(3, end);
+}
+.meta-node-popover.is-above {
+  animation: meta-popover-in-above 160ms steps(3, end);
+}
+@keyframes meta-popover-in-below {
+  0% { opacity: 0; transform: translate(-50%, -6px) scaleY(0.85); }
+  100% { opacity: 1; transform: translateX(-50%) scaleY(1); }
+}
+@keyframes meta-popover-in-above {
+  0% { opacity: 0; transform: translate(-50%, calc(-100% + 6px)) scaleY(0.85); }
+  100% { opacity: 1; transform: translate(-50%, -100%) scaleY(1); }
+}
+
+.meta-cost-part.is-short.is-shaking {
+  animation: meta-cost-shake 320ms steps(4, end);
+}
+@keyframes meta-cost-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-2px); color: #fecaca; }
+  45% { transform: translateX(2px); color: #f87171; }
+  70% { transform: translateX(-2px); color: #fecaca; }
+}
+
+/* 9. 재화 카운터 롤링 증감 하이라이트 */
+.shard-counter-item.is-up {
+  animation: meta-counter-up 440ms steps(4, end);
+}
+.shard-counter-item.is-down {
+  animation: meta-counter-down 400ms steps(4, end);
+}
+@keyframes meta-counter-up {
+  0% { color: #ffffff; filter: drop-shadow(0 0 6px #6ee7b7); transform: translateY(-2px); }
+  100% { filter: none; transform: translateY(0); }
+}
+@keyframes meta-counter-down {
+  0% { color: #fde68a; transform: translateY(1px); }
+  100% { transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .meta-node-anchor.is-available:not(.is-selected) .meta-node-btn .pixel-disc-halo,
+  .meta-node-anchor.is-just-upgraded .meta-node-btn,
+  .meta-node-anchor.is-just-upgraded .pixel-disc-ring,
+  .meta-node-anchor.is-just-upgraded .pixel-disc-ring2,
+  .meta-node-anchor.is-just-maxed .meta-node-btn,
+  .meta-node-anchor.is-just-maxed .pixel-disc-ring,
+  .meta-node-anchor.is-just-maxed .pixel-disc-ring2,
+  .meta-node-anchor.is-unlocking .meta-node-btn,
+  .meta-node-anchor.is-respeccing .meta-node-btn,
+  .meta-heart.is-absorbing .meta-heart-star,
+  .meta-branch-header.is-celebrating::after,
+  .meta-branch-header.is-celebrating .meta-branch-emblem,
+  .meta-node-popover.is-below,
+  .meta-node-popover.is-above,
+  .meta-cost-part.is-short.is-shaking,
+  .shard-counter-item.is-up,
+  .shard-counter-item.is-down {
+    animation: none;
+  }
 }

@@ -7,7 +7,7 @@
     "test": "node --test server.test.js",
     "chrome": "open -na \"Google Chrome\" --args --remote-debugging-port=9222 --disable-backgrounding-occluded-windows --disable-renderer-backgrounding --disable-background-timer-throttling --user-data-dir=\"$PWD/.chatgpt-profile\" https://chatgpt.com/",
     "chatgpt": "node chatgpt-batch.js",
-    "chrome:gemini": "open -na \"Google Chrome\" --args --remote-debugging-port=9222 --disable-backgrounding-occluded-windows --disable-renderer-backgrounding --disable-background-timer-throttling --user-data-dir=\"$PWD/.chatgpt-profile\" https://gemini.google.com/app",
+    "chrome:gemini": "open -na \"Google Chrome\" --args --remote-debugging-port=${GEMINI_PORT:-9222} --disable-backgrounding-occluded-windows --disable-renderer-backgrounding --disable-background-timer-throttling --user-data-dir=\"$PWD/${GEMINI_PROFILE:-.chatgpt-profile}\" https://gemini.google.com/app",
     "gemini": "node gemini-batch.js"
   },
   "dependencies": {

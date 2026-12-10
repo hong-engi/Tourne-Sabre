@@ -74,8 +74,8 @@
 | [defenseFx.js](defenseFx.js) | 81 | 방어 스킬 발동·보호막 흡수 계산과 그리기 | `absorbLabDamage` `defenseState` `drawDefenseFx` |
 | [drawActors.js](drawActors.js) | 1206 | 플레이어·검·추가 검·기사 포즈·사망과 부활 연출 그리기 | `DEATH_ANIM_MS` `drawReviveIris` `drawChronoField` `drawGravityField` `trailed` `SKINNED_CUT_LOOKS` `activeSabreSpriteKey` `paintSabre` `paintExtendedSabre` `drawPlayerBladeBounds` `drawSpectralKnight` `knightBodyKey` … |
 | [drawEffects.js](drawEffects.js) | 809 | 바닥·상자·보스 체력바·타격과 처치 피드백 그리기 | `KILL_ORB_HEIGHT` `ORB_ART` `ORB_HEIGHT` `drawAugmentGem` `crystal` `floor` `bossEncounterId` `drawBossIntro` `finePointer` `drawGoldenPointers` `bossBar` `drawHitContacts` … |
-| [drawEnemies.js](drawEnemies.js) | 1053 | 적 몸체·표식·가면과 분열 연출, 스킬 구역 그리기 | `drawSkillZones` `drawEnemy` `warnMissingLook` `paintAfterSpin` `silhouetteTrail` `drawRushTrail` `drawDashTrail` `drawEnemyMarks` `paintEnemyMarks` `drawSaintSwordEffect` `drawPhantomLink` `traceMaskStrand` … |
-| [drawHazards.js](drawHazards.js) | 1014 | 장판·전조·서리와 화염 자국·보스 공격 그리기 | `BOMB_RADIUS` `arrowPath` `hazardShape` `HAZARD_IMPACT_START` `drawResonanceRipple` `drawHazards` `paintPixelEffect` |
+| [drawEnemies.js](drawEnemies.js) | 1055 | 적 몸체·표식·가면과 분열 연출, 스킬 구역 그리기 | `drawSkillZones` `drawEnemy` `warnMissingLook` `paintAfterSpin` `silhouetteTrail` `drawRushTrail` `drawDashTrail` `drawEnemyMarks` `paintEnemyMarks` `drawSaintSwordEffect` `drawPhantomLink` `traceMaskStrand` … |
+| [drawHazards.js](drawHazards.js) | 1032 | 장판·전조·서리와 화염 자국·보스 공격 그리기 | `BOMB_RADIUS` `arrowPath` `hazardShape` `HAZARD_IMPACT_START` `drawResonanceRipple` `drawHazards` `paintPixelEffect` |
 | [drawSprites.js](drawSprites.js) | 722 | 스프라이트 캐시, 공유 그리기 상태(drawState), 체력바 공통 함수 | `resetEffects` `resumeEffects` `addEffect` `drawNativeEffectSampleSprite` `loadEffectSampleSprites` `arenaZoom` `sprites` `enemySprites` `getPreparedSprite` `sprite` `spriteSilhouette` `NEON_PAD` … |
 | [drawVariants.js](drawVariants.js) | 838 | 변칙 개체 이펙트, 적 무기·시트 포즈, 투사체 그리기 | `shotTint` `paintEnemyWeapon` `strokeEnemyBladeBounds` `drawOrbitBladeBounds` `paintSaintSword` `paintSpinnerSword` `SPINNER_BLADE` `paintOrb` `HAZARD_TINT` `ELEMENT_TINT` `drawPoisonBubble` `drawShotVariantFx` … |
 | [effectAnimation.js](effectAnimation.js) | 18 | 이펙트 스프라이트 프레임 타이밍 계산 | `effectFrame` |
@@ -88,12 +88,12 @@
 | [enemyThemes.js](enemyThemes.js) | 28 | Lab 몬스터 탭의 보스 중심 테마 묶음 | `ENEMY_THEMES` `themeOf` `themeTitle` `groupEnemies` |
 | [enemyWeaponArt.js](enemyWeaponArt.js) | 24 | 적 무기 이미지와 색조 매핑 | `enemyWeaponArt` |
 | [enemyWeaponBounds.json](enemyWeaponBounds.json) | 11 | 적 무기 스프라이트 충돌·영역 사각형 데이터 |  |
-| [enemyWeaponGeometry.js](enemyWeaponGeometry.js) | 128 | 적 무기 칼날 위치·충돌 기하(공유 모듈) | `weaponSpriteWidth` `localBladeRects` `orbitalBladePose` `bladeHazardType` `hazardBladePose` `bladeShotType` `shotBladePose` `bladeTouches` `bladeTouchesBox` `bladeTouchesSword` |
+| [enemyWeaponGeometry.js](enemyWeaponGeometry.js) | 132 | 적 무기 칼날 위치·충돌 기하(공유 모듈) | `weaponSpriteWidth` `localBladeRects` `orbitalBladePose` `bladeHazardType` `hazardBladePose` `bladeShotType` `shotBladePose` `bladeTouches` `bladeTouchesBox` `bladeTouchesSword` |
 | [frameUpdater.js](frameUpdater.js) | 542 | 매 프레임 플레이어 상태 갱신·경험치·증강 메뉴 처리 | `LEVEL_UP_MENU_DELAY` `NOVA_MENU_DELAY` `gainXp` `tutorialLessonReady` `holdTutorialMessage` `updateAugmentMenu` `hitEffect` `showHeal` `holdInBossRing` `frameUpdate` |
 | [gameRules.js](gameRules.js) | 1589 | 진행·증강·스킬 규칙의 공유 원본(서버와 공용) | `META` `ORIGIN_BLESSINGS` `rollOriginBlessings` `isOriginAttackSkill` `FAN_SPREAD_BLADE` `prismBoomerangColors` `PLAYER_BASE` `holdBreathLength` `OFFER_TOTAL` `OFFER_MAX_SKILLS` `GAMBLER_HIDDEN_ID` `setExtras` … |
 | [ghostTrailFx.js](ghostTrailFx.js) | 135 | 검 궤적 잔상 이펙트 캔버스 그리기 | `curve` `draw` |
 | [hazardAnimation.js](hazardAnimation.js) | 20 | 장판 위험 지대 프레임 선택 계산 | `HAZARD_FRAME_COUNTS` `hazardFrame` |
-| [hazardGeometry.js](hazardGeometry.js) | 104 | 위험 지대 판정·힘 계산(브라우저·서버 공유) | `angleDiff` `ringRadius` `circleRadius` `hazardTouches` `hazardTouchesBox` `hazardForces` `dashPathHitbox` `dashPathTouches` |
+| [hazardGeometry.js](hazardGeometry.js) | 106 | 위험 지대 판정·힘 계산(브라우저·서버 공유) | `angleDiff` `ringRadius` `circleRadius` `hazardTouches` `hazardTouchesBox` `hazardForces` `dashPathHitbox` `dashPathTouches` |
 | [iconBadges.json](iconBadges.json) | 152 | 설명 아이콘 배지 레이어 픽셀 데이터 |  |
 | [index.js](index.js) | 30 | React 진입점: 일반 게임 또는 Lab 화면 선택 |  |
 | [input.js](input.js) | 27 | 키보드 입력 바인딩과 게임·Lab 키 목록 | `LAB_CODES` `bindGameInput` |

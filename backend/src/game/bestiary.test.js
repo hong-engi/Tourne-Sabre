@@ -344,24 +344,39 @@ test('a guarded valve knight only takes sword damage from the open side',()=>{
   assert.ok(onDamage(a,knight,10,{nx:-1,ny:0},1000)>0);
 });
 
-test('clockhand swings three widening fans at the player, turns at most 30 degrees per swing and carries the fans with its body',()=>{
+test('clockhand swings 60/90/120 alternating fans while turning head and attack, then throws a growing boomerang that leaves a scar before returning',()=>{
   const a=quiet(),p=player(),e=a.spawn(p,'clockhand',1000,{x:150,y:0}),seen=new Map();
-  const dg=(x,y)=>Math.abs(Math.atan2(Math.sin(x-y),Math.cos(x-y)))*180/Math.PI;
-  for (let now=1050;now<=6000;now+=50) {
-    // The player jumps 90 degrees off once the first fan is out, so the 2nd and 3rd must turn in capped steps.
-    if (seen.size) {p.x=e.x;p.y=e.y+300;}
+  let maxScale=1,sawShot=false,sawScar=false,returned=false;
+  const dg=(x,y)=>Math.atan2(Math.sin(x-y),Math.cos(x-y))*180/Math.PI;
+  for (let now=1050;now<=6000;now+=25) {
     a.step([p],now);
-    for (const h of a.hazards) if (h.sourceId===e.id&&h.bladeArt==='clockhand') {
-      if (!seen.has(h.id)) seen.set(h.id,{angle:h.angle,spread:h.spread,warn:h.armAt-now});
-      if (now<h.armAt) assert.ok(h.x===e.x&&h.y===e.y,'a fan follows the body');
-      assert.equal(h.angle,seen.get(h.id).angle,'direction is fixed after its warning starts');
+    for (const h of a.hazards) {
+      if (h.sourceId===e.id&&h.bladeArt==='clockhand') {
+        if (!seen.has(h.id)) seen.set(h.id,{startAngle:h.angle,lastAngle:h.angle,spread:h.spread,sweepReverse:!!h.sweepReverse,warn:h.armAt-now});
+        else seen.get(h.id).lastAngle=h.angle;
+        if (now>=h.armAt&&now<=h.until) assert.ok(Math.abs(dg(h.angle,e.facing))<0.01,'attack rotates with clockhand head');
+      }
+      if (h.sourceId===e.id&&h.art==='clockScar'&&h.kind==='circle') sawScar=true;
     }
-    if (seen.size===3&&a.hazards.every(h=>h.sourceId!==e.id||h.bladeArt!=='clockhand'||h.until<now)) break;
+    const shot=a.projectiles.find(s=>s.kind==='clockhand'&&s.sourceId===e.id);
+    if (shot) {
+      sawShot=true;
+      maxScale=Math.max(maxScale,shot.sizeScale||1);
+    } else if (sawShot&&!e.unarmed) {
+      returned=true;
+      break;
+    }
   }
   const fans=[...seen.values()];
   assert.equal(fans.length,3);
   assert.deepEqual(fans.map(f=>Math.round(f.spread*180/Math.PI)),[60,90,120]);
+  assert.deepEqual(fans.map(f=>f.sweepReverse),[false,true,false]);
   assert.ok(fans.every(f=>f.warn>=300));
-  assert.ok(dg(fans[1].angle,fans[0].angle)<=30.001&&dg(fans[2].angle,fans[1].angle)<=30.001);
-  assert.ok(dg(fans[1].angle,fans[0].angle)>29,'a far-away player makes it turn the full 30 degrees');
+  assert.ok(dg(fans[0].lastAngle,fans[0].startAngle)>20,'first swing turns head clockwise');
+  assert.ok(dg(fans[1].lastAngle,fans[1].startAngle)<-20,'second swing turns head counter-clockwise');
+  assert.ok(dg(fans[2].lastAngle,fans[2].startAngle)>20,'third swing turns head clockwise');
+  assert.ok(sawShot,'throws hour hand after 3 swings');
+  assert.ok(maxScale>1.5,'boomerang grows as it flies out');
+  assert.ok(sawScar,'leaves a scar before returning');
+  assert.ok(returned,'boomerang returns to clockhand');
 });

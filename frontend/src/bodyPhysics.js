@@ -1,5 +1,5 @@
 const {worldLimit,modifiers}=require('./gameRules');
-const {playerHurtbox,firstCircleBoxHit}=require('./arenaGeometry');
+const {playerHurtbox,enemyHurtbox,ellipseNormal,firstEllipseHit}=require('./arenaGeometry');
 const WORLD_LIMIT=worldLimit();
 const CONTACT_TOLERANCE=.75;
 const RUSH_PHASES=new Set(['charge','dash','lunge','run','pushDash','glide','guardRush','enrageDash']);
@@ -21,28 +21,27 @@ function hashNormal(ka,kb){
   return {x:Math.cos(angle),y:Math.sin(angle),distance:0};
 }
 function clampBody(b,limit=WORLD_LIMIT){if(b.fixed)return;b.x=Math.max(-limit+b.r,Math.min(limit-b.r,b.x));b.y=Math.max(-limit+b.r,Math.min(limit-b.r,b.y));}
-function pairBox(a,b){
+function pairEllipse(a,b){
   if(a.kind!=='player'&&b.kind!=='player')return null;
-  const box=playerHurtbox(0,0,(a.kind==='player'?a.r:0)+(b.kind==='player'?b.r:0));
-  box.radius=(a.kind==='player'?0:a.r)+(b.kind==='player'?0:b.r);
-  return box;
-}
-function boxNormal(dx,dy,box){
-  const x=Math.abs(dx)-box.halfW,y=Math.abs(dy)-box.halfH;
-  const gx=Math.max(0,x),gy=Math.max(0,y),distance=Math.hypot(gx,gy);
-  const sx=Math.sign(dx)||1,sy=Math.sign(dy)||1;
-  if(distance)return {nx:sx*gx/distance,ny:sy*gy/distance,distance};
-  return x>y?{nx:sx,ny:0,distance:x}:{nx:0,ny:sy,distance:y};
+  if(a.kind==='player'&&b.kind==='player'){
+    const pa=playerHurtbox(0,0,a.r),pb=playerHurtbox(0,0,b.r);
+    return {rx:pa.rx+pb.rx,ry:pa.ry+pb.ry};
+  }
+  const p=a.kind==='player'?a:b,e=a.kind==='player'?b:a;
+  const pb=playerHurtbox(0,0,p.r);
+  const eb=e.type?enemyHurtbox(0,0,e.r,e.type):{rx:e.r,ry:e.r};
+  return {rx:pb.rx+eb.rx,ry:pb.ry+eb.ry};
 }
 function sweep(a,b,pa,pb,gap=0){
   const rx=pb.x-pa.x,ry=pb.y-pa.y;
   const dx=(b.x-pb.x)-(a.x-pa.x),dy=(b.y-pb.y)-(a.y-pa.y);
-  const box=pairBox(a,b);
-  if(box){
-    const t=firstCircleBoxHit(rx,ry,rx+dx,ry+dy,box.radius+gap,box);
+  const ell=pairEllipse(a,b);
+  if(ell){
+    const erx=ell.rx+gap,ery=ell.ry+gap;
+    const t=firstEllipseHit(rx,ry,rx+dx,ry+dy,0,0,erx,ery);
     if(t===null||t===0)return null;
-    const {nx,ny}=boxNormal(rx+dx*t,ry+dy*t,box);
-    return {t,nx,ny,remainingInward:Math.max(0,-(dx*nx+dy*ny)*(1-t))};
+    const n=ellipseNormal(rx+dx*t,ry+dy*t,erx,ery);
+    return {t:t,nx:n.nx,ny:n.ny,remainingInward:Math.max(0,-(dx*n.nx+dy*n.ny)*(1-t))};
   }
   const radius=a.r+b.r+gap,c=rx*rx+ry*ry-radius*radius;
   const aa=dx*dx+dy*dy,bb=2*(rx*dx+ry*dy),disc=bb*bb-4*aa*c;
@@ -125,15 +124,36 @@ function separateBodies(bodies,{previous,impulses=true,iterations=60,ignore,mode
     const invA=inv[i],invB=inv[j],sum=invA+invB;
     if(!sum)return;
     const a=bodies[i],b=bodies[j];
-    const box=pairBox(a,b),physicalRadius=box?box.radius:a.r+b.r;
-    const gap=pairGap(a,b,contactGap),radius=physicalRadius+gap,limit=radius+CONTACT_TOLERANCE;
+    const ell=pairEllipse(a,b);
+    const gap=pairGap(a,b,contactGap);
     const dx=b.x-a.x,dy=b.y-a.y;
+    if(ell){
+      const rx=ell.rx+gap,ry=ell.ry+gap;
+      if(Math.abs(dx)>rx+CONTACT_TOLERANCE||Math.abs(dy)>ry+CONTACT_TOLERANCE)return;
+      if(ignore&&ignore(a,b))return;
+      const n=ellipseNormal(dx,dy,rx,ry);
+      if(n.signedDist>CONTACT_TOLERANCE)return;
+      let nx=n.nx,ny=n.ny;
+      if(n.u<=1e-12){const h=hashNormal(keys[i],keys[j]);nx=h.x;ny=h.y;}
+      const phys=gap>0?ellipseNormal(dx,dy,ell.rx,ell.ry).signedDist:n.signedDist;
+      respondToContact(i,j,nx,ny,(a.x+b.x)/2,(a.y+b.y)/2,phys<=CONTACT_TOLERANCE);
+      const overlap=.25-n.signedDist;
+      if(overlap>0){
+        if(overlap>penetration)penetration=overlap;
+        const ratioA=overlap*invA/sum,ratioB=overlap*invB/sum;
+        a.x-=nx*ratioA;a.y-=ny*ratioA;
+        b.x+=nx*ratioB;b.y+=ny*ratioB;
+        if(!a.fixed)clampBody(a,boundary);
+        if(!b.fixed)clampBody(b,boundary);
+      }
+      return;
+    }
+    const physicalRadius=a.r+b.r,radius=physicalRadius+gap,limit=radius+CONTACT_TOLERANCE;
     const d2=dx*dx+dy*dy;
-    if(box?Math.abs(dx)>box.halfW+limit||Math.abs(dy)>box.halfH+limit:d2>limit*limit)return;
+    if(d2>limit*limit)return;
     if(ignore&&ignore(a,b))return;
     let nx,ny,d;
-    if(box){const normal=boxNormal(dx,dy,box);d=normal.distance;nx=normal.nx;ny=normal.ny;if(d>limit)return;}
-    else if(d2>1e-16){d=Math.sqrt(d2);nx=dx/d;ny=dy/d;}
+    if(d2>1e-16){d=Math.sqrt(d2);nx=dx/d;ny=dy/d;}
     else{const h=hashNormal(keys[i],keys[j]);nx=h.x;ny=h.y;d=0;}
     respondToContact(i,j,nx,ny,(a.x+b.x)/2,(a.y+b.y)/2,d<=physicalRadius+CONTACT_TOLERANCE);
     const overlap=radius+.25-d;
@@ -214,12 +234,12 @@ function predictPlayer(player,obstacles,previousPosition){
     const gap=b.type&&contactGap&&!isDashing(b)?contactGap:0;
     const reach=body.r+b.r+gap+80;
     if(b.x<minX-reach||b.x>maxX+reach||b.y<minY-reach||b.y>maxY+reach)continue;
-    const obstacle={id:b.id||b._id,x:b.x,y:b.y,r:b.r+gap,fixed:true,row:b};
+    const obstacle={id:b.id||b._id,kind:b.type?'enemy':'player',type:b.type,phase:b.phase,x:b.x,y:b.y,r:b.r,fixed:true,row:b};
     bodies.push(obstacle);
     if(previous)previous.set(key(obstacle),obstacle);
   }
   if(bodies.length===1)return [];
-  const contacts=separateBodies(bodies,{previous,impulses:false,iterations:20,mode:player.mode});
+  const contacts=separateBodies(bodies,{previous,impulses:false,iterations:20,mode:player.mode,contactGap:contactGap||0,maxGap:contactGap||0});
   player.pos.x=body.x;player.pos.y=body.y;
   const touched=[];
   for(let i=0;i<contacts.length;i++){

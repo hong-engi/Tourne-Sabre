@@ -5,11 +5,11 @@
     "frontend/src/effectArt.js"
   ],
   "summary": {
-    "total": 427,
+    "total": 428,
     "connected": 420,
     "by_asset_type": {
       "effect": 249,
-      "icon": 161,
+      "icon": 162,
       "weapon": 14,
       "projectile": 3
     }
@@ -13225,6 +13225,35 @@
       ],
       "owners": [
         "stake"
+      ]
+    },
+    {
+      "id": "857-elite-helmet-badge",
+      "name": "정예 체력바 · 투구 배지",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정면 대칭의 황금빛 기사 풀 페이스 투구 정적 아이콘 1장. 상단 돔·낮은 중앙 볏·어두운 T자 바이저 틈·아래로 뾰족하게 닫힌 턱 보호대를 갖춰 체력바 중앙에 걸쳤을 때 정예 표식으로 즉시 식별됩니다."
+      ],
+      "sources": [
+        "frontend/src/drawSprites.js · drawEliteHealthFrame",
+        "frontend/src/drawEnemies.js · drawEnemy"
       ]
     }
   ]

@@ -37,6 +37,12 @@ function hazardShape(ctx,h,radius){
   ctx.beginPath();
   if(h.kind==='circle')ctx.arc(0,0,h.r,0,TAU);
   else if(h.kind==='line'&&h.arrow){ctx.save();ctx.rotate(h.angle);arrowPath(ctx,h.length,h.width);ctx.restore();}
+  else if(h.kind==='line'&&h.roundEnds){
+    const cap=h.width/2;
+    ctx.save();ctx.rotate(h.angle);
+    ctx.arc(cap,0,cap,Math.PI/2,Math.PI*1.5);ctx.arc(Math.max(cap,h.length-cap),0,cap,-Math.PI/2,Math.PI/2);ctx.closePath();
+    ctx.restore();
+  }
   else if(h.kind==='line'){ctx.save();ctx.rotate(h.angle);ctx.rect(0,-h.width/2,h.length,h.width);ctx.restore();}
   else if(h.kind==='cone'){
     if((h.spread||0)>=TAU-.02)ctx.arc(0,0,h.length,0,TAU);
@@ -88,12 +94,12 @@ function hazardSprite(h,reduced){
 }
 
 function drawSaintSlamArt(ctx,h,radius,reduced){
-  const age=-h.armIn,options={left:h.left,reduced};
+  const age=-h.armIn,options={left:h.left,reduced},judgeRing=h.style==='clockJudgeShockwave';
   ctx.save();
   hazardShape(ctx,h,radius);
   ctx.clip();
   ctx.fillStyle='rgba(10,7,14,.6)';ctx.fillRect(-9999,-9999,19998,19998);
-  ctx.filter='hue-rotate(140deg) saturate(1.7) brightness(.95)';
+  if(!judgeRing)ctx.filter='hue-rotate(140deg) saturate(1.7) brightness(.95)';
   if(h.kind==='cone'){
     const width=h.length*1.6,height=width*72/80;
     ctx.rotate(h.angle+Math.PI/2);
@@ -102,11 +108,12 @@ function drawSaintSlamArt(ctx,h,radius,reduced){
     const gaps=h.gapCount||1,step=TAU/gaps,arc=step-h.gapSize;
     const count=Math.max(1,Math.ceil(radius*arc/56)),width=radius*arc/count*1.22;
     const edge=radius+h.band*.24;
+    const effectKey=judgeRing?'clockJudgeShockwave':'saintSlamWave';
     for(let g=0;g<gaps;g++){
       const start=h.gapAngle+g*step+h.gapSize/2;
       for(let i=0;i<count;i++){
         const angle=start+(i+.5)*arc/count;
-        paintProcessedEffect(ctx,'saintSlamWave',Math.cos(angle)*edge,Math.sin(angle)*edge,width,age,
+        paintProcessedEffect(ctx,effectKey,Math.cos(angle)*edge,Math.sin(angle)*edge,width,age,
           {...options,angle:angle+Math.PI/2,height:width/2});
       }
     }
@@ -234,8 +241,16 @@ function drawThornBurst(ctx,h,reduced){
 function drawSlashScar(ctx,h,reduced){
   const age=Math.max(0,-h.armIn);
   const frame=h.left<900?3:age<200?0:reduced?1:1+Math.floor(age/240)%2;
-  return paintProcessedEffect(ctx,'pendulumScar',0,0,h.from*192/72.5,age,
-    {frame,angle:(h.gapAngle||0)+Math.PI,alpha:Math.min(1,h.left/400)});
+  // The sheet shows the whole swing; only the part the axe has already cut is visible.
+  // The swing's own two ends get a little room for the sheet's pointed tips.
+  const arc=TAU-h.gapSize,middle=h.gapAngle+Math.PI,offset=Math.sin(middle-h.angle),whole=h.spread-arc<.01;
+  const startTip=whole||offset<0?.3:0,endTip=whole||offset>0?.3:0;
+  ctx.save();
+  ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,h.from+h.band*2,middle-arc/2-startTip,middle+arc/2+endTip);ctx.closePath();ctx.clip();
+  const painted=paintProcessedEffect(ctx,'pendulumScar',0,0,h.from*192/72.5,age,
+    {frame,angle:h.angle,alpha:Math.min(1,h.left/400)});
+  ctx.restore();
+  return painted;
 }
 function drawHazardArt(ctx,h,reduced){
   if(h.art==='galeWind'){drawGaleWind(ctx,h,reduced);return true;}
@@ -355,9 +370,10 @@ function drawGateChain(ctx,h,time,reduced){
 }
 // Finished sheets drawn straight into the hit area. `peak` is the opaque extent at the fullest frame (diameter, band height or cone mouth),
 // `lead` the peak frame that is reached within the first 80 ms, `hold` and `holdN` the looping middle of open/hold/close sheets,
+// `crop` a band that keeps its tile size and cuts the last tile, so a growing band does not squash its art,
 // `silent` a damaging hazard whose animation comes from a paired visual hazard.
 const SHEET_FX={
-  forgeFlameBand:{shape:'band',peak:44,fade:true,still:3},
+  forgeFlameBand:{shape:'band',peak:44,fade:true,still:3,crop:true},
   smithHammerSlam:{shape:'circle',peak:96,lead:2,silent:true},
   smithLavaCrack:{shape:'band',peak:28,hold:4,holdN:2},
   smithSteamVent:{shape:'cone',peak:110,apex:5,reach:125,hold:3,holdN:3},
@@ -398,8 +414,12 @@ function drawSheetFx(ctx,h,key,visual,reduced){
     const size=2*h.r*fw/c.peak;
     paintProcessedEffect(ctx,key,0,0,size,0,{frame,alpha,height:size*fh/fw});
   }else if(c.shape==='band'){
-    const height=h.width*fh/c.peak,count=Math.max(1,Math.round(h.length/(height*fw/fh))),span=h.length/count;
-    ctx.save();ctx.rotate(h.angle||0);
+    const height=h.width*fh/c.peak,tile=height*fw/fh;
+    const count=Math.max(1,c.crop?Math.ceil(h.length/tile):Math.round(h.length/tile)),span=c.crop?tile:h.length/count;
+    ctx.save();
+    if(h.roundEnds){hazardShape(ctx,h,0);ctx.clip();}
+    ctx.rotate(h.angle||0);
+    if(c.crop&&!h.roundEnds){ctx.beginPath();ctx.rect(0,-height,h.length,height*2);ctx.clip();}
     for(let i=0;i<count;i++){
       ctx.save();ctx.translate((i+.5)*span,0);
       if(i%2)ctx.scale(-1,1);
@@ -878,7 +898,7 @@ function drawHazards(ctx,me,size,time,reduced,source=map.hazards,showBladeHitbox
     if(x<-reach||x>size.width+reach||y<-reach||y>size.height+reach)continue;
     const element=ELEMENT_TINT[h.vfx],tint=element||(h.art==='rootBog'?'230,95,119':h.rest?'165,215,182':HAZARD_TINT[h.style]||'255,120,80'),warning=h.armIn>0;
     const bladeType=bladeHazardType(h);
-    const saintSlam=h.style==='saintSlam';
+    const saintSlam=h.style==='saintSlam'||h.style==='clockJudgeShockwave';
     const radius=h.kind==='ring'?(warning?h.from:ringRadius(h,-h.armIn,h.left-h.armIn)):0;
     ctx.save();ctx.translate(x,y);
     if(h.fx==='pendulumAxe'){
@@ -904,11 +924,21 @@ function drawHazards(ctx,me,size,time,reduced,source=map.hazards,showBladeHitbox
         pixels.fillStyle=`rgba(${glow},${.18*fade})`;pixels.fill();
         pixels.strokeStyle=`rgba(${glow},${.75*fade})`;pixels.lineWidth=1.8;pixels.stroke();
         pixels.clip();
-        // The sheet follows the 50 px centerline. Geometry supplies the band and both gaps.
+        // The sheet follows the 50 px centerline with one arc facing up. The clip shows only what the blade has cut.
         paintProcessedEffect(pixels,'clockScar',0,0,radius*112/50,-h.armIn,
-          {reduced,angle:h.gapAngle||0,alpha:fade});
+          {reduced,angle:h.angle+Math.PI/2,alpha:fade});
       });
       if(element)drawHazardVariantFx(ctx,h,false,time,reduced,radius);
+      ctx.restore();continue;
+    }
+    if(!warning&&h.art==='clockScar'&&h.kind==='circle'){
+      paintPixelEffect(ctx,0,0,reach,pixels=>{
+        const fade=Math.min(1,h.left/900);
+        const glow=element||'255,150,100';
+        skillZoneFx.groundDisk(pixels,h.r,`rgba(${glow},${.18*fade})`,`rgba(${glow},${.7*fade})`);
+        paintProcessedEffect(pixels,'clockScar',0,0,h.r*2,-h.armIn,{reduced,angle:reduced?0:time/420,alpha:fade*.85});
+      });
+      if(element)drawHazardVariantFx(ctx,h,false,time,reduced,h.r);
       ctx.restore();continue;
     }
     if(bladeType){

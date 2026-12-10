@@ -36,6 +36,23 @@
 
 .skin-carousel[data-locked] .skin-stage { filter: saturate(0.7); }
 
+.skin-wallet {
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  z-index: 6;
+}
+.skin-wallet .shard-counter {
+  padding-inline: 0;
+  background: transparent;
+  box-shadow: none;
+  gap: 18px;
+  font-size: 18px;
+  text-shadow: 0 2px 0 rgba(8, 9, 12, 0.92), 0 0 8px rgba(8, 9, 12, 0.8);
+}
+.skin-wallet .shard-counter-item { gap: 8px; }
+.skin-wallet .shard-counter-item > img { width: 24px; height: 24px; }
+
 /* 무대 장식: 배경 < 파티클 < 트랙(카드) < 화살표 */
 .skin-backdrop {
   position: absolute;
@@ -446,6 +463,9 @@
 
 @media (max-width: 720px) {
   .skin-carousel { padding: 12px; }
+  .skin-wallet { top: 8px; left: 10px; }
+  .skin-wallet .shard-counter { gap: 12px; font-size: 14px; }
+  .skin-wallet .shard-counter-item > img { width: 18px; height: 18px; }
   .skin-card { width: 150px; height: 210px; }
   .skin-sil { display: none; }
   .skin-lock-icon { width: 36px; height: 45px; }

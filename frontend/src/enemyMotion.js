@@ -60,35 +60,286 @@ function dashing(e){
   return e.phase===p;
 }
 
+const SEQ4=[0,1,2,3],SEQ6=[0,1,2,3,4,5];
+const WINDUP_PHASES=new Set(['windup','slamWindup','dashWindup','waveWindup','waveReady',
+  'guardPull','enrageDashWindup','enrageCrossWindup','echoTell','flankTell','windTell','boulderTell','turnWait']);
+const IMPACT_PHASES=new Set(['active','dash','charge','charge1','charge2','glide','slash',
+  'topple','plant','drop','pull','vent','venting','rooting','bump','slam1','slam2',
+  'run','railTurn','coil','leapUp','lunge','dive','pushDash','guardCharge','guardRush',
+  'enrageDash','wallDrop','intermission','bounce','exposed','cooled']);
+
+function onceSheetFrame(e,spec,pa,aa,reduced){
+  const n=spec.frames,last=n-1;
+  if(reduced)return Math.min(last,Math.floor(n/2));
+  const ph=e.phase;
+  if(e.hopProgress>0)return Math.min(last,Math.floor(e.hopProgress*n));
+  if(e.leapArc>0)return n>=6?(pa<120?1:pa<240?2:3):(pa<150?1:2);
+  if(e.fuseLeft>0)return Math.min(last,Math.floor((1-Math.max(0,Math.min(1,e.fuseLeft/1200)))*n));
+  if(e.maskDashWarnLeft>0)return pa<140?0:1;
+  if(e.maskDashLeft>0)return n>=6?(pa<120?2:3):2;
+  if(e.mending)return Math.floor(pa/160)%n;
+  if(WINDUP_PHASES.has(ph))return pa<180?0:1;
+  if(IMPACT_PHASES.has(ph))return n>=6?(pa<140?2:3):(pa<140?1:2);
+  if(ph==='recover'||(aa>=0&&aa<550)){
+    const t=aa>=0&&aa<550?aa:pa;
+    if(n>=6)return t<110?3:t<230?4:5;
+    return t<160?2:3;
+  }
+  const dur=spec.duration||n*160;
+  return Math.min(last,Math.floor((pa/dur)*n));
+}
+
 function sheetKey(e,art,now){
-  const ph=e.phase,aa=actionAge(e,now);
+  const ph=e.phase,aa=actionAge(e,now),pa=phaseAge(e,now);
+  const acted=aa>=0&&aa<400,rec=ph==='recover'&&aa>=0&&aa<320,moving=isWalking(e);
   switch(art){
+    case 'swordsaint':
+      if(ph==='dashWindup'||ph==='dash')return 'swordsaintRainbowDash';
+      if(ph==='slamWindup')return 'swordsaintFanSlam';
+      if(ph==='windup'||ph==='waveReady'||ph==='waveWindup')return 'swordsaintCastThrust';
+      break;
+    case 'forge':
+      if(ph==='charge'||ph==='bump')return 'forgeSteamCharge';
+      if(ph==='vent'||ph==='cooled')return 'forgeCoreVent';
+      if(ph==='windup'||acted)return 'forgeCoreCannon';
+      break;
+    case 'rootcrown':
+      if(e.armor>1)return 'rootcrownExposed';
+      if(ph==='windup'||ph==='active')return e.pattern===1?'rootcrownSeedSpawn':'rootcrownRootCast';
+      break;
     case 'gatekeeper':case 'gatekeeperB':
-      if(!e.enraged&&e.role!=='guard'&&e.pattern===0&&(ph==='windup'||(ph==='recover'&&aa>=0&&aa<260)))return art+'Mace';
+      if(ph==='guardPull'||ph==='guardCharge'||ph==='guardRush'||ph==='enrageDashWindup'||ph==='enrageDash')return art+'ShieldRush';
+      if(ph==='windup'||ph==='enrageCrossWindup'||rec)return art+'MaceSlam';
+      break;
+    case 'maestro':
+      if(ph==='intermission'||((ph==='windup'||ph==='active'||rec)&&e.pattern===2))return 'maestroEncore';
+      if(ph==='windup'||rec)return 'maestroConduct';
+      break;
+    case 'stormray':
+      if(ph==='leapUp'||ph==='leapRecover')return 'stormrayDiveSlam';
+      if(ph==='glide'||ph==='windup'||acted)return 'stormrayGlideFeathers';
+      return 'stormrayFlyLoop';
+    case 'crab':
+      if(e.sutureLeft>0)return 'crabShellSuture';
+      if(ph==='charge'||(ph==='windup'&&(e.patternKind==='charge'||e.patternKind==='slam')))return 'crabChargeSlam';
+      if(ph==='windup'||rec)return 'crabClawSweep';
+      break;
+    case 'centipede':
+      if(ph==='run'||ph==='railTurn'||ph==='coil'||ph==='dash')return 'centipedeRailCoil';
+      if(ph==='windup'||acted)return (e.pattern%2)===1?'centipedeGlassSpit':'centipedePlateSlam';
+      break;
+    case 'bladedancer':
+      if(e.unarmed)return 'bladedancerUnarmed';
+      if(e.bladeDance||((ph==='windup'||ph==='recover')&&e.pattern===0))return 'bladedancerSpinSlash';
+      if(ph==='windup'||ph==='recover')return 'bladedancerBladeThrow';
+      if(ph==='hunt'&&moving)return 'bladedancerWalk';
+      break;
+    case 'scrapper':
+      if(ph==='windup'||rec)return 'scrapperCannonFire';
+      if(ph==='hunt'&&moving)return 'scrapperWalk';
+      break;
+    case 'gardener':
+      if(ph==='windup'||rec)return 'gardenerThornCast';
+      if(ph==='hunt'&&moving)return 'gardenerWalk';
+      break;
+    case 'valveKnight':
+      if(ph==='vent'||ph==='cooled')return 'valveKnightSteamVent';
+      if(ph==='hunt'&&moving)return 'valveKnightWalk';
+      break;
+    case 'scrapCaptain':
+      if(ph==='active'||((ph==='windup'||ph==='recover')&&e.pattern===1))return 'scrapCaptainMaceSmash';
+      if(ph==='windup'||rec)return 'scrapCaptainMortarBarrage';
+      if(ph==='hunt'&&moving)return 'scrapCaptainWalk';
+      break;
+    case 'sabreSentinel':
+      if(ph==='plant'||ph==='slash'||rec)return 'sabreSentinelBlinkSlash';
+      if(ph==='hunt'&&moving)return 'sabreSentinelWalk';
+      break;
+    case 'warden':
+      if(ph==='active'||acted)return 'wardenChainWhip';
+      if(ph==='windup')return 'wardenStakeSlam';
+      break;
+    case 'alchemist':
+      if(ph==='windup')return 'alchemistRingCast';
+      if(acted)return 'alchemistPotionThrow';
+      break;
+    case 'smith':
+      if(ph==='vent'||ph==='cooled')return 'smithOverheatVent';
+      if(ph==='windup')return 'smithHammerSlam';
+      break;
+    case 'bogroot':
+      if(ph==='windup'||rec)return e.pattern===0?'bogrootBogSpread':'bogrootRootPath';
+      break;
+    case 'slagWarden':
+      if(ph==='windup'||rec)return 'slagWardenCannonBurst';
+      if(ph==='hunt'&&moving)return 'slagWardenWalk';
+      break;
+    case 'ventKeeper':
+      if(ph==='windup'||ph==='venting'||ph==='exposed')return 'ventKeeperRingVent';
+      if(ph==='hunt'&&moving)return 'ventKeeperWalk';
+      break;
+    case 'rootBinder':
+      if(ph==='windup'||ph==='rooting'||(ph==='recover'&&pa<300))return 'rootBinderGridBind';
+      if(ph==='hunt'&&moving)return 'rootBinderWalk';
+      break;
+    case 'echoDrummer':
+      if(ph==='windup'||ph==='echoTell'||rec)return 'echoDrummerDoubleBeat';
+      if(ph==='hunt'&&moving)return 'echoDrummerWalk';
+      break;
+    case 'galeHunter':
+      if(ph==='windup'||ph==='glide'||(ph==='recover'&&pa<350))return 'galeHunterArcGlide';
+      break;
+    case 'windCaller':
+      if(ph==='windup'||ph==='pull'||(ph==='recover'&&aa>=0&&aa<350))return 'windCallerVortexBurst';
+      if(ph==='hunt'&&moving)return 'windCallerWalk';
+      break;
+    case 'rubbleGuard':
+      if(ph==='wallDrop'||ph==='boulderTell'||ph==='windup'||rec)return 'rubbleGuardBoulderRoll';
+      if(ph==='hunt'&&moving)return 'rubbleGuardWalk';
+      break;
+    case 'railRavager':
+      if(ph==='windup'||ph==='charge1'||ph==='turnWait'||ph==='charge2'||rec)return 'railRavagerLCharge';
+      break;
+    case 'plateStriker':
+      if(ph==='slam1'||ph==='slam2'||ph==='windup'||ph==='flankTell'||rec)return 'plateStrikerAltSlam';
+      break;
+    case 'sporeShepherd':
+      if(ph==='drop'||ph==='windTell'||ph==='windup'||(ph==='recover'&&aa>=0&&aa<330))return 'sporeShepherdPoisonLine';
+      break;
+    case 'gateMarshal':
+      if(ph==='plant'||ph==='topple'||ph==='windup'||rec)return 'gateMarshalGateSummon';
+      break;
+    case 'mortarHermit':
+      if(ph==='windup'||ph==='bounce'||ph==='exposed'||acted)return 'mortarHermitRicochetFire';
+      if(ph==='hunt'&&moving)return 'mortarHermitWalk';
+      break;
+    case 'pendulum':
+      if(ph==='windup'||ph==='active'||acted)return 'pendulumAxeSweep';
+      if(moving)return 'pendulumWalk';
+      break;
+    case 'clockhand':
+      if(ph==='windup'||ph==='active'||acted)return 'clockhandTickSlash';
+      if(moving)return 'clockhandWalk';
+      break;
+    case 'bellows':
+      if(ph==='windup'||ph==='active'||acted)return 'bellowsFlameBlast';
+      if(moving)return 'bellowsWalk';
+      break;
+    case 'galewing':
+      if(ph==='windup'||ph==='active'||acted)return 'galewingCrosswindSlash';
+      return 'galewingFlyLoop';
+    case 'railCrawler':
+      if(ph==='windup'||ph==='dash'||ph==='coil'||ph==='charge'||acted)return 'railCrawlerRailDashCoil';
+      return 'railCrawlerCrawlLoop';
+    case 'stake':return 'stakePulse';
+    case 'rootlet':return 'rootletPulse';
+    case 'sabreBlade':return 'sabreBladeVibrate';
+    case 'marshalGate':return 'marshalGateSlam';
+    case 'rubbleWall':return 'rubbleWallDrop';
+    case 'spinner':return 'spinnerOrbitSlash';
+    case 'charger':
+      if(ph==='charge'||ph==='windup'||acted)return 'chargerChargeDash';
+      break;
+    case 'stalker':
+      if(moving||ph==='lunge')return 'stalkerSprintLunge';
+      break;
+    case 'bomber':
+      if(e.fuseLeft>0)return 'bomberFuseSwell';
+      break;
+    case 'spitter':
+      if(ph==='windup'||acted)return 'spitterShotFire';
+      break;
+    case 'splitter':
+      if(e.hopProgress>0||acted)return 'splitterCrystalHop';
+      break;
+    case 'mite':
+      if(e.hopProgress>0||acted||ph==='windup')return 'miteBouncePounce';
+      break;
+    case 'lancer':
+      if(ph==='windup'||acted)return 'lancerSpearThrow';
+      break;
+    case 'sickler':
+      if(ph==='windup'||acted)return 'sicklerSickleThrow';
+      break;
+    case 'roller':
+      if(ph==='windup'||acted)return 'rollerWheelLaunch';
+      break;
+    case 'salamander':
+      if(ph==='windup'||ph==='active'||acted)return 'salamanderFlameBreath';
+      break;
+    case 'balloon':
+      if(ph==='windup'||acted)return 'balloonBombDrop';
+      break;
+    case 'shroom':
+      if(ph==='windup'||acted)return 'shroomSporeBlink';
+      break;
+    case 'seeder':
+      if(ph==='windup'||acted)return 'seederSeedScatter';
+      break;
+    case 'knotstump':
+      if(e.armor>1)return 'knotstumpExposed';
+      if(ph==='windup'||acted)return 'knotstumpRootBurst';
+      break;
+    case 'brood':
+      if(ph==='windup'||acted)return 'broodEggLay';
+      break;
+    case 'shellback':
+      if(ph==='charge'||ph==='windup'||acted)return 'shellbackShellRam';
+      break;
+    case 'banner':
+      if(ph==='windup'||acted)return 'bannerRallyWave';
+      break;
+    case 'bell':
+      if(ph==='windup'||acted)return 'bellRingShockwave';
+      break;
+    case 'masker':
+      if(e.maskDashWarnLeft>0||e.maskDashLeft>0||ph==='windup'||acted)return 'maskerMaskCast';
+      break;
+    case 'herald':
+      if(ph==='windup'||acted)return 'heraldHornCall';
+      break;
+    case 'lantern':
+      if(ph==='windup'||acted)return 'lanternOpenPulse';
+      break;
+    case 'flea':
+      if(e.leapArc>0||ph==='windup'||acted)return 'fleaDoubleLeap';
+      break;
+    case 'hound':
+      if(ph==='lunge'||ph==='windup'||acted)return 'houndBleedBite';
+      break;
+    case 'snail':
+      if(ph==='windup'||acted)return 'snailFrostSlide';
+      break;
+    case 'mender':
+      if(e.mending||ph==='windup'||acted)return 'menderSutureHeal';
+      break;
+    case 'shotbug':
+      if(ph==='windup'||acted)return 'shotbugShardBlast';
+      break;
+    case 'leech':
+      if(e.hopProgress>0||ph==='lunge'||ph==='windup'||acted)return 'leechOrbitLunge';
+      break;
+    case 'chick':
+      if(ph==='windup'||ph==='dive'||acted)return 'chickDiveSwoop';
+      break;
+    case 'magnet':
+      if(ph==='windup'||rec)return 'magnetPullSlam';
+      break;
+    case 'skeleton':
+      if(ph==='windup'||acted)return 'skeletonBoneRing';
       break;
     case 'skeletonCore':
       if(aa>=0&&aa<320)return 'skeletonCollapse';
       break;
-    case 'knotstump':
-      if(e.armor>1)return 'knotstumpExposed';
+    case 'sculptor':
+      if(ph==='windup'||ph==='pushDash'||acted)return 'sculptorPillarPush';
+      if(ph==='hunt'&&moving)return 'sculptorWalk';
       break;
-    case 'magnet':
-      if(ph==='windup'||(ph==='recover'&&aa>=0&&aa<260))return 'magnetSlam';
-      break;
-    case 'sporeShepherd':
-      if(ph==='windup'||(ph==='recover'&&aa>=0&&aa<330))return 'sporeShepherdThrow';
-      break;
-    case 'gateMarshal':
-      if(ph==='windup'||(ph==='recover'&&aa>=0&&aa<300))return 'gateMarshalMace';
-      break;
-    case 'sculptor':case 'mortarHermit':
-      if(ph==='hunt'&&isWalking(e))return art+'Walk';
-      break;
-    case 'bladedancer':
-      if(e.unarmed)return 'bladedancerUnarmed';
+    case 'sapling':
+      if(ph==='windup'||acted)return 'saplingVineShot';
       break;
     case 'duelist':
-      if(ph==='hunt'&&isWalking(e))return 'duelistWalk';
+      if(ph==='hunt'&&moving)return 'duelistWalk';
       if(ph==='dash')return 'duelistDash';
       if(ph==='windup'||ph==='recover')return e.tech===1?'duelistDash':e.tech===2?'duelistWave':'duelistSlash';
       break;
@@ -359,7 +610,12 @@ function frameFor(e,art,spec,time,now,reduced,offset){
       return speedOf(e)>5?WALK[Math.floor(t.d/16)%4]:1;
     }
     case 'galewing':return null;
-    default:return null;
+    default:
+      if(spec.frames>=4){
+        if(spec.mode==='loop')return loop(spec.frames===4?SEQ4:SEQ6,spec.duration/spec.frames);
+        if(spec.mode==='once')return onceSheetFrame(e,spec,pa,aa,reduced);
+      }
+      return null;
   }
 }
 

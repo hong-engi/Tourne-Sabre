@@ -225,8 +225,58 @@ function drawMeteor(ctx, m, time) {
   }
 }
 
-export default function PixelNightSky({ poleV = DEFAULT_POLE_V, poleU = 0.5, portrait = false, aurora = false }) {
+const BRANCH_TO_NEBULA = { power: 0, tempo: 1, fortune: 2 };
+
+function drawNebulaPulse(ctx, neb, strength, w, h) {
+  if (strength <= 0.01) return;
+  const cx = neb.x * w, cy = neb.y * h;
+  const rx = neb.rx * w, ry = neb.ry * h;
+  const x0 = Math.max(0, Math.floor(cx - rx));
+  const x1 = Math.min(w - 1, Math.ceil(cx + rx));
+  const y0 = Math.max(0, Math.floor(cy - ry));
+  const y1 = Math.min(h - 1, Math.ceil(cy + ry));
+  const [cr, cg, cb] = neb.color;
+  // 2px 격자 디더링으로 3px 밤하늘 톤에 맞는 성운 점화 글로우를 가볍게 덧씌운다.
+  for (let y = y0; y <= y1; y += 2) {
+    const dy = (y - cy) / ry;
+    const dy2 = dy * dy;
+    for (let x = x0; x <= x1; x += 2) {
+      const dx = (x - cx) / rx;
+      const falloff = 1 - (dx * dx + dy2);
+      if (falloff <= 0) continue;
+      const threshold = (BAYER[((y >> 1) & 3) * 4 + ((x >> 1) & 3)] + 0.5) / 16;
+      const intensity = falloff * falloff * strength;
+      if (intensity * 1.45 < threshold) continue;
+      ctx.fillStyle = `rgba(${cr},${cg},${cb},${Math.min(0.32, intensity * 0.36)})`;
+      ctx.fillRect(x, y, 2, 2);
+    }
+  }
+}
+
+export default function PixelNightSky({ poleV = DEFAULT_POLE_V, poleU = 0.5, portrait = false, aurora = false, skyEvent = null }) {
   const canvasRef = useRef(null);
+  const reactionRef = useRef({ pulses: [], pendingMeteors: 0 });
+  const lastEventIdRef = useRef(0);
+
+  useEffect(() => {
+    if (!skyEvent || !skyEvent.id || skyEvent.id === lastEventIdRef.current) return;
+    lastEventIdRef.current = skyEvent.id;
+    const now = performance.now() / 1000;
+    if (skyEvent.branch === 'all') {
+      [0, 1, 2].forEach(idx => reactionRef.current.pulses.push({ idx, start: now, dur: 0.75, peak: 0.85 }));
+    } else if (BRANCH_TO_NEBULA[skyEvent.branch] != null) {
+      reactionRef.current.pulses.push({
+        idx: BRANCH_TO_NEBULA[skyEvent.branch],
+        start: now,
+        dur: skyEvent.strong ? 0.85 : 0.65,
+        peak: skyEvent.strong ? 1 : 0.72,
+      });
+    }
+    if (skyEvent.meteors > 0) {
+      reactionRef.current.pendingMeteors += skyEvent.meteors;
+    }
+  }, [skyEvent]);
+
   useEffect(() => {
     const canvas = canvasRef.current;
     const host = canvas && canvas.parentElement;
@@ -236,12 +286,36 @@ export default function PixelNightSky({ poleV = DEFAULT_POLE_V, poleU = 0.5, por
     const glow = document.createElement('canvas');
     const spinRate = aurora ? AURORA_SPIN : SPIN;
     const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let stars = [], dust = [], frame = 0, last = 0, meteor = null, nextMeteor = 4, shift = 0, lastDrift = 0;
+    let stars = [], dust = [], frame = 0, last = 0, meteors = [], nextMeteor = 4, shift = 0, lastDrift = 0;
     const introStart = performance.now() / 1000;
     const rand = rng(Date.now());
 
+    const spawnMeteor = (time, delay = 0) => {
+      const dir = rand() < 0.5 ? -1 : 1;
+      meteors.push({
+        x: canvas.width * (0.15 + rand() * 0.7),
+        y: canvas.height * rand() * 0.35,
+        dx: dir * 0.85,
+        dy: 0.55,
+        length: 40 + rand() * 40,
+        start: time + delay,
+        life: 0.9,
+      });
+    };
+
     const render = time => {
       ctx.drawImage(sky, 0, 0);
+      if (!aurora && !still && reactionRef.current.pulses.length) {
+        const nebs = nebulaeFor(portrait);
+        reactionRef.current.pulses = reactionRef.current.pulses.filter(p => time < p.start + p.dur);
+        reactionRef.current.pulses.forEach(p => {
+          const t = (time - p.start) / p.dur;
+          if (t < 0 || t > 1) return;
+          const env = t < 0.18 ? t / 0.18 : 1 - (t - 0.18) / 0.82;
+          const neb = nebs[p.idx];
+          if (neb) drawNebulaPulse(ctx, neb, env * p.peak, canvas.width, canvas.height);
+        });
+      }
       if (aurora && glow.width > 1) {
         const P = pole(canvas.width, canvas.height, poleV, poleU);
         ctx.save();
@@ -253,7 +327,7 @@ export default function PixelNightSky({ poleV = DEFAULT_POLE_V, poleU = 0.5, por
       }
       if (!still && !aurora) drawDust(ctx, dust, time, canvas.width, canvas.height);
       drawStars(ctx, stars, time, still ? Infinity : time - introStart, still ? 0 : time * spinRate, poleV, poleU);
-      if (meteor) drawMeteor(ctx, meteor, time);
+      for (let i = 0; i < meteors.length; i++) drawMeteor(ctx, meteors[i], time);
     };
     const resize = () => {
       const w = Math.max(1, Math.ceil(host.clientWidth / PIXEL));
@@ -283,13 +357,17 @@ export default function PixelNightSky({ poleV = DEFAULT_POLE_V, poleU = 0.5, por
           paintSky(sky.getContext('2d'), sky.width, sky.height, shift, time * spinRate, poleV, aurora, poleU, portrait);
         }
       }
-      if (time > nextMeteor && !meteor) {
-        const dir = rand() < 0.5 ? -1 : 1;
-        meteor = { x: canvas.width * (0.15 + rand() * 0.7), y: canvas.height * rand() * 0.35, dx: dir * 0.85, dy: 0.55, length: 40 + rand() * 40, start: time, life: 0.9 };
+      if (reactionRef.current.pendingMeteors > 0) {
+        const count = Math.min(3, reactionRef.current.pendingMeteors);
+        reactionRef.current.pendingMeteors = 0;
+        for (let i = 0; i < count; i++) spawnMeteor(time, i * 0.22);
       }
-      if (meteor && time > meteor.start + meteor.life) {
-        meteor = null;
+      if (time > nextMeteor && meteors.length === 0) {
+        spawnMeteor(time, 0);
         nextMeteor = time + 6 + rand() * 8;
+      }
+      if (meteors.length) {
+        meteors = meteors.filter(m => time <= m.start + m.life);
       }
       render(time);
     };

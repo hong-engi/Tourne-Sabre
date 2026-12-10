@@ -96,22 +96,99 @@ function firstCircleHit(x0,y0,x1,y1,cx,cy,r){
   return t<=1?t:null;
 }
 
+// Per-enemy body collision ellipse scales [rx/r, ry/r] for player contact only.
+// Sword and skill hit detection continues to use the full circular radius e.r.
+// Continuously rotating enemies use isotropic circles (rx === ry) sized to their core.
+const DEFAULT_ENEMY_BODY=[.72,.72];
+const ENEMY_BODY_SCALE={
+  alchemist:[.52,.74],balloon:[.52,.60],balloonPart:[.60,.78],banner:[.56,.80],bannerFlag:[.50,.62],
+  bell:[.54,.78],bellows:[.46,.64],bladedancer:[.44,.50],bogroot:[.72,.64],bomber:[.48,.48],
+  brood:[.62,.62],cannon:[.74,.74],centipede:[.68,.68],charger:[.72,.72],chick:[.45,.45],
+  clockJudge:[.45,.78],clockhand:[.48,.64],crab:[.66,.66],debris:[.58,.58],decoy:[.46,.80],
+  drum:[.74,.74],duelist:[.50,.78],echoDrummer:[.45,.60],egg:[.76,.84],flea:[.48,.65],
+  forge:[.74,.74],galeHunter:[.50,.50],galewing:[.52,.52],gardener:[.54,.82],gateMarshal:[.72,.68],
+  gatekeeper:[.74,.82],herald:[.58,.78],hound:[.56,.56],knot:[.74,.74],knotstump:[.50,.74],
+  lancer:[.64,.64],lantern:[.50,.68],leech:[.58,.58],maestro:[.50,.80],magnet:[.78,.48],
+  marshalGate:[.52,.76],masker:[.46,.80],mender:[.45,.82],mite:[.64,.64],mortarHermit:[.68,.74],
+  pendulum:[.44,.76],pillar:[.58,.58],plateStriker:[.72,.56],railCrawler:[.64,.64],railRavager:[.53,.53],
+  resobell:[.56,.80],roller:[.55,.55],rootBinder:[.46,.74],rootcrown:[.68,.76],rootlet:[.62,.70],
+  rubbleGuard:[.64,.64],rubbleWall:[.72,.46],sabreBlade:[.34,.82],sabreSentinel:[.45,.52],salamander:[.58,.58],
+  sapling:[.44,.76],scrapCaptain:[.56,.60],scrapper:[.54,.80],sculptor:[.64,.72],seeder:[.54,.58],
+  segment:[.60,.60],shellback:[.70,.70],shotbug:[.68,.68],shroom:[.64,.78],sickler:[.62,.78],
+  skeleton:[.56,.70],slagWarden:[.72,.68],smith:[.60,.65],snail:[.62,.60],spinner:[.46,.63],
+  spitter:[.62,.62],splitter:[.58,.58],sporeShepherd:[.54,.72],stake:[.72,.72],stalker:[.56,.56],
+  stormray:[.58,.58],swordsaint:[.56,.64],valveKnight:[.62,.80],vanguard:[.62,.62],ventKeeper:[.50,.72],
+  warden:[.60,.78],windCaller:[.44,.64],
+};
+
+function enemyBodyScale(type){
+  return (type&&ENEMY_BODY_SCALE[type])||DEFAULT_ENEMY_BODY;
+}
+
+function enemyHurtbox(x,y,r,type){
+  const scale=enemyBodyScale(type),rad=r||20;
+  const rx=rad*scale[0],ry=rad*scale[1];
+  return {x:x,y:y,rx:rx,ry:ry,halfW:rx,halfH:ry};
+}
+
 function playerHurtbox(x,y,r=25){
-  return {x,y,halfW:r*.64,halfH:r*.896};
+  const rx=r*.64,ry=r*.896;
+  return {x:x,y:y,rx:rx,ry:ry,halfW:rx,halfH:ry};
+}
+
+function ellipsesTouch(ax,ay,arx,ary,bx,by,brx,bry,gap){
+  const g=gap||0,rx=arx+brx+g,ry=ary+bry+g;
+  if(rx<=0||ry<=0)return false;
+  const nx=(bx-ax)/rx,ny=(by-ay)/ry;
+  return nx*nx+ny*ny<=1;
+}
+
+function enemyTouchesPlayer(enemy,player,gap){
+  const eb=enemyHurtbox(enemy.x,enemy.y,enemy.r,enemy.type);
+  const pb=playerHurtbox(player.x,player.y,player.r||25);
+  return ellipsesTouch(eb.x,eb.y,eb.rx,eb.ry,pb.x,pb.y,pb.rx,pb.ry,gap);
+}
+
+function ellipseNormal(dx,dy,rx,ry){
+  const ux=dx/rx,uy=dy/ry,u=Math.hypot(ux,uy);
+  if(u<=1e-12)return {nx:1,ny:0,signedDist:-Math.min(rx,ry),u:0};
+  const gx=dx/(rx*rx),gy=dy/(ry*ry),gl=Math.hypot(gx,gy);
+  const nx=gx/gl,ny=gy/gl;
+  return {nx:nx,ny:ny,signedDist:(1-1/u)*(dx*nx+dy*ny),u:u};
+}
+
+function firstEllipseHit(x0,y0,x1,y1,cx,cy,rx,ry){
+  if(rx<=0||ry<=0)return null;
+  return firstCircleHit(x0/rx,y0/ry,x1/rx,y1/ry,cx/rx,cy/ry,1);
 }
 
 function circleTouchesBox(x,y,r,box){
-  const dx=Math.max(0,Math.abs(x-box.x)-box.halfW);
-  const dy=Math.max(0,Math.abs(y-box.y)-box.halfH);
-  return dx*dx+dy*dy<=r*r;
+  const rx=(box.rx||box.halfW)+r,ry=(box.ry||box.halfH)+r;
+  if(rx<=0||ry<=0)return false;
+  const nx=(x-box.x)/rx,ny=(y-box.y)/ry;
+  return nx*nx+ny*ny<=1;
 }
 
 function orientedBoxTouchesBox(box,x,y,halfW,halfH,c,s){
-  const dx=box.x-x,dy=box.y-y,ac=Math.abs(c),as=Math.abs(s);
-  return Math.abs(dx)<=box.halfW+halfW*ac+halfH*as&&
-    Math.abs(dy)<=box.halfH+halfW*as+halfH*ac&&
-    Math.abs(dx*c+dy*s)<=halfW+box.halfW*ac+box.halfH*as&&
-    Math.abs(-dx*s+dy*c)<=halfH+box.halfW*as+box.halfH*ac;
+  const rx=box.rx||box.halfW,ry=box.ry||box.halfH;
+  const dx=box.x-x,dy=box.y-y;
+  const u0=dx*c+dy*s,v0=-dx*s+dy*c;
+  if(Math.abs(u0)>halfW+Math.hypot(rx*c,ry*s))return false;
+  if(Math.abs(v0)>halfH+Math.hypot(rx*s,ry*c))return false;
+  const cu=Math.max(-halfW,Math.min(halfW,u0));
+  const cv=Math.max(-halfH,Math.min(halfH,v0));
+  const du=cu-u0,dv=cv-v0;
+  const wx=du*c-dv*s,wy=du*s+dv*c;
+  if((wx/rx)*(wx/rx)+(wy/ry)*(wy/ry)<=1)return true;
+  const hwC=halfW*c,hwS=halfW*s,hhS=halfH*s,hhC=halfH*c;
+  const x0=x-hwC+hhS,y0=y-hwS-hhC;
+  const x1=x+hwC+hhS,y1=y+hwS-hhC;
+  const x2=x+hwC-hhS,y2=y+hwS+hhC;
+  const x3=x-hwC-hhS,y3=y-hwS+hhC;
+  return firstEllipseHit(x0,y0,x1,y1,box.x,box.y,rx,ry)!==null||
+    firstEllipseHit(x1,y1,x2,y2,box.x,box.y,rx,ry)!==null||
+    firstEllipseHit(x2,y2,x3,y3,box.x,box.y,rx,ry)!==null||
+    firstEllipseHit(x3,y3,x0,y0,box.x,box.y,rx,ry)!==null;
 }
 
 function firstBoxHit(x0,y0,x1,y1,x,y,halfW,halfH){
@@ -124,14 +201,7 @@ function firstBoxHit(x0,y0,x1,y1,x,y,halfW,halfH){
 }
 
 function firstCircleBoxHit(x0,y0,x1,y1,r,box){
-  const {x,y,halfW,halfH}=box;
-  // The swept circle's edge traces two strips and four rounded corners.
-  let hit=Math.min(firstBoxHit(x0,y0,x1,y1,x,y,halfW+r,halfH)??Infinity,
-    firstBoxHit(x0,y0,x1,y1,x,y,halfW,halfH+r)??Infinity);
-  for(let sx=-1;sx<=1;sx+=2)for(let sy=-1;sy<=1;sy+=2){
-    hit=Math.min(hit,firstCircleHit(x0,y0,x1,y1,x+sx*halfW,y+sy*halfH,r)??Infinity);
-  }
-  return hit===Infinity?null:hit;
+  return firstEllipseHit(x0,y0,x1,y1,box.x,box.y,(box.rx||box.halfW)+r,(box.ry||box.halfH)+r);
 }
 
 function wallNormal(arena,angle,radius,padding){
@@ -239,4 +309,5 @@ function stageArena(theme){
 }
 
 module.exports={arenaRadiusAt,getArenaVertices,arenaExtents,firstCircleHit,clampArenaPoint,limitArenaVelocity,stageArena,
-  playerHurtbox,circleTouchesBox,orientedBoxTouchesBox,firstBoxHit,firstCircleBoxHit};
+  ENEMY_BODY_SCALE,enemyBodyScale,enemyHurtbox,playerHurtbox,ellipsesTouch,enemyTouchesPlayer,ellipseNormal,firstEllipseHit,
+  circleTouchesBox,orientedBoxTouchesBox,firstBoxHit,firstCircleBoxHit};

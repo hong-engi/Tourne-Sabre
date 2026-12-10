@@ -607,6 +607,17 @@ h1 em { font-weight: 400; color: #bdd2a7; }
   box-shadow: inset 0 2px 0 #fde68a;
 }
 
+.lobby-card-morphed {
+  opacity: 0;
+  transition: opacity 90ms ease-out;
+  pointer-events: none;
+}
+
+.lobby-card-returning {
+  opacity: 1;
+  transition: opacity 120ms ease-out 110ms;
+}
+
 .lobby-modal-shell {
   position: fixed;
   inset: 0;
@@ -617,8 +628,23 @@ h1 em { font-weight: 400; color: #bdd2a7; }
   justify-content: center;
   gap: 10px;
   padding: 12px 12px calc(12px + env(safe-area-inset-bottom));
+  isolation: isolate;
+}
+
+.lobby-modal-shell.is-closing {
+  pointer-events: none;
+}
+
+.lobby-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   background: rgba(3, 6, 9, 0.9);
-  animation: lobby-backdrop-in 200ms ease-out both;
+  animation: lobby-backdrop-in 220ms ease-out both;
+}
+
+.lobby-modal-shell.is-closing .lobby-modal-backdrop {
+  animation: lobby-backdrop-out 230ms ease-in both;
 }
 
 .lobby-modal-stage {
@@ -628,6 +654,12 @@ h1 em { font-weight: 400; color: #bdd2a7; }
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.lobby-modal-stage > .meta-tree-modal,
+.lobby-modal-stage > .ach-modal {
+  animation: none;
+  transform-origin: center center;
 }
 
 .lobby-dock.lobby-dock-tree.lobby-modal-dock {
@@ -640,6 +672,11 @@ h1 em { font-weight: 400; color: #bdd2a7; }
   gap: var(--dock-gap);
   --frame: rgba(148, 163, 184, 0.22);
   background: #0c161c;
+  animation: lobby-dock-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.lobby-modal-shell.is-closing .lobby-modal-dock {
+  animation: lobby-dock-out 180ms ease-in both;
 }
 
 .lobby-dock.lobby-dock-tree.lobby-modal-dock .lobby-dock-button {
@@ -678,9 +715,33 @@ h1 em { font-weight: 400; color: #bdd2a7; }
   to { opacity: 1; }
 }
 
+@keyframes lobby-backdrop-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes lobby-dock-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes lobby-dock-out {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(8px); }
+}
+
 @keyframes lobby-modal-expand {
   from { opacity: 0; transform: translateY(20px) scale(0.92); }
   to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lobby-card-morphed,
+  .lobby-card-returning { transition: none; }
+  .lobby-modal-backdrop,
+  .lobby-modal-shell.is-closing .lobby-modal-backdrop,
+  .lobby-dock.lobby-dock-tree.lobby-modal-dock,
+  .lobby-modal-shell.is-closing .lobby-modal-dock { animation: none; }
 }
 
 @media (max-width: 860px), (max-height: 560px) {

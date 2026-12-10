@@ -112,7 +112,7 @@ function threatScale(level,mode='pvp') {
 }
 
 function pveRegularXpScale(threat) {
-  return threat===5?0:1+.18*Math.max(0,threat-4);
+  return (threat===3||(threat>=4&&(threat-4)%5===4))?0:1+.18*Math.max(0,threat-4);
 }
 function enemyXp(spec,threat,mode) {
   if (spec.tier!=='elite'&&spec.tier!=='boss') {
@@ -393,7 +393,9 @@ function install(EnemyArena, ctx) {
       return this.elitePacks.get(m);
     },
     rollElitePack(m){
-      const enc=this.pveEncounter(m),theme=bestiary.THEME_ELITES[enc.boss]||[];
+      const enc=this.pveEncounter(m);
+      if (enc?.miniboss) return [enc.type];
+      const theme=bestiary.THEME_ELITES[enc.boss]||[];
       const pool=theme.length?theme.slice():[this.eliteFor(m),...this.eliteOrder.filter(t=>t!==this.eliteFor(m))];
       const first=theme.length?Math.floor(this.random()*pool.length):0;
       return Array.from({length:enc.count||1},(_,i)=>pool[(first+i)%pool.length]);
@@ -408,7 +410,8 @@ function install(EnemyArena, ctx) {
       return this.eliteOrder[Math.floor((m-3)/5)%this.eliteOrder.length];
     },
     pveBossAt(level){
-      const slot=Math.floor((level-1)/5);
+      if (level<=3) return null;
+      const slot=Math.floor((level-4)/5);
       if (slot===0) return this.pveBossPool[0];
       while (this.pveBossOrder.length<=slot) {
         const firstCycle=this.pveBossOrder.length===0;
@@ -426,7 +429,8 @@ function install(EnemyArena, ctx) {
       return this.pveBossOrder[slot];
     },
     pveEncounter(level){
-      if (level%5!==0&&level%5!==3) return null;
+      if (level===3) return bestiary.encounterFor(level,null);
+      if (level<4||((level-4)%5!==2&&(level-4)%5!==4)) return null;
       return bestiary.encounterFor(level,this.pveBossAt(level));
     },
     // 로비: 화면 밖 적은 척력으로 화면 안으로 밀려 들어오고, 안에 있는 적은 화면 밖으로 나가지 못한다.
@@ -489,15 +493,15 @@ function install(EnemyArena, ctx) {
         const pack=this.elitePacks?.get(t.level);
         if (pack?.length) roster.elites=pack;
       }
-      if (currentEncounter&&currentEncounter.tier==='boss') roster.boss=currentEncounter.type;
+      if (currentEncounter&&(currentEncounter.tier==='boss'||currentEncounter.miniboss)) roster.boss=currentEncounter.type;
       const summons=[];
       if (current.includes('splitter')) summons.push('mite');
       if (current.includes('brood')||roster.boss==='rootcrown') summons.push('leech');
       if (roster.boss==='stormray') summons.push('chick');
       if (summons.length) roster.summons=summons;
       return {...t,nextIn,next:compactObj({
-        boss:enc&&enc.tier==='boss'?enc.type:undefined,
-        elites:!tutorial&&enc?.tier==='elite'?this.elitePack(next):undefined,
+        boss:enc&&(enc.tier==='boss'||enc.miniboss)?enc.type:undefined,
+        elites:!tutorial&&enc?.tier==='elite'&&!enc.miniboss?this.elitePack(next):undefined,
         types:arrivals.length?arrivals:undefined,
       }),roster};
     },
@@ -572,10 +576,11 @@ function install(EnemyArena, ctx) {
         angle: 0, phase: 'hunt', phaseUntil: 0, aimX: 0, aimY: 0, chargeEndX:null,chargeEndY:null,
         nextShot: now + 1200 + this.random()*800};
       if (spec.tier) enemy.tier=spec.tier;
+      if (spec.miniboss) enemy.miniboss=true;
       // 계약 '광폭화': 이동 1.15배, 공격 주기 20% 가속. '강철 갑옷': 정예·보스 갑옷.
       if (pve&&contracts.hasContract(player,'enemyOverdrive')) {enemy.moveScale*=CFX.enemyOverdrive.move;enemy.pactHaste=CFX.enemyOverdrive.haste;}
       if (pve&&strong&&contracts.hasContract(player,'steelArmor')) contracts.addPlate(enemy);
-      if (spec.tier==='boss'&&this.mode==='pve') enemy.participants=this.lastPlayers.filter(p=>p.hp>0).map(p=>String(p._id));
+      if ((spec.tier==='boss'||spec.miniboss)&&this.mode==='pve') enemy.participants=this.lastPlayers.filter(p=>p.hp>0).map(p=>String(p._id));
       if (spec.mass) enemy.mass=spec.mass;
       if (spec.passThrough) enemy.passThrough=true;
       if (bestiary.AI[type]) enemy.nextAttack=now+600+this.random()*900;
@@ -586,6 +591,7 @@ function install(EnemyArena, ctx) {
     // 거대 개체: ~8% of regular random spawns. The client reads `big` (draw at r, which is already scaled).
     makeBig(e,chance=GIANT.chance) {
       if (!this.variantsAllowed()||!e||e.tier||e.part||e.parentId||TYPES[e.type].fixed||this.random()<1-chance) return e;
+      if (e.variantBaseHp==null) e.variantBaseHp=e.hp;
       e.big=1;e.hp=e.hpmax=Math.round(e.hp*2.5);e.r=Math.round(e.r*1.35*10)/10;
       e.power=(e.power||1)*1.3;e.contact=Math.round(e.contact*1.3);e.xp=this.variantXp(e.xp,e.xp*2.5);
       e.speedScale=(e.speedScale||1)*GIANT.speed;
@@ -785,7 +791,7 @@ function install(EnemyArena, ctx) {
       }
       const player=players.find(p=>!p.tutorial&&!p.dps&&p.meta?.enabled&&p.meta.fieldEventsEnabled);
       if (!player||bossUp||this.bossDelay) return;
-      if (!this.fieldEvent&&this.fieldEventStage!==level&&(level%5===2||level%5===4)&&elapsed>=threatStartMs(level)+pveWaveMs(level)*.4) {
+      if (!this.fieldEvent&&this.fieldEventStage!==level&&(level<=3?level===2:((level-4)%5===1||(level-4)%5===3))&&elapsed>=threatStartMs(level)+pveWaveMs(level)*.4) {
         this.fieldEventStage=level;
         if (!this.fieldEventOrder.length) this.fieldEventOrder=FIELD_EVENTS.slice();
         const [kind]=this.fieldEventOrder.splice(Math.floor(this.random()*this.fieldEventOrder.length),1);
@@ -839,6 +845,15 @@ function install(EnemyArena, ctx) {
       player.fieldWardUntil=now+10000;
       this.finishFieldEvent(id,now);
     },
+    // 정예는 일반 적 두 마리 분량의 동시 등장 상한을 차지한다.
+    spawnWeightCount(aliveOnly=false){
+      let n=0;
+      for (const e of this.enemies) {
+        if (e.part||(aliveOnly&&!(e.hp>0))) continue;
+        n+=e.tier==='elite'?2:1;
+      }
+      return n;
+    },
     stepRingWave(players,level,now,bossUp){
       if (this.ringWave&&this.ringWave.level!==level) this.ringWave=null;
       if (this.ringWave&&now>=this.ringWave.at) {
@@ -850,7 +865,7 @@ function install(EnemyArena, ctx) {
       if (this.nextRingWave==null) {this.nextRingWave=now+RING_WAVE_FIRST_MS;return;}
       if (this.ringWave||now<this.nextRingWave) return;
       this.nextRingWave=now+(contracts.anyContract(players,'swarmSurge')?contracts.CONTRACT_FX.swarmSurge.ringEveryMs:RING_WAVE_EVERY_MS);
-      const regular=this.enemies.filter(e=>!e.part&&e.hp>0).length;
+      const regular=this.spawnWeightCount(true);
       const cap=this.batch19Cap(spawnPlan(level,players.length,this.mode).cap,players);
       const count=RING_WAVE_SIZE;
       if (cap-regular<count) return;

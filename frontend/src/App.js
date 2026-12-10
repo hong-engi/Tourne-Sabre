@@ -213,21 +213,6 @@ export default function App({dpsPractice = false}) {
   const lobbyCard = useRef(null);
   const lobbyFocusBeforeWatch = useRef(null);
   const [watchingLobbyBattle, setWatchingLobbyBattle] = useState(false);
-  useEffect(() => {
-    const pending = consumePendingMetaTree();
-    if (pending) setActiveLobbyModal(pending);
-    const onOpenMeta = e => {
-      consumePendingMetaTree();
-      setActiveLobbyModal((e && e.detail && e.detail.view) || 'tree');
-    };
-    const onOpenAch = () => setActiveLobbyModal('achievements');
-    window.addEventListener('open-meta-tree', onOpenMeta);
-    window.addEventListener('tourne-sabre-open-achievements', onOpenAch);
-    return () => {
-      window.removeEventListener('open-meta-tree', onOpenMeta);
-      window.removeEventListener('tourne-sabre-open-achievements', onOpenAch);
-    };
-  }, []);
   const previousLobbyHeight = useRef(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [active, setActive] = useState(false);
@@ -247,10 +232,229 @@ export default function App({dpsPractice = false}) {
   const [pauseMenuOpen, setPauseMenuOpen] = useState(false);
   const [reviewOpen, setReviewOpen] = useState(false);
   const [activeLobbyModal, setActiveLobbyModal] = useState(null);
-  const toggleLobbyModal = view => setActiveLobbyModal(prev => (prev === view ? null : view));
-  const closeLobbyModal = () => setActiveLobbyModal(null);
+  const [renderedLobbyModal, setRenderedLobbyModal] = useState(null);
+  const [closingLobbyModal, setClosingLobbyModal] = useState(false);
+  const lobbyModalStageRef = useRef(null);
+  const lobbyModalOriginRef = useRef(null);
+  const lobbyModalCloseRef = useRef(null);
+
+  const cancelLobbyModalClose = useCallback(() => {
+    const pending = lobbyModalCloseRef.current;
+    if (!pending) return;
+    lobbyModalCloseRef.current = null;
+    clearTimeout(pending.timer);
+    pending.animation?.cancel();
+  }, []);
+
+  const canAnimateMorph = () => (
+    typeof window !== 'undefined'
+    && !window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches
+  );
+
+  const openLobbyModal = useCallback(view => {
+    cancelLobbyModalClose();
+    const currentPanel = lobbyModalStageRef.current?.firstElementChild;
+    const fromRect = renderedLobbyModal && currentPanel
+      ? currentPanel.getBoundingClientRect()
+      : lobbyCard.current?.getBoundingClientRect();
+    lobbyModalOriginRef.current = {
+      rect: fromRect || null,
+      kind: renderedLobbyModal ? 'switch' : 'lobby',
+    };
+    setClosingLobbyModal(false);
+    setActiveLobbyModal(view);
+    setRenderedLobbyModal(view);
+  }, [cancelLobbyModalClose, renderedLobbyModal]);
+
+  const closeLobbyModal = useCallback(() => {
+    if (!renderedLobbyModal || closingLobbyModal) return;
+    cancelLobbyModalClose();
+    const panel = lobbyModalStageRef.current?.firstElementChild;
+    const toRect = lobbyCard.current?.getBoundingClientRect();
+    if (!panel || typeof panel.animate !== 'function' || !canAnimateMorph()
+      || !toRect || toRect.width <= 0 || toRect.height <= 0) {
+      setActiveLobbyModal(null);
+      setRenderedLobbyModal(null);
+      setClosingLobbyModal(false);
+      return;
+    }
+    const fromRect = panel.getBoundingClientRect();
+    if (fromRect.width <= 0 || fromRect.height <= 0) {
+      setActiveLobbyModal(null);
+      setRenderedLobbyModal(null);
+      setClosingLobbyModal(false);
+      return;
+    }
+    const dx = (toRect.left + toRect.width / 2) - (fromRect.left + fromRect.width / 2);
+    const dy = (toRect.top + toRect.height / 2) - (fromRect.top + fromRect.height / 2);
+    const sx = toRect.width / fromRect.width;
+    const sy = toRect.height / fromRect.height;
+    setActiveLobbyModal(null);
+    setClosingLobbyModal(true);
+    const finish = () => {
+      if (!lobbyModalCloseRef.current) return;
+      clearTimeout(lobbyModalCloseRef.current.timer);
+      lobbyModalCloseRef.current = null;
+      setRenderedLobbyModal(null);
+      setClosingLobbyModal(false);
+    };
+    const animation = panel.animate([
+      { transform: 'translate(0px, 0px) scale(1, 1)', opacity: 1 },
+      { transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`, opacity: 0.2 },
+    ], { duration: 240, easing: 'cubic-bezier(0.32, 0, 0.2, 1)', fill: 'forwards' });
+    const timer = setTimeout(finish, 280);
+    lobbyModalCloseRef.current = { animation, timer };
+    animation.onfinish = finish;
+  }, [cancelLobbyModalClose, closingLobbyModal, renderedLobbyModal]);
+
+  const toggleLobbyModal = useCallback(view => {
+    if (activeLobbyModal === view) closeLobbyModal();
+    else openLobbyModal(view);
+  }, [activeLobbyModal, closeLobbyModal, openLobbyModal]);
+
+  useEffect(() => {
+    const pending = consumePendingMetaTree();
+    if (pending) openLobbyModal(pending);
+    const onOpenMeta = e => {
+      consumePendingMetaTree();
+      openLobbyModal((e && e.detail && e.detail.view) || 'tree');
+    };
+    const onOpenAch = () => openLobbyModal('achievements');
+    window.addEventListener('open-meta-tree', onOpenMeta);
+    window.addEventListener('tourne-sabre-open-achievements', onOpenAch);
+    return () => {
+      window.removeEventListener('open-meta-tree', onOpenMeta);
+      window.removeEventListener('tourne-sabre-open-achievements', onOpenAch);
+    };
+  }, [openLobbyModal]);
+
+  useLayoutEffect(() => {
+    if (!renderedLobbyModal || closingLobbyModal) return undefined;
+    const origin = lobbyModalOriginRef.current;
+    lobbyModalOriginRef.current = null;
+    const panel = lobbyModalStageRef.current?.firstElementChild;
+    if (!panel || typeof panel.animate !== 'function' || !canAnimateMorph()) return undefined;
+    const toRect = panel.getBoundingClientRect();
+    const fromRect = origin?.rect;
+    if (!fromRect || fromRect.width <= 0 || fromRect.height <= 0 || toRect.width <= 0 || toRect.height <= 0) {
+      const fallback = panel.animate([
+        { opacity: 0, transform: 'translateY(20px) scale(0.92)' },
+        { opacity: 1, transform: 'translateY(0) scale(1)' },
+      ], { duration: 240, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+      return () => fallback.cancel();
+    }
+    const dx = (fromRect.left + fromRect.width / 2) - (toRect.left + toRect.width / 2);
+    const dy = (fromRect.top + fromRect.height / 2) - (toRect.top + toRect.height / 2);
+    const sx = fromRect.width / toRect.width;
+    const sy = fromRect.height / toRect.height;
+    const sameBox = origin.kind === 'switch'
+      && Math.abs(dx) < 2 && Math.abs(dy) < 2
+      && Math.abs(sx - 1) < 0.02 && Math.abs(sy - 1) < 0.02;
+    const animation = sameBox
+      ? panel.animate([
+          { transform: 'scale(0.975)', opacity: 0.45 },
+          { transform: 'scale(1)', opacity: 1 },
+        ], { duration: 180, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' })
+      : panel.animate([
+          { transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`, opacity: origin.kind === 'lobby' ? 0.65 : 0.8 },
+          { transform: 'translate(0px, 0px) scale(1, 1)', opacity: 1 },
+        ], { duration: origin.kind === 'lobby' ? 280 : 230, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+    return () => animation.cancel();
+  }, [renderedLobbyModal, closingLobbyModal]);
+
   const [exchangeOpen, setExchangeOpen] = useState(false);
-  const closeExchange = useCallback(() => setExchangeOpen(false), []);
+  const [exchangeRendered, setExchangeRendered] = useState(false);
+  const [exchangeClosing, setExchangeClosing] = useState(false);
+  const exchangeWindowRef = useRef(null);
+  const exchangeOriginRectRef = useRef(null);
+  const exchangeCloseRef = useRef(null);
+
+  const cancelExchangeClose = useCallback(() => {
+    const pending = exchangeCloseRef.current;
+    if (!pending) return;
+    exchangeCloseRef.current = null;
+    clearTimeout(pending.timer);
+    pending.animation?.cancel();
+  }, []);
+
+  const openExchange = useCallback(() => {
+    cancelExchangeClose();
+    exchangeOriginRectRef.current = lobbyCard.current?.getBoundingClientRect() || null;
+    setExchangeClosing(false);
+    setExchangeOpen(true);
+    setExchangeRendered(true);
+  }, [cancelExchangeClose]);
+
+  const closeExchange = useCallback(() => {
+    if (!exchangeRendered || exchangeClosing) return;
+    cancelExchangeClose();
+    const panel = exchangeWindowRef.current;
+    const toRect = lobbyCard.current?.getBoundingClientRect();
+    if (!panel || typeof panel.animate !== 'function' || !canAnimateMorph()
+      || !toRect || toRect.width <= 0 || toRect.height <= 0) {
+      setExchangeOpen(false);
+      setExchangeRendered(false);
+      setExchangeClosing(false);
+      return;
+    }
+    const fromRect = panel.getBoundingClientRect();
+    if (fromRect.width <= 0 || fromRect.height <= 0) {
+      setExchangeOpen(false);
+      setExchangeRendered(false);
+      setExchangeClosing(false);
+      return;
+    }
+    const dx = (toRect.left + toRect.width / 2) - (fromRect.left + fromRect.width / 2);
+    const dy = (toRect.top + toRect.height / 2) - (fromRect.top + fromRect.height / 2);
+    const sx = toRect.width / fromRect.width;
+    const sy = toRect.height / fromRect.height;
+    setExchangeOpen(false);
+    setExchangeClosing(true);
+    const finish = () => {
+      if (!exchangeCloseRef.current) return;
+      clearTimeout(exchangeCloseRef.current.timer);
+      exchangeCloseRef.current = null;
+      setExchangeRendered(false);
+      setExchangeClosing(false);
+    };
+    const animation = panel.animate([
+      { transform: 'translate(0px, 0px) scale(1, 1)', opacity: 1 },
+      { transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`, opacity: 0.2 },
+    ], { duration: 240, easing: 'cubic-bezier(0.32, 0, 0.2, 1)', fill: 'forwards' });
+    const timer = setTimeout(finish, 280);
+    exchangeCloseRef.current = { animation, timer };
+    animation.onfinish = finish;
+  }, [cancelExchangeClose, exchangeClosing, exchangeRendered]);
+
+  useLayoutEffect(() => {
+    if (!exchangeRendered || exchangeClosing) return undefined;
+    const fromRect = exchangeOriginRectRef.current;
+    exchangeOriginRectRef.current = null;
+    const panel = exchangeWindowRef.current;
+    if (!panel || typeof panel.animate !== 'function' || !canAnimateMorph()) return undefined;
+    const toRect = panel.getBoundingClientRect();
+    if (!fromRect || fromRect.width <= 0 || fromRect.height <= 0 || toRect.width <= 0 || toRect.height <= 0) {
+      const fallback = panel.animate([
+        { opacity: 0, transform: 'translateY(20px) scale(0.92)' },
+        { opacity: 1, transform: 'translateY(0) scale(1)' },
+      ], { duration: 240, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+      return () => fallback.cancel();
+    }
+    const dx = (fromRect.left + fromRect.width / 2) - (toRect.left + toRect.width / 2);
+    const dy = (fromRect.top + fromRect.height / 2) - (toRect.top + toRect.height / 2);
+    const sx = fromRect.width / toRect.width;
+    const sy = fromRect.height / toRect.height;
+    const animation = panel.animate([
+      { transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`, opacity: 0.65 },
+      { transform: 'translate(0px, 0px) scale(1, 1)', opacity: 1 },
+    ], { duration: 280, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+    return () => animation.cancel();
+  }, [exchangeRendered, exchangeClosing]);
+
+  useEffect(() => () => {
+    cancelLobbyModalClose();
+    cancelExchangeClose();
+  }, [cancelLobbyModalClose, cancelExchangeClose]);
   const [endRunReviewInvite, setEndRunReviewInvite] = useState(false);
   const chooseReviveAction = choice => {
     if (choice === 'revive') reviveRun();
@@ -558,11 +762,11 @@ export default function App({dpsPractice = false}) {
     {!active && dpsPractice && <DpsLobby result={lastRun} connected={connected} transportError={transportError} onJoin={joinDps}/>}
     {!active && !dpsPractice && <>
     <div className="lobby-ui" inert={watchingLobbyBattle ? '' : undefined}>
-    <div className={`lobby-layer${showResults ? ' lobby-layer-results' : ''}`}><div className={`lobby-columns${scoreboardOpen ? ' lobby-columns-open' : ''}`} data-lobby-difficulty={difficulty}><section ref={lobbyCard} className={`lobby-card${settingsOpen ? ' lobby-card-settings' : ''}`} aria-label={settingsOpen ? '설정' : showResults ? 'Reign Ended' : 'Tourne Sabre'}>
+    <div className={`lobby-layer${showResults ? ' lobby-layer-results' : ''}`}><div className={`lobby-columns${scoreboardOpen ? ' lobby-columns-open' : ''}`} data-lobby-difficulty={difficulty}><section ref={lobbyCard} className={`lobby-card${settingsOpen ? ' lobby-card-settings' : ''}${activeLobbyModal || exchangeOpen ? ' lobby-card-morphed' : closingLobbyModal || exchangeClosing ? ' lobby-card-returning' : ''}`} aria-label={settingsOpen ? '설정' : showResults ? 'Reign Ended' : 'Tourne Sabre'}>
       {(account.coinsReady || localUnlockMode) && <div className="lobby-currencies" role="group" aria-label="보유 재화">
         <CoinCounter/>
         <ShardCounter/>
-        <MetaExchangeButton onSelect={() => setExchangeOpen(true)}/>
+        <MetaExchangeButton onSelect={openExchange}/>
       </div>}
       {!settingsOpen && <>
         {showResults ? <>{emblem}<h1 id="lobby-title">Reign Ended</h1></> : (
@@ -681,14 +885,15 @@ export default function App({dpsPractice = false}) {
       <PauseMemo augments={(active && hud?.augments) || []} context={memo.context} onSave={sendPlaytestMemo} onClose={closeMemo}/>
     )}
     <AchievementToast playerId={dpsPractice ? null : achievementPlayerId} lowSpec={lowSpec}/>
-    {exchangeOpen && <CurrencyExchangeModal onClose={closeExchange}/>}
-    {activeLobbyModal && (
-        <div className="lobby-modal-shell" onClick={closeLobbyModal}>
-          <div className="lobby-modal-stage">
-            {activeLobbyModal === 'achievements' ? (
+    {exchangeRendered && <CurrencyExchangeModal onClose={closeExchange} closing={exchangeClosing} windowRef={exchangeWindowRef}/>}
+    {renderedLobbyModal && (
+        <div className={`lobby-modal-shell${closingLobbyModal ? ' is-closing' : ''}`} onClick={closingLobbyModal ? undefined : closeLobbyModal}>
+          <div className="lobby-modal-backdrop" aria-hidden="true"/>
+          <div ref={lobbyModalStageRef} className="lobby-modal-stage">
+            {renderedLobbyModal === 'achievements' ? (
               <AchievementsModal key="achievements" open onClose={closeLobbyModal} embedded/>
             ) : (
-              <MetaTreeModal key={activeLobbyModal} view={activeLobbyModal} onClose={closeLobbyModal} embedded/>
+              <MetaTreeModal key={renderedLobbyModal} view={renderedLobbyModal} onClose={closeLobbyModal} embedded/>
             )}
           </div>
           <div className="lobby-dock lobby-dock-tree lobby-modal-dock" role="group" aria-label="성장" onClick={e => e.stopPropagation()}>

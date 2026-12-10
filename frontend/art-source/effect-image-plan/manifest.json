@@ -25908,7 +25908,7 @@
     "frames_description": [
       "거의 검은색인 가는 분침형 칼날과 어두운 황동 문자판 가드, 검은 손잡이. 칼끝을 위로 둡니다. 찌르기 길이와 방향은 코드가 처리합니다."
     ],
-    "status": "게임 연결 완료",
+    "status": "재제작 원본으로 교체",
     "reference_subjects": [
       {
         "path": "enemies/205-elite-clock-judge.png",
@@ -56939,7 +56939,24 @@
       }
     ],
     "prompt": "prompts/743-swordsaint-cast-thrust.txt",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/743-swordsaint-cast-thrust.png",
+      "preview": "previews/743-swordsaint-cast-thrust.gif",
+      "frame_size": [
+        104,
+        72
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        624,
+        72
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/743-swordsaint-cast-thrust.png"
+    }
   },
   {
     "id": "744-swordsaint-fan-slam",
@@ -56994,7 +57011,24 @@
       }
     ],
     "prompt": "prompts/744-swordsaint-fan-slam.txt",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/744-swordsaint-fan-slam.png",
+      "preview": "previews/744-swordsaint-fan-slam.gif",
+      "frame_size": [
+        104,
+        72
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        624,
+        72
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/744-swordsaint-fan-slam.png"
+    }
   },
   {
     "id": "745-swordsaint-rainbow-dash",
@@ -57047,7 +57081,24 @@
       }
     ],
     "prompt": "prompts/745-swordsaint-rainbow-dash.txt",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/745-swordsaint-rainbow-dash.png",
+      "preview": "previews/745-swordsaint-rainbow-dash.gif",
+      "frame_size": [
+        104,
+        72
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        416,
+        72
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/745-swordsaint-rainbow-dash.png"
+    }
   },
   {
     "id": "746-forge-core-cannon",
@@ -57102,7 +57153,24 @@
       }
     ],
     "prompt": "prompts/746-forge-core-cannon.txt",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/746-forge-core-cannon.png",
+      "preview": "previews/746-forge-core-cannon.gif",
+      "frame_size": [
+        76,
+        104
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        456,
+        104
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/746-forge-core-cannon.png"
+    }
   },
   {
     "id": "747-forge-steam-charge",
@@ -57157,7 +57225,24 @@
       }
     ],
     "prompt": "prompts/747-forge-steam-charge.txt",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/747-forge-steam-charge.png",
+      "preview": "previews/747-forge-steam-charge.gif",
+      "frame_size": [
+        76,
+        104
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        456,
+        104
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/747-forge-steam-charge.png"
+    }
   },
   {
     "id": "748-forge-core-vent",
@@ -57212,7 +57297,24 @@
       }
     ],
     "prompt": "prompts/748-forge-core-vent.txt",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/748-forge-core-vent.png",
+      "preview": "previews/748-forge-core-vent.gif",
+      "frame_size": [
+        76,
+        104
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        456,
+        104
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/748-forge-core-vent.png"
+    }
   },
   {
     "id": "749-rootcrown-root-cast",
@@ -57267,7 +57369,24 @@
       }
     ],
     "prompt": "prompts/749-rootcrown-root-cast.txt",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/749-rootcrown-root-cast.png",
+      "preview": "previews/749-rootcrown-root-cast.gif",
+      "frame_size": [
+        96,
+        104
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        576,
+        104
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/749-rootcrown-root-cast.png"
+    }
   },
   {
     "id": "750-rootcrown-seed-spawn",
@@ -57320,7 +57439,24 @@
       }
     ],
     "prompt": "prompts/750-rootcrown-seed-spawn.txt",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/750-rootcrown-seed-spawn.png",
+      "preview": "previews/750-rootcrown-seed-spawn.gif",
+      "frame_size": [
+        96,
+        104
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        104
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/750-rootcrown-seed-spawn.png"
+    }
   },
   {
     "id": "751-gatekeeper-mace-slam",
@@ -57375,7 +57511,24 @@
       }
     ],
     "prompt": "prompts/751-gatekeeper-mace-slam.txt",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/751-gatekeeper-mace-slam.png",
+      "preview": "previews/751-gatekeeper-mace-slam.gif",
+      "frame_size": [
+        60,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        360,
+        64
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/751-gatekeeper-mace-slam.png"
+    }
   },
   {
     "id": "752-gatekeeper-shield-rush",
@@ -57428,7 +57581,24 @@
       }
     ],
     "prompt": "prompts/752-gatekeeper-shield-rush.txt",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/752-gatekeeper-shield-rush.png",
+      "preview": "previews/752-gatekeeper-shield-rush.gif",
+      "frame_size": [
+        60,
+        64
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        240,
+        64
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/752-gatekeeper-shield-rush.png"
+    }
   },
   {
     "id": "753-gatekeeper-b-mace-slam",
@@ -57483,7 +57653,24 @@
       }
     ],
     "prompt": "prompts/753-gatekeeper-b-mace-slam.txt",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/753-gatekeeper-b-mace-slam.png",
+      "preview": "previews/753-gatekeeper-b-mace-slam.gif",
+      "frame_size": [
+        60,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        360,
+        64
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/753-gatekeeper-b-mace-slam.png"
+    }
   },
   {
     "id": "754-gatekeeper-b-shield-rush",
@@ -57536,7 +57723,24 @@
       }
     ],
     "prompt": "prompts/754-gatekeeper-b-shield-rush.txt",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/754-gatekeeper-b-shield-rush.png",
+      "preview": "previews/754-gatekeeper-b-shield-rush.gif",
+      "frame_size": [
+        60,
+        64
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        240,
+        64
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/754-gatekeeper-b-shield-rush.png"
+    }
   },
   {
     "id": "755-maestro-conduct",
@@ -57591,7 +57795,24 @@
       }
     ],
     "prompt": "prompts/755-maestro-conduct.txt",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/755-maestro-conduct.png",
+      "preview": "previews/755-maestro-conduct.gif",
+      "frame_size": [
+        72,
+        104
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        432,
+        104
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/755-maestro-conduct.png"
+    }
   },
   {
     "id": "756-maestro-encore",
@@ -57644,7 +57865,24 @@
       }
     ],
     "prompt": "prompts/756-maestro-encore.txt",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/756-maestro-encore.png",
+      "preview": "previews/756-maestro-encore.gif",
+      "frame_size": [
+        72,
+        104
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        104
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/756-maestro-encore.png"
+    }
   },
   {
     "id": "757-stormray-fly-loop",
@@ -57699,7 +57937,24 @@
       }
     ],
     "prompt": "prompts/757-stormray-fly-loop.txt",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/757-stormray-fly-loop.png",
+      "preview": "previews/757-stormray-fly-loop.gif",
+      "frame_size": [
+        104,
+        96
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        624,
+        96
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/757-stormray-fly-loop.png"
+    }
   },
   {
     "id": "758-stormray-glide-feathers",
@@ -57754,7 +58009,24 @@
       }
     ],
     "prompt": "prompts/758-stormray-glide-feathers.txt",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/758-stormray-glide-feathers.png",
+      "preview": "previews/758-stormray-glide-feathers.gif",
+      "frame_size": [
+        104,
+        96
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        624,
+        96
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/758-stormray-glide-feathers.png"
+    }
   },
   {
     "id": "759-stormray-dive-slam",
@@ -57809,7 +58081,24 @@
       }
     ],
     "prompt": "prompts/759-stormray-dive-slam.txt",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/759-stormray-dive-slam.png",
+      "preview": "previews/759-stormray-dive-slam.gif",
+      "frame_size": [
+        104,
+        96
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        624,
+        96
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/759-stormray-dive-slam.png"
+    }
   },
   {
     "id": "760-crab-claw-sweep",
@@ -57864,7 +58153,24 @@
       }
     ],
     "prompt": "prompts/760-crab-claw-sweep.txt",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/760-crab-claw-sweep.png",
+      "preview": "previews/760-crab-claw-sweep.gif",
+      "frame_size": [
+        96,
+        104
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        576,
+        104
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/760-crab-claw-sweep.png"
+    }
   },
   {
     "id": "761-crab-charge-slam",
@@ -57919,7 +58225,24 @@
       }
     ],
     "prompt": "prompts/761-crab-charge-slam.txt",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/761-crab-charge-slam.png",
+      "preview": "previews/761-crab-charge-slam.gif",
+      "frame_size": [
+        96,
+        104
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        576,
+        104
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/761-crab-charge-slam.png"
+    }
   },
   {
     "id": "762-crab-shell-suture",
@@ -57972,7 +58295,24 @@
       }
     ],
     "prompt": "prompts/762-crab-shell-suture.txt",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/762-crab-shell-suture.png",
+      "preview": "previews/762-crab-shell-suture.gif",
+      "frame_size": [
+        96,
+        104
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        104
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/762-crab-shell-suture.png"
+    }
   },
   {
     "id": "763-centipede-plate-slam",
@@ -58027,7 +58367,24 @@
       }
     ],
     "prompt": "prompts/763-centipede-plate-slam.txt",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/763-centipede-plate-slam.png",
+      "preview": "previews/763-centipede-plate-slam.gif",
+      "frame_size": [
+        84,
+        104
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        504,
+        104
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/763-centipede-plate-slam.png"
+    }
   },
   {
     "id": "764-centipede-glass-spit",
@@ -58080,7 +58437,24 @@
       }
     ],
     "prompt": "prompts/764-centipede-glass-spit.txt",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/764-centipede-glass-spit.png",
+      "preview": "previews/764-centipede-glass-spit.gif",
+      "frame_size": [
+        84,
+        104
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        336,
+        104
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/764-centipede-glass-spit.png"
+    }
   },
   {
     "id": "765-centipede-rail-coil",
@@ -58133,7 +58507,24 @@
       }
     ],
     "prompt": "prompts/765-centipede-rail-coil.txt",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/765-centipede-rail-coil.png",
+      "preview": "previews/765-centipede-rail-coil.gif",
+      "frame_size": [
+        84,
+        104
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        336,
+        104
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/765-centipede-rail-coil.png"
+    }
   },
   {
     "id": "766-bladedancer-walk",
@@ -58188,7 +58579,24 @@
       }
     ],
     "prompt": "prompts/766-bladedancer-walk.txt",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/766-bladedancer-walk.png",
+      "preview": "previews/766-bladedancer-walk.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        64
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/766-bladedancer-walk.png"
+    }
   },
   {
     "id": "767-bladedancer-spin-slash",
@@ -58243,7 +58651,24 @@
       }
     ],
     "prompt": "prompts/767-bladedancer-spin-slash.txt",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/767-bladedancer-spin-slash.png",
+      "preview": "previews/767-bladedancer-spin-slash.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        64
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/767-bladedancer-spin-slash.png"
+    }
   },
   {
     "id": "768-bladedancer-blade-throw",
@@ -58298,7 +58723,24 @@
       }
     ],
     "prompt": "prompts/768-bladedancer-blade-throw.txt",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/768-bladedancer-blade-throw.png",
+      "preview": "previews/768-bladedancer-blade-throw.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        64
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/768-bladedancer-blade-throw.png"
+    }
   },
   {
     "id": "769-scrapper-walk",
@@ -58353,7 +58795,24 @@
       }
     ],
     "prompt": "prompts/769-scrapper-walk.txt",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/769-scrapper-walk.png",
+      "preview": "previews/769-scrapper-walk.gif",
+      "frame_size": [
+        48,
+        60
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        60
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/769-scrapper-walk.png"
+    }
   },
   {
     "id": "770-scrapper-cannon-fire",
@@ -58408,7 +58867,24 @@
       }
     ],
     "prompt": "prompts/770-scrapper-cannon-fire.txt",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/770-scrapper-cannon-fire.png",
+      "preview": "previews/770-scrapper-cannon-fire.gif",
+      "frame_size": [
+        48,
+        60
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        60
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/770-scrapper-cannon-fire.png"
+    }
   },
   {
     "id": "771-gardener-walk",
@@ -58463,7 +58939,24 @@
       }
     ],
     "prompt": "prompts/771-gardener-walk.txt",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/771-gardener-walk.png",
+      "preview": "previews/771-gardener-walk.gif",
+      "frame_size": [
+        48,
+        60
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        60
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/771-gardener-walk.png"
+    }
   },
   {
     "id": "772-gardener-thorn-cast",
@@ -58518,7 +59011,24 @@
       }
     ],
     "prompt": "prompts/772-gardener-thorn-cast.txt",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/772-gardener-thorn-cast.png",
+      "preview": "previews/772-gardener-thorn-cast.gif",
+      "frame_size": [
+        48,
+        60
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        60
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/772-gardener-thorn-cast.png"
+    }
   },
   {
     "id": "773-valve-knight-walk",
@@ -58573,7 +59083,24 @@
       }
     ],
     "prompt": "prompts/773-valve-knight-walk.txt",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/773-valve-knight-walk.png",
+      "preview": "previews/773-valve-knight-walk.gif",
+      "frame_size": [
+        64,
+        80
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        80
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/773-valve-knight-walk.png"
+    }
   },
   {
     "id": "774-valve-knight-steam-vent",
@@ -58628,7 +59155,24 @@
       }
     ],
     "prompt": "prompts/774-valve-knight-steam-vent.txt",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/774-valve-knight-steam-vent.png",
+      "preview": "previews/774-valve-knight-steam-vent.gif",
+      "frame_size": [
+        64,
+        80
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        80
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/774-valve-knight-steam-vent.png"
+    }
   },
   {
     "id": "775-scrap-captain-walk",
@@ -58683,7 +59227,24 @@
       }
     ],
     "prompt": "prompts/775-scrap-captain-walk.txt",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/775-scrap-captain-walk.png",
+      "preview": "previews/775-scrap-captain-walk.gif",
+      "frame_size": [
+        64,
+        80
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        80
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/775-scrap-captain-walk.png"
+    }
   },
   {
     "id": "776-scrap-captain-mortar-barrage",
@@ -58738,7 +59299,24 @@
       }
     ],
     "prompt": "prompts/776-scrap-captain-mortar-barrage.txt",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/776-scrap-captain-mortar-barrage.png",
+      "preview": "previews/776-scrap-captain-mortar-barrage.gif",
+      "frame_size": [
+        64,
+        80
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        80
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/776-scrap-captain-mortar-barrage.png"
+    }
   },
   {
     "id": "777-scrap-captain-mace-smash",
@@ -58793,7 +59371,24 @@
       }
     ],
     "prompt": "prompts/777-scrap-captain-mace-smash.txt",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/777-scrap-captain-mace-smash.png",
+      "preview": "previews/777-scrap-captain-mace-smash.gif",
+      "frame_size": [
+        64,
+        80
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        80
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/777-scrap-captain-mace-smash.png"
+    }
   },
   {
     "id": "778-sabre-sentinel-walk",
@@ -58848,7 +59443,24 @@
       }
     ],
     "prompt": "prompts/778-sabre-sentinel-walk.txt",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/778-sabre-sentinel-walk.png",
+      "preview": "previews/778-sabre-sentinel-walk.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        64
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/778-sabre-sentinel-walk.png"
+    }
   },
   {
     "id": "779-sabre-sentinel-blink-slash",
@@ -58903,6 +59515,5600 @@
       }
     ],
     "prompt": "prompts/779-sabre-sentinel-blink-slash.txt",
-    "status": "미제작"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/779-sabre-sentinel-blink-slash.png",
+      "preview": "previews/779-sabre-sentinel-blink-slash.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        64
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/779-sabre-sentinel-blink-slash.png"
+    }
+  },
+  {
+    "id": "780-warden-stake-slam",
+    "name": "사슬 간수 · 말뚝 박기·근접 내려치기",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      56,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1100,
+    "sheet_size": [
+      168,
+      128
+    ],
+    "source_request_size": [
+      1344,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/bosses-elites.json · warden",
+      "frontend/src/enemySheetArt.js · warden",
+      "frontend/src/enemyMotion.js · warden"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/165-warden-sprite-animation.png",
+        "label": "사슬 간수",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "정예 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "나머지 정예 프레임 추가(basic_sheet 13종, 2026-12-10): 기본 단일 시트만으로 부족한 걷기·핵심 패턴 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "준비. 무릎을 살짝 굽히며 양 철갑 주먹을 허리 옆으로 모아 힘을 모음.",
+      "들어 올림. 상체를 뒤로 젖히며 양팔과 철갑 주먹을 머리 위로 높이 치켜듦.",
+      "정점 예고. 양 철갑 주먹을 가장 높이 들어 올린 채 어깨에 힘을 모은 순간.",
+      "내려찍기. 상체를 앞으로 크게 숙이며 양 철갑 주먹을 바닥 쪽으로 강하게 내리꽂음.",
+      "충격 유지. 낮춘 자세로 양팔을 바닥 가까이 뻗은 채 반동을 버팀.",
+      "복귀. 상체를 세우고 양 철갑 주먹을 거두며 기본 자세로 돌아옴."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/warden-body.png",
+        "label": "사슬 간수 기본 자세",
+        "description": "사슬 간수 본체입니다. 뾰족한 투구·붉은 문양 중갑·무거운 철갑 주먹·색·키의 기준으로 씁니다. 손목 사슬은 없습니다."
+      }
+    ],
+    "prompt": "prompts/780-warden-stake-slam.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/780-warden-stake-slam.png",
+      "preview": "previews/780-warden-stake-slam.gif",
+      "frame_size": [
+        56,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        336,
+        64
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/780-warden-stake-slam.png"
+    }
+  },
+  {
+    "id": "781-warden-chain-whip",
+    "name": "사슬 간수 · 사슬 파동 휘두르기",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      56,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1100,
+    "sheet_size": [
+      168,
+      128
+    ],
+    "source_request_size": [
+      1344,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/bosses-elites.json · warden",
+      "frontend/src/enemySheetArt.js · warden",
+      "frontend/src/enemyMotion.js · warden"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/165-warden-sprite-animation.png",
+        "label": "사슬 간수",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "정예 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "나머지 정예 프레임 추가(basic_sheet 13종, 2026-12-10): 기본 단일 시트만으로 부족한 걷기·핵심 패턴 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "당김 준비. 몸을 오른쪽으로 비틀며 오른팔과 철갑 주먹을 뒤로 당김.",
+      "힘 축적. 왼발을 앞으로 버티고 어깨를 감아 오른팔을 수평으로 팽팽히 당김.",
+      "전방 휘두르기. 상체를 왼쪽으로 크게 틀며 오른팔을 정면 바깥으로 힘껏 뻗음.",
+      "최대 전개. 오른팔이 왼쪽 끝까지 휘둘러지며 철갑 주먹이 바깥으로 뻗음.",
+      "여세 감속. 무릎을 낮춰 반동을 받아내며 양팔이 아래로 처짐.",
+      "복귀. 상체를 정면으로 돌리고 양팔을 기본 자세로 되돌림."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/warden-body.png",
+        "label": "사슬 간수 기본 자세",
+        "description": "사슬 간수 본체입니다. 뾰족한 투구·붉은 문양 중갑·무거운 철갑 주먹·색·키의 기준으로 씁니다. 손목 사슬은 없습니다."
+      }
+    ],
+    "prompt": "prompts/781-warden-chain-whip.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/781-warden-chain-whip.png",
+      "preview": "previews/781-warden-chain-whip.gif",
+      "frame_size": [
+        56,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        336,
+        64
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/781-warden-chain-whip.png"
+    }
+  },
+  {
+    "id": "782-alchemist-potion-throw",
+    "name": "궤도 연금술사 · 약병 탄 투척",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      60,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1000,
+    "sheet_size": [
+      180,
+      128
+    ],
+    "source_request_size": [
+      1440,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/bosses-elites.json · alchemist",
+      "frontend/src/enemySheetArt.js · alchemist",
+      "frontend/src/enemyMotion.js · alchemist"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/167-alchemist-sprite-animation.png",
+        "label": "궤도 연금술사",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "정예 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "나머지 정예 프레임 추가(basic_sheet 13종, 2026-12-10): 기본 단일 시트만으로 부족한 걷기·핵심 패턴 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "꺼내기. 몸 주위를 맴돌던 약병 하나를 오른손 소매 쪽으로 끌어당기며 상체를 살짝 숙임.",
+      "젖힘. 오른팔을 어깨 뒤로 크게 젖혀 약병을 치켜들고 왼소매로 균형을 잡음.",
+      "투척 직전. 로브 하단을 앞으로 기울이며 오른팔이 앞으로 휘둘러지기 시작함.",
+      "투척. 오른팔을 정면 앞으로 길게 뻗어 약병을 던지며 소매와 로브 자락이 펄럭임.",
+      "팔로우. 던진 여세로 상체가 앞으로 기울고 소매 자락이 크게 흔들림.",
+      "복귀. 상체를 세우고 양팔과 로브, 부유 약병을 기본 자세로 되돌림."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/alchemist-body.png",
+        "label": "궤도 연금술사 기본 자세",
+        "description": "부유하는 로브 차림의 궤도 연금술사 본체입니다. 두건·자주색 금테 로브·넓은 소매·몸 주위를 맴도는 4개의 부유 약병·다리 없이 좁아지는 하단·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/782-alchemist-potion-throw.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/782-alchemist-potion-throw.png",
+      "preview": "previews/782-alchemist-potion-throw.gif",
+      "frame_size": [
+        60,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        360,
+        64
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/782-alchemist-potion-throw.png"
+    }
+  },
+  {
+    "id": "783-alchemist-ring-cast",
+    "name": "궤도 연금술사 · 궤도 고리 시전",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      60,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1200,
+    "sheet_size": [
+      180,
+      128
+    ],
+    "source_request_size": [
+      1440,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/bosses-elites.json · alchemist",
+      "frontend/src/enemySheetArt.js · alchemist",
+      "frontend/src/enemyMotion.js · alchemist"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/167-alchemist-sprite-animation.png",
+        "label": "궤도 연금술사",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "정예 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "나머지 정예 프레임 추가(basic_sheet 13종, 2026-12-10): 기본 단일 시트만으로 부족한 걷기·핵심 패턴 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "집중. 양 소매를 가슴 앞에 모아 쥔 채 공중에서 몸이 1px 낮아짐.",
+      "전개. 양팔을 좌우로 넓게 벌리며 소매가 바깥으로 펼쳐짐.",
+      "최대 개방. 고개를 들고 양팔을 최대로 벌려 궤도 고리를 펼치는 자세.",
+      "수축 시작. 양팔을 안쪽으로 빠르게 끌어모으며 로브 자락이 안으로 몰림.",
+      "닫힘. 두 소매를 가슴 앞에서 세게 맞부딪히듯 모으며 몸이 1px 가라앉음.",
+      "복귀. 긴장을 풀고 양팔을 내려 기본 부유 자세로 돌아옴."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/alchemist-body.png",
+        "label": "궤도 연금술사 기본 자세",
+        "description": "부유하는 로브 차림의 궤도 연금술사 본체입니다. 두건·자주색 금테 로브·넓은 소매·몸 주위를 맴도는 4개의 부유 약병·다리 없이 좁아지는 하단·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/783-alchemist-ring-cast.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/783-alchemist-ring-cast.png",
+      "preview": "previews/783-alchemist-ring-cast.gif",
+      "frame_size": [
+        60,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        360,
+        64
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/783-alchemist-ring-cast.png"
+    }
+  },
+  {
+    "id": "784-smith-hammer-slam",
+    "name": "풀무 대장장이 · 망치 내려찍기",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      56,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1100,
+    "sheet_size": [
+      168,
+      128
+    ],
+    "source_request_size": [
+      1344,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/bosses-elites.json · smith",
+      "frontend/src/enemySheetArt.js · smith",
+      "frontend/src/enemyMotion.js · smith"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/184-elite-smith-sprite-animation.png",
+        "label": "풀무 대장장이",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "정예 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "나머지 정예 프레임 추가(basic_sheet 13종, 2026-12-10): 기본 단일 시트만으로 부족한 걷기·핵심 패턴 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "준비. 어깨 풀무가 살짝 벌어지며 양손으로 망치 자루를 단단히 고쳐 쥠.",
+      "들어 올림. 상체를 뒤로 젖히며 망치를 머리 위로 크게 들어 올림.",
+      "정점. 풀무가 최대로 부풀고 망치가 머리 꼭대기에서 멈춘 예고 자세.",
+      "내려찍기. 온 체중을 실어 망치를 정면 바닥으로 강하게 내리꽂으며 상체가 숙여짐.",
+      "충격 유지. 풀무가 납작하게 눌리고 망치가 바닥에 닿은 채 반동이 남음.",
+      "복귀. 망치를 들어 올리며 풀무와 상체를 기본 자세로 되돌림."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/smith-body.png",
+        "label": "풀무 대장장이 기본 자세",
+        "description": "풀무 대장장이 본체입니다. 어깨 풀무·앞치마·대장장이 망치·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/784-smith-hammer-slam.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/784-smith-hammer-slam.png",
+      "preview": "previews/784-smith-hammer-slam.gif",
+      "frame_size": [
+        56,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        336,
+        64
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/784-smith-hammer-slam.png"
+    }
+  },
+  {
+    "id": "785-smith-overheat-vent",
+    "name": "풀무 대장장이 · 과열 증기 방출·냉각",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      56,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1400,
+    "sheet_size": [
+      168,
+      128
+    ],
+    "source_request_size": [
+      1344,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/bosses-elites.json · smith",
+      "frontend/src/enemySheetArt.js · smith",
+      "frontend/src/enemyMotion.js · smith"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/184-elite-smith-sprite-animation.png",
+        "label": "풀무 대장장이",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "정예 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "나머지 정예 프레임 추가(basic_sheet 13종, 2026-12-10): 기본 단일 시트만으로 부족한 걷기·핵심 패턴 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "과열 축적. 어깨 풀무가 팽팽하게 부풀고 상체가 위로 1px 들리며 몸이 떨림.",
+      "압력 분출. 어깨 풀무 틈이 열리며 짧은 흰 증기가 위로 솟고 양팔이 벌어짐.",
+      "증기 방출. 증기를 내뿜으며 고개가 뒤로 젖혀지고 망치가 아래로 처짐.",
+      "냉각 탈진. 증기가 빠지며 어깨가 힘없이 2px 내려앉고 고개가 숙여진 취약 자세.",
+      "냉각 유지. 망치를 바닥 가까이 늘어뜨린 무방비 자세로 호흡을 고름.",
+      "복구. 숨을 되찾고 어깨와 망치를 다시 들어 올려 기본 자세로 돌아옴."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/smith-body.png",
+        "label": "풀무 대장장이 기본 자세",
+        "description": "풀무 대장장이 본체입니다. 어깨 풀무·앞치마·대장장이 망치·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/785-smith-overheat-vent.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/785-smith-overheat-vent.png",
+      "preview": "previews/785-smith-overheat-vent.gif",
+      "frame_size": [
+        56,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        336,
+        64
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/785-smith-overheat-vent.png"
+    }
+  },
+  {
+    "id": "786-bogroot-root-path",
+    "name": "늪지 뿌리괴 · 속박 뿌리 길 뻗기·취약",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1300,
+    "sheet_size": [
+      192,
+      128
+    ],
+    "source_request_size": [
+      1152,
+      768
+    ],
+    "source_scale": 6,
+    "sources": [
+      "docs/art-catalog/bosses-elites.json · bogroot",
+      "frontend/src/enemySheetArt.js · bogroot",
+      "frontend/src/enemyMotion.js · bogroot"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/185-elite-bogroot-sprite-animation.png",
+        "label": "늪지 뿌리괴",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "정예 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "나머지 정예 프레임 추가(basic_sheet 13종, 2026-12-10): 기본 단일 시트만으로 부족한 걷기·핵심 패턴 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "기립 준비. 몸통을 위로 2px 일으키며 앞쪽 두 굵은 뿌리 다리를 바닥에서 들어 올림.",
+      "정점 예고. 앞쪽 두 뿌리를 높이 치켜들고 이끼 덩어리가 뒤로 젖혀짐.",
+      "땅 박기. 상체를 앞으로 크게 숙이며 굵은 앞뿌리를 바닥에 힘껏 내리꽂음.",
+      "전달 유지. 뿌리가 바닥에 깊이 박힌 채 몸통이 낮게 눌리며 진동함.",
+      "반동 취약. 뿌리를 뽑아낸 반동으로 상체가 들리고 이끼 사이가 드러난 취약 자세.",
+      "복귀. 여섯 뿌리 다리를 바닥에 안정적으로 되돌려 기본 자세로 돌아옴."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/bogroot-body.png",
+        "label": "늪지 뿌리괴 기본 자세",
+        "description": "늪지 뿌리괴 본체입니다. 여섯 가닥의 굵은 뿌리 다리·이끼와 작은 버섯이 돋은 몸통·노란 눈·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/786-bogroot-root-path.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/786-bogroot-root-path.png",
+      "preview": "previews/786-bogroot-root-path.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        64
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/786-bogroot-root-path.png"
+    }
+  },
+  {
+    "id": "787-bogroot-bog-spread",
+    "name": "늪지 뿌리괴 · 둔화 늪 퍼뜨리기",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 900,
+    "sheet_size": [
+      128,
+      128
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/bosses-elites.json · bogroot",
+      "frontend/src/enemySheetArt.js · bogroot",
+      "frontend/src/enemyMotion.js · bogroot"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/185-elite-bogroot-sprite-animation.png",
+        "label": "늪지 뿌리괴",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "정예 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "나머지 정예 프레임 추가(basic_sheet 13종, 2026-12-10): 기본 단일 시트만으로 부족한 걷기·핵심 패턴 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "웅크림. 몸통을 아래로 낮추며 여러 뿌리 다리를 바깥으로 넓게 벌림.",
+      "밀착 압박. 몸통이 바닥 가까이 납작하게 가라앉으며 이끼 끝이 사방으로 처짐.",
+      "스며듦. 몸을 살짝 흔들며 늪을 퍼뜨린 뒤 뿌리에 힘을 모아 일어날 준비를 함.",
+      "복귀. 몸통을 원래 높이로 일으켜 기본 자세로 돌아옴."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/bogroot-body.png",
+        "label": "늪지 뿌리괴 기본 자세",
+        "description": "늪지 뿌리괴 본체입니다. 여섯 가닥의 굵은 뿌리 다리·이끼와 작은 버섯이 돋은 몸통·노란 눈·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/787-bogroot-bog-spread.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/787-bogroot-bog-spread.png",
+      "preview": "previews/787-bogroot-bog-spread.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        256,
+        64
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/787-bogroot-bog-spread.png"
+    }
+  },
+  {
+    "id": "788-slag-warden-walk",
+    "name": "슬래그 감시자 · 걷기 루프",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 720,
+    "sheet_size": [
+      144,
+      128
+    ],
+    "source_request_size": [
+      1152,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/bosses-elites.json · slagWarden",
+      "frontend/src/enemySheetArt.js · slagWarden",
+      "frontend/src/enemyMotion.js · slagWarden"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/187-elite-slag-warden-sprite-animation.png",
+        "label": "슬래그 감시자",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "정예 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "나머지 정예 프레임 추가(basic_sheet 13종, 2026-12-10): 기본 단일 시트만으로 부족한 걷기·핵심 패턴 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "왼발이 앞으로 나가며 방패 쪽 어깨가 살짝 앞으로 기욺.",
+      "양발이 모아지며 중장갑 몸체가 1px 올라가는 통과 자세.",
+      "오른발이 앞으로 나가며 어깨 포 쪽이 1px 앞으로 흔들림.",
+      "오른발이 체중을 받으며 몸이 1px 낮아짐.",
+      "양발이 모아지며 몸이 1px 올라가는 통과 자세.",
+      "왼발을 내디딜 준비를 하며 1번으로 자연스럽게 이어짐."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/slag-warden-body.png",
+        "label": "슬래그 감시자 기본 자세",
+        "description": "슬래그 감시자 본체입니다. 어깨 포·방패·용광로 장갑·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/788-slag-warden-walk.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/788-slag-warden-walk.png",
+      "preview": "previews/788-slag-warden-walk.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        64
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/788-slag-warden-walk.png"
+    }
+  },
+  {
+    "id": "789-slag-warden-cannon-burst",
+    "name": "슬래그 감시자 · 슬래그 파편 포격",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1100,
+    "sheet_size": [
+      144,
+      128
+    ],
+    "source_request_size": [
+      1152,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/bosses-elites.json · slagWarden",
+      "frontend/src/enemySheetArt.js · slagWarden",
+      "frontend/src/enemyMotion.js · slagWarden"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/187-elite-slag-warden-sprite-animation.png",
+        "label": "슬래그 감시자",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "정예 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "나머지 정예 프레임 추가(basic_sheet 13종, 2026-12-10): 기본 단일 시트만으로 부족한 걷기·핵심 패턴 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "고정 자세. 두 발을 넓게 버티고 방패를 몸 앞으로 당겨 반동에 대비함.",
+      "장전 예고. 상체를 살짝 숙여 어깨 포를 정면으로 조준하며 포구 안쪽이 밝게 달아오름.",
+      "발사 직전. 어깨 포가 최대로 고정되고 포구에 짧은 주황빛 열기가 모임.",
+      "포격 반동. 발사와 함께 어깨 포와 상체가 뒤로 강하게 밀리고 방패가 버팀.",
+      "반동 감쇠. 뒤로 밀렸던 어깨 포가 제자리로 돌아오며 포구에서 옅은 열기가 남음.",
+      "복귀. 방패와 어깨 포를 원래 높이로 되돌려 기본 자세로 돌아옴."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/slag-warden-body.png",
+        "label": "슬래그 감시자 기본 자세",
+        "description": "슬래그 감시자 본체입니다. 어깨 포·방패·용광로 장갑·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/789-slag-warden-cannon-burst.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/789-slag-warden-cannon-burst.png",
+      "preview": "previews/789-slag-warden-cannon-burst.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        64
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/789-slag-warden-cannon-burst.png"
+    }
+  },
+  {
+    "id": "790-vent-keeper-walk",
+    "name": "증기 수호자 · 걷기 루프",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 720,
+    "sheet_size": [
+      144,
+      128
+    ],
+    "source_request_size": [
+      1152,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/bosses-elites.json · ventKeeper",
+      "frontend/src/enemySheetArt.js · ventKeeper",
+      "frontend/src/enemyMotion.js · ventKeeper"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/188-elite-vent-keeper-sprite-animation.png",
+        "label": "증기 수호자",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "정예 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "나머지 정예 프레임 추가(basic_sheet 13종, 2026-12-10): 기본 단일 시트만으로 부족한 걷기·핵심 패턴 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "왼발이 앞으로 나가며 상체가 오른쪽으로 미세하게 기욺.",
+      "양발이 모아지며 중갑 몸체가 1px 올라가는 통과 자세.",
+      "오른발이 앞으로 나가며 상체가 왼쪽으로 미세하게 기욺.",
+      "오른발이 체중을 받으며 몸이 1px 낮아짐.",
+      "양발이 모아지며 몸이 1px 올라가는 통과 자세.",
+      "왼발을 내디딜 준비를 하며 1번으로 자연스럽게 이어짐."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/vent-keeper-body.png",
+        "label": "증기 수호자 기본 자세",
+        "description": "증기 수호자 본체입니다. 두 분사구 금속 덮개·중장갑·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/790-vent-keeper-walk.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/790-vent-keeper-walk.png",
+      "preview": "previews/790-vent-keeper-walk.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        64
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/790-vent-keeper-walk.png"
+    }
+  },
+  {
+    "id": "791-vent-keeper-ring-vent",
+    "name": "증기 수호자 · 도넛 증기 방출·약점 노출",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1400,
+    "sheet_size": [
+      144,
+      128
+    ],
+    "source_request_size": [
+      1152,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/bosses-elites.json · ventKeeper",
+      "frontend/src/enemySheetArt.js · ventKeeper",
+      "frontend/src/enemyMotion.js · ventKeeper"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/188-elite-vent-keeper-sprite-animation.png",
+        "label": "증기 수호자",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "정예 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "나머지 정예 프레임 추가(basic_sheet 13종, 2026-12-10): 기본 단일 시트만으로 부족한 걷기·핵심 패턴 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "내압 축적. 몸을 1px 낮추고 두 분사구 덮개가 떨리듯 미세하게 벌어짐.",
+      "덮개 개방. 양쪽 분사구 금속 덮개가 바깥으로 활짝 젖혀지며 내부가 드러남.",
+      "증기 분출. 양쪽 분사구 입구에서 짧은 흰 증기가 뿜어지며 상체가 뒤로 젖혀짐.",
+      "약점 노출. 덮개가 활짝 열린 채 증기가 빠져나가고 고개가 숙여진 무방비 자세.",
+      "노출 유지. 내부 핵이 드러난 채 어깨가 힘없이 1px 내려앉아 있음.",
+      "덮개 닫힘. 두 금속 덮개를 다시 닫고 상체를 세워 기본 자세로 돌아옴."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/vent-keeper-body.png",
+        "label": "증기 수호자 기본 자세",
+        "description": "증기 수호자 본체입니다. 두 분사구 금속 덮개·중장갑·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/791-vent-keeper-ring-vent.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/791-vent-keeper-ring-vent.png",
+      "preview": "previews/791-vent-keeper-ring-vent.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        64
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/791-vent-keeper-ring-vent.png"
+    }
+  },
+  {
+    "id": "792-root-binder-walk",
+    "name": "뿌리 구속자 · 걷기 루프",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 720,
+    "sheet_size": [
+      144,
+      128
+    ],
+    "source_request_size": [
+      1152,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/bosses-elites.json · rootBinder",
+      "frontend/src/enemySheetArt.js · rootBinder",
+      "frontend/src/enemyMotion.js · rootBinder"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/603-root-binder-idle-and-root.png",
+        "label": "뿌리 구속자",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "정예 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "나머지 정예 프레임 추가(basic_sheet 13종, 2026-12-10): 기본 단일 시트만으로 부족한 걷기·핵심 패턴 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "왼쪽 뿌리 다리가 앞으로 나가고 가지관 끝이 오른쪽으로 살짝 기욺.",
+      "하체 뿌리가 모아지며 몸이 1px 올라가는 통과 자세.",
+      "오른쪽 뿌리 다리가 앞으로 나가고 가지관 끝이 왼쪽으로 살짝 기욺.",
+      "오른쪽 뿌리가 체중을 받으며 몸이 1px 낮아짐.",
+      "하체 뿌리가 모아지며 몸이 1px 올라가는 통과 자세.",
+      "왼쪽 뿌리를 내디딜 준비를 하며 1번으로 자연스럽게 이어짐."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/root-binder-body.png",
+        "label": "뿌리 구속자 기본 자세",
+        "description": "뿌리 구속자 본체입니다. 가지관·몸통·양쪽 뿌리 팔·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/792-root-binder-walk.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/792-root-binder-walk.png",
+      "preview": "previews/792-root-binder-walk.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        64
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/792-root-binder-walk.png"
+    }
+  },
+  {
+    "id": "793-root-binder-grid-bind",
+    "name": "뿌리 구속자 · 격자 뿌리 구속 시전",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1200,
+    "sheet_size": [
+      144,
+      128
+    ],
+    "source_request_size": [
+      1152,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/bosses-elites.json · rootBinder",
+      "frontend/src/enemySheetArt.js · rootBinder",
+      "frontend/src/enemyMotion.js · rootBinder"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/603-root-binder-idle-and-root.png",
+        "label": "뿌리 구속자",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "정예 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "나머지 정예 프레임 추가(basic_sheet 13종, 2026-12-10): 기본 단일 시트만으로 부족한 걷기·핵심 패턴 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "1차 준비. 양쪽 뿌리 팔을 어깨 높이로 들어 올리며 몸을 일으킴.",
+      "평행 구속. 상체를 낮추며 양쪽 뿌리 팔을 정면 바닥에 나란히 박아 넣음.",
+      "교차 전환. 반동으로 상체를 비틀며 오른 뿌리 팔을 대각선 위로 치켜듦.",
+      "직교 구속. 몸을 반대로 틀어 두 뿌리 팔을 교차하듯 바닥에 강하게 꽂음.",
+      "반동 솟구침. 뿌리 팔을 뽑아 올리며 가지관이 흔들리고 몸이 1px 들림.",
+      "복귀. 양쪽 뿌리 팔을 몸 옆으로 거두며 기본 자세로 돌아옴."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/root-binder-body.png",
+        "label": "뿌리 구속자 기본 자세",
+        "description": "뿌리 구속자 본체입니다. 가지관·몸통·양쪽 뿌리 팔·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/793-root-binder-grid-bind.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/793-root-binder-grid-bind.png",
+      "preview": "previews/793-root-binder-grid-bind.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        64
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/793-root-binder-grid-bind.png"
+    }
+  },
+  {
+    "id": "794-echo-drummer-walk",
+    "name": "메아리 북지기 · 걷기 루프",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 720,
+    "sheet_size": [
+      144,
+      128
+    ],
+    "source_request_size": [
+      1152,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/bosses-elites.json · echoDrummer",
+      "frontend/src/enemySheetArt.js · echoDrummer",
+      "frontend/src/enemyMotion.js · echoDrummer"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/191-elite-echo-drummer-sprite-animation.png",
+        "label": "메아리 북지기",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "정예 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "나머지 정예 프레임 추가(basic_sheet 13종, 2026-12-10): 기본 단일 시트만으로 부족한 걷기·핵심 패턴 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "왼발이 앞으로 나가고 오른 북채가 살짝 들림.",
+      "양발이 모아지며 몸이 1px 올라가는 통과 자세.",
+      "오른발이 앞으로 나가고 왼 북채가 살짝 들림.",
+      "오른발이 체중을 받으며 몸이 1px 낮아지고 북이 살짝 흔들림.",
+      "양발이 모아지며 몸이 1px 올라가는 통과 자세.",
+      "왼발을 내디딜 준비를 하며 1번으로 자연스럽게 이어짐."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/echo-drummer-body.png",
+        "label": "메아리 북지기 기본 자세",
+        "description": "메아리 북지기 본체입니다. 북·두 북채·복장·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/794-echo-drummer-walk.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/794-echo-drummer-walk.png",
+      "preview": "previews/794-echo-drummer-walk.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        64
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/794-echo-drummer-walk.png"
+    }
+  },
+  {
+    "id": "795-echo-drummer-double-beat",
+    "name": "메아리 북지기 · 메아리 2연타 북치기",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1100,
+    "sheet_size": [
+      144,
+      128
+    ],
+    "source_request_size": [
+      1152,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/bosses-elites.json · echoDrummer",
+      "frontend/src/enemySheetArt.js · echoDrummer",
+      "frontend/src/enemyMotion.js · echoDrummer"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/191-elite-echo-drummer-sprite-animation.png",
+        "label": "메아리 북지기",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "정예 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "나머지 정예 프레임 추가(basic_sheet 13종, 2026-12-10): 기본 단일 시트만으로 부족한 걷기·핵심 패턴 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "1타 예고. 두 발을 단단히 딛고 오른 북채를 머리 위로 높이 들어 올림.",
+      "1타 강타. 오른 북채로 북 중앙을 힘껏 내리치며 상체가 1px 숙여짐.",
+      "2타 예고. 오른 북채가 튀어 오르는 동시에 왼 북채를 높이 치켜듦.",
+      "2타 강타. 왼 북채로 북을 연달아 강하게 내리치며 북이 크게 울림.",
+      "여운 유지. 두 북채를 북 위에서 살짝 벌린 채 울림을 받아냄.",
+      "복귀. 두 북채를 원래 위치로 내리고 상체를 세워 기본 자세로 돌아옴."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/echo-drummer-body.png",
+        "label": "메아리 북지기 기본 자세",
+        "description": "메아리 북지기 본체입니다. 북·두 북채·복장·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/795-echo-drummer-double-beat.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/795-echo-drummer-double-beat.png",
+      "preview": "previews/795-echo-drummer-double-beat.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        64
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/795-echo-drummer-double-beat.png"
+    }
+  },
+  {
+    "id": "796-gale-hunter-arc-glide",
+    "name": "질풍 사냥꾼 · 곡선 호 활공·칼바람",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1200,
+    "sheet_size": [
+      144,
+      128
+    ],
+    "source_request_size": [
+      1152,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/bosses-elites.json · galeHunter",
+      "frontend/src/enemySheetArt.js · galeHunter",
+      "frontend/src/enemyMotion.js · galeHunter"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/192-elite-gale-hunter-sprite-animation.png",
+        "label": "질풍 사냥꾼",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "정예 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "나머지 정예 프레임 추가(basic_sheet 13종, 2026-12-10): 기본 단일 시트만으로 부족한 걷기·핵심 패턴 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "급강하 준비. 공중에서 몸을 1px 낮추고 양쪽 깃털 날개를 몸 쪽으로 바짝 접음.",
+      "활공 전개. 공중으로 1px 치솟으며 양쪽 깃털 날개를 좌우로 크게 펼침.",
+      "좌선회 활공. 몸을 왼쪽으로 비스듬히 기울여 양쪽 날개로 바람을 가름.",
+      "고속 선회. 날개 끝과 꼬리가 뒤로 길게 뻗으며 곡선 호를 그리듯 낮게 미끄러짐.",
+      "공중 제동. 양쪽 날개를 앞으로 살짝 감싸며 속도를 줄이고 자세를 바로잡음.",
+      "복귀. 공중 제자리에 멈춰 양쪽 날개를 기본 폭으로 접어 돌아옴."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/gale-hunter-body.png",
+        "label": "질풍 사냥꾼 기본 자세",
+        "description": "공중에 떠 있는 질풍 사냥꾼 본체입니다. 오른쪽을 향한 날카로운 머리·양쪽의 접힌 깃털 날개·다리 없이 뾰족하게 모인 하단 꼬리·색·키의 기준으로 씁니다. 두 다리와 망토·투구는 없습니다."
+      }
+    ],
+    "prompt": "prompts/796-gale-hunter-arc-glide.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/796-gale-hunter-arc-glide.png",
+      "preview": "previews/796-gale-hunter-arc-glide.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        64
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/796-gale-hunter-arc-glide.png"
+    }
+  },
+  {
+    "id": "797-wind-caller-walk",
+    "name": "바람 부름꾼 · 부유 이동 루프",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 720,
+    "sheet_size": [
+      144,
+      128
+    ],
+    "source_request_size": [
+      1152,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/bosses-elites.json · windCaller",
+      "frontend/src/enemySheetArt.js · windCaller",
+      "frontend/src/enemyMotion.js · windCaller"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/604-wind-caller-cast.png",
+        "label": "바람 부름꾼",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "정예 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "나머지 정예 프레임 추가(basic_sheet 13종, 2026-12-10): 기본 단일 시트만으로 부족한 걷기·핵심 패턴 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "몸이 1px 올라가며 로브 아랫자락이 왼쪽으로 부드럽게 휘날림.",
+      "상체가 살짝 앞으로 기울고 양쪽 깃털 손과 소매 끝이 뒤로 밀림.",
+      "몸이 기준 높이로 내려오며 로브 자락이 가운데로 모임.",
+      "몸이 1px 낮아지며 로브 아랫자락이 오른쪽으로 부드럽게 휘날림.",
+      "상체가 다시 들리며 양쪽 깃털 손이 가볍게 균형을 잡음.",
+      "로브 자락이 정리되며 1번으로 자연스럽게 이어짐."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/wind-caller-body.png",
+        "label": "바람 부름꾼 기본 자세",
+        "description": "공중에 떠 있는 바람 부름꾼 본체입니다. 머리 위 초승달 장식·양옆으로 펼친 부채꼴 흰 깃털 손·너울거리는 푸른 로브 자락·다리 없는 부유 하단·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/797-wind-caller-walk.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/797-wind-caller-walk.png",
+      "preview": "previews/797-wind-caller-walk.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        64
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/797-wind-caller-walk.png"
+    }
+  },
+  {
+    "id": "798-wind-caller-vortex-burst",
+    "name": "바람 부름꾼 · 소용돌이 호출·깃칼 방사",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1200,
+    "sheet_size": [
+      144,
+      128
+    ],
+    "source_request_size": [
+      1152,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/bosses-elites.json · windCaller",
+      "frontend/src/enemySheetArt.js · windCaller",
+      "frontend/src/enemyMotion.js · windCaller"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/604-wind-caller-cast.png",
+        "label": "바람 부름꾼",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "정예 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "나머지 정예 프레임 추가(basic_sheet 13종, 2026-12-10): 기본 단일 시트만으로 부족한 걷기·핵심 패턴 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "소용돌이 집결. 양쪽 깃털 손을 가슴 앞에 둥글게 모아 바람을 끌어들이듯 몸을 웅크림.",
+      "회전 응축. 로브 자락이 몸 주위로 말려 올라가고 양쪽 깃털 손이 안쪽으로 바짝 조여짐.",
+      "폭발 직전. 고개를 들며 어깨에 힘을 모은 정점 예고 자세.",
+      "폭발 방사. 양쪽 깃털 손을 좌우 바깥으로 활짝 밀어내며 로브가 사방으로 크게 펼쳐짐.",
+      "여세 유지. 양쪽 깃털 손을 펼친 채 상체가 살짝 뒤로 밀리며 로브 끝이 나부낌.",
+      "복귀. 양쪽 깃털 손을 내리고 로브 자락을 가라앉혀 기본 자세로 돌아옴."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/wind-caller-body.png",
+        "label": "바람 부름꾼 기본 자세",
+        "description": "공중에 떠 있는 바람 부름꾼 본체입니다. 머리 위 초승달 장식·양옆으로 펼친 부채꼴 흰 깃털 손·너울거리는 푸른 로브 자락·다리 없는 부유 하단·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/798-wind-caller-vortex-burst.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/798-wind-caller-vortex-burst.png",
+      "preview": "previews/798-wind-caller-vortex-burst.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        64
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/798-wind-caller-vortex-burst.png"
+    }
+  },
+  {
+    "id": "799-rubble-guard-walk",
+    "name": "잔해 수호자 · 걷기 루프",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 720,
+    "sheet_size": [
+      144,
+      128
+    ],
+    "source_request_size": [
+      1152,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/bosses-elites.json · rubbleGuard",
+      "frontend/src/enemySheetArt.js · rubbleGuard",
+      "frontend/src/enemyMotion.js · rubbleGuard"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/605-rubble-guard-slam.png",
+        "label": "잔해 수호자",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "정예 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "나머지 정예 프레임 추가(basic_sheet 13종, 2026-12-10): 기본 단일 시트만으로 부족한 걷기·핵심 패턴 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "왼발이 앞으로 나가고 오른 돌 주먹이 앞으로 묵직하게 흔들림.",
+      "양발이 모아지며 석재 몸체가 1px 올라가는 통과 자세.",
+      "오른발이 앞으로 나가고 왼 돌 주먹이 앞으로 흔들림.",
+      "오른발이 체중을 받으며 몸이 1px 낮아지고 어깨가 가라앉음.",
+      "양발이 모아지며 몸이 1px 올라가는 통과 자세.",
+      "왼발을 내디딜 준비를 하며 1번으로 자연스럽게 이어짐."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/rubble-guard-body.png",
+        "label": "잔해 수호자 기본 자세",
+        "description": "잔해 수호자 본체입니다. 거대한 돌 주먹·석재 몸체·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/799-rubble-guard-walk.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/799-rubble-guard-walk.png",
+      "preview": "previews/799-rubble-guard-walk.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        64
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/799-rubble-guard-walk.png"
+    }
+  },
+  {
+    "id": "800-rubble-guard-boulder-roll",
+    "name": "잔해 수호자 · 잔해 벽 낙하·바위 굴리기",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1200,
+    "sheet_size": [
+      144,
+      128
+    ],
+    "source_request_size": [
+      1152,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/bosses-elites.json · rubbleGuard",
+      "frontend/src/enemySheetArt.js · rubbleGuard",
+      "frontend/src/enemyMotion.js · rubbleGuard"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/605-rubble-guard-slam.png",
+        "label": "잔해 수호자",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "정예 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "나머지 정예 프레임 추가(basic_sheet 13종, 2026-12-10): 기본 단일 시트만으로 부족한 걷기·핵심 패턴 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "벽 소환 준비. 양 돌 주먹을 어깨 위로 들어 올려 바닥을 울릴 준비를 함.",
+      "지반 강타. 양 주먹으로 바닥을 강하게 내리쳐 상체가 낮게 가라앉음.",
+      "밀어내기 준비. 상체를 낮춘 채 양팔을 가슴 앞으로 당겨 자세를 고쳐 잡음.",
+      "전방 밀치기. 두 발로 땅을 박차며 양 돌 주먹을 정면 앞으로 힘껏 밀어냄.",
+      "여세 유지. 상체가 앞으로 크게 기운 채 밀어낸 팔의 힘을 버팀.",
+      "복귀. 양팔을 거두고 상체를 일으켜 기본 자세로 돌아옴."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/rubble-guard-body.png",
+        "label": "잔해 수호자 기본 자세",
+        "description": "잔해 수호자 본체입니다. 거대한 돌 주먹·석재 몸체·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/800-rubble-guard-boulder-roll.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/800-rubble-guard-boulder-roll.png",
+      "preview": "previews/800-rubble-guard-boulder-roll.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        64
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/800-rubble-guard-boulder-roll.png"
+    }
+  },
+  {
+    "id": "801-rail-ravager-l-charge",
+    "name": "철로 약탈자 · L자 철로 돌진·90도 선회",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1200,
+    "sheet_size": [
+      144,
+      128
+    ],
+    "source_request_size": [
+      1152,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/bosses-elites.json · railRavager",
+      "frontend/src/enemySheetArt.js · railRavager",
+      "frontend/src/enemyMotion.js · railRavager"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/617-rail-ravager-crawl.png",
+        "label": "철로 약탈자",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "정예 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "나머지 정예 프레임 추가(basic_sheet 13종, 2026-12-10): 기본 단일 시트만으로 부족한 걷기·핵심 패턴 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "돌진 웅크림. 철갑 마디를 바짝 조여 몸체를 1px 낮추고 전면 충각에 힘을 모음.",
+      "1구간 돌진. 전면 충각을 앞으로 낮게 뻗고 철갑 몸체가 직선으로 질주함.",
+      "급제동. 전면 충각을 낮춰 제동하며 몸체가 뒤로 살짝 젖혀진 채 멈춰 섬.",
+      "90도 선회. 몸통을 측면으로 크게 비틀며 충각 방향을 급격히 꺾음.",
+      "2구간 재돌진. 꺾인 방향으로 충각을 낮추고 몸체를 밀어붙이며 재돌진함.",
+      "복귀. 속도를 줄이고 철갑 마디를 펴며 기본 자세로 돌아옴."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/rail-ravager-body.png",
+        "label": "철로 약탈자 기본 자세",
+        "description": "다리 없이 지면을 스치듯 달리는 철로 약탈자 본체입니다. 마디진 철갑 몸체·양옆 측면 가시 돌기·하단의 뾰족한 전면 충각·상단 포탑부·색·키의 기준으로 씁니다. 네 다리는 없습니다."
+      }
+    ],
+    "prompt": "prompts/801-rail-ravager-l-charge.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/801-rail-ravager-l-charge.png",
+      "preview": "previews/801-rail-ravager-l-charge.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        64
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/801-rail-ravager-l-charge.png"
+    }
+  },
+  {
+    "id": "802-plate-striker-alt-slam",
+    "name": "강판 타격자 · 좌우 교차 강판 강타",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1200,
+    "sheet_size": [
+      144,
+      128
+    ],
+    "source_request_size": [
+      1152,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/bosses-elites.json · plateStriker",
+      "frontend/src/enemySheetArt.js · plateStriker",
+      "frontend/src/enemyMotion.js · plateStriker"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/194-elite-plate-striker-sprite-animation.png",
+        "label": "강판 타격자",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "정예 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "나머지 정예 프레임 추가(basic_sheet 13종, 2026-12-10): 기본 단일 시트만으로 부족한 걷기·핵심 패턴 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "우측 예고. 오른 철판 건틀릿 주먹을 어깨 위로 높이 들어 올리고 왼팔로 균형을 잡음.",
+      "우측 강타. 상체를 오른쪽으로 기울이며 오른 철판 건틀릿 주먹을 바닥으로 강하게 내려침.",
+      "좌측 전환. 오른팔을 들어 올리는 동시에 왼 철판 건틀릿 주먹을 머리 위로 치켜듦.",
+      "좌측 강타. 상체를 왼쪽으로 기울이며 왼 철판 건틀릿 주먹을 바닥으로 힘껏 내려침.",
+      "교차 마무리. 양쪽 철판 건틀릿 주먹이 낮게 버틴 채 상체의 반동을 받아냄.",
+      "복귀. 양팔을 나란히 들어 올리며 기본 자세로 돌아옴."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/plate-striker-body.png",
+        "label": "강판 타격자 기본 자세",
+        "description": "강판 타격자 본체입니다. 양팔의 거대한 철판 건틀릿 주먹·중갑·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/802-plate-striker-alt-slam.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/802-plate-striker-alt-slam.png",
+      "preview": "previews/802-plate-striker-alt-slam.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        64
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/802-plate-striker-alt-slam.png"
+    }
+  },
+  {
+    "id": "803-spore-shepherd-poison-line",
+    "name": "포자 목자 · 독 선형 장판 시전",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1200,
+    "sheet_size": [
+      144,
+      128
+    ],
+    "source_request_size": [
+      1152,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/bosses-elites.json · sporeShepherd",
+      "frontend/src/enemySheetArt.js · sporeShepherd",
+      "frontend/src/enemyMotion.js · sporeShepherd"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/189-elite-spore-shepherd-sprite-animation.png",
+        "label": "포자 목자",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "정예 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "나머지 정예 프레임 추가(partial_sheets 3종, 2026-12-10): 기존 일부 시트에 빠진 핵심 패턴 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "포자 응축. 버섯 머리 지팡이를 머리 위로 높이 들어 올리며 몸이 1px 부풂.",
+      "정점 흔듦. 버섯 갓이 뒤로 살짝 젖혀지고 지팡이의 버섯 머리가 높이 들린 예고 자세.",
+      "지팡이 꽂기. 지팡이 끝을 정면 바닥에 힘껏 내려 짚으며 상체가 숙여짐.",
+      "장판 연결. 지팡이를 짚은 채 옆으로 짧게 훑어내며 로브 자락이 흔들림.",
+      "여운 진동. 버섯 갓이 좌우로 살짝 출렁이며 자세가 가라앉음.",
+      "복귀. 지팡이를 들어 올리고 버섯 갓을 바로 세워 기본 자세로 돌아옴."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/spore-shepherd-body.png",
+        "label": "포자 목자 기본 자세",
+        "description": "포자 목자 본체입니다. 보라색 버섯 갓·오른손의 버섯 머리 지팡이·너울거리는 누더기 로브 하단(다리 없음)·포자 장식·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/803-spore-shepherd-poison-line.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/803-spore-shepherd-poison-line.png",
+      "preview": "previews/803-spore-shepherd-poison-line.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        64
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/803-spore-shepherd-poison-line.png"
+    }
+  },
+  {
+    "id": "804-gate-marshal-gate-summon",
+    "name": "성문 원수 · 거대 성문 소환·쓰러뜨리기",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1300,
+    "sheet_size": [
+      144,
+      128
+    ],
+    "source_request_size": [
+      1152,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/bosses-elites.json · gateMarshal",
+      "frontend/src/enemySheetArt.js · gateMarshal",
+      "frontend/src/enemyMotion.js · gateMarshal"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/190-elite-gate-marshal-sprite-animation.png",
+        "label": "성문 원수",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "정예 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "나머지 정예 프레임 추가(partial_sheets 3종, 2026-12-10): 기존 일부 시트에 빠진 핵심 패턴 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "소환 준비. 왼손 철퇴를 가슴 앞으로 들어 올리고 오른손 철퇴를 뒤로 젖힘.",
+      "성문 소환. 양손 쌍철퇴를 바닥 쪽으로 강하게 내리찍듯 뻗으며 무릎을 낮춤.",
+      "호령 예고. 오른손 철퇴를 머리 위로 치켜들어 성문을 쓰러뜨릴 신호를 보냄.",
+      "전방 명령. 양손 쌍철퇴를 앞으로 크게 내리휘두르며 상체를 숙임.",
+      "여세 유지. 상체가 앞으로 기운 채 팔을 뻗어 쓰러지는 충격을 지켜봄.",
+      "복귀. 양손 쌍철퇴를 몸 옆으로 거두며 기본 자세로 돌아옴."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/gate-marshal-body.png",
+        "label": "성문 원수 기본 자세",
+        "description": "성문 원수 본체입니다. 맨머리(투구 없음)·거대한 어깨 갑옷 판·양손에 하나씩 쥔 쌍철퇴·중갑·색·키의 기준으로 씁니다. 대방패는 없습니다."
+      }
+    ],
+    "prompt": "prompts/804-gate-marshal-gate-summon.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/804-gate-marshal-gate-summon.png",
+      "preview": "previews/804-gate-marshal-gate-summon.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        64
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/804-gate-marshal-gate-summon.png"
+    }
+  },
+  {
+    "id": "805-mortar-hermit-ricochet-fire",
+    "name": "박격포 소라 · 도탄 연쇄 포격 발사",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1100,
+    "sheet_size": [
+      144,
+      128
+    ],
+    "source_request_size": [
+      1152,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/bosses-elites.json · mortarHermit",
+      "frontend/src/enemySheetArt.js · mortarHermit",
+      "frontend/src/enemyMotion.js · mortarHermit"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/193-elite-mortar-hermit-sprite-animation.png",
+        "label": "박격포 소라",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "정예 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "나머지 정예 프레임 추가(partial_sheets 3종, 2026-12-10): 기존 일부 시트에 빠진 핵심 패턴 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "다리 고정. 여러 다리를 바닥에 단단히 짚고 등껍질을 낮게 고정함.",
+      "각도 조준. 등껍질을 살짝 뒤로 기울여 위쪽 박격포 포신을 높게 세움.",
+      "장전 압축. 포신이 껍질 안쪽으로 짧게 눌리며 발사 직전의 압력을 모음.",
+      "발사 반동. 강한 반동으로 포신과 등껍질이 뒤로 크게 밀리며 다리가 버팀.",
+      "흔들림 감쇠. 껍질이 앞뒤로 짧게 출렁이며 포신이 원래 길이로 복원됨.",
+      "복귀. 등껍질 각도와 다리를 정리해 기본 자세로 돌아옴."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/mortar-hermit-body.png",
+        "label": "박격포 소라 기본 자세",
+        "description": "박격포 소라 본체입니다. 등껍질·위쪽 박격포 포신·다리·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/805-mortar-hermit-ricochet-fire.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/805-mortar-hermit-ricochet-fire.png",
+      "preview": "previews/805-mortar-hermit-ricochet-fire.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        64
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/805-mortar-hermit-ricochet-fire.png"
+    }
+  },
+  {
+    "id": "806-pendulum-walk",
+    "name": "진자 파수병 · 걷기 루프",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 720,
+    "sheet_size": [
+      144,
+      128
+    ],
+    "source_request_size": [
+      1152,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/monsters.json · pendulum",
+      "frontend/src/enemySheetArt.js · pendulum",
+      "frontend/src/enemyMotion.js · pendulum"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/203-pendulum-attack.png",
+        "label": "진자 파수병 (도끼 분리 몸체)",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "일반 몬스터 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "1프레임 정적 일반 몬스터 5종(static_only, 2026-12-10): 걷기·이동 루프와 핵심 패턴 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "왼발이 앞으로 나가며 왼쪽 어깨와 방패가 살짝 앞으로 나오고 주먹 쥔 오른손은 1~2px 범위에서 낮아짐.",
+      "양발이 모이며 몸통이 1px 올라가고 방패와 주먹 쥔 오른손이 중앙 높이로 모이는 통과 자세.",
+      "오른발이 앞으로 나가며 오른쪽 어깨가 살짝 앞으로 나오고 방패가 반대로 살짝 당겨짐(오른손 주먹은 1~2px 이동).",
+      "오른발이 체중을 받으며 몸이 1px 낮아지고 양어깨와 방패가 묵직하게 가라앉음.",
+      "양발이 모이며 몸통이 1px 올라가고 주먹 쥔 오른손이 1px 들리는 통과 자세.",
+      "왼발을 내디딜 준비를 하며 어깨·방패·오른손 주먹이 1번으로 자연스럽게 이어짐."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/pendulum-attack-body-8x.png",
+        "label": "진자 파수병 도끼 없는 몸체",
+        "description": "진자 파수병 본체(도끼 제외)입니다. 갑옷·왼팔 방패·도끼를 쥘 주먹 쥔 오른손·어깨·색·키의 기준으로 씁니다. 도끼를 지운 몸통 가운데 어두운 빈 자리는 갑옷으로 자연스럽게 채웁니다."
+      }
+    ],
+    "prompt": "prompts/806-pendulum-walk.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "integration_notes": [
+      "대기, 걷기, 예고, 휘두르기, 회복에서 모두 이미 연결된 355-pendulum-axe(32x96) 도끼를 손 위치에 맞춰 코드로 겹쳐 그리기",
+      "프레임별 도끼를 쥔 손 좌표를 기록해 도끼 자루를 맞추기",
+      "도끼가 그려진 203-pendulum.png를 더는 쓰지 않기"
+    ],
+    "processing": {
+      "output": "processed/806-pendulum-walk.png",
+      "preview": "previews/806-pendulum-walk.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        64
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/806-pendulum-walk.png"
+    }
+  },
+  {
+    "id": "807-pendulum-axe-sweep",
+    "name": "진자 파수병 · 도끼 휘두르기 몸동작",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1800,
+    "sheet_size": [
+      144,
+      128
+    ],
+    "source_request_size": [
+      1152,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/monsters.json · pendulum",
+      "frontend/src/enemySheetArt.js · pendulum",
+      "frontend/src/enemyMotion.js · pendulum"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/203-pendulum-attack.png",
+        "label": "진자 파수병 (도끼 분리 몸체)",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "일반 몬스터 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "1프레임 정적 일반 몬스터 5종(static_only, 2026-12-10): 걷기·이동 루프와 핵심 패턴 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "예고. 두 다리를 넓게 벌리고 주먹 쥔 오른손을 한쪽으로 당김(도끼·자루·날은 그리지 않음).",
+      "최대 비틀기. 상체를 한쪽 끝까지 최대로 비틀어 주먹 쥔 손과 어깨에 힘을 모음.",
+      "휘두르기 시작. 허리를 강하게 돌리며 주먹 쥔 오른손이 앞쪽 240도 호를 향해 빠르게 나감(왼팔 방패로 균형 유지).",
+      "휘두르기 끝. 상체가 따라 돌며 주먹 쥔 손이 반대쪽 끝까지 크게 넘어감(궤적·도끼는 그리지 않음).",
+      "회복 멈춤. 무게에 끌려 어깨가 기울어진 채 잠시 멈춰 반동을 버팀.",
+      "복귀. 상체와 방패, 주먹 쥔 오른손을 거두며 기본 대기 자세로 돌아옴."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/pendulum-attack-body-8x.png",
+        "label": "진자 파수병 도끼 없는 몸체",
+        "description": "진자 파수병 본체(도끼 제외)입니다. 갑옷·왼팔 방패·도끼를 쥘 주먹 쥔 오른손·어깨·색·키의 기준으로 씁니다. 도끼를 지운 몸통 가운데 어두운 빈 자리는 갑옷으로 자연스럽게 채웁니다."
+      }
+    ],
+    "prompt": "prompts/807-pendulum-axe-sweep.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "integration_notes": [
+      "실제 공격 타이밍: 예고 300ms(0.3초) / 휘두르기 550ms(0.55초, 240도) / 회복 950ms(0.95초), 합계 1800ms",
+      "대기, 걷기, 예고, 휘두르기, 회복에서 모두 이미 연결된 355-pendulum-axe(32x96) 도끼를 손 위치에 맞춰 코드로 겹쳐 그리기",
+      "프레임별 도끼를 쥔 손 좌표를 기록해 도끼 자루를 맞추기 (좌우 반대 방향 공격은 코드에서 반전)",
+      "도끼가 그려진 203-pendulum.png를 더는 쓰지 않기"
+    ],
+    "processing": {
+      "output": "processed/807-pendulum-axe-sweep.png",
+      "preview": "previews/807-pendulum-axe-sweep.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        64
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/807-pendulum-axe-sweep.png"
+    }
+  },
+  {
+    "id": "808-clockhand-walk",
+    "name": "태엽 시침병 · 태엽 걸음 루프",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 720,
+    "sheet_size": [
+      144,
+      128
+    ],
+    "source_request_size": [
+      1152,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/monsters.json · clockhand",
+      "frontend/src/enemySheetArt.js · clockhand",
+      "frontend/src/enemyMotion.js · clockhand"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/204-clockhand-attack.png",
+        "label": "태엽 시침병 (바늘 분리 몸체)",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "일반 몬스터 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "1프레임 정적 일반 몬스터 5종(static_only, 2026-12-10): 걷기·이동 루프와 핵심 패턴 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "왼발을 째깍 내디디며 왼쪽 어깨와 빈 왼팔이 앞으로 나오고 주먹 쥔 오른손은 1~2px 범위에서 뒤로 물러남.",
+      "양발이 모이며 머리 위 태엽 열쇠가 한 칸 돌아가고 몸이 1px 올라감(주먹 쥔 오른손은 중앙 높이 유지).",
+      "오른발을 째깍 내디디며 오른쪽 어깨와 주먹 쥔 오른손이 1~2px 앞으로 나옴.",
+      "오른발이 지면을 짚으며 몸이 1px 낮아지고 머리 위 태엽이 잠깐 멈춤.",
+      "양발이 모이며 머리 위 태엽 열쇠가 다시 한 칸 돌아가며 몸이 1px 올라감.",
+      "왼발을 내디딜 각도로 정렬하며 1번으로 자연스럽게 이어짐."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/clockhand-attack-body-8x.png",
+        "label": "태엽 시침병 바늘 없는 몸체",
+        "description": "태엽 시침병 본체(바늘 칼날 제외)입니다. 머리 위 태엽 열쇠·갑옷 몸체·무기를 쥘 주먹 쥔 오른손·빈 왼손·다리·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/808-clockhand-walk.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "integration_notes": [
+      "대기, 걷기, 예고, 공격, 회복에서 모두 이미 연결된 356-clockhand-sword를 오른손 위치에 맞춰 코드로 겹쳐 그리기",
+      "프레임별 무기를 쥔 오른손 좌표를 기록해 356-clockhand-sword 손잡이를 맞추기",
+      "바늘 칼날이 그려진 204-clockhand.png 대신 바늘 없는 몸체 시트를 기본으로 사용"
+    ],
+    "processing": {
+      "output": "processed/808-clockhand-walk.png",
+      "preview": "previews/808-clockhand-walk.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        64
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/808-clockhand-walk.png"
+    }
+  },
+  {
+    "id": "809-clockhand-tick-slash",
+    "name": "태엽 시침병 · 태엽 감기·3박자 째깍 절단",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1200,
+    "sheet_size": [
+      144,
+      128
+    ],
+    "source_request_size": [
+      1152,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/monsters.json · clockhand",
+      "frontend/src/enemySheetArt.js · clockhand",
+      "frontend/src/enemyMotion.js · clockhand"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/204-clockhand-attack.png",
+        "label": "태엽 시침병 (바늘 분리 몸체)",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "일반 몬스터 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "1프레임 정적 일반 몬스터 5종(static_only, 2026-12-10): 걷기·이동 루프와 핵심 패턴 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "태엽 감기. 몸을 살짝 웅크리고 주먹 쥔 오른손을 위쪽으로 당기며 머리 위 태엽 열쇠를 감음.",
+      "1박자 절단 자세. 주먹 쥔 오른손을 전방 아래로 날카롭게 째깍 뻗어 첫 번째 휘두르기 자세를 취함.",
+      "2박자 회전 자세. 상체를 급회전시켜 주먹 쥔 오른손을 반대 대각으로 당겨 두 번째 휘두르기 자세를 취함.",
+      "3박자 마무리 자세. 허리를 틀어 주먹 쥔 오른손을 정면 가로 방향으로 강하게 넘김(바늘 칼날은 그리지 않음).",
+      "반동 정지. 뻗은 오른팔과 주먹이 반동으로 살짝 떨리며 머리 위 태엽이 풀리는 자세.",
+      "복귀. 주먹 쥔 오른손을 기본 위치로 내리고 대기 자세로 돌아옴."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/clockhand-attack-body-8x.png",
+        "label": "태엽 시침병 바늘 없는 몸체",
+        "description": "태엽 시침병 본체(바늘 칼날 제외)입니다. 머리 위 태엽 열쇠·갑옷 몸체·무기를 쥘 주먹 쥔 오른손·빈 왼손·다리·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/809-clockhand-tick-slash.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "integration_notes": [
+      "대기, 걷기, 예고, 공격, 회복에서 모두 이미 연결된 356-clockhand-sword를 오른손 위치에 맞춰 코드로 겹쳐 그리기",
+      "프레임별 무기를 쥔 오른손 좌표를 기록해 356-clockhand-sword 손잡이를 맞추기 (반대 방향 공격은 코드에서 반전)",
+      "바늘 칼날이 그려진 204-clockhand.png 대신 바늘 없는 몸체 시트를 기본으로 사용"
+    ],
+    "processing": {
+      "output": "processed/809-clockhand-tick-slash.png",
+      "preview": "previews/809-clockhand-tick-slash.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        64
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/809-clockhand-tick-slash.png"
+    }
+  },
+  {
+    "id": "810-bellows-walk",
+    "name": "불씨 풀무병 · 걷기 루프",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 720,
+    "sheet_size": [
+      144,
+      128
+    ],
+    "source_request_size": [
+      1152,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/monsters.json · bellows",
+      "frontend/src/enemySheetArt.js · bellows",
+      "frontend/src/enemyMotion.js · bellows"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/206-bellows.png",
+        "label": "불씨 풀무병",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "일반 몬스터 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "1프레임 정적 일반 몬스터 5종(static_only, 2026-12-10): 걷기·이동 루프와 핵심 패턴 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "왼발이 앞으로 나가며 상체가 살짝 들려 숨을 들이쉼.",
+      "양발이 모이며 몸이 1px 올라가고 투구 꼭대기 불씨가 은은하게 밝아짐.",
+      "오른발이 앞으로 나가며 상체가 살짝 눌려 투구 끝에서 작은 불씨가 흔들림.",
+      "오른발이 체중을 받으며 몸이 1px 낮아짐.",
+      "양발이 모이며 어깨를 펴고 몸이 1px 올라감.",
+      "왼발을 내디딜 준비를 하며 1번으로 자연스럽게 이어짐."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/bellows-body.png",
+        "label": "불씨 풀무병 기본 자세",
+        "description": "불씨 풀무병 본체입니다. 앞치마 갑옷 몸체·뾰족한 굴뚝 투구와 꼭대기 불씨·양팔·다리·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/810-bellows-walk.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/810-bellows-walk.png",
+      "preview": "previews/810-bellows-walk.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        64
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/810-bellows-walk.png"
+    }
+  },
+  {
+    "id": "811-bellows-flame-blast",
+    "name": "불씨 풀무병 · 바람 흡입·화염 부채꼴 분사",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1200,
+    "sheet_size": [
+      144,
+      128
+    ],
+    "source_request_size": [
+      1152,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/monsters.json · bellows",
+      "frontend/src/enemySheetArt.js · bellows",
+      "frontend/src/enemyMotion.js · bellows"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/206-bellows.png",
+        "label": "불씨 풀무병",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "일반 몬스터 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "1프레임 정적 일반 몬스터 5종(static_only, 2026-12-10): 걷기·이동 루프와 핵심 패턴 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "흡입 시작. 다리를 넓게 벌리고 상체를 뒤로 젖히며 양팔을 벌려 크게 숨을 들이쉼.",
+      "최대 충전. 가슴과 어깨가 부풀어 오르고 투구 꼭대기 불씨가 밝은 주황빛으로 달아오름.",
+      "압축 발사. 상체를 앞으로 힘껏 숙이며 투구 꼭대기 화구에서 전방으로 분사 시작.",
+      "최대 분사 반동. 분사 반동으로 상체가 뒤로 살짝 밀리며 두 발로 강하게 버팀.",
+      "배기 여진. 상체를 숙인 상태에서 투구 끝 불씨가 짧게 흔들림.",
+      "복귀. 상체를 세우고 다리를 모아 기본 자세로 돌아옴."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/bellows-body.png",
+        "label": "불씨 풀무병 기본 자세",
+        "description": "불씨 풀무병 본체입니다. 앞치마 갑옷 몸체·뾰족한 굴뚝 투구와 꼭대기 불씨·양팔·다리·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/811-bellows-flame-blast.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/811-bellows-flame-blast.png",
+      "preview": "previews/811-bellows-flame-blast.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        64
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/811-bellows-flame-blast.png"
+    }
+  },
+  {
+    "id": "812-galewing-fly-loop",
+    "name": "돌풍 날개충 · 비행 날갯짓 루프",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 720,
+    "sheet_size": [
+      144,
+      128
+    ],
+    "source_request_size": [
+      1152,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/monsters.json · galewing",
+      "frontend/src/enemySheetArt.js · galewing",
+      "frontend/src/enemyMotion.js · galewing"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/211-galewing.png",
+        "label": "돌풍 날개충",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "일반 몬스터 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "1프레임 정적 일반 몬스터 5종(static_only, 2026-12-10): 걷기·이동 루프와 핵심 패턴 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "양쪽 날개를 위쪽 끝까지 높이 들어 올리며 몸이 1px 낮아짐.",
+      "날개를 아래로 강하게 내려치기 시작하며 몸이 올라갈 준비를 함.",
+      "날개가 수평 아래로 펼쳐지며 양력을 받아 몸이 1px 위로 뜸.",
+      "날개 끝이 가장 아래쪽을 지나며 복부가 살짝 올라감.",
+      "날개를 접듯이 다시 위로 끌어올리기 시작함.",
+      "날개가 위쪽 정점 직전까지 올라오며 1번으로 자연스럽게 이어짐."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/galewing-body.png",
+        "label": "돌풍 날개충 기본 자세",
+        "description": "돌풍 날개충 본체입니다. 곤충 몸체·양쪽 앞뒤 날개·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/812-galewing-fly-loop.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/812-galewing-fly-loop.png",
+      "preview": "previews/812-galewing-fly-loop.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        64
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/812-galewing-fly-loop.png"
+    }
+  },
+  {
+    "id": "813-galewing-crosswind-slash",
+    "name": "돌풍 날개충 · 횡풍 전개·교차 칼바람 베기",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1100,
+    "sheet_size": [
+      144,
+      128
+    ],
+    "source_request_size": [
+      1152,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/monsters.json · galewing",
+      "frontend/src/enemySheetArt.js · galewing",
+      "frontend/src/enemyMotion.js · galewing"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/211-galewing.png",
+        "label": "돌풍 날개충",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "일반 몬스터 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "1프레임 정적 일반 몬스터 5종(static_only, 2026-12-10): 걷기·이동 루프와 핵심 패턴 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "기류 모으기. 몸을 뒤로 젖히며 양쪽 날개를 넓게 펼쳐 바람을 모음.",
+      "날개 긴장. 날개 가장자리가 날카롭게 세워지고 몸이 살짝 떨림.",
+      "강풍 전개. 양쪽 날개를 앞으로 힘차게 교차시키며 첫 바람을 밀어냄.",
+      "교차 베기 절정. 두 날개가 전방에서 X자로 강하게 스치며 반동으로 몸이 뒤로 뜸.",
+      "날개 펼침 반동. 교차했던 날개가 바깥쪽으로 빠르게 튕겨 나감.",
+      "복귀. 날개 각도와 몸 높이를 정리해 기본 비행 자세로 돌아옴."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/galewing-body.png",
+        "label": "돌풍 날개충 기본 자세",
+        "description": "돌풍 날개충 본체입니다. 곤충 몸체·양쪽 앞뒤 날개·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/813-galewing-crosswind-slash.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/813-galewing-crosswind-slash.png",
+      "preview": "previews/813-galewing-crosswind-slash.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        64
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/813-galewing-crosswind-slash.png"
+    }
+  },
+  {
+    "id": "814-rail-crawler-crawl-loop",
+    "name": "선로 절지충 · 다리 기어가기 루프",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      48,
+      48
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 720,
+    "sheet_size": [
+      144,
+      96
+    ],
+    "source_request_size": [
+      1152,
+      768
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/monsters.json · railCrawler",
+      "frontend/src/enemySheetArt.js · railCrawler",
+      "frontend/src/enemyMotion.js · railCrawler"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/427-rail-crawler-redraw.png",
+        "label": "선로 절지충",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "일반 몬스터 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "1프레임 정적 일반 몬스터 5종(static_only, 2026-12-10): 걷기·이동 루프와 핵심 패턴 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "왼쪽 앞다리와 오른쪽 뒷다리가 앞으로 뻗으며 머리가 살짝 왼쪽으로 기욺.",
+      "중간 다리들이 지면을 밀며 등껍질 마디가 앞으로 미세하게 미끄러짐.",
+      "오른쪽 앞다리와 왼쪽 뒷다리가 앞으로 뻗으며 머리가 오른쪽으로 기욺.",
+      "반대편 중간 다리들이 지면을 밀며 몸통이 안정적으로 전진함.",
+      "앞쪽 다리들이 다시 접히며 다음 걸음을 준비함.",
+      "마디가 중앙선으로 정렬되며 1번으로 자연스럽게 이어짐."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/rail-crawler-body.png",
+        "label": "선로 절지충 기본 자세",
+        "description": "선로 절지충 본체입니다. 철갑 머리·마디 등껍질·절지 다리·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/814-rail-crawler-crawl-loop.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/814-rail-crawler-crawl-loop.png",
+      "preview": "previews/814-rail-crawler-crawl-loop.gif",
+      "frame_size": [
+        48,
+        48
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        48
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/814-rail-crawler-crawl-loop.png"
+    }
+  },
+  {
+    "id": "815-rail-crawler-rail-dash-coil",
+    "name": "선로 절지충 · 직선 질주·웅크림·옆구리 폭발",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      48,
+      48
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1200,
+    "sheet_size": [
+      144,
+      96
+    ],
+    "source_request_size": [
+      1152,
+      768
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/monsters.json · railCrawler",
+      "frontend/src/enemySheetArt.js · railCrawler",
+      "frontend/src/enemyMotion.js · railCrawler"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/427-rail-crawler-redraw.png",
+        "label": "선로 절지충",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "일반 몬스터 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "1프레임 정적 일반 몬스터 5종(static_only, 2026-12-10): 걷기·이동 루프와 핵심 패턴 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "질주 예고. 다리를 바짝 오므리고 철갑 머리를 낮게 숙여 전방으로 힘을 모음.",
+      "고속 질주. 몸통을 길게 펴고 다리를 빠르게 저으며 앞쪽으로 돌진하는 자세.",
+      "급제동 웅크림. 멈추면서 등껍질을 둥글게 말아 웅크리고 약점 이음새가 드러남.",
+      "웅크림 유지. 낮게 웅크린 채 몸통 마디가 짧게 떨리며 다음 방출을 준비함.",
+      "옆구리 방출. 등껍질 옆구리 틈을 바깥으로 활짝 열며 압력을 터뜨리는 자세.",
+      "복귀. 등껍질과 다리를 천천히 펴며 기본 자세로 돌아옴."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/rail-crawler-body.png",
+        "label": "선로 절지충 기본 자세",
+        "description": "선로 절지충 본체입니다. 철갑 머리·마디 등껍질·절지 다리·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/815-rail-crawler-rail-dash-coil.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/815-rail-crawler-rail-dash-coil.png",
+      "preview": "previews/815-rail-crawler-rail-dash-coil.gif",
+      "frame_size": [
+        48,
+        48
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        48
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/815-rail-crawler-rail-dash-coil.png"
+    }
+  },
+  {
+    "id": "816-stake-pulse",
+    "name": "사슬 말뚝 · 박힘·사슬 장력 진동 루프",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      30,
+      38
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 640,
+    "sheet_size": [
+      60,
+      76
+    ],
+    "source_request_size": [
+      480,
+      608
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/monsters.json · stake",
+      "frontend/src/enemySheetArt.js · stake",
+      "frontend/src/enemyMotion.js · stake"
+    ],
+    "reference_subjects": [
+      {
+        "path": "stake.png",
+        "label": "사슬 말뚝",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "몬스터 파츠 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "1프레임 정적 몬스터 파츠 5종(static_only, 2026-12-10): 소환·설치 파츠의 핵심 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "기본 직립. 말뚝이 지면에 단단히 박혀 있고 상단 못 머리가 수평을 유지함.",
+      "장력 당김. 사슬이 당기는 힘에 말뚝 상단과 못 머리가 한쪽으로 미세하게 기욺.",
+      "반동 진동. 말뚝이 반대쪽으로 미세하게 튕기며 못 머리가 흔들림.",
+      "안정 복귀. 진동이 잦아들며 1번 기본 직립 자세로 자연스럽게 이어짐."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/stake-part.png",
+        "label": "사슬 말뚝 기본 형태",
+        "description": "사슬 간수가 박는 사슬 말뚝 파츠입니다. 금속 말뚝·상단 둥근 못 머리·색·크기의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/816-stake-pulse.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/816-stake-pulse.png",
+      "preview": "previews/816-stake-pulse.gif",
+      "frame_size": [
+        30,
+        38
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        120,
+        38
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/816-stake-pulse.png"
+    }
+  },
+  {
+    "id": "817-rootlet-pulse",
+    "name": "작은 뿌리 매듭 · 맥동·뿌리 보호 루프",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      32,
+      40
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 640,
+    "sheet_size": [
+      64,
+      80
+    ],
+    "source_request_size": [
+      512,
+      640
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/monsters.json · rootlet",
+      "frontend/src/enemySheetArt.js · rootlet",
+      "frontend/src/enemyMotion.js · rootlet"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/210-rootlet.png",
+        "label": "작은 뿌리 매듭",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "몬스터 파츠 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "1프레임 정적 몬스터 파츠 5종(static_only, 2026-12-10): 소환·설치 파츠의 핵심 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "기본 수축. 얽힌 뿌리 매듭이 단단히 뭉쳐 있는 상태.",
+      "팽창 시작. 뿌리 가닥들이 바깥으로 살짝 벌어지며 틈이 열림.",
+      "최대 맥동. 매듭 전체가 1px 부풀고 위쪽 뿌리 끝이 미세하게 들림.",
+      "수축 복귀. 뿌리가 다시 안쪽으로 조여지며 1번으로 자연스럽게 이어짐."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/rootlet-part.png",
+        "label": "작은 뿌리 매듭 기본 형태",
+        "description": "결속 뿌리목의 작은 뿌리 매듭 파츠입니다. 얽힌 뿌리 덩어리·색·크기의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/817-rootlet-pulse.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/817-rootlet-pulse.png",
+      "preview": "previews/817-rootlet-pulse.gif",
+      "frame_size": [
+        32,
+        40
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        128,
+        40
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/817-rootlet-pulse.png"
+    }
+  },
+  {
+    "id": "818-sabre-blade-vibrate",
+    "name": "꽂힌 사브르 · 지면 꽂힘·공명 진동 루프",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      32,
+      42
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 640,
+    "sheet_size": [
+      64,
+      84
+    ],
+    "source_request_size": [
+      512,
+      672
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/monsters.json · sabreBlade",
+      "frontend/src/enemySheetArt.js · sabreBlade",
+      "frontend/src/enemyMotion.js · sabreBlade"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/711-sabre-blade.png",
+        "label": "꽂힌 사브르",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "몬스터 파츠 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "1프레임 정적 몬스터 파츠 5종(static_only, 2026-12-10): 소환·설치 파츠의 핵심 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "기본 정지. 사브르가 지면에 비스듬히 꽂혀 있고 칼날이 또렷함.",
+      "공명 진동 좌. 손잡이 쪽이 왼쪽으로 1px 미세하게 떨리며 칼날에 하이라이트가 번뜩임.",
+      "공명 진동 우. 손잡이 쪽이 오른쪽으로 1px 미세하게 떨리며 공명이 정점에 이름.",
+      "진동 감쇠. 칼날 빛이 가라앉고 1번 자세로 자연스럽게 이어짐."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/sabre-blade-part.png",
+        "label": "꽂힌 사브르 기본 형태",
+        "description": "사브르 파수꾼이 지면에 꽂는 사브르 파츠입니다. 칼날·손잡이·코등이·색·크기의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/818-sabre-blade-vibrate.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/818-sabre-blade-vibrate.png",
+      "preview": "previews/818-sabre-blade-vibrate.gif",
+      "frame_size": [
+        32,
+        42
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        128,
+        42
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/818-sabre-blade-vibrate.png"
+    }
+  },
+  {
+    "id": "819-marshal-gate-slam",
+    "name": "거대 성문 · 소환 기립·전방 쓰러짐",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1000,
+    "sheet_size": [
+      192,
+      128
+    ],
+    "source_request_size": [
+      1152,
+      768
+    ],
+    "source_scale": 6,
+    "sources": [
+      "docs/art-catalog/monsters.json · marshalGate",
+      "frontend/src/enemySheetArt.js · marshalGate",
+      "frontend/src/enemyMotion.js · marshalGate"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/712-marshal-gate.png",
+        "label": "거대 성문",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "몬스터 파츠 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "1프레임 정적 몬스터 파츠 5종(static_only, 2026-12-10): 소환·설치 파츠의 핵심 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "기립 대기. 거대 성문이 지면에 수직으로 우뚝 서서 묵직하게 버팀.",
+      "뒤로 젖힘. 쓰러지기 직전 성문 상단이 뒤로 살짝 기울며 무게중심이 흔들림.",
+      "전방 기울기 시작. 성문이 앞쪽을 향해 천천히 넘어가기 시작함.",
+      "낙하 가속. 성문이 크게 앞쪽으로 기울어지며 윗면이 정면을 향해 내려옴.",
+      "지면 강타. 성문이 바닥에 완전히 엎어지며 강한 충격으로 미세하게 눌림.",
+      "충격 안정. 쓰러진 성문이 반동을 멈추고 바닥에 평평하게 안착함."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/marshal-gate-part.png",
+        "label": "거대 성문 기본 형태",
+        "description": "성문 원수가 소환하는 거대 성문 파츠입니다. 철제 성문 틀·문짝·장식·색·크기의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/819-marshal-gate-slam.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/819-marshal-gate-slam.png",
+      "preview": "previews/819-marshal-gate-slam.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        64
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/819-marshal-gate-slam.png"
+    }
+  },
+  {
+    "id": "820-rubble-wall-drop",
+    "name": "잔해 벽 · 낙하 안착·균열 진동",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      48,
+      48
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 680,
+    "sheet_size": [
+      96,
+      96
+    ],
+    "source_request_size": [
+      768,
+      768
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/monsters.json · rubbleWall",
+      "frontend/src/enemySheetArt.js · rubbleWall",
+      "frontend/src/enemyMotion.js · rubbleWall"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/713-rubble-wall.png",
+        "label": "잔해 벽",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "몬스터 파츠 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "1프레임 정적 몬스터 파츠 5종(static_only, 2026-12-10): 소환·설치 파츠의 핵심 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "낙하 직전. 잔해 벽 덩어리가 살짝 뜬 채 아래로 떨어지는 자세.",
+      "지면 충돌. 바닥에 강하게 부딪히며 돌벽이 위아래로 1~2px 납작하게 눌림.",
+      "반동 균열. 충격 반동으로 윗돌 몇 개가 미세하게 들썩이며 균열이 또렷해짐.",
+      "완전 안착. 돌무더기가 제자리에 단단히 가라앉아 기본 벽 형태로 고정됨."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/rubble-wall-part.png",
+        "label": "잔해 벽 기본 형태",
+        "description": "잔해 수호자가 떨어뜨리는 잔해 벽 파츠입니다. 돌무더기 벽체·균열·색·크기의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/820-rubble-wall-drop.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/820-rubble-wall-drop.png",
+      "preview": "previews/820-rubble-wall-drop.gif",
+      "frame_size": [
+        48,
+        48
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        192,
+        48
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/820-rubble-wall-drop.png"
+    }
+  },
+  {
+    "id": "821-spinner-orbit-slash",
+    "name": "회전 검사 · 회전 검 궤도 가속 루프",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      40,
+      48
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 720,
+    "sheet_size": [
+      120,
+      96
+    ],
+    "source_request_size": [
+      960,
+      768
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/monsters.json · spinner",
+      "frontend/src/enemySheetArt.js · spinner",
+      "frontend/src/enemyMotion.js · spinner"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/136-spinner-sprite-animation.png",
+        "label": "회전 검사",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "일반 몬스터 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "일반 몬스터 29종(basic_sheet, 2026-12-10): 기본 3프레임 시트만으로 부족한 핵심 공격·행동 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "중심 낮춤. 무릎을 살짝 굽히고 오른 어깨를 앞으로 내밀어 궤도 회전 박자를 잡음.",
+      "상체 선회 우. 상체를 오른쪽으로 비틀며 빈손 양팔로 회전 반동을 끌어당기듯 자세를 잡음.",
+      "정면 가속. 양팔을 몸에 가까이 당기며 회전 속도를 높이는 통과 자세.",
+      "상체 선회 좌. 상체를 왼쪽으로 비틀며 반대쪽 궤도를 밀어냄.",
+      "균형 버팀. 두 발로 단단히 버티며 어깨 반동을 흡수함.",
+      "박자 연결. 상체가 정면으로 돌아오며 1번으로 자연스럽게 이어짐."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/spinner-body.png",
+        "label": "회전 검사 기본 자세",
+        "description": "회전 검사 본체입니다. 갑옷·투구·어깨·다리·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/821-spinner-orbit-slash.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/821-spinner-orbit-slash.png",
+      "preview": "previews/821-spinner-orbit-slash.gif",
+      "frame_size": [
+        40,
+        48
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        240,
+        48
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/821-spinner-orbit-slash.png"
+    }
+  },
+  {
+    "id": "822-charger-charge-dash",
+    "name": "돌격수 · 돌진 준비·가속 돌격",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      52,
+      68
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1000,
+    "sheet_size": [
+      156,
+      136
+    ],
+    "source_request_size": [
+      1248,
+      1088
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/monsters.json · charger",
+      "frontend/src/enemySheetArt.js · charger",
+      "frontend/src/enemyMotion.js · charger"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/137-charger-sprite-animation.png",
+        "label": "돌격수",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "일반 몬스터 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "일반 몬스터 29종(basic_sheet, 2026-12-10): 기본 3프레임 시트만으로 부족한 핵심 공격·행동 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "발 구르기 예고. 앞발로 땅을 긁으며 머리와 뿔을 낮게 숙임.",
+      "최대 웅크림. 네 다리에 힘을 모아 몸통이 뒤로 살짝 물러나며 뿔을 정면으로 겨눔.",
+      "폭발 출발. 뒷다리를 강하게 차며 몸통을 길게 뻗어 앞으로 튀어나감.",
+      "최고속 돌진. 머리를 바짝 낮추고 네 다리가 빠르게 교차하는 고속 돌격 자세.",
+      "급감속 제동. 앞다리를 뻗어 바닥을 버티며 상체가 뒤로 살짝 들림.",
+      "복귀. 뿔을 들고 네 다리를 정리해 기본 자세로 돌아옴."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/charger-body.png",
+        "label": "돌격수 기본 자세",
+        "description": "돌격수 본체입니다. 무거운 뿔·등판 갑옷·네 다리·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/822-charger-charge-dash.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/822-charger-charge-dash.png",
+      "preview": "previews/822-charger-charge-dash.gif",
+      "frame_size": [
+        52,
+        68
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        312,
+        68
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/822-charger-charge-dash.png"
+    }
+  },
+  {
+    "id": "823-stalker-sprint-lunge",
+    "name": "추적자 · 가속 질주·덮치기 루프",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      72,
+      68
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 720,
+    "sheet_size": [
+      216,
+      136
+    ],
+    "source_request_size": [
+      1296,
+      816
+    ],
+    "source_scale": 6,
+    "sources": [
+      "docs/art-catalog/monsters.json · stalker",
+      "frontend/src/enemySheetArt.js · stalker",
+      "frontend/src/enemyMotion.js · stalker"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/135-stalker-sprite-animation.png",
+        "label": "추적자",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "일반 몬스터 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "일반 몬스터 29종(basic_sheet, 2026-12-10): 기본 3프레임 시트만으로 부족한 핵심 공격·행동 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "다리 오므림. 네 개의 낫 다리를 몸 쪽으로 오므리며 낮게 웅크려 가속 준비.",
+      "추진 도약. 뒤쪽 낫 다리로 강하게 차고 앞쪽 낫 다리를 전방으로 뻗음.",
+      "최대 신장. 마디진 몸통과 꼬리가 길게 펴지며 빠르게 미끄러지듯 전진하는 자세.",
+      "덮치기 스윙. 앞쪽 낫 다리를 안쪽으로 크게 휘두르며 덮치는 동작.",
+      "탄력 회수. 몸통과 꼬리를 다시 오므리며 추진 반동을 흡수함.",
+      "재가속 연결. 네 다리를 다시 모으며 1번으로 자연스럽게 이어짐."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/stalker-body.png",
+        "label": "추적자 기본 자세",
+        "description": "추적자 본체입니다. 마디진 몸통·뾰족한 꼬리·네 개의 낫 모양 다리·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/823-stalker-sprint-lunge.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/823-stalker-sprint-lunge.png",
+      "preview": "previews/823-stalker-sprint-lunge.gif",
+      "frame_size": [
+        72,
+        68
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        432,
+        68
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/823-stalker-sprint-lunge.png"
+    }
+  },
+  {
+    "id": "824-bomber-fuse-swell",
+    "name": "자폭병 · 도화선 점화·폭발 직전 팽창",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      52,
+      52
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 900,
+    "sheet_size": [
+      156,
+      104
+    ],
+    "source_request_size": [
+      1248,
+      832
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/monsters.json · bomber",
+      "frontend/src/enemySheetArt.js · bomber",
+      "frontend/src/enemyMotion.js · bomber"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/138-bomber-sprite-animation.png",
+        "label": "자폭병",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "일반 몬스터 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "일반 몬스터 29종(basic_sheet, 2026-12-10): 기본 3프레임 시트만으로 부족한 핵심 공격·행동 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "도화선 점화. 움직임을 멈추고 머리 위 도화선 불꽃이 크게 튀어 오름.",
+      "압력 축적. 폭탄 몸체가 둥글게 부풀며 하단 받침 돌기가 지면을 누름.",
+      "1차 팽창. 몸체가 눈에 띄게 커지고 도화선이 짧아지며 붉은빛이 감돎.",
+      "격렬한 떨림. 팽창한 몸체가 좌우로 크게 흔들리며 이음새가 밝아짐.",
+      "임계 팽창. 폭탄 몸체가 최대 크기로 부풀어 오르고 불씨가 머리 바로 위까지 타들어감.",
+      "폭발 직전. 몸체 전체가 강하게 빛나며 터지기 직전의 긴장 자세."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/bomber-body.png",
+        "label": "자폭병 기본 자세",
+        "description": "자폭병 본체입니다. 둥근 폭탄 몸체·머리 위 도화선 불씨·하단 받침 돌기·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/824-bomber-fuse-swell.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/824-bomber-fuse-swell.png",
+      "preview": "previews/824-bomber-fuse-swell.gif",
+      "frame_size": [
+        52,
+        52
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        312,
+        52
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/824-bomber-fuse-swell.png"
+    }
+  },
+  {
+    "id": "825-spitter-shot-fire",
+    "name": "사격수 · 조준 응축·탄 발사 반동",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      52,
+      52
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 900,
+    "sheet_size": [
+      156,
+      104
+    ],
+    "source_request_size": [
+      1248,
+      832
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/monsters.json · spitter",
+      "frontend/src/enemySheetArt.js · spitter",
+      "frontend/src/enemyMotion.js · spitter"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/139-spitter-sprite-animation.png",
+        "label": "사격수",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "일반 몬스터 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "일반 몬스터 29종(basic_sheet, 2026-12-10): 기본 3프레임 시트만으로 부족한 핵심 공격·행동 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "조준 고정. 다리를 바닥에 고정하고 포구 입을 목표 방향으로 향함.",
+      "탄 응축. 볼과 몸통을 안쪽으로 들이마시며 입 안쪽에 에너지를 모음.",
+      "발사 직전. 입을 크게 벌리고 상체를 살짝 뒤로 젖혀 발사 압력을 높임.",
+      "탄 발사. 입을 앞으로 내밀며 강하게 뱉어내는 발사 순간.",
+      "발사 반동. 반동으로 몸통이 뒤로 짧게 밀리고 입이 넓게 벌어진 상태.",
+      "복귀. 입을 좁게 닫고 몸 중심을 정리해 기본 자세로 돌아옴."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/spitter-body.png",
+        "label": "사격수 기본 자세",
+        "description": "사격수 본체입니다. 둥근 포구 입·몸통·다리·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/825-spitter-shot-fire.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/825-spitter-shot-fire.png",
+      "preview": "previews/825-spitter-shot-fire.gif",
+      "frame_size": [
+        52,
+        52
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        312,
+        52
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/825-spitter-shot-fire.png"
+    }
+  },
+  {
+    "id": "826-splitter-crystal-hop",
+    "name": "파열 결정 · 도약 튕김·균열 맥동",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      40,
+      40
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 640,
+    "sheet_size": [
+      80,
+      80
+    ],
+    "source_request_size": [
+      640,
+      640
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/monsters.json · splitter",
+      "frontend/src/enemySheetArt.js · splitter",
+      "frontend/src/enemyMotion.js · splitter"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/619-splitter-crystal-sheet.png",
+        "label": "파열 결정",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "일반 몬스터 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "일반 몬스터 29종(basic_sheet, 2026-12-10): 기본 3프레임 시트만으로 부족한 핵심 공격·행동 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "도약 압축. 결정핵이 바닥으로 납작하게 눌리며 균열 틈이 밝아짐.",
+      "공중 도약. 세로로 길쭉하게 늘어나며 바닥에서 통 튀어 오름.",
+      "착지 충격. 바닥에 닿으며 다시 납작하게 눌리고 균열이 미세하게 벌어짐.",
+      "복귀. 결정 형태가 탄력 있게 원래대로 돌아오며 균열 빛이 가라앉음."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/splitter-body.png",
+        "label": "파열 결정 기본 자세",
+        "description": "파열 결정 본체입니다. 갈라진 청록 결정핵·대각 균열·흰 눈·색·크기의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/826-splitter-crystal-hop.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/826-splitter-crystal-hop.png",
+      "preview": "previews/826-splitter-crystal-hop.gif",
+      "frame_size": [
+        40,
+        40
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        160,
+        40
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/826-splitter-crystal-hop.png"
+    }
+  },
+  {
+    "id": "827-mite-bounce-pounce",
+    "name": "진드기 · 고무공 도약·덮치기",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      40,
+      40
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 560,
+    "sheet_size": [
+      80,
+      80
+    ],
+    "source_request_size": [
+      640,
+      640
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/monsters.json · mite",
+      "frontend/src/enemySheetArt.js · mite",
+      "frontend/src/enemyMotion.js · mite"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/141-mite-sprite-animation.png",
+        "label": "진드기",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "일반 몬스터 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "일반 몬스터 29종(basic_sheet, 2026-12-10): 기본 3프레임 시트만으로 부족한 핵심 공격·행동 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "웅크림. 작은 몸체를 공처럼 납작하게 눌러 도약 힘을 모음.",
+      "튀어 오름. 몸을 대각선으로 쭉 뻗으며 고무공처럼 빠르게 튀어 오름.",
+      "덮치기 착지. 앞쪽을 향해 내려찍듯 착지하며 몸체가 납작하게 찌그러짐.",
+      "탄성 복귀. 짧게 통 튀어 오르며 기본 자세로 돌아옴."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/mite-body.png",
+        "label": "진드기 기본 자세",
+        "description": "진드기 본체입니다. 톱니 테두리 둥근 몸체·중앙 발광 핵·가로 눈·색·크기의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/827-mite-bounce-pounce.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/827-mite-bounce-pounce.png",
+      "preview": "previews/827-mite-bounce-pounce.gif",
+      "frame_size": [
+        40,
+        40
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        160,
+        40
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/827-mite-bounce-pounce.png"
+    }
+  },
+  {
+    "id": "828-lancer-spear-throw",
+    "name": "장창 파수꾼 · 장창 겨냥·관통 투척",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      24,
+      72
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1000,
+    "sheet_size": [
+      72,
+      144
+    ],
+    "source_request_size": [
+      576,
+      1152
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/monsters.json · lancer",
+      "frontend/src/enemySheetArt.js · lancer",
+      "frontend/src/enemyMotion.js · lancer"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/143-lancer-sprite-animation.png",
+        "label": "장창 파수꾼",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "일반 몬스터 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "일반 몬스터 29종(basic_sheet, 2026-12-10): 기본 3프레임 시트만으로 부족한 핵심 공격·행동 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "자세 잡기. 몸을 옆으로 틀고 빈 오른팔을 어깨 높이로 수평으로 들어 올림.",
+      "최대 당김. 오른팔을 뒤로 끝까지 당겨 투척 직전까지 어깨를 겨눔.",
+      "투척 가속. 앞발을 강하게 내디디며 어깨와 빈 오른팔을 앞으로 힘차게 뻗음.",
+      "방출 팔로우스루. 팔이 전방 끝까지 뻗어 나가며 상체가 앞으로 기욺.",
+      "반동 제어. 상체 균형을 잡으며 뻗었던 팔을 천천히 거둠.",
+      "복귀. 양팔을 몸 옆 기본 위치로 내리고 대기 자세로 돌아옴."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/lancer-body.png",
+        "label": "장창 파수꾼 기본 자세",
+        "description": "장창 파수꾼 본체입니다. 가늘고 긴 갑옷 체형·빈손 양팔·다리·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/828-lancer-spear-throw.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/828-lancer-spear-throw.png",
+      "preview": "previews/828-lancer-spear-throw.gif",
+      "frame_size": [
+        24,
+        72
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        144,
+        72
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/828-lancer-spear-throw.png"
+    }
+  },
+  {
+    "id": "829-sickler-sickle-throw",
+    "name": "회수칼 투척수 · 회수칼 투척·팔로우",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      48,
+      56
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1000,
+    "sheet_size": [
+      144,
+      112
+    ],
+    "source_request_size": [
+      1152,
+      896
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/monsters.json · sickler",
+      "frontend/src/enemySheetArt.js · sickler",
+      "frontend/src/enemyMotion.js · sickler"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/144-sickler-sprite-animation.png",
+        "label": "회수칼 투척수",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "일반 몬스터 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "일반 몬스터 29종(basic_sheet, 2026-12-10): 기본 3프레임 시트만으로 부족한 핵심 공격·행동 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "예비 회전. 무릎을 살짝 낮추고 빈 오른팔을 바깥쪽 뒤로 크게 젖힘.",
+      "손목 장전. 상체를 비틀며 빈 손목을 투척 각도로 단단히 고정함.",
+      "수평 투척. 허리를 빠르게 돌리며 팔을 앞쪽으로 크게 휘둘러 던지는 자세.",
+      "팔로우스루. 던진 팔이 반대쪽 어깨 앞까지 넘어가고 두건 자락이 펄럭임.",
+      "회수 대기. 두 발을 넓게 벌린 채 돌아올 칼을 받을 자세로 빈손을 낮춤.",
+      "복귀. 자세를 곧게 세우고 팔을 들어 올린 기본 대기 자세로 돌아옴."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/sickler-body.png",
+        "label": "회수칼 투척수 기본 자세",
+        "description": "회수칼 투척수 본체입니다. 두건·스카프·꼬리·빈손 양팔·다리·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/829-sickler-sickle-throw.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/829-sickler-sickle-throw.png",
+      "preview": "previews/829-sickler-sickle-throw.gif",
+      "frame_size": [
+        48,
+        56
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        56
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/829-sickler-sickle-throw.png"
+    }
+  },
+  {
+    "id": "830-roller-wheel-launch",
+    "name": "고철 굴림꾼 · 바퀴 가속 굴리기·반동",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      36,
+      56
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 960,
+    "sheet_size": [
+      108,
+      112
+    ],
+    "source_request_size": [
+      864,
+      896
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/monsters.json · roller",
+      "frontend/src/enemySheetArt.js · roller",
+      "frontend/src/enemyMotion.js · roller"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/155-roller-sprite-animation.png",
+        "label": "고철 굴림꾼",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "일반 몬스터 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "일반 몬스터 29종(basic_sheet, 2026-12-10): 기본 3프레임 시트만으로 부족한 핵심 공격·행동 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "예비 회전. 다리를 굽혀 낮게 웅크리고 머리 위 둥근 고철 바퀴를 제자리에서 돌릴 힘을 모음.",
+      "가속 회전. 거친 고철 바퀴 표면이 빠르게 도는 느낌으로 몸체가 살짝 떨리며 앞으로 기욺.",
+      "발사 추진. 다리로 지면을 강하게 버티며 상체를 앞으로 밀어 바퀴를 전방으로 쏘아 보내는 자세.",
+      "발사 직후. 발사 반동으로 상체가 앞으로 쏠렸다가 멈추며 자세를 가다듬음.",
+      "반동 젖힘. 발사 여파로 몸이 뒤로 살짝 젖혀지며 균형을 잡음.",
+      "복귀. 다리를 펴고 자세를 정리해 기본 대기 자세로 돌아옴."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/roller-body.png",
+        "label": "고철 굴림꾼 기본 자세",
+        "description": "고철 굴림꾼 본체입니다. 머리 위 둥근 고철 바퀴·다리·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/830-roller-wheel-launch.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/830-roller-wheel-launch.png",
+      "preview": "previews/830-roller-wheel-launch.gif",
+      "frame_size": [
+        36,
+        56
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        216,
+        56
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/830-roller-wheel-launch.png"
+    }
+  },
+  {
+    "id": "831-salamander-flame-breath",
+    "name": "화로 도롱뇽 · 화로 예열·화염 부채꼴 분사",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      32,
+      56
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1000,
+    "sheet_size": [
+      96,
+      112
+    ],
+    "source_request_size": [
+      768,
+      896
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/monsters.json · salamander",
+      "frontend/src/enemySheetArt.js · salamander",
+      "frontend/src/enemyMotion.js · salamander"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/159-salamander-sprite-animation.png",
+        "label": "화로 도롱뇽",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "일반 몬스터 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "일반 몬스터 29종(basic_sheet, 2026-12-10): 기본 3프레임 시트만으로 부족한 핵심 공격·행동 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "예열 자세. 네 발로 바닥을 낮게 짚고 목과 몸통이 붉게 달아오름.",
+      "숨 들이쉼. 목과 턱 아래가 붉게 부풀어 오르며 꼬리가 팽팽하게 말림.",
+      "화염 분사 시작. 입을 크게 벌리고 고개를 앞으로 뻗어 내뿜는 자세(입 안쪽 붉은 빛만 표현).",
+      "부채꼴 쓸기. 고개를 좌우로 크게 흔들며 넓게 내뿜는 절정 자세(입 밖 불길은 그리지 않음).",
+      "분사 마무리. 입을 닫으며 달아오른 붉은 빛이 서서히 가라앉음.",
+      "복귀. 꼬리를 기본 S자 곡선으로 펴며 대기 자세로 돌아옴."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/salamander-body.png",
+        "label": "화로 도롱뇽 기본 자세",
+        "description": "화로 도롱뇽 본체입니다. 등 갈색 무늬·도롱뇽 몸체·네 발·꼬리·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/831-salamander-flame-breath.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/831-salamander-flame-breath.png",
+      "preview": "previews/831-salamander-flame-breath.gif",
+      "frame_size": [
+        32,
+        56
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        192,
+        56
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/831-salamander-flame-breath.png"
+    }
+  },
+  {
+    "id": "832-balloon-bomb-drop",
+    "name": "풍선 등짐꾼 · 등짐 폭탄 투하·반동 부유",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      40,
+      56
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 960,
+    "sheet_size": [
+      120,
+      112
+    ],
+    "source_request_size": [
+      960,
+      896
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/monsters.json · balloon",
+      "frontend/src/enemySheetArt.js · balloon",
+      "frontend/src/enemyMotion.js · balloon"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/162-balloon-sprite-animation.png",
+        "label": "풍선 등짐꾼",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "일반 몬스터 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "일반 몬스터 29종(basic_sheet, 2026-12-10): 기본 3프레임 시트만으로 부족한 핵심 공격·행동 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "투하 준비. 공중에 매달린 채 양팔을 몸 안쪽으로 모아 자세를 잡음.",
+      "조준 기울임. 몸을 살짝 앞으로 기울이며 시선과 양손을 아래쪽으로 향함.",
+      "폭탄 투하 자세. 양팔을 아래로 툭 펼치며 폭탄을 놓아주는 동작(폭탄은 그리지 않음).",
+      "부력 반동 상승. 무게가 줄어든 반동으로 몸체가 위로 2px 훅 떠오름.",
+      "공중 출렁임. 몸체가 살짝 좌우로 흔들리며 아래로 내려앉음.",
+      "복귀. 양팔을 위로 들어 올리고 다리가 안정되며 기본 부유 자세로 돌아옴."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/balloon-body.png",
+        "label": "풍선 등짐꾼 기본 자세",
+        "description": "풍선 등짐꾼 본체입니다. 붉은 두건·양팔·몸체·다리·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/832-balloon-bomb-drop.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/832-balloon-bomb-drop.png",
+      "preview": "previews/832-balloon-bomb-drop.gif",
+      "frame_size": [
+        40,
+        56
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        240,
+        56
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/832-balloon-bomb-drop.png"
+    }
+  },
+  {
+    "id": "833-shroom-spore-blink",
+    "name": "균열 버섯 · 독 포자 분출·순간이동 잠행",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      56,
+      56
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1000,
+    "sheet_size": [
+      168,
+      112
+    ],
+    "source_request_size": [
+      1344,
+      896
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/monsters.json · shroom",
+      "frontend/src/enemySheetArt.js · shroom",
+      "frontend/src/enemyMotion.js · shroom"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/146-shroom-sprite-animation.png",
+        "label": "균열 버섯",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "일반 몬스터 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "일반 몬스터 29종(basic_sheet, 2026-12-10): 기본 3프레임 시트만으로 부족한 핵심 공격·행동 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "갓 압축. 버섯갓을 아래로 꾹 눌러 내부 포자 압력을 모음.",
+      "균열 개방. 버섯갓 윗면 균열이 크게 벌어지며 안쪽 독빛이 밝아짐.",
+      "포자 분출. 버섯갓이 위로 펑 펼쳐지며 포자를 사방으로 터뜨리는 자세.",
+      "잠행 수축. 몸체가 아래로 빠르게 오므라들며 갓이 우산처럼 접힘.",
+      "순간이동 직전. 몸이 가늘어지며 바닥으로 스며들듯 낮아지는 자세.",
+      "재출현 복귀. 버섯갓이 다시 통통하게 펴지며 기본 자세로 돌아옴."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/shroom-body.png",
+        "label": "균열 버섯 기본 자세",
+        "description": "균열 버섯 본체입니다. 갈라진 버섯갓·독 포자 무늬·기둥 다리·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/833-shroom-spore-blink.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/833-shroom-spore-blink.png",
+      "preview": "previews/833-shroom-spore-blink.gif",
+      "frame_size": [
+        56,
+        56
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        336,
+        56
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/833-shroom-spore-blink.png"
+    }
+  },
+  {
+    "id": "834-seeder-seed-scatter",
+    "name": "가시 씨앗꾼 · 가시 씨앗 3연 투척",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      56,
+      52
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1000,
+    "sheet_size": [
+      168,
+      104
+    ],
+    "source_request_size": [
+      1344,
+      832
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/monsters.json · seeder",
+      "frontend/src/enemySheetArt.js · seeder",
+      "frontend/src/enemyMotion.js · seeder"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/154-seeder-sprite-animation.png",
+        "label": "가시 씨앗꾼",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "일반 몬스터 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "일반 몬스터 29종(basic_sheet, 2026-12-10): 기본 3프레임 시트만으로 부족한 핵심 공격·행동 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "씨앗 모으기. 양쪽 줄기 팔을 몸 안쪽 씨앗 주머니로 모아 씨앗을 움켜쥠.",
+      "몸 뒤로 젖힘. 상체를 뒤로 젖히며 양팔을 높이 들어 투척 준비.",
+      "1·2차 흩뿌리기. 오른 줄기 팔을 크게 휘둘러 전방으로 씨앗을 흩뿌림.",
+      "3차 강투척. 왼 줄기 팔까지 이어서 넓게 휘두르며 몸이 앞으로 기욺.",
+      "줄기 반동. 양쪽 줄기 팔이 바깥쪽으로 흔들리며 반동을 흡수함.",
+      "복귀. 줄기 팔과 몸통을 정리해 기본 자세로 돌아옴."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/seeder-body.png",
+        "label": "가시 씨앗꾼 기본 자세",
+        "description": "가시 씨앗꾼 본체입니다. 가시 씨앗 주머니·줄기 팔·몸통·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/834-seeder-seed-scatter.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/834-seeder-seed-scatter.png",
+      "preview": "previews/834-seeder-seed-scatter.gif",
+      "frame_size": [
+        56,
+        52
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        336,
+        52
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/834-seeder-seed-scatter.png"
+    }
+  },
+  {
+    "id": "835-knotstump-root-burst",
+    "name": "결속 뿌리목 · 뿌리 매듭 식재·직선 뿌리 파열",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1100,
+    "sheet_size": [
+      144,
+      128
+    ],
+    "source_request_size": [
+      1152,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/monsters.json · knotstump",
+      "frontend/src/enemySheetArt.js · knotstump",
+      "frontend/src/enemyMotion.js · knotstump"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/209-knotstump.png",
+        "label": "결속 뿌리목",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "일반 몬스터 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "일반 몬스터 29종(basic_sheet, 2026-12-10): 기본 3프레임 시트만으로 부족한 핵심 공격·행동 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "뿌리 응축. 그루터기 몸통이 아래로 묵직하게 눌리며 바닥 뿌리가 지면을 움켜쥠.",
+      "껍질 팽창. 몸통 껍질 틈이 벌어지며 안쪽 수액 빛이 진하게 올라옴.",
+      "지면 강타. 그루터기가 바닥으로 강하게 내려앉아 지면에 충격을 전달함.",
+      "파열 방출. 바닥 뿌리들이 사방으로 힘차게 뻗어 나가며 몸통이 떨림.",
+      "여진 수축. 뻗었던 뿌리 긴장이 풀리며 몸통 틈이 서서히 닫힘.",
+      "복귀. 그루터기가 원래 높이로 안정되며 기본 자세로 돌아옴."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/knotstump-body.png",
+        "label": "결속 뿌리목 기본 자세",
+        "description": "결속 뿌리목 본체입니다. 그루터기 몸통·갈라진 껍질·바닥 뿌리·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/835-knotstump-root-burst.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/835-knotstump-root-burst.png",
+      "preview": "previews/835-knotstump-root-burst.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        64
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/835-knotstump-root-burst.png"
+    }
+  },
+  {
+    "id": "836-brood-egg-lay",
+    "name": "알집 운반충 · 알집 수축·산란 투하",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      36,
+      56
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1000,
+    "sheet_size": [
+      108,
+      112
+    ],
+    "source_request_size": [
+      864,
+      896
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/monsters.json · brood",
+      "frontend/src/enemySheetArt.js · brood",
+      "frontend/src/enemyMotion.js · brood"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/152-brood-sprite-animation.png",
+        "label": "알집 운반충",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "일반 몬스터 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "일반 몬스터 29종(basic_sheet, 2026-12-10): 기본 3프레임 시트만으로 부족한 핵심 공격·행동 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "다리 고정. 여섯 다리를 넓게 벌려 바닥에 단단히 버팀.",
+      "복부 들기. 부푼 알집 복부가 위로 살짝 들리며 맥동이 빨라짐.",
+      "강한 수축. 알집 복부가 안쪽으로 강하게 조여들며 몸통이 앞뒤로 떨림.",
+      "산란 밀어냄. 복부 끝을 바닥 쪽으로 낮추며 알을 밀어내는 절정 자세.",
+      "이완 반동. 산란 직후 복부가 홀쭉하게 줄어들며 몸이 가볍게 들썩임.",
+      "복귀. 복부와 다리를 정리해 기본 자세로 돌아옴."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/brood-body.png",
+        "label": "알집 운반충 기본 자세",
+        "description": "알집 운반충 본체입니다. 부푼 알집 복부·곤충 다리·머리·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/836-brood-egg-lay.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/836-brood-egg-lay.png",
+      "preview": "previews/836-brood-egg-lay.gif",
+      "frame_size": [
+        36,
+        56
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        216,
+        56
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/836-brood-egg-lay.png"
+    }
+  },
+  {
+    "id": "837-shellback-shell-ram",
+    "name": "방패 등딱지 · 방패 웅크림·몸통 돌진 충격",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      52,
+      52
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1000,
+    "sheet_size": [
+      156,
+      104
+    ],
+    "source_request_size": [
+      1248,
+      832
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/monsters.json · shellback",
+      "frontend/src/enemySheetArt.js · shellback",
+      "frontend/src/enemyMotion.js · shellback"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/142-shellback-sprite-animation.png",
+        "label": "방패 등딱지",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "일반 몬스터 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "일반 몬스터 29종(basic_sheet, 2026-12-10): 기본 3프레임 시트만으로 부족한 핵심 공격·행동 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "방패 정렬. 양옆 곤충 다리를 안으로 오므리며 전방 방패 등껍질을 정면으로 세움.",
+      "완전 웅크림. 양옆 다리와 앞쪽 큰턱을 안으로 바짝 오므려 단단한 등딱지 덩어리가 됨.",
+      "돌진 가속. 등껍질이 앞쪽으로 낮게 기울며 강하게 밀고 나가는 자세.",
+      "충격 충돌. 전방에 부딪힌 반동으로 방패 앞면이 미세하게 눌리며 버팀.",
+      "반동 튕김. 충돌 여파로 등껍질이 뒤로 살짝 들썩이며 제동함.",
+      "복귀. 오므렸던 양옆 다리와 큰턱을 다시 펴고 기본 자세로 돌아옴."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/shellback-body.png",
+        "label": "방패 등딱지 기본 자세",
+        "description": "방패 등딱지 본체입니다. 두꺼운 방패 등껍질·앞쪽 큰턱(집게)·양옆 곤충 다리·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/837-shellback-shell-ram.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/837-shellback-shell-ram.png",
+      "preview": "previews/837-shellback-shell-ram.gif",
+      "frame_size": [
+        52,
+        52
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        312,
+        52
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/837-shellback-shell-ram.png"
+    }
+  },
+  {
+    "id": "838-banner-rally-wave",
+    "name": "깃발 운반꾼 · 깃발 높이 흔들기·버프 고무",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      52,
+      72
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 960,
+    "sheet_size": [
+      156,
+      144
+    ],
+    "source_request_size": [
+      1248,
+      1152
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/monsters.json · banner",
+      "frontend/src/enemySheetArt.js · banner",
+      "frontend/src/enemyMotion.js · banner"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/150-banner-sprite-animation.png",
+        "label": "깃발 운반꾼",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "일반 몬스터 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "일반 몬스터 29종(basic_sheet, 2026-12-10): 기본 3프레임 시트만으로 부족한 핵심 공격·행동 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "깃대 고쳐 잡기. 양손으로 깃대를 단단히 쥐고 무릎을 살짝 낮춤.",
+      "높이 치켜듦. 깃대를 머리 위까지 힘차게 들어 올려 깃발이 위로 펼쳐짐.",
+      "왼쪽 큰 스윙. 깃대를 왼쪽으로 크게 휘두르며 깃발 천이 넓게 펄럭임.",
+      "오른쪽 큰 스윙. 깃대를 오른쪽으로 힘차게 넘기며 천 끝이 크게 나부낌.",
+      "지면 꽂기. 깃대 끝을 바닥에 탁 내려찍으며 아군을 고무하는 자세.",
+      "복귀. 깃대를 다시 어깨 옆 기본 위치로 세워 대기 자세로 돌아옴."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/banner-body.png",
+        "label": "깃발 운반꾼 기본 자세",
+        "description": "깃발 운반꾼 본체입니다. 긴 깃대·펄럭이는 깃발 천·몸체·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/838-banner-rally-wave.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/838-banner-rally-wave.png",
+      "preview": "previews/838-banner-rally-wave.gif",
+      "frame_size": [
+        52,
+        72
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        312,
+        72
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/838-banner-rally-wave.png"
+    }
+  },
+  {
+    "id": "839-bell-ring-shockwave",
+    "name": "박자 종지기 · 박자 종 치기·충격파 공명",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      44,
+      56
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1000,
+    "sheet_size": [
+      132,
+      112
+    ],
+    "source_request_size": [
+      1056,
+      896
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/monsters.json · bell",
+      "frontend/src/enemySheetArt.js · bell",
+      "frontend/src/enemyMotion.js · bell"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/149-bell-sprite-animation.png",
+        "label": "박자 종지기",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "일반 몬스터 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "일반 몬스터 29종(basic_sheet, 2026-12-10): 기본 3프레임 시트만으로 부족한 핵심 공격·행동 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "종 기울임. 종 투구와 상체를 왼쪽으로 크게 기울이며 안쪽 종추가 반대쪽으로 당겨짐.",
+      "타종 직전. 상체가 최고 기울기에 도달해 종추가 안쪽 벽을 치기 직전 자세.",
+      "강한 타종. 종 투구와 상체가 정면으로 묵직하게 돌아오며 양팔로 균형을 잡고 종추가 세게 부딪혀 울림.",
+      "공명 진동. 타종 충격으로 종 투구와 로브 어깨가 좌우로 강하게 떨림.",
+      "반대 흔들림. 반동으로 상체와 종 투구가 오른쪽으로 크게 흔들리며 여운이 이어짐.",
+      "복귀. 종 투구와 양팔·종추가 중앙으로 가라앉아 기본 자세로 돌아옴."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/bell-body.png",
+        "label": "박자 종지기 기본 자세",
+        "description": "박자 종지기 본체입니다. 종 모양 투구·안쪽 종추·로브 몸체·양팔·다리·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/839-bell-ring-shockwave.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/839-bell-ring-shockwave.png",
+      "preview": "previews/839-bell-ring-shockwave.gif",
+      "frame_size": [
+        44,
+        56
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        264,
+        56
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/839-bell-ring-shockwave.png"
+    }
+  },
+  {
+    "id": "840-masker-mask-cast",
+    "name": "가면 미끼꾼 · 가면 직선 탄 발사·자리 바꾸기",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      40,
+      56
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 960,
+    "sheet_size": [
+      120,
+      112
+    ],
+    "source_request_size": [
+      960,
+      896
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/monsters.json · masker",
+      "frontend/src/enemySheetArt.js · masker",
+      "frontend/src/enemyMotion.js · masker"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/164-masker-sprite-animation.png",
+        "label": "가면 미끼꾼",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "일반 몬스터 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "일반 몬스터 29종(basic_sheet, 2026-12-10): 기본 3프레임 시트만으로 부족한 핵심 공격·행동 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "가면 짚기. 왼손으로 가면을 가볍게 짚으며 단검을 든 오른팔을 낮춰 자세를 잡음.",
+      "경계 개방. 양팔을 좌우로 크게 펼치며 가면 눈빛이 번뜩임.",
+      "직선 탄 발사. 왼팔을 전방으로 날카롭게 뻗어 탄을 쏘아 보내는 자세.",
+      "교체 회전. 단검을 몸 가까이 당긴 채 빠르게 빙글 돌며 분신과 자리를 바꾸는 동작.",
+      "착지 흔들림. 회전이 멈추며 무릎을 살짝 낮추고 단검으로 균형을 잡음.",
+      "복귀. 양팔과 두 발이 중립 위치로 돌아와 기본 자세로 안정됨."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/masker-body.png",
+        "label": "가면 미끼꾼 기본 자세",
+        "description": "가면 미끼꾼 본체입니다. 뿔 달린 가면·갈색 갑옷·오른손 단검·두 발·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/840-masker-mask-cast.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/840-masker-mask-cast.png",
+      "preview": "previews/840-masker-mask-cast.gif",
+      "frame_size": [
+        40,
+        56
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        240,
+        56
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/840-masker-mask-cast.png"
+    }
+  },
+  {
+    "id": "841-herald-horn-call",
+    "name": "봉화 전령 · 나팔 숨 모으기·증원 신호 불기",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      48,
+      56
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1100,
+    "sheet_size": [
+      144,
+      112
+    ],
+    "source_request_size": [
+      1152,
+      896
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/monsters.json · herald",
+      "frontend/src/enemySheetArt.js · herald",
+      "frontend/src/enemyMotion.js · herald"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/161-herald-sprite-animation.png",
+        "label": "봉화 전령",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "일반 몬스터 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "일반 몬스터 29종(basic_sheet, 2026-12-10): 기본 3프레임 시트만으로 부족한 핵심 공격·행동 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "나팔 들기. 몸 옆의 나팔을 두 손으로 입가까지 들어 올림.",
+      "숨 들이쉼. 가슴을 크게 펴고 고개를 살짝 젖혀 깊은 숨을 모음.",
+      "신호 불기 시작. 나팔을 비스듬히 높이 세우고 힘차게 불기 시작함.",
+      "최대 취주. 볼이 부풀고 나팔 끝이 미세하게 떨리며 긴 증원 신호를 울림.",
+      "여운 유지. 숨을 끝까지 불어내며 상체가 살짝 앞으로 기욺.",
+      "복귀. 나팔을 입에서 떼어 몸 옆 대기 위치로 내리며 기본 자세로 돌아옴."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/herald-body.png",
+        "label": "봉화 전령 기본 자세",
+        "description": "봉화 전령 본체입니다. 전령 복장·긴 나팔·다리·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/841-herald-horn-call.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/841-herald-horn-call.png",
+      "preview": "previews/841-herald-horn-call.gif",
+      "frame_size": [
+        48,
+        56
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        56
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/841-herald-horn-call.png"
+    }
+  },
+  {
+    "id": "842-lantern-open-pulse",
+    "name": "등불 해파리 · 등껍질 개방·4방향 공명 발광",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      44,
+      56
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1000,
+    "sheet_size": [
+      132,
+      112
+    ],
+    "source_request_size": [
+      1056,
+      896
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/monsters.json · lantern",
+      "frontend/src/enemySheetArt.js · lantern",
+      "frontend/src/enemyMotion.js · lantern"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/147-lantern-sprite-animation.png",
+        "label": "등불 해파리",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "일반 몬스터 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "일반 몬스터 29종(basic_sheet, 2026-12-10): 기본 3프레임 시트만으로 부족한 핵심 공격·행동 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "닫힘 응축. 등불 갓과 둥근 아래 몸통을 단단히 닫아 내부를 감쌈.",
+      "개방 시작. 등불 갓과 아래 몸통이 좌우로 갈라지기 시작하며 내부 발광 핵이 드러남.",
+      "완전 개방. 갓과 몸통이 활짝 열려 약점 핵이 환하게 빛남.",
+      "1차 공명 발광. 내부 핵이 가장 밝게 번쩍이며 열린 몸통 테두리가 바깥으로 튕김.",
+      "2차 공명 여진. 핵 빛이 한 번 더 맥동하며 등불 갓이 미세하게 떨림.",
+      "닫힘 복귀. 등불 갓과 아래 몸통이 다시 오므라들며 기본 자세로 돌아옴."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/lantern-body.png",
+        "label": "등불 해파리 기본 자세",
+        "description": "등불 해파리 본체입니다. 등불 갓·둥근 아래 몸통·안쪽 발광 핵·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/842-lantern-open-pulse.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/842-lantern-open-pulse.png",
+      "preview": "previews/842-lantern-open-pulse.gif",
+      "frame_size": [
+        44,
+        56
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        264,
+        56
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/842-lantern-open-pulse.png"
+    }
+  },
+  {
+    "id": "843-flea-double-leap",
+    "name": "도약 벼룩 · 웅크림 도약·착지 반동 2차 도약",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      60,
+      72
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1000,
+    "sheet_size": [
+      180,
+      144
+    ],
+    "source_request_size": [
+      1440,
+      1152
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/monsters.json · flea",
+      "frontend/src/enemySheetArt.js · flea",
+      "frontend/src/enemyMotion.js · flea"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/145-flea-sprite-animation.png",
+        "label": "도약 벼룩",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "일반 몬스터 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "일반 몬스터 29종(basic_sheet, 2026-12-10): 기본 3프레임 시트만으로 부족한 핵심 공격·행동 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "깊은 웅크림. 긴 뒷다리를 바닥에 납작하게 접어 탄성을 최대치로 모음.",
+      "1차 도약 상승. 뒷다리를 힘차게 펴며 몸이 위로 높게 솟구침.",
+      "공중 정점. 몸을 둥글게 말며 공중에서 다음 착지점을 노리는 자세.",
+      "1차 착지 압축. 바닥에 강하게 착지하며 뒷다리가 스프링처럼 다시 압축됨.",
+      "2차 추격 도약. 착지 반동을 그대로 타고 전방으로 길게 뻗어 재도약함.",
+      "복귀. 착지 후 뒷다리를 정리해 기본 대기 자세로 돌아옴."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/flea-body.png",
+        "label": "도약 벼룩 기본 자세",
+        "description": "도약 벼룩 본체입니다. 둥근 갑각 몸체·긴 접힌 뒷다리·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/843-flea-double-leap.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/843-flea-double-leap.png",
+      "preview": "previews/843-flea-double-leap.gif",
+      "frame_size": [
+        60,
+        72
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        360,
+        72
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/843-flea-double-leap.png"
+    }
+  },
+  {
+    "id": "844-hound-bleed-bite",
+    "name": "발자국 사냥개 · 도약 덮치기·출혈 물어뜯기",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      28,
+      72
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 960,
+    "sheet_size": [
+      84,
+      144
+    ],
+    "source_request_size": [
+      672,
+      1152
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/monsters.json · hound",
+      "frontend/src/enemySheetArt.js · hound",
+      "frontend/src/enemyMotion.js · hound"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/157-hound-sprite-animation.png",
+        "label": "발자국 사냥개",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "일반 몬스터 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "일반 몬스터 29종(basic_sheet, 2026-12-10): 기본 3프레임 시트만으로 부족한 핵심 공격·행동 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "추적 낮춤. 앞다리를 낮추고 머리를 앞으로 빼며 표적을 노려봄.",
+      "덮치기 도약. 뒷다리를 차며 몸통을 길게 뻗어 전방으로 덮쳐 듦.",
+      "입 벌림. 턱을 크게 벌리며 이빨을 드러내고 목표를 향해 돌진함.",
+      "강력 물어뜯기. 턱을 힘차게 닫으며 고개를 옆으로 비틀어 물어뜯는 절정 자세.",
+      "반동 착지. 앞발로 바닥을 짚으며 반동을 흡수하고 몸이 살짝 물러남.",
+      "복귀. 네 다리를 고르게 디디며 기본 자세로 돌아옴."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/hound-body.png",
+        "label": "발자국 사냥개 기본 자세",
+        "description": "발자국 사냥개 본체입니다. 사냥개 머리·늘씬한 몸통·네 다리·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/844-hound-bleed-bite.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/844-hound-bleed-bite.png",
+      "preview": "previews/844-hound-bleed-bite.gif",
+      "frame_size": [
+        28,
+        72
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        168,
+        72
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/844-hound-bleed-bite.png"
+    }
+  },
+  {
+    "id": "845-snail-frost-slide",
+    "name": "서리 달팽이 · 껍질 수납 활주·서리 박격 발사",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      32,
+      56
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1000,
+    "sheet_size": [
+      96,
+      112
+    ],
+    "source_request_size": [
+      768,
+      896
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/monsters.json · snail",
+      "frontend/src/enemySheetArt.js · snail",
+      "frontend/src/enemyMotion.js · snail"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/163-snail-sprite-animation.png",
+        "label": "서리 달팽이",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "일반 몬스터 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "일반 몬스터 29종(basic_sheet, 2026-12-10): 기본 3프레임 시트만으로 부족한 핵심 공격·행동 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "더듬이 수납. 오른쪽 위 얼음 더듬이를 서리 껍질 안쪽으로 빠르게 당겨 넣음.",
+      "껍질 활주. 껍질만 남은 상태로 앞쪽으로 낮게 기울며 빙판 위를 미끄러지듯 활주함.",
+      "급정지 개방. 활주를 멈추며 서리 껍질이 위로 살짝 들리고 얼음 더듬이가 다시 나옴.",
+      "박격 조준. 껍질 위쪽 구멍을 하늘로 세우며 껍질을 낮춰 압력을 모음.",
+      "발사 반동. 반동으로 껍질이 아래로 눌리며 위쪽 구멍을 크게 벌림(서리탄은 그리지 않음).",
+      "복귀. 얼음 더듬이를 펴고 껍질 자세를 정리해 기본 자세로 돌아옴."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/snail-body.png",
+        "label": "서리 달팽이 기본 자세",
+        "description": "서리 달팽이 본체입니다. 둥근 서리 껍질·오른쪽 위 얼음 더듬이·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/845-snail-frost-slide.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/845-snail-frost-slide.png",
+      "preview": "previews/845-snail-frost-slide.gif",
+      "frame_size": [
+        32,
+        56
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        192,
+        56
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/845-snail-frost-slide.png"
+    }
+  },
+  {
+    "id": "846-mender-suture-heal",
+    "name": "봉합 수도사 · 봉합 회복 시전·치유 기도",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      40,
+      56
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1000,
+    "sheet_size": [
+      120,
+      112
+    ],
+    "source_request_size": [
+      960,
+      896
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/monsters.json · mender",
+      "frontend/src/enemySheetArt.js · mender",
+      "frontend/src/enemyMotion.js · mender"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/151-mender-sprite-animation.png",
+        "label": "봉합 수도사",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "일반 몬스터 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "일반 몬스터 29종(basic_sheet, 2026-12-10): 기본 3프레임 시트만으로 부족한 핵심 공격·행동 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "기도 모음. 두 손을 가슴 앞에서 모으며 긴 소맷자락이 안쪽으로 정돈됨.",
+      "기도 상승. 모은 손을 천천히 위로 들어 올리며 고개를 살짝 숙임.",
+      "봉합 실 엮기. 양손을 좌우로 부드럽게 벌리며 치유를 엮는 손짓을 취함.",
+      "치유 방출. 양팔을 앞쪽으로 넓게 펼치며 소맷자락이 크게 나부낌.",
+      "여운 유지. 펼친 손을 부드럽게 내리며 치유 기운을 마무리함.",
+      "복귀. 손목과 소맷자락을 기본 위치로 돌려 대기 자세로 돌아옴."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/mender-body.png",
+        "label": "봉합 수도사 기본 자세",
+        "description": "봉합 수도사 본체입니다. 수도복·긴 소맷자락·손·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/846-mender-suture-heal.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/846-mender-suture-heal.png",
+      "preview": "previews/846-mender-suture-heal.gif",
+      "frame_size": [
+        40,
+        56
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        240,
+        56
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/846-mender-suture-heal.png"
+    }
+  },
+  {
+    "id": "847-shotbug-shard-blast",
+    "name": "유리 산탄충 · 유리 산탄 충전·5갈래 발사 반동",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      40,
+      52
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1000,
+    "sheet_size": [
+      120,
+      104
+    ],
+    "source_request_size": [
+      960,
+      832
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/monsters.json · shotbug",
+      "frontend/src/enemySheetArt.js · shotbug",
+      "frontend/src/enemyMotion.js · shotbug"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/156-shotbug-sprite-animation.png",
+        "label": "유리 산탄충",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "일반 몬스터 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "일반 몬스터 29종(basic_sheet, 2026-12-10): 기본 3프레임 시트만으로 부족한 핵심 공격·행동 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "등판 개방. 다리를 단단히 짚고 유리 결정 등판의 틈을 양옆으로 벌림.",
+      "산탄 충전. 등판 결정이 날카롭게 곤두서며 몸통이 뒤로 살짝 웅크려짐.",
+      "최대 압축. 입을 크게 벌리고 등판 틈이 환하게 빛나며 발사 직전에 도달함.",
+      "5갈래 발사. 몸을 앞으로 튕기듯 내밀며 입을 크게 벌려 발사하는 자세(입 밖 탄환은 그리지 않음).",
+      "강한 반동. 반동으로 앞다리가 들리며 몸통이 뒤로 크게 밀려남.",
+      "복귀. 유리 등판 틈을 좁게 닫고 다리를 내려 기본 자세로 돌아옴."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/shotbug-body.png",
+        "label": "유리 산탄충 기본 자세",
+        "description": "유리 산탄충 본체입니다. 유리 결정 등판·벌레 다리·입·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/847-shotbug-shard-blast.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/847-shotbug-shard-blast.png",
+      "preview": "previews/847-shotbug-shard-blast.gif",
+      "frame_size": [
+        40,
+        52
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        240,
+        52
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/847-shotbug-shard-blast.png"
+    }
+  },
+  {
+    "id": "848-leech-orbit-lunge",
+    "name": "궤도 거머리 · 몸 수축 예고·직선 돌진",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      32,
+      56
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 900,
+    "sheet_size": [
+      96,
+      112
+    ],
+    "source_request_size": [
+      768,
+      896
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/monsters.json · leech",
+      "frontend/src/enemySheetArt.js · leech",
+      "frontend/src/enemyMotion.js · leech"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/148-leech-sprite-animation.png",
+        "label": "궤도 거머리",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "일반 몬스터 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "일반 몬스터 29종(basic_sheet, 2026-12-10): 기본 3프레임 시트만으로 부족한 핵심 공격·행동 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "수축 시작. 길쭉한 마디 몸통을 S자로 크게 오므리며 힘을 모음.",
+      "최대 압축. 몸통 마디가 촘촘히 겹치며 앞쪽 입이 표적을 향해 고정됨.",
+      "폭발 돌진. 용수철처럼 몸을 일직선으로 쭉 뻗으며 전방으로 쏘아져 나감.",
+      "최대 신장. 몸통이 가장 가늘고 길게 뻗은 고속 돌진 절정 자세.",
+      "감속 휨. 돌진이 끝나며 꼬리가 앞쪽으로 딸려 오고 몸이 둥글게 휨.",
+      "복귀. 몸통이 원래 사선 곡선으로 펴지며 기본 자세로 돌아옴."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/leech-body.png",
+        "label": "궤도 거머리 기본 자세",
+        "description": "궤도 거머리 본체입니다. 길쭉한 마디 몸통·입·꼬리·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/848-leech-orbit-lunge.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/848-leech-orbit-lunge.png",
+      "preview": "previews/848-leech-orbit-lunge.gif",
+      "frame_size": [
+        32,
+        56
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        192,
+        56
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/848-leech-orbit-lunge.png"
+    }
+  },
+  {
+    "id": "849-chick-dive-swoop",
+    "name": "폭풍 새끼새 · 날개 접기 예고·직선 급강하",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 840,
+    "sheet_size": [
+      96,
+      64
+    ],
+    "source_request_size": [
+      768,
+      512
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/monsters.json · chick",
+      "frontend/src/enemySheetArt.js · chick",
+      "frontend/src/enemyMotion.js · chick"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/606-chick-wing-flap.png",
+        "label": "폭풍 새끼새",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "일반 몬스터 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "일반 몬스터 29종(basic_sheet, 2026-12-10): 기본 3프레임 시트만으로 부족한 핵심 공격·행동 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "고도 잡기. 양쪽 날개를 위로 크게 펼쳐 공중에 잠깐 멈춰 표적을 노림.",
+      "날개 접기. 양쪽 날개를 몸통 옆으로 바짝 접고 부리를 전방으로 겨눔.",
+      "급강하 시작. 몸이 날렵한 화살촉 모양으로 좁아지며 앞으로 쏘아져 나감.",
+      "최고속 관통. 접힌 날개 끝이 뒤로 길게 뻗은 고속 급강하 절정 자세.",
+      "급상승 제동. 양쪽 날개를 갑자기 활짝 펼쳐 공기 저항으로 속도를 줄임.",
+      "복귀. 날개를 부드럽게 한 번 저으며 기본 비행 자세로 돌아옴."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/chick-body.png",
+        "label": "폭풍 새끼새 기본 자세",
+        "description": "폭풍 새끼새 본체입니다. 둥근 작은 몸체·양쪽 날개·부리·색·크기의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/849-chick-dive-swoop.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/849-chick-dive-swoop.png",
+      "preview": "previews/849-chick-dive-swoop.gif",
+      "frame_size": [
+        32,
+        32
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        192,
+        32
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/849-chick-dive-swoop.png"
+    }
+  },
+  {
+    "id": "850-magnet-pull-slam",
+    "name": "자석 골렘 · 자력 끌기·양팔 내려치기",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      56,
+      36
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1100,
+    "sheet_size": [
+      168,
+      72
+    ],
+    "source_request_size": [
+      1344,
+      576
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/monsters.json · magnet",
+      "frontend/src/enemySheetArt.js · magnet",
+      "frontend/src/enemyMotion.js · magnet"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/153-magnet-sprite-animation.png",
+        "label": "자석 골렘",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "일반 몬스터 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "일반 몬스터 3종(partial_sheets, 2026-12-10): 기존 일부 시트에 빠진 핵심 패턴 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "자력 전개. 양쪽 U자 자석팔을 앞으로 넓게 벌려 끌어당길 준비를 함.",
+      "끌어당김. 두 자석팔을 중앙으로 강하게 오므리며 몸통이 미세하게 떨림.",
+      "양팔 치켜듦. 끌어당김을 끝내고 두 자석팔을 머리 위로 높이 들어 올림.",
+      "내려치기 가속. 상체를 앞으로 숙이며 무거운 두 자석팔을 빠르게 내려침.",
+      "지면 강타. 양쪽 자석팔이 앞 바닥을 세게 찍으며 몸통이 낮게 눌림.",
+      "복귀. 바닥에서 두 팔을 들어 올리며 기본 자세로 돌아옴."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/magnet-body.png",
+        "label": "자석 골렘 기본 자세",
+        "description": "자석 골렘 본체입니다. 돌 몸통·양쪽 U자 자석팔·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/850-magnet-pull-slam.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/850-magnet-pull-slam.png",
+      "preview": "previews/850-magnet-pull-slam.gif",
+      "frame_size": [
+        56,
+        36
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        336,
+        36
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/850-magnet-pull-slam.png"
+    }
+  },
+  {
+    "id": "851-skeleton-bone-ring",
+    "name": "재조립 해골 · 뼈 고리 충격파 방출",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      52,
+      48
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1000,
+    "sheet_size": [
+      156,
+      96
+    ],
+    "source_request_size": [
+      1248,
+      768
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/monsters.json · skeleton",
+      "frontend/src/enemySheetArt.js · skeleton",
+      "frontend/src/enemyMotion.js · skeleton"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/158-skeleton-sprite-animation.png",
+        "label": "재조립 해골",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "일반 몬스터 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "일반 몬스터 3종(partial_sheets, 2026-12-10): 기존 일부 시트에 빠진 핵심 패턴 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "자세 모으기. 검을 든 오른팔과 방패를 든 왼팔을 가슴 앞쪽으로 오므리며 무릎을 살짝 굽힘.",
+      "압축 긴장. 갑옷과 팔다리가 안쪽으로 바짝 조여들며 해골 머리가 낮아짐.",
+      "방출 개방. 검과 방패를 든 양팔을 양옆으로 크게 벌리고 상체를 젖힘(충격파 이펙트는 그리지 않음).",
+      "최대 팽창. 뼈마디 사이가 살짝 벌어질 듯한 반동으로 온몸이 활짝 펴짐.",
+      "덜그럭 여진. 검·방패와 팔다리가 반동으로 살짝 흔들리며 균형을 잡음.",
+      "복귀. 양발을 모으고 검과 방패를 원래 위치로 돌려 기본 자세로 돌아옴."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/skeleton-body.png",
+        "label": "재조립 해골 기본 자세",
+        "description": "재조립 해골 본체입니다. 해골 머리·적갈색 갑옷·오른손 검·왼팔 둥근 방패·뼈 다리·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/851-skeleton-bone-ring.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/851-skeleton-bone-ring.png",
+      "preview": "previews/851-skeleton-bone-ring.gif",
+      "frame_size": [
+        52,
+        48
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        312,
+        48
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/851-skeleton-bone-ring.png"
+    }
+  },
+  {
+    "id": "852-sculptor-pillar-push",
+    "name": "진흙 조각가 · 흙기둥 설치·삽 밀어 발사",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      56,
+      52
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1100,
+    "sheet_size": [
+      168,
+      104
+    ],
+    "source_request_size": [
+      1344,
+      832
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/monsters.json · sculptor",
+      "frontend/src/enemySheetArt.js · sculptor",
+      "frontend/src/enemyMotion.js · sculptor"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/160-sculptor-sprite-animation.png",
+        "label": "진흙 조각가",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "일반 몬스터 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "일반 몬스터 3종(partial_sheets, 2026-12-10): 기존 일부 시트에 빠진 핵심 패턴 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "삽 퍼올리기. 무릎을 낮추고 삽을 아래로 깊게 내리며 진흙을 떠 올릴 준비를 함.",
+      "조형 올림. 삽을 위로 힘차게 들어 올려 앞쪽에 기둥을 빚어 세우는 자세.",
+      "밀기 준비. 삽날을 수직으로 세우고 몸을 뒤로 젖혀 강하게 밀어낼 힘을 모음.",
+      "강력 밀어내기. 앞발을 크게 내디디며 삽으로 앞쪽을 세게 밀어 발사함.",
+      "팔로우스루. 밀어낸 반동으로 상체가 앞으로 숙여지고 삽 끝이 전방을 향함.",
+      "복귀. 삽을 다시 몸 옆 기본 위치로 거두며 대기 자세로 돌아옴."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/sculptor-body.png",
+        "label": "진흙 조각가 기본 자세",
+        "description": "진흙 조각가 본체입니다. 진흙 묻은 몸체·삽·다리·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/852-sculptor-pillar-push.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/852-sculptor-pillar-push.png",
+      "preview": "previews/852-sculptor-pillar-push.gif",
+      "frame_size": [
+        56,
+        52
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        336,
+        52
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/852-sculptor-pillar-push.png"
+    }
+  },
+  {
+    "id": "853-sapling-vine-shot",
+    "name": "덩굴 묘목 · 속박 덩굴 발사",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      32,
+      40
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 680,
+    "sheet_size": [
+      64,
+      80
+    ],
+    "source_request_size": [
+      512,
+      640
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/monsters.json · sapling",
+      "frontend/src/enemySheetArt.js · sapling",
+      "frontend/src/enemyMotion.js · sapling"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/186-elite-sapling-sprite-animation.png",
+        "label": "덩굴 묘목",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "몬스터 파츠 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "몬스터 파츠 보강(sapling, 2026-12-10): 흔들림만 있던 덩굴 묘목에 속박 덩굴 발사 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "줄기 당김. 묘목 줄기가 뒤로 크게 휘어지며 양옆 잎이 바짝 오므라듦.",
+      "덩굴 발사. 줄기가 채찍처럼 앞쪽으로 힘차게 튕겨 나가며 잎이 활짝 펴짐.",
+      "탄성 반동. 발사 반동으로 줄기가 앞뒤로 짧게 흔들림.",
+      "복귀. 줄기가 수직 중립으로 돌아오며 잎이 기본 각도로 안정됨."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/sapling-part.png",
+        "label": "덩굴 묘목 기본 자세",
+        "description": "가시덩굴 정원사의 덩굴 묘목 파츠입니다. 가시 줄기·양옆 잎·뿌리·색·크기의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/853-sapling-vine-shot.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/853-sapling-vine-shot.png",
+      "preview": "previews/853-sapling-vine-shot.gif",
+      "frame_size": [
+        32,
+        40
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        128,
+        40
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/853-sapling-vine-shot.png"
+    }
+  },
+  {
+    "id": "854-clock-judge-sword-redraw",
+    "name": "시계탑 대심판관 · 대검 투사체 (재제작)",
+    "asset_type": "weapon",
+    "priority": "A",
+    "redraw_of": "312-clock-judge-sword",
+    "frame_size": [
+      32,
+      88
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      88
+    ],
+    "source_request_size": [
+      256,
+      704
+    ],
+    "source_scale": 8,
+    "sources": [
+      "backend/src/game/bestiary.js · clockJudge",
+      "frontend/src/enemyWeaponArt.js · clockJudge",
+      "frontend/src/enemyWeaponGeometry.js · hazardBladePose"
+    ],
+    "reason": "기존 312-clock-judge-sword(18x60)가 시계탑 대심판관 본체 스프라이트의 굵고 화려한 황금 룬 대검과 디자인·비율이 전혀 맞지 않아 본체 대검 기준으로 재제작합니다.",
+    "frames_description": [
+      "짙은 청회색·검은 강철의 넓은 양날 칼신, 날 가운데 황금 룬·시계 문양, 화려한 황금 톱니형 크로스가드. 검끝을 위쪽에 둡니다."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/clock-judge-thrust-sword.png",
+        "label": "대심판관 본체 대검",
+        "description": "시계탑 대심판관이 실제로 손에 쥐고 있는 거대한 대검 모습입니다. 짙은 청회색·검은 강철의 넓은 양날 칼신, 날 가운데 세로로 새겨진 황금빛 룬·시계 문양, 양옆으로 넓게 뻗은 화려한 황금 톱니형 크로스가드와 검자루 비율·색감을 그대로 따릅니다. 캐릭터 본체는 그리지 마세요."
+      },
+      {
+        "path": "attachments/clock-judge-sword-old.png",
+        "label": "기존 구버전 무기",
+        "description": "교체 대상인 구버전 312번 무기입니다. 검끝이 위를 향한 수직 정면 배치만 참고하고, 가느다란 회색 바늘 칼날과 단순한 T자 가드 디자인은 버리고 첨부 1의 대검으로 다시 그립니다."
+      }
+    ],
+    "prompt": "prompts/854-clock-judge-sword-redraw.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/854-clock-judge-sword-redraw.png",
+      "preview": "previews/854-clock-judge-sword-redraw.gif",
+      "frame_size": [
+        32,
+        88
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        32,
+        88
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/854-clock-judge-sword-redraw.png"
+    }
+  },
+  {
+    "id": "855-clock-judge-shockwave",
+    "name": "시계탑 대심판관 · 심판 파동 고리",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      64,
+      32
+    ],
+    "frames": 6,
+    "columns": 6,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 400,
+    "sheet_size": [
+      384,
+      32
+    ],
+    "source_request_size": [
+      1536,
+      128
+    ],
+    "source_scale": 4,
+    "sources": [
+      "backend/src/game/bestiary.js · clockJudge",
+      "frontend/src/drawHazards.js · drawSaintSlamArt"
+    ],
+    "reason": "시계탑 대심판관의 고리 파동 공격이 종루의 검성용 흙먼지(319-swordsaint-slam-shockwave)를 hue-rotate로 재사용해 어색하므로, 황동·황금빛 심판 파동 전용 이펙트를 제작합니다.",
+    "frames_description": [
+      "발동 점화. 중앙 아래에서 밝은 금백색·황금빛 충격파 호가 얇고 선명하게 솟아오름.",
+      "급속 팽창. 파동 호가 좌우로 넓게 퍼지며 바깥쪽 가장자리에 날카로운 황금빛 광선·톱니 파동 결이 돋아남.",
+      "최대 강도. 호 전체가 선명한 황금빛과 창백한 금백색 핵심 줄기로 강하게 빛나며 앞쪽 물결무늬가 밀려남.",
+      "추진 유지. 파동 두께가 약간 얇아지며 바깥 호가 깔끔하게 전진함.",
+      "분산. 호의 안쪽부터 빛이 갈라지며 작은 황금빛 불티·파편 선으로 흩어지기 시작함.",
+      "소멸. 얇은 황금빛 잔광 몇 가닥만 남기고 깔끔하게 사라짐."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/clock-judge-shockwave-pose.png",
+        "label": "대심판관 검 꽂기 자세",
+        "description": "시계탑 대심판관이 바닥에 대검을 꽂아 파동을 일으키는 자세입니다. 갑옷의 짙은 청강색과 황금빛 시계톱 광배·장식 색감만 참고하고, 캐릭터 본체나 바닥 돌·흙먼지는 절대 그리지 마세요."
+      }
+    ],
+    "prompt": "prompts/855-clock-judge-shockwave.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/855-clock-judge-shockwave.png",
+      "preview": "previews/855-clock-judge-shockwave.gif",
+      "frame_size": [
+        64,
+        32
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        32
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/855-clock-judge-shockwave.png"
+    }
+  },
+  {
+    "id": "856-vanguard-body",
+    "name": "선봉 돌격장 · 본체",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      48,
+      64
+    ],
+    "source_request_size": [
+      1024,
+      1365
+    ],
+    "source_scale": 21,
+    "sources": [
+      "backend/src/game/bestiary.js · vanguard",
+      "frontend/src/enemyNames.js · vanguard"
+    ],
+    "reason": "챕터 0(위협도 3) 미니보스 선봉 돌격장의 전용 본체 스프라이트가 아직 없어 임시 도트 마스크로 표시 중입니다. 돌격수 계열의 상위 중장갑 개체로 새로 제작합니다.",
+    "frames_description": [
+      "위에서 약간 비스듬히 내려다본 탑다운 정적 본체 한 장. 위쪽(화면 위)을 향한 채 양손 또는 전면에 묵직한 철갑 충각 방패를 들고 돌진 준비 자세를 취합니다."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/charger-body.png",
+        "label": "돌격수 본체 (프로토타입 참고)",
+        "description": "프로토타입 참고: 아직 선봉 돌격장 본체가 없어 같은 챕터 0의 돌격수 스프라이트를 참고로 씁니다. 붉은 갈색·청동빛 톤과 탑다운 픽셀 밀도·외곽선 굵기를 맞추되, 돌격수보다 훨씬 크고 육중한 뿔 달린 철갑 견갑과 전면 충각 방패를 가진 지휘관급 개체로 그립니다."
+      }
+    ],
+    "prompt": "prompts/856-vanguard-body.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/856-vanguard-body.png",
+      "preview": "previews/856-vanguard-body.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        48,
+        64
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/856-vanguard-body.png"
+    }
+  },
+  {
+    "id": "857-elite-helmet-badge",
+    "name": "정예 체력바 · 투구 배지",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "source_scale": 32,
+    "sources": [
+      "frontend/src/drawSprites.js · drawEliteHealthFrame",
+      "frontend/src/drawEnemies.js · drawEnemy"
+    ],
+    "reason": "정예 몬스터를 전투 중 한눈에 구분하기 위해 정예 체력바 상단 중앙(체력바 중간을 살짝 덮는 위치)에 부착할 턱 보호대 포함 황금 기사 투구 픽셀 배지를 제작합니다.",
+    "frames_description": [
+      "정면 대칭의 황금빛 기사 풀 페이스 투구 정적 아이콘 1장. 상단 돔·낮은 중앙 볏·어두운 T자 바이저 틈·아래로 뾰족하게 닫힌 턱 보호대를 갖춰 체력바 중앙에 걸쳤을 때 정예 표식으로 즉시 식별됩니다."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/xp-crown-style.png",
+        "label": "정예 왕관 결정 (색감·스타일 참고)",
+        "description": "정예 처치 시 드랍되는 기존 황금빛 픽셀 아이콘입니다. 따뜻한 금색·청동 명암과 짙은 외곽선, 또렷한 픽셀 밀도만 참고하고 왕관 형태나 보석·받침은 복사하지 마세요."
+      }
+    ],
+    "prompt": "prompts/857-elite-helmet-badge.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/857-elite-helmet-badge.png",
+      "preview": "previews/857-elite-helmet-badge.gif",
+      "frame_size": [
+        32,
+        32
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        32,
+        32
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/857-elite-helmet-badge.png"
+    }
   }
 ]

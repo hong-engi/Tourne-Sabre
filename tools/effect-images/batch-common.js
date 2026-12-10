@@ -3,6 +3,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const readline = require('node:readline');
+const { AsyncLocalStorage } = require('node:async_hooks');
 const { execFileSync } = require('node:child_process');
 const { originalPath, attachmentPath } = require('./originals');
 
@@ -10,6 +11,8 @@ const REPO_ROOT = path.resolve(__dirname, '..', '..');
 const PLAN_DIR = path.join(REPO_ROOT, 'frontend', 'art-source', 'effect-image-plan');
 const MANIFEST_PATH = path.join(PLAN_DIR, 'manifest.json');
 const SOURCES_DIR = path.join(PLAN_DIR, 'sources');
+const CLAIMS_DIR = path.join(__dirname, '.batch-claims');
+const IDLE_POLL_MS = 3000;
 const SAFE_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 function parseArgs(argv, defaults, extraOptions = {}) {
@@ -28,6 +31,7 @@ function parseArgs(argv, defaults, extraOptions = {}) {
     newChat: true,
     maxRestarts: 2,
     sendOnly: false,
+    workers: 1,
     updateManifest: false,
     url: defaults.url,
     urlExplicit: false,
@@ -151,14 +155,71 @@ function loadManifest() {
   return data;
 }
 
-function markSourceReceived(id) {
-  const items = loadManifest();
-  const item = items.find(entry => entry.id === id);
-  if (item?.status !== '미제작') return;
-  item.status = '원본 수령';
-  const staged = `${MANIFEST_PATH}.${process.pid}.tmp`;
-  fs.writeFileSync(staged, `${JSON.stringify(items, null, 2)}\n`, 'utf8');
-  fs.renameSync(staged, MANIFEST_PATH);
+function claimOwnerAlive(claimPath) {
+  let pid;
+  try {
+    pid = Number.parseInt(fs.readFileSync(claimPath, 'utf8'), 10);
+  } catch (error) {
+    if (error.code === 'ENOENT') return false;
+    throw error;
+  }
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (error) {
+    return error.code === 'EPERM';
+  }
+}
+
+// 동시에 도는 배치끼리 같은 항목을 잡지 않게 한다. 성공하면 해제 함수를, 다른 배치가 잡고 있으면 null을 돌려준다.
+function tryClaim(name) {
+  fs.mkdirSync(CLAIMS_DIR, { recursive: true });
+  const claimPath = path.join(CLAIMS_DIR, `${name}.lock`);
+  const staged = `${claimPath}.${process.pid}`;
+  fs.writeFileSync(staged, String(process.pid));
+  try {
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      try {
+        // link는 PID가 이미 적힌 파일을 한 번에 만들므로 빈 잠금 파일이 보이지 않는다.
+        fs.linkSync(staged, claimPath);
+        return () => fs.rmSync(claimPath, { force: true });
+      } catch (error) {
+        if (error.code !== 'EEXIST') throw error;
+        if (claimOwnerAlive(claimPath)) return null;
+        // 강제 종료된 배치가 남긴 잠금은 치우고 다시 잡는다.
+        fs.rmSync(claimPath, { force: true });
+      }
+    }
+    return null;
+  } finally {
+    fs.rmSync(staged, { force: true });
+  }
+}
+
+async function markSourceReceived(id) {
+  let release = tryClaim('_manifest');
+  while (!release) {
+    await sleep(50);
+    release = tryClaim('_manifest');
+  }
+  try {
+    const items = loadManifest();
+    const item = items.find(entry => entry.id === id);
+    if (item?.status !== '미제작') return;
+    item.status = '원본 수령';
+    const staged = `${MANIFEST_PATH}.${process.pid}.tmp`;
+    fs.writeFileSync(staged, `${JSON.stringify(items, null, 2)}\n`, 'utf8');
+    fs.renameSync(staged, MANIFEST_PATH);
+  } finally {
+    release();
+  }
+}
+
+// 이 배치가 목록을 만든 뒤 다른 배치가 원본을 저장했는지 본다.
+function savedByOtherBatch(outputPath, opts, startedAt) {
+  if (opts.sendOnly) return false;
+  const stat = fs.statSync(outputPath, { throwIfNoEntry: false });
+  return Boolean(stat) && (!opts.overwrite || stat.mtimeMs > startedAt);
 }
 
 function fileExists(filePath) {
@@ -301,17 +362,59 @@ function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+// 창 여러 개가 한 터미널을 함께 쓰므로 질문은 한 번에 하나만 띄운다.
+const workerContext = new AsyncLocalStorage();
+let askQueue = Promise.resolve();
+let activePrompt = null;
+let aborted = false;
+
+function workerTag() {
+  const worker = workerContext.getStore();
+  if (!worker?.label) return '';
+  return `[${worker.label}${worker.itemId ? ` ${worker.itemId}` : ''}] `;
+}
+
 function askTerminal(question) {
+  const tagged = workerTag() + question;
+  const answer = askQueue.then(() => (aborted ? 'q' : promptOnce(tagged)));
+  askQueue = answer;
+  return answer;
+}
+
+function promptOnce(question) {
   const rl = readline.createInterface({
     input: process.stdin,
     output: process.stdout,
   });
+  activePrompt = rl;
   return new Promise((resolve) => {
+    rl.on('SIGINT', () => process.exit(130));
+    rl.on('close', () => {
+      activePrompt = null;
+      resolve('q');
+    });
     rl.question(question, (answer) => {
-      rl.close();
       resolve(answer.trim());
+      rl.close();
     });
   });
+}
+
+// 로그 앞에 창 이름을 붙이고, 다른 창의 로그가 입력 대기 중인 질문을 밀어내면 다시 그린다.
+function tagConsole() {
+  for (const method of ['log', 'warn', 'error']) {
+    const original = console[method].bind(console);
+    console[method] = (...values) => {
+      const redraw = activePrompt && process.stdout.isTTY;
+      if (redraw) {
+        readline.cursorTo(process.stdout, 0);
+        readline.clearLine(process.stdout, 0);
+      }
+      const tag = workerTag();
+      original(...(tag ? [tag + values.map(String).join(' ').trim()] : values));
+      if (redraw) activePrompt.prompt(true);
+    };
+  }
 }
 
 function detectImageFormat(buf) {
@@ -393,7 +496,85 @@ async function fetchImageInPage(page, src) {
   return Buffer.from(base64, 'base64');
 }
 
-async function openBrowser(opts, siteOrigin) {
+async function pageTargetId(page) {
+  const session = await page.context().newCDPSession(page);
+  try {
+    return (await session.send('Target.getTargetInfo')).targetInfo.targetId;
+  } finally {
+    await session.detach().catch(() => {});
+  }
+}
+
+async function claimPage(page) {
+  return tryClaim(`_page-${await pageTargetId(page)}`);
+}
+
+// 같은 창의 뒤쪽 탭은 화면을 그리지 않아 멈출 수 있으므로 추가 작업은 탭이 아니라 새 창에서 한다.
+async function openWindow(browser, context, url) {
+  const session = await browser.newBrowserCDPSession();
+  try {
+    const { targetId } = await session.send('Target.createTarget', { url, newWindow: true });
+    const deadline = Date.now() + 15000;
+    while (Date.now() < deadline) {
+      for (const page of context.pages()) {
+        if ((await pageTargetId(page).catch(() => '')) === targetId) return page;
+      }
+      await sleep(200);
+    }
+    throw new Error('새 Chrome 창을 열지 못했습니다.');
+  } finally {
+    await session.detach().catch(() => {});
+  }
+}
+
+async function connectBrowser(chromium, cdpUrl, opts, siteOrigin) {
+  // Chrome 158+ rejects Browser.setDownloadBehavior on external CDP contexts; noDefaults skips it.
+  const browser = await chromium.connectOverCDP(cdpUrl, { noDefaults: true });
+  const context = browser.contexts()[0] || (await browser.newContext({ acceptDownloads: true }));
+  const releases = [];
+  const opened = [];
+
+  async function findPage(isFirst) {
+    const pages = context.pages();
+    const visible = [];
+    const hidden = [];
+    for (const page of pages.filter((p) => p.url().startsWith(siteOrigin))) {
+      const shown = await page.evaluate(() => document.visibilityState === 'visible').catch(() => false);
+      (shown ? visible : hidden).push(page);
+    }
+    const candidates = isFirst ? [...visible, ...hidden, ...pages.slice(0, 1)] : visible;
+    for (const page of candidates) {
+      const release = await claimPage(page);
+      if (release) {
+        releases.push(release);
+        return page;
+      }
+    }
+    return null;
+  }
+
+  return {
+    async acquirePage(isFirst, url) {
+      let page = await findPage(isFirst);
+      if (!page) {
+        page = await openWindow(browser, context, url);
+        opened.push(page);
+        const release = await claimPage(page);
+        if (release) releases.push(release);
+      }
+      page.setDefaultTimeout(15000);
+      if (!opts.noFront) await page.bringToFront().catch(() => {});
+      return page;
+    },
+    async close() {
+      for (const page of opened) await page.close().catch(() => {});
+      for (const release of releases) release();
+      await browser.close().catch(() => {});
+    },
+  };
+}
+
+async function openBrowsers(opts, siteOrigin) {
   let playwright;
   try {
     playwright = require('playwright-core');
@@ -404,22 +585,19 @@ async function openBrowser(opts, siteOrigin) {
   }
 
   const { chromium } = playwright;
+  const cdpUrls = opts.cdpUrl.split(',').map((url) => url.trim()).filter(Boolean);
 
-  if (opts.cdpUrl) {
-    // Chrome 158+ rejects Browser.setDownloadBehavior on external CDP contexts; noDefaults skips it.
-    const browser = await chromium.connectOverCDP(opts.cdpUrl, { noDefaults: true });
-    const context = browser.contexts()[0] || (await browser.newContext({ acceptDownloads: true }));
-    const pages = context.pages();
-    const page = pages.find((p) => p.url().startsWith(siteOrigin)) || pages[0] || (await context.newPage());
-    page.setDefaultTimeout(15000);
-    if (!opts.noFront) await page.bringToFront().catch(() => {});
-    return {
-      page,
-      close: async () => {
-        await browser.close().catch(() => {});
-      },
-    };
+  if (cdpUrls.length > 0) {
+    const browsers = [];
+    try {
+      for (const url of cdpUrls) browsers.push(await connectBrowser(chromium, url, opts, siteOrigin));
+    } catch (error) {
+      for (const browser of browsers) await browser.close();
+      throw error;
+    }
+    return browsers;
   }
+  if (opts.workers > 1) throw new Error('--workers를 2 이상으로 쓰려면 --cdp가 필요합니다.');
 
   fs.mkdirSync(opts.profileDir, { recursive: true });
   const launchOpts = {
@@ -440,13 +618,122 @@ async function openBrowser(opts, siteOrigin) {
   }
 
   const context = await chromium.launchPersistentContext(opts.profileDir, launchOpts);
-  const page = context.pages()[0] || (await context.newPage());
+  return [
+    {
+      acquirePage: async () => context.pages()[0] || (await context.newPage()),
+      close: async () => {
+        await context.close().catch(() => {});
+      },
+    },
+  ];
+}
+
+// 항목을 꺼낼 때마다 manifest를 다시 읽어, 실행 중에 추가된 항목도 이어서 처리한다.
+function createQueue(opts, initialManifest, warned) {
+  const startedAt = Date.now();
+  const taken = new Set();
+  let manifest = initialManifest;
+  let started = 0;
+
   return {
-    page,
-    close: async () => {
-      await context.close().catch(() => {});
+    limitReached: () => started >= opts.limit,
+    take() {
+      if (started >= opts.limit) return null;
+      try {
+        manifest = loadManifest();
+      } catch (error) {
+        // 다른 도구가 저장하는 중일 수 있으니 직전 목록으로 계속하고 다음 차례에 다시 읽는다.
+        console.warn(`[주의] manifest.json을 다시 읽지 못했습니다: ${error.message}`);
+      }
+      const { selected, invalid } = selectTargets(manifest, { ...opts, limit: Infinity });
+      for (const error of invalid) {
+        if (warned.has(error)) continue;
+        warned.add(error);
+        console.warn(`[잘못된 항목 건너뜀] ${error}`);
+      }
+      for (const entry of selected) {
+        const { id } = entry.item;
+        if (taken.has(id)) continue;
+        const release = tryClaim(id);
+        if (!release) continue;
+        if (savedByOtherBatch(entry.outputPath, opts, startedAt)) {
+          taken.add(id);
+          release();
+          continue;
+        }
+        taken.add(id);
+        started += 1;
+        return { entry, release, number: started };
+      }
+      return null;
     },
   };
+}
+
+async function processItem(page, entry, opts, site, summary) {
+  const { item, outputPath } = entry;
+  while (true) {
+    try {
+      const res = await site.runItem(page, entry, opts);
+      if (res.outcome === 'retry') continue;
+      if (res.outcome === 'saved') {
+        const kb = (res.info.bytes / 1024).toFixed(1);
+        const dims = res.image ? ` ${res.image.width}x${res.image.height}` : '';
+        const conv = res.info.converted ? ` (${res.info.format}→png)` : '';
+        console.log(`   저장 완료: ${path.relative(REPO_ROOT, outputPath)}${dims}, ${kb}KB${conv}`);
+        summary.saved.push(item.id);
+        if (opts.updateManifest) await markSourceReceived(item.id);
+      } else if (res.outcome === 'sent') {
+        console.log('   전송 완료 (--send-only)');
+        summary.sent.push(item.id);
+      } else {
+        console.log('   건너뜀');
+        summary.skipped.push(item.id);
+      }
+      return;
+    } catch (err) {
+      if (err && err.message === 'USER_ABORT') throw err;
+      console.error(`   [오류] ${err.message}`);
+      const ans = await askTerminal('   선택하세요 [r: 재시도 / s: 건너뛰기 / q: 종료]: ');
+      const key = ans.toLowerCase();
+      if (key === 'q') throw new Error('USER_ABORT');
+      if (key !== 'r') {
+        summary.failed.push(item.id);
+        return;
+      }
+    }
+  }
+}
+
+async function runWorker(page, opts, site, queue, state, summary) {
+  const worker = workerContext.getStore();
+  let first = true;
+  while (!aborted) {
+    const next = queue.take();
+    if (!next) {
+      // 다른 창이 작업하는 동안 추가되는 항목을 받으려고 기다린다.
+      if (state.active === 0 || queue.limitReached()) return;
+      await sleep(IDLE_POLL_MS);
+      continue;
+    }
+    const { item } = next.entry;
+    state.active += 1;
+    worker.itemId = item.id;
+    try {
+      if (!first && opts.delaySec > 0) {
+        console.log(`   다음 항목까지 ${opts.delaySec}초 대기...`);
+        await sleep(opts.delaySec * 1000);
+        if (aborted) return;
+      }
+      first = false;
+      console.log(`\n[${next.number}번째] ${item.id} (${item.name})`);
+      await processItem(page, next.entry, opts, site, summary);
+    } finally {
+      worker.itemId = '';
+      state.active -= 1;
+      next.release();
+    }
+  }
 }
 
 async function runBatch(opts, site) {
@@ -480,75 +767,57 @@ async function runBatch(opts, site) {
     return;
   }
 
-  const session = await openBrowser(opts, site.origin);
+  const browsers = await openBrowsers(opts, site.origin);
+  const parallel = browsers.length * opts.workers > 1;
+  if (parallel) tagConsole();
+  const queue = createQueue(opts, manifest, new Set(invalid));
+  const state = { active: 0 };
   const summary = { saved: [], sent: [], skipped: [], failed: [] };
+  const errors = [];
+
+  const guard = async (task) => {
+    try {
+      await task();
+    } catch (err) {
+      if (err && err.message === 'USER_ABORT') {
+        if (!aborted) console.log('\n사용자 요청으로 중단합니다. 다른 창이 있으면 진행 중인 항목까지만 마칩니다.');
+        aborted = true;
+      } else {
+        console.error(`[창 중단] ${err.message}`);
+        errors.push(err);
+      }
+    }
+  };
+
+  // 로그인 확인을 창마다 묻지 않도록 계정별 첫 창이 준비된 뒤 나머지 창을 차례로 연다.
+  const runBrowser = async (browser, browserIndex) => {
+    const running = [];
+    let url = opts.url;
+    for (let i = 0; i < opts.workers && !aborted && !queue.limitReached(); i += 1) {
+      const label = parallel ? `${browsers.length > 1 ? `Chrome${browserIndex + 1}-` : ''}창${i + 1}` : '';
+      let ready = false;
+      await workerContext.run({ label, itemId: '' }, () => guard(async () => {
+        const workerOpts = { ...opts, url };
+        const page = await browser.acquirePage(i === 0, url);
+        if (site.prepare) site.prepare(page, workerOpts);
+        url = workerOpts.url;
+        const onSite = page.url().startsWith(site.origin);
+        if (opts.newChat || opts.urlExplicit || !onSite) {
+          await page.goto(workerOpts.url, { waitUntil: 'domcontentloaded' });
+        }
+        await site.ensureReadyForPrompt(page, workerOpts.url);
+        ready = true;
+        running.push(guard(() => runWorker(page, workerOpts, site, queue, state, summary)));
+      }));
+      if (!ready) break;
+    }
+    await Promise.all(running);
+  };
 
   try {
-    if (site.prepare) site.prepare(session.page, opts);
-    const onSite = session.page.url().startsWith(site.origin);
-    if (opts.newChat || opts.urlExplicit || !onSite) {
-      await session.page.goto(opts.url, { waitUntil: 'domcontentloaded' });
-    }
-    await site.ensureReadyForPrompt(session.page, opts.url);
-
-    for (let i = 0; i < selected.length; i += 1) {
-      const entry = selected[i];
-      const { item, outputPath } = entry;
-      console.log(`\n[${i + 1}/${selected.length}] ${item.id} (${item.name})`);
-
-      let done = false;
-      while (!done) {
-        try {
-          const res = await site.runItem(session.page, entry, opts);
-          if (res.outcome === 'retry') {
-            continue;
-          }
-          if (res.outcome === 'saved') {
-            const kb = (res.info.bytes / 1024).toFixed(1);
-            const dims = res.image ? ` ${res.image.width}x${res.image.height}` : '';
-            const conv = res.info.converted ? ` (${res.info.format}→png)` : '';
-            console.log(`   저장 완료: ${path.relative(REPO_ROOT, outputPath)}${dims}, ${kb}KB${conv}`);
-            summary.saved.push(item.id);
-            if (opts.updateManifest && item.status === '미제작') {
-              item.status = '원본 수령';
-              markSourceReceived(item.id);
-            }
-          } else if (res.outcome === 'sent') {
-            console.log('   전송 완료 (--send-only)');
-            summary.sent.push(item.id);
-          } else {
-            console.log('   건너뜀');
-            summary.skipped.push(item.id);
-          }
-          done = true;
-        } catch (err) {
-          if (err && err.message === 'USER_ABORT') {
-            throw err;
-          }
-          console.error(`   [오류] ${err.message}`);
-          const ans = await askTerminal('   선택하세요 [r: 재시도 / s: 건너뛰기 / q: 종료]: ');
-          const key = ans.toLowerCase();
-          if (key === 'q') throw new Error('USER_ABORT');
-          if (key !== 'r') {
-            summary.failed.push(item.id);
-            done = true;
-          }
-        }
-      }
-
-      if (i + 1 < selected.length && opts.delaySec > 0) {
-        console.log(`   다음 항목까지 ${opts.delaySec}초 대기...`);
-        await sleep(opts.delaySec * 1000);
-      }
-    }
-  } catch (err) {
-    if (err && err.message === 'USER_ABORT') {
-      console.log('\n사용자 요청으로 중단했습니다.');
-    } else {
-      throw err;
-    }
+    await Promise.all(browsers.map(runBrowser));
   } finally {
-    await session.close();
+    for (const browser of browsers) await browser.close();
   }
 
   console.log('\n=== 배치 결과 ===');
@@ -556,6 +825,7 @@ async function runBatch(opts, site) {
   if (summary.sent.length > 0) console.log(`전송 완료: ${summary.sent.length}개`);
   console.log(`건너뜀:    ${summary.skipped.length}개`);
   console.log(`실패:      ${summary.failed.length}개`);
+  if (errors.length > 0) throw new Error(`창 ${errors.length}개가 오류로 중단됐습니다: ${errors[0].message}`);
 }
 
 module.exports = {

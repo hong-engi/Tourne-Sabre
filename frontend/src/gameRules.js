@@ -1558,7 +1558,7 @@ const BOSS_PVE_FREE_MS = 30000;
 const PVE_WAVE_MS = 35000;
 function pveWaveMs(threat){
   const t=Number(threat)||1;
-  return t<=5?35000:t<=10?40000:t<=15?45000:50000;
+  return t<=8?35000:t<=13?40000:t<=18?45000:50000;
 }
 function threatStartMs(threat){
   let ms=0;

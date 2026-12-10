@@ -18,15 +18,20 @@ const { keyOutBackground } = require('./background');
 const DEFAULT_PROFILE_DIR = path.join(__dirname, '.chatgpt-profile');
 const DEFAULT_URL = 'https://gemini.google.com/app';
 const IMAGE_REQUEST = '아래 지시에 맞는 이미지를 한 장 생성해 주세요. 설명 글 없이 이미지만 출력합니다.';
+// Leave bottom / bottom-right padding so Gemini's forced sparkle watermark lands on empty background.
+// Avoid mentioning "logo" or "watermark" so the model does not draw one itself.
+const WATERMARK_MARGIN = '콘텐츠 전체를 캔버스 중앙 위쪽에 배치하고, 하단 15~20%와 우측 하단 모서리는 아무것도 그리지 않은 완전한 빈 여백으로 남겨 주세요.';
 // Naming a background colour or a checkerboard here makes Nano Banana 3 paint it, so ask for alpha only.
 const DEFAULT_PREFIX = [
   IMAGE_REQUEST,
   '배경은 완전히 투명하게 비운 투명 배경 PNG(알파 채널)로 만들어 주세요.',
+  WATERMARK_MARGIN,
 ].join(' ');
 // For models without alpha output.
 const MAGENTA_PREFIX = [
   IMAGE_REQUEST,
   '투명 배경은 만들 수 없으니 배경 전체를 순수 마젠타(#FF00FF) 한 가지 색으로 평평하게 칠해 주세요. 체크무늬, 그라데이션, 그림자는 넣지 않습니다.',
+  WATERMARK_MARGIN,
 ].join(' ');
 
 const COMPOSER_SELECTORS = [
@@ -69,7 +74,8 @@ Tourne-Sabre Effect Image Plan → Gemini 웹 자동화 스크립트
   --update-manifest        저장 성공 시 manifest.json의 status를 '원본 수령'으로 갱신
   --url <URL>              새 채팅 주소 (기본값: 연결한 탭의 계정 기준 /u/N/app, 없으면 ${DEFAULT_URL})
   --profile <경로>         --cdp 없이 실행할 때 Chrome 프로필 폴더
-  --cdp <URL>              이미 실행 중인 Chrome CDP 주소에 연결 (예: http://127.0.0.1:9222)
+  --workers <N>            Chrome(계정)마다 동시에 돌릴 창 수 (기본값: 1, 2 이상은 --cdp 필요)
+  --cdp <URL>              이미 실행 중인 Chrome CDP 주소에 연결 (쉼표로 여러 개, 예: http://127.0.0.1:9222)
   --executable-path <경로> Chrome 실행 파일 직접 지정
 
 Gemini 전용 옵션:
@@ -104,6 +110,11 @@ const GEMINI_ARGS = {
     const n = Number.parseInt(next(), 10);
     if (!Number.isFinite(n) || n < 1 || n > 255) throw new Error('--bg-tolerance 값은 1~255 정수여야 합니다.');
     opts.bgTolerance = n;
+  },
+  '--workers': (opts, next) => {
+    const n = Number(next());
+    if (!Number.isInteger(n) || n < 1) throw new Error('--workers 값은 1 이상의 정수여야 합니다.');
+    opts.workers = n;
   },
   '--front': (opts) => {
     opts.noFront = false;

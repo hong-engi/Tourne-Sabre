@@ -6,6 +6,7 @@ const regularPolygon=(sides,r)=>Array.from({length:sides},(_,i)=>radial(r,TAU*i/
 const forgeRadius=540/Math.cos(Math.PI/8);
 
 const PROFILES={
+  vanguard:{type:'roundedRect',r:520,halfWidth:520,halfHeight:520,corner:0,fromScale:1050/520},
   swordsaint:{type:'circle',r:560,fromScale:1100/560},
   forge:{type:'polygon',r:forgeRadius,vertices:regularPolygon(8,forgeRadius),
     props:[0,1,2,3].map(i=>({...radial(310,Math.PI/4+i*Math.PI/2),r:38,kind:'iron'}))},

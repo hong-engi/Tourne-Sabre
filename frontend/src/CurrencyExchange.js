@@ -233,7 +233,7 @@ export default function CurrencyExchange({ wallet }) {
 }
 
 // 성장 독(성흔·계약·스킨·업적)과 별개로 열리는 교환소 전용 창.
-export function CurrencyExchangeModal({ onClose }) {
+export function CurrencyExchangeModal({ onClose, closing = false, windowRef = null }) {
   const [wallet, setWallet] = useState(() => getWallet());
 
   useEffect(() => subscribeMeta(next => setWallet(next.wallet)), []);
@@ -250,8 +250,9 @@ export function CurrencyExchangeModal({ onClose }) {
   }, [onClose]);
 
   return (
-    <div className="exchange-backdrop" onClick={onClose}>
-      <section className="exchange-window" role="dialog" aria-modal="true" aria-label="재화 교환소" onClick={e => e.stopPropagation()}>
+    <div className={`exchange-backdrop${closing ? ' is-closing' : ''}`} onClick={closing ? undefined : onClose}>
+      <div className="exchange-scrim" aria-hidden="true" />
+      <section ref={windowRef} className="exchange-window" role="dialog" aria-modal="true" aria-label="재화 교환소" onClick={e => e.stopPropagation()}>
         <button type="button" className="meta-close-btn" onClick={onClose} aria-label="닫기" title="닫기">
           <PixelCloseIcon />
         </button>

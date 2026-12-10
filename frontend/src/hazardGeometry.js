@@ -1,7 +1,7 @@
 // Shared (browser + backend) geometry for enemy hazards and dash slash. Keep it
 // plain CommonJS without spread or for...of: the production build and the
 // Node server both load it.
-const {playerHurtbox,circleTouchesBox,orientedBoxTouchesBox,firstBoxHit}=require('./arenaGeometry');
+const {playerHurtbox,circleTouchesBox,orientedBoxTouchesBox,firstEllipseHit}=require('./arenaGeometry');
 
 function angleDiff(a,b){return Math.atan2(Math.sin(a-b),Math.cos(a-b));}
 // Current radius of an expanding/closing ring, `elapsed` ms after it armed.
@@ -19,6 +19,10 @@ function hazardTouches(h,x,y,r,radius){
   if (h.kind==='circle') return Math.hypot(dx,dy)<h.r+r;
   if (h.kind==='line') {
     var c=Math.cos(h.angle),s=Math.sin(h.angle),u=dx*c+dy*s,v=-dx*s+dy*c;
+    if (h.roundEnds) {
+      var cap=h.width/2;
+      return Math.hypot(u-Math.max(cap,Math.min(h.length-cap,u)),v)<=cap+r;
+    }
     return u>=-r&&u<=h.length+r&&Math.abs(v)<=h.width/2+r;
   }
   var d=Math.hypot(dx,dy),a=Math.atan2(dy,dx);
@@ -34,25 +38,30 @@ function hazardTouches(h,x,y,r,radius){
   return false;
 }
 function hazardTouchesBox(h,box,radius){
-  const {x,y,halfW,halfH}=box;
+  const x=box.x,y=box.y,rx=box.rx||box.halfW,ry=box.ry||box.halfH;
   if(h.kind==='circle')return circleTouchesBox(h.x,h.y,h.r,box);
   if(h.kind==='line'){
     const c=Math.cos(h.angle),s=Math.sin(h.angle),halfLength=h.length/2;
+    if(h.roundEnds){
+      const cap=h.width/2,far=h.length-cap;
+      return circleTouchesBox(h.x+c*cap,h.y+s*cap,cap,box)||circleTouchesBox(h.x+c*far,h.y+s*far,cap,box)||
+        far>cap&&orientedBoxTouchesBox(box,h.x+c*halfLength,h.y+s*halfLength,halfLength-cap,cap,c,s);
+    }
     return orientedBoxTouchesBox(box,h.x+c*halfLength,h.y+s*halfLength,halfLength,h.width/2,c,s);
   }
-  const dx=x-h.x,dy=y-h.y;
-  const nearX=Math.sign(dx)*Math.max(0,Math.abs(dx)-halfW);
-  const nearY=Math.sign(dy)*Math.max(0,Math.abs(dy)-halfH);
+  const dx=x-h.x,dy=y-h.y,d=Math.hypot(dx,dy);
+  const support=d>1e-9?Math.hypot(rx*dx,ry*dy)/d:Math.max(rx,ry);
   if(h.kind==='ring'){
-    if(Math.hypot(nearX,nearY)>radius+h.band/2||Math.hypot(Math.abs(dx)+halfW,Math.abs(dy)+halfH)<radius-h.band/2)return false;
-    return hazardTouches(h,x,y,0,Math.hypot(dx,dy));
+    if(d-support>radius+h.band/2||d+support<radius-h.band/2)return false;
+    return hazardTouches(h,x,y,0,d);
   }
-  if(h.kind!=='cone'||Math.hypot(nearX,nearY)>h.length)return false;
+  if(h.kind!=='cone'||d-support>h.length)return false;
+  if((dx/rx)*(dx/rx)+(dy/ry)*(dy/ry)<=1)return true;
   const halfAngle=h.spread/2;
-  if((!nearX&&!nearY)||Math.abs(angleDiff(Math.atan2(nearY,nearX),h.angle))<=halfAngle)return true;
+  if(Math.abs(angleDiff(Math.atan2(dy,dx),h.angle))<=halfAngle)return true;
   for(let side=-1;side<=1;side+=2){
     const a=h.angle+side*halfAngle;
-    if(firstBoxHit(h.x,h.y,h.x+Math.cos(a)*h.length,h.y+Math.sin(a)*h.length,x,y,halfW,halfH)!==null)return true;
+    if(firstEllipseHit(h.x,h.y,h.x+Math.cos(a)*h.length,h.y+Math.sin(a)*h.length,x,y,rx,ry)!==null)return true;
   }
   return false;
 }
@@ -80,7 +89,9 @@ function hazardForces(list,x,y,r,elapsed){
   const box=playerHurtbox(x,y,r||25);
   for (var i=0;i<list.length;i++) {
     var h=list[i];
-    if (!h.effect||h.armIn-late>0||h.left-late<0||!hazardTouchesBox(h,box,0)) continue;
+    if (!h.effect||h.armIn-late>0||h.left-late<0) continue;
+    var radius=h.kind==='ring'?ringRadius(h,late-h.armIn,h.left-h.armIn):0;
+    if (!hazardTouchesBox(h,box,radius)) continue;
     if (h.effect==='slow') slow=Math.min(slow,h.force||.7);
     else if (h.effect==='pull'&&!pulled) {
       // Multiple magnets never add up.

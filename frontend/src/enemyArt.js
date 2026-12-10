@@ -22,6 +22,12 @@ function blob(size,crack) {
   return rows;
 }
 const masks = {
+  vanguard: [
+    '....hh..hh....', '....hhoohh....', '...orbbbbro...', '..obbbhhbbbo..',
+    '.obbrbbbbbrbo.', 'obbrbeeeebrbbo', 'obrbbbbbbbbrbo', 'obrbrrbbrrbrbo',
+    'obrrbbbbbbbrbo', '.orrbbbbbbbro.', '..orrrrrrrro..', '...hhoooohh...',
+    '...hh....hh...',
+  ],
   charger: [
     '......hh......', '.....hhhh.....', '.....hooh.....', '....orbbro....',
     '..oorbbbbroo..', '.obbbbeebbbbo.', 'obbrbbbbbb rbbo'.replace(/ /g,''),

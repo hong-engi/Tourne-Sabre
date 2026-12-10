@@ -6,7 +6,7 @@
 const TAU=Math.PI*2;
 const DEG=Math.PI/180;
 const worldLimit=require('../../../frontend/src/gameRules').worldLimit;
-const {playerHurtbox,circleTouchesBox,firstCircleHit}=require('../../../frontend/src/arenaGeometry');
+const {enemyTouchesPlayer,firstCircleHit}=require('../../../frontend/src/arenaGeometry');
 const {ELITE_SPECS,createEliteAI}=require('./bossElites');
 const {createLateBossCombat,followLateBossPart,interruptSuture,onLateBossPartKilled}=require('./lateBossCombat');
 // Usable half-width of this arena's square, `pad` units inside the wall.
@@ -14,7 +14,7 @@ const edgeOf=(A,pad=0)=>worldLimit(A&&A.mode)-pad;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const angleDiff=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
 // Server-only clockhand swing state, kept off the enemy object so it never reaches snapshots.
-const CLOCK_SWINGS=new WeakMap(),CLOCK_SCARRED=new WeakSet();
+const CLOCK_SWINGS=new WeakMap();
 
 // tier: normal (random spawns), elite/boss (threat-level encounters), part
 // (pieces and summons that belong to another enemy: no XP, no kill effects).
@@ -60,16 +60,17 @@ const SPECS={
   chick:     {r:14,hp:16,speed:110,xp:0,contact:9,unlock:Infinity,mass:.5},
   // Elites arrive in packs of 2-3 (THEME_ELITES), so each is about 60% of the old solo elite.
   warden:    {r:34,hp:180,speed:68,xp:45,contact:16,tier:'elite',mass:3},
-  duelist:   {r:32,hp:120,speed:60,xp:48,contact:12,tier:'elite'},
+  duelist:   {r:32,hp:360,speed:60,xp:48,contact:12,tier:'elite'},
   alchemist: {r:24,hp:110,speed:45,xp:45,contact:10,tier:'elite'},
-  bladedancer:{r:40,hp:110,speed:70,xp:45,contact:10,tier:'elite'},
+  bladedancer:{r:40,hp:330,speed:70,xp:45,contact:10,tier:'elite'},
   smith:     {r:40,hp:140,speed:50,xp:45,contact:12,tier:'elite',mass:2},
   scrapper:  {r:40,hp:135,speed:56,xp:45,contact:10,tier:'elite'},
   gardener:  {r:30,hp:100,speed:45,xp:42,contact:8, tier:'elite'},
   bogroot:   {r:32,hp:160,speed:32,xp:48,contact:14,tier:'elite',mass:3},
-  clockJudge:{r:70,hp:125,speed:54,xp:48,contact:12,tier:'elite',mass:2.6},
+  clockJudge:{r:70,hp:375,speed:54,xp:48,contact:12,tier:'elite',mass:2.6},
   valveKnight:{r:32,hp:150,speed:52,xp:48,contact:14,tier:'elite',mass:2.8},
   scrapCaptain:{r:50,hp:155,speed:48,xp:46,contact:12,tier:'elite',mass:2.4},
+  vanguard:  {r:44,hp:210,speed:62,xp:75,contact:13,tier:'elite',miniboss:true,mass:3.2},
   ...ELITE_SPECS,
   gatekeeper:{r:32,hp:300,speed:74,xp:165,contact:14,tier:'boss',mass:2.5},
   swordsaint:{r:60,hp:560,speed:42,xp:155,contact:18,tier:'boss',mass:6},
@@ -109,7 +110,7 @@ const BOSSES=['swordsaint','forge','rootcrown','gatekeeper','maestro','stormray'
 const THEME_ELITES={swordsaint:['duelist','bladedancer','sabreSentinel','clockJudge'],forge:['smith','scrapper','slagWarden','ventKeeper','valveKnight','scrapCaptain'],rootcrown:['gardener','bogroot','rootBinder','sporeShepherd'],gatekeeper:['warden','gateMarshal'],maestro:['alchemist','echoDrummer'],stormray:['galeHunter','windCaller'],crab:['mortarHermit','rubbleGuard'],centipede:['railRavager','plateStriker']};
 const PVE_STARTERS=['stalker','charger','spitter'];
 const PVE_THEME_INTROS={
-  swordsaint:[[],['spinner'],['lancer','pendulum'],['sickler','clockhand']],
+  swordsaint:[['spinner'],['lancer','pendulum'],['sickler'],['clockhand']],
   forge:[['bomber','bellows'],['roller'],['salamander'],['balloon']],
   rootcrown:[['shroom'],['seeder'],['splitter','knotstump'],['brood']],
   gatekeeper:[['shellback'],['banner'],['magnet'],['skeleton']],
@@ -123,17 +124,22 @@ function themeOf(type){
   return BOSSES.find(boss=>THEME_ELITES[boss].includes(type)||PVE_THEME_INTROS[boss].some(row=>row.includes(type)))||null;
 }
 function pveNormalPool(boss,level){
-  const stage=(level-1)%5+1;
+  if (level<=3 || !boss) return PVE_STARTERS.slice();
+  const stage=(level-4)%5+1;
   const introductions=PVE_THEME_INTROS[boss].slice(0,stage).flat();
   // Leave room for leeches and, when splitters appear, their mites.
   const poolSize=introductions.includes('splitter')?3:4;
-  return [...PVE_STARTERS,...introductions].slice(-poolSize);
+  return introductions.slice(-poolSize);
 }
-// Elite pack at threat 3, 8, 13...; boss at 5, 10, 15... (one each per room run).
+// Chapter 0 (threat 1-3): vanguard miniboss at 3. Chapter 1+ (threat 4+):
+// elite pack at stage 3 (6, 11, 16...) and boss at stage 5 (8, 13, 18...).
 function encounterFor(level,boss){
+  if (level===3) return {tier:'elite',type:'vanguard',miniboss:true,count:1};
+  if (level<4) return null;
   const chosenBoss=BOSSES.includes(boss)?boss:null;
-  if (level>=5 && level%5===0) return {tier:'boss',type:chosenBoss||BOSSES[(level/5-1)%BOSSES.length]};
-  if (level>=3 && level%5===3) return {tier:'elite',type:ELITES[((level-3)/5)%ELITES.length],boss:chosenBoss||BOSSES[((level-3)/5)%BOSSES.length],count:2};
+  const step=(level-4)%5,chapter=Math.floor((level-4)/5);
+  if (step===4) return {tier:'boss',type:chosenBoss||BOSSES[chapter%BOSSES.length]};
+  if (step===2) return {tier:'elite',type:ELITES[chapter%ELITES.length],boss:chosenBoss||BOSSES[chapter%BOSSES.length],count:2};
   return null;
 }
 
@@ -143,7 +149,7 @@ const SHROOM_PATCH={range:460,r:125,lastMs:7000,leadS:.8,scatterMin:40,scatterMa
 // Lingering ground marks per theme, so circling the same loop gets blocked over time.
 const GROUND={
   pendulumScar:{r:145,band:42,lastMs:4200,tick:3,slow:.55,cap:2},
-  clockScar:{length:360,back:130,width:28,lastMs:3500,tick:3,cap:1},
+  clockScar:{r:200,band:28,lastMs:3500,tick:3,cap:1},
   shellWall:{length:220,width:34,arm:450,lastMs:5500,tick:3,slow:.6,cap:2},
   magnetWall:{offset:175,length:260,width:32,lastMs:6000,tick:3,slow:.55,cap:2},
   bellBar:{length:360,width:64,beats:3,warnMs:800,hitMs:450,everyMs:1450,damage:10},
@@ -176,6 +182,12 @@ function salamanderDashAngle(A,e,c){
   const d=Math.hypot(dx,dy)||1;dx/=d;dy/=d;
   if (heading&&Math.abs(dx*heading.x+dy*heading.y)>.7) {dx=-heading.y*side;dy=heading.x*side;}
   return Math.atan2(dy,dx);
+}
+// The mark a swinging weapon cuts into the ground. Put it on the cone as `scar`: stepScars grows it behind the weapon.
+function weaponScar(A,e,tag,now,extra={}){
+  const G=GROUND[tag];
+  keepGround(A,e,tag,G.cap,now);
+  return {lastMs:G.lastMs,mark:{kind:'ring',from:G.r,to:G.r,band:G.band,damage:dmg(A,e,G.tick,now),tick:true,tickMs:400,groundTag:tag,art:tag,...extra}};
 }
 // Where a sculptor's pillar stops sliding or is broken, mud stays behind.
 function pillarMud(A,parent,x,y,now){
@@ -668,9 +680,10 @@ const THEME_TUNING={
   // touching the held spear (not while unarmed) deals heldDamage, at most once per heldCooldownMs per player.
   lancer:{range:500,keep:400,dashLength:400,dashSpeed:620,windup:450,speed:1500,lifeMs:1000,heldLength:123,heldWidth:12,heldDamage:10,heldCooldownMs:700,unarmedMs:1500},
   pendulum:{range:185,turn:3,windup:300,active:550,recover:950,cooldown:900,length:175,spread:240*DEG,damage:15},
-  clockhand:{range:260,keep:175,windup:500,stepMs:350,steps:3,recover:1100,cooldown:1200,longLen:230,spreads:[60*DEG,90*DEG,120*DEG],turnMax:30*DEG,swingMs:180,longDmg:14},
+  clockhand:{range:260,keep:175,windup:500,stepMs:350,steps:3,recover:1100,cooldown:1200,longLen:230,spreads:[60*DEG,90*DEG,120*DEG],headTurn:30*DEG,swingMs:180,longDmg:14,
+    throwSpeed:430,throwOutMs:700,throwMaxScale:1.85,throwDmg:15,throwScarR:75,throwScarMs:3200,throwScarDmg:6},
   clockJudge:{keep:230,thrustRange:380,thrustWindup:300,thrustLength:600,thrustWidth:50,thrustMs:500,thrustDamage:24,thrustRecover:900,
-    ringRange:340,ringWindup:850,ringFrom:60,ringTo:360,ringBand:28,ringGap:60*DEG,ringMs:400,ringDamage:18,ringRecover:1000,cooldown:1300,slowMs:800,slowFactor:.7},
+    ringRange:340,ringWindup:850,ringFrom:28,ringTo:360,ringBand:28,ringGap:60*DEG,ringMs:400,ringDamage:18,ringRecover:1000,cooldown:1300,slowMs:800,slowFactor:.7},
   bellows:{range:380,keep:240,windup:650,active:350,recover:950,cooldown:1400,pullForce:120,
     coneLength:180,coneSpread:65*DEG,coneDamage:13,flameLength:340,flameWidth:48,flameMs:2800,flameTick:4},
   valveKnight:{turn:.95,shieldHalf:70*DEG,blockCdMs:150,maxPressure:3,slamRange:190,slamWindup:750,slamLength:170,slamWidth:84,slamMs:220,slamDamage:22,
@@ -726,6 +739,43 @@ function startSaintDash(A,e,c){
   A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:e.saintDashLeft,width:e.r*2,armAt:e.phaseUntil,until:e.phaseUntil,telegraph:true,arrow:true,rushPhase:'dashWindup'});
 }
 const AI={
+  // Chapter 0 miniboss: alternates a telegraphed heavy charge and a 5-shot fan volley.
+  vanguard(A,e,c){
+    const now=c.now;
+    if (e.phase==='windup'&&now>=e.phaseUntil) {
+      if (e.pattern===0) {
+        phase(e,'dash',520,now);
+      } else {
+        const base=e.facing??Math.atan2(e.aimY,e.aimX);
+        for (let i=-2;i<=2;i++) {
+          const a=base+i*.22;
+          A.addShot(e,{x:e.x+Math.cos(a)*(e.r+8),y:e.y+Math.sin(a)*(e.r+8),vx:Math.cos(a)*350,vy:Math.sin(a)*350,r:10,kind:'spitRed',damage:dmg(A,e,11,now),until:now+2100,sourceType:'vanguard:shot'});
+        }
+        phase(e,'recover',850,now);
+        e.nextAttack=now+1100;
+      }
+    } else if (e.phase==='dash'&&now>=e.phaseUntil) {
+      phase(e,'recover',900,now);
+      e.nextAttack=now+1100;
+    } else if (e.phase==='recover'&&now>=e.phaseUntil) {
+      e.phase='hunt';
+    }
+    if (e.phase==='hunt'&&now>=(e.nextAttack||0)&&reacted(A,e,now,c.dist<540)) {
+      e.pattern=(e.pattern||0)%2;
+      aimAt(e,c);
+      if (e.pattern===0) {
+        phase(e,'windup',750,now);
+        A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:480,width:84,armAt:now+750,until:now+750,damage:0,telegraph:true,arrow:true});
+      } else {
+        phase(e,'windup',650,now);
+        A.addHazard(e,{kind:'cone',x:e.x,y:e.y,angle:e.facing,length:340,spread:55*DEG,armAt:now+650,until:now+650,damage:0,telegraph:true});
+      }
+      e.pattern=(e.pattern+1)%2;
+    }
+    if (e.phase==='hunt') chase(e,c);
+    else if (e.phase==='dash') {e.vx=e.aimX*700*c.slow;e.vy=e.aimY*700*c.slow;}
+    else stop(e);
+  },
   // 01 Shellback: a front shield that turns slowly; flank it or bait the bash.
   shellback(A,e,c){
     if (e.phase==='hunt') turnToward(e,c,1.1);
@@ -1248,7 +1298,7 @@ const AI={
       for (const p of c.players) {
         const id=String(p._id);
         if (e.hitIds&&e.hitIds.includes(id)) continue;
-        if (circleTouchesBox(e.x,e.y,e.r,playerHurtbox(p.x,p.y,p.r||25))&&A.canReceiveHit(id,c.now)) {
+        if (enemyTouchesPlayer(e,p)&&A.canReceiveHit(id,c.now)) {
           e.hitIds.push(id);
           A.pendingPillarDamage=A.pendingPillarDamage||[];
           A.pendingPillarDamage.push({id,amount:e.slideDmg||18,source:'sculptor:pillar',knockback:A.attackKnockback(e.slideVx,e.slideVy)});
@@ -1862,11 +1912,8 @@ const AI={
         e.aimX=Math.cos(e.facing);e.aimY=Math.sin(e.facing);
         const reverse=angleDiff(Math.atan2(c.ny,c.nx),e.facing)>0;
         A.addHazard(e,{kind:'cone',x:e.x,y:e.y,angle:e.facing,length:T.length,spread:T.spread,armAt:now+T.windup,until:now+T.windup+T.active,
-          damage:dmg(A,e,T.damage,now),sweep:true,sweepReverse:reverse||undefined,fx:'pendulumAxe'});
-        const G=GROUND.pendulumScar,cut=now+T.windup+T.active;
-        keepGround(A,e,'pendulumScar',G.cap,now);
-        A.addHazard(e,{kind:'ring',x:e.x,y:e.y,from:G.r,to:G.r,band:G.band,gapAngle:e.facing+Math.PI,gapSize:TAU-T.spread,showAt:cut,born:cut,
-          armAt:cut,until:cut+G.lastMs,damage:dmg(A,e,G.tick,now),tick:true,tickMs:400,effect:'slow',force:G.slow,groundTag:'pendulumScar',art:'pendulumScar'});
+          damage:dmg(A,e,T.damage,now),sweep:true,sweepReverse:reverse||undefined,fx:'pendulumAxe',
+          scar:weaponScar(A,e,'pendulumScar',now,{effect:'slow',force:GROUND.pendulumScar.slow})});
       }});
     if (e.phase==='hunt') {
       turnToward(e,c,T.turn);
@@ -1874,32 +1921,42 @@ const AI={
       e.vx=Math.cos(e.facing)*speed;e.vy=Math.sin(e.facing)*speed;
     } else stop(e);
   },
-  // Clockwork hand (swordsaint theme): 3 swings at the player, fans 60/90/120 degrees, each turned at most 30 degrees from the last.
-  // Every fan follows the body; the last leaves a straight scar where it landed.
+  // Clockwork hand (swordsaint theme): 3 alternating swings (60/90/120 deg) while turning its head with each swing,
+  // then immediately throws its hour hand like a growing boomerang that leaves a scar before returning.
   clockhand(A,e,c){
     const T=THEME_TUNING.clockhand,now=c.now;
-    const swing=(angle,armAt)=>{
-      const k=CLOCK_SWINGS.get(e).length;
-      CLOCK_SWINGS.get(e).push(A.addHazard(e,{kind:'cone',x:e.x,y:e.y,angle,length:T.longLen,from:SPECS.clockhand.r,spread:T.spreads[k],armAt,until:armAt+T.swingMs,damage:dmg(A,e,T.longDmg,now),bladeArt:'clockhand'}));
+    const swing=(baseAngle,armAt)=>{
+      const st=CLOCK_SWINGS.get(e),k=st.swings.length,reverse=k%2===1,dir=reverse?-1:1;
+      const h=A.addHazard(e,{kind:'cone',x:e.x,y:e.y,angle:baseAngle,length:T.longLen,from:SPECS.clockhand.r,spread:T.spreads[k],armAt,until:armAt+T.swingMs,
+        damage:dmg(A,e,T.longDmg,now),bladeArt:'clockhand',sweepReverse:reverse||undefined,scar:k===T.steps-1?weaponScar(A,e,'clockScar',now):undefined});
+      st.swings.push({h,baseAngle,dir,armAt,until:armAt+T.swingMs});
     };
-    cycle(A,e,c,{windup:T.windup,active:T.stepMs*T.steps,recover:T.recover,cooldown:T.cooldown,ready:()=>c.dist<T.range,
-      start:()=>{aimAt(e,c);CLOCK_SWINGS.set(e,[]);CLOCK_SCARRED.delete(e);swing(e.facing,now+T.windup);}});
-    const list=CLOCK_SWINGS.get(e);
-    if (list&&list.length&&(e.phase==='windup'||e.phase==='active')) {
-      // Fans follow the body; the next fan's direction is fixed when its warning starts.
-      for (const h of list) if (now<=h.until) {h.x=e.x;h.y=e.y;}
-      const last=list[list.length-1];
-      if (now>=last.armAt) {
-        if (list.length<T.steps) swing(last.angle+clamp(angleDiff(Math.atan2(c.ny,c.nx),last.angle),-T.turnMax,T.turnMax),now+T.stepMs);
-        else if (!CLOCK_SCARRED.has(e)) {
-          CLOCK_SCARRED.add(e);
-          const G=GROUND.clockScar,cut=now+T.swingMs,a=last.angle;
-          keepGround(A,e,'clockScar',G.cap,now);
-          A.addHazard(e,{kind:'line',x:last.x-Math.cos(a)*G.back,y:last.y-Math.sin(a)*G.back,angle:a,length:G.length,width:G.width,
-            showAt:cut,born:cut,armAt:cut,until:cut+G.lastMs,damage:dmg(A,e,G.tick,now),tick:true,tickMs:400,groundTag:'clockScar',art:'clockScar',fixedLength:true});
+    cycle(A,e,c,{windup:T.windup,active:T.stepMs*(T.steps-1)+T.swingMs+80,recover:T.recover,cooldown:T.cooldown,ready:()=>c.dist<T.range&&!e.unarmed,
+      start:()=>{aimAt(e,c);CLOCK_SWINGS.set(e,{swings:[],thrown:false});swing(e.facing,now+T.windup);}});
+    const st=CLOCK_SWINGS.get(e);
+    if (st&&st.swings.length&&(e.phase==='windup'||e.phase==='active')) {
+      for (const s of st.swings) {
+        if (now<=s.until) {s.h.x=e.x;s.h.y=e.y;}
+        if (now>=s.armAt&&now<=s.until) {
+          const p=clamp((now-s.armAt)/T.swingMs,0,1);
+          e.facing=s.baseAngle+s.dir*T.headTurn*p;
+          s.h.angle=e.facing;
         }
       }
+      const last=st.swings[st.swings.length-1];
+      if (now>=last.armAt&&st.swings.length<T.steps) swing(last.baseAngle+last.dir*T.headTurn,now+T.stepMs);
+      if (st.swings.length===T.steps&&!st.thrown&&now>=last.until) {
+        st.thrown=true;
+        aimAt(e,c);
+        e.unarmed=true;
+        A.addShot(e,{kind:'clockhand',sourceType:'clockhand',x:e.x+e.aimX*(e.r+8),y:e.y+e.aimY*(e.r+8),
+          vx:e.aimX*T.throwSpeed,vy:e.aimY*T.throwSpeed,r:14,baseR:14,sizeScale:1,maxScale:T.throwMaxScale,
+          launchedAt:now,outMs:T.throwOutMs,returnAt:now+T.throwOutMs,returnSpeed:1.35,pierce:true,
+          damage:dmg(A,e,T.throwDmg,now),until:now+T.throwOutMs*2+700,
+          scar:{kind:'circle',r:T.throwScarR,lastMs:T.throwScarMs,damage:dmg(A,e,T.throwScarDmg,now),tick:true,tickMs:500,art:'clockScar',effect:'slow',force:.7}});
+      }
     } else if (e.phase==='hunt'||e.phase==='recover') CLOCK_SWINGS.delete(e);
+    e.unarmed=(A.projectiles||[]).some(s=>s.kind==='clockhand'&&s.sourceId===e.id&&s.until>now);
     e.wound=e.phase==='windup'||e.phase==='active';
     if (e.phase==='hunt') keepRange(e,c,T.keep,60,.9);else stop(e);
   },
@@ -1914,10 +1971,11 @@ const AI={
       start:()=>{
         aimAt(e,c);
         if (ring) {
-          A.addHazard(e,{kind:'ring',x:e.x,y:e.y,followSource:true,from:T.ringFrom,to:T.ringTo,band:T.ringBand,gapAngle:Math.atan2(-e.y,-e.x),gapSize:T.ringGap,gapCount:2,
-            armAt:now+T.ringWindup,until:now+T.ringWindup+T.ringMs,damage:dmg(A,e,T.ringDamage,now),style:'saintSlam'});
+          const plungeY=e.y+88;
+          A.addHazard(e,{kind:'ring',x:e.x,y:plungeY,followSource:true,followOffsetX:0,followOffsetY:88,from:T.ringFrom,to:T.ringTo,band:T.ringBand,gapAngle:Math.atan2(-plungeY,-e.x),gapSize:T.ringGap,gapCount:2,
+            armAt:now+T.ringWindup,until:now+T.ringWindup+T.ringMs,damage:dmg(A,e,T.ringDamage,now),style:'clockJudgeShockwave'});
         } else {
-          A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:T.thrustLength,width:T.thrustWidth,armAt:now+T.thrustWindup,until:now+T.thrustWindup+T.thrustMs,
+          A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:T.thrustLength,width:T.thrustWidth,sizeScale:1.6,armAt:now+T.thrustWindup,until:now+T.thrustWindup+T.thrustMs,
             damage:dmg(A,e,T.thrustDamage,now),bar:true,bladeArt:'clockJudge',hitSlow:{ms:T.slowMs,factor:T.slowFactor}});
         }
       },

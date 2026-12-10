@@ -80,6 +80,7 @@ import menderUrl from './assets/pixel/mender.png';
 import sabreUrl from './assets/pixel/sabre.png';
 import turretBaseUrl from './assets/pixel/sword-turret-base.png';
 import augmentGemUrl from './assets/pixel/augment-gem.png';
+import eliteHelmetBadgeUrl from './assets/pixel/icons/857-elite-helmet-badge.png';
 import floorUrl from './assets/pixel/floor.png';
 import wheelShotUrl from './assets/pixel/effects/wheel.png';
 import seedShotUrl from './assets/pixel/effects/seed.png';
@@ -180,6 +181,7 @@ Object.entries({
   flameJetAnimation: flameJetAnimationUrl, rootBurstAnimation: rootBurstAnimationUrl,
   resonanceRippleAnimation: resonanceRippleAnimationUrl,
   augmentGem: augmentGemUrl,
+  eliteHelmetBadge: eliteHelmetBadgeUrl,
   ...Object.fromEntries(XP_PICKUPS.map(tier => [tier.key, tier.url])),
   [XP_CLUSTER_ALT.key]: XP_CLUSTER_ALT.url,
   ...Object.fromEntries(Object.entries(variantIconUrls).map(([key,url])=>[`variant:${key}`,url])),
@@ -628,6 +630,38 @@ function drawVulnerableBar(ctx,x,y,w,h,time=0,reduced=true){
   ctx.strokeRect(x-1,y-1,w+2,h+2);
   ctx.restore();
 }
+function drawHealthTicks(ctx,x,y,w,h,segments,majorEvery=0){
+  if(drawState.hideHealthBars||segments<2)return;
+  ctx.save();
+  for(let i=1;i<segments;i++){
+    const tx=Math.round(x+w*i/segments);
+    const major=majorEvery>0&&i%majorEvery===0;
+    // Warm deep-crimson etched groove + faint warm highlight across the full bar height.
+    ctx.fillStyle=major?'rgba(58,22,16,.6)':'rgba(58,22,16,.42)';
+    ctx.fillRect(tx,y,1,h);
+    ctx.fillStyle=major?'rgba(255,234,188,.28)':'rgba(255,234,188,.16)';
+    ctx.fillRect(tx+1,y,1,h);
+  }
+  ctx.restore();
+}
+function drawEliteHealthFrame(ctx,x,y,w,h){
+  if(drawState.hideHealthBars)return;
+  ctx.save();
+  // Dark outer backing + metallic gold border around the elite health bar.
+  ctx.strokeStyle='#181108';ctx.lineWidth=1;
+  ctx.strokeRect(x-1.5,y-1.5,w+3,h+3);
+  ctx.strokeStyle='#e8c15a';ctx.lineWidth=1.2;
+  ctx.strokeRect(x-.5,y-.5,w+1,h+1);
+  ctx.fillStyle='rgba(255,244,196,.55)';
+  ctx.fillRect(x,y-1,w,1);
+  const badge=sprites.eliteHelmetBadge;
+  if(badge&&badge.complete&&badge.naturalWidth){
+    const size=16;
+    ctx.imageSmoothingEnabled=false;
+    ctx.drawImage(badge,Math.round(x+w/2-size/2),Math.round(y-11),size,size);
+  }
+  ctx.restore();
+}
 // Effects draw at display resolution; the pixel-grid rasterizing pass was rolled back.
 function paintPixelEffect(ctx,x,y,reach,paint){
   ctx.save();ctx.translate(x,y);
@@ -715,7 +749,7 @@ export {
   syncFrameLookups, circle,
   HEALTH_COLOR, PLAYER_HEALTH_COLOR, VARIANT_HEALTH_COLOR, VARIANT_HEALTH_COLORS,
   variantHealthColor, hasEnemyVariant, mixHex, variantBadge, drawVariantHealthMark,
-  GOLDEN_LIFE_MS, drawCountdownBar, drawHealthFill, combinedDotDamage, drawVulnerableBar, drawPlateBar,
+  GOLDEN_LIFE_MS, drawCountdownBar, drawHealthFill, combinedDotDamage, drawVulnerableBar, drawHealthTicks, drawEliteHealthFrame, drawPlateBar,
   paintPixelEffect, drawPixelGroundStatus, drawPixelDebuffs,
   paintEffectArt, paintProcessedEffect, followAnchor,
 };

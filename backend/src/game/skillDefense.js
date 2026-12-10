@@ -645,7 +645,7 @@ const methods=({H,near,wardMs,wardOn,crossedWall})=>({
   betrayShots(betrayers,now){
     const v=V.shotBetrayal,shots=[];
     for (const s of this.projectiles) {
-      if (s.owner!=='enemy'||s.until<=now||s.unblockable||s.kind==='sickle'||s.kind==='wheel'||s.kind==='guardianOrb'||s.recallBlade) continue;
+      if (s.owner!=='enemy'||s.until<=now||s.unblockable||s.kind==='sickle'||s.kind==='clockhand'||s.kind==='wheel'||s.kind==='guardianOrb'||s.recallBlade) continue;
       if (!s.bornAt) s.bornAt=now;
       if (now-s.bornAt>=v.minAgeMs) shots.push(s);
     }

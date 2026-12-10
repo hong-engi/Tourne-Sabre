@@ -18,7 +18,7 @@ function install(EnemyArena, ctx) {
         obstacles:props.map((prop,i)=>({...prop,id:i,x:x+prop.x,y:y+prop.y}))};
     },
     bossFightActive(){
-      return this.enemies.some(e=>e.hp>0&&(e.tier==='boss'||e.type==='gatekeeper'&&e.phase==='core'));
+      return this.enemies.some(e=>e.hp>0&&(e.tier==='boss'||e.miniboss||e.type==='gatekeeper'&&e.phase==='core'));
     },
     currentBossArena(now){
       const arena=this.bossRing;
@@ -32,7 +32,9 @@ function install(EnemyArena, ctx) {
       if(this.bossRing||this.mode!=='pve')return null;
       if(this.stageThemeOverride)return this.stageThemeOverride;
       if(this.lobby||this.dps||this.tutorialActive())return null;
-      const level=this.threatLevel||1,slot=Math.floor((level-1)/5);
+      const level=this.threatLevel||1;
+      if(level<=3)return null;
+      const slot=Math.floor((level-4)/5);
       // The boss order is rolled by the HUD preview; reading it here must not consume randomness.
       if(slot>0&&slot>=this.pveBossOrder.length)return null;
       return this.pveBossAt(level)==='forge'?'forge':null;

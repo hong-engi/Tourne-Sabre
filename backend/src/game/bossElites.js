@@ -4,7 +4,7 @@ const TAU=Math.PI*2;
 const DEG=Math.PI/180;
 
 const ELITE_SPECS={
-  sabreSentinel: {r:40,hp:135,speed:62,xp:46,contact:13,tier:'elite',beta:true},
+  sabreSentinel: {r:40,hp:405,speed:62,xp:46,contact:13,tier:'elite',beta:true},
   slagWarden:    {r:50,hp:155,speed:46,xp:46,contact:15,tier:'elite',beta:true},
   ventKeeper:    {r:50,hp:150,speed:44,xp:46,contact:12,tier:'elite',beta:true},
   rootBinder:    {r:40,hp:155,speed:40,xp:46,contact:12,tier:'elite',beta:true},

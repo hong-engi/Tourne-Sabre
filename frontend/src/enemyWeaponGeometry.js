@@ -51,6 +51,7 @@ function hazardBladePose(hazard,progress) {
 
 function bladeShotType(shot) {
   if (shot.kind==='sickle') return 'sickler';
+  if (shot.kind==='clockhand') return 'clockhand';
   if (shot.kind!=='sabreWave') return null;
   if (shot.sourceType) return Object.prototype.hasOwnProperty.call(bounds,shot.sourceType)?shot.sourceType:null;
   if (shot.red??(shot.r===11)) return shot.r===13?'bladedancer':'duelist';
@@ -65,6 +66,9 @@ function shotBladePose(shot,spinAngle=shot.spinAngle||0) {
   if (type==='sickler') {
     const size=2*((shot.r||11)+11*scale);
     return {type,x:shot.x,y:shot.y,heading:heading+spinAngle,width:size,length:size,radius:0};
+  }
+  if (type==='clockhand') {
+    return {type,x:shot.x,y:shot.y,heading:spinAngle,width:24*scale,length:96*scale,radius:0};
   }
   return {type,x:shot.x,y:shot.y,heading,width:48*scale,length:124*scale,radius:0};
 }

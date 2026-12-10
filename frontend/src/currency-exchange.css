@@ -288,8 +288,23 @@
   align-items: center;
   justify-content: center;
   padding: 12px;
+  isolation: isolate;
+}
+
+.exchange-backdrop.is-closing {
+  pointer-events: none;
+}
+
+.exchange-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   background: rgba(3, 6, 9, 0.9);
-  animation: lobby-backdrop-in 200ms ease-out both;
+  animation: lobby-backdrop-in 220ms ease-out both;
+}
+
+.exchange-backdrop.is-closing .exchange-scrim {
+  animation: lobby-backdrop-out 230ms ease-in both;
 }
 
 .exchange-window {
@@ -304,7 +319,7 @@
   background: #0b1018;
   color: #e6ecf5;
   font-family: var(--font-pixel);
-  animation: lobby-modal-expand 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform-origin: center center;
   box-shadow:
     0 calc(-1 * var(--px)) 0 var(--frame), 0 var(--px) 0 var(--frame),
     calc(-1 * var(--px)) 0 0 var(--frame), var(--px) 0 0 var(--frame),
@@ -314,5 +329,5 @@
 .exchange-window .exchange-board { padding-right: 56px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .exchange-backdrop, .exchange-window, .exchange-owner-sprite { animation: none; }
+  .exchange-scrim, .exchange-backdrop.is-closing .exchange-scrim, .exchange-window, .exchange-owner-sprite { animation: none; }
 }

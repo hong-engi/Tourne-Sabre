@@ -77,3 +77,17 @@ test('zones created by every augment with every skill and spell carry a register
   assert.ok(zones>1000,'the scenarios produce zones');
   assert.deepEqual([...missing].slice(0,20),[]);
 });
+
+test('every non-part enemy type has a sprite in drawSprites or a Web UI manifest entry',()=>{
+  const {TYPES}=require('./enemies');
+  const drawSprites=fs.readFileSync(path.join(__dirname,'../../../frontend/src/drawSprites.js'),'utf8');
+  const manifestText=fs.readFileSync(path.join(__dirname,'../../../frontend/art-source/effect-image-plan/manifest.json'),'utf8');
+  const missing=[];
+  for(const [type,spec] of Object.entries(TYPES)){
+    if(spec.part)continue;
+    const hasSprite=drawSprites.includes(`${type}:`)||drawSprites.includes(`'${type}'`)||drawSprites.includes(`"${type}"`);
+    const hasManifest=manifestText.includes(type);
+    if(!hasSprite&&!hasManifest)missing.push(type);
+  }
+  assert.deepEqual(missing,[]);
+});

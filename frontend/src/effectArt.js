@@ -114,6 +114,7 @@ import saintThrustUrl from './assets/pixel/effects/316-swordsaint-giant-thrust.p
 import saintWaveTrailUrl from './assets/pixel/effects/317-swordsaint-wave-trail.png';
 import saintSlamImpactUrl from './assets/pixel/effects/318-swordsaint-slam-impact.png';
 import saintSlamWaveUrl from './assets/pixel/effects/319-swordsaint-slam-shockwave.png';
+import clockJudgeShockwaveUrl from './assets/pixel/effects/855-clock-judge-shockwave.png';
 import forgeSteamVentUrl from './assets/pixel/effects/332-forge-steam-vent.png';
 import forgeSlagImpactUrl from './assets/pixel/effects/333-forge-slag-rebound-impact.png';
 import forgeCoolingUrl from './assets/pixel/effects/334-forge-cooling-exhaust.png';
@@ -742,7 +743,7 @@ export const effectArt={
   // 714: 0 small z appears low, 1 it rises as a big Z follows, 2 the first fades high while a new z starts low, 3 the top Z breaks into dots.
   playerSleepZzz: {url:playerSleepZzzUrl,frames:4,cols:4,rows:1,duration:800,mode:'loop'},
   stakePinMark: {url:stakePinMarkUrl,frames:1,duration:0,mode:'static'},
-  forgeFlameBand: {url:forgeFlameBandUrl,frames:8,duration:800,mode:'loop'},
+  forgeFlameBand: {url:forgeFlameBandUrl,frames:8,duration:1600,mode:'loop'},
   smithHammerSlam: {url:smithHammerSlamUrl,frames:8,duration:640,mode:'once'},
   smithLavaCrack: {url:smithLavaCrackUrl,frames:8,duration:1180,mode:'once'},
   smithSteamVent: {url:smithSteamVentUrl,frames:8,duration:700,mode:'once'},
@@ -750,4 +751,5 @@ export const effectArt={
   rootcrownSeedTrap: {url:rootcrownSeedTrapUrl,frames:6,duration:480,mode:'once'},
   rootcrownStrand: {url:rootcrownStrandUrl,frames:6,duration:720,mode:'loop'},
   seedShotAnimation: {url:seedShotAnimationUrl,frames:4,duration:320,mode:'loop'},
+  clockJudgeShockwave: {url:clockJudgeShockwaveUrl,frames:6,duration:720,mode:'once'},
 };

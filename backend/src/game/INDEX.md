@@ -26,7 +26,7 @@
 | [batch33.js](batch33.js) | 233 | 증강 33차 서버 구현(존 생성·상태 효과 계열) | `install` `batch33Cast` `batch33Hound` `batch33Strike` `batch33TipSlash` `batch33Tri` `batch33Corpse` `batch33Mark` `batch33Thermal` `batch33Brink` `stormMathHit` `batch33Trample` … |
 | [batch34.js](batch34.js) | 158 | 증강 34차 서버 구현(해머 던지기·요요, 적을 무기로) | `install` `toyCatch` `dashMarkHit` `dashPathAt` `dashSquadCast` `toyRelease` `toyHold` `toyBump` `toyPeriodic` |
 | [batchAnomaly.js](batchAnomaly.js) | 78 | 황금의 시대·변칙 포식: 황금 개체 소환·처치 누적, 변칙 흡수 효과(화상·둔화·독 구름·그림자 무적·균열 돌격) | `install` `DEVOUR_KINDS` `devourMask` `batchAnomalyHit` `batchAnomalyKill` `batchAnomalyPeriodic` |
-| [bestiary.js](bestiary.js) | 2842 | 적 종류별 스탯·행동 패턴 정의와 보스 목록 | `THEME_TUNING` `themeOf` `BANNER_SPAWN_WEIGHT` `BANNER_MAX_ALIVE` `SPECS` `AI` `DASHERS` `SHOOTERS` `TIME_FIELDS` `reacted` `ELITES` `BOSSES` … |
+| [bestiary.js](bestiary.js) | 2856 | 적 종류별 스탯·행동 패턴 정의와 보스 목록 | `THEME_TUNING` `themeOf` `BANNER_SPAWN_WEIGHT` `BANNER_MAX_ALIVE` `SPECS` `AI` `DASHERS` `SHOOTERS` `TIME_FIELDS` `reacted` `ELITES` `BOSSES` … |
 | [bossArenas.js](bossArenas.js) | 63 | 보스별 아레나 경계 프로필과 가장자리 충돌 처리 | `bossArenaProfile` `edgeClearance` `cocoons` |
 | [bossElites.js](bossElites.js) | 415 | 정예 적 사양 목록과 정예 AI 핸들러 | `ELITE_SPECS` `createEliteAI` |
 | [collisions.js](collisions.js) | 134 | 적 충돌 물리(밀어내기·넉백·돌진 충돌) 월드 | `CollisionWorld` `ENEMY_PUSHBACK` `constructor` `clear` `resolve` `heldSpearHits` |
@@ -35,7 +35,7 @@
 | [dpsPractice.js](dpsPractice.js) | 146 | 실전 DPS 실험의 사전 증강 선택, 예열·측정 구간, 피해 로그 | `create` `completePick` `start` `update` `canFight` `add` `finish` `snapshot` |
 | [enemies.js](enemies.js) | 872 | EnemyArena 본체: 공통 상수·틱 진행, 분리된 모듈 설치 | `EnemyArena` `SERVER_ONLY` `swordHits` `REWIND_MS` `TYPES` `threatScale` `spawnPlan` `BLADE_POWER` `TUNING` `DASH_PHASES` `constructor` `recordPoses` … |
 | [enemyCombat.js](enemyCombat.js) | 1885 | EnemyArena 전투 판정: 피해·처치·스킬·주문 | `install` `orbIndex` `BLADE_POWER` |
-| [enemyHazardsShots.js](enemyHazardsShots.js) | 630 | EnemyArena 장판·투사체·상태 이상 | `install` `hazardBladeSweep` |
+| [enemyHazardsShots.js](enemyHazardsShots.js) | 661 | EnemyArena 장판·투사체·상태 이상 | `install` `hazardBladeSweep` |
 | [enemySnapshot.js](enemySnapshot.js) | 267 | EnemyArena 상태 직렬화와 전송용 스냅샷 | `install` `SERVER_ONLY` `wire` `compactObj` `zoneLook` |
 | [enemySpawning.js](enemySpawning.js) | 922 | EnemyArena 스폰·위협도·조향·웨이브·오브 | `install` `expectedPveLevel` `threatScale` `enemyXp` `spawnPlan` `pveRegularXpScale` `REGULAR_DAMAGE` `LOBBY_MAX_ENEMIES` `LOBBY_SWORD_HP_RATE` `LEASH_FROM` `LEASH_TO` `LEASH_SPREAD` … |
 | [gameplayTransport.js](gameplayTransport.js) | 305 | 서버 소켓과 솔로 Worker가 공유하는 전투 명령 처리 | `attachGameplay` `debugBoss` |

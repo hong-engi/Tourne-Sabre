@@ -5,12 +5,12 @@
     "frontend/src/effectArt.js"
   ],
   "summary": {
-    "total": 98,
+    "total": 100,
     "connected": 96,
     "by_asset_type": {
-      "effect": 83,
+      "effect": 84,
       "projectile": 6,
-      "weapon": 9
+      "weapon": 10
     }
   },
   "effects": [
@@ -910,7 +910,7 @@
       "name": "시계탑 대심판관 · 분침 검",
       "asset_type": "weapon",
       "priority": "A",
-      "status": "게임 연결 완료",
+      "status": "재제작 원본으로 교체",
       "connected": true,
       "runtime_key": "clockJudge",
       "asset": "frontend/src/assets/pixel/weapons/312-clock-judge-sword.png",
@@ -2899,8 +2899,8 @@
       "asset": "frontend/src/assets/pixel/effects/728-forge-flame-band.png",
       "frames": 8,
       "mode": "loop",
-      "duration_ms": 800,
-      "frame_ms": 100,
+      "duration_ms": 1600,
+      "frame_ms": 200,
       "frame_size": [
         192,
         48
@@ -3448,6 +3448,76 @@
       ],
       "owners": [
         "rootcrown"
+      ]
+    },
+    {
+      "id": "854-clock-judge-sword-redraw",
+      "name": "시계탑 대심판관 · 대검 투사체 (재제작)",
+      "asset_type": "weapon",
+      "priority": "A",
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        88
+      ],
+      "sheet_size": [
+        32,
+        88
+      ],
+      "frames_description": [
+        "짙은 청회색·검은 강철의 넓은 양날 칼신, 날 가운데 황금 룬·시계 문양, 화려한 황금 톱니형 크로스가드. 검끝을 위쪽에 둡니다."
+      ],
+      "sources": [
+        "backend/src/game/bestiary.js · clockJudge",
+        "frontend/src/enemyWeaponArt.js · clockJudge",
+        "frontend/src/enemyWeaponGeometry.js · hazardBladePose"
+      ],
+      "owners": [
+        "clockJudge"
+      ]
+    },
+    {
+      "id": "855-clock-judge-shockwave",
+      "name": "시계탑 대심판관 · 심판 파동 고리",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 6,
+      "mode": "once",
+      "duration_ms": 400,
+      "frame_ms": 67,
+      "frame_size": [
+        64,
+        32
+      ],
+      "sheet_size": [
+        384,
+        32
+      ],
+      "frames_description": [
+        "발동 점화. 중앙 아래에서 밝은 금백색·황금빛 충격파 호가 얇고 선명하게 솟아오름.",
+        "급속 팽창. 파동 호가 좌우로 넓게 퍼지며 바깥쪽 가장자리에 날카로운 황금빛 광선·톱니 파동 결이 돋아남.",
+        "최대 강도. 호 전체가 선명한 황금빛과 창백한 금백색 핵심 줄기로 강하게 빛나며 앞쪽 물결무늬가 밀려남.",
+        "추진 유지. 파동 두께가 약간 얇아지며 바깥 호가 깔끔하게 전진함.",
+        "분산. 호의 안쪽부터 빛이 갈라지며 작은 황금빛 불티·파편 선으로 흩어지기 시작함.",
+        "소멸. 얇은 황금빛 잔광 몇 가닥만 남기고 깔끔하게 사라짐."
+      ],
+      "sources": [
+        "backend/src/game/bestiary.js · clockJudge",
+        "frontend/src/drawHazards.js · drawSaintSlamArt"
+      ],
+      "owners": [
+        "clockJudge"
       ]
     }
   ]

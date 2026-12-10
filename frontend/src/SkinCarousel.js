@@ -173,7 +173,7 @@ function prefersReducedMotion() {
   return typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-export default function SkinCarousel({ metaState, wallet }) {
+export default function SkinCarousel({ metaState, wallet, walletNode = null }) {
   const [index, setIndex] = useState(() => {
     const i = SKINS.findIndex(s => isEquipped(s, metaState));
     return i >= 0 ? i : 0;
@@ -536,6 +536,7 @@ export default function SkinCarousel({ metaState, wallet }) {
           <span className="skin-floor" />
         </div>
         <SkinParticles accent={theme.accent} kind={theme.particle} locked={theme.locked} />
+        {walletNode && <div className="skin-wallet">{walletNode}</div>}
         <button type="button" className="skin-arrow is-left" onClick={() => go(-1)} aria-label="이전 스킨">
           <svg viewBox="0 0 6 10" width="18" height="30" shapeRendering="crispEdges"><path d="M4 0h2v2H4zM2 2h2v2H2zM0 4h2v2H0zM2 6h2v2H2zM4 8h2v2H4z" fill="currentColor" /></svg>
         </button>

@@ -523,9 +523,9 @@ function install(EnemyArena, ctx) {
       if (e.tier==='elite'&&this.mode==='pvp') {
         this.nextPvpEliteAt=Math.max(this.nextPvpEliteAt||0,now+90000);
       }
-      if (e.tier==='boss'&&this.mode==='pve'&&encounterComplete) {
+      if ((e.tier==='boss'||e.miniboss)&&this.mode==='pve'&&encounterComplete) {
         const winner=killer||this.lastPlayers.find(p=>p.hp>0&&((e.participants&&e.participants.has&&e.participants.has(String(p._id)))||this.lastPlayers.length===1))||null;
-        if (winner&&(!winner.tutorial||winner.tutorialFinished)&&!winner.dps) this.onBossDefeat?.(String(winner._id),e.type);
+        if (e.tier==='boss'&&winner&&(!winner.tutorial||winner.tutorialFinished)&&!winner.dps) this.onBossDefeat?.(String(winner._id),e.type);
         this.pveBossRestUntil=now+PVE_BOSS_REST_MS;
         this.ringWave=null;
         this.nextRingWave=null;
@@ -535,14 +535,16 @@ function install(EnemyArena, ctx) {
           this.threatLevel=e.level+1;
           this.pveBossMilestone=null;
         }
-        const rewarded=new Set(e.participants||[]);
-        if (e.ticketOwner) rewarded.add(e.ticketOwner);
-        const alive=[...rewarded].filter(id=>this.lastPlayers.some(p=>String(p._id)===id&&p.hp>0));
-        for (const id of alive) {
-          const pObj=this.lastPlayers.find(pl=>String(pl._id)===id);
-          const extraBoss=pObj&&pObj.meta&&pObj.meta.enabled&&pObj.meta.doubleBossRewardChance>0&&this.random()<pObj.meta.doubleBossRewardChance?1:0;
-          this.orbs.push({id:`a-${++this.sequence}`,kind:'augment',owner:id,x:Math.round(e.x),y:Math.round(e.y),r:20,xp:0,born:this.lastTime??0,
-            count:((e.ticketOwner===id?V.bossSummonTicket.rewards:1)*(e.onePlus?V.bossOnePlusOne.rewards:1))+extraBoss,prismatic:e.ticketOwner===id||undefined});
+        if (e.tier==='boss') {
+          const rewarded=new Set(e.participants||[]);
+          if (e.ticketOwner) rewarded.add(e.ticketOwner);
+          const alive=[...rewarded].filter(id=>this.lastPlayers.some(p=>String(p._id)===id&&p.hp>0));
+          for (const id of alive) {
+            const pObj=this.lastPlayers.find(pl=>String(pl._id)===id);
+            const extraBoss=pObj&&pObj.meta&&pObj.meta.enabled&&pObj.meta.doubleBossRewardChance>0&&this.random()<pObj.meta.doubleBossRewardChance?1:0;
+            this.orbs.push({id:`a-${++this.sequence}`,kind:'augment',owner:id,x:Math.round(e.x),y:Math.round(e.y),r:20,xp:0,born:this.lastTime??0,
+              count:((e.ticketOwner===id?V.bossSummonTicket.rewards:1)*(e.onePlus?V.bossOnePlusOne.rewards:1))+extraBoss,prismatic:e.ticketOwner===id||undefined});
+          }
         }
       }
       if (killer&&killer.meta&&killer.meta.enabled&&(e.tier==='elite'||(this.mode==='pvp'&&e.tier==='boss'&&encounterComplete))) {

@@ -8,7 +8,7 @@ import {
   renderEnemyById, recentRecoilByTarget, recentFlashIds, recentBleedIds,
   maskDashTrails, circle,
   HEALTH_COLOR, PLAYER_HEALTH_COLOR, variantHealthColor, hasEnemyVariant,
-  GOLDEN_LIFE_MS, drawCountdownBar, drawHealthFill, drawVulnerableBar, drawPlateBar, drawVariantHealthMark,
+  GOLDEN_LIFE_MS, drawCountdownBar, drawHealthFill, drawVulnerableBar, drawHealthTicks, drawEliteHealthFrame, drawPlateBar, drawVariantHealthMark,
   paintPixelEffect, drawPixelGroundStatus, drawPixelDebuffs,
   paintEffectArt, paintProcessedEffect, followAnchor,
 } from './drawSprites';
@@ -915,6 +915,8 @@ function drawEnemyBody(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), 
     const facing=e.facing||0;
     const aim=e.bodyWindupUntil>debuffNow||bodyPose.frame>0?e.aimAngle??facing:facing;
     ctx.rotate(aim+Math.PI/5);
+  }else if(e.type==='clockhand'&&(e.phase==='windup'||e.phase==='active')&&Number.isFinite(e.facing)){
+    ctx.rotate(e.facing+Math.PI/2);
   }else if(UPRIGHT_ENEMIES.has(e.type)){
     if(e.type==='balloonPart'){
       if(!reduced)ctx.rotate(Math.sin(time/260+(e.side||1))*.12);
@@ -1019,15 +1021,18 @@ function drawEnemyBody(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), 
     vulnerable,enemyId:e.id,burnRadius:drawn*.82,
   });
   if(e.type!=='segment'&&e.type!=='balloonPart'&&e.type!=='drum'&&!e.maestroPhantom&&!e.fakeBell&&e.tier!=='boss'){
-    const w=e.tier==='elite'?72:48;
+    const isElite=e.tier==='elite';
+    const w=isElite?72:48;
     const hpOwner=e.maskRole==='decoy'?drawState.renderEnemies.find(o=>o.id===e.maskLinkId)||e:e;
     // The clockhand's hanging hand is not part of its body, so its bar sits under the body like a plain enemy's.
     const barY=(SPRITE_SIZE[art]&&art!=='clockhand')||e.type==='banner'?Math.max(e.r+12,drawn+4):e.r+12;
     const bx=isVariant?11-w/2:-w/2;
     if(!drawState.hideHealthBars){ctx.fillStyle = '#071018'; ctx.fillRect(bx,barY,w,5);}
     drawHealthFill(ctx,e.id,bx,barY,w,5,hpOwner.hp,hpOwner.hpmax,e.tamed?PLAYER_HEALTH_COLOR:isVariant?variantHealthColor(e):HEALTH_COLOR,time,reduced,debuffs?.dotDamage);
-    if(vulnerable||debuffs?.vulnerable>debuffNow)drawVulnerableBar(ctx,bx,barY,w,5,time,reduced);
+    if(isElite)drawHealthTicks(ctx,bx,barY,w,5,4,2);
     if(e.plate>0&&e.platemax)drawPlateBar(ctx,bx,barY-4,w,3,e.plate,e.platemax);
+    if(isElite)drawEliteHealthFrame(ctx,bx,barY,w,5);
+    if(vulnerable||debuffs?.vulnerable>debuffNow)drawVulnerableBar(ctx,bx,barY,w,5,time,reduced);
     if(isVariant)drawVariantHealthMark(ctx,bx-2,barY+2.5,e);
     if(e.goldLeft>0&&!e.tamed)drawCountdownBar(ctx,bx,barY+7,w,e.goldLeft/GOLDEN_LIFE_MS);
     if(e.type==='egg'&&e.hatchLeft!=null){
