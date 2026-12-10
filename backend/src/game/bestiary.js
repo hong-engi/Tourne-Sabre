@@ -99,7 +99,7 @@ const SPECS={
 // Timer fields shifted forward while the room is paused for augment choices.
 const TIME_FIELDS=['phaseUntil','nextShot','nextAttack','nextSpecial','expireAt','hatchAt','regrowAt','exposedUntil',
   'leapAt','leapStart','reactAt','arriveAt','cooledUntil','guardUntil','echoAt','vulnerableUntil','lootAt','blockFlashUntil','pulseAt','trailAt','trailHoldUntil','thrustStart','tpAt','linkHealAt','slideUntil','roleCheckAt','trialUntil','cannonVolleyAt','dashSweepAt','sparkAt','slagAt','mortarReady','eruptReady','hugSince','shockReady','secondPathAt','featherAt','shieldCdAt',
-  'roleSwapAt','coreUntil','dashEndAt','decoyExpireAt','bellExpireAt','stunUntil','guardDisabledUntil','saintDashReadyAt','pursuitReadyAt',
+  'roleSwapAt','coreUntil','dashEndAt','decoyExpireAt','bellExpireAt','stunUntil','guardDisabledUntil','pursuitReadyAt',
   'seedVolleyAt','eggDropAt','restUntil','leapReady','patternFireAt','sutureReady','sutureEndAt','frostTrailAt','coilShotAt','railEndAt','chargeEndAt','maskSwapSince','maskSwapUntil','bodyActionAt','bodyWindupUntil',
   'intermissionSecondAt','intermissionSecondFireAt','secondWaveAt','regrowWarnAt',
   'sabreWarpAt','rootGridAt','gateDropAt','boulderAt','ricochetAt','railTurnAt','sporeWindAt','secondVolleyAt','snailFrostCd'];
@@ -317,7 +317,7 @@ const THEME_TUNING={
   clockhand:{range:260,keep:175,windup:500,stepMs:350,steps:3,recover:1100,cooldown:1200,longLen:230,shortLen:130,spread:60*DEG,longDmg:14,shortDmg:16},
   clockJudge:{keep:230,thrustRange:380,thrustWindup:300,thrustLength:600,thrustWidth:50,thrustMs:500,thrustDamage:24,thrustRecover:900,
     ringRange:340,ringWindup:850,ringFrom:60,ringTo:360,ringBand:28,ringGap:60*DEG,ringMs:400,ringDamage:18,ringRecover:1000,cooldown:1300,slowMs:800,slowFactor:.7},
-  bellows:{range:380,keep:240,windup:650,active:350,recover:950,cooldown:1400,pullLength:200,pullSpread:45*DEG,pullForce:120,
+  bellows:{range:380,keep:240,windup:650,active:350,recover:950,cooldown:1400,pullForce:120,
     coneLength:180,coneSpread:65*DEG,coneDamage:13,flameLength:340,flameWidth:48,flameMs:2800,flameTick:4},
   valveKnight:{turn:.95,shieldHalf:70*DEG,blockCdMs:150,maxPressure:3,slamRange:190,slamWindup:750,slamLength:170,slamWidth:84,slamMs:220,slamDamage:22,
     slamRecover:900,cooldown:1200,ventWindup:850,ventMs:750,ventLength:240,ventSpread:55*DEG,ventTick:12,cooledMs:2500,cooledTaken:1.5},
@@ -335,7 +335,7 @@ const THEME_TUNING={
   // One blade, then two when enraged; the slam fan is per blade.
   swordsaint:{swordLen:130,swordLenDual:130,swordWidth:50,spinSlow:120*DEG,spinFast:241*DEG,slowMs:3600,fastMs:2800,dashWindup:380,
     thrustLength:360,thrustWidth:46,thrustDamage:28,slamReach:230,slamFan:100*DEG,slamDamage:24,dashThrough:260,dashSpeed:1500,dashDamage:22,dashKnockback:650,
-    pursuitRange:380,pursuitCooldown:3200,
+    pursuitRange:380,waveWarnMs:450,waveWarnR:195,
     waveSpeed:460,waveDamage:18},
 };
 // Flag-bearers: relative spawn weight in the normal pick (others are 1) and the most alive at once.
@@ -347,16 +347,19 @@ function saintSword(dual){const T=THEME_TUNING.swordsaint,h=dual?T.swordLenDual:
 // Types that wind up and dash, and types that fire projectiles (for augments that read those states).
 const DASHERS=new Set(['charger','lancer','leech','chick','hound','salamander','sculptor','gatekeeper','duelist','swordsaint','stormray','crab']);
 const SHOOTERS=new Set(['spitter','lancer','sickler','lantern','seeder','roller','shotbug','snail','masker','decoy','duelist','alchemist','swordsaint','forge','forgeTurret','rootcrown','stormray','crab']);
+// Roller wheel radius, matched to the head on the roller's sprite.
+const WHEEL_R=26;
 const SAINT_WAVE_WINDUP=650;
+// Each root knot's health as a share of the root crown's.
+const KNOT_HP_RATIO=.2;
 const SAINT_WAVE_FAN=[-36,-18,0,18,36].map(angle=>angle*DEG);
 function saintWaveOrigin(e,heading){
   const radius=e.r+e.blade.r;
   return {x:e.x+Math.cos(heading)*radius,y:e.y+Math.sin(heading)*radius};
 }
-function startSaintDash(A,e,c,rest){
+function startSaintDash(A,e,c){
   const T=THEME_TUNING.swordsaint;
   aimAt(e,c);e.targetId=String(c.p._id);
-  e.saintDashReadyAt=c.now+T.pursuitCooldown*rest;
   e.saintDashLeft=c.dist+T.dashThrough;
   phase(e,'dashWindup',T.dashWindup,c.now);
   A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:e.saintDashLeft,width:e.r*2,armAt:e.phaseUntil,until:e.phaseUntil,telegraph:true,arrow:true,rushPhase:'dashWindup'});
@@ -738,11 +741,11 @@ const AI={
   roller(A,e,c){
     const own=A.projectiles.some(s=>s.sourceId===e.id&&s.owner==='enemy');
     cycle(A,e,c,{windup:700,recover:1000,cooldown:1800,ready:()=>c.dist<480&&!own,
-      start:()=>{aimAt(e,c);A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:240,width:34,armAt:c.now+700,until:c.now+700,damage:0,telegraph:true,arrow:true});},
+      start:()=>{aimAt(e,c);A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:240,width:WHEEL_R*2,armAt:c.now+700,until:c.now+700,damage:0,telegraph:true,arrow:true});},
       strike:()=>{
         const extra=3;
-        const x=e.x+e.aimX*(e.r+18),y=e.y+e.aimY*(e.r+18);
-        A.addShot(e,{kind:'wheel',x,y,passX:x,passY:y,vx:e.aimX*360,vy:e.aimY*360,r:18,damage:dmg(A,e,15,c.now),
+        const x=e.x+e.aimX*(e.r+WHEEL_R),y=e.y+e.aimY*(e.r+WHEEL_R);
+        A.addShot(e,{kind:'wheel',x,y,passX:x,passY:y,vx:e.aimX*360,vy:e.aimY*360,r:WHEEL_R,damage:dmg(A,e,15,c.now),
           until:c.now+5600,pauseAt:c.now+700,rollsLeft:extra,pierce:true,unblockable:true,rollDrag:true});
       }});
     if (e.phase==='hunt') {keepRange(e,c,330,90,.85);aimAt(e,c);} else stop(e);
@@ -1269,8 +1272,9 @@ const AI={
       if (now>=e.phaseUntil) {e.passThrough=false;phase(e,'recover',650,now);}
       return;
     }
-    if (e.phase==='windup'&&now<e.phaseUntil) {
-      aimAt(e,c);
+    // The slash keeps its first fan; the dash and the waves track for half the windup, then lock.
+    if (e.phase==='windup'&&now<e.phaseUntil&&e.tech!==0) {
+      if (e.phaseUntil-now>T.dashWindup/2) aimAt(e,c);
       for (const h of A.hazards) {
         if (h.sourceId!==e.id||h.armAt<=now) continue;
         h.x=e.x;h.y=e.y;h.angle=e.facing+(h.trackOff||0);
@@ -1342,7 +1346,7 @@ const AI={
       strike:()=>{
         if (!e.pattern) {e.bladeDanceAt=now;e.bladeDanceUntil=now+300;}
         if (e.pattern) A.addShot(e,{kind:'sabreWave',x:e.x+e.aimX*(e.r+14),y:e.y+e.aimY*(e.r+14),vx:e.aimX*T.waveSpeed,vy:e.aimY*T.waveSpeed,r:13,
-          damage:dmg(A,e,T.waveDamage,now),until:now+2000,returnAt:now+T.waveReturnMs,turnMs:T.waveTurnMs,returnSpeed:1.2,pierce:true,red:true});
+          damage:dmg(A,e,T.waveDamage,now),until:now+6000,returnAt:now+T.waveReturnMs,turnMs:T.waveTurnMs,returnSpeed:1.2,catchable:true,pierce:true,red:true});
         e.pattern=e.pattern?0:1;
       }});
     if (e.phase==='hunt') {
@@ -1516,7 +1520,7 @@ const AI={
       start:()=>{
         aimAt(e,c);
         if (ring) {
-          A.addHazard(e,{kind:'ring',x:e.x,y:e.y,from:T.ringFrom,to:T.ringTo,band:T.ringBand,gapAngle:Math.atan2(-e.y,-e.x),gapSize:T.ringGap,gapCount:2,
+          A.addHazard(e,{kind:'ring',x:e.x,y:e.y,followSource:true,from:T.ringFrom,to:T.ringTo,band:T.ringBand,gapAngle:Math.atan2(-e.y,-e.x),gapSize:T.ringGap,gapCount:2,
             armAt:now+T.ringWindup,until:now+T.ringWindup+T.ringMs,damage:dmg(A,e,T.ringDamage,now),style:'saintSlam'});
         } else {
           A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:T.thrustLength,width:T.thrustWidth,armAt:now+T.thrustWindup,until:now+T.thrustWindup+T.thrustMs,
@@ -1532,7 +1536,7 @@ const AI={
     cycle(A,e,c,{windup:T.windup,active:T.active,recover:T.recover,cooldown:T.cooldown,ready:()=>c.dist<T.range,
       start:()=>{
         aimAt(e,c);
-        A.addHazard(e,{kind:'cone',x:e.x,y:e.y,angle:e.facing,length:T.pullLength,spread:T.pullSpread,armAt:now,until:now+T.windup,damage:0,effect:'pull',force:T.pullForce});
+        A.addHazard(e,{kind:'cone',x:e.x,y:e.y,angle:e.facing,length:T.coneLength,spread:T.coneSpread,armAt:now,until:now+T.windup,damage:0,effect:'pull',force:T.pullForce});
         A.addHazard(e,{kind:'cone',x:e.x,y:e.y,angle:e.facing,length:T.coneLength,spread:T.coneSpread,armAt:now+T.windup,until:now+T.windup+T.active,damage:dmg(A,e,T.coneDamage,now),fire:true});
         const sx=e.x+Math.cos(e.facing)*T.coneLength,sy=e.y+Math.sin(e.facing)*T.coneLength;
         keepGround(A,e,'bellowsFlame',2,now);
@@ -1668,12 +1672,11 @@ const AI={
     if(e.bladeAway&&!A.projectiles.some(s=>s.sourceId===e.id&&s.recallBlade&&s.owner==='enemy'&&s.until>now))e.bladeAway=false;
     if (!e.phaseUntil) phase(e,'slow',T.slowMs*rest,now);
     const far=c.dist>=T.pursuitRange;
-    const canDash=now>=(e.saintDashReadyAt||0);
     const scheduledDash=e.phase==='slow'&&e.pattern===3&&now>=e.phaseUntil;
     const spinningToPursue=e.phase==='slow'||e.phase==='fast';
-    if(spinningToPursue&&far&&canDash&&!scheduledDash){
+    if(spinningToPursue&&far&&!scheduledDash){
       e.saintResumeSpin={phase:e.phase,left:Math.max(0,e.phaseUntil-now)};
-      startSaintDash(A,e,c,rest);
+      startSaintDash(A,e,c);
     }
     if (e.phase==='dashWindup') {
       if (now>=e.phaseUntil) {
@@ -1688,16 +1691,13 @@ const AI={
       }
     }
     if (e.phase==='dash') {
-      if (e.saintDashLeft<=0) {
-        e.saintDashReadyAt=now+T.pursuitCooldown*rest;
-        phase(e,'recover',1000*rest,now);
-      }
+      if (e.saintDashLeft<=0) phase(e,'recover',1000*rest,now);
       else {
         const step=Math.min(T.dashSpeed*c.dt,e.saintDashLeft),speed=c.dt>0?step/c.dt:0;
         e.vx=e.aimX*speed;e.vy=e.aimY*speed;
         e.saintDashLeft-=step;
       }
-    } else if (now>=e.phaseUntil&&(scheduledDash?canDash:!far||!spinningToPursue)) {
+    } else if (now>=e.phaseUntil) {
       if (e.phase==='slow') {
         e.pattern=((e.pattern||0)+1)%4;
         aimAt(e,c);e.targetId=String(c.p._id);
@@ -1706,16 +1706,9 @@ const AI={
           phase(e,'reverse',500,now);
           A.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:195,armAt:now+500,until:now+500,damage:0,telegraph:true});
         } else if (e.pattern===2) {
-          phase(e,'waveWindup',SAINT_WAVE_WINDUP,now);
-          const from=e.angle||0,aimAngle=-e.facing-Math.PI/2,dir=e.blade.dir;
-          const remaining=((aimAngle-from)*dir%TAU+TAU)%TAU;
-          const fans=(enraged?[0,Math.PI]:[0]).map(side=>{
-            const heading=e.facing+side;
-            const origin=saintWaveOrigin(e,heading);
-            const warnings=SAINT_WAVE_FAN.map(off=>A.addHazard(e,{kind:'line',...origin,angle:heading+off,length:380,width:20,armAt:e.phaseUntil,until:e.phaseUntil,damage:0,telegraph:true,bar:true}));
-            return {side,heading,warnings};
-          });
-          e.waveCast={from,turn:dir*(TAU+remaining),fans};
+          // Pattern 2: a ring warning, then one turn that ends in the wave fan.
+          phase(e,'waveReady',T.waveWarnMs,now);
+          A.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:T.waveWarnR,armAt:e.phaseUntil,until:e.phaseUntil,damage:0,telegraph:true});
         } else if (e.pattern===3) {
           // Pattern 3: Leaping giant slam. The blade(s) freeze for the windup
           // and the hit is a fan centred on each blade: one fan with one
@@ -1727,15 +1720,30 @@ const AI={
           const waveTo=A.bossRing?A.bossRing.r+Math.hypot(e.x-A.bossRing.x,e.y-A.bossRing.y):560;
           A.addHazard(e,{kind:'ring',x:e.x,y:e.y,from:80,to:waveTo,band:32,gapAngle:dir+Math.PI/blades.length,gapSize:TAU/blades.length-T.slamFan,gapCount:blades.length,armAt:now+650,until:now+1150,damage:dmg(A,e,18,now),style:'saintSlam'});
         } else {
-          startSaintDash(A,e,c,rest);
+          startSaintDash(A,e,c);
         }
+      }
+      else if (e.phase==='waveReady') {
+        aimAt(e,c);
+        phase(e,'waveWindup',SAINT_WAVE_WINDUP,now);
+        const from=e.angle||0,aimAngle=-e.facing-Math.PI/2,dir=e.blade.dir;
+        const remaining=((aimAngle-from)*dir%TAU+TAU)%TAU;
+        const fans=(enraged?[0,Math.PI]:[0]).map(side=>{
+          const heading=e.facing+side;
+          const origin=saintWaveOrigin(e,heading);
+          const warnings=SAINT_WAVE_FAN.map(off=>A.addHazard(e,{kind:'line',...origin,angle:heading+off,length:380,width:20,armAt:e.phaseUntil,until:e.phaseUntil,damage:0,telegraph:true,bar:true}));
+          return {side,heading,warnings};
+        });
+        e.waveCast={from,turn:dir*(TAU+remaining),fans};
       }
       else if (e.phase==='reverse') {e.blade.dir*=-1;phase(e,'reverseStrike',300,now);}
       else if (e.phase==='reverseStrike') phase(e,'fast',T.fastMs*rest,now);
       else if (e.phase==='fast') {
         // Follow fast reverse spin with Giant Sword Thrust.
         phase(e,'windup',750,now);aimAt(e,c);e.targetId=String(c.p._id);
-        A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:T.thrustLength,width:T.thrustWidth,armAt:now+750,until:now+750,telegraph:true,bar:true});
+        // Both blades thrust at once when it wields two.
+        e.thrustDual=enraged;
+        for (const side of enraged?[0,Math.PI]:[0]) A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing+side,length:T.thrustLength,width:T.thrustWidth,armAt:now+750,until:now+750,telegraph:true,bar:true});
       }
       else if (e.phase==='windup') {
         e.thrustStart=now;phase(e,'recover',1100*rest,now);
@@ -1762,10 +1770,10 @@ const AI={
     }
     const spinning=['slow','fast','reverseStrike'].includes(e.phase);
     const thrust=e.phase==='windup',thrustRecover=e.phase==='recover'&&e.pattern===1&&!e.saintResumeSpin;
-    const sword=saintSword(e.waveCast?e.waveCast.fans.length===2:enraged);
+    const sword=saintSword(e.waveCast?e.waveCast.fans.length===2:thrust||thrustRecover?e.thrustDual:enraged);
     const thrustAge=thrustRecover?now-(e.thrustStart??(e.phaseUntil-1100*rest)):Infinity;
     const thrustStriking=thrustRecover&&thrustAge<=230;
-    let targetR=spinning||e.phase==='reverse'?76:30;
+    let targetR=spinning||e.phase==='reverse'||e.phase==='waveReady'?76:30;
     if(thrust)targetR=30+Math.max(0,1-(e.phaseUntil-now)/750)*45;
     targetR+=(sword.sw_h-155)/2;
     if(thrustRecover){
@@ -1775,7 +1783,7 @@ const AI={
     if(!e.waveCast)e.blade.r+=(targetR-e.blade.r)*Math.min(1,c.dt*(thrustRecover?35:8));
     e.blade.speed=e.phase==='reverseStrike'?TAU/.3:e.phase==='slow'?T.spinSlow:e.phase==='fast'?T.spinFast:e.phase==='reverse'?.6:1.2;
     // The slam's fans were aimed at the blades, so they hold still until it lands.
-    const slamHold=e.phase==='slamWindup';
+    const slamHold=e.phase==='slamWindup'||e.phase==='waveReady';
     e.angularVelocity=(thrust||thrustRecover||slamHold||e.bladeAway)?0:e.blade.speed*e.blade.dir;
     if(e.waveCast){
       const {from,turn,fans}=e.waveCast;
@@ -1791,7 +1799,7 @@ const AI={
       e.angle=(e.angle||0)+turn*Math.min(1,c.dt*12);
     }else e.angle=(e.angle||0)+c.dt*e.angularVelocity;
     e.sword=e.bladeAway?null:{...sword,sw_r:e.blade.r,harmless:!spinning&&e.phase!=='reverse'&&!thrustStriking,
-      ...(thrustRecover?{backRadius:sword.sw_r}:{}),...(thrustStriking?{damage:T.thrustDamage}:{})};
+      ...(thrustStriking?{damage:T.thrustDamage}:{})};
     e.passThrough=e.phase==='dash';
     if (e.phase==='slow'||e.phase==='fast') {
       if(far)chase(e,c,3.5);else keepRange(e,c,150,60,.55);
@@ -2057,7 +2065,7 @@ const AI={
       for (let i=0;i<3;i++) {
         const a=(e.knotAngle||0)+i*TAU/3;
         const k=A.spawnPart(e,'knot',A.bossDestination(e,e.x+Math.cos(a)*260,e.y+Math.sin(a)*260,SPECS.knot.r),now);
-        k.hp=k.hpmax=A.bossPartHp(e,SPECS.knot.hp);
+        k.hp=k.hpmax=Math.max(1,Math.round(e.hpmax*KNOT_HP_RATIO));
         k.nextAttack=now+1400*(i+1);
         if(regrowing)A.addCombatEffect(k,'rootKnotRegrowth',now,420,{r:42});
       }

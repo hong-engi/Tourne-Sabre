@@ -4684,20 +4684,22 @@ function drawEnemyBody(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), 
       &&paintProcessedEffect(ctx,'bladedancerDance',0,0,drawn*2,e.bladeDanceAge||0,{left:e.bladeDanceLeft,reduced});
     if(!dancing){
       const {key,frame,frames}=bodyPose||{key:sprites[art]?art:'enemy'};
-      const bodyX=-drawn-(key==='duelist'?drawn*.22:0);
-      if(burning)neonBody(ctx,key,'burn',bodyX,-drawn,drawn*2,drawn*2,time,reduced,frame,frames);
-      if(e.variant==='swift')drawSwiftGhosts(ctx,e,key,bodyX,-drawn,drawn*2,drawn*2,frame,frames,reduced,variantFrame);
-      if(e.variant==='split')drawSplitHalves(ctx,e,key,bodyX,-drawn,drawn*2,drawn*2,frame,frames,time,reduced);
-      sprite(ctx,key,bodyX,-drawn,drawn*2,drawn*2,frame,frames);
+      // The judge's lowered sword pulls its art down and right; shift it so the torso sits on the hitbox centre.
+      const judge=art==='clockJudge';
+      const bodyX=-drawn-(key==='duelist'?drawn*.22:0)+(judge?drawn*.0875:0),bodyY=-drawn+(judge?drawn*.156:0);
+      if(burning)neonBody(ctx,key,'burn',bodyX,bodyY,drawn*2,drawn*2,time,reduced,frame,frames);
+      if(e.variant==='swift')drawSwiftGhosts(ctx,e,key,bodyX,bodyY,drawn*2,drawn*2,frame,frames,reduced,variantFrame);
+      if(e.variant==='split')drawSplitHalves(ctx,e,key,bodyX,bodyY,drawn*2,drawn*2,frame,frames,time,reduced);
+      sprite(ctx,key,bodyX,bodyY,drawn*2,drawn*2,frame,frames);
       if(e.maskSwap>0){
         ctx.save();
         ctx.filter='none';
         ctx.globalAlpha*=e.maskSwap*.65;
         const shift=reduced?0:drawn*.24*e.maskSwap;
-        spriteSilhouette(ctx,key,bodyX+shift,-drawn,drawn*2,drawn*2,'#c394eb',frame,frames);
+        spriteSilhouette(ctx,key,bodyX+shift,bodyY,drawn*2,drawn*2,'#c394eb',frame,frames);
         ctx.restore();
       }
-      if(e.variant==='split')drawSplitSeam(ctx,e,key,bodyX,-drawn,drawn*2,drawn*2,frame,frames,time,reduced);
+      if(e.variant==='split')drawSplitSeam(ctx,e,key,bodyX,bodyY,drawn*2,drawn*2,frame,frames,time,reduced);
     }
     if((e.type==='leech'||e.type==='chick')&&(e.lunging||e.phase==='lunge')){
       ctx.save();ctx.globalAlpha*=.48;

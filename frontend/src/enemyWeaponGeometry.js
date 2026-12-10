@@ -22,7 +22,7 @@ function localBladeRects(type,width,length,radius) {
 
 function orbitalBladePose(type,enemy,sword,offset=0) {
   return {type,x:enemy.x,y:enemy.y,heading:-enemy.angle-Math.PI/2+offset,
-    width:sword.sw_w,length:sword.sw_h,radius:enemy.r+(offset?(sword.backRadius??sword.sw_r):sword.sw_r)};
+    width:sword.sw_w,length:sword.sw_h,radius:enemy.r+sword.sw_r};
 }
 
 function bladeHazardType(hazard) {

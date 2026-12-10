@@ -80,7 +80,7 @@ const ATTACK_SLOT_SHARE=.4,ATTACK_SLOT_MIN=3;
 // their bearings >= CLUMP_SPREAD), new spawns usually come from the far side.
 const CLUMP_SPREAD=.55,CLUMP_MIN=4,CLUMP_FLIP_CHANCE=.7,CLUMP_FLIP_DEG=55;
 // Scrap roller wheels leave a burning strip along each finished pass.
-const WHEEL_STRIP_MS=3000,WHEEL_STRIP_WIDTH=28,WHEEL_STRIP_TICK=3,WHEEL_STRIP_MIN=40;
+const WHEEL_STRIP_MS=3000,WHEEL_STRIP_WIDTH=52,WHEEL_STRIP_TICK=3,WHEEL_STRIP_MIN=40;
 const TYPES = {
   spinner:  {r:24,hp:50,speed:200, xp:24,contact:13,unlock:2,mass:1.0},
   charger:  {r:45,hp:41,speed:50, xp:30,contact:13,unlock:1,mass:1.8},
@@ -410,7 +410,7 @@ function healFactor(player,mod) {
 // parts). It stays on the server so each 20Hz state stays small; telegraphs
 // and shot paths are drawn by the client from phase/aim and velocity.
 const SERVER_ONLY=new Set(['fieldEventId','rushFodder','convoy','shellShot','waveCast','thrustStart','saintDashHits','saintDashLeft','ventHazard','ventFrom','ventSweep','sparkAt','slagAt','mortarReady','eruptReady','hugSince','shockReady','secondPathAt','knotAngle','bossEgg','burnBy','burnDamage','burnTick','name','level','xp','power','contact','seed','path','leapFromX','leapFromY','phaseUntil','nextAttack','speedScale','nextShot','moveVx','moveVy','pushVx','pushVy',
-  'saintDashReadyAt','saintResumeSpin','guardPursuitLength','pursuitReadyAt',
+  'thrustDual','saintResumeSpin','guardPursuitLength','pursuitReadyAt',
   'staggerUntil','iceBreak','needleFocusStacks','twinHit','basicSwordRecoilUntil','reverseKnock','reverseStunUntil','weightReadyAt','hopVx','hopVy','nextHop','recoveringMovement','chargeElapsed','chargeFromX','chargeFromY','ramp','leapToX','leapToY','fieldSlowed',
   'leapStart','tpAt','pulseAt','motherId','hatchAt','keepAfterParent','dashX','dashY','spiralR','fullHp','coreContact','trailAt','trailX','trailY','trailHoldUntil','buildX','buildY',
   'nextSpecial','expireAt','launchPillarId','launchAngle','arriveAt','arriveX','arriveY','callCount','offsetSide','baseSpeedScale','stakeSide',
@@ -886,6 +886,8 @@ class EnemyArena {
     this.batch21Hazards(players,now);
     for (const h of this.hazards) {
       if(h.rushPhase&&this.byId(h.sourceId)?.phase!==h.rushPhase){h.until=0;continue;}
+      // A warning that comes out of the body moves with it until it goes off.
+      if(h.followSource&&now<=h.armAt){const src=this.byId(h.sourceId);if(src){h.x=src.x;h.y=src.y;}}
       if (h.bomb && !h._blasted && now >= h.armAt && now <= h.until) {
         h._blasted = true;
         this.blasts.push({id:`b-${++this.sequence}`,x:h.x,y:h.y,r:h.r||56,at:now,kind:h.vfx,art:h.blastArt});
@@ -2536,7 +2538,7 @@ class EnemyArena {
         const newMain=mainHit&&!this.bladeContacts.has(mainKey);
         const newBack=backHit&&!this.bladeContacts.has(backKey);
         if(!(newMain||newBack))continue;
-        const amount=e.type==='spinner'?e.contact:(newMain&&sword.damage?sword.damage:22)*(e.power||1);
+        const amount=e.type==='spinner'?e.contact:(sword.damage||22)*(e.power||1);
         if (target.tamed) {
           this.damageTamedVariant(target,this.outgoing(e,amount,now),now,{x:e.x,y:e.y});
           continue;
@@ -2625,12 +2627,27 @@ class EnemyArena {
         s.vx=Math.cos(nextA)*spd;s.vy=Math.sin(nextA)*spd;
       }
       if (s.kind==='sabreWave'&&s.turnMs) {
-        if (s.returnAt&&now>=s.returnAt) {s.returnAt=0;s.turnStart=now;s.turnAim=Math.atan2(s.vy,s.vx);s.outVx=s.vx;s.outVy=s.vy;s.until+=s.turnMs;s.turnHit=false;}
+        // A catchable blade flies home to its thrower wherever it stands and ends in its hand.
+        const src=s.catchable&&s.owner==='enemy'?this.byId(s.sourceId):null;
+        const homeX=src?src.x-s.x:0,homeY=src?src.y-s.y:0,homeD=Math.hypot(homeX,homeY);
+        if (s.homeward&&s.owner==='enemy') {
+          if (src) {
+            const spd=Math.hypot(s.outVx,s.outVy)*(s.returnSpeed||1);
+            if (homeD<=Math.max(src.r*.5,spd*dt*slow)) {s.until=0;continue;}
+            s.vx=homeX/homeD*spd;s.vy=homeY/homeD*spd;
+          } else s.until=Math.min(s.until,now+900);
+        }
+        if (s.returnAt&&now>=s.returnAt) {s.returnAt=0;s.turnStart=now;s.turnFrom=s.turnAim=Math.atan2(s.vy,s.vx);s.outVx=s.vx;s.outVy=s.vy;s.until+=s.turnMs;s.turnHit=false;}
         if (s.turnStart!=null) {
           const t=Math.min(1,(now-s.turnStart)/s.turnMs),k=t*t*(3-2*t),back=1-k*(1+(s.returnSpeed||1));
           s.vx=s.outVx*back;s.vy=s.outVy*back;s.turnSpin=3*Math.PI*k;
+          if (src&&homeD>1) {
+            const spd=Math.hypot(s.outVx,s.outVy)*(s.returnSpeed||1)*k,bend=Math.atan2(homeY,homeX)-s.turnFrom-Math.PI;
+            s.vx=s.outVx*(1-k)+homeX/homeD*spd;s.vy=s.outVy*(1-k)+homeY/homeD*spd;
+            s.turnAim=s.turnFrom+Math.atan2(Math.sin(bend),Math.cos(bend))*k;
+          }
           if (k>=.5&&!s.turnHit) {s.turnHit=true;s.hitIds=[];}
-          if (t>=1) {s.turnStart=null;s.turnAim=undefined;s.turnSpin=0;}
+          if (t>=1) {s.turnStart=null;s.turnAim=undefined;s.turnSpin=0;s.homeward=!!s.catchable;}
         }
       }
       if (s.kind!=='sickle'&&!s.turnMs&&s.returnAt&&now>=s.returnAt) {const mult=s.returnSpeed||1;s.returnAt=0;s.vx=-s.vx*mult;s.vy=-s.vy*mult;s.hitIds=[];}
@@ -2657,7 +2674,7 @@ class EnemyArena {
         const target=players.reduce((best,p)=>Math.hypot(p.x-s.x,p.y-s.y)<Math.hypot(best.x-s.x,best.y-s.y)?p:best);
         const dx=target.x-s.x,dy=target.y-s.y,d=Math.hypot(dx,dy)||1;
         s.reaimX=dx/d;s.reaimY=dy/d;
-        s.telegraphHazard=this.addHazard(this.shotSource(s),{kind:'line',x:s.x,y:s.y,angle:Math.atan2(dy,dx),length:240,width:34,armAt:now+450,until:now+450,telegraph:true,arrow:true});
+        s.telegraphHazard=this.addHazard(this.shotSource(s),{kind:'line',x:s.x,y:s.y,angle:Math.atan2(dy,dx),length:240,width:WHEEL_STRIP_WIDTH,armAt:now+450,until:now+450,telegraph:true,arrow:true});
         s.launchAt=s.telegraphHazard.armAt;
       }
       if (s.telegraphHazard&&s.launchAt) {
