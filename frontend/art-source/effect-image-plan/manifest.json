@@ -56885,5 +56885,2024 @@
       "renderer": "frontend/src/drawVariants.js",
       "connected": true
     }
+  },
+  {
+    "id": "743-swordsaint-cast-thrust",
+    "name": "종루의 검성 · 찌르기·검기 시전",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      104,
+      72
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1400,
+    "sheet_size": [
+      312,
+      144
+    ],
+    "source_request_size": [
+      1248,
+      576
+    ],
+    "source_scale": 4,
+    "sources": [
+      "docs/art-catalog/bosses-elites.json · swordsaint",
+      "frontend/src/enemySheetArt.js · swordsaint",
+      "frontend/src/enemyMotion.js · swordsaint"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/306-swordsaint-sprite-animation-redraw.png",
+        "label": "종루의 검성",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "보스 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "보스 전용 프레임 추가(2026-12-10): 기본 3프레임 시트만으로 부족한 핵심 패턴 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "준비 시작. 무릎을 살짝 굽히고 오른팔을 뒤로 당기며 시선을 정면에 고정함.",
+      "기 모으기. 상체를 비틀어 어깨를 낮추고 옷자락이 뒤로 팽팽하게 당겨짐.",
+      "시전 순간. 상체를 앞으로 내밀며 한 팔을 정면으로 강하게 뻗음.",
+      "시전 유지. 팔을 뻗은 채 몸을 1px 낮추고 옷자락이 앞으로 휘날림.",
+      "회수. 뻗었던 팔을 가슴 쪽으로 끌어당기며 상체를 세움.",
+      "기본 자세로 거의 돌아와 옷자락이 차분히 내려앉음."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/swordsaint-body.png",
+        "label": "종루의 검성 기본 자세",
+        "description": "정면으로 선 종루의 검성 본체입니다. 얼굴·복장·옷자락·색·키·시점의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/743-swordsaint-cast-thrust.txt",
+    "status": "원본 수령"
+  },
+  {
+    "id": "744-swordsaint-fan-slam",
+    "name": "종루의 검성 · 부채꼴 내려찍기",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      104,
+      72
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1500,
+    "sheet_size": [
+      312,
+      144
+    ],
+    "source_request_size": [
+      1248,
+      576
+    ],
+    "source_scale": 4,
+    "sources": [
+      "docs/art-catalog/bosses-elites.json · swordsaint",
+      "frontend/src/enemySheetArt.js · swordsaint",
+      "frontend/src/enemyMotion.js · swordsaint"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/306-swordsaint-sprite-animation-redraw.png",
+        "label": "종루의 검성",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "보스 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "보스 전용 프레임 추가(2026-12-10): 기본 3프레임 시트만으로 부족한 핵심 패턴 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "준비 시작. 두 팔을 가슴 앞으로 모으며 어깨를 들어 올림.",
+      "최고점 준비. 두 팔을 머리 위까지 높이 들고 가슴을 펴며 옷자락이 위로 들림.",
+      "내려찍는 순간. 무릎을 깊게 굽히며 두 팔을 아래로 강하게 내리꽂음.",
+      "충격 유지. 낮춘 자세 그대로 어깨가 1px 더 내려가고 옷자락이 양옆으로 퍼짐.",
+      "회수 시작. 무릎을 펴며 팔을 허리 높이까지 천천히 들어 올림.",
+      "기본 선 자세로 거의 돌아옴."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/swordsaint-body.png",
+        "label": "종루의 검성 기본 자세",
+        "description": "정면으로 선 종루의 검성 본체입니다. 얼굴·복장·옷자락·색·키·시점의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/744-swordsaint-fan-slam.txt",
+    "status": "원본 수령"
+  },
+  {
+    "id": "745-swordsaint-rainbow-dash",
+    "name": "종루의 검성 · 무지개 돌진",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      104,
+      72
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1100,
+    "sheet_size": [
+      208,
+      144
+    ],
+    "source_request_size": [
+      1248,
+      864
+    ],
+    "source_scale": 6,
+    "sources": [
+      "docs/art-catalog/bosses-elites.json · swordsaint",
+      "frontend/src/enemySheetArt.js · swordsaint",
+      "frontend/src/enemyMotion.js · swordsaint"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/306-swordsaint-sprite-animation-redraw.png",
+        "label": "종루의 검성",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "보스 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "보스 전용 프레임 추가(2026-12-10): 기본 3프레임 시트만으로 부족한 핵심 패턴 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "돌진 준비. 몸을 낮게 웅크리고 한 발을 뒤로 빼며 앞으로 쏠릴 자세를 잡음.",
+      "가속 순간. 상체를 앞으로 크게 숙이고 옷자락과 소매가 뒤로 길게 휘날림.",
+      "고속 돌진 유지. 낮춘 자세로 날카롭게 미끄러지듯 옷자락 끝이 강하게 떨림.",
+      "제동·복귀. 앞발로 버티며 상체를 세워 기본 자세로 돌아옴."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/swordsaint-body.png",
+        "label": "종루의 검성 기본 자세",
+        "description": "정면으로 선 종루의 검성 본체입니다. 얼굴·복장·옷자락·색·키·시점의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/745-swordsaint-rainbow-dash.txt",
+    "status": "원본 수령"
+  },
+  {
+    "id": "746-forge-core-cannon",
+    "name": "용광로 대포 · 노심 관통포 발사",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      76,
+      104
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1400,
+    "sheet_size": [
+      228,
+      208
+    ],
+    "source_request_size": [
+      1368,
+      1248
+    ],
+    "source_scale": 6,
+    "sources": [
+      "docs/art-catalog/bosses-elites.json · forge",
+      "frontend/src/enemySheetArt.js · forge",
+      "frontend/src/enemyMotion.js · forge"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/171-forge-sprite-animation.png",
+        "label": "용광로 대포",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "보스 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "보스 전용 프레임 추가(2026-12-10): 기본 3프레임 시트만으로 부족한 핵심 패턴 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "충전 시작. 노심 틈새가 밝은 주황빛으로 달아오르며 몸체가 1px 낮아짐.",
+      "최대 충전. 포구와 화로 안쪽이 밝은 노란빛으로 팽팽하게 빛나며 배관이 떨림.",
+      "발사 반동. 포구가 짧은 섬광과 함께 뒤로 밀리고 상체가 살짝 들림.",
+      "반동 유지. 몸체가 뒤로 젖혀진 채 화구에서 작은 불티가 새어 나옴.",
+      "자세 복원. 다리로 버티며 상체가 제자리로 내려앉고 빛이 주황색으로 식음.",
+      "기본 대기 자세로 거의 돌아옴."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/forge-body.png",
+        "label": "용광로 대포 기본 자세",
+        "description": "용광로 대포 본체입니다. 주철 몸통·노심·포구·배관·색·크기의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/746-forge-core-cannon.txt",
+    "status": "원본 수령"
+  },
+  {
+    "id": "747-forge-steam-charge",
+    "name": "용광로 대포 · 철궤도 증기 쇄도",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      76,
+      104
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1500,
+    "sheet_size": [
+      228,
+      208
+    ],
+    "source_request_size": [
+      1368,
+      1248
+    ],
+    "source_scale": 6,
+    "sources": [
+      "docs/art-catalog/bosses-elites.json · forge",
+      "frontend/src/enemySheetArt.js · forge",
+      "frontend/src/enemyMotion.js · forge"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/171-forge-sprite-animation.png",
+        "label": "용광로 대포",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "보스 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "보스 전용 프레임 추가(2026-12-10): 기본 3프레임 시트만으로 부족한 핵심 패턴 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "쇄도 준비. 몸을 낮게 깔고 뒤쪽 배관에서 흰 증기가 뿜어져 나올 준비를 함.",
+      "출발 가속. 상체를 앞으로 기울이고 배관에서 짧은 증기 줄기가 터져 나옴.",
+      "고속 쇄도 1. 몸을 숙인 채 강하게 밀고 나가며 바퀴/다리가 빠르게 움직임.",
+      "고속 쇄도 2. 상체가 1px 위아래로 진동하며 화로 불빛이 강하게 번쩍임.",
+      "충돌 경직. 정면에 부딪혀 상체가 뒤로 살짝 들리고 뚜껑이 들썩임.",
+      "경직 회복. 기우뚱했던 몸통이 가라앉으며 기본 자세로 돌아옴."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/forge-body.png",
+        "label": "용광로 대포 기본 자세",
+        "description": "용광로 대포 본체입니다. 주철 몸통·노심·배관·색·크기의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/747-forge-steam-charge.txt",
+    "status": "원본 수령"
+  },
+  {
+    "id": "748-forge-core-vent",
+    "name": "용광로 대포 · 노심 방열과 냉각",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      76,
+      104
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1800,
+    "sheet_size": [
+      228,
+      208
+    ],
+    "source_request_size": [
+      1368,
+      1248
+    ],
+    "source_scale": 6,
+    "sources": [
+      "docs/art-catalog/bosses-elites.json · forge",
+      "frontend/src/enemySheetArt.js · forge",
+      "frontend/src/enemyMotion.js · forge"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/171-forge-sprite-animation.png",
+        "label": "용광로 대포",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "보스 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "보스 전용 프레임 추가(2026-12-10): 기본 3프레임 시트만으로 부족한 핵심 패턴 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "방열 준비. 상단 덮개와 측면 통풍구가 벌어지기 시작하며 내부가 붉게 빛남.",
+      "방열 개방. 통풍구가 활짝 열리고 내부 노심이 밝게 드러남.",
+      "방열 지속. 열린 통풍구 가장자리에 짧은 증기 김이 솟고 몸체가 미세하게 떨림.",
+      "냉각 전환. 내부 불빛이 어둡게 식고 상체가 힘없이 2px 내려앉음.",
+      "냉각 정지. 통풍구가 반쯤 열린 채 옅은 연기가 올라오며 무방비하게 멈춤.",
+      "재가동. 통풍구가 다시 닫히고 내부 불빛이 은은히 켜지며 기본 자세로 복귀함."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/forge-body.png",
+        "label": "용광로 대포 기본 자세",
+        "description": "용광로 대포 본체입니다. 주철 몸통·노심·배관·색·크기의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/748-forge-core-vent.txt",
+    "status": "원본 수령"
+  },
+  {
+    "id": "749-rootcrown-root-cast",
+    "name": "뿌리 왕관 · 뿌리 파동·길 시전",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      96,
+      104
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1400,
+    "sheet_size": [
+      288,
+      208
+    ],
+    "source_request_size": [
+      1440,
+      1040
+    ],
+    "source_scale": 5,
+    "sources": [
+      "docs/art-catalog/bosses-elites.json · rootcrown",
+      "frontend/src/enemySheetArt.js · rootcrown",
+      "frontend/src/enemyMotion.js · rootcrown"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/173-rootcrown-sprite-animation.png",
+        "label": "뿌리 왕관",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "보스 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "보스 전용 프레임 추가(2026-12-10): 기본 3프레임 시트만으로 부족한 핵심 패턴 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "시전 준비. 왕관 가지들이 안쪽으로 오므라들며 몸통이 살짝 부풀어 오름.",
+      "힘 모으기. 줄기와 가지가 위로 바짝 치켜세워지고 눈과 틈새가 밝게 빛남.",
+      "내려치기. 굵은 뿌리 팔과 가지가 바닥 쪽으로 강하게 내리꽂힘.",
+      "파동 전달. 몸통이 2px 낮아진 채 바닥 뿌리에 힘이 실리고 가지 끝이 떨림.",
+      "힘 빼기. 내리꽂았던 가지들이 천천히 들리며 몸통 높이가 회복됨.",
+      "기본 대기 자세로 거의 돌아옴."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/rootcrown-body.png",
+        "label": "뿌리 왕관 기본 자세",
+        "description": "고정형 보스 뿌리 왕관의 본체입니다. 나무껍질·왕관 가지·눈·색·크기의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/749-rootcrown-root-cast.txt",
+    "status": "원본 수령"
+  },
+  {
+    "id": "750-rootcrown-seed-spawn",
+    "name": "뿌리 왕관 · 알 산란·씨앗 발사",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      96,
+      104
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 960,
+    "sheet_size": [
+      192,
+      208
+    ],
+    "source_request_size": [
+      1152,
+      1248
+    ],
+    "source_scale": 6,
+    "sources": [
+      "docs/art-catalog/bosses-elites.json · rootcrown",
+      "frontend/src/enemySheetArt.js · rootcrown",
+      "frontend/src/enemyMotion.js · rootcrown"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/173-rootcrown-sprite-animation.png",
+        "label": "뿌리 왕관",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "보스 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "보스 전용 프레임 추가(2026-12-10): 기본 3프레임 시트만으로 부족한 핵심 패턴 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "수축. 몸통 중앙 껍질 틈이 벌어지기 직전 안쪽으로 살짝 움츠림.",
+      "개방·배출. 몸통 틈과 왕관 사이가 벌어지며 안쪽 호박빛이 번쩍임.",
+      "반동. 배출 직후 가지가 바깥으로 젖혀지고 껍질이 떨림.",
+      "닫힘. 껍질 틈이 닫히며 기본 대기 자세로 돌아옴."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/rootcrown-body.png",
+        "label": "뿌리 왕관 기본 자세",
+        "description": "고정형 보스 뿌리 왕관의 본체입니다. 나무껍질·왕관 가지·눈·색·크기의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/750-rootcrown-seed-spawn.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "751-gatekeeper-mace-slam",
+    "name": "쌍둥이 수문장 A · 철퇴 내려찍기 (6f)",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      60,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1500,
+    "sheet_size": [
+      180,
+      128
+    ],
+    "source_request_size": [
+      1440,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/bosses-elites.json · gatekeeper",
+      "frontend/src/enemySheetArt.js · gatekeeper",
+      "frontend/src/enemyMotion.js · gatekeeper"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/168-gatekeeper-sprite-animation.png",
+        "label": "쌍둥이 수문장 A",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "보스 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "보스 전용 프레임 추가(2026-12-10): 기본 3프레임 시트만으로 부족한 핵심 패턴 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "준비 시작. 철퇴를 쥔 팔을 어깨 위로 끌어올리며 무릎을 굽힘.",
+      "최고점 준비. 철퇴를 머리 위로 높이 치켜들고 상체를 뒤로 젖힘.",
+      "휘두름. 철퇴가 큰 호를 그리며 앞쪽 아래로 힘껏 내려옴.",
+      "내려찍기 타격. 무릎을 깊게 굽히고 철퇴 머리를 발 앞 바닥에 강하게 박음.",
+      "충격 유지. 내려찍은 자세 그대로 어깨가 1px 낮아짐.",
+      "회수. 철퇴를 들어 올려 기본 자세로 거의 돌아옴."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/gatekeeper-body.png",
+        "label": "쌍둥이 수문장 A 기본 자세",
+        "description": "쌍둥이 수문장 A의 본체입니다. 투구·갑옷·철퇴·방패·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/751-gatekeeper-mace-slam.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "752-gatekeeper-shield-rush",
+    "name": "쌍둥이 수문장 A · 방패 돌진·수호",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      60,
+      64
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1000,
+    "sheet_size": [
+      120,
+      128
+    ],
+    "source_request_size": [
+      960,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/bosses-elites.json · gatekeeper",
+      "frontend/src/enemySheetArt.js · gatekeeper",
+      "frontend/src/enemyMotion.js · gatekeeper"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/168-gatekeeper-sprite-animation.png",
+        "label": "쌍둥이 수문장 A",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "보스 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "보스 전용 프레임 추가(2026-12-10): 기본 3프레임 시트만으로 부족한 핵심 패턴 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "수호 태세. 방패를 몸 정면 앞으로 바짝 세우고 철퇴를 뒤로 뺌.",
+      "돌진 시작. 방패 뒤에 몸을 숨긴 채 상체를 낮춰 앞으로 강하게 내디딤.",
+      "돌진 유지. 방패를 앞세운 채 발을 바꾸며 묵직하게 밀고 나감.",
+      "제동·복귀. 방패를 살짝 내리며 기본 자세로 돌아옴."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/gatekeeper-body.png",
+        "label": "쌍둥이 수문장 A 기본 자세",
+        "description": "쌍둥이 수문장 A의 본체입니다. 투구·갑옷·철퇴·방패·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/752-gatekeeper-shield-rush.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "753-gatekeeper-b-mace-slam",
+    "name": "쌍둥이 수문장 B · 철퇴 내려찍기 (6f)",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      60,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1500,
+    "sheet_size": [
+      180,
+      128
+    ],
+    "source_request_size": [
+      1440,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/bosses-elites.json · gatekeeperB",
+      "frontend/src/enemySheetArt.js · gatekeeperB",
+      "frontend/src/enemyMotion.js · gatekeeperB"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/169-gatekeeper-b-sprite-animation.png",
+        "label": "쌍둥이 수문장 B",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "보스 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "보스 전용 프레임 추가(2026-12-10): 기본 3프레임 시트만으로 부족한 핵심 패턴 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "준비 시작. 철퇴를 쥔 팔을 어깨 위로 끌어올리며 무릎을 굽힘.",
+      "최고점 준비. 철퇴를 머리 위로 높이 치켜들고 상체를 뒤로 젖힘.",
+      "휘두름. 철퇴가 큰 호를 그리며 앞쪽 아래로 힘껏 내려옴.",
+      "내려찍기 타격. 무릎을 깊게 굽히고 철퇴 머리를 발 앞 바닥에 강하게 박음.",
+      "충격 유지. 내려찍은 자세 그대로 어깨가 1px 낮아짐.",
+      "회수. 철퇴를 들어 올려 기본 자세로 거의 돌아옴."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/gatekeeper-b-body.png",
+        "label": "쌍둥이 수문장 B 기본 자세",
+        "description": "쌍둥이 수문장 B의 본체입니다. 투구·갑옷·철퇴·방패·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/753-gatekeeper-b-mace-slam.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "754-gatekeeper-b-shield-rush",
+    "name": "쌍둥이 수문장 B · 방패 돌진·수호",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      60,
+      64
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1000,
+    "sheet_size": [
+      120,
+      128
+    ],
+    "source_request_size": [
+      960,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/bosses-elites.json · gatekeeperB",
+      "frontend/src/enemySheetArt.js · gatekeeperB",
+      "frontend/src/enemyMotion.js · gatekeeperB"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/169-gatekeeper-b-sprite-animation.png",
+        "label": "쌍둥이 수문장 B",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "보스 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "보스 전용 프레임 추가(2026-12-10): 기본 3프레임 시트만으로 부족한 핵심 패턴 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "수호 태세. 방패를 몸 정면 앞으로 바짝 세우고 철퇴를 뒤로 뺌.",
+      "돌진 시작. 방패 뒤에 몸을 숨긴 채 상체를 낮춰 앞으로 강하게 내디딤.",
+      "돌진 유지. 방패를 앞세운 채 발을 바꾸며 묵직하게 밀고 나감.",
+      "제동·복귀. 방패를 살짝 내리며 기본 자세로 돌아옴."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/gatekeeper-b-body.png",
+        "label": "쌍둥이 수문장 B 기본 자세",
+        "description": "쌍둥이 수문장 B의 본체입니다. 투구·갑옷·철퇴·방패·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/754-gatekeeper-b-shield-rush.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "755-maestro-conduct",
+    "name": "잔향 악단장 · 지휘·메아리 북 시전",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      72,
+      104
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1400,
+    "sheet_size": [
+      216,
+      208
+    ],
+    "source_request_size": [
+      1296,
+      1248
+    ],
+    "source_scale": 6,
+    "sources": [
+      "docs/art-catalog/bosses-elites.json · maestro",
+      "frontend/src/enemySheetArt.js · maestro",
+      "frontend/src/enemyMotion.js · maestro"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/172-maestro-sprite-animation.png",
+        "label": "잔향 악단장",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "보스 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "보스 전용 프레임 추가(2026-12-10): 기본 3프레임 시트만으로 부족한 핵심 패턴 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "지휘 준비. 지휘봉을 든 오른팔을 가슴 앞으로 당기고 왼손을 살짝 펼침.",
+      "박자 올리기. 지휘봉을 머리 위로 높이 치켜들며 망토 끝이 위로 들림.",
+      "강박 내리치기. 지휘봉을 아래 대각선으로 힘차게 휘두르며 상체를 숙임.",
+      "여운 유지. 지휘봉을 아래로 뻗은 채 망토가 양옆으로 펄럭임.",
+      "박자 회수. 팔을 우아하게 옆으로 감아 올리며 상체를 세움.",
+      "기본 지휘 대기 자세로 거의 돌아옴."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/maestro-body.png",
+        "label": "잔향 악단장 기본 자세",
+        "description": "잔향 악단장의 본체입니다. 모자·복장·망토·지휘봉·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/755-maestro-conduct.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "756-maestro-encore",
+    "name": "잔향 악단장 · 막간 환영·음표 사격",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      72,
+      104
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 960,
+    "sheet_size": [
+      144,
+      208
+    ],
+    "source_request_size": [
+      864,
+      1248
+    ],
+    "source_scale": 6,
+    "sources": [
+      "docs/art-catalog/bosses-elites.json · maestro",
+      "frontend/src/enemySheetArt.js · maestro",
+      "frontend/src/enemyMotion.js · maestro"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/172-maestro-sprite-animation.png",
+        "label": "잔향 악단장",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "보스 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "보스 전용 프레임 추가(2026-12-10): 기본 3프레임 시트만으로 부족한 핵심 패턴 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "인사 숙임. 망토를 몸 앞으로 살짝 여미며 상체를 낮춤.",
+      "만개 펼침. 두 팔을 양옆으로 활짝 벌려 망토가 크게 펼쳐짐.",
+      "사격 유지. 펼친 팔과 망토가 1px 위로 들리며 위엄 있게 멈춤.",
+      "마무리. 팔을 내리고 망토를 정돈하며 기본 자세로 돌아옴."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/maestro-body.png",
+        "label": "잔향 악단장 기본 자세",
+        "description": "잔향 악단장의 본체입니다. 모자·복장·망토·지휘봉·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/756-maestro-encore.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "757-stormray-fly-loop",
+    "name": "폭풍 가오리 · 비행 날갯짓 루프",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      104,
+      96
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 840,
+    "sheet_size": [
+      312,
+      192
+    ],
+    "source_request_size": [
+      1248,
+      768
+    ],
+    "source_scale": 4,
+    "sources": [
+      "docs/art-catalog/bosses-elites.json · stormray",
+      "frontend/src/enemySheetArt.js · stormray",
+      "frontend/src/enemyMotion.js · stormray"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/174-stormray-sprite-animation.png",
+        "label": "폭풍 가오리",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "보스 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "보스 전용 프레임 추가(2026-12-10): 기본 3프레임 시트만으로 부족한 핵심 패턴 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "중립 수평. 양 날개가 수평으로 펼쳐지고 꼬리가 완만히 S자를 그림.",
+      "상승 날갯짓. 날개 안쪽부터 위로 들리며 몸통이 1px 내려감.",
+      "날개 최고점. 양 날개 끝이 위쪽으로 크게 젖혀지고 꼬리가 아래로 처짐.",
+      "하강 시작. 날개 안쪽이 먼저 아래로 내려찍으며 추진력을 만듦.",
+      "날개 최저점. 양 날개 끝이 아래로 깊게 감기며 몸통이 1px 떠오름.",
+      "복귀 중간. 날개가 수평으로 되돌아오며 1번 프레임으로 매끄럽게 이어짐."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/stormray-body.png",
+        "label": "폭풍 가오리 기본 자세",
+        "description": "폭풍 가오리 본체입니다. 넓은 날개·머리·꼬리·번개 무늬·색·크기의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/757-stormray-fly-loop.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "758-stormray-glide-feathers",
+    "name": "폭풍 가오리 · 폭풍 활공·깃칼 사격",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      104,
+      96
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1400,
+    "sheet_size": [
+      312,
+      192
+    ],
+    "source_request_size": [
+      1248,
+      768
+    ],
+    "source_scale": 4,
+    "sources": [
+      "docs/art-catalog/bosses-elites.json · stormray",
+      "frontend/src/enemySheetArt.js · stormray",
+      "frontend/src/enemyMotion.js · stormray"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/174-stormray-sprite-animation.png",
+        "label": "폭풍 가오리",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "보스 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "보스 전용 프레임 추가(2026-12-10): 기본 3프레임 시트만으로 부족한 핵심 패턴 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "활공 준비. 양 날개를 뒤로 바짝 접으며 머리를 앞으로 낮춤.",
+      "급가속 활공. 날개를 좁은 화살촉처럼 뒤로 젖힌 채 매섭게 미끄러짐.",
+      "활공 유지. 꼬리가 일직선으로 팽팽하게 펴지고 날개 끝이 떨림.",
+      "급제동·사출 준비. 착지 직전 양 날개를 앞쪽으로 크게 펼치며 몸을 세움.",
+      "깃칼 사출. 날개 가장자리가 바깥으로 튕기듯 활짝 펴지며 등 무늬가 밝아짐.",
+      "휴식 착지. 날개가 힘없이 바닥 쪽으로 내려앉음."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/stormray-body.png",
+        "label": "폭풍 가오리 기본 자세",
+        "description": "폭풍 가오리 본체입니다. 넓은 날개·머리·꼬리·번개 무늬·색·크기의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/758-stormray-glide-feathers.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "759-stormray-dive-slam",
+    "name": "폭풍 가오리 · 도약 낙하 내려찍기",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      104,
+      96
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1500,
+    "sheet_size": [
+      312,
+      192
+    ],
+    "source_request_size": [
+      1248,
+      768
+    ],
+    "source_scale": 4,
+    "sources": [
+      "docs/art-catalog/bosses-elites.json · stormray",
+      "frontend/src/enemySheetArt.js · stormray",
+      "frontend/src/enemyMotion.js · stormray"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/174-stormray-sprite-animation.png",
+        "label": "폭풍 가오리",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "보스 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "보스 전용 프레임 추가(2026-12-10): 기본 3프레임 시트만으로 부족한 핵심 패턴 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "도약 준비. 양 날개를 아래로 강하게 눌러 추진력을 모음.",
+      "수직 상승. 날개를 접어 올리며 몸이 위쪽으로 솟구침.",
+      "정점 반전. 공중에서 몸을 뒤집듯 둥글게 말아 낙하 자세를 잡음.",
+      "수직 급강하. 날개를 감싼 채 아래를 향해 빠르게 내리꽂음.",
+      "바닥 충돌. 납작하게 퍼지며 양 날개가 바닥을 강하게 때림.",
+      "반동 복귀. 날개를 천천히 들어 올리며 비행 자세로 돌아옴."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/stormray-body.png",
+        "label": "폭풍 가오리 기본 자세",
+        "description": "폭풍 가오리 본체입니다. 넓은 날개·머리·꼬리·번개 무늬·색·크기의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/759-stormray-dive-slam.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "760-crab-claw-sweep",
+    "name": "이동성채 소라게 · 집게 3연속 쓸기",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      96,
+      104
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1600,
+    "sheet_size": [
+      288,
+      208
+    ],
+    "source_request_size": [
+      1440,
+      1040
+    ],
+    "source_scale": 5,
+    "sources": [
+      "docs/art-catalog/bosses-elites.json · crab",
+      "frontend/src/enemySheetArt.js · crab",
+      "frontend/src/enemyMotion.js · crab"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/175-crab-sprite-animation.png",
+        "label": "이동성채 소라게",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "보스 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "보스 전용 프레임 추가(2026-12-10): 기본 3프레임 시트만으로 부족한 핵심 패턴 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "1타 준비. 큰 집게를 바깥쪽으로 크게 벌리며 몸을 살짝 비틈.",
+      "1타 좌→우 쓸기. 큰 집게를 정면 가로로 힘껏 휘두름.",
+      "2타 우→좌 쓸기. 반대쪽 집게를 이어서 반대 방향으로 크게 휘두름.",
+      "3타 준비. 양쪽 집게를 모두 위로 높이 들어 올리며 껍질이 들썩임.",
+      "3타 양손 쓸기. 두 집게를 동시에 정면으로 모아 강하게 후려침.",
+      "빈틈 회수. 두 집게가 무겁게 아래로 처지며 기본 자세로 돌아옴."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/crab-body.png",
+        "label": "이동성채 소라게 기본 자세",
+        "description": "이동성채 소라게 본체입니다. 성채 껍질·거대 집게·다리·색·크기의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/760-crab-claw-sweep.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "761-crab-charge-slam",
+    "name": "이동성채 소라게 · 집게 돌진·내려찍기",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      96,
+      104
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1500,
+    "sheet_size": [
+      288,
+      208
+    ],
+    "source_request_size": [
+      1440,
+      1040
+    ],
+    "source_scale": 5,
+    "sources": [
+      "docs/art-catalog/bosses-elites.json · crab",
+      "frontend/src/enemySheetArt.js · crab",
+      "frontend/src/enemyMotion.js · crab"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/175-crab-sprite-animation.png",
+        "label": "이동성채 소라게",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "보스 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "보스 전용 프레임 추가(2026-12-10): 기본 3프레임 시트만으로 부족한 핵심 패턴 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "돌진 준비. 몸을 껍질 아래로 낮추고 집게를 방패처럼 정면에 모음.",
+      "돌진 중. 다리가 빠르게 움직이며 묵직한 성채 껍질이 앞으로 밀고 나감.",
+      "내려찍기 준비. 제동하며 양쪽 집게를 머리 위로 높이 치켜듦.",
+      "바닥 내려찍기. 양 집게로 앞쪽 바닥을 강하게 내리찍어 껍질이 2px 내려앉음.",
+      "충격 유지. 내려찍은 자세를 유지하며 다리가 바깥으로 버팀.",
+      "복귀. 집게를 들어 올려 기본 자세로 돌아옴."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/crab-body.png",
+        "label": "이동성채 소라게 기본 자세",
+        "description": "이동성채 소라게 본체입니다. 성채 껍질·거대 집게·다리·색·크기의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/761-crab-charge-slam.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "762-crab-shell-suture",
+    "name": "이동성채 소라게 · 갑각 봉합",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      96,
+      104
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 800,
+    "sheet_size": [
+      192,
+      208
+    ],
+    "source_request_size": [
+      1152,
+      1248
+    ],
+    "source_scale": 6,
+    "sources": [
+      "docs/art-catalog/bosses-elites.json · crab",
+      "frontend/src/enemySheetArt.js · crab",
+      "frontend/src/enemyMotion.js · crab"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/175-crab-sprite-animation.png",
+        "label": "이동성채 소라게",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "보스 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "보스 전용 프레임 추가(2026-12-10): 기본 3프레임 시트만으로 부족한 핵심 패턴 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "웅크림 시작. 다리와 집게를 껍질 입구 안쪽으로 바짝 끌어당김.",
+      "봉합 빛 1. 집게로 입구를 막은 채 껍질 이음매에 은은한 밝은 선이 켜짐.",
+      "봉합 빛 2. 껍질 이음매 빛이 가장 밝아지고 성채가 1px 숨 쉬듯 부풂.",
+      "안정. 빛이 부드럽게 잦아들며 1번으로 이어짐."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/crab-body.png",
+        "label": "이동성채 소라게 기본 자세",
+        "description": "이동성채 소라게 본체입니다. 성채 껍질·거대 집게·다리·색·크기의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/762-crab-shell-suture.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "763-centipede-plate-slam",
+    "name": "철갑 지네왕 · 강판 교차 내려치기",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      84,
+      104
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1400,
+    "sheet_size": [
+      252,
+      208
+    ],
+    "source_request_size": [
+      1260,
+      1040
+    ],
+    "source_scale": 5,
+    "sources": [
+      "docs/art-catalog/bosses-elites.json · centipede",
+      "frontend/src/enemySheetArt.js · centipede",
+      "frontend/src/enemyMotion.js · centipede"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/176-centipede-sprite-animation.png",
+        "label": "철갑 지네왕",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "보스 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "보스 전용 프레임 추가(2026-12-10): 기본 3프레임 시트만으로 부족한 핵심 패턴 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "준비. 상체를 살짝 세우고 양쪽 앞다리와 집게턱을 벌림.",
+      "왼쪽 강판 들기. 몸을 왼쪽으로 기울이며 왼쪽 철갑과 앞다리를 높이 듦.",
+      "왼쪽 내려치기. 왼쪽으로 몸을 강하게 내리꽂으며 집게턱이 맞물림.",
+      "오른쪽 강판 들기. 반동으로 오른쪽 철갑과 앞다리를 높이 들어 올림.",
+      "오른쪽 내려치기. 오른쪽으로 몸을 강하게 내리꽂음.",
+      "복귀. 기울였던 상체를 수평으로 맞추며 기본 자세로 돌아옴."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/centipede-body.png",
+        "label": "철갑 지네왕 기본 자세",
+        "description": "철갑 지네왕의 머리·상체 본체입니다. 철갑판·집게턱·더듬이·다리·색·크기의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/763-centipede-plate-slam.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "764-centipede-glass-spit",
+    "name": "철갑 지네왕 · 유리 산탄 발사",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      84,
+      104
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 880,
+    "sheet_size": [
+      168,
+      208
+    ],
+    "source_request_size": [
+      1008,
+      1248
+    ],
+    "source_scale": 6,
+    "sources": [
+      "docs/art-catalog/bosses-elites.json · centipede",
+      "frontend/src/enemySheetArt.js · centipede",
+      "frontend/src/enemyMotion.js · centipede"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/176-centipede-sprite-animation.png",
+        "label": "철갑 지네왕",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "보스 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "보스 전용 프레임 추가(2026-12-10): 기본 3프레임 시트만으로 부족한 핵심 패턴 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "흡입 준비. 머리를 뒤로 살짝 당기고 양쪽 집게턱을 넓게 벌림.",
+      "충전. 입 안쪽이 밝게 빛나며 더듬이가 뒤로 바짝 젖혀짐.",
+      "발사 반동. 머리를 앞으로 내밀어 산탄을 뱉어내고 턱이 힘껏 벌어짐.",
+      "복귀. 집게턱을 다물며 기본 자세로 돌아옴."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/centipede-body.png",
+        "label": "철갑 지네왕 기본 자세",
+        "description": "철갑 지네왕의 머리·상체 본체입니다. 철갑판·집게턱·더듬이·다리·색·크기의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/764-centipede-glass-spit.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "765-centipede-rail-coil",
+    "name": "철갑 지네왕 · 철로 질주·웅크림",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      84,
+      104
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1000,
+    "sheet_size": [
+      168,
+      208
+    ],
+    "source_request_size": [
+      1008,
+      1248
+    ],
+    "source_scale": 6,
+    "sources": [
+      "docs/art-catalog/bosses-elites.json · centipede",
+      "frontend/src/enemySheetArt.js · centipede",
+      "frontend/src/enemyMotion.js · centipede"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/176-centipede-sprite-animation.png",
+        "label": "철갑 지네왕",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "보스 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "보스 전용 프레임 추가(2026-12-10): 기본 3프레임 시트만으로 부족한 핵심 패턴 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "질주 자세. 머리를 낮게 숙이고 옆다리들이 앞뒤로 빠르게 뻗음.",
+      "급제동. 다리를 바깥으로 뻗어 버티며 등 철갑판들이 살짝 벌어짐.",
+      "웅크림. 머리와 더듬이를 안쪽으로 말아 넣고 등 갑각을 둥글게 세움.",
+      "웅크림 유지. 둥글게 만 채 숨 쉬듯 1px 가라앉아 취약 상태를 보여 줌."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/centipede-body.png",
+        "label": "철갑 지네왕 기본 자세",
+        "description": "철갑 지네왕의 머리·상체 본체입니다. 철갑판·집게턱·더듬이·다리·색·크기의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/765-centipede-rail-coil.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "766-bladedancer-walk",
+    "name": "종루 검무사 · 걷기 루프",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 720,
+    "sheet_size": [
+      144,
+      128
+    ],
+    "source_request_size": [
+      1152,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/bosses-elites.json · bladedancer",
+      "frontend/src/enemySheetArt.js · bladedancer",
+      "frontend/src/enemyMotion.js · bladedancer"
+    ],
+    "reference_subjects": [
+      {
+        "path": "bladedancer.png",
+        "label": "종루 검무사",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "정예 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "1프레임 정적 정예 6종(static_only) 프레임 추가(2026-12-10): 걷기 루프와 핵심 패턴 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "왼발이 앞으로 나가고 오른팔이 앞으로 흔들림.",
+      "양발이 모아지며 몸이 1px 올라가는 통과 자세.",
+      "오른발이 앞으로 나가고 왼팔이 앞으로 흔들림.",
+      "오른발이 체중을 받으며 몸이 1px 낮아짐.",
+      "양발이 모아지며 몸이 1px 올라가는 통과 자세.",
+      "왼발이 앞으로 내디딜 준비를 하며 1번으로 자연스럽게 이어짐."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/bladedancer-body.png",
+        "label": "종루 검무사 기본 자세",
+        "description": "종루 검무사 본체입니다. 가면·복장·검·옷자락·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/766-bladedancer-walk.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "767-bladedancer-spin-slash",
+    "name": "종루 검무사 · 회전 베기",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1200,
+    "sheet_size": [
+      144,
+      128
+    ],
+    "source_request_size": [
+      1152,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/bosses-elites.json · bladedancer",
+      "frontend/src/enemySheetArt.js · bladedancer",
+      "frontend/src/enemyMotion.js · bladedancer"
+    ],
+    "reference_subjects": [
+      {
+        "path": "bladedancer.png",
+        "label": "종루 검무사",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "정예 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "1프레임 정적 정예 6종(static_only) 프레임 추가(2026-12-10): 걷기 루프와 핵심 패턴 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "준비. 무릎을 낮추고 검을 허리 옆으로 수평하게 당김.",
+      "회전 시작. 상체를 크게 비틀며 검을 오른쪽 바깥으로 뻗음.",
+      "후면 회전. 한 바퀴 돌며 등 쪽과 휘날리는 옷자락이 보임.",
+      "전면 마무리 베기. 정면으로 돌아오며 검을 왼쪽으로 크게 휘두름.",
+      "여세 유지. 낮춘 자세로 옷자락이 넓게 퍼지며 멈춤.",
+      "복귀. 상체를 세우고 검을 기본 자세로 되돌림."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/bladedancer-body.png",
+        "label": "종루 검무사 기본 자세",
+        "description": "종루 검무사 본체입니다. 가면·복장·검·옷자락·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/767-bladedancer-spin-slash.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "768-bladedancer-blade-throw",
+    "name": "종루 검무사 · 검 던지기·회수",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1300,
+    "sheet_size": [
+      144,
+      128
+    ],
+    "source_request_size": [
+      1152,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/bosses-elites.json · bladedancer",
+      "frontend/src/enemySheetArt.js · bladedancer",
+      "frontend/src/enemyMotion.js · bladedancer"
+    ],
+    "reference_subjects": [
+      {
+        "path": "bladedancer.png",
+        "label": "종루 검무사",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "정예 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "1프레임 정적 정예 6종(static_only) 프레임 추가(2026-12-10): 걷기 루프와 핵심 패턴 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "투척 준비. 검을 든 팔을 어깨 뒤로 크게 젖히며 상체를 비틈.",
+      "투척 직전. 한 발을 내디디며 검을 앞으로 힘껏 휘두름.",
+      "투척 직후, 검 없음. 빈손을 정면으로 뻗은 채 옷자락이 앞으로 쏠림.",
+      "비무장 경계, 검 없음. 두 빈손으로 균형을 잡으며 낮게 자세를 유지함.",
+      "회수 포착. 돌아온 검을 오른손으로 다시 낚아채며 반동으로 1px 물러남.",
+      "복귀. 검을 고쳐 쥐고 기본 자세로 돌아옴."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/bladedancer-body.png",
+        "label": "종루 검무사 기본 자세",
+        "description": "종루 검무사 본체입니다. 가면·복장·검·옷자락·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/768-bladedancer-blade-throw.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "769-scrapper-walk",
+    "name": "고철 포수 · 걷기 루프",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      48,
+      60
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 720,
+    "sheet_size": [
+      144,
+      120
+    ],
+    "source_request_size": [
+      1152,
+      960
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/bosses-elites.json · scrapper",
+      "frontend/src/enemySheetArt.js · scrapper",
+      "frontend/src/enemyMotion.js · scrapper"
+    ],
+    "reference_subjects": [
+      {
+        "path": "scrapper.png",
+        "label": "고철 포수",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "정예 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "1프레임 정적 정예 6종(static_only) 프레임 추가(2026-12-10): 걷기 루프와 핵심 패턴 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "왼발이 앞으로 나가고 오른팔이 앞으로 흔들림.",
+      "양발이 모아지며 몸이 1px 올라가는 통과 자세.",
+      "오른발이 앞으로 나가고 왼팔이 앞으로 흔들림.",
+      "오른발이 체중을 받으며 몸이 1px 낮아짐.",
+      "양발이 모아지며 몸이 1px 올라가는 통과 자세.",
+      "왼발이 앞으로 내디딜 준비를 하며 1번으로 자연스럽게 이어짐."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/scrapper-body.png",
+        "label": "고철 포수 기본 자세",
+        "description": "고철 포수 본체입니다. 고철 갑옷·포신/무기·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/769-scrapper-walk.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "770-scrapper-cannon-fire",
+    "name": "고철 포수 · 고철 탄 사격·반동",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      48,
+      60
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1100,
+    "sheet_size": [
+      144,
+      120
+    ],
+    "source_request_size": [
+      1152,
+      960
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/bosses-elites.json · scrapper",
+      "frontend/src/enemySheetArt.js · scrapper",
+      "frontend/src/enemyMotion.js · scrapper"
+    ],
+    "reference_subjects": [
+      {
+        "path": "scrapper.png",
+        "label": "고철 포수",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "정예 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "1프레임 정적 정예 6종(static_only) 프레임 추가(2026-12-10): 걷기 루프와 핵심 패턴 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "조준 준비. 두 발을 넓게 벌리고 포신을 정면으로 바짝 들어 올림.",
+      "장전·과열. 포구 안쪽이 밝은 주황빛으로 달아오르며 몸을 낮춤.",
+      "발사 반동. 포구가 짧은 섬광과 함께 뒤로 밀리고 상체가 뒤로 젖혀짐.",
+      "반동 버팀. 뒷발에 체중을 실어 밀림을 버티며 포구에서 연기가 피어오름.",
+      "자세 복원. 포신을 다시 수평으로 내리며 상체를 세움.",
+      "기본 자세로 거의 돌아옴."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/scrapper-body.png",
+        "label": "고철 포수 기본 자세",
+        "description": "고철 포수 본체입니다. 고철 갑옷·포신/무기·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/770-scrapper-cannon-fire.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "771-gardener-walk",
+    "name": "가시덩굴 정원사 · 걷기 루프",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      48,
+      60
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 720,
+    "sheet_size": [
+      144,
+      120
+    ],
+    "source_request_size": [
+      1152,
+      960
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/bosses-elites.json · gardener",
+      "frontend/src/enemySheetArt.js · gardener",
+      "frontend/src/enemyMotion.js · gardener"
+    ],
+    "reference_subjects": [
+      {
+        "path": "gardener.png",
+        "label": "가시덩굴 정원사",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "정예 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "1프레임 정적 정예 6종(static_only) 프레임 추가(2026-12-10): 걷기 루프와 핵심 패턴 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "왼발이 앞으로 나가고 오른팔이 앞으로 흔들림.",
+      "양발이 모아지며 몸이 1px 올라가는 통과 자세.",
+      "오른발이 앞으로 나가고 왼팔이 앞으로 흔들림.",
+      "오른발이 체중을 받으며 몸이 1px 낮아짐.",
+      "양발이 모아지며 몸이 1px 올라가는 통과 자세.",
+      "왼발이 앞으로 내디딜 준비를 하며 1번으로 자연스럽게 이어짐."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/gardener-body.png",
+        "label": "가시덩굴 정원사 기본 자세",
+        "description": "가시덩굴 정원사 본체입니다. 모자/두건·도구·덩굴 장식·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/771-gardener-walk.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "772-gardener-thorn-cast",
+    "name": "가시덩굴 정원사 · 묘목 심기·가시 시전",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      48,
+      60
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1300,
+    "sheet_size": [
+      144,
+      120
+    ],
+    "source_request_size": [
+      1152,
+      960
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/bosses-elites.json · gardener",
+      "frontend/src/enemySheetArt.js · gardener",
+      "frontend/src/enemyMotion.js · gardener"
+    ],
+    "reference_subjects": [
+      {
+        "path": "gardener.png",
+        "label": "가시덩굴 정원사",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "정예 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "1프레임 정적 정예 6종(static_only) 프레임 추가(2026-12-10): 걷기 루프와 핵심 패턴 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "준비. 도구를 두 손으로 잡고 가슴 높이로 들어 올림.",
+      "최고점. 도구를 높이 치켜들며 어깨의 덩굴이 꿈틀거림.",
+      "바닥 찍기. 무릎을 굽히며 도구를 발 앞 바닥에 강하게 내리꽂음.",
+      "힘 전달. 도구를 바닥에 박은 채 상체가 1px 낮아지며 덩굴이 떨림.",
+      "뽑기. 도구를 바닥에서 뽑아 올리며 상체를 일으킴.",
+      "기본 자세로 거의 돌아옴."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/gardener-body.png",
+        "label": "가시덩굴 정원사 기본 자세",
+        "description": "가시덩굴 정원사 본체입니다. 모자/두건·도구·덩굴 장식·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/772-gardener-thorn-cast.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "773-valve-knight-walk",
+    "name": "증기 밸브 기사 · 방패 걷기 루프",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 720,
+    "sheet_size": [
+      192,
+      160
+    ],
+    "source_request_size": [
+      1152,
+      960
+    ],
+    "source_scale": 6,
+    "sources": [
+      "docs/art-catalog/bosses-elites.json · valveKnight",
+      "frontend/src/enemySheetArt.js · valveKnight",
+      "frontend/src/enemyMotion.js · valveKnight"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/207-elite-valve-knight.png",
+        "label": "증기 밸브 기사",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "정예 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "1프레임 정적 정예 6종(static_only) 프레임 추가(2026-12-10): 걷기 루프와 핵심 패턴 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "왼발이 앞으로 나가고 오른팔이 앞으로 흔들림.",
+      "양발이 모아지며 몸이 1px 올라가는 통과 자세.",
+      "오른발이 앞으로 나가고 왼팔이 앞으로 흔들림.",
+      "오른발이 체중을 받으며 몸이 1px 낮아짐.",
+      "양발이 모아지며 몸이 1px 올라가는 통과 자세.",
+      "왼발이 앞으로 내디딜 준비를 하며 1번으로 자연스럽게 이어짐."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/valve-knight-body.png",
+        "label": "증기 밸브 기사 기본 자세",
+        "description": "증기 밸브 기사 본체입니다. 압력 방패·밸브 투구·중갑·배관·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/773-valve-knight-walk.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "774-valve-knight-steam-vent",
+    "name": "증기 밸브 기사 · 내압 방출·방패 개방",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1700,
+    "sheet_size": [
+      192,
+      160
+    ],
+    "source_request_size": [
+      1152,
+      960
+    ],
+    "source_scale": 6,
+    "sources": [
+      "docs/art-catalog/bosses-elites.json · valveKnight",
+      "frontend/src/enemySheetArt.js · valveKnight",
+      "frontend/src/enemyMotion.js · valveKnight"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/207-elite-valve-knight.png",
+        "label": "증기 밸브 기사",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "정예 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "1프레임 정적 정예 6종(static_only) 프레임 추가(2026-12-10): 걷기 루프와 핵심 패턴 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "압력 축적. 방패를 바짝 당기고 몸을 웅크리며 배관 틈이 붉게 달아오름.",
+      "밸브 개방. 양팔을 좌우로 벌리며 압력 방패를 옆으로 활짝 열어젖힘.",
+      "증기 방출. 가슴과 어깨 배관에서 짧은 흰 증기가 뿜어지며 상체가 떨림.",
+      "냉각 취약. 증기가 빠지며 방패를 열어 둔 채 어깨가 힘없이 2px 내려앉음.",
+      "냉각 유지. 방패가 옆으로 처진 무방비 자세로 옅은 김이 올라옴.",
+      "방패 복구. 압력 방패를 다시 정면으로 끌어올리며 기본 자세로 돌아옴."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/valve-knight-body.png",
+        "label": "증기 밸브 기사 기본 자세",
+        "description": "증기 밸브 기사 본체입니다. 압력 방패·밸브 투구·중갑·배관·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/774-valve-knight-steam-vent.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "775-scrap-captain-walk",
+    "name": "고철 포격장 · 걷기 루프",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 720,
+    "sheet_size": [
+      192,
+      160
+    ],
+    "source_request_size": [
+      1152,
+      960
+    ],
+    "source_scale": 6,
+    "sources": [
+      "docs/art-catalog/bosses-elites.json · scrapCaptain",
+      "frontend/src/enemySheetArt.js · scrapCaptain",
+      "frontend/src/enemyMotion.js · scrapCaptain"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/208-elite-scrap-captain.png",
+        "label": "고철 포격장",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "정예 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "1프레임 정적 정예 6종(static_only) 프레임 추가(2026-12-10): 걷기 루프와 핵심 패턴 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "왼발이 앞으로 나가고 오른팔이 앞으로 흔들림.",
+      "양발이 모아지며 몸이 1px 올라가는 통과 자세.",
+      "오른발이 앞으로 나가고 왼팔이 앞으로 흔들림.",
+      "오른발이 체중을 받으며 몸이 1px 낮아짐.",
+      "양발이 모아지며 몸이 1px 올라가는 통과 자세.",
+      "왼발이 앞으로 내디딜 준비를 하며 1번으로 자연스럽게 이어짐."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/scrap-captain-body.png",
+        "label": "고철 포격장 기본 자세",
+        "description": "고철 포격장 본체입니다. 등 뒤 박격포·철퇴·중갑·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/775-scrap-captain-walk.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "776-scrap-captain-mortar-barrage",
+    "name": "고철 포격장 · 등 뒤 박격포 포격",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1400,
+    "sheet_size": [
+      192,
+      160
+    ],
+    "source_request_size": [
+      1152,
+      960
+    ],
+    "source_scale": 6,
+    "sources": [
+      "docs/art-catalog/bosses-elites.json · scrapCaptain",
+      "frontend/src/enemySheetArt.js · scrapCaptain",
+      "frontend/src/enemyMotion.js · scrapCaptain"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/208-elite-scrap-captain.png",
+        "label": "고철 포격장",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "정예 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "1프레임 정적 정예 6종(static_only) 프레임 추가(2026-12-10): 걷기 루프와 핵심 패턴 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "포격 준비. 두 발을 단단히 디디고 상체를 앞으로 숙여 등 박격포를 하늘로 겨눔.",
+      "점화 충전. 등 박격포 포구 안쪽이 밝은 주황빛으로 빛나며 몸이 1px 낮아짐.",
+      "1차 발사 반동. 포구에서 짧은 섬광이 터지며 반동으로 무릎이 깊게 굽혀짐.",
+      "연속 발사 반동. 한 번 더 짧게 번쩍이며 어깨가 아래로 눌림.",
+      "연기 배출. 박격포 포구에서 짧은 연기가 피어오르며 상체를 세움.",
+      "복귀. 기본 대기 자세로 돌아옴."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/scrap-captain-body.png",
+        "label": "고철 포격장 기본 자세",
+        "description": "고철 포격장 본체입니다. 등 뒤 박격포·철퇴·중갑·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/776-scrap-captain-mortar-barrage.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "777-scrap-captain-mace-smash",
+    "name": "고철 포격장 · 전방 철퇴 강타",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1500,
+    "sheet_size": [
+      192,
+      160
+    ],
+    "source_request_size": [
+      1152,
+      960
+    ],
+    "source_scale": 6,
+    "sources": [
+      "docs/art-catalog/bosses-elites.json · scrapCaptain",
+      "frontend/src/enemySheetArt.js · scrapCaptain",
+      "frontend/src/enemyMotion.js · scrapCaptain"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/208-elite-scrap-captain.png",
+        "label": "고철 포격장",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "정예 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "1프레임 정적 정예 6종(static_only) 프레임 추가(2026-12-10): 걷기 루프와 핵심 패턴 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "준비. 철퇴를 든 팔을 어깨 위로 끌어올리며 상체를 비틈.",
+      "최고점. 철퇴를 머리 위까지 높이 치켜들어 등 박격포가 뒤로 젖혀짐.",
+      "강타 내려찍기. 온 체중을 실어 철퇴를 정면 바닥에 강하게 내리꽂음.",
+      "빈틈 노출. 철퇴를 바닥에 박은 채 상체가 크게 숙여져 등 뒤가 훤히 드러남.",
+      "철퇴 회수. 무거운 철퇴를 바닥에서 천천히 들어 올림.",
+      "기본 자세로 거의 돌아옴."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/scrap-captain-body.png",
+        "label": "고철 포격장 기본 자세",
+        "description": "고철 포격장 본체입니다. 등 뒤 박격포·철퇴·중갑·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/777-scrap-captain-mace-smash.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "778-sabre-sentinel-walk",
+    "name": "사브르 파수꾼 · 걷기 루프",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 720,
+    "sheet_size": [
+      144,
+      128
+    ],
+    "source_request_size": [
+      1152,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/bosses-elites.json · sabreSentinel",
+      "frontend/src/enemySheetArt.js · sabreSentinel",
+      "frontend/src/enemyMotion.js · sabreSentinel"
+    ],
+    "reference_subjects": [
+      {
+        "path": "sabre-sentinel.png",
+        "label": "사브르 파수꾼",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "정예 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "1프레임 정적 정예 6종(static_only) 프레임 추가(2026-12-10): 걷기 루프와 핵심 패턴 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "왼발이 앞으로 나가고 오른팔이 앞으로 흔들림.",
+      "양발이 모아지며 몸이 1px 올라가는 통과 자세.",
+      "오른발이 앞으로 나가고 왼팔이 앞으로 흔들림.",
+      "오른발이 체중을 받으며 몸이 1px 낮아짐.",
+      "양발이 모아지며 몸이 1px 올라가는 통과 자세.",
+      "왼발이 앞으로 내디딜 준비를 하며 1번으로 자연스럽게 이어짐."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/sabre-sentinel-body.png",
+        "label": "사브르 파수꾼 기본 자세",
+        "description": "사브르 파수꾼 본체입니다. 투구·망토·갑옷·사브르·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/778-sabre-sentinel-walk.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "779-sabre-sentinel-blink-slash",
+    "name": "사브르 파수꾼 · 사브르 설치·순간이동 참격",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1300,
+    "sheet_size": [
+      144,
+      128
+    ],
+    "source_request_size": [
+      1152,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/bosses-elites.json · sabreSentinel",
+      "frontend/src/enemySheetArt.js · sabreSentinel",
+      "frontend/src/enemyMotion.js · sabreSentinel"
+    ],
+    "reference_subjects": [
+      {
+        "path": "sabre-sentinel.png",
+        "label": "사브르 파수꾼",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "정예 본체 낱장 1장만 첨부합니다. 외형·배율·팔레트를 유지하고 지정한 동작만 그립니다.",
+    "reason": "1프레임 정적 정예 6종(static_only) 프레임 추가(2026-12-10): 걷기 루프와 핵심 패턴 동작 프레임을 추가합니다.",
+    "frames_description": [
+      "설치 준비. 사브르를 가슴 앞에 수직으로 세우며 무릎을 낮춤.",
+      "발도 자세. 몸을 낮게 숙여 사브르를 허리 옆으로 바짝 당겨 순간이동을 준비함.",
+      "순간이동 참격 1. 상체를 앞으로 크게 기울이며 사브르를 가로로 날카롭게 베어 넘김.",
+      "순간이동 참격 2. 반대 방향으로 몸을 비틀며 연속 역베기를 가함.",
+      "착지 제동. 한 발을 앞으로 짚고 망토가 뒤로 크게 휘날리며 멈춤.",
+      "복귀. 사브르를 고쳐 쥐고 기본 선 자세로 돌아옴."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/sabre-sentinel-body.png",
+        "label": "사브르 파수꾼 기본 자세",
+        "description": "사브르 파수꾼 본체입니다. 투구·망토·갑옷·사브르·색·키의 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/779-sabre-sentinel-blink-slash.txt",
+    "status": "미제작"
   }
 ]

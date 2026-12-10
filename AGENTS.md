@@ -25,7 +25,7 @@
 | 진행·보스·스폰 / 적 패턴에 의존하는 설계 | [PvE 로드맵](docs/PVE_ROADMAP.md) / [적 도감](docs/ENEMIES.md) |
 | 솔로 엔진·서버 전투 경로·멀티플레이 | [전투 엔진과 서버 구조](docs/DEPLOY.md#architecture) |
 | 증강 성장·적 체력 / 재미·판 구조·메타 성장(보류) | [DPS 실험](docs/PVE_DPS_EXPERIMENT.md) / [재미 방향](docs/FUN_DIRECTION.md) |
-| 이펙트 / 픽셀 아트·새 콘텐츠 스프라이트 | [이펙트](docs/EFFECT_DESIGN.md) / [이미지 Web UI와 등록](docs/IMAGE_PROCESSING_WORKFLOW.md)부터 읽고 [픽셀 아트](docs/PIXEL_ART_WORKFLOW.md)를 따른다. ImageGen은 명시 요청 시에만 사용한다. |
+| 이펙트 / 픽셀 아트·새 콘텐츠 스프라이트 | [이펙트](docs/EFFECT_DESIGN.md) / [이미지 Web UI와 등록](docs/IMAGE_PROCESSING_WORKFLOW.md)부터 읽고 [픽셀 아트](docs/PIXEL_ART_WORKFLOW.md)를 따른다. 캐릭터·프레임·이펙트를 추가·변경하면 [아트 카탈로그](docs/art-catalog/README.md)도 갱신한다(`node tools/art-catalog/build.js`). ImageGen은 명시 요청 시에만 사용한다. |
 | Gemini 프롬프트·첨부 | [Gemini 전달 절차](docs/GEMINI_PROMPT.md). 짧은 코드 조각을 넘겨 코드 작성도 맡긴다. |
 | 통계·스코어보드 | [운영 명령](docs/OPERATIONS.md) |
 | 푸시·배포 요청 / 배포판 접속·동작 장애 | [푸시 및 배포 체크리스트](docs/DEPLOY.md#푸시-및-배포-체크리스트-haiku-서브에이전트용)(Haiku 위임 가능) / [배포 사이트 점검](docs/DEPLOY.md#배포-사이트-점검) |

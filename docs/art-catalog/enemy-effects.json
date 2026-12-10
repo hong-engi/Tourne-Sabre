@@ -1,0 +1,3454 @@
+{
+  "schema_version": 1,
+  "generated_from": [
+    "frontend/art-source/effect-image-plan/manifest.json",
+    "frontend/src/effectArt.js"
+  ],
+  "summary": {
+    "total": 98,
+    "connected": 96,
+    "by_asset_type": {
+      "effect": 83,
+      "projectile": 6,
+      "weapon": 9
+    }
+  },
+  "effects": [
+    {
+      "id": "07-gatekeeper-slam",
+      "name": "수문장 내려찍기 중심 파열",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": true,
+      "runtime_key": "gatekeeperSlam",
+      "asset": "frontend/src/assets/pixel/effects/07-gatekeeper-slam.png",
+      "frames": 4,
+      "mode": "once",
+      "duration_ms": 160,
+      "frame_ms": 40,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        256,
+        64
+      ],
+      "frames_description": [
+        "작은 청백색 접촉점과 짧은 균열이 생깁니다.",
+        "중앙이 갈라지며 굵은 돌조각이 들립니다.",
+        "돌조각 다섯 개가 가장 넓게 벌어집니다.",
+        "작은 돌조각과 짧은 잔광만 남습니다."
+      ],
+      "sources": [
+        "frontend/src/mapdraw.js:958",
+        "frontend/src/mapdraw.js:961",
+        "backend/src/game/bestiary.js:679"
+      ],
+      "owners": [
+        "gatekeeper"
+      ]
+    },
+    {
+      "id": "08-gatekeeper-crack",
+      "name": "수문장 지면 균열 조각",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": true,
+      "runtime_key": "gatekeeperCrack",
+      "asset": "frontend/src/assets/pixel/effects/08-gatekeeper-crack.png",
+      "frames": 4,
+      "mode": "once",
+      "duration_ms": 160,
+      "frame_ms": 40,
+      "frame_size": [
+        64,
+        32
+      ],
+      "sheet_size": [
+        256,
+        32
+      ],
+      "frames_description": [
+        "중앙 가로 축에 가는 청백색 금이 생깁니다.",
+        "금 주변의 작은 암석 가장자리가 벌어집니다.",
+        "가장 크게 갈라진 틈과 짧은 옆 균열이 나타납니다.",
+        "틈이 좁아지고 짧은 잔광과 암석 조각이 남습니다."
+      ],
+      "sources": [
+        "frontend/src/mapdraw.js:971",
+        "backend/src/game/bestiary.js:683"
+      ],
+      "owners": [
+        "gatekeeper"
+      ]
+    },
+    {
+      "id": "10-warden-chain",
+      "name": "간수 사슬 고리 소재",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": true,
+      "runtime_key": "wardenChain",
+      "asset": "frontend/src/assets/pixel/effects/10-warden-chain.png",
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        16
+      ],
+      "sheet_size": [
+        32,
+        16
+      ],
+      "frames_description": [
+        "사슬 고리 두 개가 연결된 정적인 짧은 조각. 경로와 흔들림은 코드에서 처리합니다."
+      ],
+      "sources": [
+        "frontend/src/mapdraw.js:1160",
+        "backend/src/game/bestiary.js:649"
+      ],
+      "owners": [
+        "stake",
+        "warden"
+      ]
+    },
+    {
+      "id": "17-shroom-teleport-mist",
+      "name": "버섯 순간이동 포자 연무",
+      "asset_type": "effect",
+      "priority": "B",
+      "status": "게임 적용 완료",
+      "connected": true,
+      "runtime_key": "shroomMist",
+      "asset": "frontend/src/assets/pixel/effects/17-shroom-teleport-mist.png",
+      "frames": 4,
+      "mode": "once",
+      "duration_ms": 320,
+      "frame_ms": 80,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        128,
+        32
+      ],
+      "frames_description": [
+        "작은 포자 덩어리 하나가 응축됩니다.",
+        "세 갈래의 얇은 연무 조각으로 벌어집니다.",
+        "조각이 가장 넓게 갈라지고 사이가 투명해집니다.",
+        "작은 포자 몇 개와 짧은 연무 끝만 남습니다."
+      ],
+      "sources": [
+        "frontend/src/mapdraw.js:1516"
+      ],
+      "owners": [
+        "shroom"
+      ]
+    },
+    {
+      "id": "101-solar-pillar",
+      "name": "화염술사 · 태양 불기둥",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": true,
+      "runtime_key": "solarPillar",
+      "asset": "frontend/src/assets/pixel/effects/101-solar-pillar.png",
+      "frames": 6,
+      "mode": "once",
+      "duration_ms": 420,
+      "frame_ms": 70,
+      "frame_size": [
+        48,
+        80
+      ],
+      "sheet_size": [
+        288,
+        80
+      ],
+      "frames_description": [
+        "위쪽에 작고 희게 뭉친 태양 불씨가 나타난다.",
+        "가는 백색 불줄기가 수직 아래로 뻗는다.",
+        "하단 접점에서 주황 불꽃이 갈라지며 세로 기둥이 가장 두꺼워진다.",
+        "흰 중심이 가늘어지며 양쪽 세로 불줄기가 끊어지기 시작한다.",
+        "기둥이 작은 불씨로 갈라지고 하단에 짧은 잿불이 남는다.",
+        "하단 접점 위에 소수의 작은 잿불만 남는다."
+      ],
+      "sources": [
+        "AUGMENT_PLAN.md (화염술사 9단계)",
+        "backend/src/game/skillEngine.js (synSolarPillar)",
+        "frontend/src/mapdraw.js (synSolarPillar)"
+      ],
+      "owners": [
+        "pillar"
+      ]
+    },
+    {
+      "id": "104-forge-slag-projectile",
+      "name": "용광로 대포·고철 포수·슬래그 감시자 · 슬래그 투사체",
+      "asset_type": "projectile",
+      "priority": "A",
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": true,
+      "runtime_key": "slagShot",
+      "asset": "frontend/src/assets/pixel/effects/104-forge-slag-projectile.png",
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        24,
+        24
+      ],
+      "sheet_size": [
+        24,
+        24
+      ],
+      "frames_description": [
+        "검은 불규칙 광물 덩어리에 짧은 주황 용융 금 두 줄이 갈라져 있다."
+      ],
+      "sources": [
+        "backend/src/game/bestiary.js (forge, scrapper, slag)",
+        "backend/src/game/bossElites.js (slagWarden, slag)",
+        "frontend/src/mapdraw.js (PROJECTILE_ART)"
+      ],
+      "owners": [
+        "forge",
+        "scrapper",
+        "slagWarden"
+      ]
+    },
+    {
+      "id": "107-seed-trap-open-animation",
+      "name": "가시 씨앗꾼 · 가시 덫 전개",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": true,
+      "runtime_key": "seedTrapAnimation",
+      "asset": "frontend/src/assets/pixel/effects/107-seed-trap-open-animation.png",
+      "frames": 4,
+      "mode": "once",
+      "duration_ms": 220,
+      "frame_ms": 55,
+      "frame_size": [
+        56,
+        56
+      ],
+      "sheet_size": [
+        224,
+        56
+      ],
+      "frames_description": [
+        "지면에 닫힌 얕은 씨앗 껍질이 놓인다.",
+        "껍질 봉합선이 갈라지고 작은 가시 끝이 보인다.",
+        "굵은 가시가 사방으로 뻗으며 껍질이 벌어진다.",
+        "가시가 완전히 펴져 기존 덫 실루엣에 안착한다."
+      ],
+      "sources": [
+        "backend/src/game/bestiary.js (seedTrap)",
+        "frontend/src/mapdraw.js (drawHazardArt)"
+      ]
+    },
+    {
+      "id": "108-forge-slam-animation",
+      "name": "용광로 대포 · 모루 강타 파열",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": true,
+      "runtime_key": "forgeSlamAnimation",
+      "asset": "frontend/src/assets/pixel/effects/108-forge-slam-animation.png",
+      "frames": 6,
+      "mode": "once",
+      "duration_ms": 150,
+      "frame_ms": 25,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        384,
+        64
+      ],
+      "frames_description": [
+        "중앙에 밝은 접촉점이 찍힌다.",
+        "작은 용융 틈이 갈라진다.",
+        "세 덩어리가 접점 위로 솟는다.",
+        "큰 슬래그 조각이 옆으로 갈라진다.",
+        "작은 파편에 짧은 주황 잔광이 남는다.",
+        "얼룩 없이 짧은 주황 파편만 남는다."
+      ],
+      "sources": [
+        "backend/src/game/bestiary.js (forgeSlam)",
+        "frontend/src/mapdraw.js (drawHazardArt)"
+      ],
+      "owners": [
+        "forge"
+      ]
+    },
+    {
+      "id": "109-centipede-burrow-strike-animation",
+      "name": "철갑 지네왕 · 마디 연쇄 타격 파열",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": true,
+      "runtime_key": "burrowStrikeAnimation",
+      "asset": "frontend/src/assets/pixel/effects/109-centipede-burrow-strike-animation.png",
+      "frames": 4,
+      "mode": "once",
+      "duration_ms": 150,
+      "frame_ms": 38,
+      "frame_size": [
+        64,
+        48
+      ],
+      "sheet_size": [
+        256,
+        48
+      ],
+      "frames_description": [
+        "흙에 짧은 가로 금이 생긴다.",
+        "가운데에서 큰 각진 흙 조각이 솟는다.",
+        "높이가 낮아지고 양쪽으로 두꺼운 돌 조각이 갈라진다.",
+        "짧은 흙 조각 몇 개가 아래로 떨어진다."
+      ],
+      "sources": [
+        "backend/src/game/bestiary.js (burrowStrike)",
+        "frontend/src/mapdraw.js (drawHazardArt)"
+      ],
+      "owners": [
+        "centipede"
+      ]
+    },
+    {
+      "id": "110-alchemist-potion-splash-animation",
+      "name": "궤도 연금술사 · 물약 액체 파편",
+      "asset_type": "effect",
+      "priority": "B",
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": true,
+      "runtime_key": "potionSplashAnimation",
+      "asset": "frontend/src/assets/pixel/effects/110-alchemist-potion-splash-animation.png",
+      "frames": 4,
+      "mode": "loop",
+      "duration_ms": 360,
+      "frame_ms": 90,
+      "frame_size": [
+        56,
+        48
+      ],
+      "sheet_size": [
+        224,
+        48
+      ],
+      "frames_description": [
+        "낮고 길쭉한 액체 덩이와 곁에 붙은 작은 방울.",
+        "왼쪽에서 얇은 액체 혀가 솟고 작은 방울이 분리된다.",
+        "오른쪽으로 액체가 접히며 얕은 물방울이 보인다.",
+        "액체 혀가 낮아지고 방울이 본체 가까이로 돌아온다."
+      ],
+      "sources": [
+        "backend/src/game/bestiary.js (potionSplash)",
+        "frontend/src/mapdraw.js (drawHazardAccents)"
+      ],
+      "owners": [
+        "alchemist"
+      ]
+    },
+    {
+      "id": "112-vent-keeper-steam",
+      "name": "증기 수호자 · 압축 증기 분사",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": true,
+      "runtime_key": "ventKeeperSteamAnimation",
+      "asset": "frontend/src/assets/pixel/effects/112-vent-keeper-steam.png",
+      "frames": 6,
+      "mode": "loop",
+      "duration_ms": 420,
+      "frame_ms": 70,
+      "frame_size": [
+        64,
+        40
+      ],
+      "sheet_size": [
+        384,
+        40
+      ],
+      "frames_description": [
+        "분사구에서 얇은 흰 줄기가 나온다.",
+        "앞쪽에서 증기 덩어리가 두 갈래로 갈라진다.",
+        "먼 쪽이 부풀고 차가운 물방울이 분리된다.",
+        "증기의 두꺼운 마디가 오른쪽으로 흘러간다.",
+        "바깥쪽 증기가 흩어지고 짧은 안쪽 줄기가 남는다.",
+        "가느다란 증기 줄기가 다시 첫 프레임으로 이어진다."
+      ],
+      "sources": [
+        "backend/src/game/bossElites.js (ventKeeper)"
+      ],
+      "owners": [
+        "ventKeeper"
+      ]
+    },
+    {
+      "id": "113-spore-shepherd-spore-impact",
+      "name": "포자 목자 · 독 포자 낙하 파열",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": true,
+      "runtime_key": "sporeShepherdImpactAnimation",
+      "asset": "frontend/src/assets/pixel/effects/113-spore-shepherd-spore-impact.png",
+      "frames": 4,
+      "mode": "once",
+      "duration_ms": 260,
+      "frame_ms": 65,
+      "frame_size": [
+        48,
+        48
+      ],
+      "sheet_size": [
+        192,
+        48
+      ],
+      "frames_description": [
+        "작고 뾰족한 포자 껍질이 접점에 닿는다.",
+        "외피 두 쪽이 갈라지며 황록 점이 모여 튀어나온다.",
+        "두 외피 조각 바깥으로 둥근 포자 덩어리가 넓어진다.",
+        "성긴 작은 포자가 중심 위에만 남는다."
+      ],
+      "sources": [
+        "backend/src/game/bossElites.js (sporeShepherd)"
+      ],
+      "owners": [
+        "sporeShepherd"
+      ]
+    },
+    {
+      "id": "114-rail-charge-sparks",
+      "name": "철로 돌진 · 궤도 마찰 불꽃",
+      "asset_type": "effect",
+      "priority": "B",
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": true,
+      "runtime_key": "railChargeSparks",
+      "asset": "frontend/src/assets/pixel/effects/114-rail-charge-sparks.png",
+      "frames": 4,
+      "mode": "loop",
+      "duration_ms": 240,
+      "frame_ms": 60,
+      "frame_size": [
+        48,
+        24
+      ],
+      "sheet_size": [
+        192,
+        24
+      ],
+      "frames_description": [
+        "오른쪽 마찰점에 주황 불똥 두 줄이 생긴다.",
+        "길고 밝은 가지가 왼쪽으로 튄다.",
+        "긴 가지가 픽셀 조각으로 갈라진다.",
+        "짧은 새 불똥이 접점에 붙어 처음으로 이어진다."
+      ],
+      "sources": [
+        "backend/src/game/bossElites.js (railRavager)",
+        "backend/src/game/bestiary.js (railCrawler)"
+      ],
+      "owners": [
+        "railCrawler",
+        "railRavager"
+      ]
+    },
+    {
+      "id": "115-forge-flame-line-animation",
+      "name": "용광로 대포·풀무 대장장이 · 지면 화염선",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": true,
+      "runtime_key": "forgeFlameAnimation",
+      "asset": "frontend/src/assets/pixel/effects/115-forge-flame-line-animation.png",
+      "frames": 4,
+      "mode": "loop",
+      "duration_ms": 240,
+      "frame_ms": 60,
+      "frame_size": [
+        64,
+        16
+      ],
+      "sheet_size": [
+        256,
+        16
+      ],
+      "frames_description": [
+        "바닥 불씨 위로 짧은 불꽃 세 가닥이 솟는다.",
+        "가운데 불꽃이 앞으로 굽고 양쪽은 낮아진다.",
+        "양쪽 불꽃이 솟고 가운데는 잿불로 끊어진다.",
+        "불꽃들이 낮아져 첫 프레임에 이어진다."
+      ],
+      "sources": [
+        "backend/src/game/bestiary.js (forgeFlame)",
+        "frontend/src/mapdraw.js (drawHazardArt)"
+      ],
+      "owners": [
+        "forge"
+      ]
+    },
+    {
+      "id": "116-wind-wisp-animation",
+      "name": "폭풍 가오리·바람 부름꾼 · 바람 줄기",
+      "asset_type": "effect",
+      "priority": "B",
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": true,
+      "runtime_key": "windWispAnimation",
+      "asset": "frontend/src/assets/pixel/effects/116-wind-wisp-animation.png",
+      "frames": 4,
+      "mode": "loop",
+      "duration_ms": 320,
+      "frame_ms": 80,
+      "frame_size": [
+        56,
+        24
+      ],
+      "sheet_size": [
+        224,
+        24
+      ],
+      "frames_description": [
+        "청백색 바람 두 가닥이 거의 나란하다.",
+        "위쪽 가닥이 가늘게 갈라진다.",
+        "아래쪽 가닥의 끝이 크게 굽는다.",
+        "갈라진 끝이 다시 한곳으로 좁아진다."
+      ],
+      "sources": [
+        "backend/src/game/bestiary.js (stormray, windWisp)",
+        "backend/src/game/bossElites.js (windCaller, galeHunter)"
+      ],
+      "owners": [
+        "galeHunter",
+        "stormray",
+        "windCaller"
+      ]
+    },
+    {
+      "id": "117-root-strand-rise-animation",
+      "name": "뿌리 왕관·뿌리 구속자·묘목 · 뿌리선 전개",
+      "asset_type": "effect",
+      "priority": "B",
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": true,
+      "runtime_key": "rootStrandAnimation",
+      "asset": "frontend/src/assets/pixel/effects/117-root-strand-rise-animation.png",
+      "frames": 4,
+      "mode": "once",
+      "duration_ms": 180,
+      "frame_ms": 45,
+      "frame_size": [
+        64,
+        16
+      ],
+      "sheet_size": [
+        256,
+        16
+      ],
+      "frames_description": [
+        "지면을 따라 낮고 가는 목질 선이 흐른다.",
+        "짧은 뿌리 마디가 위아래로 터져 나온다.",
+        "중심 뿌리가 굵어지고 곁가지가 갈라진다.",
+        "기존 뿌리선과 같은 높이로 안착한다. 유지 구간에는 이 프레임을 고정한다."
+      ],
+      "sources": [
+        "backend/src/game/bestiary.js (rootStrand)",
+        "backend/src/game/bossElites.js (rootBinder)"
+      ],
+      "owners": [
+        "rootBinder"
+      ]
+    },
+    {
+      "id": "118-root-bog-ripple-animation",
+      "name": "뿌리 왕관·늪지 뿌리괴 · 늪 가장자리",
+      "asset_type": "effect",
+      "priority": "B",
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": true,
+      "runtime_key": "rootBogAnimation",
+      "asset": "frontend/src/assets/pixel/effects/118-root-bog-ripple-animation.png",
+      "frames": 4,
+      "mode": "loop",
+      "duration_ms": 720,
+      "frame_ms": 180,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        256,
+        64
+      ],
+      "frames_description": [
+        "가장자리 한쪽에 진흙이 모인다.",
+        "같은 자리에 작은 거품 두 개가 올라온다.",
+        "거품이 터져 짧은 진흙 점이 남는다.",
+        "진흙 점이 가라앉고 기존 가장자리로 복귀한다."
+      ],
+      "sources": [
+        "backend/src/game/bestiary.js (rootBog)",
+        "frontend/src/mapdraw.js (drawHazardArt)"
+      ]
+    },
+    {
+      "id": "200-lantern-effect-sprite-animation",
+      "name": "등불 해파리 탄 · 불씨 흔들림",
+      "asset_type": "projectile",
+      "priority": "B",
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": true,
+      "runtime_key": "lanternShotAnimation",
+      "asset": "frontend/src/assets/pixel/effects/200-lantern-effect-sprite-animation.png",
+      "frames": 3,
+      "mode": "loop",
+      "duration_ms": 240,
+      "frame_ms": 80,
+      "frame_size": [
+        28,
+        40
+      ],
+      "sheet_size": [
+        84,
+        40
+      ],
+      "frames_description": [
+        "윗부분 불씨가 짧게 왼쪽으로 휩니다.",
+        "불씨가 중심에서 위로 길어집니다.",
+        "불씨가 오른쪽으로 짧게 접힙니다."
+      ],
+      "sources": [
+        "frontend/src/mapdraw.js (effects/lantern)"
+      ],
+      "owners": [
+        "lantern"
+      ]
+    },
+    {
+      "id": "204-rootcrown-wave-spike",
+      "name": "뿌리 왕관 · 3갈래 뿌리 파동 가시",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": true,
+      "runtime_key": "rootWaveAnimation",
+      "asset": "frontend/src/assets/pixel/effects/204-rootcrown-wave-spike.png",
+      "frames": 4,
+      "mode": "once",
+      "duration_ms": 300,
+      "frame_ms": 75,
+      "frame_size": [
+        64,
+        48
+      ],
+      "sheet_size": [
+        256,
+        48
+      ],
+      "frames_description": [
+        "갈라진 땅 틈에서 짙은 나무껍질 뿌리 끝이 낮게 솟습니다.",
+        "가시가 돋친 굵은 뿌리 기둥이 위쪽으로 힘차게 뻗어 오릅니다.",
+        "가시 끝이 밝은 연두빛으로 번뜩이며 최대 높이에 이릅니다.",
+        "뿌리 가시가 아래로 가라앉으며 작은 흙 부스러기만 남깁니다."
+      ],
+      "sources": [
+        "backend/src/game/bestiary.js (rootcrown pattern 0)"
+      ],
+      "owners": [
+        "rootcrown"
+      ]
+    },
+    {
+      "id": "205-rootcrown-shockwave-ring",
+      "name": "뿌리 왕관 · 근접 밀쳐내기 충격파",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": true,
+      "runtime_key": "rootShockwaveAnimation",
+      "asset": "frontend/src/assets/pixel/effects/205-rootcrown-shockwave-ring.png",
+      "frames": 4,
+      "mode": "once",
+      "duration_ms": 220,
+      "frame_ms": 55,
+      "frame_size": [
+        96,
+        96
+      ],
+      "sheet_size": [
+        384,
+        96
+      ],
+      "frames_description": [
+        "중심부에서 짙은 나무 파편과 흙먼지가 작은 고리로 응축됩니다.",
+        "잔뿌리 가시들이 방사형으로 바깥을 향해 빠르게 퍼져 나갑니다.",
+        "큰 원형 흙먼지 고리가 가장 바깥 반경까지 확장됩니다.",
+        "고리가 성긴 부스러기와 먼지 점으로 흩어집니다."
+      ],
+      "sources": [
+        "backend/src/game/bestiary.js (rootcrown shockwave)"
+      ],
+      "owners": [
+        "rootcrown"
+      ]
+    },
+    {
+      "id": "206-rootcrown-knot-spore-burst",
+      "name": "뿌리 왕관 · 2페이즈 매듭 포자 폭발",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": true,
+      "runtime_key": "sporeBurstAnimation",
+      "asset": "frontend/src/assets/pixel/effects/206-rootcrown-knot-spore-burst.png",
+      "frames": 4,
+      "mode": "once",
+      "duration_ms": 260,
+      "frame_ms": 65,
+      "frame_size": [
+        72,
+        72
+      ],
+      "sheet_size": [
+        288,
+        72
+      ],
+      "frames_description": [
+        "매듭 중심에서 붉은보라 포자 핵이 부풀며 금이 갑니다.",
+        "보라·연두 포자 구름이 원형으로 터져 나오며 껍질 조각이 튑니다.",
+        "독포자 구름이 최대 반경으로 퍼지며 외곽에 작은 포자 알갱이가 맴돕니다.",
+        "짙은 구름이 옅어지고 성긴 포자 점만 남습니다."
+      ],
+      "sources": [
+        "backend/src/game/bestiary.js (onPartKilled rootcrown knot)"
+      ],
+      "owners": [
+        "knot",
+        "rootcrown"
+      ]
+    },
+    {
+      "id": "307-swordsaint-sword",
+      "name": "종루의 검성 · 전용 검",
+      "asset_type": "weapon",
+      "priority": "A",
+      "status": "게임 연결 완료",
+      "connected": true,
+      "runtime_key": "swordsaint",
+      "asset": "frontend/src/assets/pixel/weapons/307-swordsaint-sword.png",
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        24,
+        64
+      ],
+      "sheet_size": [
+        24,
+        64
+      ],
+      "frames_description": [
+        "검은 칼등과 한쪽의 어두운 금색 날이 평행인 직선 외날검. 비스듬한 칼끝을 위로 둡니다. 회전과 크기 조절은 코드가 처리합니다."
+      ],
+      "sources": [
+        "frontend/src/mapdraw.js",
+        "backend/src/game/bestiary.js"
+      ],
+      "owners": [
+        "swordsaint"
+      ]
+    },
+    {
+      "id": "308-spinner-sword",
+      "name": "회전 검사 · 전용 검",
+      "asset_type": "weapon",
+      "priority": "A",
+      "status": "게임 연결 완료",
+      "connected": true,
+      "runtime_key": "spinner",
+      "asset": "frontend/src/assets/pixel/weapons/308-spinner-sword.png",
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        20,
+        48
+      ],
+      "sheet_size": [
+        20,
+        48
+      ],
+      "frames_description": [
+        "녹슨 구리와 적갈색의 짧고 넓은 칼날, 전진 방향을 향한 사선 칼날 끝과 작은 뿔 장식 가드, 짙은 가죽 손잡이. 칼끝을 위로 두고 고정합니다. 회전은 코드가 처리합니다."
+      ],
+      "sources": [
+        "frontend/src/mapdraw.js",
+        "backend/src/game/bestiary.js"
+      ],
+      "owners": [
+        "spinner"
+      ]
+    },
+    {
+      "id": "309-duelist-sword",
+      "name": "거울 결투가 · 전용 검",
+      "asset_type": "weapon",
+      "priority": "A",
+      "status": "게임 연결 완료",
+      "connected": true,
+      "runtime_key": "duelist",
+      "asset": "frontend/src/assets/pixel/weapons/309-duelist-sword.png",
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        18,
+        60
+      ],
+      "sheet_size": [
+        18,
+        60
+      ],
+      "frames_description": [
+        "가늘고 곧은 아이보리색 검신, 중앙의 버건디색 가는 무늬, 살짝 휜 십자 가드와 와인색 손잡이. 칼끝을 위로 둡니다. 회전·이동은 코드가 처리합니다."
+      ],
+      "sources": [
+        "frontend/src/mapdraw.js",
+        "backend/src/game/bestiary.js"
+      ],
+      "owners": [
+        "duelist"
+      ]
+    },
+    {
+      "id": "310-bladedancer-sword",
+      "name": "종루 검무사 · 전용 검",
+      "asset_type": "weapon",
+      "priority": "A",
+      "status": "게임 연결 완료",
+      "connected": true,
+      "runtime_key": "bladedancer",
+      "asset": "frontend/src/assets/pixel/weapons/310-bladedancer-sword.png",
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        20,
+        52
+      ],
+      "sheet_size": [
+        20,
+        52
+      ],
+      "frames_description": [
+        "가볍게 굽은 은백색 칼날, 보라색 그림자 홈과 얇은 금색 가드, 짙은 자주색 손잡이. 칼끝을 위로 두고 고정합니다. 회전과 검무 궤적은 코드가 처리합니다."
+      ],
+      "sources": [
+        "frontend/src/mapdraw.js",
+        "backend/src/game/bestiary.js"
+      ],
+      "owners": [
+        "bladedancer"
+      ]
+    },
+    {
+      "id": "311-sabre-sentinel-sword",
+      "name": "사브르 파수꾼 · 전용 검",
+      "asset_type": "weapon",
+      "priority": "A",
+      "status": "게임 연결 완료",
+      "connected": true,
+      "runtime_key": "sabreSentinel",
+      "asset": "frontend/src/assets/pixel/weapons/311-sabre-sentinel-sword.png",
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        22,
+        52
+      ],
+      "sheet_size": [
+        22,
+        52
+      ],
+      "frames_description": [
+        "금빛 초승달형 곡선 칼날, 안쪽에 어두운 남색 음영, 둥근 금색 가드와 남색 손잡이. 칼끝을 위로 두고 고정합니다. 베기 방향과 이동은 코드가 처리합니다."
+      ],
+      "sources": [
+        "frontend/src/mapdraw.js",
+        "backend/src/game/bossElites.js"
+      ],
+      "owners": [
+        "sabreSentinel"
+      ]
+    },
+    {
+      "id": "312-clock-judge-sword",
+      "name": "시계탑 대심판관 · 분침 검",
+      "asset_type": "weapon",
+      "priority": "A",
+      "status": "게임 연결 완료",
+      "connected": true,
+      "runtime_key": "clockJudge",
+      "asset": "frontend/src/assets/pixel/weapons/312-clock-judge-sword.png",
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        18,
+        60
+      ],
+      "sheet_size": [
+        18,
+        60
+      ],
+      "frames_description": [
+        "거의 검은색인 가는 분침형 칼날과 어두운 황동 문자판 가드, 검은 손잡이. 칼끝을 위로 둡니다. 찌르기 길이와 방향은 코드가 처리합니다."
+      ],
+      "sources": [
+        "frontend/src/mapdraw.js",
+        "backend/src/game/bestiary.js"
+      ],
+      "owners": [
+        "clockJudge"
+      ]
+    },
+    {
+      "id": "315-swordsaint-reverse-slash",
+      "name": "종루의 검성 · 역회전 베기",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": true,
+      "runtime_key": "saintReverse",
+      "asset": "frontend/src/assets/pixel/effects/315-swordsaint-reverse-slash.png",
+      "frames": 6,
+      "mode": "once",
+      "duration_ms": 300,
+      "frame_ms": 50,
+      "frame_size": [
+        80,
+        80
+      ],
+      "sheet_size": [
+        480,
+        80
+      ],
+      "frames_description": [
+        "날 끝에 금빛 잔광이 맺힌다.",
+        "잔광이 짧은 열린 호로 이어진다.",
+        "보랏빛 가장자리에 얇은 금색 절삭선이 가장 또렷하다.",
+        "뒤쪽부터 밝은 선이 짧아진다.",
+        "두 개의 작은 호 조각으로 남는다.",
+        "끝에 가는 잔광만 남는다."
+      ],
+      "sources": [
+        "backend/src/game/bestiary.js (AI.swordsaint)",
+        "frontend/src/mapdraw.js (drawLabScene)"
+      ],
+      "owners": [
+        "swordsaint"
+      ]
+    },
+    {
+      "id": "316-swordsaint-giant-thrust",
+      "name": "종루의 검성 · 거대 검 찌르기",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": true,
+      "runtime_key": "saintThrust",
+      "asset": "frontend/src/assets/pixel/effects/316-swordsaint-giant-thrust.png",
+      "frames": 6,
+      "mode": "once",
+      "duration_ms": 230,
+      "frame_ms": 38,
+      "frame_size": [
+        96,
+        24
+      ],
+      "sheet_size": [
+        576,
+        24
+      ],
+      "frames_description": [
+        "왼쪽에 작은 집속광이 맺힌다.",
+        "오른쪽을 향해 가는 직선이 뻗는다.",
+        "오른쪽 끝에 얇고 날카로운 섬광이 생긴다.",
+        "칼이 멈춘 끝에서 가는 금색 선이 잦아든다.",
+        "보라색 속도선이 조각으로 끊어진다.",
+        "중앙의 가는 흔적 하나가 남는다."
+      ],
+      "sources": [
+        "backend/src/game/bestiary.js (AI.swordsaint)",
+        "frontend/src/mapdraw.js (drawLabScene)"
+      ],
+      "owners": [
+        "swordsaint"
+      ]
+    },
+    {
+      "id": "317-swordsaint-wave-trail",
+      "name": "종루의 검성 · 5갈래 검기",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": true,
+      "runtime_key": "saintWaveTrail",
+      "asset": "frontend/src/assets/pixel/effects/317-swordsaint-wave-trail.png",
+      "frames": 4,
+      "mode": "loop",
+      "duration_ms": 320,
+      "frame_ms": 80,
+      "frame_size": [
+        40,
+        24
+      ],
+      "sheet_size": [
+        160,
+        24
+      ],
+      "frames_description": [
+        "오른쪽 접점에서 짧은 보라 꼬리가 시작된다.",
+        "꼬리 중간이 두 겹으로 갈라진다.",
+        "멀리 있는 한 조각이 작아지고 새 꼬리가 생긴다.",
+        "첫 프레임과 이어지게 접점과 꼬리 밝기를 되돌린다."
+      ],
+      "sources": [
+        "backend/src/game/bestiary.js (AI.swordsaint)",
+        "frontend/src/mapdraw.js (drawLabScene)"
+      ],
+      "owners": [
+        "swordsaint"
+      ]
+    },
+    {
+      "id": "318-swordsaint-slam-impact",
+      "name": "종루의 검성 · 부채꼴 내려찍기",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": true,
+      "runtime_key": "saintSlamImpact",
+      "asset": "frontend/src/assets/pixel/effects/318-swordsaint-slam-impact.png",
+      "frames": 6,
+      "mode": "once",
+      "duration_ms": 180,
+      "frame_ms": 30,
+      "frame_size": [
+        80,
+        72
+      ],
+      "sheet_size": [
+        480,
+        72
+      ],
+      "frames_description": [
+        "충돌점 한 곳이 밝아진다.",
+        "접점에서 짧은 보라 파열이 위쪽으로 갈라진다.",
+        "쐐기 모양 바닥 파편이 가장 넓게 퍼진다.",
+        "밝은 중심과 바깥 파편이 분리된다.",
+        "성긴 파편 둘이나 셋이 빠르게 옅어진다.",
+        "접점에 작은 잔광만 남는다."
+      ],
+      "sources": [
+        "backend/src/game/bestiary.js (AI.swordsaint)",
+        "frontend/src/mapdraw.js (drawLabScene)"
+      ],
+      "owners": [
+        "swordsaint"
+      ]
+    },
+    {
+      "id": "319-swordsaint-slam-shockwave",
+      "name": "종루의 검성 · 내려찍기 확산 충격파",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": true,
+      "runtime_key": "saintSlamWave",
+      "asset": "frontend/src/assets/pixel/effects/319-swordsaint-slam-shockwave.png",
+      "frames": 6,
+      "mode": "once",
+      "duration_ms": 500,
+      "frame_ms": 83,
+      "frame_size": [
+        48,
+        24
+      ],
+      "sheet_size": [
+        288,
+        24
+      ],
+      "frames_description": [
+        "얇은 보라 파면이 형성된다.",
+        "중앙 파면이 두꺼워지고 가장자리가 밝아진다.",
+        "앞마루가 가장 밝고 두께는 얇게 유지된다.",
+        "뒤의 파편이 성기게 분리된다.",
+        "파면의 금색 강조가 짧아진다.",
+        "가느다란 보라 파면만 남는다."
+      ],
+      "sources": [
+        "backend/src/game/bestiary.js (AI.swordsaint)",
+        "frontend/src/mapdraw.js (drawLabScene)"
+      ],
+      "owners": [
+        "swordsaint"
+      ]
+    },
+    {
+      "id": "320-swordsaint-dash-slash",
+      "name": "종루의 검성 · 돌진 베기",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": true,
+      "runtime_key": "saintDash",
+      "asset": "frontend/src/assets/pixel/effects/320-swordsaint-dash-slash.png",
+      "frames": 6,
+      "mode": "once",
+      "duration_ms": 360,
+      "frame_ms": 60,
+      "frame_size": [
+        96,
+        48
+      ],
+      "sheet_size": [
+        576,
+        48
+      ],
+      "frames_description": [
+        "짧고 낮은 출발 섬광이 점화된다.",
+        "오른쪽 날 끝에서 사선 절삭광이 뻗는다.",
+        "절삭광과 왼쪽에 남는 얇은 잔광이 가장 또렷하다.",
+        "왼쪽 잔광이 두 줄로 끊어진다.",
+        "기운이 빠지며 짧은 보라색 조각만 남는다.",
+        "한두 개의 미세한 잔광만 남는다."
+      ],
+      "sources": [
+        "backend/src/game/bestiary.js (AI.swordsaint)",
+        "frontend/src/mapdraw.js (drawLabScene)"
+      ],
+      "owners": [
+        "swordsaint"
+      ]
+    },
+    {
+      "id": "332-forge-steam-vent",
+      "name": "용광로 대포 · 과열 증기 배출",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": true,
+      "runtime_key": "forgeSteamVent",
+      "asset": "frontend/src/assets/pixel/effects/332-forge-steam-vent.png",
+      "frames": 6,
+      "mode": "loop",
+      "duration_ms": 400,
+      "frame_ms": 67,
+      "frame_size": [
+        96,
+        56
+      ],
+      "sheet_size": [
+        576,
+        56
+      ],
+      "frames_description": [
+        "왼쪽 좁은 분사구에 밝은 매듭이 생긴다.",
+        "가느다란 두 줄기의 끝이 갈라진다.",
+        "오른쪽 바깥에서 밝은 증기 덩이가 앞쪽을 채운다.",
+        "덩이가 두 갈래로 말리고 안쪽에 여백이 열린다.",
+        "먼쪽 덩어리 사이가 갈라지고 다음 압축 줄기가 솟는다.",
+        "앞쪽 덩어리가 흩어지며 왼쪽에 작은 매듭이 돌아온다."
+      ],
+      "sources": [
+        "backend/src/game/bestiary.js (forge)"
+      ],
+      "owners": [
+        "forge"
+      ]
+    },
+    {
+      "id": "333-forge-slag-rebound-impact",
+      "name": "용광로 대포 · 되친 고철 탄 착탄",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": true,
+      "runtime_key": "forgeSlagImpact",
+      "asset": "frontend/src/assets/pixel/effects/333-forge-slag-rebound-impact.png",
+      "frames": 4,
+      "mode": "once",
+      "duration_ms": 240,
+      "frame_ms": 60,
+      "frame_size": [
+        64,
+        56
+      ],
+      "sheet_size": [
+        256,
+        56
+      ],
+      "frames_description": [
+        "중앙에 납작한 주황 섬광이 생긴다.",
+        "위아래로 각진 쇳조각 두세 개가 튄다.",
+        "섬광이 끊기고 쇳조각 가장자리만 붉게 남는다.",
+        "중앙에 작은 불똥 두 점이 남는다."
+      ],
+      "sources": [
+        "backend/src/game/bestiary.js (forge)",
+        "backend/src/game/bestiary.js (slagHitsForge)",
+        "backend/src/game/enemies.js (되친 고철 탄의 적중)"
+      ],
+      "owners": [
+        "forge"
+      ]
+    },
+    {
+      "id": "334-forge-cooling-exhaust",
+      "name": "용광로 대포 · 냉각기 잔류 배기",
+      "asset_type": "effect",
+      "priority": "B",
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": true,
+      "runtime_key": "forgeCooling",
+      "asset": "frontend/src/assets/pixel/effects/334-forge-cooling-exhaust.png",
+      "frames": 4,
+      "mode": "loop",
+      "duration_ms": 1200,
+      "frame_ms": 300,
+      "frame_size": [
+        48,
+        48
+      ],
+      "sheet_size": [
+        192,
+        48
+      ],
+      "frames_description": [
+        "하단에 짧은 김 한 마디가 선다.",
+        "위쪽에 가는 C자 굴곡 한 개가 열린다.",
+        "굴곡이 두 점으로 갈라지고 밑동에 새 김이 생긴다.",
+        "윗부분이 끊어지고 낮은 김 한 줄이 다시 남는다."
+      ],
+      "sources": [
+        "backend/src/game/bestiary.js (forge)"
+      ],
+      "owners": [
+        "forge"
+      ]
+    },
+    {
+      "id": "335-rootcrown-path-burst",
+      "name": "뿌리 왕관 · 조준 뿌리 길 파열",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": true,
+      "runtime_key": "rootPathBurst",
+      "asset": "frontend/src/assets/pixel/effects/335-rootcrown-path-burst.png",
+      "frames": 6,
+      "mode": "once",
+      "duration_ms": 150,
+      "frame_ms": 25,
+      "frame_size": [
+        72,
+        64
+      ],
+      "sheet_size": [
+        432,
+        64
+      ],
+      "frames_description": [
+        "중앙 흙이 오른쪽으로 한 번 들린다.",
+        "나뭇결이 있는 굵은 뿌리 끝 하나가 솟는다.",
+        "뒤쪽에서 더 짧은 뿌리와 흙덩이가 터진다.",
+        "주 뿌리 끝이 최대 높이에서 오른쪽으로 굽는다.",
+        "뿌리가 흙 속으로 내려가며 이파리 두 장이 떨어진다.",
+        "끊어진 잔뿌리와 짧은 흙 균열만 남는다."
+      ],
+      "sources": [
+        "backend/src/game/bestiary.js (rootcrown)"
+      ],
+      "owners": [
+        "rootcrown"
+      ]
+    },
+    {
+      "id": "336-rootcrown-knot-regrowth",
+      "name": "뿌리 왕관 · 뿌리 매듭 재생",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": true,
+      "runtime_key": "rootKnotRegrowth",
+      "asset": "frontend/src/assets/pixel/effects/336-rootcrown-knot-regrowth.png",
+      "frames": 6,
+      "mode": "once",
+      "duration_ms": 420,
+      "frame_ms": 70,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        384,
+        64
+      ],
+      "frames_description": [
+        "중앙에 낮고 밝은 새순 끝이 보인다.",
+        "가는 뿌리 두 줄이 위와 양옆으로 갈라진다.",
+        "뿌리 사이에 작은 잎이 한 쌍 열린다.",
+        "두 줄이 중앙 기둥 주위를 감싸고 흙이 흩어진다.",
+        "위의 잎은 옆으로 눕고 밑동이 짧아진다.",
+        "새로 난 잎 한두 장과 흙 점만 남는다."
+      ],
+      "sources": [
+        "backend/src/game/bestiary.js (rootcrown)"
+      ],
+      "owners": [
+        "knot",
+        "rootcrown"
+      ]
+    },
+    {
+      "id": "337-rootcrown-egg-hatch",
+      "name": "뿌리 왕관 · 거머리 알 부화",
+      "asset_type": "effect",
+      "priority": "B",
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": true,
+      "runtime_key": "rootEggHatch",
+      "asset": "frontend/src/assets/pixel/effects/337-rootcrown-egg-hatch.png",
+      "frames": 4,
+      "mode": "once",
+      "duration_ms": 240,
+      "frame_ms": 60,
+      "frame_size": [
+        40,
+        40
+      ],
+      "sheet_size": [
+        160,
+        40
+      ],
+      "frames_description": [
+        "중앙에 짧은 올리브색 틈이 보인다.",
+        "금이 두 갈래로 갈라져 껍질이 좌우로 한 조각씩 튄다.",
+        "조각이 낮게 떨어지며 밝은 습기 점이 흩어진다.",
+        "바닥에 작은 껍질과 점이 남는다."
+      ],
+      "sources": [
+        "backend/src/game/bestiary.js (rootcrown)",
+        "backend/src/game/bestiary.js (egg)"
+      ],
+      "owners": [
+        "egg",
+        "rootcrown"
+      ]
+    },
+    {
+      "id": "338-gatekeeper-twin-resonance",
+      "name": "쌍둥이 수문장 · 쌍둥이 공명파",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": true,
+      "runtime_key": "gateTwinResonance",
+      "asset": "frontend/src/assets/pixel/effects/338-gatekeeper-twin-resonance.png",
+      "frames": 6,
+      "mode": "once",
+      "duration_ms": 200,
+      "frame_ms": 33,
+      "frame_size": [
+        56,
+        24
+      ],
+      "sheet_size": [
+        336,
+        24
+      ],
+      "frames_description": [
+        "중앙 높이에 양쪽에서 짧고 가는 빛이 모인다.",
+        "두 색의 톱니가 중앙에서 맞물린다.",
+        "가운데에 가장 밝고 단단한 띠가 생긴다.",
+        "중앙 띠에서 짧은 금속성 진동이 옆으로 퍼진다.",
+        "큰 띠가 끊기며 두 색의 파편으로 분리된다.",
+        "같은 중심 높이에 가느다란 흔적이 남는다."
+      ],
+      "sources": [
+        "backend/src/game/bestiary.js (gatekeeper)"
+      ],
+      "owners": [
+        "gatekeeper"
+      ]
+    },
+    {
+      "id": "339-gatekeeper-shield-rush-front",
+      "name": "쌍둥이 수문장 · 방패 돌진 선두",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": true,
+      "runtime_key": "gateShieldRush",
+      "asset": "frontend/src/assets/pixel/effects/339-gatekeeper-shield-rush-front.png",
+      "frames": 6,
+      "mode": "once",
+      "duration_ms": 320,
+      "frame_ms": 53,
+      "frame_size": [
+        72,
+        48
+      ],
+      "sheet_size": [
+        432,
+        48
+      ],
+      "frames_description": [
+        "중앙 오른쪽에 작은 압력선이 선다.",
+        "선이 오른쪽을 향해 짧게 휘어진다.",
+        "굵어진 호 아래에서 돌가루가 왼쪽으로 튄다.",
+        "호 위아래 가장자리가 벌어지며 중앙선이 남는다.",
+        "호가 두 조각과 작은 먼지로 끊어진다.",
+        "앞쪽에 얇은 단면과 먼지 한두 점이 남는다."
+      ],
+      "sources": [
+        "backend/src/game/bestiary.js (gatekeeper)"
+      ],
+      "owners": [
+        "gatekeeper"
+      ]
+    },
+    {
+      "id": "340-gatekeeper-rift-revival",
+      "name": "쌍둥이 수문장 · 균열 핵 부활",
+      "asset_type": "effect",
+      "priority": "B",
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": true,
+      "runtime_key": "gateRiftRevival",
+      "asset": "frontend/src/assets/pixel/effects/340-gatekeeper-rift-revival.png",
+      "frames": 4,
+      "mode": "once",
+      "duration_ms": 400,
+      "frame_ms": 100,
+      "frame_size": [
+        72,
+        72
+      ],
+      "sheet_size": [
+        288,
+        72
+      ],
+      "frames_description": [
+        "네 모서리 쪽에 작은 석편의 방향이 안쪽으로 꺾인다.",
+        "석편이 중앙에서 만나며 가는 균열이 선다.",
+        "세로 균열의 가운데 선이 접히며 위아래 끝만 남는다.",
+        "부활 위치에 짧은 호박색 조각이 남는다."
+      ],
+      "sources": [
+        "backend/src/game/bestiary.js (gatekeeper)",
+        "backend/src/game/bestiary.js (onKilled에서 균열 핵 생성)"
+      ],
+      "owners": [
+        "gatekeeper"
+      ]
+    },
+    {
+      "id": "341-maestro-echo-drum-impact",
+      "name": "잔향 악단장 · 메아리 북 타격",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": true,
+      "runtime_key": "maestroDrumImpact",
+      "asset": "frontend/src/assets/pixel/effects/341-maestro-echo-drum-impact.png",
+      "frames": 6,
+      "mode": "once",
+      "duration_ms": 160,
+      "frame_ms": 27,
+      "frame_size": [
+        72,
+        72
+      ],
+      "sheet_size": [
+        432,
+        72
+      ],
+      "frames_description": [
+        "중앙에 눌린 작은 황동 불꽃이 맺힌다.",
+        "불꽃 주변의 보라색 호가 세 조각으로 튄다.",
+        "바깥쪽 호 세 조각의 가장자리가 밝아진다.",
+        "호가 퍼지되 서로 닿지 않고 중앙이 빈다.",
+        "띠가 끊기고 가는 황동 점이 남는다.",
+        "두세 점의 짧은 메아리만 남는다."
+      ],
+      "sources": [
+        "backend/src/game/bestiary.js (maestro)"
+      ],
+      "owners": [
+        "drum",
+        "maestro"
+      ]
+    },
+    {
+      "id": "342-maestro-rest-march-beat",
+      "name": "잔향 악단장 · 쉼표 행진 박자 띠",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": true,
+      "runtime_key": "maestroMarchBeat",
+      "asset": "frontend/src/assets/pixel/effects/342-maestro-rest-march-beat.png",
+      "frames": 4,
+      "mode": "once",
+      "duration_ms": 160,
+      "frame_ms": 40,
+      "frame_size": [
+        48,
+        32
+      ],
+      "sheet_size": [
+        192,
+        32
+      ],
+      "frames_description": [
+        "중앙에서 보라 띠 한 조각이 짧게 밝아진다.",
+        "황동 마디 두 개가 띠를 타고 오른쪽으로 이어진다.",
+        "띠 양끝이 끊기고 작은 가로 조각이 남는다.",
+        "중앙 높이에 성긴 가로 흔적 두 점이 남는다."
+      ],
+      "sources": [
+        "backend/src/game/bestiary.js (maestro)"
+      ],
+      "owners": [
+        "maestro"
+      ]
+    },
+    {
+      "id": "343-maestro-intermission-pulse",
+      "name": "잔향 악단장 · 막간 환영 출현 파동",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": true,
+      "runtime_key": "maestroIntermission",
+      "asset": "frontend/src/assets/pixel/effects/343-maestro-intermission-pulse.png",
+      "frames": 4,
+      "mode": "once",
+      "duration_ms": 150,
+      "frame_ms": 38,
+      "frame_size": [
+        72,
+        72
+      ],
+      "sheet_size": [
+        288,
+        72
+      ],
+      "frames_description": [
+        "중앙에 짧은 자주색 절단선이 보인다.",
+        "양옆으로 연무 두 장이 위쪽으로 젖혀진다.",
+        "낮은 쪽이 비고 위쪽 연무가 조각으로 분리된다.",
+        "왼쪽과 오른쪽 위에 작은 잔광이 남는다."
+      ],
+      "sources": [
+        "backend/src/game/bestiary.js (maestro)"
+      ],
+      "owners": [
+        "maestro"
+      ]
+    },
+    {
+      "id": "344-stormray-wind-current",
+      "name": "폭풍 가오리 · 폭풍 기류의 흡입과 밀침",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": true,
+      "runtime_key": "stormWindCurrent",
+      "asset": "frontend/src/assets/pixel/effects/344-stormray-wind-current.png",
+      "frames": 4,
+      "mode": "loop",
+      "duration_ms": 400,
+      "frame_ms": 100,
+      "frame_size": [
+        56,
+        32
+      ],
+      "sheet_size": [
+        224,
+        32
+      ],
+      "frames_description": [
+        "중앙 왼쪽에 짧고 굽은 바람 가닥이 보인다.",
+        "앞끝이 오른쪽을 향해 뾰족하게 뻗는다.",
+        "두 번째 가닥이 낮게 굽고 첫 줄기 끝이 갈라진다.",
+        "앞쪽 조각이 흩어지며 왼쪽 낮은 곳에 가닥이 다시 생긴다."
+      ],
+      "sources": [
+        "backend/src/game/lateBossCombat.js (stormray)"
+      ],
+      "owners": [
+        "stormray"
+      ]
+    },
+    {
+      "id": "345-stormray-glide-shear",
+      "name": "폭풍 가오리 · 활공 날개 끝과 잔류 칼바람",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": true,
+      "runtime_key": "stormGlideShear",
+      "asset": "frontend/src/assets/pixel/effects/345-stormray-glide-shear.png",
+      "frames": 6,
+      "mode": "loop",
+      "duration_ms": 480,
+      "frame_ms": 80,
+      "frame_size": [
+        88,
+        40
+      ],
+      "sheet_size": [
+        528,
+        40
+      ],
+      "frames_description": [
+        "오른쪽 중앙에서 짧은 가는 선 두 개가 갈라진다.",
+        "두 줄이 왼쪽으로 뻗고 바깥 끝이 가늘어진다.",
+        "앞부분이 밝고 뒤쪽의 두 줄이 가장 길어진다.",
+        "뒷부분이 휘면서 선 사이의 빈 공간이 넓어진다.",
+        "왼쪽 조각 두 개가 떨어져 나간다.",
+        "오른쪽에 가는 새 줄기 두 개가 돌아온다."
+      ],
+      "sources": [
+        "backend/src/game/lateBossCombat.js (stormray)"
+      ],
+      "owners": [
+        "stormray"
+      ]
+    },
+    {
+      "id": "346-stormray-dive-impact",
+      "name": "폭풍 가오리 · 도약 낙하 착지",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": true,
+      "runtime_key": "stormDiveImpact",
+      "asset": "frontend/src/assets/pixel/effects/346-stormray-dive-impact.png",
+      "frames": 6,
+      "mode": "once",
+      "duration_ms": 180,
+      "frame_ms": 30,
+      "frame_size": [
+        80,
+        64
+      ],
+      "sheet_size": [
+        480,
+        64
+      ],
+      "frames_description": [
+        "중앙에 얇은 압력 쐐기가 닿는다.",
+        "쐐기 밑부분이 좌우로 벌어진다.",
+        "중앙이 밝아지고 양쪽으로 작은 호가 튄다.",
+        "가운데가 열리고 좌우 잔상이 더 멀어진다.",
+        "양쪽의 호가 짧은 점으로 끊어진다.",
+        "지면에 낮고 짧은 바람 한 가닥이 남는다."
+      ],
+      "sources": [
+        "backend/src/game/lateBossCombat.js (stormray)"
+      ],
+      "owners": [
+        "stormray"
+      ]
+    },
+    {
+      "id": "347-crab-cannon-muzzle",
+      "name": "이동성채 소라게 · 직선 대포 발사 화염",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": true,
+      "runtime_key": "crabMuzzle",
+      "asset": "frontend/src/assets/pixel/effects/347-crab-cannon-muzzle.png",
+      "frames": 4,
+      "mode": "once",
+      "duration_ms": 160,
+      "frame_ms": 40,
+      "frame_size": [
+        56,
+        36
+      ],
+      "sheet_size": [
+        224,
+        36
+      ],
+      "frames_description": [
+        "왼쪽 발사구에 아주 작은 밝은 점이 생긴다.",
+        "황주홍 섬광이 오른쪽으로 접힌 부채 모양으로 터진다.",
+        "섬광이 짧아지며 회색 연기 두 덩이가 앞으로 밀려난다.",
+        "옅은 연기 조각과 불똥 한 점이 남는다."
+      ],
+      "sources": [
+        "backend/src/game/lateBossCombat.js (crab)"
+      ],
+      "owners": [
+        "cannon",
+        "crab"
+      ]
+    },
+    {
+      "id": "348-crab-debris-slam",
+      "name": "이동성채 소라게 · 잔해를 밀어내는 내려찍기",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": true,
+      "runtime_key": "crabDebrisSlam",
+      "asset": "frontend/src/assets/pixel/effects/348-crab-debris-slam.png",
+      "frames": 6,
+      "mode": "once",
+      "duration_ms": 180,
+      "frame_ms": 30,
+      "frame_size": [
+        88,
+        72
+      ],
+      "sheet_size": [
+        528,
+        72
+      ],
+      "frames_description": [
+        "중앙의 낮은 먼지가 눌려 퍼진다.",
+        "작은 판자 먼지와 물방울이 오른쪽으로 갈라진다.",
+        "깨진 소금 결정이 부채꼴의 앞쪽으로 튄다.",
+        "바닥 쪽에 짧은 갈색 파열이 벌어진다.",
+        "먼지 흐름 사이에 크게 빈 공간이 열린다.",
+        "연회색 점 몇 개와 낮은 파편이 남는다."
+      ],
+      "sources": [
+        "backend/src/game/lateBossCombat.js (crab)"
+      ],
+      "owners": [
+        "crab",
+        "debris"
+      ]
+    },
+    {
+      "id": "349-crab-shell-suture",
+      "name": "이동성채 소라게 · 갑각 봉합의 틈새",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": true,
+      "runtime_key": "crabShellSuture",
+      "asset": "frontend/src/assets/pixel/effects/349-crab-shell-suture.png",
+      "frames": 4,
+      "mode": "loop",
+      "duration_ms": 600,
+      "frame_ms": 150,
+      "frame_size": [
+        56,
+        40
+      ],
+      "sheet_size": [
+        224,
+        40
+      ],
+      "frames_description": [
+        "짧은 틈 양옆 끝에 청록빛 점이 맺힌다.",
+        "실금 두 줄이 양옆의 끝에서 중앙으로 이어진다.",
+        "중앙에서 실금이 맞물려 작은 이음매가 밝아진다.",
+        "중앙 섬광이 가라앉고 양옆에 낮은 빛이 남는다."
+      ],
+      "sources": [
+        "backend/src/game/lateBossCombat.js (crab)",
+        "backend/src/game/lateBossCombat.js (onLateBossDamage에서 봉합 중단)"
+      ],
+      "owners": [
+        "crab"
+      ]
+    },
+    {
+      "id": "350-centipede-cross-plate-impact",
+      "name": "철갑 지네왕 · 강판 교차 내려치기",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": true,
+      "runtime_key": "centipedePlateImpact",
+      "asset": "frontend/src/assets/pixel/effects/350-centipede-cross-plate-impact.png",
+      "frames": 6,
+      "mode": "once",
+      "duration_ms": 160,
+      "frame_ms": 27,
+      "frame_size": [
+        80,
+        64
+      ],
+      "sheet_size": [
+        480,
+        64
+      ],
+      "frames_description": [
+        "중앙에 비스듬하고 낮은 은회색 단면이 나타난다.",
+        "단면 양끝에서 적동색 불꽃이 터진다.",
+        "각진 쇳조각 두어 개가 중앙 오른쪽으로 납작하게 튄다.",
+        "쇳조각 사이가 벌어지고 접촉선이 끊긴다.",
+        "바닥으로 떨어지는 조각과 불씨만 남는다.",
+        "중앙 근처에 작은 쇳조각 한 점이 남는다."
+      ],
+      "sources": [
+        "backend/src/game/lateBossCombat.js (centipede)"
+      ],
+      "owners": [
+        "centipede"
+      ]
+    },
+    {
+      "id": "351-centipede-glass-volley-flash",
+      "name": "철갑 지네왕 · 유리 산탄의 발사 섬광",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": true,
+      "runtime_key": "centipedeGlassFlash",
+      "asset": "frontend/src/assets/pixel/effects/351-centipede-glass-volley-flash.png",
+      "frames": 4,
+      "mode": "once",
+      "duration_ms": 160,
+      "frame_ms": 40,
+      "frame_size": [
+        64,
+        40
+      ],
+      "sheet_size": [
+        256,
+        40
+      ],
+      "frames_description": [
+        "왼쪽 중앙에 작고 각진 빛이 맺힌다.",
+        "중앙에서 오른쪽으로 긴 섬광이 한 번 뻗는다.",
+        "주 섬광 주변의 짧은 산란선이 벌어진다.",
+        "밑동에 보라빛 결정 점만 남는다."
+      ],
+      "sources": [
+        "backend/src/game/lateBossCombat.js (centipede)"
+      ],
+      "owners": [
+        "centipede"
+      ]
+    },
+    {
+      "id": "352-centipede-rail-brake",
+      "name": "철갑 지네왕 · 철로 질주 급정지",
+      "asset_type": "effect",
+      "priority": "B",
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": true,
+      "runtime_key": "centipedeRailBrake",
+      "asset": "frontend/src/assets/pixel/effects/352-centipede-rail-brake.png",
+      "frames": 4,
+      "mode": "once",
+      "duration_ms": 240,
+      "frame_ms": 60,
+      "frame_size": [
+        72,
+        44
+      ],
+      "sheet_size": [
+        288,
+        44
+      ],
+      "frames_description": [
+        "중앙 접지점에 눌린 적동색 불티가 보인다.",
+        "불티가 왼쪽 뒤로 길어지며 쇳가루가 낮게 따라간다.",
+        "밝은 선이 나뉘고 작은 조각 몇 개가 가라앉는다.",
+        "중앙 뒤편에 낮고 짧은 잔광만 남는다."
+      ],
+      "sources": [
+        "backend/src/game/lateBossCombat.js (centipede)"
+      ],
+      "owners": [
+        "centipede"
+      ]
+    },
+    {
+      "id": "353-maestro-music-note",
+      "name": "잔향 악단장 · 막간 환영 음표탄",
+      "asset_type": "projectile",
+      "priority": "A",
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": true,
+      "runtime_key": "musicNote",
+      "asset": "frontend/src/assets/pixel/effects/353-maestro-music-note.png",
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        24,
+        24
+      ],
+      "sheet_size": [
+        24,
+        24
+      ],
+      "frames_description": [
+        "중앙에 황동색 음표 머리와 위로 솟은 자줏빛 기둥 하나가 있는 정지 셀입니다."
+      ],
+      "sources": [
+        "backend/src/game/bestiary.js (maestro intermission)",
+        "frontend/src/mapdraw.js (PROJECTILE_ART)"
+      ],
+      "owners": [
+        "maestro"
+      ]
+    },
+    {
+      "id": "354-lancer-long-spear",
+      "name": "창병 · 길게 든 손창",
+      "asset_type": "weapon",
+      "priority": "B",
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": true,
+      "runtime_key": "lancer",
+      "asset": "frontend/src/assets/pixel/weapons/354-lancer-long-spear.png",
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        15,
+        66
+      ],
+      "sheet_size": [
+        15,
+        66
+      ],
+      "frames_description": [
+        "정지 1프레임. 위쪽이 창끝. 아래 8px이 손잡이 꼬리, 그 위가 창대, 맨 위 12px 정도가 금속 창촉. 현재 창과 같은 색·굵기."
+      ],
+      "sources": [
+        "backend/src/game/bestiary.js (THEME_TUNING.lancer.heldLength)",
+        "backend/src/game/collisions.js (heldSpearHits)",
+        "frontend/src/mapdraw.js (lancer held spear)"
+      ],
+      "owners": [
+        "lancer"
+      ]
+    },
+    {
+      "id": "355-pendulum-axe",
+      "name": "진자 처형인 · 휘두르는 도끼",
+      "asset_type": "weapon",
+      "priority": "B",
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": true,
+      "runtime_key": "pendulum",
+      "asset": "frontend/src/assets/pixel/weapons/355-pendulum-axe.png",
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        96
+      ],
+      "sheet_size": [
+        32,
+        96
+      ],
+      "frames_description": [
+        "정지 1프레임. 셀 아래 중앙이 회전 축(손잡이 끝), 위쪽으로 긴 나무 자루와 맨 위 넓은 반달 도끼날. 날은 오른쪽을 향함. 등의 작은 도끼와 같은 강철·갈색 나무 팔레트."
+      ],
+      "sources": [
+        "backend/src/game/bestiary.js (pendulum sector, length 175, spread 240°)",
+        "frontend/src/mapdraw.js (FACED pendulum)"
+      ],
+      "owners": [
+        "pendulum"
+      ]
+    },
+    {
+      "id": "356-clockhand-sword",
+      "name": "시곗바늘 검사 · 시곗바늘 검",
+      "asset_type": "weapon",
+      "priority": "B",
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": true,
+      "runtime_key": "clockhand",
+      "asset": "frontend/src/assets/pixel/weapons/356-clockhand-sword.png",
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        24,
+        112
+      ],
+      "sheet_size": [
+        24,
+        112
+      ],
+      "frames_description": [
+        "정지 1프레임. 셀 아래 중앙이 회전 축(둥근 황동 축 고리), 위쪽으로 길고 가는 시곗바늘 칼날, 끝은 화살촉처럼 뾰족. 몸체와 같은 황동·구리 팔레트."
+      ],
+      "sources": [
+        "backend/src/game/bestiary.js (clockhand sweep, r 300)",
+        "frontend/src/enemySheetArt.js (204-clockhand.png)"
+      ],
+      "owners": [
+        "clockhand"
+      ]
+    },
+    {
+      "id": "428-shroom-spore-glob",
+      "name": "균열 버섯 · 날아가는 독덩이",
+      "asset_type": "projectile",
+      "priority": "B",
+      "status": "게임 적용 완료",
+      "connected": true,
+      "runtime_key": "poisonShot",
+      "asset": "frontend/src/assets/pixel/effects/428-shroom-spore-glob.png",
+      "frames": 4,
+      "mode": "loop",
+      "duration_ms": 320,
+      "frame_ms": 80,
+      "frame_size": [
+        24,
+        24
+      ],
+      "sheet_size": [
+        96,
+        24
+      ],
+      "frames_description": [
+        "둥근 보라·황록 독덩이, 위쪽에 작은 기포 두 개.",
+        "덩이가 살짝 눌리고 기포 하나가 부푼다.",
+        "덩이가 위로 늘어나며 기포가 터진다.",
+        "처음 모양으로 돌아오며 작은 방울이 떨어진다."
+      ],
+      "sources": [
+        "backend/src/game/bestiary.js (shroom)",
+        "frontend/src/mapdraw.js (drawProjectile)"
+      ],
+      "owners": [
+        "shroom"
+      ]
+    },
+    {
+      "id": "429-warden-stake-slam",
+      "name": "사슬 간수 · 말뚝 강타",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": true,
+      "runtime_key": "wardenStakeSlam",
+      "asset": "frontend/src/assets/pixel/effects/429-warden-stake-slam.png",
+      "frames": 4,
+      "mode": "once",
+      "duration_ms": 200,
+      "frame_ms": 50,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        256,
+        64
+      ],
+      "frames_description": [
+        "쇠말뚝 끝이 바닥 중앙에 박히는 접점, 짧은 금속 섬광.",
+        "말뚝 둘레로 돌바닥이 사방으로 갈라진다.",
+        "사슬 고리 파편과 돌조각이 원 가장자리까지 튄다.",
+        "갈라진 금과 작은 쇳가루만 남는다."
+      ],
+      "sources": [
+        "backend/src/game/bestiary.js (warden)"
+      ],
+      "owners": [
+        "stake",
+        "warden"
+      ]
+    },
+    {
+      "id": "430-clockhand-scar",
+      "name": "태엽 시침병 · 회전 칼자국 고리",
+      "asset_type": "effect",
+      "priority": "B",
+      "status": "게임 적용 완료",
+      "connected": true,
+      "runtime_key": "clockScar",
+      "asset": "frontend/src/assets/pixel/effects/430-clockhand-scar.png",
+      "frames": 4,
+      "mode": "loop",
+      "duration_ms": 640,
+      "frame_ms": 160,
+      "frame_size": [
+        112,
+        112
+      ],
+      "sheet_size": [
+        448,
+        112
+      ],
+      "frames_description": [
+        "호를 따라 길게 그어진 금빛 칼자국, 가장자리에 톱니 무늬.",
+        "칼자국 안쪽이 주황으로 은은하게 달아오른다.",
+        "톱니 무늬가 조금 밀리며 불티 두 개가 튄다.",
+        "첫 프레임으로 이어지도록 밝기가 낮아진다."
+      ],
+      "sources": [
+        "backend/src/game/bestiary.js (clockhand, GROUND.clockScar)"
+      ],
+      "owners": [
+        "clockhand"
+      ]
+    },
+    {
+      "id": "431-skeleton-shockwave",
+      "name": "재조립 해골 · 뼈 충격파",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "재제작 대체 (608)",
+      "connected": false,
+      "runtime_key": "skeletonShockwave",
+      "asset": "frontend/src/assets/pixel/effects/431-skeleton-shockwave.png",
+      "frames": 6,
+      "mode": "once",
+      "duration_ms": 300,
+      "frame_ms": 50,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        384,
+        64
+      ],
+      "frames_description": [
+        "해골 발밑 중앙에 뼈 색 충격 점.",
+        "작은 고리가 퍼지며 뼛조각이 들린다.",
+        "고리가 반쯤 퍼지고 갈비뼈 같은 파편이 바깥을 향한다.",
+        "고리가 셀 가장자리에 닿는다.",
+        "고리가 얇아지고 파편이 떨어진다.",
+        "먼지와 작은 뼛가루만 남는다."
+      ],
+      "sources": [
+        "backend/src/game/bestiary.js (skeleton)"
+      ],
+      "owners": [
+        "skeleton"
+      ]
+    },
+    {
+      "id": "432-flea-landing-impact",
+      "name": "도약 벼룩 · 착지 충격과 돌풍",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": true,
+      "runtime_key": "fleaLanding",
+      "asset": "frontend/src/assets/pixel/effects/432-flea-landing-impact.png",
+      "frames": 5,
+      "mode": "once",
+      "duration_ms": 260,
+      "frame_ms": 52,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        320,
+        64
+      ],
+      "frames_description": [
+        "착지 접점에 납작한 흙먼지 원.",
+        "흙먼지가 바깥으로 튀며 짧은 충격선이 생긴다.",
+        "바깥으로 휘어지는 바람 결 네 줄이 퍼진다.",
+        "바람 결이 셀 가장자리에 닿는다.",
+        "옅은 먼지만 남는다."
+      ],
+      "sources": [
+        "backend/src/game/bestiary.js (flea, GROUND.fleaGust)"
+      ],
+      "owners": [
+        "flea"
+      ]
+    },
+    {
+      "id": "433-magnet-pull",
+      "name": "자력 끌기 부채꼴 (자석 골렘·쌍둥이 수문장 공용)",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": true,
+      "runtime_key": "magnetPull",
+      "asset": "frontend/src/assets/pixel/effects/433-magnet-pull.png",
+      "frames": 4,
+      "mode": "loop",
+      "duration_ms": 480,
+      "frame_ms": 120,
+      "frame_size": [
+        96,
+        48
+      ],
+      "sheet_size": [
+        384,
+        48
+      ],
+      "frames_description": [
+        "셀 왼쪽(시전자 쪽)으로 휘어 모이는 자력선 세 줄, 오른쪽 끝은 옅다.",
+        "자력선 무늬가 왼쪽으로 한 칸 흐른다.",
+        "작은 쇳가루 점들이 선을 따라 왼쪽으로 끌린다.",
+        "첫 프레임으로 이어지도록 흐름이 반복된다."
+      ],
+      "sources": [
+        "backend/src/game/bestiary.js (magnet, gatekeeper)"
+      ],
+      "owners": [
+        "gatekeeper",
+        "magnet"
+      ]
+    },
+    {
+      "id": "434-magnet-slam",
+      "name": "자석 골렘 · 양팔 내려치기",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": true,
+      "runtime_key": "magnetSlam",
+      "asset": "frontend/src/assets/pixel/effects/434-magnet-slam.png",
+      "frames": 4,
+      "mode": "once",
+      "duration_ms": 220,
+      "frame_ms": 55,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        256,
+        64
+      ],
+      "frames_description": [
+        "중앙에 청록 자석 섬광과 짧은 균열.",
+        "바닥이 갈라지며 철조각이 들린다.",
+        "철조각과 돌조각이 원 가장자리로 퍼진다.",
+        "쇳가루와 균열만 남는다."
+      ],
+      "sources": [
+        "backend/src/game/bestiary.js (magnet)"
+      ],
+      "owners": [
+        "magnet"
+      ]
+    },
+    {
+      "id": "435-lantern-tentacle-burst",
+      "name": "등불 해파리 · 열림 촉수",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": true,
+      "runtime_key": "lanternTentacles",
+      "asset": "frontend/src/assets/pixel/effects/435-lantern-tentacle-burst.png",
+      "frames": 4,
+      "mode": "once",
+      "duration_ms": 240,
+      "frame_ms": 60,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        256,
+        64
+      ],
+      "frames_description": [
+        "중앙에서 짧은 촉수 여섯 가닥이 돋는다.",
+        "촉수가 원 가장자리까지 뻗으며 끝이 노랗게 빛난다.",
+        "촉수가 바깥에서 휘감기며 빛 알갱이가 흩어진다.",
+        "촉수가 오그라들고 빛 알갱이만 남는다."
+      ],
+      "sources": [
+        "backend/src/game/bestiary.js (lantern)"
+      ],
+      "owners": [
+        "lantern"
+      ]
+    },
+    {
+      "id": "436-hound-bite",
+      "name": "발자국 사냥개 · 물어뜯기 돌진",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "재제작 대체 (607)",
+      "connected": false,
+      "runtime_key": "houndBite",
+      "asset": "frontend/src/assets/pixel/effects/436-hound-bite.png",
+      "frames": 4,
+      "mode": "once",
+      "duration_ms": 240,
+      "frame_ms": 60,
+      "frame_size": [
+        64,
+        32
+      ],
+      "sheet_size": [
+        256,
+        32
+      ],
+      "frames_description": [
+        "셀 왼쪽에서 오른쪽으로 짧은 속도선.",
+        "속도선 끝에 위아래 이빨 자국이 맞물린다.",
+        "이빨 자국 사이로 붉은 핏방울 세 개가 튄다.",
+        "이빨 자국이 옅어지고 핏방울만 남는다."
+      ],
+      "sources": [
+        "backend/src/game/bestiary.js (hound)"
+      ],
+      "owners": [
+        "hound"
+      ]
+    },
+    {
+      "id": "437-valve-knight-shield-slam",
+      "name": "증기 밸브 기사 · 방패 내려찍기",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": true,
+      "runtime_key": "valveShieldSlam",
+      "asset": "frontend/src/assets/pixel/effects/437-valve-knight-shield-slam.png",
+      "frames": 4,
+      "mode": "once",
+      "duration_ms": 240,
+      "frame_ms": 60,
+      "frame_size": [
+        96,
+        48
+      ],
+      "sheet_size": [
+        384,
+        48
+      ],
+      "frames_description": [
+        "셀 왼쪽(기사 쪽)에 방패 모서리 모양 충격 섬광.",
+        "오른쪽으로 길게 바닥이 눌리며 균열과 증기가 오른다.",
+        "증기와 쇳조각이 직선 끝까지 퍼진다.",
+        "균열과 옅은 증기만 남는다."
+      ],
+      "sources": [
+        "backend/src/game/bestiary.js (valveKnight)"
+      ],
+      "owners": [
+        "valveKnight"
+      ]
+    },
+    {
+      "id": "438-valve-knight-steam",
+      "name": "증기 밸브 기사 · 좌우 증기 분사",
+      "asset_type": "effect",
+      "priority": "B",
+      "status": "게임 적용 완료",
+      "connected": true,
+      "runtime_key": "valveSteam",
+      "asset": "frontend/src/assets/pixel/effects/438-valve-knight-steam.png",
+      "frames": 4,
+      "mode": "loop",
+      "duration_ms": 320,
+      "frame_ms": 80,
+      "frame_size": [
+        96,
+        64
+      ],
+      "sheet_size": [
+        384,
+        64
+      ],
+      "frames_description": [
+        "셀 왼쪽 밸브 입구에서 흰 증기가 부채꼴로 뿜어진다.",
+        "증기 덩어리가 오른쪽으로 밀려나며 넓어진다.",
+        "끝부분에서 증기가 말리며 흩어진다.",
+        "첫 프레임으로 이어지도록 새 증기가 나온다."
+      ],
+      "sources": [
+        "backend/src/game/bestiary.js (valveKnight)"
+      ],
+      "owners": [
+        "valveKnight"
+      ]
+    },
+    {
+      "id": "439-gatekeeper-shield-charge",
+      "name": "쌍둥이 수문장 · 방패 돌진 궤적",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": true,
+      "runtime_key": "gatekeeperCharge",
+      "asset": "frontend/src/assets/pixel/effects/439-gatekeeper-shield-charge.png",
+      "frames": 4,
+      "mode": "loop",
+      "duration_ms": 320,
+      "frame_ms": 80,
+      "frame_size": [
+        64,
+        48
+      ],
+      "sheet_size": [
+        256,
+        48
+      ],
+      "frames_description": [
+        "방패가 지나간 바닥에 청백색 긁힘 두 줄.",
+        "긁힘 사이로 돌가루가 뒤쪽으로 튄다.",
+        "긁힘 끝에 짧은 방패 잔상 테두리.",
+        "첫 프레임으로 이어지도록 돌가루가 흐른다."
+      ],
+      "sources": [
+        "backend/src/game/bestiary.js (gatekeeper)"
+      ],
+      "owners": [
+        "gatekeeper"
+      ]
+    },
+    {
+      "id": "440-crab-bombard-impact",
+      "name": "이동성채 소라게 · 대포 폭격 착탄",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": true,
+      "runtime_key": "crabBombard",
+      "asset": "frontend/src/assets/pixel/effects/440-crab-bombard-impact.png",
+      "frames": 5,
+      "mode": "once",
+      "duration_ms": 280,
+      "frame_ms": 56,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        320,
+        64
+      ],
+      "frames_description": [
+        "포탄이 박히는 중앙 섬광.",
+        "물보라 섞인 폭발이 퍼진다.",
+        "조개 껍데기·돌 파편이 원 가장자리로 튄다.",
+        "물방울과 연기가 옅어진다.",
+        "작은 물웅덩이 자국만 남는다."
+      ],
+      "sources": [
+        "backend/src/game/lateBossCombat.js (crab bombard)"
+      ],
+      "owners": [
+        "crab"
+      ]
+    },
+    {
+      "id": "441-crab-claw-charge",
+      "name": "이동성채 소라게 · 집게 돌진 궤적",
+      "asset_type": "effect",
+      "priority": "B",
+      "status": "게임 적용 완료",
+      "connected": true,
+      "runtime_key": "crabCharge",
+      "asset": "frontend/src/assets/pixel/effects/441-crab-claw-charge.png",
+      "frames": 4,
+      "mode": "loop",
+      "duration_ms": 320,
+      "frame_ms": 80,
+      "frame_size": [
+        64,
+        48
+      ],
+      "sheet_size": [
+        256,
+        48
+      ],
+      "frames_description": [
+        "바닥에 깊게 파인 집게 자국 두 줄과 젖은 모래.",
+        "모래와 물방울이 뒤쪽으로 튄다.",
+        "자국 가장자리에 작은 껍데기 조각.",
+        "첫 프레임으로 이어지도록 모래가 흐른다."
+      ],
+      "sources": [
+        "backend/src/game/lateBossCombat.js (crab)"
+      ],
+      "owners": [
+        "crab"
+      ]
+    },
+    {
+      "id": "442-stormray-glide-trail",
+      "name": "폭풍 가오리 · 활공 돌진 궤적",
+      "asset_type": "effect",
+      "priority": "B",
+      "status": "게임 적용 완료",
+      "connected": true,
+      "runtime_key": "stormGlide",
+      "asset": "frontend/src/assets/pixel/effects/442-stormray-glide-trail.png",
+      "frames": 4,
+      "mode": "loop",
+      "duration_ms": 280,
+      "frame_ms": 70,
+      "frame_size": [
+        64,
+        48
+      ],
+      "sheet_size": [
+        256,
+        48
+      ],
+      "frames_description": [
+        "가오리 날개 폭의 하늘색 바람 띠, 가운데가 밝다.",
+        "띠 양옆으로 날개 끝 소용돌이가 말린다.",
+        "소용돌이가 뒤로 흘러 옅어진다.",
+        "첫 프레임으로 이어진다."
+      ],
+      "sources": [
+        "backend/src/game/lateBossCombat.js (stormray dive)"
+      ],
+      "owners": [
+        "stormray"
+      ]
+    },
+    {
+      "id": "443-centipede-rail-run",
+      "name": "철갑 지네왕 · 철로 질주 궤적",
+      "asset_type": "effect",
+      "priority": "B",
+      "status": "게임 적용 완료",
+      "connected": true,
+      "runtime_key": "centipedeRail",
+      "asset": "frontend/src/assets/pixel/effects/443-centipede-rail-run.png",
+      "frames": 4,
+      "mode": "loop",
+      "duration_ms": 280,
+      "frame_ms": 70,
+      "frame_size": [
+        64,
+        48
+      ],
+      "sheet_size": [
+        256,
+        48
+      ],
+      "frames_description": [
+        "평행한 철로 자국 두 줄과 주황 불티.",
+        "다리 자국이 철로 사이에 촘촘히 찍힌다.",
+        "불티가 뒤로 흩어진다.",
+        "첫 프레임으로 이어진다."
+      ],
+      "sources": [
+        "backend/src/game/lateBossCombat.js (centipede run)"
+      ],
+      "owners": [
+        "centipede"
+      ]
+    },
+    {
+      "id": "444-rail-crawler-leg-strike",
+      "name": "선로 절지충 · 옆다리 연쇄 찍기",
+      "asset_type": "effect",
+      "priority": "B",
+      "status": "게임 적용 완료",
+      "connected": true,
+      "runtime_key": "railCrawlerStrike",
+      "asset": "frontend/src/assets/pixel/effects/444-rail-crawler-leg-strike.png",
+      "frames": 4,
+      "mode": "once",
+      "duration_ms": 150,
+      "frame_ms": 38,
+      "frame_size": [
+        48,
+        48
+      ],
+      "sheet_size": [
+        192,
+        48
+      ],
+      "frames_description": [
+        "철 다리 끝이 바닥을 찍는 접점.",
+        "바닥이 작게 갈라지며 불티.",
+        "파편이 원 가장자리로 튄다.",
+        "작은 구멍만 남는다."
+      ],
+      "sources": [
+        "backend/src/game/bestiary.js (railCrawler)"
+      ],
+      "owners": [
+        "railCrawler"
+      ]
+    },
+    {
+      "id": "445-balloon-bomb-impact",
+      "name": "풍선 등짐꾼 · 폭탄 착탄",
+      "asset_type": "effect",
+      "priority": "B",
+      "status": "게임 적용 완료",
+      "connected": true,
+      "runtime_key": "balloonBomb",
+      "asset": "frontend/src/assets/pixel/effects/445-balloon-bomb-impact.png",
+      "frames": 4,
+      "mode": "once",
+      "duration_ms": 240,
+      "frame_ms": 60,
+      "frame_size": [
+        48,
+        48
+      ],
+      "sheet_size": [
+        192,
+        48
+      ],
+      "frames_description": [
+        "작은 폭탄이 터지는 중앙 섬광.",
+        "둥근 주황 폭발.",
+        "연기와 고철 조각이 원 가장자리로 퍼진다.",
+        "연기만 남는다."
+      ],
+      "sources": [
+        "backend/src/game/bestiary.js (balloon)"
+      ],
+      "owners": [
+        "balloon"
+      ]
+    },
+    {
+      "id": "446-shotbug-glass-line",
+      "name": "유리 산탄충 · 유리 파편선",
+      "asset_type": "effect",
+      "priority": "B",
+      "status": "게임 적용 완료",
+      "connected": true,
+      "runtime_key": "glassLine",
+      "asset": "frontend/src/assets/pixel/effects/446-shotbug-glass-line.png",
+      "frames": 3,
+      "mode": "loop",
+      "duration_ms": 600,
+      "frame_ms": 200,
+      "frame_size": [
+        64,
+        32
+      ],
+      "sheet_size": [
+        192,
+        32
+      ],
+      "frames_description": [
+        "바닥에 흩어진 청록 유리 조각 줄.",
+        "조각 두세 개가 반짝인다.",
+        "반짝임이 다른 조각으로 옮겨 간다."
+      ],
+      "sources": [
+        "backend/src/game/bestiary.js (shotbug, GROUND.glassLine)"
+      ],
+      "owners": [
+        "shotbug"
+      ]
+    },
+    {
+      "id": "447-sculptor-mud-puddle",
+      "name": "진흙 조각가 · 진흙 잔해 웅덩이",
+      "asset_type": "effect",
+      "priority": "B",
+      "status": "게임 적용 완료",
+      "connected": true,
+      "runtime_key": "pillarMud",
+      "asset": "frontend/src/assets/pixel/effects/447-sculptor-mud-puddle.png",
+      "frames": 3,
+      "mode": "loop",
+      "duration_ms": 720,
+      "frame_ms": 240,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        192,
+        64
+      ],
+      "frames_description": [
+        "갈색 진흙 웅덩이와 부서진 기둥 조각.",
+        "진흙 표면에 작은 기포.",
+        "기포가 터지고 잔물결."
+      ],
+      "sources": [
+        "backend/src/game/bestiary.js (sculptor, GROUND.pillarMud)"
+      ],
+      "owners": [
+        "sculptor"
+      ]
+    },
+    {
+      "id": "448-plate-striker-impact",
+      "name": "강판 타격자 · 강판 내려치기",
+      "asset_type": "effect",
+      "priority": "B",
+      "status": "게임 적용 완료",
+      "connected": true,
+      "runtime_key": "plateStrike",
+      "asset": "frontend/src/assets/pixel/effects/448-plate-striker-impact.png",
+      "frames": 4,
+      "mode": "once",
+      "duration_ms": 220,
+      "frame_ms": 55,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        256,
+        64
+      ],
+      "frames_description": [
+        "넓은 철판이 내려앉는 사각 섬광.",
+        "원형으로 바닥이 꺼지며 금속 파편.",
+        "파편이 원 가장자리로 튄다.",
+        "눌린 자국만 남는다."
+      ],
+      "sources": [
+        "backend/src/game/bossElites.js (plateStriker)"
+      ],
+      "owners": [
+        "plateStriker"
+      ]
+    },
+    {
+      "id": "449-mortar-shell-impact",
+      "name": "박격포 소라 · 박격 착탄",
+      "asset_type": "effect",
+      "priority": "B",
+      "status": "게임 적용 완료",
+      "connected": true,
+      "runtime_key": "mortarImpact",
+      "asset": "frontend/src/assets/pixel/effects/449-mortar-shell-impact.png",
+      "frames": 4,
+      "mode": "once",
+      "duration_ms": 220,
+      "frame_ms": 55,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        256,
+        64
+      ],
+      "frames_description": [
+        "소라 껍데기 포탄이 박히는 섬광.",
+        "물보라 섞인 폭발.",
+        "껍데기 조각이 가장자리로 튄다.",
+        "물방울 자국만 남는다."
+      ],
+      "sources": [
+        "backend/src/game/bossElites.js (mortarHermit)"
+      ],
+      "owners": [
+        "mortarHermit"
+      ]
+    },
+    {
+      "id": "607-hound-bite-impact",
+      "name": "발자국 사냥개 · 물기 충격",
+      "asset_type": "effect",
+      "priority": "B",
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": true,
+      "runtime_key": "houndBite",
+      "asset": "frontend/src/assets/pixel/effects/607-hound-bite-impact.png",
+      "frames": 4,
+      "mode": "once",
+      "duration_ms": 240,
+      "frame_ms": 60,
+      "frame_size": [
+        48,
+        48
+      ],
+      "sheet_size": [
+        192,
+        48
+      ],
+      "frames_description": [
+        "붉은 발톱 자국 세 줄이 짧게 그어지기 시작.",
+        "발톱 자국이 길게 그어지고 출혈 점이 튐.",
+        "자국이 가장 선명하고 핏방울이 바깥으로 흩어짐.",
+        "자국이 옅어지며 작은 점만 남음."
+      ],
+      "sources": [
+        "frontend/src/enemyMotion.js",
+        "frontend/src/mapdraw.js (enemySheetPose)"
+      ],
+      "owners": [
+        "hound"
+      ]
+    },
+    {
+      "id": "608-skeleton-bone-shockwave",
+      "name": "재조립 해골 · 뼈 충격파",
+      "asset_type": "effect",
+      "priority": "B",
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": true,
+      "runtime_key": "skeletonShockwave",
+      "asset": "frontend/src/assets/pixel/effects/608-skeleton-bone-shockwave.png",
+      "frames": 4,
+      "mode": "once",
+      "duration_ms": 260,
+      "frame_ms": 65,
+      "frame_size": [
+        96,
+        96
+      ],
+      "sheet_size": [
+        384,
+        96
+      ],
+      "frames_description": [
+        "중심에서 뼛조각과 붉은 먼지가 작은 고리로 모임.",
+        "뼛조각이 방사형으로 퍼짐.",
+        "붉은 먼지 고리가 가장 바깥 반경까지 넓어짐.",
+        "고리가 흩어지고 뼛조각 몇 개만 남음."
+      ],
+      "sources": [
+        "frontend/src/enemyMotion.js",
+        "frontend/src/mapdraw.js (enemySheetPose)"
+      ],
+      "owners": [
+        "skeleton"
+      ]
+    },
+    {
+      "id": "720-pendulum-scar",
+      "name": "진자 파수병 · 하나로 이어진 칼자국",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": true,
+      "runtime_key": "pendulumScar",
+      "asset": "frontend/src/assets/pixel/effects/720-pendulum-scar.png",
+      "frames": 4,
+      "mode": "once",
+      "duration_ms": 4200,
+      "frame_ms": 1050,
+      "frame_size": [
+        192,
+        192
+      ],
+      "sheet_size": [
+        768,
+        192
+      ],
+      "frames_description": [
+        "막 베인 순간. 휘어진 틈 전체가 흰색에 가까운 밝은 금빛으로 타오르고 안쪽 깊은 곳만 어두움.",
+        "유지 1. 가장자리는 깨진 검은 돌, 안쪽은 주황색 잔불과 금빛 열기가 호를 따라 흐름.",
+        "유지 2. 바깥 윤곽은 2번과 같고 안쪽 잔불과 열기의 위치만 호를 따라 옮겨 감. 2·3번을 번갈아 반복.",
+        "식는 순간. 윤곽은 같고 안쪽이 거의 검게 식어 가는 붉은 틈만 남음."
+      ],
+      "sources": [
+        "frontend/src/mapdraw.js · drawSlashScar",
+        "backend/src/game/bestiary.js · GROUND.pendulumScar"
+      ],
+      "owners": [
+        "pendulum"
+      ]
+    },
+    {
+      "id": "728-forge-flame-band",
+      "name": "공용 바닥 불길 띠 (불씨 풀무병·고철 굴림꾼)",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": true,
+      "runtime_key": "forgeFlameBand",
+      "asset": "frontend/src/assets/pixel/effects/728-forge-flame-band.png",
+      "frames": 8,
+      "mode": "loop",
+      "duration_ms": 800,
+      "frame_ms": 100,
+      "frame_size": [
+        192,
+        48
+      ],
+      "sheet_size": [
+        1536,
+        48
+      ],
+      "frames_description": [
+        "띠 전체가 타오름. 밝은 노란 중심 줄기가 구불구불 이어지고 가장자리는 짙은 붉은 불길.",
+        "밝은 덩어리 몇 개가 오른쪽으로 조금 옮겨 가고 가장자리 불길 일부가 갈라짐.",
+        "왼쪽 덩어리가 커지고 가운데가 가늘어짐.",
+        "가운데에서 새 불길이 솟아 폭을 채움.",
+        "오른쪽 덩어리가 가장 커지고 왼쪽에 짙은 틈이 생김.",
+        "짙은 틈이 오른쪽으로 흐르고 왼쪽이 다시 밝아짐.",
+        "큰 덩어리들이 잘게 나뉘어 고르게 퍼짐.",
+        "1번과 이어지도록 밝은 줄기가 처음 위치로 돌아감."
+      ],
+      "sources": [
+        "backend/src/game/bestiary.js · bellows",
+        "backend/src/game/enemies.js · wheelStrip",
+        "frontend/src/mapdraw.js · drawHazardArt"
+      ],
+      "owners": [
+        "bellows",
+        "forge",
+        "roller"
+      ]
+    },
+    {
+      "id": "729-smith-spark",
+      "name": "풀무 대장장이 · 불똥 탄",
+      "asset_type": "projectile",
+      "priority": "A",
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": true,
+      "runtime_key": "sparkShotAnimation",
+      "asset": "frontend/src/assets/pixel/effects/729-smith-spark.png",
+      "frames": 4,
+      "mode": "loop",
+      "duration_ms": 320,
+      "frame_ms": 80,
+      "frame_size": [
+        40,
+        40
+      ],
+      "sheet_size": [
+        160,
+        40
+      ],
+      "frames_description": [
+        "하얗게 달군 쇳덩이와 짧은 주황 불꼬리.",
+        "불꼬리가 왼쪽으로 휘고 불티 두 개가 떨어짐.",
+        "쇳덩이 표면의 밝은 부분이 옮겨 가고 불꼬리가 길어짐.",
+        "불꼬리가 오른쪽으로 휘며 1번으로 이어짐."
+      ],
+      "sources": [
+        "backend/src/game/bestiary.js · smith"
+      ],
+      "owners": [
+        "smith"
+      ]
+    },
+    {
+      "id": "730-smith-hammer-slam",
+      "name": "풀무 대장장이 · 망치 내려찍기",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": true,
+      "runtime_key": "smithHammerSlam",
+      "asset": "frontend/src/assets/pixel/effects/730-smith-hammer-slam.png",
+      "frames": 8,
+      "mode": "once",
+      "duration_ms": 640,
+      "frame_ms": 80,
+      "frame_size": [
+        96,
+        96
+      ],
+      "sheet_size": [
+        768,
+        96
+      ],
+      "frames_description": [
+        "충돌 순간. 중심에 하얗게 달아오른 납작한 섬광.",
+        "충격이 원 전체로 퍼지며 바닥이 움푹 꺼지고 주황 균열이 뻗음.",
+        "가장 큰 순간. 깨진 돌판과 빛나는 용암 균열이 원 전체를 채움.",
+        "돌 조각이 가장자리까지 밀려나고 중심의 빛이 주황색으로 바뀜.",
+        "균열의 빛이 붉게 줄고 돌 조각이 가라앉음.",
+        "가장자리부터 검게 식고 가운데 균열만 붉게 남음.",
+        "어두운 균열과 잔불 몇 점만 남음.",
+        "옅은 그을음 조각 몇 개만 남아 사라지기 직전."
+      ],
+      "sources": [
+        "backend/src/game/bestiary.js · smith",
+        "frontend/src/mapdraw.js · drawHazardArt"
+      ],
+      "owners": [
+        "smith"
+      ]
+    },
+    {
+      "id": "731-smith-lava-crack",
+      "name": "풀무 대장장이 · 용암 균열 줄기",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": true,
+      "runtime_key": "smithLavaCrack",
+      "asset": "frontend/src/assets/pixel/effects/731-smith-lava-crack.png",
+      "frames": 8,
+      "mode": "once",
+      "duration_ms": 1180,
+      "frame_ms": 148,
+      "frame_size": [
+        192,
+        32
+      ],
+      "sheet_size": [
+        1536,
+        32
+      ],
+      "frames_description": [
+        "띠 전체에 가는 검은 실금과 희미한 붉은 빛.",
+        "실금이 벌어지고 안쪽이 주황색으로 달아오름.",
+        "균열이 띠의 폭 전체로 벌어지고 노란 용암이 차오름.",
+        "가장 밝은 순간. 용암이 넘치고 깨진 돌 가장자리가 들림.",
+        "유지 1. 밝은 용암 덩어리가 오른쪽으로 흐름.",
+        "유지 2. 윤곽은 5번과 같고 밝은 덩어리의 위치만 바뀜.",
+        "용암이 붉게 식고 검은 껍질이 덮임.",
+        "검은 균열과 붉은 점 몇 개만 남음."
+      ],
+      "sources": [
+        "backend/src/game/bestiary.js · smith",
+        "frontend/src/mapdraw.js · drawHazardArt"
+      ],
+      "owners": [
+        "smith"
+      ]
+    },
+    {
+      "id": "732-smith-steam-vent",
+      "name": "풀무 대장장이 · 증기 분출",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": true,
+      "runtime_key": "smithSteamVent",
+      "asset": "frontend/src/assets/pixel/effects/732-smith-steam-vent.png",
+      "frames": 8,
+      "mode": "once",
+      "duration_ms": 700,
+      "frame_ms": 88,
+      "frame_size": [
+        136,
+        120
+      ],
+      "sheet_size": [
+        1088,
+        120
+      ],
+      "frames_description": [
+        "꼭짓점에서 주황색으로 달아오른 짧은 분출.",
+        "흰 증기 줄기가 길이의 절반까지 뻗고 안쪽은 주황색.",
+        "부채꼴 끝까지 닿은 굵은 증기. 꼭짓점 쪽은 주황, 바깥은 흰색과 회색.",
+        "유지 1. 증기 덩어리가 바깥으로 흐르며 전체를 채움.",
+        "유지 2. 윤곽은 같고 덩어리의 위치만 바깥으로 옮겨 감.",
+        "유지 3. 덩어리가 더 커지고 4번으로 이어질 수 있음.",
+        "꼭짓점 쪽부터 끊기고 바깥에 증기 덩어리가 남음.",
+        "옅은 회색 증기 조각 몇 개만 남음."
+      ],
+      "sources": [
+        "backend/src/game/bestiary.js · smith",
+        "frontend/src/mapdraw.js · drawHazardAccents"
+      ],
+      "owners": [
+        "smith"
+      ]
+    },
+    {
+      "id": "733-rootcrown-root-wave",
+      "name": "뿌리 왕관 · 세 갈래 뿌리 파동",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": true,
+      "runtime_key": "rootWaveAnimation",
+      "asset": "frontend/src/assets/pixel/effects/733-rootcrown-root-wave.png",
+      "frames": 6,
+      "mode": "once",
+      "duration_ms": 300,
+      "frame_ms": 50,
+      "frame_size": [
+        210,
+        44
+      ],
+      "sheet_size": [
+        1260,
+        44
+      ],
+      "frames_description": [
+        "흙이 띠 모양으로 갈라지고 뿌리 끝이 비침.",
+        "굵은 뿌리들이 얽히며 폭의 절반을 채움.",
+        "가장 큰 순간. 얽힌 뿌리와 가시가 폭 전체를 채움.",
+        "뿌리의 물결이 오른쪽으로 옮겨 가며 폭을 유지.",
+        "뿌리가 흙 속으로 가라앉기 시작.",
+        "갈라진 흙과 부러진 뿌리 조각만 남음."
+      ],
+      "sources": [
+        "backend/src/game/bestiary.js · rootcrown",
+        "frontend/src/mapdraw.js · drawHazardArt"
+      ],
+      "owners": [
+        "rootcrown"
+      ]
+    },
+    {
+      "id": "734-rootcrown-root-bog",
+      "name": "뿌리 왕관 · 뿌리 늪",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": true,
+      "runtime_key": "rootcrownBog",
+      "asset": "frontend/src/assets/pixel/effects/734-rootcrown-root-bog.png",
+      "frames": 6,
+      "mode": "loop",
+      "duration_ms": 900,
+      "frame_ms": 150,
+      "frame_size": [
+        112,
+        112
+      ],
+      "sheet_size": [
+        672,
+        112
+      ],
+      "frames_description": [
+        "검은 갈색 늪에 얽힌 뿌리가 원 전체를 채움.",
+        "가운데에 기포가 부풀고 뿌리가 조금 조여듦.",
+        "기포가 터지며 둥근 물결이 퍼짐.",
+        "물결이 가장자리에 닿고 왼쪽에 새 기포가 생김.",
+        "뿌리가 느슨해지고 왼쪽 기포가 터짐.",
+        "물결이 잦아들며 1번으로 이어짐."
+      ],
+      "sources": [
+        "backend/src/game/bestiary.js · rootcrown",
+        "frontend/src/mapdraw.js · drawHazardArt"
+      ],
+      "owners": [
+        "rootcrown"
+      ]
+    },
+    {
+      "id": "735-rootcrown-seed-trap",
+      "name": "뿌리 왕관 · 씨앗 함정",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": true,
+      "runtime_key": "rootcrownSeedTrap",
+      "asset": "frontend/src/assets/pixel/effects/735-rootcrown-seed-trap.png",
+      "frames": 6,
+      "mode": "once",
+      "duration_ms": 480,
+      "frame_ms": 80,
+      "frame_size": [
+        80,
+        80
+      ],
+      "sheet_size": [
+        480,
+        80
+      ],
+      "frames_description": [
+        "땅에 박힌 씨앗과 작은 흙 자국.",
+        "씨앗이 갈라지고 짧은 뿌리가 사방으로 뻗음.",
+        "가시 잎이 절반 크기로 벌어짐.",
+        "가시 잎이 원 끝까지 활짝 벌어짐.",
+        "잎이 1~2px 튕기며 톱니 같은 가시가 드러남.",
+        "완전히 열린 함정. 잎과 뿌리가 원 전체를 채운 유지 자세."
+      ],
+      "sources": [
+        "backend/src/game/bestiary.js · rootcrown",
+        "frontend/src/mapdraw.js · drawHazardArt"
+      ],
+      "owners": [
+        "rootcrown"
+      ]
+    },
+    {
+      "id": "736-rootcrown-path-burst",
+      "name": "뿌리 왕관 · 조준 뿌리 길 파열",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": true,
+      "runtime_key": "rootPathBurst",
+      "asset": "frontend/src/assets/pixel/effects/736-rootcrown-path-burst.png",
+      "frames": 6,
+      "mode": "once",
+      "duration_ms": 420,
+      "frame_ms": 70,
+      "frame_size": [
+        80,
+        80
+      ],
+      "sheet_size": [
+        480,
+        80
+      ],
+      "frames_description": [
+        "흙이 둥글게 부풀고 방사형으로 갈라짐.",
+        "중심에서 굵은 뿌리 여러 개가 사방으로 솟음.",
+        "가장 큰 순간. 뿌리와 흙덩이가 원 끝까지 채움.",
+        "뿌리 끝이 안쪽으로 말리고 흙덩이가 떨어짐.",
+        "뿌리가 가라앉고 갈라진 흙이 남음.",
+        "흙 자국과 작은 뿌리 조각만 남음."
+      ],
+      "sources": [
+        "backend/src/game/bestiary.js · rootcrown",
+        "frontend/src/mapdraw.js · drawHazardArt"
+      ],
+      "owners": [
+        "rootcrown"
+      ]
+    },
+    {
+      "id": "737-rootcrown-shockwave",
+      "name": "뿌리 왕관 · 근접 충격파",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": true,
+      "runtime_key": "rootShockwaveAnimation",
+      "asset": "frontend/src/assets/pixel/effects/737-rootcrown-shockwave.png",
+      "frames": 6,
+      "mode": "once",
+      "duration_ms": 420,
+      "frame_ms": 70,
+      "frame_size": [
+        144,
+        144
+      ],
+      "sheet_size": [
+        864,
+        144
+      ],
+      "frames_description": [
+        "중심의 흙이 눌리며 어두운 원이 생김.",
+        "중심에서 갈라진 흙과 뿌리가 절반까지 퍼짐.",
+        "가장 큰 순간. 방사형으로 뒤집힌 흙과 뿌리가 중심부터 원 끝까지 채움.",
+        "흙덩이가 바깥으로 밀리지만 안쪽에도 갈라진 바닥이 남음.",
+        "뿌리가 가라앉고 균열만 원 전체에 남음.",
+        "균열과 흙 조각이 드문드문 남음."
+      ],
+      "sources": [
+        "backend/src/game/bestiary.js · rootcrown",
+        "frontend/src/mapdraw.js · drawHazardArt"
+      ],
+      "owners": [
+        "rootcrown"
+      ]
+    },
+    {
+      "id": "738-rootcrown-root-strand",
+      "name": "뿌리 매듭 · 속박 뿌리줄기",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": true,
+      "runtime_key": "rootcrownStrand",
+      "asset": "frontend/src/assets/pixel/effects/738-rootcrown-root-strand.png",
+      "frames": 6,
+      "mode": "loop",
+      "duration_ms": 720,
+      "frame_ms": 120,
+      "frame_size": [
+        160,
+        28
+      ],
+      "sheet_size": [
+        960,
+        28
+      ],
+      "frames_description": [
+        "굵은 뿌리 두세 가닥이 꼬여 폭 전체를 채움.",
+        "꼬인 마디가 오른쪽으로 조금 옮겨 감.",
+        "가시가 솟고 줄기가 조여듦.",
+        "조여든 부분이 오른쪽으로 흐름.",
+        "가시가 들어가고 줄기가 느슨해짐.",
+        "마디가 1번과 이어지는 위치로 돌아감."
+      ],
+      "sources": [
+        "backend/src/game/bestiary.js · knot",
+        "frontend/src/mapdraw.js · drawHazardArt"
+      ],
+      "owners": [
+        "knot",
+        "rootcrown"
+      ]
+    },
+    {
+      "id": "739-rootcrown-knot-spore",
+      "name": "뿌리 매듭 · 파괴 포자 폭발",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": true,
+      "runtime_key": "sporeBurstAnimation",
+      "asset": "frontend/src/assets/pixel/effects/739-rootcrown-knot-spore.png",
+      "frames": 6,
+      "mode": "once",
+      "duration_ms": 480,
+      "frame_ms": 80,
+      "frame_size": [
+        112,
+        112
+      ],
+      "sheet_size": [
+        672,
+        112
+      ],
+      "frames_description": [
+        "부서진 매듭 자리에서 포자 주머니가 부풂.",
+        "주머니가 터지며 포자 구름이 절반까지 퍼짐.",
+        "가장 큰 순간. 포자 구름과 나뭇조각이 원 전체를 채움.",
+        "구름이 뭉게뭉게 나뉘지만 안쪽도 채워져 있음.",
+        "구름에 틈이 생기고 포자 알갱이가 떠다님.",
+        "포자 알갱이와 나뭇조각만 남음."
+      ],
+      "sources": [
+        "backend/src/game/bestiary.js · sporeBurst",
+        "frontend/src/mapdraw.js · drawHazardArt"
+      ],
+      "owners": [
+        "knot",
+        "rootcrown"
+      ]
+    },
+    {
+      "id": "740-rootcrown-knot-regrowth",
+      "name": "뿌리 매듭 · 재생",
+      "asset_type": "effect",
+      "priority": "B",
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": true,
+      "runtime_key": "rootKnotRegrowth",
+      "asset": "frontend/src/assets/pixel/effects/740-rootcrown-knot-regrowth.png",
+      "frames": 6,
+      "mode": "once",
+      "duration_ms": 420,
+      "frame_ms": 70,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        384,
+        64
+      ],
+      "frames_description": [
+        "흙이 원 모양으로 갈라짐.",
+        "굵은 뿌리들이 원 가장자리에서 솟음.",
+        "가장 큰 순간. 뿌리와 흙덩이가 원 전체를 채움.",
+        "뿌리가 가운데로 휘감김.",
+        "매듭 모양으로 단단히 조여듦.",
+        "매듭 둘레에 흙 조각만 남음."
+      ],
+      "sources": [
+        "backend/src/game/bestiary.js · rootcrown"
+      ],
+      "owners": [
+        "knot",
+        "rootcrown"
+      ]
+    },
+    {
+      "id": "741-rootcrown-egg-hatch",
+      "name": "뿌리 왕관 · 거머리 알 부화",
+      "asset_type": "effect",
+      "priority": "B",
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": true,
+      "runtime_key": "rootEggHatch",
+      "asset": "frontend/src/assets/pixel/effects/741-rootcrown-egg-hatch.png",
+      "frames": 6,
+      "mode": "once",
+      "duration_ms": 420,
+      "frame_ms": 70,
+      "frame_size": [
+        48,
+        48
+      ],
+      "sheet_size": [
+        288,
+        48
+      ],
+      "frames_description": [
+        "알 표면에 금이 가고 안쪽이 호박색으로 빛남.",
+        "금이 벌어지고 알이 부풂.",
+        "껍질이 터지며 점액이 사방으로 튐.",
+        "큰 껍질 조각이 바깥으로 벌어짐.",
+        "껍질이 바닥에 떨어지고 점액이 퍼짐.",
+        "작은 껍질과 점액 자국만 남음."
+      ],
+      "sources": [
+        "backend/src/game/bestiary.js · rootcrown"
+      ],
+      "owners": [
+        "egg",
+        "rootcrown"
+      ]
+    },
+    {
+      "id": "742-rootcrown-seed-shot",
+      "name": "뿌리 왕관 · 씨앗 탄",
+      "asset_type": "projectile",
+      "priority": "B",
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": true,
+      "runtime_key": "seedShotAnimation",
+      "asset": "frontend/src/assets/pixel/effects/742-rootcrown-seed-shot.png",
+      "frames": 4,
+      "mode": "loop",
+      "duration_ms": 320,
+      "frame_ms": 80,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        128,
+        32
+      ],
+      "frames_description": [
+        "가시 돋은 씨앗의 정면.",
+        "껍질의 밝은 줄이 오른쪽으로 돌고 잔뿌리가 휨.",
+        "씨앗의 뒷면이 보이고 잔뿌리가 펴짐.",
+        "밝은 줄이 왼쪽에서 나타나며 1번으로 이어짐."
+      ],
+      "sources": [
+        "backend/src/game/bestiary.js · rootcrown"
+      ],
+      "owners": [
+        "rootcrown"
+      ]
+    }
+  ]
+}

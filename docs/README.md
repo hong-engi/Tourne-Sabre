@@ -33,6 +33,7 @@
 - [PIXEL_ART_WORKFLOW.md](PIXEL_ART_WORKFLOW.md): guide for pixel asset generation, Fixer conversion, 16-color reduction, and direct pixel cleanup. Read it before creating or modifying pixel artwork. Order: user-provided source → Pixel Art Fixer → ≤16 colors → localized pixel cleanup → in-game validation.
 - [EFFECT_DESIGN.md](EFFECT_DESIGN.md): combat, status, and hazard visual effect guidelines (including avoiding generic border auras around characters). **Read it whenever designing or changing visual effects.**
 - [EFFECT_IMAGE_PLAN.md](EFFECT_IMAGE_PLAN.md): 전투·스킬·주문·증강·적 이펙트 이미지 제작 목록 및 우선순위(`tools/effect-images/server.js`가 `/plan.md`로 직접 제공).
+- [art-catalog/README.md](art-catalog/README.md): 보스·정예(`bosses-elites.json`), 일반 몬스터·파츠(`monsters.json`), 적 공격 이펙트(`enemy-effects.json`), 스킬·증강(`skills-augments.json`)의 시트·프레임·동작별 재생 시간 JSON 카탈로그(`node tools/art-catalog/build.js`로 갱신).
 - [OPERATIONS.md](OPERATIONS.md): 플레이어 통계 조회(`tools/stats/report.js`) 및 스코어보드 초기화(`scripts/reset-scoreboard.js`) 절차.
 - [DEPLOY.md](DEPLOY.md): production deployment guide (single-port server, `Dockerfile`, `render.yaml`, MongoDB Atlas, `MONGODB_URI` / `.env.local` handling), `scripts/deploy.js` 절차와 배포 사이트 점검 순서.
 - `archive/`: 구현 완료·대체된 과거 기획서·초안·연구 로그 보관소.
