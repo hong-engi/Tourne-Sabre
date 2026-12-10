@@ -339,6 +339,8 @@ function getPreparedSprite(ctx, key, width, height, filter, frame=0, frames=1, s
 function sprite(ctx, key, x, y, width, height, frame=0, frames=1, slices) {
   const img = sprites[key];
   if (!img || img.complete === false || !(img.naturalWidth || img.width)) return;
+  // A NaN/Infinity size would bake a 0x0 canvas that drawImage rejects.
+  if (!Number.isFinite(width) || !Number.isFinite(height)) return;
   const sourceW = (img.naturalWidth || img.width) / frames;
   const sourceH = img.naturalHeight || img.height;
   // Keep reconstructed sprite proportions; do not stretch the native pixel grid.
@@ -2578,7 +2580,8 @@ function drawBossHazardEffect(ctx,h,tint,reduced,sharedEdge){
   if(!sharedEdge){
     ctx.strokeStyle=`rgba(${tint},${h.harmful?.9:.45})`;ctx.lineWidth=h.harmful?2:1.2;ctx.stroke();
   }
-  if(key==='magnetPull'||key==='valveSteam'){
+  // A valveSteam puff can be a circle hazard with no length/spread; it falls through to the generic circle art.
+  if(key==='magnetPull'||(key==='valveSteam'&&h.kind!=='circle')){
     const width=h.length*1.08, offset=width*(.5-3/96);
     ctx.save();ctx.clip();
     paintProcessedEffect(ctx,key,Math.cos(angle)*offset,Math.sin(angle)*offset,width,age,
@@ -3229,6 +3232,9 @@ const SPRITE_SIZE={
   forgeTurret:[32,41],windCaller:[58,72],magnet:[140,171],sporeShepherd:[58,69],
   sabreBlade:[36,50],marshalGate:[84,96],rubbleWall:[72,80],
 };
+// clockhand art is 48x64 and its body (hand excluded) spans rows 3-39, centred on row 21 instead of 32.
+// Dropping the sprite by 11/32 of its half height puts the body centre on the hitbox centre; the body is centred in x.
+const CLOCKHAND_BODY_DROP=11/32;
 function enemySpriteExtent(art,r){
   const size=SPRITE_SIZE[art];
   return size?r*size[1]/size[0]:r*(SPRITE_SCALE[art]||1);
@@ -4686,7 +4692,7 @@ function drawEnemyBody(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), 
       const {key,frame,frames}=bodyPose||{key:sprites[art]?art:'enemy'};
       // The judge's lowered sword pulls its art down and right; shift it so the torso sits on the hitbox centre.
       const judge=art==='clockJudge';
-      const bodyX=-drawn-(key==='duelist'?drawn*.22:0)+(judge?drawn*.0875:0),bodyY=-drawn+(judge?drawn*.156:0);
+      const bodyX=-drawn-(key==='duelist'?drawn*.22:0)+(judge?drawn*.0875:0),bodyY=-drawn+(judge?drawn*.156:0)+(art==='clockhand'?CLOCKHAND_BODY_DROP*drawn:0);
       if(burning)neonBody(ctx,key,'burn',bodyX,bodyY,drawn*2,drawn*2,time,reduced,frame,frames);
       if(e.variant==='swift')drawSwiftGhosts(ctx,e,key,bodyX,bodyY,drawn*2,drawn*2,frame,frames,reduced,variantFrame);
       if(e.variant==='split')drawSplitHalves(ctx,e,key,bodyX,bodyY,drawn*2,drawn*2,frame,frames,time,reduced);
@@ -4735,7 +4741,8 @@ function drawEnemyBody(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), 
   if(e.type!=='segment'&&e.type!=='balloonPart'&&e.type!=='drum'&&!e.maestroPhantom&&!e.fakeBell&&e.tier!=='boss'){
     const w=e.tier==='elite'?72:48;
     const hpOwner=e.maskRole==='decoy'?renderEnemies.find(o=>o.id===e.maskLinkId)||e:e;
-    const barY=SPRITE_SIZE[art]||e.type==='banner'?Math.max(e.r+12,drawn+4):e.r+12;
+    // The clockhand's hanging hand is not part of its body, so its bar sits under the body like a plain enemy's.
+    const barY=(SPRITE_SIZE[art]&&art!=='clockhand')||e.type==='banner'?Math.max(e.r+12,drawn+4):e.r+12;
     const bx=isVariant?11-w/2:-w/2;
     if(!hideHealthBars){ctx.fillStyle = '#071018'; ctx.fillRect(bx,barY,w,5);}
     drawHealthFill(ctx,e.id,bx,barY,w,5,hpOwner.hp,hpOwner.hpmax,e.tamed?PLAYER_HEALTH_COLOR:isVariant?variantHealthColor(e):HEALTH_COLOR,time,reduced,debuffs?.dotDamage);

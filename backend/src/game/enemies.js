@@ -29,11 +29,12 @@ const PUSH_DRAG=2.2,MOVE_RECOVERY=4;
 // the same factor per threat step to reach one quarter at threat 20.
 const PVE_PUSH_FULL_THROUGH=5,PVE_PUSH_MIN_AT=20,PVE_PUSH_MIN_SCALE=.25;
 const PVP_BOSS_EVERY_MS=120000;
-const BOMB_DAMAGE=26,SPIT_DAMAGE=14,SPIT_CHARGED_DAMAGE=34;
+const BOMB_DAMAGE=26,SPIT_DAMAGE=14,SPIT_CHARGED_DAMAGE=SPIT_DAMAGE*2;
 // 광역 흡수 counts a circle hazard as an area burst only when it lands in one beat;
 // lingering fields (poison pools, fire, slow mud) are not absorbable.
 const AOE_BURST_MS=300;
-const BOMB_RADIUS=155,BOMB_TRIGGER=50,BOMB_FUSE_MS=900,SPIT_AIM_MS=550,SPIT_EVERY_MS=2300,SPIT_SPEED=260,SPIT_FAST_SPEED=680;
+const BOMB_KNOCKBACK=750;// bomber blast push on the player (base ATTACK_KNOCKBACK is 260)
+const BOMB_RADIUS=155,BOMB_TRIGGER=50,BOMB_FUSE_MS=900,SPIT_AIM_MS=550,SPIT_EVERY_MS=2300,SPIT_SPEED=260,SPIT_FAST_SPEED=SPIT_SPEED*2;
 const spitterCharged=e=>e.hp<=e.hpmax*.5;
 const BOSS_VACUUM_MS=1000;
 const PVE_BOSS_SPAWN_INTERVAL_MS=5000;
@@ -1632,7 +1633,7 @@ class EnemyArena {
       const id=String(p._id);
       if (circleTouchesBox(e.x,e.y,radius,playerHurtbox(p.x,p.y,p.r||25))&&this.canReceiveHit(id,now)) {
         damage.push({id,amount:this.outgoing(e,BOMB_DAMAGE*e.power,now),source:'bomber:blast',aoe:{x:e.x,y:e.y,r:radius},
-          knockback:this.attackKnockback(p.x-e.x,p.y-e.y)});
+          knockback:this.attackKnockback(p.x-e.x,p.y-e.y,BOMB_KNOCKBACK)});
         this.markRevenge(id,e.id,now,blast,p);
       }
     }
@@ -2263,8 +2264,9 @@ class EnemyArena {
         if (e.phase==='fuse') {e.vx=0;e.vy=0;}
         else {e.vx=nx*base;e.vy=ny*base;}
       } else if (e.type === 'spitter') {
-        // Always track the player's angle, including while aiming.
-        e.aimX=nx;e.aimY=ny;
+        // Track the player's angle for the first 2/3 of the aim time, then keep that angle for the last 1/3.
+        // phaseUntil also shrinks under 광란/haste, so the remaining time is the shared clock for both phases.
+        if (e.phase !== 'aim' || e.phaseUntil-now > SPIT_AIM_MS/3) {e.aimX=nx;e.aimY=ny;}
         if (e.phase === 'aim' && now >= e.phaseUntil) {
           const charged=spitterCharged(e);
           e.bodyActionAt=now-80;
@@ -4575,5 +4577,5 @@ require('./batch33').install(EnemyArena,SERVER_ONLY);
 require('./batch34').install(EnemyArena,SERVER_ONLY);
 require('./batchAnomaly').install(EnemyArena);
 // Balance constants the tests compare against, so a retune never breaks them.
-const TUNING = {PVP_BOSS_EVERY_MS, REGULAR_DAMAGE, STALKER_MAX_SPEED, BOMB_RADIUS, BOMB_DAMAGE, SPIT_DAMAGE, SPIT_CHARGED_DAMAGE, BOSS_RING_R, LEASH_TO, LEASH_SPREAD, LEASH_MIN};
+const TUNING = {PVP_BOSS_EVERY_MS, REGULAR_DAMAGE, STALKER_MAX_SPEED, BOMB_RADIUS, BOMB_DAMAGE, BOMB_KNOCKBACK, SPIT_DAMAGE, SPIT_CHARGED_DAMAGE, SPIT_SPEED, SPIT_FAST_SPEED, SPIT_AIM_MS, BOSS_RING_R, LEASH_TO, LEASH_SPREAD, LEASH_MIN};
 module.exports = {EnemyArena, SERVER_ONLY, swordHits, REWIND_MS, TYPES, threatScale, spawnPlan, BLADE_POWER, TUNING, DASH_PHASES};

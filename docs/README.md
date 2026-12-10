@@ -8,6 +8,7 @@
 - [버전 기록](../frontend/VERSION_HISTORY.md)은 게임 버전별 변경 사항을 담고 있으며, 로비 오른쪽 아래의 버전 번호를 눌러 확인할 수 있다.
 - [LAB.md](LAB.md): Lab (도감) guide: tabs, files, routes, trigger situations, memo files. Read it before working on the Lab or the user's notes in it.
 - [MEMO.md](MEMO.md): how to act on the user's memos — playtest voice/typed memos (`backend/logs/play/memos.jsonl` + screenshots) and Lab memos together. **When the user asks to fix, check or apply what they noted (“메모해 놓은 것 고쳐 줘”, “메모 확인”, “음성 메모 반영”), read `docs/MEMO.md` first and follow it.**
+- [MEMO_HANDOFF.md](MEMO_HANDOFF.md): pending memos sorted on 2026-12-10 into per-session bundles (A: ready to implement, B: Web UI art, C: Gemini rework, D: decide with the user). Read only the assigned bundle; delete items as they are finished.
 - [GEMINI_PROMPT.md](GEMINI_PROMPT.md): how to hand analysis, spec, balance and review work to Gemini web (10-file attachment limit, `===== FILE:` bundles, prompt structure, JSON output, checking answers). **The user wants as much non-coding work as possible offloaded to Gemini; read it before preparing any Gemini prompt or attachments, and when a task could be done that way, suggest it.**
 - [SYNERGY_REVIEW.md](SYNERGY_REVIEW.md): 스킬·증강 시너지 점검 및 개편 설계 보고 규칙(스킬 1개씩 분리, 전체 증강 표 + 효과 설명 선행, 선 설계 보고 후 구현). **스킬/증강 시너지를 설명·검토·설계할 때 먼저 읽고 따른다.**
 - [DESCRIPTION_STYLE.md](DESCRIPTION_STYLE.md): 스킬·주문·증강 툴팁 설명 문구 작성 규칙(문체·수치 표기·생략 기준). 설명을 쓰거나 고칠 때 따른다.

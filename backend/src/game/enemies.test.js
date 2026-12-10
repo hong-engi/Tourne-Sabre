@@ -153,6 +153,25 @@ test('a bomber cut down by the sword is defused and does not explode',()=>{
   assert.ok(!r.hits.some(h=>h.burst==='bomb'));assert.ok(arena.orbs.reduce((s,o)=>s+o.xp,0)>=b.xp);assert.equal(other.hp,other.hpmax);
   assert.equal(arena.state(1050).blasts.length,0);
 });
+test('a bomber blast pushes the player away with the bomber knockback force',()=>{
+  const a=new EnemyArena(()=>0),p=player();a.nextSpawn=Infinity;a.startedAt=1000;a.lastTime=1000;
+  const b=a.spawn(p,'bomber',1000,{x:40,y:0});
+  a.step([p],1050);
+  const hits=a.step([p],1050+900).filter(d=>d.source==='bomber:blast');
+  assert.equal(hits.length,1);
+  const k=a.playerCorrections.find(c=>c.id===String(p._id));
+  assert.ok(k,'blast knocks the player back');
+  assert.ok(Math.abs(k.dvx+TUNING.BOMB_KNOCKBACK)<1e-6&&Math.abs(k.dvy)<1e-6,'pushed away from the blast at the bomber force');
+  assert.ok(TUNING.BOMB_KNOCKBACK>260);
+});
+test('a bomber blast centered exactly on the player gives no NaN knockback',()=>{
+  const a=new EnemyArena(()=>0),p=player();a.nextSpawn=Infinity;a.startedAt=1000;a.lastTime=1000;
+  const b=a.spawn(p,'bomber',1000,{x:40,y:0});
+  a.step([p],1050);b.x=p.x;b.y=p.y;
+  const hits=a.step([p],1050+900).filter(d=>d.source==='bomber:blast');
+  assert.equal(hits.length,1);
+  assert.ok(a.playerCorrections.every(c=>Number.isFinite(c.dvx)&&Number.isFinite(c.dvy)&&Number.isFinite(c.dx)));
+});
 test('splitter pays the same total XP with three or four dashing mites',()=>{
   for (const [roll,count] of [[0,4],[.75,3]]) {
     const arena=new EnemyArena(()=>roll),p=player();
@@ -188,6 +207,32 @@ test('spitters steer smoothly: no velocity snaps while kiting around a moving pl
     prev={vx:s.vx,vy:s.vy};
   }
   assert.ok(worst<TYPES.spitter.speed*.5,`largest change in one 50ms tick: ${worst.toFixed(1)} px/s`);
+});
+test('spitter tracks the player for the first 2/3 of the aim, locks the angle for the last 1/3, and the enraged shot is exactly double',()=>{
+  assert.equal(TUNING.SPIT_CHARGED_DAMAGE,TUNING.SPIT_DAMAGE*2);
+  assert.equal(TUNING.SPIT_FAST_SPEED,TUNING.SPIT_SPEED*2);
+  for (const charged of [false,true]) {
+    const arena=new EnemyArena(()=>0);arena.nextSpawn=Infinity;arena.startedAt=0;
+    const p={...player(),x:0,y:0};const s=arena.spawn(p,'spitter',0);s.x=300;s.y=0;s.nextShot=Infinity;
+    if (charged) s.hp=s.hpmax*.5;
+    arena.step([p],1000);
+    s.phase='aim';s.phaseUntil=1000+TUNING.SPIT_AIM_MS;
+    p.y=100;arena.step([p],1100);
+    assert.ok(s.aimY>.1,'tracks during the first 2/3');
+    p.y=-100;arena.step([p],1350);// 200ms left, still above the last 1/3 (183ms)
+    assert.ok(s.aimY<-.1,'still tracks just before the lock');
+    const locked={x:s.aimX,y:s.aimY};
+    p.y=300;
+    for (const t of [1400,1450,1500]) {arena.step([p],t);assert.deepEqual({x:s.aimX,y:s.aimY},locked,'angle is fixed during the last 1/3');}
+    const before=arena.projectiles.length;
+    arena.step([p],1560);
+    const shot=arena.projectiles[before];
+    assert.ok(shot&&shot.sourceType==='spitter:shot','fires when the aim ends');
+    const speed=Math.hypot(shot.vx,shot.vy);
+    assert.ok(Math.abs(shot.vx/speed-locked.x)<1e-6&&Math.abs(shot.vy/speed-locked.y)<1e-6,'fires along the locked angle');
+    assert.ok(Math.abs(speed-(charged?TUNING.SPIT_FAST_SPEED:TUNING.SPIT_SPEED))<1e-6);
+    assert.equal(shot.damage,Math.round((charged?TUNING.SPIT_CHARGED_DAMAGE:TUNING.SPIT_DAMAGE)*s.power));
+  }
 });
 test('knockback carries enemies outward while gradually slowing',()=>{
   for(const type of ['spinner','stalker','splitter','mite','bomber','spitter','charger']){

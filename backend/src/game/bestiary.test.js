@@ -342,3 +342,25 @@ test('a guarded valve knight only takes sword damage from the open side',()=>{
   assert.equal(onDamage(a,knight,10,{nx:1,ny:0},1000),0);
   assert.ok(onDamage(a,knight,10,{nx:-1,ny:0},1000)>0);
 });
+
+test('clockhand swings three widening fans at the player, turns at most 30 degrees per swing and carries the fans with its body',()=>{
+  const a=quiet(),p=player(),e=a.spawn(p,'clockhand',1000,{x:150,y:0}),seen=new Map();
+  const dg=(x,y)=>Math.abs(Math.atan2(Math.sin(x-y),Math.cos(x-y)))*180/Math.PI;
+  for (let now=1050;now<=6000;now+=50) {
+    // The player jumps 90 degrees off once the first fan is out, so the 2nd and 3rd must turn in capped steps.
+    if (seen.size) {p.x=e.x;p.y=e.y+300;}
+    a.step([p],now);
+    for (const h of a.hazards) if (h.sourceId===e.id&&h.bladeArt==='clockhand') {
+      if (!seen.has(h.id)) seen.set(h.id,{angle:h.angle,spread:h.spread,warn:h.armAt-now});
+      if (now<h.armAt) assert.ok(h.x===e.x&&h.y===e.y,'a fan follows the body');
+      assert.equal(h.angle,seen.get(h.id).angle,'direction is fixed after its warning starts');
+    }
+    if (seen.size===3&&a.hazards.every(h=>h.sourceId!==e.id||h.bladeArt!=='clockhand'||h.until<now)) break;
+  }
+  const fans=[...seen.values()];
+  assert.equal(fans.length,3);
+  assert.deepEqual(fans.map(f=>Math.round(f.spread*180/Math.PI)),[60,90,120]);
+  assert.ok(fans.every(f=>f.warn>=300));
+  assert.ok(dg(fans[1].angle,fans[0].angle)<=30.001&&dg(fans[2].angle,fans[1].angle)<=30.001);
+  assert.ok(dg(fans[1].angle,fans[0].angle)>29,'a far-away player makes it turn the full 30 degrees');
+});

@@ -13,6 +13,8 @@ const {createLateBossCombat,followLateBossPart,interruptSuture,onLateBossPartKil
 const edgeOf=(A,pad=0)=>worldLimit(A&&A.mode)-pad;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const angleDiff=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
+// Server-only clockhand swing state, kept off the enemy object so it never reaches snapshots.
+const CLOCK_SWINGS=new WeakMap(),CLOCK_SCARRED=new WeakSet();
 
 // tier: normal (random spawns), elite/boss (threat-level encounters), part
 // (pieces and summons that belong to another enemy: no XP, no kill effects).
@@ -138,7 +140,7 @@ const SHROOM_PATCH={range:460,r:125,lastMs:7000,leadS:.8,scatterMin:40,scatterMa
 // Lingering ground marks per theme, so circling the same loop gets blocked over time.
 const GROUND={
   pendulumScar:{r:145,band:42,lastMs:4200,tick:3,slow:.55,cap:2},
-  clockScar:{length:360,width:28,lastMs:3500,tick:3,cap:1},
+  clockScar:{length:360,back:130,width:28,lastMs:3500,tick:3,cap:1},
   shellWall:{length:220,width:34,arm:450,lastMs:5500,tick:3,slow:.6,cap:2},
   magnetWall:{offset:175,length:260,width:32,lastMs:6000,tick:3,slow:.55,cap:2},
   bellBar:{length:360,width:64,beats:3,warnMs:800,hitMs:450,everyMs:1450,damage:10},
@@ -314,7 +316,7 @@ const THEME_TUNING={
   // touching the held spear (not while unarmed) deals heldDamage, at most once per heldCooldownMs per player.
   lancer:{range:500,keep:400,dashLength:400,dashSpeed:620,windup:450,speed:1500,lifeMs:1000,heldLength:123,heldWidth:12,heldDamage:10,heldCooldownMs:700,unarmedMs:1500},
   pendulum:{range:185,turn:3,windup:300,active:550,recover:950,cooldown:900,length:175,spread:240*DEG,damage:15},
-  clockhand:{range:260,keep:175,windup:500,stepMs:350,steps:3,recover:1100,cooldown:1200,longLen:230,shortLen:130,spread:60*DEG,longDmg:14,shortDmg:16},
+  clockhand:{range:260,keep:175,windup:500,stepMs:350,steps:3,recover:1100,cooldown:1200,longLen:230,spreads:[60*DEG,90*DEG,120*DEG],turnMax:30*DEG,swingMs:180,longDmg:14},
   clockJudge:{keep:230,thrustRange:380,thrustWindup:300,thrustLength:600,thrustWidth:50,thrustMs:500,thrustDamage:24,thrustRecover:900,
     ringRange:340,ringWindup:850,ringFrom:60,ringTo:360,ringBand:28,ringGap:60*DEG,ringMs:400,ringDamage:18,ringRecover:1000,cooldown:1300,slowMs:800,slowFactor:.7},
   bellows:{range:380,keep:240,windup:650,active:350,recover:950,cooldown:1400,pullForce:120,
@@ -1490,22 +1492,32 @@ const AI={
       e.vx=Math.cos(e.facing)*speed;e.vy=Math.sin(e.facing)*speed;
     } else stop(e);
   },
-  // Clockwork hand (swordsaint theme): 3 stepped 60-degree ticks of opposite long/short hands, leaving a straight scar.
+  // Clockwork hand (swordsaint theme): 3 swings at the player, fans 60/90/120 degrees, each turned at most 30 degrees from the last.
+  // Every fan follows the body; the last leaves a straight scar where it landed.
   clockhand(A,e,c){
-    const T=THEME_TUNING.clockhand,now=c.now,activeMs=T.stepMs*T.steps;
-    cycle(A,e,c,{windup:T.windup,active:activeMs,recover:T.recover,cooldown:T.cooldown,ready:()=>c.dist<T.range,
-      start:()=>{
-        aimAt(e,c);
-        for (let step=0;step<T.steps;step++) {
-          const a=e.facing+step*T.spread,arm=now+T.windup+step*T.stepMs,end=arm+180;
-          A.addHazard(e,{kind:'cone',x:e.x,y:e.y,angle:a,length:T.longLen,from:SPECS.clockhand.r,spread:T.spread,armAt:arm,until:end,damage:dmg(A,e,T.longDmg,now),bladeArt:'clockhand'});
-          A.addHazard(e,{kind:'cone',x:e.x,y:e.y,angle:a+Math.PI,length:T.shortLen,from:SPECS.clockhand.r,spread:T.spread,armAt:arm,until:end,damage:dmg(A,e,T.shortDmg,now),bladeArt:'clockhand'});
+    const T=THEME_TUNING.clockhand,now=c.now;
+    const swing=(angle,armAt)=>{
+      const k=CLOCK_SWINGS.get(e).length;
+      CLOCK_SWINGS.get(e).push(A.addHazard(e,{kind:'cone',x:e.x,y:e.y,angle,length:T.longLen,from:SPECS.clockhand.r,spread:T.spreads[k],armAt,until:armAt+T.swingMs,damage:dmg(A,e,T.longDmg,now),bladeArt:'clockhand'}));
+    };
+    cycle(A,e,c,{windup:T.windup,active:T.stepMs*T.steps,recover:T.recover,cooldown:T.cooldown,ready:()=>c.dist<T.range,
+      start:()=>{aimAt(e,c);CLOCK_SWINGS.set(e,[]);CLOCK_SCARRED.delete(e);swing(e.facing,now+T.windup);}});
+    const list=CLOCK_SWINGS.get(e);
+    if (list&&list.length&&(e.phase==='windup'||e.phase==='active')) {
+      // Fans follow the body; the next fan's direction is fixed when its warning starts.
+      for (const h of list) if (now<=h.until) {h.x=e.x;h.y=e.y;}
+      const last=list[list.length-1];
+      if (now>=last.armAt) {
+        if (list.length<T.steps) swing(last.angle+clamp(angleDiff(Math.atan2(c.ny,c.nx),last.angle),-T.turnMax,T.turnMax),now+T.stepMs);
+        else if (!CLOCK_SCARRED.has(e)) {
+          CLOCK_SCARRED.add(e);
+          const G=GROUND.clockScar,cut=now+T.swingMs,a=last.angle;
+          keepGround(A,e,'clockScar',G.cap,now);
+          A.addHazard(e,{kind:'line',x:last.x-Math.cos(a)*G.back,y:last.y-Math.sin(a)*G.back,angle:a,length:G.length,width:G.width,
+            showAt:cut,born:cut,armAt:cut,until:cut+G.lastMs,damage:dmg(A,e,G.tick,now),tick:true,tickMs:400,groundTag:'clockScar',art:'clockScar',fixedLength:true});
         }
-        const G=GROUND.clockScar,finalA=e.facing+(T.steps-1)*T.spread,cut=now+T.windup+activeMs;
-        keepGround(A,e,'clockScar',G.cap,now);
-        A.addHazard(e,{kind:'line',x:e.x-Math.cos(finalA)*T.shortLen,y:e.y-Math.sin(finalA)*T.shortLen,angle:finalA,length:G.length,width:G.width,
-          showAt:cut,born:cut,armAt:cut,until:cut+G.lastMs,damage:dmg(A,e,G.tick,now),tick:true,tickMs:400,groundTag:'clockScar',art:'clockScar',fixedLength:true});
-      }});
+      }
+    } else if (e.phase==='hunt'||e.phase==='recover') CLOCK_SWINGS.delete(e);
     e.wound=e.phase==='windup'||e.phase==='active';
     if (e.phase==='hunt') keepRange(e,c,T.keep,60,.9);else stop(e);
   },
