@@ -183,7 +183,7 @@ class EnemyArena {
         e.vx=0;e.vy=0;e.angularVelocity=0;
       });
       this.projectiles.forEach(s=>{
-        for(const k of ['until','returnAt','recallAt','landAt','pauseAt','launchAt','homingAt','homingUntil'])if(s[k])s[k]+=shift;
+        for(const k of ['until','returnAt','recallAt','landAt','pauseAt','launchAt','homingAt','homingUntil','lastLavaAt'])if(s[k])s[k]+=shift;
       });
       this.hazards.forEach(h=>{h.armAt+=shift;h.until+=shift;h.born+=shift;if(h.showAt!=null)h.showAt+=shift;});
       // Skill zones (wind blades, ember fields, ...) keep their own clocks; hold them too.

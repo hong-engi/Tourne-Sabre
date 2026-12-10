@@ -573,7 +573,7 @@ const methods=({H,near,wardMs,wardOn,crossedWall})=>({
       const spd=cv?Math.max(cv.minSpeed,Math.hypot(s.vx||0,s.vy||0)*cv.speed):v.speed;
       let dx=t?t.x-s.x:-(s.vx||0),dy=t?t.y-s.y:-(s.vy||0);const d=Math.hypot(dx,dy)||1;
       this.reflectShot(s,id,now,mod,{vx:dx/d*spd,vy:dy/d*spd,damage:Math.max(1,Math.round(this.skillBase(p,mod,sk,now)*(cv?cv.power:v.power))),until:now+(cv?cv.flightMs:v.flightMs),
-        hitIds:[],crit:!!mod.own.deadlyReflect,returnAt:0,land:null,homing:0,pierce:false,batable:false,swattable:false});
+        hitIds:[],crit:!!mod.own.deadlyReflect,returnAt:0,land:null,homing:0,pierce:false,swattable:false});
       this.reward(id).hits.push({id:s.id,x:s.x,y:s.y,damage:0,deflect:true});
       blocked=true;
     }
@@ -667,7 +667,7 @@ const methods=({H,near,wardMs,wardOn,crossedWall})=>({
     if (!t) return;
     const d=near(t,s)||1;
     Object.assign(s,{owner:'player',sourceId:id,vx:(t.x-s.x)/d*v.speed,vy:(t.y-s.y)/d*v.speed,damage:Math.max(1,Math.round(this.skillBase(owner,mod,this.sk(this.combatState(id,owner.lv||1)),now)*v.power)),
-      until:now+v.flightMs,hitIds:[],crit:!!mod.own.deadlyReflect,returnAt:0,land:null,homing:0,pierce:false,batable:false,swattable:false});
+      until:now+v.flightMs,hitIds:[],crit:!!mod.own.deadlyReflect,returnAt:0,land:null,homing:0,pierce:false,swattable:false});
     this.reward(id).hits.push({id:`betray-${++this.sequence}`,x:s.x,y:s.y,toX:t.x,toY:t.y,damage:0,burst:'betray'});
   },
 });

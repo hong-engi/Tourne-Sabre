@@ -1487,20 +1487,19 @@ function install(EnemyArena, ctx) {
         const whirling=orb<0&&mod.own.headwindReflect&&blade==='main'&&poses.some(q=>q.skillState&&q.skillState.whirl);
         const windbreak=orb<0&&mod.own.windbreakSpin&&blade==='main'&&poses.some(q=>q.skillState&&q.skillState.fast);
         const twinParry=orb<0&&mod.own.twinBladeParry&&blade.split('/').pop()==='twin';
-        if (orb<0&&!whirling&&!windbreak&&!twinParry&&!mod.parry&&!mod.own.shards&&!mod.own.reflexSplit&&!this.projectiles.some(s=>s.owner==='enemy'&&(s.swattable||s.batable)&&s.until>now)) continue;
+        if (orb<0&&!whirling&&!windbreak&&!twinParry&&!mod.parry&&!mod.own.shards&&!mod.own.reflexSplit&&!this.projectiles.some(s=>s.owner==='enemy'&&s.swattable&&s.until>now)) continue;
         for (const s of this.projectiles) {
           if (s.owner!=='enemy' || s.until<=now) continue;
           const weapon=shotBladePose(s),sr=weapon?Math.hypot(weapon.length,weapon.width)/2:s.r||0;
           if (s.x+sr<minX||s.x-sr>maxX||s.y+sr<minY||s.y-sr>maxY) continue;
           const sturdy=s.unblockable || s.kind==='spitRed' || s.kind==='sickle' || s.kind==='wheel' || s.sourceType==='spitter:shot';
           const veilClear=mod.own.veilShotClear&&state.sk&&state.sk.veilUntil>now;
-          if (orb<0&&!whirling&&!windbreak&&!veilClear&&!twinParry&&!mod.parry&&!mod.own.shards&&!mod.own.reflexSplit&&!s.swattable&&!s.batable) continue;
+          if (orb<0&&!whirling&&!windbreak&&!veilClear&&!twinParry&&!mod.parry&&!mod.own.shards&&!mod.own.reflexSplit&&!s.swattable) continue;
           if (orb>=0&&sturdy) continue;
-          if (orb<0&&sturdy&&!s.batable&&(!mod.own.shards||s.shardedBy===id)) continue;
-          if (orb<0&&!mod.parry&&!s.swattable&&!s.batable&&s.shardedBy===id) continue;
+          if (orb<0&&sturdy&&(!mod.own.shards||s.shardedBy===id)) continue;
+          if (orb<0&&!mod.parry&&!s.swattable&&s.shardedBy===id) continue;
           const hitShot=weapons.some(pose=>playerWeaponHitsShot(pose,s,weapon));
           if (!hitShot) continue;
-          if (s.batable) {this.batShot(s,id,player,base,now);continue;}
           if (orb>=0) {
             this.swatShot(s,id,player,mod,base,now);
             if (mod.own.reflectOrbs&&mod.parry&&s.owner==='player') s.damage=Math.round(s.damage*(1+V.reflectOrbs.bonusPower));
@@ -1511,7 +1510,7 @@ function install(EnemyArena, ctx) {
           if (twinParry&&!sturdy) {
             const v=V.twinBladeParry,flags=this.sk(state).flags;
             this.reward(id).hits.push({id:s.id,x:s.x,y:s.y,damage:0,deflect:true});
-            this.reflectShot(s,id,now,mod,{vx:-s.vx*v.speedScale,vy:-s.vy*v.speedScale,damage:Math.max(1,Math.round(base*v.reflectPower)),until:now+v.flightMs,hitIds:[],crit:!!mod.own.deadlyReflect,returnAt:0,land:null,homing:0,pierce:false,batable:false,swattable:false});
+            this.reflectShot(s,id,now,mod,{vx:-s.vx*v.speedScale,vy:-s.vy*v.speedScale,damage:Math.max(1,Math.round(base*v.reflectPower)),until:now+v.flightMs,hitIds:[],crit:!!mod.own.deadlyReflect,returnAt:0,land:null,homing:0,pierce:false,swattable:false});
             flags.twinExtend=Math.min(v.maxExtendMs,(flags.twinExtend||0)+v.extendMs);
             continue;
           }

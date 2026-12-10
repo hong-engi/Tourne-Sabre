@@ -6,7 +6,7 @@ const near=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const H=p=>p.hpmax||100;
 const SERVER_KEYS=['breakHits','guardBrokenUntil','guardBrokenAt','clashUntil','clashCd','clashBy','bossStaggerUntil','bossStaggerAt','bossStaggerCd','bossStaggerProcs','superconductUntil','superconductContactUntil','overloadCd','meltCd','triElemCd','silenceCd','cutCd','baitCd','trapRootCd','decoyBackfireAt','stolenBy','stolenUntil','confuseUntil','confuseAngle'];
 const SUMMONERS=new Set(['brood','herald','sculptor']);
-const STRUCTURES=new Set(['stake','forgeTurret','pillar','resobell','knot','cannon']);
+const STRUCTURES=new Set(['stake','pillar','resobell','knot','cannon']);
 const STATUS_KEYS=['root','stun','slow','burn','bleed'];
 const foe=e=>e.hp>0&&!e.part;
 const regularFoe=e=>e.hp>0&&!e.tier&&!e.part&&!e.parentId&&!e.fixed&&e.type!=='segment';
@@ -222,7 +222,7 @@ const methods={
     const d=near(t,s)||1;
     s.treason=true;
     Object.assign(s,{owner:'player',sourceId:id,vx:(t.x-s.x)/d*v.speed,vy:(t.y-s.y)/d*v.speed,damage:Math.max(1,Math.round(this.skillBase(owner,mod,this.sk(this.combatState(id,owner.lv||1)),now)*v.power)),
-      until:now+v.flightMs,hitIds:[],crit:!!mod.own.deadlyReflect,returnAt:0,land:null,homing:0,pierce:false,batable:false,swattable:false});
+      until:now+v.flightMs,hitIds:[],crit:!!mod.own.deadlyReflect,returnAt:0,land:null,homing:0,pierce:false,swattable:false});
     this.reward(id).hits.push({id:s.id,x:s.x,y:s.y,damage:0,deflect:true});
   },
   // 지뢰 해체반: a main-sword touch on an enemy trap or round zone turns it into my mine.

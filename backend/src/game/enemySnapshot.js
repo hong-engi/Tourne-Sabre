@@ -5,7 +5,7 @@ const {attackRange}=require('./variants');
 // AI bookkeeping the client never reads (timers, internal targets, movement
 // parts). It stays on the server so each 20Hz state stays small; telegraphs
 // and shot paths are drawn by the client from phase/aim and velocity.
-const SERVER_ONLY=new Set(['fieldEventId','stuckAt','detourUntil','detourDir','detourX','detourY','hammerStreak','rushFodder','convoy','shellShot','waveCast','thrustStart','saintDashHits','saintDashLeft','ventHazard','ventFrom','ventSweep','sparkAt','slagAt','mortarReady','eruptReady','hugSince','shockReady','secondPathAt','knotAngle','bossEgg','burnBy','burnDamage','burnTick','name','level','xp','power','contact','seed','path','leapFromX','leapFromY','phaseUntil','nextAttack','speedScale','nextShot','moveVx','moveVy','pushVx','pushVy',
+const SERVER_ONLY=new Set(['fieldEventId','stuckAt','detourUntil','detourDir','detourX','detourY','hammerStreak','rushFodder','convoy','shellShot','waveCast','thrustStart','saintDashHits','saintDashLeft','sparkAt','mortarReady','eruptReady','hugSince','shockReady','secondPathAt','knotAngle','bossEgg','burnBy','burnDamage','burnTick','name','level','xp','power','contact','seed','path','leapFromX','leapFromY','phaseUntil','nextAttack','speedScale','nextShot','moveVx','moveVy','pushVx','pushVy',
   'thrustDual','saintResumeSpin','guardPursuitLength','pursuitReadyAt',
   'staggerUntil','iceBreak','needleFocusStacks','twinHit','basicSwordRecoilUntil','reverseKnock','reverseStunUntil','weightReadyAt','hopVx','hopVy','nextHop','recoveringMovement','chargeElapsed','chargeFromX','chargeFromY','ramp','leapToX','leapToY','fieldSlowed',
   'leapStart','tpAt','pulseAt','motherId','hatchAt','keepAfterParent','dashX','dashY','spiralR','fullHp','coreContact','trailAt','trailX','trailY','trailHoldUntil','buildX','buildY',
@@ -15,7 +15,9 @@ const SERVER_ONLY=new Set(['fieldEventId','stuckAt','detourUntil','detourDir','d
   'eggPoints','seedHeading','seedVolleyAt','eggDropAt','stakePoints','slamPoint','roleSwapAt','coreUntil','dashEndAt','guardDisabledUntil','maskDashTargets','maskDashAt','maskDashWarnUntil','maskDashUntil','maskSwapSince','maskSwapRoll','maskSwapLowHp','maskSwapUntil',
   'decoyExpireAt','bellExpireAt','blastPoints','drumPoints','patternFireAt','dropPoints','sutureReady','frostTrailAt',
   'gravStage','gravAt','gravBlastAt','gravX','gravY',
-  'sutureDamage','sutureHits','featherSecondWarnAt','featherIndices','secondNoteAngle','turretWarnAt','enragePattern','ventSideHazards']);
+  'sutureDamage','sutureHits','featherSecondWarnAt','featherIndices','secondNoteAngle','turretWarnAt','enragePattern',
+  'forgeAct','forgeCd','forgeLast','beamHazard','beamSecond','beamLocked','lockLeft','chargeLeft','chargeSecond','chargeV','chargeStep','chargeHazard','chargePrevX','chargePrevY','trailLeft','ventHazards','purgeSweep','shotAngle',
+  'scrapWindupAt','isSplit','shotPlans','bankHitId','bankAngle','bankObsId','bankObsAt','splitStreak']);
 // Two decimals are plenty on screen and halve the size of every float.
 const wire=v=>typeof v==='number'&&!Number.isInteger(v)?Math.round(v*100)/100:v;
 const wireMotion=new WeakMap();

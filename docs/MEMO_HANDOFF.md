@@ -2,7 +2,7 @@
 
 Lab 몬스터 메모와 플레이 메모를 세션별로 나눈 목록이다. 새 세션은 맡은 묶음만 읽고 진행한다. 원문은 `ENEMY_NOTES.json`(몬스터 id가 키)과 `backend/logs/play/memos.jsonl`에 있으며, 이 문서와 다르면 원문이 우선이다. 처리·삭제 규칙은 [MEMO.md](MEMO.md)를 따른다.
 
-- 코드를 고치는 묶음(B, D)은 한 번에 하나씩 진행한다. 같은 파일을 고칠 가능성이 높다. C의 프롬프트 준비는 병행할 수 있다.
+- 코드를 고치는 묶음(B, D)은 한 번에 하나씩 진행한다. 같은 파일을 고칠 가능성이 높다.
 - 한 메모가 두 묶음에 걸치면 모든 부분이 끝날 때까지 원문을 지우지 않는다.
 - 끝난 항목은 이 문서에서 지운다. 모두 끝나면 문서와 [목록](README.md)의 링크를 지운다.
 
@@ -15,24 +15,6 @@ Lab 몬스터 메모와 플레이 메모를 세션별로 나눈 목록이다. �
 - **진자 파수병 `pendulum`**: 720. 연결할 때 `mapdraw.js`의 `drawSlashScar`를 대체한다.
 - **거울 결투가 `duelist`**: 721~724.
 - **시계탑 대심판관 `clockJudge`**: 725~727. 연결할 때 받은 그림에서 몸 중심을 직접 재고 `mapdraw.js`의 대심판관 위치 보정(`judge`)을 그 좌표로 바꾼다.
-
-## C. Gemini 재설계
-
-[Gemini 전달 절차](GEMINI_PROMPT.md)를 따른다. 용광로 스테이지는 개별 몬스터가 아니라 전체를 함께 설계한다.
-
-프롬프트와 첨부는 `output/gemini/forge-stage/`에 준비했다(2026-12-10). 1번의 답을 받은 뒤 2·3번을 보낸다. 4번(화로 도롱뇽)은 적용을 마쳤다. 코드가 바뀌면 `node output/gemini/forge-stage/build.js`로 첨부를 다시 만든다.
-
-진행 상태(2026-12-10): 세 답을 `output/gemini/forge-stage/`의 `stage-answer.md`, `forge-answer.md`, `scrapper-answer.md`에 저장했다.
-
-- **1단계(벽, 기존 적 조정, 고철 포격장)**: 코드를 넣었고 문법 검사와 프런트 빌드를 통과했다. 테스트와 플레이 확인은 하지 않았다. `enemies.js`와 `bestiary.js`의 diff 검토, `ENEMIES.md` 갱신, 커밋이 남았다.
-- **2단계(용광로 대포)**: 시작 전. `batable`, `batShot`, `SLAG_BAT_*`, `slagHitsForge`도 이때 지운다. `once: true` 지원, 움직이는 장판의 전송, 클라이언트가 쓰는 `forge`의 phase 이름(`vent`, `cooled`)은 확인하지 않았다.
-- **3단계(고철 포수)**: 시작 전. 벽 함수는 초안 대신 1단계의 `currentObstacles`, `traceBouncePath`를 쓴다. 초안의 `staggerUntil`은 적의 경직 시간과 겹치므로 이름을 바꾼다. 예고선에는 `fixedLength: true`가 필요하다(거대 개체의 길이 배율).
-- 광란·거대 배율과 속성 치환은 `addHazard`, `addShot`, `variants.js`가 처리하므로 초안의 곱셈을 뺀다. AI가 따로 둔 타이머는 자동으로 줄지 않는다.
-- 설계와 다른 점: 플레이어 투사체는 기둥을 통과한다. 냉각은 `smith` 1.4초, `valveKnight` 1.7초로 정했다.
-
-- **용광로 대포 `forge`**: 전면 재설계한다. 문제는 지나치게 쉬운 난이도다.
-- **고철 포격장 `scrapCaptain`**: 이 스테이지 전체를 재설계해 달라는 메모다. “칼로 되칠 수 있는 것”을 바꾸라는 재촉도 있어 재설계 전에 먼저 처리할 수 있다.
-- **고철 포수 `scrapper`**: 재설계한다. 지금은 벽이 너무 적으므로 스테이지에 벽을 많이 추가한다.
 
 ## D. 사용자와 함께 정할 것
 

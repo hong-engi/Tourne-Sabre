@@ -323,15 +323,15 @@ test('a PvE boss closes the field into a ring that holds enemies until the boss 
   boss.hp=0;a.step([p],205100);
   assert.equal(a.bossRing,null);assert.equal(a.state(205100).bossRing,undefined);
 });
-test('the forge publishes its vent as a hazard without leaking the internal field',()=>{
+test('the forge publishes its steam cones as hazards without leaking the internal field',()=>{
   const a=quiet(),p=player();
   const forge=a.spawn(p,'forge',1000,{x:220,y:0});
   forge.hp=forge.hpmax*.4;
   Object.assign(forge,{phase:'hunt',heat:3,nextAttack:0});
   a.step([p],1050);
-  assert.ok(forge.ventHazard);
-  assert.ok(a.state(1050).hazards.some(h=>h.id===forge.ventHazard.id));
-  assert.ok(!Object.hasOwn(a.snapshot(1050).find(e=>e.id===forge.id),'ventHazard'));
+  assert.equal(forge.ventHazards.length,4);
+  assert.ok(forge.ventHazards.every(v=>a.state(1050).hazards.some(h=>h.id===v.hazard.id)));
+  assert.ok(!Object.hasOwn(a.snapshot(1050).find(e=>e.id===forge.id),'ventHazards'));
 });
 
 test('a guarded valve knight only takes sword damage from the open side',()=>{

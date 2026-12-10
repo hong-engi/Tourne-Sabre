@@ -98,7 +98,7 @@ const methods={
   batch30Reflect(s,id,base,now,mod){
     const v=V.headwindReflect;
     this.reward(id).hits.push({id:s.id,x:s.x,y:s.y,damage:0,deflect:true});
-    this.reflectShot(s,id,now,mod,{vx:-s.vx*v.speed,vy:-s.vy*v.speed,damage:Math.max(1,Math.round(base*v.power)),until:now+v.flightMs,hitIds:[],crit:!!mod?.own.deadlyReflect,returnAt:0,land:null,homing:0,pierce:false,batable:false,swattable:false});
+    this.reflectShot(s,id,now,mod,{vx:-s.vx*v.speed,vy:-s.vy*v.speed,damage:Math.max(1,Math.round(base*v.power)),until:now+v.flightMs,hitIds:[],crit:!!mod?.own.deadlyReflect,returnAt:0,land:null,homing:0,pierce:false,swattable:false});
   },
   batch30Cross(id,player,state,mod,at,now){
     const v=V.eraOfCross,sk=this.sk(state);

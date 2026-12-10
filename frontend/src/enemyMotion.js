@@ -127,7 +127,7 @@ function frameFor(e,art,spec,time,now,reduced,offset){
       return ph==='windup'?0:aa<165?1:2;
     case 'mortarHermitWalk':case 'sculptorWalk':return loop([0,1],120);
     case 'duelistWalk':return loop([0,1,2,3],spec.duration/spec.frames);
-    case 'forgeTurret':case 'cannon':
+    case 'cannon':
       if(aa>=80&&aa<185)return 2;
       if(aa>=185&&aa<300)return reduced?0:3;
       return e.bodyWindupUntil>now?1:0;
@@ -288,6 +288,8 @@ function frameFor(e,art,spec,time,now,reduced,offset){
     case 'forge':
       if(acted&&aa<180)return 2;
       if(ph==='windup'||ph==='vent')return 1;
+      if(ph==='charge')return walk(130);
+      if(ph==='bump')return 2;
       return walk(moving?240:380);
     case 'lancer':return ph==='dash'?loop([1,3],80):null;
     case 'crab':

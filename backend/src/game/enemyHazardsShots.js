@@ -1,6 +1,5 @@
 const {AUGMENT_VALS,modifiers}=require('../../../frontend/src/gameRules');
 const V=AUGMENT_VALS;
-const bestiary=require('./bestiary');
 const {VARIANTS,attackRange}=require('./variants');
 const geometry=require('../../../frontend/src/hazardGeometry');
 const {firstCircleHit,playerHurtbox,circleTouchesBox,firstCircleBoxHit}=require('../../../frontend/src/arenaGeometry');
@@ -10,7 +9,6 @@ const {bladeHazardType,hazardBladePose,shotBladePose,bladeTouches,bladeTouchesBo
 const AOE_BURST_MS=300;
 // Scrap roller wheels leave a burning strip along each finished pass.
 const WHEEL_STRIP_MS=3000,WHEEL_STRIP_WIDTH=52,WHEEL_STRIP_TICK=3,WHEEL_STRIP_MIN=40;
-const SLAG_BAT_SPEED=640,SLAG_BAT_POWER=2,SLAG_BAT_MS=1400;
 const WHEEL_SLOW_MS=1500,WHEEL_SLOW_FACTOR=.6;
 function hazardBladeSweep(hazard,from,to) {
   const duration=Math.max(1,hazard.until-hazard.armAt);
@@ -51,7 +49,7 @@ function install(EnemyArena, ctx) {
         }
         if (replacesElement) {
           hazard.style=ELEMENTAL_HAZARD_STYLE[element];
-          if (hazard.fire&&(hazard.art==='forgeFlame'||hazard.art==='flameJet')) delete hazard.art;
+          if (hazard.fire&&(hazard.art==='forgeFlame'||hazard.art==='flameJet')) {delete hazard.art;if (hazard.fx==='forgeFlameBand') delete hazard.fx;}
           if (hazard.frost&&hazard.effect==='slow') {delete hazard.effect;delete hazard.force;}
           delete hazard.dot;
           delete hazard.fire;
@@ -68,8 +66,9 @@ function install(EnemyArena, ctx) {
       }
       this.hazards.push(hazard);return hazard;
     },
-    addCombatEffect(e,art,now,duration,{x=e.x,y=e.y,r=e.r,angle}={}){
-      this.addHazard(e,{kind:'visual',x,y,r,angle,art,armAt:now,until:now+duration});
+    // A delayed visual is a future-armed hazard, so cancelHazards drops it together with the attack it belongs to.
+    addCombatEffect(e,art,now,duration,{x=e.x,y=e.y,r=e.r,angle,delay=0}={}){
+      this.addHazard(e,{kind:'visual',x,y,r,angle,art,armAt:now+delay,until:now+delay+duration});
     },
     hazardCount(sourceId){return this.hazards.filter(h=>h.sourceId===sourceId&&h.damage>0).length;},
     // Drop a source's hazards that have not fired yet (or those matching `which`).
@@ -331,14 +330,22 @@ function install(EnemyArena, ctx) {
         shot.until=0;
       } else {shot.x+=dx;shot.y+=dy;}
     },
-    // The forge's scrap shot: any sword sends it flying away from the player,
-    // no augment needed. It then hits enemies for two sword hits.
-    batShot(s,id,origin,base,now) {
-      this.reward(id).hits.push({id:s.id,x:s.x,y:s.y,damage:0,deflect:true});
-      const p=this.playerInfo.get(id),st=this.attackState.get(id),mod=p&&modifiers(p.augments);
-      if (mod&&st) this.onResolveBlock(id,this.sk(st),mod,now);
-      const dx=s.x-origin.x,dy=s.y-origin.y,d=Math.hypot(dx,dy)||1;
-      this.reflectShot(s,id,now,mod,{vx:dx/d*SLAG_BAT_SPEED,vy:dy/d*SLAG_BAT_SPEED,damage:Math.round(base*SLAG_BAT_POWER),until:now+SLAG_BAT_MS,hitIds:[],batable:false});
+    // Lava left where a shot bounces. Optional limits: `lavaBouncesLeft` (only the first bounces leave lava), a gap in
+    // time and distance from the shot's previous lava, and a per-source cap on live pools with the same `tag`.
+    bounceLavaAt(s,c,now) {
+      const L=s.bounceLava,left=s.lavaBouncesLeft;
+      if (left!==undefined) s.lavaBouncesLeft=left-1;
+      if (left!==undefined&&left<=0) return;
+      if (L.debounceMs&&s.lastLavaAt!==undefined&&now-s.lastLavaAt<L.debounceMs) return;
+      if (L.minDist&&s.lastLavaX!==undefined&&Math.hypot(c.x-s.lastLavaX,c.y-s.lastLavaY)<L.minDist) return;
+      const src=this.shotSource(s);
+      if (L.tag&&L.cap) {
+        const own=this.hazards.filter(h=>h.sourceId===src.id&&h.groundTag===L.tag&&h.until>now).sort((a,b)=>a.born-b.born);
+        while (own.length>=L.cap) own.shift().until=0;
+      }
+      this.addHazard(src,{kind:'circle',x:c.x,y:c.y,r:L.r,armAt:now+L.arm,until:now+L.arm+L.last,damage:L.damage,tick:true,tickMs:400,fire:true,
+        ...(L.tag?{groundTag:L.tag}:{})});
+      s.lastLavaAt=now;s.lastLavaX=c.x;s.lastLavaY=c.y;
     },
     // An enemy shot stopped by the player: 반사 sends it back, otherwise it is gone.
     swatShot(s,id,origin,mod,base,now,normal) {
@@ -347,12 +354,6 @@ function install(EnemyArena, ctx) {
       const st=this.attackState.get(id);
       if (st) this.onResolveBlock(id,this.sk(st),mod,now);
       s.crit=!!mod.own.deadlyReflect;
-      if (s.batted) {
-        // A batted wheel flies away from the player, whatever the blade's spin.
-        const dx=s.x-origin.x,dy=s.y-origin.y,d=Math.hypot(dx,dy)||1;
-        this.reflectShot(s,id,now,mod,{vx:dx/d*V.parry.batSpeed,vy:dy/d*V.parry.batSpeed,damage:Math.round(base*V.parry.power),until:now+V.parry.batMs,hitIds:[],batted:false});
-        return;
-      }
       let vx=-s.vx,vy=-s.vy;
       if (normal) {const dot=s.vx*normal.x+s.vy*normal.y;vx=s.vx-2*dot*normal.x;vy=s.vy-2*dot*normal.y;}
       this.reflectShot(s,id,now,mod,{vx:vx*V.parry.speed,vy:vy*V.parry.speed,damage:Math.round(base*V.parry.power),until:now+V.parry.flightMs,hitIds:[]});
@@ -481,10 +482,7 @@ function install(EnemyArena, ctx) {
             s.hitIds=[];
             if (wallRule.wheel) {this.wheelStrip(s,now,c);s.passX=c.x;s.passY=c.y;continue;}
             s.bouncesLeft--;
-            if (s.bounceLava) {
-              const L=s.bounceLava;
-              this.addHazard(this.shotSource(s),{kind:'circle',x:c.x,y:c.y,r:L.r,armAt:now+L.arm,until:now+L.arm+L.last,damage:L.damage,tick:true,tickMs:400,fire:true});
-            }
+            if (s.bounceLava) this.bounceLavaAt(s,c,now);
           }
           if (s.until===0) continue;
         } else {s.x+=s.vx*dt*slow;s.y+=s.vy*dt*slow;}
@@ -594,10 +592,6 @@ function install(EnemyArena, ctx) {
             const critical=crit&&!crit.own.steadyDeal;
             this.damageEnemy(e,critical?Math.round(s.damage*crit.critDamage):s.damage,s.sourceId,
               {impactX:s.vx,impactY:s.vy,critRolled:!!critical,flags:critical?{deflect:true,crit:true}:{deflect:true}},now);
-            if (s.kind==='slag') {
-              if(e.type==='forge')this.addCombatEffect(e,'forgeSlagImpact',now,240,{x:s.x,y:s.y,r:42});
-              if(e.hp>0)bestiary.slagHitsForge(e,now);
-            }
           }
           if (s.aimedParry&&s.hitIds.length>=s.aimedParry) s.until=0;
         }
@@ -628,7 +622,7 @@ function install(EnemyArena, ctx) {
       if (length<WHEEL_STRIP_MIN) return;
       const src=this.shotSource(s);
       this.addHazard(src,{kind:'line',x:s.passX,y:s.passY,angle:Math.atan2(dy,dx),length,width:WHEEL_STRIP_WIDTH,armAt:now,until:now+WHEEL_STRIP_MS,
-        damage:this.outgoing(src,WHEEL_STRIP_TICK*(src.power||1),now),tick:true,tickMs:400,dot:true,fire:true,art:'forgeFlame',fixedLength:true});
+        damage:this.outgoing(src,WHEEL_STRIP_TICK*(src.power||1),now),tick:true,tickMs:400,dot:true,fire:true,art:'forgeFlame',fx:'forgeFlameBand',fixedLength:true});
     },
   });
 }

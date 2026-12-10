@@ -83,7 +83,6 @@ import magnetSlamUrl from './assets/pixel/enemies/611-magnet-slam.png';
 import sporeShepherdThrowUrl from './assets/pixel/enemies/612-spore-shepherd-throw.png';
 import gateMarshalMaceUrl from './assets/pixel/enemies/613-gate-marshal-mace.png';
 import mortarHermitWalkUrl from './assets/pixel/enemies/614-mortar-hermit-walk.png';
-import forgeTurretUrl from './assets/pixel/enemies/615-forge-turret-recoil-redraw.png';
 import cannonUrl from './assets/pixel/enemies/616-cannon-recoil-redraw.png';
 import railRavagerUrl from './assets/pixel/enemies/617-rail-ravager-crawl.png';
 import bladedancerUnarmedUrl from './assets/pixel/enemies/618-bladedancer-unarmed.png';
@@ -106,7 +105,6 @@ export const enemySheetArt={
   sporeShepherdThrow: {url:sporeShepherdThrowUrl,frames:3,duration:330,mode:'once'},
   gateMarshalMace: {url:gateMarshalMaceUrl,frames:2,duration:360,mode:'once'},
   mortarHermitWalk: {url:mortarHermitWalkUrl,frames:2,duration:240,mode:'loop'},
-  forgeTurret: {url:forgeTurretUrl,frames:4,duration:320,mode:'once'},
   cannon: {url:cannonUrl,frames:4,duration:320,mode:'once'},
   railRavager: {url:railRavagerUrl,frames:3,duration:360,mode:'loop'},
   bladedancerUnarmed: {url:bladedancerUnarmedUrl,frames:1,duration:0,mode:'static'},
