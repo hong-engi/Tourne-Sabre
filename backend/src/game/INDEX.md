@@ -5,6 +5,7 @@
 
 | 파일 | 줄 | 역할 | 주요 심볼 |
 |---|---|---|---|
+| [arenaWalls.js](arenaWalls.js) | 212 | EnemyArena 보스 전장 벽·기둥과 반사탄 충돌 | `install` `BOSS_RING_R` `BOSS_RING_SHRINK_MS` |
 | [augmentProgress.js](augmentProgress.js) | 44 | 증강별 누적 진행도(스택·타이머) 수치 계산 | `augmentProgress` |
 | [batch17.js](batch17.js) | 321 | 증강 17차 서버 구현(HP 교환·디스코볼·거대 바위 등) | `install` `batch17Periodic` `batch17Tick` `batch17Strike` `godParryReady` `godParryHit` `batch17Cast` `batch17Kill` `goldSupremacyBonus` `batch17Damage` `gemRoll` `goldenGem` … |
 | [batch18.js](batch18.js) | 311 | 증강 18차 서버 구현(존 생성·넉백·주변 공격 등) | `install` `batch18Periodic` `batch18Tick` `batch18Cast` `scarecrowLure` `batch18Incoming` `dimBlast` `trojanSpawn` `batch18Status` `anvilFor` `vendingCan` `bowlingContact` … |
@@ -32,7 +33,11 @@
 | [contracts.js](contracts.js) | 27 | 계약판 계약의 전투 효과 수치와 판정(맺음 여부, 강철 갑옷 부여) | `CONTRACT_FX` `hasContract` `anyContract` `addPlate` |
 | [cooldownSync.js](cooldownSync.js) | 249 | 서버 스킬·주문·버스트 쿨타임 단일 갱신, 가속 하한선 계산, 거절 동기화·로깅 | `isQwerSkill` `findDef` `skillCooldownMs` `effectiveAccelRate` `computeCooldownGap` `serverCooldownRemaining` `refillChargesFromTimeline` `shaveServerCooldown` `resetServerCooldown` `applyServerRefunds` `rejectCast` |
 | [dpsPractice.js](dpsPractice.js) | 146 | 실전 DPS 실험의 사전 증강 선택, 예열·측정 구간, 피해 로그 | `create` `completePick` `start` `update` `canFight` `add` `finish` `snapshot` |
-| [enemies.js](enemies.js) | 4711 | EnemyArena 핵심: 적 스폰·이동·피해 공유 시스템 | `EnemyArena` `SERVER_ONLY` `swordHits` `REWIND_MS` `TYPES` `threatScale` `spawnPlan` `BLADE_POWER` `TUNING` `DASH_PHASES` `constructor` `recordPoses` … |
+| [enemies.js](enemies.js) | 872 | EnemyArena 본체: 공통 상수·틱 진행, 분리된 모듈 설치 | `EnemyArena` `SERVER_ONLY` `swordHits` `REWIND_MS` `TYPES` `threatScale` `spawnPlan` `BLADE_POWER` `TUNING` `DASH_PHASES` `constructor` `recordPoses` … |
+| [enemyCombat.js](enemyCombat.js) | 1879 | EnemyArena 전투 판정: 피해·처치·스킬·주문 | `install` `orbIndex` `BLADE_POWER` |
+| [enemyHazardsShots.js](enemyHazardsShots.js) | 636 | EnemyArena 장판·투사체·상태 이상 | `install` `hazardBladeSweep` |
+| [enemySnapshot.js](enemySnapshot.js) | 265 | EnemyArena 상태 직렬화와 전송용 스냅샷 | `install` `SERVER_ONLY` `wire` `compactObj` `zoneLook` |
+| [enemySpawning.js](enemySpawning.js) | 922 | EnemyArena 스폰·위협도·조향·웨이브·오브 | `install` `expectedPveLevel` `threatScale` `enemyXp` `spawnPlan` `pveRegularXpScale` `REGULAR_DAMAGE` `LOBBY_MAX_ENEMIES` `LOBBY_SWORD_HP_RATE` `LEASH_FROM` `LEASH_TO` `LEASH_SPREAD` … |
 | [gameplayTransport.js](gameplayTransport.js) | 305 | 서버 소켓과 솔로 Worker가 공유하는 전투 명령 처리 | `attachGameplay` `debugBoss` |
 | [lab.js](lab.js) | 749 | 도감용 적 시뮬 아레나, 메모·피드백·아이디어 파일 입출력 | `readIconBadges` `writeIconBadge` `ICON_BADGES_FILE` `writeName` `writeDescription` `writeBossPattern` `readCoeffs` `writeCoeff` `writeEnemyStat` `readVariantStats` `writeVariantStat` `readPlayerStats` … |
 | [lateBossCombat.js](lateBossCombat.js) | 510 | 후반 보스 공격 패턴과 부위(파츠) 추적 처리 | `createLateBossCombat` `followLateBossPart` `interruptSuture` `onLateBossPartKilled` |
