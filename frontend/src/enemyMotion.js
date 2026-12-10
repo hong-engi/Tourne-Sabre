@@ -44,7 +44,7 @@ const SLAMMERS=new Set(['bell','magnet','rubbleGuard','gateMarshal','skeleton','
   'gatekeeper','smith','knotstump','echoDrummer','clockJudge','pendulum','brood','sculptor','gardener','warden',
   'mortarHermit','bogroot','rootBinder','sporeShepherd','maestro','crab']);
 // Windups that lift the body before the blow lands.
-const LIFTERS=new Set(['rubbleGuard','gateMarshal','scrapCaptain','windCaller','gatekeeper','clockJudge','magnet','bell','valveKnight']);
+const LIFTERS=new Set(['rubbleGuard','gateMarshal','scrapCaptain','windCaller','gatekeeper','magnet','bell','valveKnight']);
 // Windups that tremble while charging.
 const SHAKERS=new Set(['charger','leech','chick','ventKeeper','clockhand','railRavager','knotstump','railCrawler','sabreSentinel','pendulum']);
 // Fast moves that leave dust while they run and burst it where they start.
@@ -89,7 +89,14 @@ function sheetKey(e,art,now){
       break;
     case 'duelist':
       if(ph==='hunt'&&isWalking(e))return 'duelistWalk';
+      if(ph==='dash')return 'duelistDash';
+      if(ph==='windup'||ph==='recover')return e.tech===1?'duelistDash':e.tech===2?'duelistWave':'duelistSlash';
       break;
+    case 'clockJudge':
+      // The server flips `pattern` at the strike, so windup reads the next attack and the rest the last one.
+      if(ph==='windup')return e.pattern===1?'clockJudgeShockwave':'clockJudgeThrust';
+      if(ph==='active'||ph==='recover')return e.pattern===1?'clockJudgeThrust':'clockJudgeShockwave';
+      return 'clockJudgeWalk';
     default:break;
   }
   return art;
@@ -126,7 +133,27 @@ function frameFor(e,art,spec,time,now,reduced,offset){
     case 'sporeShepherdThrow':
       return ph==='windup'?0:aa<165?1:2;
     case 'mortarHermitWalk':case 'sculptorWalk':return loop([0,1],120);
-    case 'duelistWalk':return loop([0,1,2,3],spec.duration/spec.frames);
+    case 'duelistWalk':return loop([0,1,2,3,4,5,6,7],spec.duration/spec.frames);
+    case 'duelistSlash':
+      if(ph==='windup')return pa<220?0:1;
+      return pa<70?2:pa<300?3:pa<470?4:5;
+    case 'duelistDash':
+      if(ph==='windup')return pa<470?0:1;
+      if(ph==='dash')return pa<70?1:2;
+      return 3;
+    case 'duelistWave':
+      if(ph==='windup')return pa<220?0:1;
+      return pa<300?2:3;
+    case 'clockJudgeWalk':return moving?loop([0,1,2,3,4,5],spec.duration/spec.frames):2;
+    case 'clockJudgeThrust':
+      if(ph==='windup')return pa<130?0:1;
+      // Frames 2-3 have no sword: the giant thrust blade is drawn separately.
+      if(ph==='active')return pa<120?2:3;
+      return pa<350?4:5;
+    case 'clockJudgeShockwave':
+      if(ph==='windup')return pa<200?0:pa<420?1:2;
+      if(ph==='active')return 3;
+      return pa<450?4:5;
     case 'cannon':
       if(aa>=80&&aa<185)return 2;
       if(aa>=185&&aa<300)return reduced?0:3;

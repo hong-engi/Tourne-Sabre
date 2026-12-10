@@ -29,7 +29,10 @@ import snailUrl from './assets/pixel/enemies/163-snail-sprite-animation.png';
 import maskerUrl from './assets/pixel/enemies/164-masker-sprite-animation.png';
 import wardenUrl from './assets/pixel/enemies/165-warden-sprite-animation.png';
 import duelistUrl from './assets/pixel/enemies/166-duelist-sprite-animation.png';
-import duelistWalkUrl from './assets/pixel/enemies/690-duelist-walk-proportions.png';
+import duelistWalkUrl from './assets/pixel/enemies/724-duelist-walk-8f.png';
+import duelistSlashUrl from './assets/pixel/enemies/721-duelist-slash.png';
+import duelistDashUrl from './assets/pixel/enemies/722-duelist-dash.png';
+import duelistWaveUrl from './assets/pixel/enemies/723-duelist-triple-wave.png';
 import alchemistUrl from './assets/pixel/enemies/167-alchemist-sprite-animation.png';
 import gatekeeperUrl from './assets/pixel/enemies/168-gatekeeper-sprite-animation.png';
 import gatekeeperBUrl from './assets/pixel/enemies/169-gatekeeper-b-sprite-animation.png';
@@ -63,6 +66,9 @@ import clockhandUrl from './assets/pixel/enemies/204-clockhand.png';
 import pendulumAttackUrl from './assets/pixel/enemies/203-pendulum-attack.png';
 import clockhandAttackUrl from './assets/pixel/enemies/204-clockhand-attack.png';
 import clockJudgeUrl from './assets/pixel/enemies/205-elite-clock-judge.png';
+import clockJudgeWalkUrl from './assets/pixel/enemies/725-clock-judge-walk.png';
+import clockJudgeThrustUrl from './assets/pixel/enemies/726-clock-judge-thrust.png';
+import clockJudgeShockwaveUrl from './assets/pixel/enemies/727-clock-judge-shockwave.png';
 import bellowsUrl from './assets/pixel/enemies/206-bellows.png';
 import valveKnightUrl from './assets/pixel/enemies/207-elite-valve-knight.png';
 import scrapCaptainUrl from './assets/pixel/enemies/208-elite-scrap-captain.png';
@@ -141,7 +147,11 @@ export const enemySheetArt={
   masker: {url:maskerUrl,frames:3,duration:450,mode:'loop'},
   warden: {url:wardenUrl,frames:3,duration:480,mode:'loop'},
   duelist: {url:duelistUrl,frames:3,duration:390,mode:'loop'},
-  duelistWalk: {url:duelistWalkUrl,frames:4,duration:640,mode:'loop'},
+  duelistWalk: {url:duelistWalkUrl,frames:8,duration:960,mode:'loop'},
+  // sideways: drawn facing right and mirrored when the enemy aims left.
+  duelistSlash: {url:duelistSlashUrl,frames:6,duration:1300,mode:'once',sideways:true},
+  duelistDash: {url:duelistDashUrl,frames:4,duration:1620,mode:'once',sideways:true},
+  duelistWave: {url:duelistWaveUrl,frames:4,duration:1200,mode:'once'},
   alchemist: {url:alchemistUrl,frames:3,duration:480,mode:'loop'},
   gatekeeper: {url:gatekeeperUrl,frames:3,duration:480,mode:'loop'},
   gatekeeperB: {url:gatekeeperBUrl,frames:3,duration:480,mode:'loop'},
@@ -175,6 +185,9 @@ export const enemySheetArt={
   pendulumAttack: {url:pendulumAttackUrl,frames:1,duration:0,mode:'static'},
   clockhandAttack: {url:clockhandAttackUrl,frames:1,duration:0,mode:'static'},
   clockJudge: {url:clockJudgeUrl,frames:1,duration:0,mode:'static'},
+  clockJudgeWalk: {url:clockJudgeWalkUrl,frames:6,duration:900,mode:'loop'},
+  clockJudgeThrust: {url:clockJudgeThrustUrl,frames:6,duration:1700,mode:'once',sideways:true},
+  clockJudgeShockwave: {url:clockJudgeShockwaveUrl,frames:6,duration:2250,mode:'once'},
   bellows: {url:bellowsUrl,frames:1,duration:0,mode:'static'},
   valveKnight: {url:valveKnightUrl,frames:1,duration:0,mode:'static'},
   scrapCaptain: {url:scrapCaptainUrl,frames:1,duration:0,mode:'static'},

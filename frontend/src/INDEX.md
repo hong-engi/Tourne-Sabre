@@ -74,17 +74,17 @@
 | [defenseFx.js](defenseFx.js) | 81 | 방어 스킬 발동·보호막 흡수 계산과 그리기 | `absorbLabDamage` `defenseState` `drawDefenseFx` |
 | [drawActors.js](drawActors.js) | 1206 | 플레이어·검·추가 검·기사 포즈·사망과 부활 연출 그리기 | `DEATH_ANIM_MS` `drawReviveIris` `drawChronoField` `drawGravityField` `trailed` `SKINNED_CUT_LOOKS` `activeSabreSpriteKey` `paintSabre` `paintExtendedSabre` `drawPlayerBladeBounds` `drawSpectralKnight` `knightBodyKey` … |
 | [drawEffects.js](drawEffects.js) | 809 | 바닥·상자·보스 체력바·타격과 처치 피드백 그리기 | `KILL_ORB_HEIGHT` `ORB_ART` `ORB_HEIGHT` `drawAugmentGem` `crystal` `floor` `bossEncounterId` `drawBossIntro` `finePointer` `drawGoldenPointers` `bossBar` `drawHitContacts` … |
-| [drawEnemies.js](drawEnemies.js) | 1052 | 적 몸체·표식·가면과 분열 연출, 스킬 구역 그리기 | `drawSkillZones` `drawEnemy` `warnMissingLook` `paintAfterSpin` `silhouetteTrail` `drawRushTrail` `drawDashTrail` `drawEnemyMarks` `paintEnemyMarks` `drawSaintSwordEffect` `drawPhantomLink` `traceMaskStrand` … |
-| [drawHazards.js](drawHazards.js) | 965 | 장판·전조·서리와 화염 자국·보스 공격 그리기 | `BOMB_RADIUS` `arrowPath` `hazardShape` `HAZARD_IMPACT_START` `drawResonanceRipple` `drawHazards` `paintPixelEffect` |
+| [drawEnemies.js](drawEnemies.js) | 1053 | 적 몸체·표식·가면과 분열 연출, 스킬 구역 그리기 | `drawSkillZones` `drawEnemy` `warnMissingLook` `paintAfterSpin` `silhouetteTrail` `drawRushTrail` `drawDashTrail` `drawEnemyMarks` `paintEnemyMarks` `drawSaintSwordEffect` `drawPhantomLink` `traceMaskStrand` … |
+| [drawHazards.js](drawHazards.js) | 1014 | 장판·전조·서리와 화염 자국·보스 공격 그리기 | `BOMB_RADIUS` `arrowPath` `hazardShape` `HAZARD_IMPACT_START` `drawResonanceRipple` `drawHazards` `paintPixelEffect` |
 | [drawSprites.js](drawSprites.js) | 722 | 스프라이트 캐시, 공유 그리기 상태(drawState), 체력바 공통 함수 | `resetEffects` `resumeEffects` `addEffect` `drawNativeEffectSampleSprite` `loadEffectSampleSprites` `arenaZoom` `sprites` `enemySprites` `getPreparedSprite` `sprite` `spriteSilhouette` `NEON_PAD` … |
-| [drawVariants.js](drawVariants.js) | 832 | 변칙 개체 이펙트, 적 무기·시트 포즈, 투사체 그리기 | `shotTint` `paintEnemyWeapon` `strokeEnemyBladeBounds` `drawOrbitBladeBounds` `paintSaintSword` `paintSpinnerSword` `SPINNER_BLADE` `paintOrb` `HAZARD_TINT` `ELEMENT_TINT` `drawPoisonBubble` `drawShotVariantFx` … |
+| [drawVariants.js](drawVariants.js) | 838 | 변칙 개체 이펙트, 적 무기·시트 포즈, 투사체 그리기 | `shotTint` `paintEnemyWeapon` `strokeEnemyBladeBounds` `drawOrbitBladeBounds` `paintSaintSword` `paintSpinnerSword` `SPINNER_BLADE` `paintOrb` `HAZARD_TINT` `ELEMENT_TINT` `drawPoisonBubble` `drawShotVariantFx` … |
 | [effectAnimation.js](effectAnimation.js) | 18 | 이펙트 스프라이트 프레임 타이밍 계산 | `effectFrame` |
-| [effectArt.js](effectArt.js) | 736 | 전투·스킬 이펙트 이미지 경로 매핑 | `effectArt` |
+| [effectArt.js](effectArt.js) | 754 | 전투·스킬 이펙트 이미지 경로 매핑 | `effectArt` |
 | [effectSamples.js](effectSamples.js) | 84 | Lab 냉기 경로 예제와 잿불 꽃 픽셀 시안 렌더링 | `EFFECT_SAMPLE_SIZE` `EFFECT_SAMPLE_ART` `EFFECT_SAMPLE_GROUPS` `EFFECT_SAMPLES` `drawUpdatedEffectSample` |
-| [enemyArt.js](enemyArt.js) | 167 | 적 스프라이트 생성(코드 그린 마스크 포함) | `NEW_ENEMY_ART` `createEnemySprite` `blob` `grid` `ellipse` `rect` `px` `line` `outline` `proceduralSprite` |
-| [enemyMotion.js](enemyMotion.js) | 481 | 적 상태별 몸 프레임 선택·반동/눌림 동작·이동 먼지·발사 섬광 | `sheetKey` `frameFor` `bodyMotion` `applyBodyMotion` `trackEnemyMotion` `drawEnemyMotionFx` `phaseAge` `isWalking` `WALK` |
-| [enemyNames.js](enemyNames.js) | 133 | 적 한글 이름·요약·변종·보스 패턴 목록 | `ENEMY_NAMES` `ENEMY_SUMMARY` `VARIANTS` `BOSS_PATTERNS` |
-| [enemySheetArt.js](enemySheetArt.js) | 191 | 적 스프라이트 시트 이미지 경로 매핑 | `enemySheetArt` |
+| [enemyArt.js](enemyArt.js) | 166 | 적 스프라이트 생성(코드 그린 마스크 포함) | `NEW_ENEMY_ART` `createEnemySprite` `blob` `grid` `ellipse` `rect` `px` `line` `outline` `proceduralSprite` |
+| [enemyMotion.js](enemyMotion.js) | 510 | 적 상태별 몸 프레임 선택·반동/눌림 동작·이동 먼지·발사 섬광 | `sheetKey` `frameFor` `bodyMotion` `applyBodyMotion` `trackEnemyMotion` `drawEnemyMotionFx` `phaseAge` `isWalking` `WALK` |
+| [enemyNames.js](enemyNames.js) | 132 | 적 한글 이름·요약·변종·보스 패턴 목록 | `ENEMY_NAMES` `ENEMY_SUMMARY` `VARIANTS` `BOSS_PATTERNS` |
+| [enemySheetArt.js](enemySheetArt.js) | 202 | 적 스프라이트 시트 이미지 경로 매핑 | `enemySheetArt` |
 | [enemyThemes.js](enemyThemes.js) | 28 | Lab 몬스터 탭의 보스 중심 테마 묶음 | `ENEMY_THEMES` `themeOf` `themeTitle` `groupEnemies` |
 | [enemyWeaponArt.js](enemyWeaponArt.js) | 24 | 적 무기 이미지와 색조 매핑 | `enemyWeaponArt` |
 | [enemyWeaponBounds.json](enemyWeaponBounds.json) | 11 | 적 무기 스프라이트 충돌·영역 사각형 데이터 |  |
@@ -131,10 +131,10 @@
 | [textbox.js](textbox.js) | 283 | 닉네임 입력창과 하드 모드 설정 저장 | `loadDifficulty` `saveDifficulty` `loadNickname` `saveNickname` `Textbox` |
 | [updates.js](updates.js) | 64 | 새 빌드 감지 후 런 종료 시점 페이지 새로고침 | `newerBuildAvailable` `reloadIfUpdated` `showUpdateBadge` `takeSavedRun` |
 | [variantArt.js](variantArt.js) | 14 | 변칙 개체 아이콘 이미지 매핑 | `variantIconUrls` |
-| [version.js](version.js) | 115 | 마크다운에서 생성한 현재 게임 버전과 출시별 변경 기록 | `RELEASES` `GAME_VERSION` |
+| [version.js](version.js) | 120 | 마크다운에서 생성한 현재 게임 버전과 출시별 변경 기록 | `RELEASES` `GAME_VERSION` |
 | [xpPickups.js](xpPickups.js) | 18 | 경험치 조각·보석 픽업 등급과 이미지 선택 | `XP_CLUSTER_ALT` `XP_PICKUPS` `getXpPickup` |
 
 - **스타일**: `App.css`, `EffectComparison.css`, `EnemyLab.css`, `IconLab.css`, `achievements.css`, `augment-picker.css`, `coins.css`, `currency-exchange.css`, `debug-console.css`, `grant-notice.css`, `index.css`, `meta-tree.css`, `pixel-ui.css`, `skin-carousel.css`
 - **테스트**: `App.test.js`, `AugmentPicker.test.js`, `CodexLab.test.js`, `ControlsTutorial.test.js`, `EnemyLab.test.js`, `Loadout.test.js`, `PauseMemo.test.js`, `SkillBar.test.js`, `TouchControls.test.js`, `bodyPhysics.test.js`, `bossRing.test.js`, `defenseFx.test.js`, `hazardGeometry.test.js`, `input.test.js`, `knockPrediction.test.js`, `levelUpMenu.test.js`, `mapSync.test.js`, `motion.test.js`, `object.test.js`, `physicsLedger.test.js`, `progression.test.js`, `shared-modules.test.js`, `shots.test.js`, `skillZoneFx.test.js`, `skills.test.js`, `updates.test.js`
-- **assets/** (864개): 픽셀 아트 스프라이트·이펙트·아이콘 이미지(가공은 docs/IMAGE_PROCESSING_WORKFLOW.md)
+- **assets/** (887개): 픽셀 아트 스프라이트·이펙트·아이콘 이미지(가공은 docs/IMAGE_PROCESSING_WORKFLOW.md)
 - **fonts/** (4개): Galmuri 픽셀 폰트와 라이선스

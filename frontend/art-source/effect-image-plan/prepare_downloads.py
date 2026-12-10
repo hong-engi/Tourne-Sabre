@@ -23,6 +23,12 @@ DIRECTIONAL_OFFSETS = {
     '332-forge-steam-vent': [-15, -7, 0, -2, -2, 0],
     '347-crab-cannon-muzzle': [-18, -4, 2, 0],
     '351-centipede-glass-volley-flash': [-24, 0, -14, -24],
+    '721-duelist-slash': [-2, 0, -1, -1, -2, 0],
+    '722-duelist-dash': [-2, -1, -1, 1],
+}
+# Sheets of one character share a pitch so switching between them keeps the body size.
+MIN_PITCH = {
+    '725-clock-judge-walk': 10.5, '726-clock-judge-thrust': 10.5, '727-clock-judge-shockwave': 10.5,
 }
 LEFT_ORIGIN_SHEETS = {
     '433-magnet-pull', '437-valve-knight-shield-slam', '438-valve-knight-steam',
@@ -34,6 +40,8 @@ CELL_ANCHOR_SHEETS = {
     '425-augment-soul-bond-tether', '436-hound-bite', '451-augment-heaven-smite-target',
     '452-augment-light-trail-cut', '454-augment-mini-king-dash',
     '700-sword-wall-wind', '701-sword-wall-net',
+    '720-pendulum-scar', '721-duelist-slash', '722-duelist-dash', '723-duelist-triple-wave', '724-duelist-walk-8f',
+    '725-clock-judge-walk', '726-clock-judge-thrust', '727-clock-judge-shockwave',
 }
 # Strips join end to end, so their art reaches both ends of the cell.
 BAND_SHEETS = {
@@ -293,12 +301,12 @@ def finish_animation(id, frames):
         return [{'frames': [1, 2, 3], 'rgb_ceiling': ceiling,
                  'reason': '폭발 뒤에 남은 어두운 원형 바탕을 지워 잔광과 파편만 유지'}]
 
-    if id in {'689-duelist-walk', '690-duelist-walk-proportions'}:
+    if id in {'689-duelist-walk', '690-duelist-walk-proportions', '724-duelist-walk-8f'}:
         upper_body = (0, 0, frames[0].width, 44)
         reference = frames[0].crop(upper_body)
         for frame in frames[1:]:
             frame.paste(reference, upper_body)
-        return [{'frames': [1, 2, 3], 'region': upper_body,
+        return [{'frames': list(range(1, len(frames))), 'region': upper_body,
                  'reason': '보행 중 투구와 몸통을 고정하고 무릎 아래와 옷자락 끝만 움직임'}]
 
     if id == '106-war-banner-wave-animation':
@@ -464,11 +472,41 @@ def received_cells(entry, source):
     return cells, boxes
 
 
+def fit_scar_arc(cell):
+    """Remap the drawn arc onto the 240 degree, 62-83px band that deals damage."""
+    size = cell.width
+    middle = (size - 1) / 2
+    image = np.asarray(cell)
+    ys, xs = np.nonzero(image[:, :, 3])
+    angles = np.abs(np.arctan2(ys - middle, xs - middle))
+    radii = np.hypot(xs - middle, ys - middle)
+    reach = np.percentile(angles, 99.9)
+    body = angles < np.pi / 2
+    inner, outer = np.percentile(radii[body], [1, 99])
+    y, x = np.mgrid[0:size, 0:size].astype(np.float32)
+    angle = np.arctan2(y - middle, x - middle) * reach / np.radians(120)
+    unit = size / 192
+    radius = inner + (np.hypot(x - middle, y - middle) / unit - 62) * (outer - inner) / (83 - 62)
+    map_x = (middle + radius * np.cos(angle)).astype(np.float32)
+    map_y = (middle + radius * np.sin(angle)).astype(np.float32)
+    warped = cv2.remap(image, map_x, map_y, cv2.INTER_NEAREST, borderMode=cv2.BORDER_CONSTANT, borderValue=(0, 0, 0, 0))
+    warped[(np.abs(angle) > np.pi) | (radius < 0)] = 0
+    print('scar arc', round(float(np.degrees(reach)), 1), 'deg, radii', round(inner / unit, 1), round(outer / unit, 1))
+    return Image.fromarray(warped)
+
+
 def received_anchors(entry, cells, boxes):
     bounds = [cell.getbbox() or (0, 0, cell.width, cell.height) for cell in cells]
     centers = [((left+right)/2, (top+bottom)/2) for left, top, right, bottom in bounds]
     width, height = entry['frame_size']
     id = entry['id']
+    if id == '724-duelist-walk-8f':
+        # The head stays still while walking, so it is the anchor for every frame.
+        anchors = []
+        for cell, (_, top, _, bottom) in zip(cells, bounds):
+            head = cell.crop((0, top, cell.width, top + (bottom - top) // 4)).getbbox()
+            anchors.append(((head[0] + head[2]) / 2, top))
+        return anchors, (width / 2, 3)
     if id in CELL_ANCHOR_SHEETS:
         return [(cell.width / 2, cell.height / 2) for cell in cells], (width / 2, height / 2)
     if id in LEFT_ORIGIN_SHEETS:
@@ -513,6 +551,7 @@ def main():
     source_path = BASE / 'source-manifest.json'
     sources = json.loads(source_path.read_text())
     cv2.setNumThreads(1)
+    processed_ids = set()
     for entry in entries:
         id = entry['id']
         if args.only and id not in args.only:
@@ -528,8 +567,10 @@ def main():
                 cell_bounds = [(0, 0, right - left, bottom - top) for left, top, right, bottom in boxes]
             else:
                 cells, boxes = received_cells(entry, source)
+                if id == '720-pendulum-scar':
+                    cells = [fit_scar_arc(cell) for cell in cells]
                 anchors, target = received_anchors(entry, cells, boxes)
-                frames, metadata = reconstruct(entry, process, {'step_x': 0, 'step_y': 0}, cells, anchors, target)
+                frames, metadata = reconstruct(entry, process, {'step_x': MIN_PITCH.get(id, 0), 'step_y': MIN_PITCH.get(id, 0)}, cells, anchors, target)
                 metadata['step_reason'] = '원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공'
                 metadata.pop('detected_step')
                 cell_bounds = [cell.getbbox() for cell in cells]
@@ -559,7 +600,7 @@ def main():
                 shifted = Image.new('RGBA', frames[index].size)
                 shifted.paste(frames[index], (offset, 0))
                 frames[index] = shifted
-                metadata['edits'].append({'frame': index, 'offset': [offset, 0], 'reason': '프레임 간 발사구 원점 고정'})
+                metadata['edits'].append({'frame': index, 'offset': [offset, 0], 'reason': '프레임 간 골반 위치 고정' if entry['asset_type'] == 'body' else '프레임 간 발사구 원점 고정'})
         if id == '143-lancer-sprite-animation':
             frames = lancer_walk(frames)
         result = pack(frames)
@@ -586,11 +627,19 @@ def main():
         metadata.update({'frame_size': entry['frame_size'], 'frames_count': len(frames), 'colors': len(colors),
                          'sheet_size': list(result.size), 'mode': entry['mode'], 'runtime_connected': False})
         records[entry['id']] = metadata
+        processed_ids.add(id)
         print(entry['id'], result.size, len(colors), 'colors', len(metadata['edits']), 'local edits', flush=True)
-    (BASE / 'manifest.json').write_text(json.dumps(entries, ensure_ascii=False, indent=2) + '\n')
-    record_path.write_text(json.dumps(records, ensure_ascii=False, indent=2) + '\n')
+    # Other runs may have saved their own items meanwhile: reload and replace only ours.
+    done = {entry['id']: entry for entry in entries if entry['id'] in processed_ids}
+    latest = json.loads((BASE / 'manifest.json').read_text())
+    (BASE / 'manifest.json').write_text(json.dumps([done.get(entry['id'], entry) for entry in latest], ensure_ascii=False, indent=2) + '\n')
+    latest = json.loads(record_path.read_text()) if record_path.exists() else {}
+    latest.update({id: records[id] for id in done})
+    record_path.write_text(json.dumps(latest, ensure_ascii=False, indent=2) + '\n')
     if args.received:
-        source_path.write_text(json.dumps(sources, ensure_ascii=False, indent=2) + '\n')
+        latest = json.loads(source_path.read_text())
+        latest.update({id: sources[id] for id in done})
+        source_path.write_text(json.dumps(latest, ensure_ascii=False, indent=2) + '\n')
 
 
 if __name__ == '__main__':

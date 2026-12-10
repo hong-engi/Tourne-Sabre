@@ -55056,7 +55056,31 @@
     "prompt": "prompts/720-pendulum-scar.txt",
     "reference": "references/720-pendulum-scar.png",
     "reference_pinned": true,
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/720-pendulum-scar.png",
+      "preview": "previews/720-pendulum-scar.gif",
+      "frame_size": [
+        192,
+        192
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        768,
+        192
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/720-pendulum-scar.png"
+    },
+    "runtime": {
+      "key": "pendulumScar",
+      "asset": "frontend/src/assets/pixel/effects/720-pendulum-scar.png",
+      "renderer": "frontend/src/drawHazards.js",
+      "trigger": "도끼가 지나간 뒤 남는 칼자국: 0~200ms 1번, 유지 2·3번 교대, 마지막 900ms 4번",
+      "connected": true
+    }
   },
   {
     "id": "721-duelist-slash",
@@ -55107,7 +55131,31 @@
     "attach_reference": false,
     "prompt": "prompts/721-duelist-slash.txt",
     "reference": "references/721-duelist-slash.png",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/721-duelist-slash.png",
+      "preview": "previews/721-duelist-slash.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        64
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/721-duelist-slash.png"
+    },
+    "runtime": {
+      "key": "duelistSlash",
+      "asset": "frontend/src/assets/pixel/enemies/721-duelist-slash.png",
+      "renderer": "frontend/src/drawEnemies.js",
+      "trigger": "부채꼴 참격 준비·회수",
+      "connected": true
+    }
   },
   {
     "id": "722-duelist-dash",
@@ -55156,7 +55204,31 @@
     "attach_reference": false,
     "prompt": "prompts/722-duelist-dash.txt",
     "reference": "references/722-duelist-dash.png",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/722-duelist-dash.png",
+      "preview": "previews/722-duelist-dash.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        256,
+        64
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/722-duelist-dash.png"
+    },
+    "runtime": {
+      "key": "duelistDash",
+      "asset": "frontend/src/assets/pixel/enemies/722-duelist-dash.png",
+      "renderer": "frontend/src/drawEnemies.js",
+      "trigger": "발도 돌진 준비·돌진·회수",
+      "connected": true
+    }
   },
   {
     "id": "723-duelist-triple-wave",
@@ -55205,7 +55277,31 @@
     "attach_reference": false,
     "prompt": "prompts/723-duelist-triple-wave.txt",
     "reference": "references/723-duelist-triple-wave.png",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/723-duelist-triple-wave.png",
+      "preview": "previews/723-duelist-triple-wave.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        256,
+        64
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/723-duelist-triple-wave.png"
+    },
+    "runtime": {
+      "key": "duelistWave",
+      "asset": "frontend/src/assets/pixel/enemies/723-duelist-triple-wave.png",
+      "renderer": "frontend/src/drawEnemies.js",
+      "trigger": "세 갈래 검기 준비·회수",
+      "connected": true
+    }
   },
   {
     "id": "724-duelist-walk-8f",
@@ -55258,7 +55354,31 @@
     "attach_reference": false,
     "prompt": "prompts/724-duelist-walk-8f.txt",
     "reference": "references/724-duelist-walk-8f.png",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/724-duelist-walk-8f.png",
+      "preview": "previews/724-duelist-walk-8f.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 8,
+      "columns": 8,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        64
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/724-duelist-walk-8f.png"
+    },
+    "runtime": {
+      "key": "duelistWalk",
+      "asset": "frontend/src/assets/pixel/enemies/724-duelist-walk-8f.png",
+      "renderer": "frontend/src/drawEnemies.js",
+      "trigger": "이동 중",
+      "connected": true
+    }
   },
   {
     "id": "725-clock-judge-walk",
@@ -55309,7 +55429,31 @@
     "attach_reference": false,
     "prompt": "prompts/725-clock-judge-walk.txt",
     "reference": "references/725-clock-judge-walk.png",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/725-clock-judge-walk.png",
+      "preview": "previews/725-clock-judge-walk.gif",
+      "frame_size": [
+        80,
+        80
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        480,
+        80
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/725-clock-judge-walk.png"
+    },
+    "runtime": {
+      "key": "clockJudgeWalk",
+      "asset": "frontend/src/assets/pixel/enemies/725-clock-judge-walk.png",
+      "renderer": "frontend/src/drawEnemies.js",
+      "trigger": "이동 중. 멈추면 3번 프레임",
+      "connected": true
+    }
   },
   {
     "id": "726-clock-judge-thrust",
@@ -55360,7 +55504,31 @@
     "attach_reference": false,
     "prompt": "prompts/726-clock-judge-thrust.txt",
     "reference": "references/726-clock-judge-thrust.png",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/726-clock-judge-thrust.png",
+      "preview": "previews/726-clock-judge-thrust.gif",
+      "frame_size": [
+        80,
+        80
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        480,
+        80
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/726-clock-judge-thrust.png"
+    },
+    "runtime": {
+      "key": "clockJudgeThrust",
+      "asset": "frontend/src/assets/pixel/enemies/726-clock-judge-thrust.png",
+      "renderer": "frontend/src/drawEnemies.js",
+      "trigger": "분침 찌르기 준비·타격·회수",
+      "connected": true
+    }
   },
   {
     "id": "727-clock-judge-shockwave",
@@ -55411,7 +55579,31 @@
     "attach_reference": false,
     "prompt": "prompts/727-clock-judge-shockwave.txt",
     "reference": "references/727-clock-judge-shockwave.png",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/727-clock-judge-shockwave.png",
+      "preview": "previews/727-clock-judge-shockwave.gif",
+      "frame_size": [
+        80,
+        80
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        480,
+        80
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/727-clock-judge-shockwave.png"
+    },
+    "runtime": {
+      "key": "clockJudgeShockwave",
+      "asset": "frontend/src/assets/pixel/enemies/727-clock-judge-shockwave.png",
+      "renderer": "frontend/src/drawEnemies.js",
+      "trigger": "고리 충격파 준비·타격·회수",
+      "connected": true
+    }
   },
   {
     "id": "728-forge-flame-band",

@@ -229,34 +229,20 @@ function drawThornBurst(ctx,h,reduced){
   }
   ctx.restore();
 }
+// 720-pendulum-scar: the 192px cell holds the damaging band at radius 62-83, opening to the left.
+// Frame 0 is the fresh cut, 1-2 smoulder in turn, 3 cools over the last 900ms.
 function drawSlashScar(ctx,h,reduced){
-  const age=Math.max(0,-h.armIn),fade=Math.min(1,h.left/900),flash=Math.max(0,1-age/220);
-  const radius=h.from,gaps=h.gapCount||1,step=TAU/gaps,open=h.gapSize||0;
-  ctx.save();ctx.globalAlpha=fade;ctx.lineCap='round';
-  hazardShape(ctx,h,radius);
-  ctx.fillStyle='rgba(26,14,20,.78)';ctx.fill();
-  ctx.strokeStyle='rgba(255,150,100,.62)';ctx.lineWidth=1.6;ctx.stroke();
-  ctx.clip();
-  for(let gi=0;gi<gaps;gi++){
-    const a0=(h.gapAngle||0)+gi*step+open/2,a1=(h.gapAngle||0)+(gi+1)*step-open/2;
-    if(a1<=a0)continue;
-    ctx.beginPath();
-    ctx.arc(0,0,radius,a0,a1);
-    ctx.strokeStyle=`rgba(255,${200+Math.round(40*flash)},${150+Math.round(90*flash)},${(.75+.25*flash).toFixed(2)})`;ctx.lineWidth=3.2+2.5*flash;ctx.stroke();
-    ctx.strokeStyle='rgba(255,120,70,.6)';ctx.lineWidth=1.4;
-    for(let k=1;k<6;k++){
-      const t=k/6,a=a0+(a1-a0)*t,w=h.band*.42*Math.sin(Math.PI*t),s=k%2?1:-1;
-      ctx.beginPath();ctx.moveTo(Math.cos(a)*(radius-w*s),Math.sin(a)*(radius-w*s));ctx.lineTo(Math.cos(a+.05)*(radius+w*s),Math.sin(a+.05)*(radius+w*s));ctx.stroke();
-    }
-  }
-  ctx.restore();
+  const age=Math.max(0,-h.armIn);
+  const frame=h.left<900?3:age<200?0:reduced?1:1+Math.floor(age/240)%2;
+  return paintProcessedEffect(ctx,'pendulumScar',0,0,h.from*192/72.5,age,
+    {frame,angle:(h.gapAngle||0)+Math.PI,alpha:Math.min(1,h.left/400)});
 }
 function drawHazardArt(ctx,h,reduced){
   if(h.art==='galeWind'){drawGaleWind(ctx,h,reduced);return true;}
   if(h.art==='resonanceRipple'&&h.kind==='circle'){drawResonanceRipple(ctx,h,reduced);return true;}
   if(h.art==='rhythmBar'&&h.kind==='line'){drawRhythmStaff(ctx,h,reduced);return true;}
   if(h.art==='thornBurst'){drawThornBurst(ctx,h,reduced);return true;}
-  if(h.art==='pendulumScar'&&h.kind==='ring'){drawSlashScar(ctx,h,reduced);return true;}
+  if(h.art==='pendulumScar'&&h.kind==='ring'&&drawSlashScar(ctx,h,reduced))return true;
   if(h.art==='gatekeeperSlam'||h.art==='gatekeeperCrack'){
     const opts={left:h.left,reduced};
     if(h.art==='gatekeeperSlam'){

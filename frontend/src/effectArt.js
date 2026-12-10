@@ -326,6 +326,7 @@ import art698Url from './assets/pixel/effects/698-wind-ward.png';
 import art699Url from './assets/pixel/effects/699-speed-wave.png';
 import art701Url from './assets/pixel/effects/701-sword-wall-net.png';
 import art702Url from './assets/pixel/effects/702-wind-path.png';
+import pendulumScarUrl from './assets/pixel/effects/720-pendulum-scar.png';
 import art703Url from './assets/pixel/effects/703-ember-field-loop.png';
 import art704Url from './assets/pixel/effects/704-frost-mail-ground.png';
 import art705Url from './assets/pixel/effects/705-ice-slide-ground.png';
@@ -729,6 +730,7 @@ export const effectArt={
   art699: {url:art699Url,frames:4,cols:4,rows:1,duration:300,mode:'once'},
   art701: {url:art701Url,frames:4,cols:4,rows:1,duration:480,mode:'loop'},
   art702: {url:art702Url,frames:4,cols:4,rows:1,duration:640,mode:'loop'},
+  pendulumScar: {url:pendulumScarUrl,frames:4,cols:4,rows:1,duration:4200,mode:'once'},
   art703: {url:art703Url,frames:4,cols:4,rows:1,duration:960,mode:'loop'},
   art704: {url:art704Url,frames:4,cols:4,rows:1,duration:800,mode:'loop'},
   art705: {url:art705Url,frames:4,cols:4,rows:1,duration:480,mode:'loop'},

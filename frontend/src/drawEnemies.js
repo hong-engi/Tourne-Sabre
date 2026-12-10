@@ -1,5 +1,4 @@
 import {effectArt} from './effectArt';
-import {enemySheetArt} from './enemySheetArt';
 import {map} from './map';
 import {createEnemySprite} from './enemyArt';
 import ghostTrailFx from './ghostTrailFx';
@@ -923,7 +922,7 @@ function drawEnemyBody(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), 
       // Walking upright bodies bob a little instead of rocking side to side. The bob
       // grows with speed, so physics jitter near standstill never makes the head nod.
       // One-frame bodies have no walk cycle, so they step harder and rock a little.
-      const still=!enemySheetArt[art]||enemySheetArt[art].frames<2;
+      const still=!(bodyPose?.frames>1);
       const walk=Math.min(1,Math.max(0,(Math.hypot(e.vx||0,e.vy||0)-(still?4:12))/(still?30:48)));
       if(walk>0){
         const step=time/(still?170:150)+(e.seed||0);
@@ -968,10 +967,11 @@ function drawEnemyBody(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), 
     const dancing=e.type==='bladedancer'&&e.bladeDanceLeft>0
       &&paintProcessedEffect(ctx,'bladedancerDance',0,0,drawn*2,e.bladeDanceAge||0,{left:e.bladeDanceLeft,reduced});
     if(!dancing){
-      const {key,frame,frames}=bodyPose||{key:sprites[art]?art:'enemy'};
-      // The judge's lowered sword pulls its art down and right; shift it so the torso sits on the hitbox centre.
-      const judge=art==='clockJudge';
-      const bodyX=-drawn-(key==='duelist'?drawn*.22:0)+(judge?drawn*.0875:0),bodyY=-drawn+(judge?drawn*.156:0)+(art==='clockhand'?CLOCKHAND_BODY_DROP*drawn:0);
+      const {key,frame,frames,flip}=bodyPose||{key:sprites[art]?art:'enemy'};
+      // The judge's torso sits above the cell centre, and left of it in the one-frame art; shift it onto the hitbox centre.
+      const judge=art==='clockJudge',judgeSheet=judge&&frames>1;
+      if(flip){ctx.save();ctx.scale(-1,1);}
+      const bodyX=-drawn-(key==='duelist'?drawn*.22:0)+(judge&&!judgeSheet?drawn*.0875:0),bodyY=-drawn+(judge?drawn*(judgeSheet?.131:.156):0)+(art==='clockhand'?CLOCKHAND_BODY_DROP*drawn:0);
       if(burning)neonBody(ctx,key,'burn',bodyX,bodyY,drawn*2,drawn*2,time,reduced,frame,frames);
       if(e.variant==='swift')drawSwiftGhosts(ctx,e,key,bodyX,bodyY,drawn*2,drawn*2,frame,frames,reduced,variantFrame);
       if(e.variant==='split')drawSplitHalves(ctx,e,key,bodyX,bodyY,drawn*2,drawn*2,frame,frames,time,reduced);
@@ -985,6 +985,7 @@ function drawEnemyBody(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), 
         ctx.restore();
       }
       if(e.variant==='split')drawSplitSeam(ctx,e,key,bodyX,bodyY,drawn*2,drawn*2,frame,frames,time,reduced);
+      if(flip)ctx.restore();
     }
     if((e.type==='leech'||e.type==='chick')&&(e.lunging||e.phase==='lunge')){
       ctx.save();ctx.globalAlpha*=.48;

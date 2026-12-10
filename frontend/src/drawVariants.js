@@ -422,7 +422,9 @@ function enemySheetPose(e,art,time,reduced,statusTime){
   }else if(spec.mode==='loop'){
     frame=enemyWalkFrame(e,spec,time,offset,reduced);
   }
-  return {key,frame:Math.max(0,Math.min(spec.frames-1,frame)),frames:spec.frames};
+  const pose={key,frame:Math.max(0,Math.min(spec.frames-1,frame)),frames:spec.frames};
+  if(spec.sideways)pose.flip=(Number.isFinite(e.aimX)?e.aimX:Math.cos(e.facing||0))<0;
+  return pose;
 }
 // 변칙 개체 (server `variant`): a sprite tint plus particles drawn on the body,
 // never a ring around it (docs/EFFECT_DESIGN.md).
