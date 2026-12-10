@@ -4,7 +4,7 @@ const V=rules.AUGMENT_VALS;
 const {modifiers}=rules;
 const near=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const foe=e=>e.hp>0&&!e.part;
-const def=id=>rules.SKILLS.find(s=>s.id===id);
+const def=id=>rules.SKILLS.concat(rules.SPELLS).find(s=>s.id===id);
 
 function zone(A,owner,skill,x,y,now,base,extra){
   const z=Object.assign({id:`z-${++A.sequence}`,owner,skill,shape:'circle',x,y,born:now,armAt:now,nextAt:now,every:0,ticksLeft:1,until:now+300,power:0,base,hitIds:new Set(),aug:true},extra);
