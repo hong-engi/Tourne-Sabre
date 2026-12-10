@@ -4,7 +4,7 @@
 
 ## 코드 변경과 검증
 
-- 코드 탐색은 대상 색인부터 시작한다. [프런트](frontend/src/INDEX.md) · [백엔드](backend/src/INDEX.md) · [전투 엔진](backend/src/game/INDEX.md) · [도구](tools/INDEX.md). 심볼이 있는 줄을 찾아 주변만 읽는다. 코드 파일을 추가·삭제하거나 용도를 바꾸면 `tools/codeindex/descriptions.json`을 갱신하고 `node tools/codeindex/build.js`를 실행한다.
+- 코드 탐색은 대상 색인부터 시작한다. [프런트](frontend/src/INDEX.md) · [백엔드](backend/src/INDEX.md) · [전투 엔진](backend/src/game/INDEX.md) · [도구](tools/INDEX.md). **탐색은 작업 크기와 관계없이 `explorer` 서브에이전트가 맡고, 메인 세션은 보고가 올 때까지 코드를 읽거나 검색하지 않는다.** 보고를 받은 뒤 고칠 줄 주변만 읽는다([규칙과 예외](docs/SUBAGENTS.md#shared-rules-claude-code-and-codex)). 코드 파일을 추가·삭제하거나 용도를 바꾸면 `tools/codeindex/descriptions.json`을 갱신하고 `node tools/codeindex/build.js`를 실행한다.
 - 공유 객체·동작을 바꾸면 프런트와 백엔드를 모두 확인한다. `frontend/src`의 공유 CommonJS 모듈에는 배열 구조 분해, 전개(`...`), `for...of`를 쓰지 않는다. 백엔드가 require하는 프런트 파일은 Docker에 포함되는 `frontend/src/` 바로 아래에 둔다.
 - 프런트 코드·공유 코드·프런트 빌드 입력을 바꾸면 `node scripts/run-logged.js frontend-build`를 실행하고 종료 코드와 로그 경로를 확인한다. 백엔드 전용 변경과 문서 변경은 이 빌드를 생략한다. **자동 테스트, 서버 실행·재시작, 브라우저·Lab 확인은 사용자가 명시 요청한 범위에서만 한다.** 다른 문서나 스킬의 기본 검증 절차에도 이 기준이 우선한다. UI·비주얼 결과 확인은 에이전트가 직접 하지 않고 사용자에게 맡기며([UI·비주얼 결과 확인](docs/DEVELOPMENT.md#ui비주얼-결과-확인)), 구현 후 변경 사항과 확인할 화면·경로를 짧게 보고한다.
 - 코드 수정은 [코드 스타일](docs/DEVELOPMENT.md#코드-스타일), 테스트 작성·실행은 [테스트](docs/DEVELOPMENT.md#테스트), 설치·서버·버전 작업은 [로컬 개발과 버전](docs/DEVELOPMENT.md#로컬-개발과-버전)을 따른다. 여러 파일 탐색·독립 구현·요청받은 테스트를 위임할 때는 [서브에이전트](docs/SUBAGENTS.md)를 따른다. 작은 작업과 공유 핫 파일은 메인 세션이 맡는다.
