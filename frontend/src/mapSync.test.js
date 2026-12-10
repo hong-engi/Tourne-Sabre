@@ -186,7 +186,7 @@ test('stale snapshots preserve wound recovery from a locally predicted level-up'
   const state=new MapState(),p=new Player('level');p.skills=createSkills();p.hp=40;p.xpup(80);
   const healed=p.hp;
   expect(healed).toBeGreaterThan(40);
-  state.applyRecord(p,{hp:40,hpmax:100,lv:1,augments:[],mode:'pve'});
+  state.applyRecord(p,{hp:40,hpmax:120,lv:1,augments:[],mode:'pve'});
   expect(p.hp).toBe(healed);
 });
 

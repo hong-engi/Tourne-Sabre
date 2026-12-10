@@ -69,7 +69,7 @@ test('a touch cast reaches the training engine as a spell request', async () => 
   render(<CodexLab section="spell" devTools={false} />);
   fireEvent.click(screen.getByLabelText('자동 시전'));
   const pad=screen.getByRole('region', {name: '전투 스킬'});
-  const spell=await within(pad).findByRole('button', {name: item('ignite').name});
+  const spell=await within(pad).findByRole('button', {name: `D ${item('ignite').name}`});
   steps.length=0;
   fireEvent.click(spell);
   await waitFor(() => expect(steps.some(step => step.body?.spellCasts?.includes('ignite'))).toBe(true));

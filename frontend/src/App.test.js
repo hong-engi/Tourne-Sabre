@@ -16,6 +16,8 @@ jest.mock('./canvas', () => {
       return null;
     },
     makePlayer: jest.fn(() => Promise.resolve()),
+    holdIntro: jest.fn(),
+    releaseIntro: jest.fn(),
     activateSkill: jest.fn(),
     setManualPause: jest.fn(),
     setAutoCast: jest.fn(),
@@ -33,16 +35,17 @@ beforeEach(() => {document.cookie = 'ts_controls_tutorial=1; path=/';});
 afterEach(() => {delete global.mockHudExtra;delete global.mockHudStatus;jest.clearAllMocks();jest.restoreAllMocks();window.localStorage.clear();});
 
 async function enterArena(buttonName = /enter the arena/i) {
-  jest.useFakeTimers();
+  jest.useFakeTimers('modern');
   try {
     fireEvent.click(screen.getByRole('button', {name: buttonName}));
-    await act(async () => {jest.advanceTimersByTime(1000);});
+    for (let i = 0; i < 4; i++) await act(async () => {jest.advanceTimersByTime(700);});
   } finally {
     jest.useRealTimers();
   }
 }
 
 test('the super-hard mode setting is sent on entry and restored on reload', async () => {
+  window.localStorage.setItem('tourne-sabre-meta-state', JSON.stringify({ranks: {unlock_diff_hard: 1, unlock_variant_t1: 1, unlock_diff_superhard: 1}}));
   const {unmount} = render(<App/>);
   fireEvent.click(screen.getByRole('button', {name: '설정'}));
   fireEvent.change(screen.getByLabelText('닉네임'), {target: {value: 'Sabre'}});
@@ -121,10 +124,10 @@ test('Esc pauses and resumes the run while spell settings reach the engine', asy
 test('a completed tutorial can be restarted from lobby settings', async () => {
   render(<App/>);
   fireEvent.click(screen.getByRole('button', {name: '설정'}));
-  jest.useFakeTimers();
+  jest.useFakeTimers('modern');
   try {
     await act(async () => fireEvent.click(screen.getByRole('button', {name: '튜토리얼 시작'})));
-    await act(async () => {jest.advanceTimersByTime(1000);});
+    for (let i = 0; i < 4; i++) await act(async () => {jest.advanceTimersByTime(700);});
   } finally {
     jest.useRealTimers();
   }

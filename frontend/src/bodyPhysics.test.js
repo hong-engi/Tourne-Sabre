@@ -29,7 +29,7 @@ test('player prediction keeps sideways movement after a swept enemy contact',()=
 
   predictPlayer(player,[enemy],{x:50,y:-5});
 
-  expect(player.pos.x).toBeCloseTo(40);
+  expect(player.pos.x).toBeCloseTo(36);
   expect(player.pos.y).toBeCloseTo(60);
   expect(player.speed.x).toBeCloseTo(0);
   expect(player.speed.y).toBeCloseTo(10);

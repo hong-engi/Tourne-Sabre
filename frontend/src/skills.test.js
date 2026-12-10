@@ -89,8 +89,8 @@ test('noCooldown never leaves a NaN charge count after repeated casts',()=>{
 });
 
 test('dash invulnerability ends on time',()=>{
- const p=loadoutPlayer(['dash','thrust','boomerang','twinBlade']);
- activate(p,'KeyQ',0);updateWeapon(p,250,.01);expect(p.combatState.dashInvulnerable).toBe(true);
+ const p=loadoutPlayer(['thrust','boomerang','twinBlade']);
+ activate(p,'KeyD',0);updateWeapon(p,250,.01);expect(p.combatState.dashInvulnerable).toBe(true);
  updateWeapon(p,2000,0);expect(p.combatState.dashInvulnerable).toBe(false);
 });
 
