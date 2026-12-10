@@ -34,7 +34,7 @@
 | [cooldownSync.js](cooldownSync.js) | 249 | 서버 스킬·주문·버스트 쿨타임 단일 갱신, 가속 하한선 계산, 거절 동기화·로깅 | `isQwerSkill` `findDef` `skillCooldownMs` `effectiveAccelRate` `computeCooldownGap` `serverCooldownRemaining` `refillChargesFromTimeline` `shaveServerCooldown` `resetServerCooldown` `applyServerRefunds` `rejectCast` |
 | [dpsPractice.js](dpsPractice.js) | 146 | 실전 DPS 실험의 사전 증강 선택, 예열·측정 구간, 피해 로그 | `create` `completePick` `start` `update` `canFight` `add` `finish` `snapshot` |
 | [enemies.js](enemies.js) | 872 | EnemyArena 본체: 공통 상수·틱 진행, 분리된 모듈 설치 | `EnemyArena` `SERVER_ONLY` `swordHits` `REWIND_MS` `TYPES` `threatScale` `spawnPlan` `BLADE_POWER` `TUNING` `DASH_PHASES` `constructor` `recordPoses` … |
-| [enemyCombat.js](enemyCombat.js) | 1879 | EnemyArena 전투 판정: 피해·처치·스킬·주문 | `install` `orbIndex` `BLADE_POWER` |
+| [enemyCombat.js](enemyCombat.js) | 1886 | EnemyArena 전투 판정: 피해·처치·스킬·주문 | `install` `orbIndex` `BLADE_POWER` |
 | [enemyHazardsShots.js](enemyHazardsShots.js) | 636 | EnemyArena 장판·투사체·상태 이상 | `install` `hazardBladeSweep` |
 | [enemySnapshot.js](enemySnapshot.js) | 265 | EnemyArena 상태 직렬화와 전송용 스냅샷 | `install` `SERVER_ONLY` `wire` `compactObj` `zoneLook` |
 | [enemySpawning.js](enemySpawning.js) | 922 | EnemyArena 스폰·위협도·조향·웨이브·오브 | `install` `expectedPveLevel` `threatScale` `enemyXp` `spawnPlan` `pveRegularXpScale` `REGULAR_DAMAGE` `LOBBY_MAX_ENEMIES` `LOBBY_SWORD_HP_RATE` `LEASH_FROM` `LEASH_TO` `LEASH_SPREAD` … |

@@ -376,6 +376,12 @@ export function applyBookResult(player,result,now){
   if(f.parryStride)b.buffs.push({speed:1+V.parryStride.speed,until:now+f.parryStride});
   if(f.rebound){b.buffs=b.buffs.filter(x=>!x.rebound);if(f.rebound>1)b.buffs.push({spin:1+(f.rebound-1)*V.reverseRebound.per,until:now+V.reverseRebound.durationMs,rebound:true});}
   if(f.giantExtend&&now<(s.until.giant||0))s.until.giant+=f.giantExtend;
+  // 쌍검 탄막 베기: the cap counts from each twin blade cast.
+  if(f.twinExtend&&now<(s.until.twinBlade||0)){
+    if(!s.twinParryExt||s.twinParryExt.castAt!==s.castAt.twinBlade)s.twinParryExt={castAt:s.castAt.twinBlade,ms:0};
+    const add=Math.min(f.twinExtend,V.twinBladeParry.maxExtendMs-s.twinParryExt.ms);
+    if(add>0){s.twinParryExt.ms+=add;s.until.twinBlade+=add;if(s.cooldowns.twinBlade)s.cooldowns.twinBlade+=add;}
+  }
   if(f.stopAccel&&now<(s.until.accel||0))s.until.accel=now;
   // Periodic augments that the server starts: 검왕의 행진 blades, 시간 정원.
   if(f.kingsMarch)b.blades.kingsMarch={count:V.kingsMarch.count,r:V.kingsMarch.radius,w:26,h:60,power:V.kingsMarch.power,until:now+f.kingsMarch,speed:1.8,angle:0};

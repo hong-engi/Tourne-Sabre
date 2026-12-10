@@ -113,10 +113,6 @@ function bladePoses(player,arena,now) {
     const pose={...fanPose,vt:Number.isFinite(q.vt)?q.vt:undefined,sw_angle:q.sw_angle,sw_r:q.sw_r,sw_w:q.sw_w,sw_h:q.sw_h,power:(turret?TURRET_DAMAGE*endlessFactor(mod)*(mod.own.workshopHeart?1+V.workshopHeart.bonus:1)*(local.startsWith('turret-')?1:BLADE_POWER[kind]||0):blade==='main'?(mod.heartTwin?mod.heartTwin.mainPower:1):kind==='heart'?(mod.heartTwin?mod.heartTwin.twinPower:0):BLADE_POWER[kind]||0)*((kind==='storm'||local==='main')&&mod.own.giantSatellite?V.giantSatellite.damage:1)*(blade==='boomerang'&&mod.own.boomerangSwarm?1-V.boomerangSwarm.damageCut:1)};
     if (blade==='main'&&q.iaidoLift===true&&kit.includes('iaido')&&now<iaidoChargeUntil+250) pose.iaidoLift=true;
     if (blade==='boomerang'&&Number.isSafeInteger(q.turn)) pose.turn=q.turn;
-    if (blade==='boomerang'&&mod.own.boomerangTether&&this.icd(this.sk(this.combatState(id,player.lv||1)),'boomerangTether',V.boomerangTether.everyMs,now)) {
-      const len=Math.hypot(pose.x-player.x,pose.y-player.y),ang=Math.atan2(pose.y-player.y,pose.x-player.x);
-      if (len>20) this.zones.push({id:`z-${++this.sequence}`,owner:id,skill:'boomerang',look:'thrust',tag:'boomTether',shape:'line',x:player.x,y:player.y,angle:ang,len,w:V.boomerangTether.width,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+150,power:V.boomerangTether.power,base:this.skillBase(player,mod,this.sk(this.combatState(id,player.lv||1)),now),status:{slow:[V.boomerangTether.slow,V.boomerangTether.slowMs]},hitIds:new Set(),aug:true});
-    }
     if (Number.isSafeInteger(q.twinToken)) pose.twinToken=q.twinToken;
     if (local==='twin'&&mod.own.houndTwinBlade&&Number.isSafeInteger(q.houndSwing)&&q.houndSwing>0) pose.houndSwing=q.houndSwing;
     if (blade==='boomerang'&&(q.phase==='back'||q.phase==='pp')) pose.phase=q.phase;
@@ -687,6 +683,15 @@ function install(EnemyArena, ctx) {
       const length=Math.hypot(dx,dy);
       if (length>0) return {dvx:dx/length*force,dvy:dy/length*force};
     },
+    // 부메랑 검실: a damaging thread between the knight and the flying boomerang.
+    boomerangTether(player,id,mod,state,blades,now) {
+      const poses=blades.get('boomerang'),pose=poses&&poses[poses.length-1];
+      if (!pose||!Number.isFinite(pose.x)||!Number.isFinite(pose.y)) return;
+      const v=V.boomerangTether,sk=this.sk(state),dx=pose.x-player.x,dy=pose.y-player.y,len=Math.hypot(dx,dy);
+      if (len<=20||!this.icd(sk,'boomerangTether',v.everyMs,now)) return;
+      this.zones.push({id:`z-${++this.sequence}`,owner:id,skill:'boomerang',look:'thrust',tag:'boomTether',shape:'line',x:player.x,y:player.y,angle:Math.atan2(dy,dx),len,w:v.width,
+        born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+150,power:v.power,base:this.skillBase(player,mod,sk,now),status:{slow:[v.slow,v.slowMs]},hitIds:new Set(),aug:true});
+    },
     combatState(id,lv=1,states=this.attackState) {
       let state=states.get(id);
       if (!state) {state={token:0,charges:0,quakeAt:0,lightningAt:0,smiteAt:0,lastHitAt:-Infinity,stormHits:0,stormAt:0,regenAt:0,riposteHurt:null,riposteAt:0,vampWindow:0,vampHealed:0,vampireCarry:0,touching:new Map(),novaLevel:lv,burstAt:{},igniteUntil:0};states.set(id,state);}
@@ -862,6 +867,7 @@ function install(EnemyArena, ctx) {
       const brink=mod.brink && player.hp<=(player.hpmax||100)*V.brink.hpBelow;
       let firstBeat=mod.firstBeat && now>=(state.firstBeatReadyAt||0);
       const blades=bladePoses(player,this,now);this.attackSerial++;
+      if (mod.own.boomerangTether) this.boomerangTether(player,id,mod,state,blades,now);
       this.batch19Attack(player,id,mod,state,blades,now);
       this.batch20Attack(player,id,mod,state,blades,now);
       this.batch22Attack(player,id,mod,state,blades,now);
@@ -1480,14 +1486,14 @@ function install(EnemyArena, ctx) {
         // 파편 throws shards off them, and an orb eats one (or returns it with 반사).
         const whirling=orb<0&&mod.own.headwindReflect&&blade==='main'&&poses.some(q=>q.skillState&&q.skillState.whirl);
         const windbreak=orb<0&&mod.own.windbreakSpin&&blade==='main'&&poses.some(q=>q.skillState&&q.skillState.fast);
-        if (orb<0&&!whirling&&!windbreak&&!mod.parry&&!mod.own.shards&&!mod.own.reflexSplit&&!this.projectiles.some(s=>s.owner==='enemy'&&(s.swattable||s.batable)&&s.until>now)) continue;
+        const twinParry=orb<0&&mod.own.twinBladeParry&&blade.split('/').pop()==='twin';
+        if (orb<0&&!whirling&&!windbreak&&!twinParry&&!mod.parry&&!mod.own.shards&&!mod.own.reflexSplit&&!this.projectiles.some(s=>s.owner==='enemy'&&(s.swattable||s.batable)&&s.until>now)) continue;
         for (const s of this.projectiles) {
           if (s.owner!=='enemy' || s.until<=now) continue;
           const weapon=shotBladePose(s),sr=weapon?Math.hypot(weapon.length,weapon.width)/2:s.r||0;
           if (s.x+sr<minX||s.x-sr>maxX||s.y+sr<minY||s.y-sr>maxY) continue;
           const sturdy=s.unblockable || s.kind==='spitRed' || s.kind==='sickle' || s.kind==='wheel' || s.sourceType==='spitter:shot';
           const veilClear=mod.own.veilShotClear&&state.sk&&state.sk.veilUntil>now;
-          const twinParry=mod.own.twinBladeParry&&local==='twin';
           if (orb<0&&!whirling&&!windbreak&&!veilClear&&!twinParry&&!mod.parry&&!mod.own.shards&&!mod.own.reflexSplit&&!s.swattable&&!s.batable) continue;
           if (orb>=0&&sturdy) continue;
           if (orb<0&&sturdy&&!s.batable&&(!mod.own.shards||s.shardedBy===id)) continue;
@@ -1503,9 +1509,10 @@ function install(EnemyArena, ctx) {
           }
           if (whirling&&!sturdy) {this.batch30Reflect(s,id,base,now,mod);continue;}
           if (twinParry&&!sturdy) {
-            s.owner='player';s.sourceId=id;s.vx=-s.vx*V.twinBladeParry.speedScale;s.vy=-s.vy*V.twinBladeParry.speedScale;
-            s.damage=Math.max(1,Math.round(base*V.twinBladeParry.reflectPower));s.until=now+V.twinBladeParry.flightMs;
-            state.sk.flags.twinExtend=Math.min(V.twinBladeParry.maxExtendMs,(state.sk.flags.twinExtend||0)+V.twinBladeParry.extendMs);
+            const v=V.twinBladeParry,flags=this.sk(state).flags;
+            this.reward(id).hits.push({id:s.id,x:s.x,y:s.y,damage:0,deflect:true});
+            this.reflectShot(s,id,now,mod,{vx:-s.vx*v.speedScale,vy:-s.vy*v.speedScale,damage:Math.max(1,Math.round(base*v.reflectPower)),until:now+v.flightMs,hitIds:[],crit:!!mod.own.deadlyReflect,returnAt:0,land:null,homing:0,pierce:false,batable:false,swattable:false});
+            flags.twinExtend=Math.min(v.maxExtendMs,(flags.twinExtend||0)+v.extendMs);
             continue;
           }
           if (windbreak&&!sturdy) {this.clearShot(s,id,now);this.reward(id).hits.push({id:s.id,x:s.x,y:s.y,damage:0,deflect:true});continue;}
