@@ -2,6 +2,7 @@
 
 ## 미출시
 
+- [내부] 보스·정예 애니메이션 항목 743~779 중 실제 스프라이트 외형과 어긋난 30건의 프롬프트와 `manifest.json` 설명을 검수·수정했습니다.
 - [내부] 1프레임 정적 정예 6종(`bladedancer`·`scrapper`·`gardener`·`valveKnight`·`scrapCaptain`·`sabreSentinel`)의 걷기·공격 애니메이션 14개(`766-bladedancer-walk` ~ `779-sabre-sentinel-blink-slash`)를 Web UI에 등록했습니다.
 - [내부] 보스 8종의 전용 동작 애니메이션 23개(`743-swordsaint-cast-thrust` ~ `765-centipede-rail-coil`)를 Web UI에 등록했습니다.
 - [내부] 보스·정예·몬스터·적 이펙트·스킬/증강의 스프라이트 시트와 동작별 프레임·재생 시간을 정리한 JSON 카탈로그(`docs/art-catalog/`)와 추출 스크립트(`tools/art-catalog/build.js`)를 추가했습니다.
