@@ -1,12 +1,12 @@
 const {test}=require('node:test');const assert=require('node:assert/strict');
-const {EnemyArena}=require('./enemies');
+const {EnemyArena}=require('./testArena');
 const rules=require('../../../frontend/src/gameRules');
-const SK=id=>rules.SKILLS.find(s=>s.id===id);
+const SK=id=>[...rules.SKILLS,...rules.SPELLS].find(s=>s.id===id);
 const p=(extra={})=>({_id:'p',x:0,y:0,r:25,hp:100,lv:1,sw_angle:Math.PI,sw_r:65,sw_w:40,sw_h:100,augments:[],...extra});
 test('dash movement hits on both sides at the landing slash width',()=>{
- const a=new EnemyArena(()=>0),dash=SK('dash'),sw_r=65,sw_h=100;
+ const a=new EnemyArena(()=>0),dash=SK('blink'),sw_r=65,sw_h=100;
  const width=(25+sw_r+sw_h/2)*Math.sin(dash.sweepHalfAngle);
- const q=p({x:160,loadout:['dash']});
+ const q=p({x:160,spells:['blink']});
  const place=(x,y)=>{const e=a.spawn(q,'stalker');Object.assign(e,{x,y,r:1,hp:500,hpmax:500});return e;};
  const left=place(80,width-2),right=place(80,2-width),outside=place(80,width+2),landing=place(240,width-2);
  const pose=(from,x,progress)=>({blade:'main',x,y:0,sw_angle:-Math.PI/2,sw_r:sw_r+dash.lungeReach*Math.sin(progress*Math.PI),sw_w:40,sw_h,skillState:{dash:true},dashPath:{x:from,y:0,progress,token:500}});

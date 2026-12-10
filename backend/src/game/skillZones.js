@@ -1033,7 +1033,7 @@ const methods=({QWER,def,H,near,isSummonZone,crossedWall})=>({
     if (z.skill==='iaido'&&!z.tag&&!z.aug&&!z.copy&&!z.sheath&&mod&&mod.own.comboIaidoSaw&&!z.sawSpawned) {
       z.sawSpawned=true;
       const ex=z.x+Math.cos(z.angle)*z.len,ey=z.y+Math.sin(z.angle)*z.len,v=V.comboIaidoSaw;
-      this.zones.push({id:`z-${++this.sequence}`,owner:z.owner,skill:'sawThrow',look:'saw',shape:'circle',x:ex,y:ey,r:90,born:now,armAt:now,nextAt:now,ticksLeft:v.ticks,every:Math.round(v.durationMs/v.ticks),until:now+v.durationMs,power:v.power,base:z.base,status:{slow:[v.slow,900]},tag:'iaidoSaw',hitIds:new Set(),aug:true});
+      this.zones.push({id:`z-${++this.sequence}`,owner:z.owner,skill:'sawThrow',look:'sawThrow',shape:'circle',x:ex,y:ey,r:90,born:now,armAt:now,nextAt:now,ticksLeft:v.ticks,every:Math.round(v.durationMs/v.ticks),until:now+v.durationMs,power:v.power,base:z.base,status:{slow:[v.slow,900]},tag:'iaidoSaw',hitIds:new Set(),aug:true});
     }
     if (mod&&mod.own.embeddedNeedles&&z.skill==='needleRain'&&!z.copy) for (const e of list) this.batch24Embed(e,now);
     if (mod&&mod.own.threadBind&&z.skill==='needleRain'&&!z.copy&&!z.rain) this.batch25Bind(list,sk,now);

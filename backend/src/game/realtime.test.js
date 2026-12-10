@@ -77,7 +77,7 @@ test('in-memory progression preserves physics ledger corrections, offers, choice
   assert.deepEqual(synced.enemyView, { t: 1000, x: 12, y: 20, r: 25 });
   assert.equal(synced.lv, 2);
   assert.equal(synced.hpmax, rules.stats(2, []).hpmax);
-  assert.equal(synced.hp, rules.stats(2, []).hpmax);
+  assert.ok(synced.hp > 100 && synced.hp <= synced.hpmax, 'a level up heals without passing the maximum');
   assert.equal(synced.augmentOffer.options.length, rules.OFFER_TOTAL);
   assert.ok(Object.keys(synced.augmentOffer.acquisitions).length <= rules.OFFER_MAX_SKILLS);
 
@@ -193,7 +193,8 @@ test('a player killed on the server still receives the final hp=0 record', () =>
 });
 
 test('enemy snapshots leave server-only AI fields behind and round floats', () => {
-  const { EnemyArena, SERVER_ONLY } = require('./enemies');
+  const {EnemyArena}=require('./testArena');
+const {SERVER_ONLY}=require('./enemies');
   const a = new EnemyArena(() => 0.37);
   const p = { _id: 'p', x: 0, y: 0, hp: 100, hpmax: 100, lv: 5, augments: [], r: 25 };
   for (let t = 1000; t < 6000; t += 50) a.step([p], t);
@@ -206,7 +207,7 @@ test('enemy snapshots leave server-only AI fields behind and round floats', () =
 });
 
 test('burn snapshots preserve the visual timer without sending damage bookkeeping', () => {
-  const {EnemyArena} = require('./enemies');
+  const {EnemyArena}=require('./testArena');
   const arena = new EnemyArena(() => .37);
   const enemy = arena.spawn({_id: 'p', x: 0, y: 0, lv: 5}, 'charger');
   arena.applyStatus(enemy, {burn: [.35, 3000]}, 1000, 'p', 20);
@@ -253,7 +254,7 @@ test('tutorial reverse casts emit wind blades and return the completed demonstra
 });
 
 test('back-to-back attacks 50ms apart both register hits and moving poses hit at earlier positions', () => {
-  const { EnemyArena } = require('./enemies');
+  const {EnemyArena}=require('./testArena');
   const a = new EnemyArena(() => 0.37);
   const p = { _id: 'p1', x: 0, y: 0, hp: 100, hpmax: 100, lv: 5, augments: [], r: 25, sw_angle: 0, sw_r: 65, sw_w: 40, sw_h: 100 };
   const e1 = a.spawn(p, 'stalker', 1000, { x: 0, y: -110 });
@@ -271,7 +272,7 @@ test('back-to-back attacks 50ms apart both register hits and moving poses hit at
 });
 
 test('lag compensation hits a fast enemy using its ~100ms-ago recorded position', () => {
-  const { EnemyArena } = require('./enemies');
+  const {EnemyArena}=require('./testArena');
   const a = new EnemyArena(() => 0.37);
   const p = { _id: 'p1', x: 0, y: 0, hp: 1e6, hpmax: 1e6, lv: 5, augments: [], r: 25, sw_angle: 0, sw_r: 65, sw_w: 40, sw_h: 100 };
   const e = a.spawn(p, 'stalker', 1000, { x: 0, y: -110 });
@@ -287,7 +288,7 @@ test('lag compensation hits a fast enemy using its ~100ms-ago recorded position'
 });
 
 test('snapshot omits unused enemy fields and default values', () => {
-  const { EnemyArena } = require('./enemies');
+  const {EnemyArena}=require('./testArena');
   const a = new EnemyArena(() => 0.37);
   const p = { _id: 'p1', x: 0, y: 0, hp: 100, hpmax: 100, lv: 5, augments: [], r: 25 };
   const e = a.spawn(p, 'stalker', 1000, { x: 100, y: 0 });

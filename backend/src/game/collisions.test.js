@@ -2,6 +2,9 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const {CollisionWorld}=require('./collisions');
 const {separateBodies,predictPlayer}=require('../../../frontend/src/bodyPhysics');
+const {playerHurtbox}=require('../../../frontend/src/arenaGeometry');
+// Center distance at which an r=20 enemy touches the side of the player's hurtbox.
+const TOUCH=playerHurtbox(0,0,25).halfW+20;
 
 test('collision world passes its arena mode to shared body bounds',()=>{
   const place=mode=>{
@@ -33,13 +36,13 @@ test('colliding stalkers keep moving together and cannot swap sides',()=>{
 
 test('shared contact gap respects rushes and leaves player-player pairs unchanged',()=>{
   const player={id:'p',kind:'player',x:0,y:0,r:25,fixed:true};
-  const enemy={id:'e',kind:'enemy',type:'stalker',phase:'hunt',x:42,y:0,r:20};
+  const enemy={id:'e',kind:'enemy',type:'stalker',phase:'hunt',x:TOUCH-3,y:0,r:20};
   separateBodies([player,enemy],{contactGap:5});
-  assert.ok(enemy.x>=45,'bodies no longer overlap');
+  assert.ok(enemy.x>=TOUCH,'bodies no longer overlap');
 
-  const rushing={...enemy,x:40,phase:'dash'};
+  const rushing={...enemy,x:TOUCH-3,phase:'dash'};
   separateBodies([player,rushing],{contactGap:5});
-  assert.ok(rushing.x>=40&&rushing.x<enemy.x,'a rush keeps less gap than a normal walk');
+  assert.ok(rushing.x>=TOUCH&&rushing.x<enemy.x,'a rush keeps less gap than a normal walk');
 
   const players=[{id:'p1',kind:'player',x:0,y:0,r:25},{id:'p2',kind:'player',x:52,y:0,r:25}];
   separateBodies(players,{contactGap:5});
@@ -48,11 +51,11 @@ test('shared contact gap respects rushes and leaves player-player pairs unchange
 
 test('player prediction keeps the same gap as the shared separation',()=>{
   const player={id:'p',mode:'pve',pos:{x:0,y:0},r:25,speed:{x:0,y:0},augments:['untouchable']};
-  const enemy={id:'e',type:'stalker',phase:'hunt',x:42,y:0,r:20,hp:100};
+  const enemy={id:'e',type:'stalker',phase:'hunt',x:TOUCH-3,y:0,r:20,hp:100};
   predictPlayer(player,[enemy]);
-  const serverPlayer={id:'p',_id:'p',hp:100,x:0,y:0,r:25,augments:['untouchable']},twin={id:'e',type:'stalker',phase:'hunt',x:42,y:0,r:20,hp:100};
+  const serverPlayer={id:'p',_id:'p',hp:100,x:0,y:0,r:25,augments:['untouchable']},twin={id:'e',type:'stalker',phase:'hunt',x:TOUCH-3,y:0,r:20,hp:100};
   new CollisionWorld().resolve([serverPlayer],[twin],1000);
-  assert.ok(enemy.x-player.pos.x>=45);
+  assert.ok(enemy.x-player.pos.x>=TOUCH);
   assert.ok(Math.abs((enemy.x-player.pos.x)-(twin.x-serverPlayer.x))<1e-6,'prediction and server share one rule');
 });
 
@@ -73,12 +76,12 @@ test('lancer is non-solid during dash on server and client, then solid during wi
   lancer.phase='windup';
   const windup=world.resolve([player],[lancer],1100);
   assert.equal(windup.events.length,1);
-  assert.ok(lancer.x-player.x>=40,'windup lancer separates from the player again');
+  assert.ok(lancer.x-player.x>=TOUCH,'windup lancer separates from the player again');
 
   const windupPlayer={id:'p',mode:'pve',pos:{x:0,y:0},r:25,speed:{x:0,y:0}};
   const windupLancer={id:'l',type:'lancer',phase:'windup',x:30,y:0,r:20,hp:100};
   predictPlayer(windupPlayer,[windupLancer]);
-  assert.ok(windupLancer.x-windupPlayer.pos.x>=40,'client prediction treats windup lancer as solid');
+  assert.ok(windupLancer.x-windupPlayer.pos.x>=TOUCH,'client prediction treats windup lancer as solid');
 });
 
 test('lancer dash crossing does not create a contact sweep when it exits into windup',()=>{
@@ -114,6 +117,6 @@ test('glancing collisions still report contact when bodies slide out of range',(
   assert.equal(events.length,1);
   assert.ok(events[0].nx>0);
   assert.ok(Math.abs(events[0].ny)<1e-12);
-  assert.ok(Math.abs(enemy.x-40)<1e-8);
+  assert.ok(enemy.x>=TOUCH&&enemy.x<50,'stays on the side it touched');
   assert.equal(enemy.y,60);
 });

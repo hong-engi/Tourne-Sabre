@@ -11,6 +11,9 @@ const sources=[
   ...['skillBook.js','codexCatalog.js'].map(f=>path.join(__dirname,'../../../frontend/src',f)),
 ];
 
+// drawEnemies.js paints these itself, before the LOOKS table is consulted.
+const DRAWN_DIRECTLY=new Set(['tempestSuction']);
+
 test('every look named in zone creation code and previews is registered in LOOKS',()=>{
   const unknown=[];
   let seen=0;
@@ -19,7 +22,7 @@ test('every look named in zone creation code and previews is registered in LOOKS
     for(const m of text.matchAll(/\blook\s*:\s*(\[[^\]]*\]|[^,}]+)/g)){
       for(const q of m[1].matchAll(/'([A-Za-z0-9]+)'/g)){
         seen++;
-        if(!LOOKS[q[1]])unknown.push(`${path.basename(file)}: ${q[1]}`);
+        if(!LOOKS[q[1]]&&!DRAWN_DIRECTLY.has(q[1]))unknown.push(`${path.basename(file)}: ${q[1]}`);
       }
     }
   }

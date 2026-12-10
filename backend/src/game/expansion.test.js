@@ -13,7 +13,7 @@ test('skill, spell and augment catalogs have unique ids and valid prerequisites'
   assert.equal(new Set(catalog.map(item=>item.id)).size,catalog.length,`${name} ids are unique`);
  }
  const abilityIds=new Set([...rules.SKILLS,...rules.SPELLS].map(item=>item.id));
- for(const augment of rules.AUGMENTS){
+ for(const augment of rules.AUGMENTS.filter(a=>!rules.RETIRED.has(a.id))){
   for(const id of [].concat(augment.requires||[],augment.requiresAll||[]))assert.ok(abilityIds.has(id),`${augment.id} requires missing skill or spell ${id}`);
  }
 });

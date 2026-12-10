@@ -1,6 +1,7 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const {EnemyArena,TYPES}=require('./enemies');
+const {EnemyArena}=require('./testArena');
+const {TYPES}=require('./enemies');
 const {SPECS}=require('./bestiary');
 const {stats,xpForLevel}=require('../../../frontend/src/gameRules');
 const playerdb=require('../db/playerdb');
@@ -298,7 +299,7 @@ test('a swordsaint dash deals damage and knockback once per crossed player',()=>
   a.step([p],1050);
   Object.assign(e,{pattern:3,phaseUntil:1070});
   a.step([p],1070);
-  p.x=-100;p.y=100;
+  p.x=-100;
   const hits=[],knocks=[];
   for(let t=1110;t<=2410;t+=40){
     hits.push(...a.step([p],t).filter(d=>d.source==='swordsaint:dash'));

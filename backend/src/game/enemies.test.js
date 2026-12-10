@@ -1,6 +1,7 @@
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
-const {EnemyArena,TYPES,TUNING,REWIND_MS} = require('./enemies');
+const {EnemyArena}=require('./testArena');
+const {TYPES,TUNING,REWIND_MS}=require('./enemies');
 const {THEME_TUNING} = require('./bestiary');
 const {CHARGE} = require('../../../frontend/src/gameRules');
 const player = () => ({_id:'human',x:0,y:0,r:25,hp:100,lv:1,sw_angle:0,sw_r:65,sw_w:40,sw_h:100});
@@ -107,7 +108,7 @@ test('charge destination stays fixed, remaining distance shrinks, and movement c
 test('body contact never moves the player server-side and monsters do not damage each other',()=>{
   const arena=new EnemyArena(()=>0),p=player();arena.nextSpawn=Infinity;
   const a=arena.spawn(p,'spinner'),b=arena.spawn(p,'spinner');
-  a.x=30;a.y=0;b.x=-40;b.y=0;
+  a.x=15;a.y=0;b.x=-40;b.y=0;
   const events=arena.step([p],1000);
   assert.equal(p.x,0);assert.equal(p.y,0);
   assert.equal(a.hp,a.hpmax);assert.equal(b.hp,b.hpmax);

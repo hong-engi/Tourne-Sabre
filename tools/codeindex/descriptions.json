@@ -51,6 +51,7 @@
   "backend/src/game/skillZones.js": "스킬 장판 생성·갱신·타격, 상태 이상, 밀치기(대형 파일)",
   "backend/src/game/soloWorker.js": "브라우저 Worker 안에서 솔로 PvE 아레나 실행, 끝난 런 요약을 run:end로 전달",
   "backend/src/game/synergyExtra.js": "스택·확률 등 시너지용 보너스 스킬 계산",
+  "backend/src/game/testArena.js": "테스트용 EnemyArena: 적 등장 대기를 건너뛰어 소환 즉시 전투",
   "backend/src/game/variants.js": "변칙 개체(변종) 정의와 일반 스폰 대체 롤",
   "backend/src/models/item.js": "아이템 Mongoose 스키마 정의",
   "backend/src/models/player.js": "플레이어 Mongoose 스키마 정의(스탯·증강·스킬 필드)",

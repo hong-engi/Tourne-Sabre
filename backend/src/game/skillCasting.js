@@ -426,7 +426,7 @@ const methods=({QWER,SPELL_IDS,def,kitFor,H,near,SWORD_LEN,BLADE_OWNER,SK_BLADES
     }
     if (skill==='reverse'&&own.comboReverseNeedle) {
       const v=V.comboReverseNeedle;
-      for (let i=0;i<v.count;i++) this.addZone(ctx,'reverse',{look:'needle',shape:'line',at:'self',len:v.len,w:v.width,angle:i*Math.PI*2/v.count,power:v.power,tag:'revNeedle'},{aug:true});
+      for (let i=0;i<v.count;i++) this.addZone(ctx,'reverse',{look:'needleRain',shape:'line',at:'self',len:v.len,w:v.width,angle:i*Math.PI*2/v.count,power:v.power,tag:'revNeedle'},{aug:true});
     }
     if (skill==='parryStance') {
       sk.parryCast=now;sk.parryVortexProcs=0;sk.giantParryTriggered=false;
