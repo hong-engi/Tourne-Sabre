@@ -72,6 +72,12 @@
 | [coins.js](coins.js) | 169 | 코인 지갑(게스트 localStorage, 로그인 시 계정 동기화)·기기 ID와 변경 구독 | `getCoins` `addCoins` `spendCoins` `subscribeCoins` `getDeviceId` `bindCoinAccount` `flushCoins` |
 | [debuffFx.js](debuffFx.js) | 432 | 상태이상(화상·둔화 등) 이펙트 그리기 | `dotHealthBands` `drawBodyFlames` `drawGroundStatus` `drawDebuffEffects` |
 | [defenseFx.js](defenseFx.js) | 81 | 방어 스킬 발동·보호막 흡수 계산과 그리기 | `absorbLabDamage` `defenseState` `drawDefenseFx` |
+| [drawActors.js](drawActors.js) | 1206 | 플레이어·검·추가 검·기사 포즈·사망과 부활 연출 그리기 | `DEATH_ANIM_MS` `drawReviveIris` `drawChronoField` `drawGravityField` `trailed` `SKINNED_CUT_LOOKS` `activeSabreSpriteKey` `paintSabre` `paintExtendedSabre` `drawPlayerBladeBounds` `drawSpectralKnight` `knightBodyKey` … |
+| [drawEffects.js](drawEffects.js) | 809 | 바닥·상자·보스 체력바·타격과 처치 피드백 그리기 | `KILL_ORB_HEIGHT` `ORB_ART` `ORB_HEIGHT` `drawAugmentGem` `crystal` `floor` `bossEncounterId` `drawBossIntro` `finePointer` `drawGoldenPointers` `bossBar` `drawHitContacts` … |
+| [drawEnemies.js](drawEnemies.js) | 1052 | 적 몸체·표식·가면과 분열 연출, 스킬 구역 그리기 | `drawSkillZones` `drawEnemy` `warnMissingLook` `paintAfterSpin` `silhouetteTrail` `drawRushTrail` `drawDashTrail` `drawEnemyMarks` `paintEnemyMarks` `drawSaintSwordEffect` `drawPhantomLink` `traceMaskStrand` … |
+| [drawHazards.js](drawHazards.js) | 965 | 장판·전조·서리와 화염 자국·보스 공격 그리기 | `BOMB_RADIUS` `arrowPath` `hazardShape` `HAZARD_IMPACT_START` `drawResonanceRipple` `drawHazards` `paintPixelEffect` |
+| [drawSprites.js](drawSprites.js) | 722 | 스프라이트 캐시, 공유 그리기 상태(drawState), 체력바 공통 함수 | `resetEffects` `resumeEffects` `addEffect` `drawNativeEffectSampleSprite` `loadEffectSampleSprites` `arenaZoom` `sprites` `enemySprites` `getPreparedSprite` `sprite` `spriteSilhouette` `NEON_PAD` … |
+| [drawVariants.js](drawVariants.js) | 832 | 변칙 개체 이펙트, 적 무기·시트 포즈, 투사체 그리기 | `shotTint` `paintEnemyWeapon` `strokeEnemyBladeBounds` `drawOrbitBladeBounds` `paintSaintSword` `paintSpinnerSword` `SPINNER_BLADE` `paintOrb` `HAZARD_TINT` `ELEMENT_TINT` `drawPoisonBubble` `drawShotVariantFx` … |
 | [effectAnimation.js](effectAnimation.js) | 18 | 이펙트 스프라이트 프레임 타이밍 계산 | `effectFrame` |
 | [effectArt.js](effectArt.js) | 736 | 전투·스킬 이펙트 이미지 경로 매핑 | `effectArt` |
 | [effectSamples.js](effectSamples.js) | 84 | Lab 냉기 경로 예제와 잿불 꽃 픽셀 시안 렌더링 | `EFFECT_SAMPLE_SIZE` `EFFECT_SAMPLE_ART` `EFFECT_SAMPLE_GROUPS` `EFFECT_SAMPLES` `drawUpdatedEffectSample` |
@@ -97,7 +103,7 @@
 | [lobbyBot.js](lobbyBot.js) | 101 | 로비 배경 영웅의 자동 조종(이동 방향만 결정: 적 선회·포위 회피·경험치 조각 줍기·로비 카드 피하기). 전투는 실제 Worker 엔진과 frameUpdate가 처리 | `lobbyStartPoint` `lobbyBotMove` `LOBBY_EDGE_PAD` `LOBBY_PANEL_PAD` `holdLobbyHero` |
 | [localUnlockMode.js](localUnlockMode.js) | 21 | 루프백 주소의 전체 해금 모드 전환과 로컬 저장 키 분리 | `LOCAL_UNLOCK_WORD` `canUseLocalUnlockMode` `localUnlockMode` `toggleLocalUnlockMode` `localUnlockStorageKey` |
 | [map.js](map.js) | 468 | 전투 엔진 명령 전송과 적·투사체 스냅샷 병합 | `compactPlayerSync` `isSwordsaintWave` `mergeShots` `shotAt` `map` `MapState` `constructor` `serverNow` `reset` `setActivePlayer` `applyItemList` `applyItemPatch` … |
-| [mapdraw.js](mapdraw.js) | 6013 | 게임 월드 전체 그리기 메인 렌더러 | `resetEffects` `resumeEffects` `addEffect` `drawNativeEffectSampleSprite` `loadEffectSampleSprites` `DEATH_ANIM_MS` `drawReviveIris` `arenaZoom` `draw` `drawEffectSample` `drawLabScene` `drawLabPortrait` … |
+| [mapdraw.js](mapdraw.js) | 604 | 게임 월드 전체 그리기 메인 렌더러 | `draw` `drawEffectSample` `drawLabScene` `drawLabPortrait` `resetEffects` `resumeEffects` `addEffect` `drawNativeEffectSampleSprite` `loadEffectSampleSprites` `DEATH_ANIM_MS` `drawReviveIris` `arenaZoom` |
 | [metaArt.js](metaArt.js) | 138 | 성흔·계약·스킨 픽셀 아이콘·성운 엠블럼·노드 프레임 에셋 매핑 | `META_ICONS` `META_BRANCH_EMBLEMS` `META_NODE_FRAMES` `META_NODE_ICONS` |
 | [metaStore.js](metaStore.js) | 721 | 에메랄드 결정 지갑 및 스킬트리 상태 저장·계정 동기화 | `getWallet` `getShards` `addShards` `addCurrencies` `unlockByCode` `getMetaState` `upgradeMetaNode` `respecMetaTree` `toggleMetaUnlock` `toggleContract` `clearContracts` `buySkin` … |
 | [metaTree.js](metaTree.js) | 565 | 성흔·계약·검 스킨 정의와 해금·컴파일(공유 모듈) | `SHARD_DIFFICULTY_MULT` `DIFFICULTY_DROPS` `FIRST_KILL_BOSSES` `FIRST_KILL_BOUNTY_UNIFIED` `DEFAULT_UNLOCKED_DIFFICULTIES` `DEFAULT_UNLOCKED_BOSS_SETS` `DEFAULT_UNLOCKED_SKILLS` `DEFAULT_UNLOCKED_SPELLS` `META_BRANCHES` `META_NODES` `allNodesMaxed` `heartProgress` … |
@@ -112,7 +118,7 @@
 | [setupTests.js](setupTests.js) | 6 | Jest 테스트 환경 설정(jest-dom 로드) |  |
 | [shieldFx.js](shieldFx.js) | 104 | 보호막 버블과 깨지는 이펙트 그리기 | `shieldRotation` `drawShieldBubble` `drawShieldShatter` |
 | [skillBook.js](skillBook.js) | 837 | 확장 스킬·주문·증강 데이터(서버와 공유) | `NEW_SKILLS` `NEW_SPELLS` `NEW_AUGMENTS` `EXCLUSIVE` `COMBOS` `COMMONS` `MOVED` `TRANSCENDENT` `CODES` `specFor` `CROSS_SCAR_SWING` `crossScarDuration` … |
-| [skillCasts.js](skillCasts.js) | 570 | 확장 스킬 클라이언트 동작·쿨다운 표시 | `setWorld` `bookState` `nearestEnemy` `liveEnemies` `liveWalls` `enemyById` `nearestGap` `castBook` `castClassic` `startDash` `aimNearest` `leapToTurret` … |
+| [skillCasts.js](skillCasts.js) | 576 | 확장 스킬 클라이언트 동작·쿨다운 표시 | `setWorld` `bookState` `nearestEnemy` `liveEnemies` `liveWalls` `enemyById` `nearestGap` `castBook` `castClassic` `startDash` `aimNearest` `leapToTurret` … |
 | [skillIconOutline.js](skillIconOutline.js) | 80 | Fixer 스프라이트 아이콘 외곽선 정리 | `OUTLINE_COLOR` `normalizeIconOutline` `prepareIcon` |
 | [skillZoneFx.js](skillZoneFx.js) | 2511 | 스킬 장판·구역 이펙트 캔버스 그리기 | `def` `timing` `arc` `line` `sword` `flames` `crescentRibbon` `fallbackGhost` `drawEchoCaster` `lineFrame` `coneFrame` `colorOf` … |
 | [skills.js](skills.js) | 1801 | 스킬·주문 입력 슬롯과 클라이언트 시전 처리 | `SLOTS` `SKILL_KEYS` `SPELL_KEYS` `disarmedSkillOf` `SKILL_CODE` `skillCode` `isSkillCode` `Q_SPIN_MS` `CLONE_MS` `BLADE_GAP` `bladeOrbit` `BASE_SWORD_W` … |
