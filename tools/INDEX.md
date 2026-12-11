@@ -16,9 +16,9 @@
 | [art-catalog/build.js](art-catalog/build.js) | 431 | 보스·정예·몬스터·적 이펙트·스킬/증강 아트 카탈로그 JSON 생성 스크립트 | `readPngSize` `parseSheetArtFile` `parseDrawSpritesStatic` `parseCodeMotions` `buildManifestIndex` `enrichSheet` `classifyAnimationStatus` `findRelatedEffects` `buildCharacterList` `countBy` `buildEffectsCatalogs` `writeJson` … |
 | [art-catalog/monsterAnimations.js](art-catalog/monsterAnimations.js) | 486 | 일반 몬스터·파츠 54종의 동작별 프레임·재생 시간 매핑 테이블(enemyMotion.js 기준) | `MONSTER_EXTRA_SHEETS` `PART_IDS` `MONSTER_ANIMATIONS` |
 | [codeindex/build.js](codeindex/build.js) | 122 | 디렉터리별 INDEX.md 코드 맵 생성·검사 CLI | `tracked` `symbols` `collect` `render` |
-| [codeindex/descriptions.json](codeindex/descriptions.json) | 229 | 코드 맵의 파일별 한 줄 설명 원본 |  |
+| [codeindex/descriptions.json](codeindex/descriptions.json) | 230 | 코드 맵의 파일별 한 줄 설명 원본 |  |
 | [codeindex/find.js](codeindex/find.js) | 81 | 심볼·id 조회 CLI: 정의(+앞뒤 몇 줄)와 사용처를 길이 제한해 출력 | `grep` `isDefinition` `lines` |
-| [desc-audit/audit.js](desc-audit/audit.js) | 173 | 플레이어용 설명 전수 점검 CLI: 툴팁 링크·수치 아이콘·문장 규칙·동작 코드 유무를 검사해 docs/DESCRIPTION_AUDIT_ENTRIES.md 생성 | `entries` `check` `implScan` |
+| [desc-audit/audit.js](desc-audit/audit.js) | 171 | 플레이어용 설명 전수 점검 CLI: 툴팁 링크·수치 아이콘·문장 규칙·동작 코드 유무를 검사해 docs/DESCRIPTION_AUDIT_ENTRIES.md 생성 | `entries` `check` `implScan` |
 | [effect-images/app.js](effect-images/app.js) | 494 | 효과 이미지 제작실 웹 UI 클라이언트 스크립트 | `currentItem` `dimensions` `showToast` `updateCopyButtons` `filteredItems` `renderList` `selectItem` `updateNavigation` `applyFilters` `renderProcessedResult` `renderDetail` `moveSelection` … |
 | [effect-images/background.js](effect-images/background.js) | 127 | 이미지 테두리 배경색 플러드필 제거(투명화) 함수 | `keyOutBackground` |
 | [effect-images/batch-common.js](effect-images/batch-common.js) | 857 | ChatGPT·Gemini 일괄 생성 공통 인자·매니페스트 처리 | `REPO_ROOT` `PLAN_DIR` `SOURCES_DIR` `parseArgs` `attachmentPaths` `sleep` `askTerminal` `writeNormalizedPng` `findVisibleLocator` `fetchImageInPage` `runBatch` |

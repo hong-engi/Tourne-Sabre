@@ -35,9 +35,9 @@ const {
 const { getCoins, addCoins, spendCoins, bindCoinAccount } = require('./coins');
 
 const { localUnlockMode, localUnlockStorageKey } = require('./localUnlockMode');
-const WALLET_KEY = localUnlockStorageKey('tourne-sabre-wallet');
-const META_KEY = localUnlockStorageKey('tourne-sabre-meta-state');
-const ACH_KEY = localUnlockStorageKey('tourne-sabre-achievements');
+const WALLET_KEY = localUnlockStorageKey('arcblade-wallet');
+const META_KEY = localUnlockStorageKey('arcblade-meta-state');
+const ACH_KEY = localUnlockStorageKey('arcblade-achievements');
 const localRanks = localUnlockMode
   ? META_NODES.reduce((ranks, node) => { ranks[node.id] = node.maxRank; return ranks; }, {})
   : null;
@@ -48,7 +48,7 @@ const localUnlockedAchievements = localUnlockMode
   ? localAchievements.reduce((unlocked, id) => { unlocked[id] = 1; return unlocked; }, {})
   : null;
 const { ALMIGHTY_AMOUNT, isAlmighty } = require('./almighty');
-const CHANGE_EVENT = 'tourne-sabre-meta-change';
+const CHANGE_EVENT = 'arcblade-meta-change';
 const ACCOUNT_PATH = process.env.NODE_ENV === 'development' ? '/api/account' : '/account';
 
 let accountId = null;
@@ -57,13 +57,13 @@ const syncingBossDefeats = new Set();
 const syncingAchievements = new Map();
 let lastRunNewAchievements = [];
 
-const walletCacheKey = id => 'tourne-sabre-wallet:' + id;
-const walletPendingKey = id => 'tourne-sabre-wallet-pending:' + id;
-const walletImportKey = id => 'tourne-sabre-wallet-imported:' + id;
-const metaCacheKey = id => 'tourne-sabre-meta-state:' + id;
-const bossDefeatsPendingKey = id => 'tourne-sabre-boss-defeats-pending:' + id;
-const achCacheKey = id => 'tourne-sabre-achievements:' + id;
-const achImportKey = id => 'tourne-sabre-ach-imported:' + id;
+const walletCacheKey = id => 'arcblade-wallet:' + id;
+const walletPendingKey = id => 'arcblade-wallet-pending:' + id;
+const walletImportKey = id => 'arcblade-wallet-imported:' + id;
+const metaCacheKey = id => 'arcblade-meta-state:' + id;
+const bossDefeatsPendingKey = id => 'arcblade-boss-defeats-pending:' + id;
+const achCacheKey = id => 'arcblade-achievements:' + id;
+const achImportKey = id => 'arcblade-ach-imported:' + id;
 
 function readJson(key) {
   try {
@@ -97,7 +97,7 @@ function readWallet() {
   if (localUnlockMode) return emptyWallet();
   // Migrate legacy single-shard key if present
   try {
-    const legacy = Math.floor(Number(window.localStorage.getItem('tourne-sabre-shards')));
+    const legacy = Math.floor(Number(window.localStorage.getItem('arcblade-shards')));
     if (legacy > 0 && !accountId) {
       const migrated = { shards: legacy, seals: 0, essences: 0 };
       writeJson(WALLET_KEY, migrated);

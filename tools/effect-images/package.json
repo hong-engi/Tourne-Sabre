@@ -1,7 +1,7 @@
 {
-  "name": "tourne-sabre-effect-images",
+  "name": "arcblade-effect-images",
   "private": true,
-  "description": "Local viewer and ChatGPT/Gemini batch helpers for Tourne-Sabre effect image plan",
+  "description": "Local viewer and ChatGPT/Gemini batch helpers for ArcBlade effect image plan",
   "scripts": {
     "serve": "node server.js",
     "test": "node --test server.test.js",

@@ -13,7 +13,7 @@ import './run-results.css';
 const rules = require('./gameRules');
 
 // 판 끝 결과 창. 기획은 docs/RUN_RESULTS.md.
-const SEEN_KEY = 'tourne-sabre-results-seen';
+const SEEN_KEY = 'arcblade-results-seen';
 const PAGES = [['summary', '요약'], ['dealt', '준 피해'], ['taken', '받은 피해'], ['fun', '기록']];
 const BAR_LIMIT = 6;
 const ELEMENTS = {

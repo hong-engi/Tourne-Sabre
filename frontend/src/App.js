@@ -51,7 +51,7 @@ function RunResultSummary({run, shown, emblemSword}) {
   if (!shown || !run) return null;
   return <RunResults run={run} emblemSword={emblemSword}/>;
 }
-const LOW_SPEC_KEY = 'tourne-sabre-low-spec-mode';
+const LOW_SPEC_KEY = 'arcblade-low-spec-mode';
 const CURRENCY_DISPLAY_MS = 1500;
 const COMBAT_CURRENCIES = [
   {key: 'coins', label: '코인', Icon: CoinIcon},
@@ -90,7 +90,7 @@ function PixelReview() {
 }
 
 
-const CONTROL_KEY = 'tourne-sabre-control-mode';
+const CONTROL_KEY = 'arcblade-control-mode';
 function loadControlMode() {
   try { const v = window.localStorage.getItem(CONTROL_KEY); return v === 'touch' || v === 'keyboard' ? v : null; } catch (e) { return null; }
 }
@@ -331,10 +331,10 @@ export default function App({dpsPractice = false}) {
     };
     const onOpenAch = () => openLobbyModal('achievements');
     window.addEventListener('open-meta-tree', onOpenMeta);
-    window.addEventListener('tourne-sabre-open-achievements', onOpenAch);
+    window.addEventListener('arcblade-open-achievements', onOpenAch);
     return () => {
       window.removeEventListener('open-meta-tree', onOpenMeta);
-      window.removeEventListener('tourne-sabre-open-achievements', onOpenAch);
+      window.removeEventListener('arcblade-open-achievements', onOpenAch);
     };
   }, [openLobbyModal]);
 

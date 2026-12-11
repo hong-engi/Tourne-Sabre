@@ -1,6 +1,6 @@
 {
-  "name": "tourne-sabre",
-  "version": "0.8.5",
+  "name": "arcblade",
+  "version": "0.8.6",
   "gameRevision": 0,
   "private": true,
   "dependencies": {

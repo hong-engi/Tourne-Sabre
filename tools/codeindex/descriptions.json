@@ -211,6 +211,7 @@
   "frontend/src/swordSkinArt.js": "검 스킨 스프라이트·전투 연출과 종루의 검 전용 기사 스프라이트",
   "frontend/src/metaArt.js": "성흔·계약·스킨 픽셀 아이콘·성운 엠블럼·노드 프레임 에셋 매핑",
   "frontend/src/localUnlockMode.js": "루프백 주소의 전체 해금 모드 전환과 로컬 저장 키 분리",
+  "frontend/src/storageMigration.js": "옛 이름(tourne-sabre) 로컬 저장 키를 arcblade 키로 한 번 옮기기",
   "frontend/src/metaStore.js": "에메랄드 결정 지갑 및 스킬트리 상태 저장·계정 동기화",
   "frontend/src/MetaTreeModal.js": "로비 영구 성장(성흔) 픽셀 모달 UI 및 결정 카운터",
   "frontend/src/MetaTreeTutorial.js": "성흔 첫 진입 튜토리얼(쉬움 모드 개방 별 안내)과 완료 여부 저장",

@@ -2,17 +2,17 @@
 // account keeps them on the server (POST /account/coins with deltas) and caches them here.
 const {ALMIGHTY_AMOUNT, isAlmighty} = require('./almighty');
 const {localUnlockStorageKey} = require('./localUnlockMode');
-const COINS_KEY = localUnlockStorageKey('tourne-sabre-coins');
-const DEVICE_KEY = 'tourne-sabre-device-id';
-const CHANGE_EVENT = 'tourne-sabre-coins-change';
+const COINS_KEY = localUnlockStorageKey('arcblade-coins');
+const DEVICE_KEY = 'arcblade-device-id';
+const CHANGE_EVENT = 'arcblade-coins-change';
 const ACCOUNT_PATH = process.env.NODE_ENV === 'development' ? '/api/account' : '/account';
 
 let accountId = null;
 let flushing = false;
 
-const cacheKey = id => 'tourne-sabre-coins:' + id;
-const pendingKey = id => 'tourne-sabre-coins-pending:' + id;
-const importKey = id => 'tourne-sabre-coins-imported:' + id;
+const cacheKey = id => 'arcblade-coins:' + id;
+const pendingKey = id => 'arcblade-coins-pending:' + id;
+const importKey = id => 'arcblade-coins-imported:' + id;
 
 function readInt(key) {
   try {

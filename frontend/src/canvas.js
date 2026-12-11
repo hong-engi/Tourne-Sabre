@@ -188,7 +188,7 @@ const joinRun = async (name, difficulty, tutorial, dps, dpsDraft, resume = null)
 };
 
 // 휴대폰이 앱 전환 중에 페이지를 버리면 판이 사라진다. 판을 짧게 적어 두었다가 다시 열 때 이어 간다.
-const RESUME_KEY = 'tourne-sabre-run-resume';
+const RESUME_KEY = 'arcblade-run-resume';
 const RESUME_MAX_AGE_MS = 30 * 60 * 1000;
 let resumeSaving = false;
 export function clearRunResume() {

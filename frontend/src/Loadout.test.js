@@ -16,6 +16,6 @@ test('swapping a skill that sits on another key trades the two keys',()=>{
 test('saved loadouts are validated when read back',()=>{
   saveLoadout({skills:[],spells:['ignite','exhaust']});
   expect(loadLoadout().spells).toEqual(['ignite','exhaust']);
-  window.localStorage.setItem('tourne-sabre-loadout','{"skills":["dash","dash","x","y"],"spells":["nope"]}');
+  window.localStorage.setItem('arcblade-loadout','{"skills":["dash","dash","x","y"],"spells":["nope"]}');
   expect(loadLoadout().spells).toEqual(DEFAULT_SPELLS);
 });

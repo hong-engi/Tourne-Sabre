@@ -2,7 +2,7 @@ import React, {useState} from 'react';
 import {GAME_VERSION} from './version';
 const {AUGMENTS} = require('./gameRules');
 
-const LOG_KEY = 'tourne-sabre-dps-practice-logs';
+const LOG_KEY = 'arcblade-dps-practice-logs';
 const FIELDS = [
   {id: 'picks', label: '증강 선택 횟수', initial: 30, min: 0, max: 999},
   {id: 'threat', label: '시작 위협도', initial: 15, min: 1, max: 1000},

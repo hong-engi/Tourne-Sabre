@@ -1,7 +1,7 @@
 // The production build can be redeployed while someone is mid-run. Instead of
 // interrupting the run, pick up newer code only when a run ends: reload the
 // page then, keeping the run summary.
-const RUN_KEY='tourne-sabre-last-run';
+const RUN_KEY='arcblade-last-run';
 
 function pageBuildHash() {
   // eslint-disable-next-line no-undef

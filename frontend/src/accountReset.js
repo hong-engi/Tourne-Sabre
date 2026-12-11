@@ -1,10 +1,10 @@
 // Full account reset: wipes server progress for a signed-in account, then every local progress key.
 const KEEP_KEYS = [
-  'tourne-sabre-device-id',
-  'tourne-sabre-low-spec-mode',
-  'tourne-sabre-control-mode',
-  'tourne-sabre-touch-move-mode',
-  'tourne-sabre-nickname',
+  'arcblade-device-id',
+  'arcblade-low-spec-mode',
+  'arcblade-control-mode',
+  'arcblade-touch-move-mode',
+  'arcblade-nickname',
 ];
 const ACCOUNT_PATH = process.env.NODE_ENV === 'development' ? '/api/account' : '/account';
 
@@ -14,7 +14,7 @@ function clearLocalProgress() {
     const doomed = [];
     for (let i = 0; i < storage.length; i += 1) {
       const key = storage.key(i);
-      if (key && (key.indexOf('tourne-sabre') === 0 || key.indexOf('ts_controls_tutorial') === 0) && KEEP_KEYS.indexOf(key) < 0) doomed.push(key);
+      if (key && (key.indexOf('arcblade') === 0 || key.indexOf('ts_controls_tutorial') === 0) && KEEP_KEYS.indexOf(key) < 0) doomed.push(key);
     }
     doomed.forEach(key => storage.removeItem(key));
   } catch (err) { /* private mode */ }

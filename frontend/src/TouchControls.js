@@ -15,7 +15,7 @@ const FULL_AT = 0.85;
 const FOLLOW_MAX_RADIUS = 48;
 const FOLLOW_DEADZONE = 0.25;
 
-export const TOUCH_MOVE_KEY = 'tourne-sabre-touch-move-mode';
+export const TOUCH_MOVE_KEY = 'arcblade-touch-move-mode';
 
 export function loadTouchMoveMode() {
   try { return window.localStorage.getItem(TOUCH_MOVE_KEY) === 'follow' ? 'follow' : 'joystick'; } catch (e) { return 'joystick'; }

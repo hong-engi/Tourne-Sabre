@@ -9,9 +9,9 @@ function randomNickname(){
 }
 
 const {normalizeDifficulty} = require('./gameRules');
-const DIFFICULTY_KEY='tourne-sabre-difficulty';
-const HARD_KEY='tourne-sabre-hard-mode';
-const NICKNAME_KEY = 'tourne-sabre-nickname';
+const DIFFICULTY_KEY='arcblade-difficulty';
+const HARD_KEY='arcblade-hard-mode';
+const NICKNAME_KEY = 'arcblade-nickname';
 const ENTRY_HOLD_MS = 500;
 const FLIGHT_MS = 760;
 const IMPACT_AT = 0.66;

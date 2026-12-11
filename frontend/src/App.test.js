@@ -45,7 +45,7 @@ async function enterArena(buttonName = /enter the arena/i) {
 }
 
 test('the super-hard mode setting is sent on entry and restored on reload', async () => {
-  window.localStorage.setItem('tourne-sabre-meta-state', JSON.stringify({ranks: {unlock_diff_hard: 1, unlock_variant_t1: 1, unlock_diff_superhard: 1}}));
+  window.localStorage.setItem('arcblade-meta-state', JSON.stringify({ranks: {unlock_diff_hard: 1, unlock_variant_t1: 1, unlock_diff_superhard: 1}}));
   const {unmount} = render(<App/>);
   fireEvent.click(screen.getByRole('button', {name: '설정'}));
   fireEvent.change(screen.getByLabelText('닉네임'), {target: {value: 'Sabre'}});

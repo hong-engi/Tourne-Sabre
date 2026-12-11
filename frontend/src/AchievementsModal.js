@@ -59,7 +59,7 @@ function getAchievementProgressText(ach, achState, metaState) {
   return null;
 }
 
-const OPEN_EVENT = 'tourne-sabre-open-achievements';
+const OPEN_EVENT = 'arcblade-open-achievements';
 
 export function requestOpenAchievements() {
   if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {

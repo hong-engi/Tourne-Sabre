@@ -5,8 +5,8 @@ import SkillIcon from './SkillIcon';
 import DescriptionText,{plainDescription} from './DescriptionText';
 const {SKILLS,SPELLS,DEFAULT_SKILLS,DEFAULT_SPELLS,validSkills,validSpells}=require('./gameRules');
 
-const STORAGE_KEY='tourne-sabre-loadout';
-const AUTOCAST_KEY='tourne-sabre-autocast';
+const STORAGE_KEY='arcblade-loadout';
+const AUTOCAST_KEY='arcblade-autocast';
 export const DEFAULT_LOADOUT={skills:DEFAULT_SKILLS,spells:DEFAULT_SPELLS};
 export const DEFAULT_AUTOCAST={KeyQ:false,KeyW:false,KeyE:false,KeyR:false,KeyD:false,KeyF:false,KeyS:false,KeyA:false};
 export function loadLoadout() {

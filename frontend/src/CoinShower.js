@@ -7,7 +7,7 @@ import {formatAmount} from './almighty';
 import './coins.css';
 const {addCurrencies} = require('./metaStore');
 
-const SHOWER_EVENT = 'tourne-sabre-coin-shower';
+const SHOWER_EVENT = 'arcblade-coin-shower';
 const COIN_COUNT = 160;
 const COLUMNS = 28;
 const FALL_SPREAD_MS = 1500;

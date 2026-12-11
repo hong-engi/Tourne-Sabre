@@ -23,7 +23,7 @@ async function accountRequest(path = '', method = 'GET', body) {
 }
 
 function importKey(id) {
-  return `tourne-sabre-account-imported:${id}`;
+  return `arcblade-account-imported:${id}`;
 }
 
 function needsGuestImport(id) {

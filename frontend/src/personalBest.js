@@ -1,4 +1,4 @@
-const STORAGE_PREFIX = 'tourne-sabre-personal-best:';
+const STORAGE_PREFIX = 'arcblade-personal-best:';
 const sessionBests = new Map();
 
 export function readPersonalBestRun(difficulty, accountId = null) {

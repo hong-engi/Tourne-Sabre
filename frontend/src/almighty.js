@@ -1,9 +1,9 @@
 // Almighty mode (lobby secret word "almighty"): every currency reads as unlimited and spending deducts nothing.
 // The flag lives in this device's localStorage; typing the word again turns it off.
-const ALMIGHTY_KEY = 'tourne-sabre-almighty';
+const ALMIGHTY_KEY = 'arcblade-almighty';
 const ALMIGHTY_WORD = 'almighty';
 const ALMIGHTY_AMOUNT = 999999999;
-const CHANGE_EVENTS = ['tourne-sabre-coins-change', 'tourne-sabre-meta-change'];
+const CHANGE_EVENTS = ['arcblade-coins-change', 'arcblade-meta-change'];
 
 function isAlmighty() {
   try { return window.localStorage.getItem(ALMIGHTY_KEY) === '1'; } catch (err) { return false; }
