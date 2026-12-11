@@ -691,7 +691,7 @@ const THEME_TUNING={
   bellows:{range:380,keep:240,windup:650,active:350,recover:950,cooldown:1400,pullForce:120,
     coneLength:180,coneSpread:65*DEG,coneDamage:13,flameLength:340,flameWidth:48,flameMs:2800,flameTick:4},
   valveKnight:{turn:.95,shieldHalf:70*DEG,blockCdMs:150,maxPressure:3,slamRange:190,slamWindup:750,slamLength:170,slamWidth:84,slamMs:220,slamDamage:22,
-    slamRecover:900,cooldown:1200,ventWindup:850,ventMs:750,ventLength:240,ventSpread:55*DEG,ventTick:12,cooledMs:1700,cooledTaken:1.5},
+    slamRecover:900,cooldown:1200,ventWindup:850,ventMs:640,ventLength:280,ventTick:14,cooledMs:1700,cooledTaken:1.5},
   // Mortar barrage (three shells, pillar resonance), mace smash (cone and three reflecting shards).
   scrapCaptain:{keep:260,band:80,strafe:.55,chaseRange:520,chaseSpeed:1.15,
     barrageWindup:700,barrageGap:220,barrageR:72,barrageLast:150,barrageAhead:110,barrageSide:75,barrageMinSpeed:30,
@@ -995,7 +995,7 @@ const AI={
       if (now>=e.phaseUntil) phase(e,'recover',700,now);
       return;
     }
-    const inWind=A.hazards.some(h=>h.wind&&h.until>now&&Math.hypot(h.x-e.x,h.y-e.y)<(h.r||220));
+    const inWind=e.windBrood||A.hazards.some(h=>h.wind&&h.until>now&&Math.hypot(h.x-e.x,h.y-e.y)<(h.r||220));
     if (e.phase==='windup'&&now>=e.phaseUntil) {phase(e,'dive',450,now);return;}
     if (e.phase==='recover'&&now>=e.phaseUntil) {e.phase='hunt';e.nextAttack=now+(inWind?1800:2400);}
     if (e.phase==='hunt'&&now>=(e.nextAttack||0)&&c.dist<380) {
@@ -1333,7 +1333,7 @@ const AI={
   herald(A,e,c){
     const now=c.now;
     if (e.phase==='signal') {
-      keepRange(e,c,360,90,.6);e.vx*=10;e.vy*=10;
+      keepRange(e,c,360,90,.6);e.vx*=.3;e.vy*=.3; // slows while signalling so the player can interrupt
       if (now>=e.phaseUntil) {
         e.phase='hunt';e.nextAttack=now+9000;
         const a=Math.atan2(e.y-c.p.y,e.x-c.p.x),x=clamp(c.p.x+Math.cos(a)*520,-edgeOf(A,150),edgeOf(A,150)),y=clamp(c.p.y+Math.sin(a)*520,-edgeOf(A,150),edgeOf(A,150));
@@ -1825,7 +1825,7 @@ const AI={
     e.armor=e.phase==='cooled'?1.6:1;
     if (e.sparkAt&&now>=e.sparkAt) {
       e.sparkAt=0;
-      for (let i=-2;i<=2;i++) {const a=e.facing+i*13*DEG;A.addShot(e,{kind:'spark',x:e.x+Math.cos(a)*(e.r+6),y:e.y+Math.sin(a)*(e.r+6),vx:Math.cos(a)*320,vy:Math.sin(a)*320,r:14,damage:dmg(A,e,11,now),until:now+10000,finite:true,unblockable:true,bouncesLeft:99});}
+      for (let i=-2;i<=2;i++) {const a=e.facing+i*13*DEG;A.addShot(e,{kind:'spark',x:e.x+Math.cos(a)*(e.r+6),y:e.y+Math.sin(a)*(e.r+6),vx:Math.cos(a)*320,vy:Math.sin(a)*320,r:14,damage:dmg(A,e,11,now),until:now+10000,finite:true,swattable:true,bouncesLeft:99});}
     }
     if (e.phase!=='hunt'&&now<e.phaseUntil) {stop(e);return;}
     if (e.phase==='vent') {phase(e,'cooled',1400,now);e.heat=0;stop(e);return;}
@@ -2086,7 +2086,7 @@ const AI={
         aimAt(e,c);
         if (ring) {
           const plungeY=e.y+88;
-          A.addHazard(e,{kind:'ring',x:e.x,y:plungeY,followSource:true,followOffsetX:0,followOffsetY:88,from:T.ringFrom,to:T.ringTo,band:T.ringBand,gapAngle:Math.atan2(c.p.y-plungeY,c.p.x-e.x),gapSize:T.ringGap,gapCount:2,
+          A.addHazard(e,{kind:'ring',x:e.x,y:plungeY,followSource:true,followOffsetX:0,followOffsetY:88,from:T.ringFrom,to:T.ringTo,band:T.ringBand,gapAngle:Math.atan2(-plungeY,-e.x),gapSize:T.ringGap,gapCount:2,
             armAt:now+T.ringWindup,until:now+T.ringWindup+T.ringMs,damage:dmg(A,e,T.ringDamage,now),style:'clockJudgeShockwave'});
         } else {
           A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:T.thrustLength,width:T.thrustWidth,sizeScale:1.6,armAt:now+T.thrustWindup,until:now+T.thrustWindup+T.thrustMs,
@@ -2126,13 +2126,14 @@ const AI={
     if (e.phase!=='hunt') {e.phase='hunt';e.nextAttack=Math.max(e.nextAttack||0,now+T.cooldown*(1+A.random()*(A.cooldownJitter??COOLDOWN_JITTER)));}
     if (e.heat>=T.maxPressure) {
       // Venting cannot wait for the cooldown: it fires as soon as the gauge is full.
-      phase(e,'vent',T.ventWindup+4*160,now);stop(e);
+      const stepMs=T.ventMs/4,stepLen=T.ventLength/4;
+      phase(e,'vent',T.ventWindup+T.ventMs,now);stop(e);
       for (const side of [-1,1]) {
         const va=e.facing+side*Math.PI/2;
-        A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:va,length:280,width:44,armAt:now+T.ventWindup,until:now+T.ventWindup,damage:0,telegraph:true});
+        A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:va,length:T.ventLength,width:44,armAt:now+T.ventWindup,until:now+T.ventWindup,damage:0,telegraph:true});
         for (let step=1;step<=4;step++) {
-          const arm=now+T.ventWindup+(step-1)*160;
-          A.addHazard(e,{kind:'circle',x:e.x+Math.cos(va)*(step*70),y:e.y+Math.sin(va)*(step*70),r:44,armAt:arm,until:arm+240,damage:dmg(A,e,14,now),fire:true,fx:'valveSteam'});
+          const arm=now+T.ventWindup+(step-1)*stepMs;
+          A.addHazard(e,{kind:'circle',x:e.x+Math.cos(va)*(step*stepLen),y:e.y+Math.sin(va)*(step*stepLen),r:44,armAt:arm,until:arm+240,damage:dmg(A,e,T.ventTick,now),fire:true,fx:'valveSteam'});
         }
       }
       return;
@@ -2634,7 +2635,7 @@ const AI={
       e.exposedUntil=0;e.regrowAt=0;e.regrowWarnAt=0;e.knotAngle=(e.knotAngle||0)+Math.PI/3;spawnKnots(true);
       knots=liveKnots();
     }
-    e.armor=now<(e.exposedUntil||0)?1.6:1;
+    e.armor=now<(e.exposedUntil||0)?1.6:1-.2*knots.length;
     if (knots.length&&e.hp<e.hpmax&&now>=(e.rootHealAt||0)) {
       e.rootHealAt=now+1500;
       e.hp=Math.min(e.hpmax,e.hp+e.hpmax*.01*knots.length);

@@ -1052,7 +1052,7 @@ export default function MetaTreeModal({ onClose, view = 'tree', embedded = false
               onClick={() => setSelectedId(null)}
             >
               <PixelNightSky portrait={portrait} poleU={portrait ? 0.103 : 0.5} poleV={portrait ? 0.5 : 0.897} skyEvent={skyEvent} />
-              <PixelLinks portrait={portrait} lines={metaTreeLines(metaState, wallet)} fxRef={fxRef} fxVersion={fxVersion} idlePulse />
+              <PixelLinks portrait={portrait} lines={metaTreeLines(metaState, wallet)} fxRef={fxRef} fxVersion={fxVersion} idlePulse smooth />
 
               {BRANCH_HEADERS.map(header => {
                 const stacked = portrait && header.portraitStack;

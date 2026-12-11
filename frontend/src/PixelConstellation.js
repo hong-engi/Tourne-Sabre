@@ -1,11 +1,26 @@
 import React, { useEffect, useRef } from 'react';
 
-// 성흔 창의 픽셀 연결선과 픽셀 원형 노드. 배경 밤하늘과 같은 3px 격자를 쓴다.
+// 성흔 창의 연결선과 원형 노드. 성흔 판(smooth)은 매끄러운 선과 원으로, 계약 판은 밤하늘과 같은 3px 픽셀 격자로 그린다.
 const PIXEL = 3;
 const VIEW_W = 1000;
 const VIEW_H = 620;
 
+// smooth 판(ctx.smoothShapes)에서는 칸 대신 매끄러운 선과 원으로 그린다. 좌표 단위는 그대로 칸이다.
+function strokeShape(ctx, thick, dash, build) {
+  ctx.strokeStyle = ctx.fillStyle;
+  ctx.lineWidth = thick ? 1.1 : 0.7;
+  ctx.lineCap = dash ? 'butt' : 'round';
+  ctx.setLineDash(dash ? [dash[0] * 0.9, dash[1] * 1.1] : []);
+  ctx.beginPath();
+  build();
+  ctx.stroke();
+}
+
 function plotLine(ctx, x0, y0, x1, y1, thick, dash) {
+  if (ctx.smoothShapes) {
+    strokeShape(ctx, thick, dash, () => { ctx.moveTo(x0 + 0.5, y0 + 0.5); ctx.lineTo(x1 + 0.5, y1 + 0.5); });
+    return;
+  }
   const dx = Math.abs(x1 - x0), dy = Math.abs(y1 - y0);
   const sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
   const steep = dy > dx;
@@ -39,6 +54,11 @@ function plotSparkCross(ctx, x, y, r, color, alpha) {
 }
 
 function plotRing(ctx, cx, cy, rx, ry, dash, part) {
+  if (ctx.smoothShapes) {
+    const end = Math.PI * 2 * (part == null ? 1 : part);
+    strokeShape(ctx, false, dash, () => ctx.ellipse(cx + 0.5, cy + 0.5, rx, ry, 0, -Math.PI / 2, end - Math.PI / 2));
+    return;
+  }
   const steps = Math.ceil(Math.PI * 2 * Math.max(rx, ry) * (part == null ? 1 : part));
   const seen = {};
   let index = 0;
@@ -63,12 +83,13 @@ function easeOutCubic(t) {
 // fxRef: { sweeps, bursts, orbs } (mutable ref) — 강화 선 점등, 파동, 오브 비행, 초기화 역순 소등 연출.
 // idlePulse: true면 active 선 위로 은은한 성광 펄스가 주기적으로 흐른다.
 // portrait면 판을 눕혀 (x, y) → (620 - y, x), 620×1000 기준으로 그린다.
-export function PixelLinks({ lines, rings, portrait, viewW = VIEW_W, viewH = VIEW_H, fxRef = null, fxVersion = 0, idlePulse = false }) {
+export function PixelLinks({ lines, rings, portrait, viewW = VIEW_W, viewH = VIEW_H, fxRef = null, fxVersion = 0, idlePulse = false, smooth = false }) {
   const canvasRef = useRef(null);
   const sizeRef = useRef(null);
   const key = JSON.stringify([lines, rings, !!portrait, viewW, viewH, !!idlePulse]);
-  const dataRef = useRef({ lines, rings, portrait, viewW, viewH, idlePulse });
-  dataRef.current = { lines, rings, portrait, viewW, viewH, idlePulse };
+  const dataRef = useRef({ lines, rings, portrait, viewW, viewH, idlePulse, smooth });
+  dataRef.current = { lines, rings, portrait, viewW, viewH, idlePulse, smooth };
+  const cellsRef = useRef({ w: 1, h: 1 });
   const revealRef = useRef(null);
   const revealEndRef = useRef(0);
   const frameRef = useRef(0);
@@ -88,8 +109,11 @@ export function PixelLinks({ lines, rings, portrait, viewW = VIEW_W, viewH = VIE
     if (!canvas || !canvas.width) return;
     const now = nowArg == null ? performance.now() : nowArg;
     const ctx = canvas.getContext('2d');
-    const w = canvas.width, h = canvas.height;
     const data = dataRef.current;
+    // smooth 판은 캔버스를 화면 해상도로 키우고, 그리기 좌표는 3px 칸 단위로 맞춘다.
+    const { w, h } = data.smooth ? cellsRef.current : { w: canvas.width, h: canvas.height };
+    ctx.setTransform(canvas.width / w, 0, 0, canvas.height / h, 0, 0);
+    ctx.smoothShapes = !!data.smooth;
     const turned = !!data.portrait;
     const baseW = data.viewW || VIEW_W;
     const baseH = data.viewH || VIEW_H;
@@ -361,10 +385,12 @@ export function PixelLinks({ lines, rings, portrait, viewW = VIEW_W, viewH = VIE
     const resize = () => {
       const w = Math.max(1, Math.ceil(host.clientWidth / PIXEL));
       const h = Math.max(1, Math.ceil(host.clientHeight / PIXEL));
-      if (sizeRef.current === w + 'x' + h) return;
-      sizeRef.current = w + 'x' + h;
-      canvas.width = w;
-      canvas.height = h;
+      const scale = dataRef.current.smooth ? PIXEL * Math.min(3, window.devicePixelRatio || 1) : 1;
+      if (sizeRef.current === w + 'x' + h + 'x' + scale) return;
+      sizeRef.current = w + 'x' + h + 'x' + scale;
+      cellsRef.current = { w, h };
+      canvas.width = Math.round(w * scale);
+      canvas.height = Math.round(h * scale);
       draw();
     };
     const items = (dataRef.current.lines || []).concat(dataRef.current.rings || []);
@@ -398,25 +424,7 @@ export function PixelLinks({ lines, rings, portrait, viewW = VIEW_W, viewH = VIE
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, fxVersion]);
 
-  return <canvas ref={canvasRef} className="pixel-links" aria-hidden="true" />;
-}
-
-const discCache = {};
-
-// 칸 하나가 2px인 픽셀 원. 바깥부터 후광(선택 표시)·테두리 두 겹·안쪽 채움으로 나눈다.
-function discPaths(cells) {
-  if (discCache[cells]) return discCache[cells];
-  const c = cells / 2, r = cells / 2 - 1;
-  const paths = { halo: '', ring: '', ring2: '', fill: '' };
-  for (let y = 0; y < cells; y++) {
-    for (let x = 0; x < cells; x++) {
-      const d = Math.hypot(x + 0.5 - c, y + 0.5 - c);
-      const layer = d > r + 1 ? null : d > r ? 'halo' : d > r - 1 ? 'ring' : d > r - 2 ? 'ring2' : 'fill';
-      if (layer) paths[layer] += `M${x} ${y}h1v1h-1z`;
-    }
-  }
-  discCache[cells] = paths;
-  return paths;
+  return <canvas ref={canvasRef} className={`pixel-links${smooth ? ' is-smooth' : ''}`} aria-hidden="true" />;
 }
 
 const hexCache = {};
@@ -451,56 +459,54 @@ export function PixelHex({ size }) {
   );
 }
 
-const segCache = {};
+// 성흔 노드 원. 픽셀 칸 대신 매끄러운 원으로 그린다. 바깥부터 후광(선택 표시)·테두리 두 겹·안쪽 채움이고 겹 두께는 2px.
+function arcPoint(c, r, a) {
+  return `${(c + r * Math.sin(a)).toFixed(2)} ${(c - r * Math.cos(a)).toFixed(2)}`;
+}
 
-// 테두리 두 겹을 12시부터 시계 방향으로 segments개의 호로 자른다. 경계 칸은 안쪽 채움으로 돌려 틈을 만들고,
-// 칸마다 호 안에서의 진행률(t)을 남겨 강화 시 호가 순서대로 차오르게 한다.
-function discSegments(cells, segments) {
-  const key = `${cells}:${segments}`;
-  if (segCache[key]) return segCache[key];
-  const c = cells / 2, r = cells / 2 - 1, span = (Math.PI * 2) / segments;
-  const out = { gap: '', pixels: [] };
-  for (let y = 0; y < cells; y++) {
-    for (let x = 0; x < cells; x++) {
-      const dx = x + 0.5 - c, dy = y + 0.5 - c;
-      const d = Math.hypot(dx, dy);
-      if (d > r || d <= r - 2) continue;
-      let a = Math.atan2(dx, -dy);
-      if (a < 0) a += Math.PI * 2;
-      const seg = Math.min(segments - 1, Math.floor(a / span));
-      const local = a - seg * span;
-      if (Math.min(local, span - local) * d < 0.7) {
-        out.gap += `M${x} ${y}h1v1h-1z`;
-        continue;
+// 12시부터 시계 방향 각도 a0~a1의 고리 조각(안 반지름 rIn, 바깥 rOut).
+function ringSector(c, rIn, rOut, a0, a1) {
+  const large = a1 - a0 > Math.PI ? 1 : 0;
+  return `M${arcPoint(c, rOut, a0)}A${rOut} ${rOut} 0 ${large} 1 ${arcPoint(c, rOut, a1)}L${arcPoint(c, rIn, a1)}A${rIn} ${rIn} 0 ${large} 0 ${arcPoint(c, rIn, a0)}Z`;
+}
+
+const SEG_PARTS = 8;
+
+// 테두리 두 겹을 12시부터 시계 방향으로 segments개의 호로 자른다. 호 사이는 틈을 두고,
+// 호마다 작은 조각으로 나눠 조각별 진행률(t)을 남겨 강화 시 호가 순서대로 차오르게 한다.
+function discSegments(size, segments) {
+  const c = size / 2, span = (Math.PI * 2) / segments;
+  const out = [];
+  for (let seg = 0; seg < segments; seg++) {
+    [[c - 4, c - 2, true], [c - 6, c - 4, false]].forEach(([rIn, rOut, outer]) => {
+      const gap = 1.2 / rIn;
+      const a0 = seg * span + gap, a1 = (seg + 1) * span - gap;
+      for (let k = 0; k < SEG_PARTS; k++) {
+        const s0 = a0 + ((a1 - a0) * k) / SEG_PARTS;
+        const s1 = a0 + ((a1 - a0) * (k + 1)) / SEG_PARTS + (k < SEG_PARTS - 1 ? 0.02 : 0);
+        out.push({ d: ringSector(c, rIn, rOut, s0, s1), seg, outer, t: k / SEG_PARTS });
       }
-      out.pixels.push({ x, y, seg, outer: d > r - 1, t: local / span });
-    }
+    });
   }
-  segCache[key] = out;
   return out;
 }
 
 export function PixelDisc({ size, segments = 0, filled = 0, fillDuration = 0 }) {
-  const cells = Math.round(size / 2);
-  const paths = discPaths(cells);
+  const c = size / 2;
+  const halo = <circle cx={c} cy={c} r={c} className="pixel-disc-halo" />;
   if (segments > 1) {
-    const seg = discSegments(cells, segments);
     return (
-      <svg className="pixel-disc is-segmented" width={size} height={size} viewBox={`0 0 ${cells} ${cells}`} aria-hidden="true" shapeRendering="crispEdges"
+      <svg className="pixel-disc is-segmented" width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true"
         style={fillDuration > 0 ? { '--seg-duration': `${fillDuration}ms` } : undefined}
       >
-        <path d={paths.halo} className="pixel-disc-halo" />
-        <path d={paths.fill} className="pixel-disc-fill" />
-        <path d={seg.gap} className="pixel-disc-fill" />
-        {seg.pixels.map((p, i) => {
+        {halo}
+        <circle cx={c} cy={c} r={c - 2} className="pixel-disc-fill" />
+        {discSegments(size, segments).map((p, i) => {
           const filling = fillDuration > 0 && p.seg === filled - 1;
           return (
-            <rect
+            <path
               key={i}
-              x={p.x}
-              y={p.y}
-              width="1"
-              height="1"
+              d={p.d}
               className={`pixel-disc-seg${p.outer ? '' : ' is-inner'}${p.seg < filled ? ' is-on' : ''}${filling ? ' is-filling' : ''}`}
               style={filling ? { '--seg-t': p.t } : undefined}
             />
@@ -510,11 +516,11 @@ export function PixelDisc({ size, segments = 0, filled = 0, fillDuration = 0 }) 
     );
   }
   return (
-    <svg className="pixel-disc" width={size} height={size} viewBox={`0 0 ${cells} ${cells}`} aria-hidden="true" shapeRendering="crispEdges">
-      <path d={paths.halo} className="pixel-disc-halo" />
-      <path d={paths.ring} className="pixel-disc-ring" />
-      <path d={paths.ring2} className="pixel-disc-ring2" />
-      <path d={paths.fill} className="pixel-disc-fill" />
+    <svg className="pixel-disc" width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
+      {halo}
+      <circle cx={c} cy={c} r={c - 2} className="pixel-disc-ring" />
+      <circle cx={c} cy={c} r={c - 4} className="pixel-disc-ring2" />
+      <circle cx={c} cy={c} r={c - 6} className="pixel-disc-fill" />
     </svg>
   );
 }

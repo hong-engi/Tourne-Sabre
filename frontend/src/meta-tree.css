@@ -117,6 +117,8 @@
   image-rendering: pixelated;
   pointer-events: none;
 }
+/* 성흔 판의 선은 매끄럽게 그린다(밤하늘은 그대로 픽셀). */
+.pixel-links.is-smooth { image-rendering: auto; }
 
 .meta-branch-header {
   position: absolute;
