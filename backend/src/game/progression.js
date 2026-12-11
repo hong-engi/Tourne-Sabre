@@ -84,8 +84,6 @@ function playerRecord(p, debuffs) {
     runWallet: p.runWallet || { shards: 0, seals: 0, essences: 0 },
     equippedSkin: p.equippedSkin || null,
     activeContracts: p.activeContracts || [],
-    bansUsed: p.bansUsed || 0,
-    maxBans: p.meta && p.meta.enabled ? p.meta.maxBans || 0 : 0,
     metaCritBuffUntil: p.metaCritBuffUntil || 0,
     augmentOffer: publicAugmentOffer(p),
     bonusAugments: p.bonusAugments || 0,
@@ -698,58 +696,6 @@ function chooseSynergyFocusSync(id, synergyId) {
   return p;
 }
 
-function banOfferSync(id, index) {
-  const raw = playerdb.get(id);
-  if (raw && raw.mode === 'pvp') {
-    throw new Error('PvP 모드에서는 증강을 제외할 수 없습니다.');
-  }
-  const p = ensureOfferSync(id);
-  if (!p || !p.augmentOffer) throw new Error('제외할 증강이 없습니다.');
-  if (p.augmentOffer.tutorial || p.augmentOffer.skillOnly) throw new Error('이 선택지에서는 제외할 수 없습니다.');
-  const maxBans = p.meta && p.meta.enabled ? p.meta.maxBans || 0 : 0;
-  if ((p.bansUsed || 0) >= maxBans) throw new Error('이번 판의 제외 횟수를 모두 사용했습니다.');
-  const idx = Number(index);
-  const options = p.augmentOffer.options || [];
-  if (!Number.isInteger(idx) || idx < 0 || idx >= options.length) throw new Error('잘못된 카드 위치입니다.');
-  const targetId = options[idx];
-  if (targetId === rules.GAMBLER_HIDDEN_ID) throw new Error('숨겨진 카드는 제외할 수 없습니다.');
-  p.bannedAugments = (p.bannedAugments || []).concat(targetId);
-  p.bansUsed = (p.bansUsed || 0) + 1;
-  syncExtras(p);
-  const savedCount = (p.augmentOffer.rerollCount && p.augmentOffer.rerollCount[idx]) || 0;
-  const tempOffer = Object.assign({}, p.augmentOffer, {
-    rerollCount: options.map((_, i) => (i === idx ? 0 : (p.augmentOffer.rerollCount && p.augmentOffer.rerollCount[i]) || 0)),
-    rerolled: options.map((_, i) => (i === idx ? false : !!(p.augmentOffer.rerolled && p.augmentOffer.rerolled[i]))),
-  });
-  const replaced = rules.rerollOffer(p.augments, tempOffer, idx, Math.random, kit(p), p.meta);
-  if (!replaced) {
-    if (options.length === 1) {
-      p.bannedAugments.pop();
-      p.bansUsed--;
-      syncExtras(p);
-      throw new Error('이 카드를 대신할 증강이 없습니다.');
-    }
-    const acquisitions = { ...p.augmentOffer.acquisitions };
-    delete acquisitions[targetId];
-    const removeCard = values => values && values.filter((_, i) => i !== idx);
-    p.augmentOffer = Object.assign({}, p.augmentOffer, {
-      options: removeCard(options),
-      rerolled: removeCard(p.augmentOffer.rerolled),
-      rerollCount: removeCard(p.augmentOffer.rerollCount),
-      acquisitions,
-    });
-  } else {
-    const nextCounts = (replaced.rerollCount || []).slice();
-    nextCounts[idx] = savedCount;
-    const limit = 1 + (p.meta && p.meta.enabled ? p.meta.extraReroll || 0 : 0);
-    p.augmentOffer = Object.assign({}, replaced, {
-      rerollCount: nextCounts,
-      rerolled: nextCounts.map(c => c >= limit),
-    });
-  }
-  return p;
-}
-
 function finishTutorialSync(id) {
   const p = playerdb.get(id);
   if (!p || !p.tutorial) throw new Error('튜토리얼 플레이어를 찾을 수 없습니다.');
@@ -908,7 +854,6 @@ module.exports = {
   grantFieldChoiceSync,
   reroll,
   rerollSync,
-  banOfferSync,
   chooseSynergyFocusSync,
   ensureOffer,
   ensureOfferSync,

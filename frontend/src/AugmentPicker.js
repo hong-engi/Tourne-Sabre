@@ -496,7 +496,7 @@ function StartSkillPickButton({id,busy,onPick}){
   return <button type="button" className="augment-confirm augment-skill-modal-pick" autoFocus disabled={busy} onClick={()=>onPick(id)}>선택하기</button>;
 }
 
-export default function AugmentPicker({hud,touchMode,onChoose,onReroll,onBan,onChooseSynergyFocus,onClose,tutorialGuide,onCancelDraft}){
+export default function AugmentPicker({hud,touchMode,onChoose,onReroll,onChooseSynergyFocus,onClose,tutorialGuide,onCancelDraft}){
   const panel=useRef(null);
   const [busy,setBusy]=useState(false),[error,setError]=useState(''),[armed,setArmed]=useState(false);
   const [skillTip,setSkillTip]=useState(null),[skillModal,setSkillModal]=useState(null);
@@ -680,8 +680,6 @@ export default function AugmentPicker({hud,touchMode,onChoose,onReroll,onBan,onC
         {(showClick||showOutline)&&<TutorialHighlight click={showClick}/>}
         {!isHidden&&!offer.tutorial&&!freePick&&<button className="augment-reroll" disabled={busy||used} aria-label={used?`${a.name} · 다시 뽑기 사용함`:`${a.name} 다시 뽑기`}
           title={used?'다시 뽑기 사용함':'다시 뽑기'} onClick={()=>run(()=>onReroll(index))}><RerollIcon/></button>}
-        {!isHidden&&!offer.tutorial&&!skillOnly&&onBan&&(hud.maxBans||0)>0&&<button className="augment-ban" disabled={busy||(hud.bansUsed||0)>=(hud.maxBans||0)}
-          title="이번 판에서 제외" onClick={()=>run(()=>onBan(index))}>제외 ({Math.max(0,(hud.maxBans||0)-(hud.bansUsed||0))})</button>}
       </div>;
     })}</div>}
     {touchMode&&choices.length>0&&!freePick&&<div className="augment-confirm-bar">

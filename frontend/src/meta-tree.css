@@ -491,18 +491,6 @@
 .augment-double-banner { margin: 4px 0 0; font: 700 12px/1.2 var(--font-pixel); color: #fde047; }
 .augment-surge-banner { margin: 2px 0 0; font: 700 11px/1.2 var(--font-pixel); color: #d8b4fe; }
 
-.augment-ban {
-  margin-top: 4px;
-  border: 0;
-  border-radius: 0;
-  padding: 4px 6px;
-  background: #2b181d;
-  color: #fca5a5;
-  font: 700 10px/1 var(--font-pixel-sm);
-  cursor: pointer;
-  box-shadow: 0 -2px 0 #7f1d1d, 0 2px 0 #7f1d1d, -2px 0 0 #7f1d1d, 2px 0 0 #7f1d1d;
-}
-.augment-ban:disabled { opacity: 0.4; cursor: default; }
 
 
 .meta-inspector-desc:last-child,

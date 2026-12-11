@@ -251,14 +251,6 @@ function attachGameplay(io, { reconnectGraceMs = RECONNECT_GRACE_MS, allowDpsPra
         if (typeof ack === 'function') ack({ ok: false, error: err.message });
       }
     });
-    socket.on('augment:ban', (payload, ack) => {
-      try {
-        const row = progression.banOfferSync(payload.id, payload.index);
-        if (typeof ack === 'function') ack({ ok: true, row: progression.playerRecord(row) });
-      } catch (err) {
-        if (typeof ack === 'function') ack({ ok: false, error: err.message });
-      }
-    });
     socket.on('augment:synergyFocus', (payload, ack) => {
       try {
         const row = progression.chooseSynergyFocusSync(payload.id, payload.synergyId);

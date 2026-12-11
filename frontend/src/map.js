@@ -393,12 +393,6 @@ class MapState {
   async sendMemo(player,text,ctx,screenshot){
     return (await api.post(`/player/${player.id}/memo`,screenshot?{text,ctx,screenshot}:{text,ctx})).data;
   }
-  async banAugment(player,index){
-    const res=await this.emitWithAck('augment:ban',{id:player.id,index});
-    if (!res||!res.ok||!res.row) throw new Error((res&&res.error)||'증강을 제외하지 못했습니다.');
-    this.applyRecord(player,res.row);
-    return res.row;
-  }
   async chooseSynergyFocus(player,synergyId){
     const res=await this.emitWithAck('augment:synergyFocus',{id:player.id,synergyId});
     if (!res||!res.ok||!res.row) throw new Error((res&&res.error)||'시너지 집중을 선택하지 못했습니다.');

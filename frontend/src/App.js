@@ -1,5 +1,5 @@
 import React, {useCallback, useEffect, useLayoutEffect, useRef, useState} from 'react';
-import Canvas, {activateSkill,setAugmentMenu,setManualPause,captureScreenshot,sendPlaytestMemo,chooseAugment,rerollAugment,banAugment,chooseSynergyFocus,reviveRun,declineRevive,quitRun,finishTutorial,confirmTutorial,setJoystickMove,startDpsRun,makePlayer,setAutoCast as setCanvasAutoCast} from './canvas';
+import Canvas, {activateSkill,setAugmentMenu,setManualPause,captureScreenshot,sendPlaytestMemo,chooseAugment,rerollAugment,chooseSynergyFocus,reviveRun,declineRevive,quitRun,finishTutorial,confirmTutorial,setJoystickMove,startDpsRun,makePlayer,setAutoCast as setCanvasAutoCast} from './canvas';
 import {CurrencyExchangeModal} from './CurrencyExchange';
 import MetaTreeModal, {MetaContractsDockButton, MetaExchangeButton, MetaSkinsDockButton, MetaTreeDockButton, PixelShardIcon, PixelSealIcon, PixelEssenceIcon, ShardCounter, consumePendingMetaTree, requestOpenMetaTree} from './MetaTreeModal';
 import {AchievementsDockButton, AchievementsModal} from './AchievementsModal';
@@ -925,7 +925,7 @@ export default function App({dpsPractice = false}) {
     </div>}
     <PersonalBestBanner hudShown={showCombatHud} active={recordNotice}/>
     {!reviveScene && grantShown && <GrantNotice grant={hud.lastAugmentGrant || {}} blessings={originShown ? hud.originBlessings : []} owned={hud.augments||[]} augmentProgress={hud.augmentProgress} lostAugments={hud.lostAugments} onDismiss={()=>originShown ? setOriginSeen(true) : setGrantSeen(grantAt)}/>}
-    {showCombatHud && augmentOpen && !grantShown && <AugmentPicker hud={hud} touchMode={touchMode} onChoose={chooseAugment} onReroll={rerollAugment} onBan={banAugment} onChooseSynergyFocus={chooseSynergyFocus} onClose={()=>setAugmentMenu(false)}
+    {showCombatHud && augmentOpen && !grantShown && <AugmentPicker hud={hud} touchMode={touchMode} onChoose={chooseAugment} onReroll={rerollAugment} onChooseSynergyFocus={chooseSynergyFocus} onClose={()=>setAugmentMenu(false)}
       tutorialGuide={tutorialInPicker ? tutorial : null} onCancelDraft={dpsPractice?quitGame:undefined}/>}
     {tutorialComplete && <TutorialComplete onChoose={chooseAfterTutorial} onOpenMetaTree={() => { requestOpenMetaTree(); chooseAfterTutorial(true); }} busy={tutorialBusy} error={tutorialError}/>}
     {showCombatHud && pauseMenuOpen && (

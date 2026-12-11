@@ -340,9 +340,6 @@ export async function debugJumpToBoss(boss,level) {
 export async function rerollAugment(index) {
   if(player)await map.rerollAugment(player,index);
 }
-export async function banAugment(index) {
-  if(player)await map.banAugment(player,index);
-}
 export async function chooseSynergyFocus(synergyId) {
   if(player)await map.chooseSynergyFocus(player,synergyId);
 }
