@@ -5,10 +5,10 @@
     "frontend/src/effectArt.js"
   ],
   "summary": {
-    "total": 110,
+    "total": 111,
     "connected": 100,
     "by_asset_type": {
-      "effect": 93,
+      "effect": 94,
       "projectile": 6,
       "weapon": 11
     }
@@ -3853,7 +3853,7 @@
       "name": "종루의 검성 · 5갈래 검기 궤적 (재제작)",
       "asset_type": "effect",
       "priority": "A",
-      "status": "적용·검증 완료",
+      "status": "불합격 · 1024-swordsaint-wave-trail-redraw2로 재요청",
       "connected": false,
       "runtime_key": null,
       "asset": null,
@@ -3868,6 +3868,41 @@
       "sheet_size": [
         256,
         32
+      ],
+      "frames_description": [
+        "오른쪽에서 굵은 금빛 검기 줄기가 왼쪽으로 길게 뻗음.",
+        "줄기가 위아래로 1px 물결치며 끝이 갈라짐.",
+        "오른쪽에서 새 줄기가 밀고 들어오고 왼쪽 끝은 짧은 조각으로 흩어짐.",
+        "1번 모양으로 이어짐."
+      ],
+      "sources": [
+        "frontend/src/effectArt.js (saintWaveTrail)",
+        "frontend/src/drawVariants.js (saintWaveTrail)"
+      ],
+      "owners": [
+        "swordsaint"
+      ]
+    },
+    {
+      "id": "1024-swordsaint-wave-trail-redraw2",
+      "name": "종루의 검성 · 5갈래 검기 궤적 (재제작 2차)",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 4,
+      "mode": "loop",
+      "duration_ms": 320,
+      "frame_ms": 80,
+      "frame_size": [
+        64,
+        32
+      ],
+      "sheet_size": [
+        128,
+        64
       ],
       "frames_description": [
         "오른쪽에서 굵은 금빛 검기 줄기가 왼쪽으로 길게 뻗음.",
