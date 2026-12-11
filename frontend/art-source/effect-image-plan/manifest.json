@@ -66262,7 +66262,7 @@
       }
     ],
     "prompt": "prompts/881-skeleton-bone-ring-redraw.txt",
-    "status": "적용·검증 완료",
+    "status": "불합격 · 1019-skeleton-bone-ring-redraw2로 재요청",
     "processing": {
       "output": "processed/881-skeleton-bone-ring-redraw.png",
       "preview": "previews/881-skeleton-bone-ring-redraw.gif",
@@ -66331,7 +66331,7 @@
       }
     ],
     "prompt": "prompts/882-brood-crawl.txt",
-    "status": "적용·검증 완료",
+    "status": "불합격 · 1020-brood-crawl-redraw로 재요청",
     "processing": {
       "output": "processed/882-brood-crawl.png",
       "preview": "previews/882-brood-crawl.gif",
@@ -66400,7 +66400,7 @@
       }
     ],
     "prompt": "prompts/883-charger-walk.txt",
-    "status": "적용·검증 완료",
+    "status": "불합격 · 1021-charger-walk-redraw로 재요청",
     "processing": {
       "output": "processed/883-charger-walk.png",
       "preview": "previews/883-charger-walk.gif",
@@ -66469,7 +66469,7 @@
       }
     ],
     "prompt": "prompts/884-crab-walk.txt",
-    "status": "적용·검증 완료",
+    "status": "불합격 · 1022-crab-walk-redraw로 재요청",
     "processing": {
       "output": "processed/884-crab-walk.png",
       "preview": "previews/884-crab-walk.gif",
@@ -66605,7 +66605,7 @@
       }
     ],
     "prompt": "prompts/886-lantern-open-pulse-redraw.txt",
-    "status": "적용·검증 완료",
+    "status": "불합격 · 1023-lantern-open-pulse-redraw2로 재요청",
     "processing": {
       "output": "processed/886-lantern-open-pulse-redraw.png",
       "preview": "previews/886-lantern-open-pulse-redraw.gif",
@@ -66872,7 +66872,7 @@
       }
     ],
     "prompt": "prompts/893-swordsaint-wave-trail-redraw.txt",
-    "status": "적용·검증 완료",
+    "status": "불합격 · 1024-swordsaint-wave-trail-redraw2로 재요청",
     "processing": {
       "output": "processed/893-swordsaint-wave-trail-redraw.png",
       "preview": "previews/893-swordsaint-wave-trail-redraw.gif",
@@ -71250,7 +71250,7 @@
       }
     ],
     "prompt": "prompts/927-armor-crimson-knight-thrust.txt",
-    "status": "적용·검증 완료",
+    "status": "불합격 · 1025-armor-crimson-knight-thrust-redraw로 재요청",
     "processing": {
       "output": "processed/927-armor-crimson-knight-thrust.png",
       "preview": "previews/927-armor-crimson-knight-thrust.gif",
@@ -71321,7 +71321,7 @@
       }
     ],
     "prompt": "prompts/928-armor-crimson-knight-fall.txt",
-    "status": "적용·검증 완료",
+    "status": "불합격 · 1026-armor-crimson-knight-fall-redraw로 재요청",
     "processing": {
       "output": "processed/928-armor-crimson-knight-fall.png",
       "preview": "previews/928-armor-crimson-knight-fall.gif",
@@ -71392,7 +71392,7 @@
       }
     ],
     "prompt": "prompts/929-armor-crimson-knight-dash.txt",
-    "status": "적용·검증 완료",
+    "status": "불합격 · 1027-armor-crimson-knight-dash-redraw로 재요청",
     "processing": {
       "output": "processed/929-armor-crimson-knight-dash.png",
       "preview": "previews/929-armor-crimson-knight-dash.gif",
@@ -71460,7 +71460,7 @@
       }
     ],
     "prompt": "prompts/930-armor-crimson-knight-hurt.txt",
-    "status": "적용·검증 완료",
+    "status": "불합격 · 1028-armor-crimson-knight-hurt-redraw로 재요청",
     "processing": {
       "output": "processed/930-armor-crimson-knight-hurt.png",
       "preview": "previews/930-armor-crimson-knight-hurt.gif",
@@ -74332,5 +74332,547 @@
     ],
     "prompt": "prompts/1121-blood-fuel-icon.txt",
     "status": "미제작"
+  },
+  {
+    "id": "1019-skeleton-bone-ring-redraw2",
+    "name": "재조립 해골 · 뼈 고리 방출 (재제작 2차)",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      52,
+      48
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 960,
+    "sheet_size": [
+      156,
+      96
+    ],
+    "source_request_size": [
+      1248,
+      768
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js (skeletonBoneRing)",
+      "frontend/src/enemyMotion.js (skeleton)"
+    ],
+    "redraw_of": "881-skeleton-bone-ring-redraw",
+    "reason": "881-skeleton-bone-ring-redraw 생성본(2026-12-11) 검수 불합격: 6프레임 중 0·1·4·5번은 몸집이 크고 뭉툭한 다른 해골이고 2·3번만 마른 해골이라 동작 중 캐릭터가 바뀌어 보입니다. 곤봉도 2·3번에서 칼처럼 바뀝니다. 6프레임 모두 같은 해골, 같은 곤봉과 방패로 그립니다.",
+    "frames_description": [
+      "예비 동작. 정면에서 몸을 웅크리고 곤봉과 방패를 가슴 앞으로 모음.",
+      "힘 모으기. 더 낮게 웅크리며 갈비뼈가 벌어지고 두개골이 아래를 봄.",
+      "방출. 몸을 펴며 양팔을 옆으로 활짝 벌려 곤봉과 방패를 바깥으로 뻗음.",
+      "방출 유지. 팔을 벌린 채 뼈 마디가 1px 흔들리며 다리가 버팀.",
+      "회수. 팔이 반쯤 돌아오고 몸이 1px 내려감.",
+      "복귀. 정면 기본 자세로 돌아와 곤봉과 방패를 몸 옆에 둠."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/audit-skeleton-front-f1-8x.png",
+        "label": "재조립 해골 정면 기준",
+        "description": "기존 158 시트 정면 프레임을 8배 확대한 그림입니다. 두개골·갈비뼈·붉은 허리 천·둥근 방패·뼈 곤봉의 모양·색·키의 기준으로 씁니다."
+      },
+      {
+        "path": "attachments/audit-skeleton-ring-f2-8x.png",
+        "label": "뼈 고리 방출 자세 참고",
+        "description": "기존 851 시트 2번 프레임입니다. 양팔을 벌려 곤봉과 방패를 옆으로 펼친 방출 자세의 기준으로 쓰되, 디자인은 첨부 1과 같은 해골로 통일합니다."
+      }
+    ],
+    "prompt": "prompts/1019-skeleton-bone-ring-redraw2.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1020-brood-crawl-redraw",
+    "name": "알집 운반충 · 탑다운 기어가기 (재제작)",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      36,
+      56
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 720,
+    "sheet_size": [
+      108,
+      112
+    ],
+    "source_request_size": [
+      864,
+      896
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js (brood)",
+      "frontend/src/enemyMotion.js (brood)"
+    ],
+    "redraw_of": "882-brood-crawl",
+    "reason": "882-brood-crawl 생성본(2026-12-11) 검수 불합격: 6프레임이 거의 똑같아 다리가 움직이지 않고, 기어가는 동작으로 읽히지 않습니다. 좌우 다리 묶음이 번갈아 앞뒤로 2~3px씩 분명하게 움직이게 그립니다.",
+    "frames_description": [
+      "왼쪽 다리 묶음이 앞으로, 오른쪽 다리 묶음이 뒤로 뻗음. 더듬이가 살짝 벌어짐.",
+      "다리가 중간으로 모이며 알집이 1px 흔들림.",
+      "오른쪽 다리 묶음이 앞으로, 왼쪽이 뒤로 뻗음. 몸통이 반대쪽으로 1px 기욺.",
+      "다리가 다시 중간으로 모이고 더듬이가 오므라듦.",
+      "1번과 같은 다리 배치이되 알집의 출렁임 방향이 반대.",
+      "다리가 중간으로 모이며 1번으로 자연스럽게 이어짐."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/audit-brood-topdown-f1-8x.png",
+        "label": "알집 운반충 탑다운 기준",
+        "description": "기존 152 시트 1번 탑다운 프레임을 8배 확대한 그림입니다. 더듬이·머리·여러 쌍의 다리·등의 부푼 알집의 모양·색·크기 기준으로 씁니다."
+      },
+      {
+        "path": "attachments/audit-brood-egglay-f0-8x.png",
+        "label": "알 낳기 시트 첫 프레임",
+        "description": "게임에서 쓰는 836 알 낳기 시트 0번 프레임입니다. 같은 탑다운 시점·외곽선·명암 밀도를 맞추는 참고용이며 알 낳는 동작은 복사하지 않습니다."
+      }
+    ],
+    "prompt": "prompts/1020-brood-crawl-redraw.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1021-charger-walk-redraw",
+    "name": "돌격수 · 정면 묵직한 걷기 (재제작)",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      52,
+      68
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 720,
+    "sheet_size": [
+      156,
+      136
+    ],
+    "source_request_size": [
+      1248,
+      1088
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js (charger)",
+      "frontend/src/enemyMotion.js (charger)"
+    ],
+    "redraw_of": "883-charger-walk",
+    "reason": "883-charger-walk 생성본(2026-12-11) 검수 불합격: 다리가 거의 움직이지 않아 걷기로 읽히지 않고, 가슴판에 밝은 점이 자글자글 흩어져 지저분합니다. 가슴판은 큰 면 2~3단계 명암으로 정리하고, 걷는 발이 2~3px 뜨도록 그립니다.",
+    "frames_description": [
+      "왼발을 들어 앞으로 내밀고 오른쪽 어깨가 1px 앞으로 나옴.",
+      "왼발이 쿵 착지하며 몸 전체가 1px 내려가고 뿔이 살짝 숙여짐.",
+      "몸이 다시 올라오며 오른발이 땅에서 떨어지기 시작함.",
+      "오른발을 들어 앞으로 내밀고 왼쪽 어깨가 1px 앞으로 나옴.",
+      "오른발이 쿵 착지하며 몸이 1px 내려감.",
+      "몸이 올라오며 1번으로 자연스럽게 이어짐."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/audit-charger-front-f0-8x.png",
+        "label": "돌격수 정면 기준",
+        "description": "게임에서 쓰는 822 돌진 시트 0번 정면 프레임을 8배 확대한 그림입니다. 굽은 뿔·붉은 갑각·어깨 장갑·굵은 팔다리의 모양·색·키의 기준으로 씁니다."
+      },
+      {
+        "path": "attachments/audit-charger-side-f3-8x.png",
+        "label": "돌격수 돌진 옆모습",
+        "description": "822 돌진 시트 3번 옆모습입니다. 몸통 두께와 다리 근육 표현만 참고하고 옆모습 구도는 쓰지 않습니다."
+      }
+    ],
+    "prompt": "prompts/1021-charger-walk-redraw.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1022-crab-walk-redraw",
+    "name": "이동성채 소라게 · 정면 게걸음 (재제작)",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      96,
+      104
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 720,
+    "sheet_size": [
+      288,
+      208
+    ],
+    "source_request_size": [
+      1152,
+      832
+    ],
+    "source_scale": 4,
+    "sources": [
+      "frontend/src/enemySheetArt.js (crab)",
+      "frontend/src/enemyMotion.js (crab)"
+    ],
+    "redraw_of": "884-crab-walk",
+    "reason": "884-crab-walk 생성본(2026-12-11) 검수 불합격: 6프레임의 다리가 거의 같아 번갈아 드는 게걸음이 보이지 않습니다. 들리는 다리 묶음이 2px 이상 뜨고, 껍데기가 1px씩 좌우로 기울게 그립니다.",
+    "frames_description": [
+      "왼쪽 다리 1·3번째와 오른쪽 2·4번째가 들림. 껍데기가 1px 오른쪽으로 기욺.",
+      "들린 다리가 내려오며 몸이 1px 내려감.",
+      "모든 다리가 바닥을 딛은 중립 자세. 집게가 살짝 벌어짐.",
+      "반대 묶음(왼쪽 2·4, 오른쪽 1·3)이 들림. 껍데기가 1px 왼쪽으로 기욺.",
+      "들린 다리가 내려오며 몸이 1px 내려감.",
+      "중립 자세로 돌아오며 1번으로 이어짐."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/audit-crab-front-f1-4x.png",
+        "label": "이동성채 소라게 정면 기준",
+        "description": "기존 175 시트 1번 정면 프레임을 4배 확대한 그림입니다. 등의 성채 탑·모래색 성벽 껍데기·붉은 집게 두 개·다리 여덟 개의 모양·색·크기 기준으로 씁니다."
+      },
+      {
+        "path": "attachments/audit-crab-sweep-f0-4x.png",
+        "label": "집게 휩쓸기 시트 첫 프레임",
+        "description": "게임에서 쓰는 760 시트 0번 프레임입니다. 같은 정면 디자인의 명암·외곽선 밀도를 맞추는 참고용이며 휩쓸기 동작은 복사하지 않습니다."
+      }
+    ],
+    "prompt": "prompts/1022-crab-walk-redraw.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1023-lantern-open-pulse-redraw2",
+    "name": "등불 해파리 · 열림 맥동 (재제작 2차)",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      44,
+      56
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 960,
+    "sheet_size": [
+      132,
+      112
+    ],
+    "source_request_size": [
+      1056,
+      896
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js (lanternOpenPulse)",
+      "frontend/src/enemyMotion.js (lantern)"
+    ],
+    "redraw_of": "886-lantern-open-pulse-redraw",
+    "reason": "886-lantern-open-pulse-redraw 생성본(2026-12-11) 검수 불합격: 닫힌 갓(첫 프레임과 마지막 프레임)이 열린 프레임과 다른 생김새의 어두운 덩어리로 보이고 잡점이 많습니다. 닫힌 상태도 같은 해파리 갓이 오므라든 모양으로, 열린 프레임과 같은 색과 외곽선으로 그립니다.",
+    "frames_description": [
+      "닫힌 갓. 불씨가 희미하고 촉수가 모여 있음.",
+      "갓이 벌어지기 시작하며 불씨가 밝아짐.",
+      "갓이 활짝 열려 안쪽 불씨가 가장 밝고 촉수가 사방으로 펼쳐짐.",
+      "열린 상태 유지. 촉수 끝이 1px 물결침.",
+      "갓이 반쯤 닫히며 불씨가 어두워짐.",
+      "닫힌 갓으로 돌아옴."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/audit-lantern-base-f0-8x.png",
+        "label": "등불 해파리 닫힘 기준",
+        "description": "기존 147 시트 0번 닫힌 자세를 8배 확대한 그림입니다. 갓·불씨·짧은 촉수의 모양·색·키 기준으로 씁니다."
+      },
+      {
+        "path": "attachments/audit-lantern-base-f1-8x.png",
+        "label": "등불 해파리 열림 자세",
+        "description": "기존 147 시트 1번 열린 자세입니다. 갓이 열리고 긴 촉수가 늘어진 모습의 기준으로 쓰되 색은 더 또렷하게 냅니다."
+      }
+    ],
+    "prompt": "prompts/1023-lantern-open-pulse-redraw2.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1024-swordsaint-wave-trail-redraw2",
+    "name": "종루의 검성 · 5갈래 검기 궤적 (재제작 2차)",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      64,
+      32
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 320,
+    "sheet_size": [
+      128,
+      64
+    ],
+    "source_request_size": [
+      1024,
+      512
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/effectArt.js (saintWaveTrail)",
+      "frontend/src/drawVariants.js (saintWaveTrail)"
+    ],
+    "redraw_of": "893-swordsaint-wave-trail-redraw",
+    "reason": "893-swordsaint-wave-trail-redraw 생성본(2026-12-11) 검수 불합격: 네 프레임 모두 궤적 오른쪽 끝이 프레임 경계에서 수직으로 잘려 있습니다. 궤적이 프레임 안에서 끝나도록 오른쪽에 여백을 두고 끝을 가늘게 마무리합니다. 세 번째 프레임만 모양이 크게 달라 이어지지 않으니 네 프레임이 같은 궤적의 흐름으로 이어지게 합니다.",
+    "frames_description": [
+      "오른쪽에서 굵은 금빛 검기 줄기가 왼쪽으로 길게 뻗음.",
+      "줄기가 위아래로 1px 물결치며 끝이 갈라짐.",
+      "오른쪽에서 새 줄기가 밀고 들어오고 왼쪽 끝은 짧은 조각으로 흩어짐.",
+      "1번 모양으로 이어짐."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/swordsaint-sword-8x.png",
+        "label": "종루의 검성 전용 검",
+        "description": "게임에서 쓰는 307 전용 검입니다. 금빛 날·검은 칼등 색감 기준이며 검 자체는 이펙트에 그리지 않습니다."
+      }
+    ],
+    "prompt": "prompts/1024-swordsaint-wave-trail-redraw2.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1025-armor-crimson-knight-thrust-redraw",
+    "name": "기사 갑옷 · 심홍 패왕 갑주 · 공용 시전 자세 (재제작)",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      32,
+      42
+    ],
+    "frames": 9,
+    "columns": 9,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 350,
+    "sheet_size": [
+      288,
+      42
+    ],
+    "source_request_size": [
+      2304,
+      336
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/metaTree.js · META_ARMORS",
+      "frontend/src/drawActors.js · knightBodyKey"
+    ],
+    "frames_description": [
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세."
+    ],
+    "reason": "927-armor-crimson-knight-thrust 생성본(2026-12-11) 검수 불합격: 정면 3프레임의 투구가 회색 해골 얼굴로 바뀌고 금색 띠가 사라져, 기본 모습(첨부 3)과 다른 갑옷처럼 보입니다. 모든 프레임의 투구를 첨부 3처럼 검은 투구에 금색 띠와 금색 볏으로 그립니다.",
+    "attachments": [
+      {
+        "path": "attachments/ref-knight-thrust-base-8x.png",
+        "label": "기본 기사 공용 시전 자세 시트, 원본 그대로",
+        "description": "지금 게임의 청록색 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 셀 배치, 프레임 수, 각 프레임의 자세, 발 위치, 몸 크기와 실루엣을 이 그림과 똑같이 맞춥니다."
+      },
+      {
+        "path": "attachments/ref-knight-thrust-swordsaint-8x.png",
+        "label": "종루 갑옷 공용 시전 자세 시트, 원본 그대로",
+        "description": "같은 시트를 종루의 흑철 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 같은 자세를 유지한 채 갑옷의 색과 장식만 바꾸는 방식을 이 예시처럼 따릅니다. 흑철과 금 장식 자체는 가져오지 않습니다."
+      },
+      {
+        "path": "attachments/ref-924-crimson-knight-idle-8x.png",
+        "label": "예시 그림",
+        "description": "합격한 심홍 패왕 갑주 기본 모습(924)을 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 투구·금장식·망토 색을 알아보는 생김새 예시 그림입니다."
+      }
+    ],
+    "prompt": "prompts/1025-armor-crimson-knight-thrust-redraw.txt",
+    "status": "미제작",
+    "redraw_of": "927-armor-crimson-knight-thrust"
+  },
+  {
+    "id": "1026-armor-crimson-knight-fall-redraw",
+    "name": "기사 갑옷 · 심홍 패왕 갑주 · 쓰러짐 (재제작)",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      32,
+      42
+    ],
+    "frames": 9,
+    "columns": 9,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 1250,
+    "sheet_size": [
+      288,
+      42
+    ],
+    "source_request_size": [
+      2304,
+      336
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/metaTree.js · META_ARMORS",
+      "frontend/src/drawActors.js · knightBodyKey"
+    ],
+    "frames_description": [
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세."
+    ],
+    "reason": "928-armor-crimson-knight-fall 생성본(2026-12-11) 검수 불합격: 투구의 금장식이 기본 모습(첨부 3)보다 훨씬 많고, 프레임마다 볏 모양이 달라집니다. 모든 프레임의 투구 장식을 첨부 3과 같은 양과 모양으로 맞춥니다.",
+    "attachments": [
+      {
+        "path": "attachments/ref-knight-fall-base-8x.png",
+        "label": "기본 기사 쓰러짐 시트, 원본 그대로",
+        "description": "지금 게임의 청록색 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 셀 배치, 프레임 수, 각 프레임의 자세, 발 위치, 몸 크기와 실루엣을 이 그림과 똑같이 맞춥니다."
+      },
+      {
+        "path": "attachments/ref-knight-fall-swordsaint-8x.png",
+        "label": "종루 갑옷 쓰러짐 시트, 원본 그대로",
+        "description": "같은 시트를 종루의 흑철 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 같은 자세를 유지한 채 갑옷의 색과 장식만 바꾸는 방식을 이 예시처럼 따릅니다. 흑철과 금 장식 자체는 가져오지 않습니다."
+      },
+      {
+        "path": "attachments/ref-924-crimson-knight-idle-8x.png",
+        "label": "예시 그림",
+        "description": "합격한 심홍 패왕 갑주 기본 모습(924)을 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 투구·금장식·망토 색을 알아보는 생김새 예시 그림입니다."
+      }
+    ],
+    "prompt": "prompts/1026-armor-crimson-knight-fall-redraw.txt",
+    "status": "미제작",
+    "redraw_of": "928-armor-crimson-knight-fall"
+  },
+  {
+    "id": "1027-armor-crimson-knight-dash-redraw",
+    "name": "기사 갑옷 · 심홍 패왕 갑주 · 돌진 (재제작)",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      32,
+      42
+    ],
+    "frames": 9,
+    "columns": 9,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 260,
+    "sheet_size": [
+      288,
+      42
+    ],
+    "source_request_size": [
+      2304,
+      336
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/metaTree.js · META_ARMORS",
+      "frontend/src/drawActors.js · knightBodyKey"
+    ],
+    "frames_description": [
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세."
+    ],
+    "reason": "929-armor-crimson-knight-dash 생성본(2026-12-11) 검수 불합격: 정면 3프레임의 투구가 회색 해골 얼굴로 바뀌고, 측면 3프레임 투구에 회색 얼룩 잡점이 있습니다. 모든 프레임의 투구를 첨부 3처럼 검은 투구에 금색 띠로 깨끗하게 그립니다.",
+    "attachments": [
+      {
+        "path": "attachments/ref-knight-dash-base-8x.png",
+        "label": "기본 기사 돌진 시트, 원본 그대로",
+        "description": "지금 게임의 청록색 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 셀 배치, 프레임 수, 각 프레임의 자세, 발 위치, 몸 크기와 실루엣을 이 그림과 똑같이 맞춥니다."
+      },
+      {
+        "path": "attachments/ref-knight-dash-swordsaint-8x.png",
+        "label": "종루 갑옷 돌진 시트, 원본 그대로",
+        "description": "같은 시트를 종루의 흑철 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 같은 자세를 유지한 채 갑옷의 색과 장식만 바꾸는 방식을 이 예시처럼 따릅니다. 흑철과 금 장식 자체는 가져오지 않습니다."
+      },
+      {
+        "path": "attachments/ref-924-crimson-knight-idle-8x.png",
+        "label": "예시 그림",
+        "description": "합격한 심홍 패왕 갑주 기본 모습(924)을 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 투구·금장식·망토 색을 알아보는 생김새 예시 그림입니다."
+      }
+    ],
+    "prompt": "prompts/1027-armor-crimson-knight-dash-redraw.txt",
+    "status": "미제작",
+    "redraw_of": "929-armor-crimson-knight-dash"
+  },
+  {
+    "id": "1028-armor-crimson-knight-hurt-redraw",
+    "name": "기사 갑옷 · 심홍 패왕 갑주 · 피격 (재제작)",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      32,
+      42
+    ],
+    "frames": 6,
+    "columns": 6,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 150,
+    "sheet_size": [
+      192,
+      42
+    ],
+    "source_request_size": [
+      1536,
+      336
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/metaTree.js · META_ARMORS",
+      "frontend/src/drawActors.js · knightBodyKey"
+    ],
+    "frames_description": [
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세."
+    ],
+    "reason": "930-armor-crimson-knight-hurt 생성본(2026-12-11) 검수 불합격: 뒷모습 첫 프레임의 투구에 회색 얼룩 잡점이 있습니다. 모든 프레임을 첨부 3과 같은 검은 투구와 금색 장식으로 깨끗하게 그립니다.",
+    "attachments": [
+      {
+        "path": "attachments/ref-knight-hurt-base-8x.png",
+        "label": "기본 기사 피격 시트, 원본 그대로",
+        "description": "지금 게임의 청록색 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 셀 배치, 프레임 수, 각 프레임의 자세, 발 위치, 몸 크기와 실루엣을 이 그림과 똑같이 맞춥니다."
+      },
+      {
+        "path": "attachments/ref-knight-hurt-swordsaint-8x.png",
+        "label": "종루 갑옷 피격 시트, 원본 그대로",
+        "description": "같은 시트를 종루의 흑철 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 같은 자세를 유지한 채 갑옷의 색과 장식만 바꾸는 방식을 이 예시처럼 따릅니다. 흑철과 금 장식 자체는 가져오지 않습니다."
+      },
+      {
+        "path": "attachments/ref-924-crimson-knight-idle-8x.png",
+        "label": "예시 그림",
+        "description": "합격한 심홍 패왕 갑주 기본 모습(924)을 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 투구·금장식·망토 색을 알아보는 생김새 예시 그림입니다."
+      }
+    ],
+    "prompt": "prompts/1028-armor-crimson-knight-hurt-redraw.txt",
+    "status": "미제작",
+    "redraw_of": "930-armor-crimson-knight-hurt"
   }
 ]
