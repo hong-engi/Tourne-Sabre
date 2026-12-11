@@ -1,5 +1,15 @@
 [
  {
+  "id": "randomAugmentTrial",
+  "name": "무작위 증강 체험",
+  "tier": "prismatic",
+  "power": 9,
+  "target": 25,
+  "gap": -16,
+  "verdict": "weak",
+  "reason": "20초 중 5초=가동 25%×무작위 초월(50×0.75=37.5)=+9, 연계 없음"
+ },
+ {
   "id": "skillRoulette",
   "name": "스킬 룰렛",
   "tier": "transcendent",

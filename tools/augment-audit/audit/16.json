@@ -1,5 +1,15 @@
 [
  {
+  "id": "ghostFleet",
+  "name": "유령 선단",
+  "tier": "prismatic",
+  "power": 21,
+  "target": 25,
+  "gap": -4,
+  "verdict": "weak",
+  "reason": "15초마다 화면 가로 3줄(폭 약330) 250%×약7명=17.5atk→1.17atk/s×20=+23, 보스엔 미미 ×0.9"
+ },
+ {
   "id": "bombCourier",
   "name": "폭탄 배달부",
   "tier": "prismatic",

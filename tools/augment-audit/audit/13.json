@@ -1,5 +1,15 @@
 [
  {
+  "id": "augmentCopier",
+  "name": "증강 복사기",
+  "tier": "gold",
+  "power": 10,
+  "target": 15,
+  "gap": -5,
+  "verdict": "weak",
+  "reason": "중첩 가능 증강 복사(실버~골드 평균 12.5) 또는 무작위 골드 1장(15), 무작위 증강 ×0.75→약 +10"
+ },
+ {
   "id": "gamblerChest",
   "name": "도박사의 상자",
   "tier": "prismatic",

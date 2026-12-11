@@ -1,5 +1,15 @@
 [
  {
+  "id": "sawRapidTeeth",
+  "name": "고속 톱니",
+  "tier": "silver",
+  "power": 9,
+  "target": 10,
+  "gap": -1,
+  "verdict": "ok",
+  "reason": "타격 간격 -25%→타수 1.33배=+33%×0.24(+8), 쿨 5%×0.24(+1.3)"
+ },
+ {
   "id": "veilThickLayer",
   "name": "두꺼운 검막",
   "tier": "silver",

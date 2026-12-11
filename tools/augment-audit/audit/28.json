@@ -1,5 +1,15 @@
 [
  {
+  "id": "healCritBlessing",
+  "name": "활력의 급소",
+  "tier": "gold",
+  "power": 12,
+  "target": 15,
+  "gap": -3,
+  "verdict": "weak",
+  "reason": "회복 7.4/23초=0.32: 치명 15%×2.3배=피해 +19.5%×0.32(+6.2), 지속 +2.4초=회복 +9.6%×0.5(+4.8), 쿨(+0.8)"
+ },
+ {
   "id": "healOverhealFury",
   "name": "넘쳐나는 생기",
   "tier": "gold",

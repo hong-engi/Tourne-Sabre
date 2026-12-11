@@ -1,5 +1,15 @@
 [
  {
+  "id": "damageCompound",
+  "name": "피해량 복리",
+  "tier": "transcendent",
+  "power": 36,
+  "target": 50,
+  "gap": -14,
+  "verdict": "weak",
+  "reason": "같은 적 1초 내 재적중마다 1.075배: 웨이브 적은 2~3타에 죽어 평균+10%(×0.75=+8), 보스·정예는 1.75배까지 평균+70%×0.4=+28"
+ },
+ {
   "id": "deathDomino",
   "name": "죽음의 도미노",
   "tier": "prismatic",

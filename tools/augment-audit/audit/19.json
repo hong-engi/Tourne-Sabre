@@ -1,5 +1,15 @@
 [
  {
+  "id": "spinBoomerang",
+  "name": "회전 부메랑",
+  "tier": "gold",
+  "power": 9,
+  "target": 15,
+  "gap": -6,
+  "verdict": "weak",
+  "reason": "4바퀴(8초)마다 왕복 공75%×2×약2.5명=초당 0.47×20"
+ },
+ {
   "id": "lightspeedSlash",
   "name": "빛의 속도로 베기",
   "tier": "prismatic",

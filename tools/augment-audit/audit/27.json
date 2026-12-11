@@ -1,5 +1,15 @@
 [
  {
+  "id": "ghostReapCd",
+  "name": "영혼 수확",
+  "tier": "silver",
+  "power": 3,
+  "target": 10,
+  "gap": -7,
+  "verdict": "weak",
+  "reason": "유체화 중 통과·처치 약 9회×0.35초=3.2초 반환, 쿨감 합쳐 대기 20→15.8초(+27%×0.10=+2.7)"
+ },
+ {
   "id": "healKillRefund",
   "name": "생기 회수",
   "tier": "silver",

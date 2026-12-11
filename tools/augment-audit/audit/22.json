@@ -1,5 +1,15 @@
 [
  {
+  "id": "energyDrink",
+  "name": "에너지 드링크",
+  "tier": "silver",
+  "power": 4,
+  "target": 10,
+  "gap": -6,
+  "verdict": "weak",
+  "reason": "20초마다 5초, 줍기 80%→가동률 20%: 회전 25%×0.35(+8.8)+이속 25%×0.5(+12.5)=21×0.2=+4"
+ },
+ {
   "id": "bluffGuard",
   "name": "허세 방어",
   "tier": "silver",

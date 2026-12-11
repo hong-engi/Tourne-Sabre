@@ -1,5 +1,15 @@
 [
  {
+  "id": "wallPassage",
+  "name": "칼날 통로",
+  "tier": "gold",
+  "power": 4,
+  "target": 15,
+  "gap": -11,
+  "verdict": "weak",
+  "reason": "벽 통과 시전당 약 2회×2초=가동 0.27: 검 1.15×길이(+10.5%)=+27%×0.35×0.27(+2.6), 쿨(+1.8)"
+ },
+ {
   "id": "wallIntercept",
   "name": "보스 저지",
   "tier": "prismatic",

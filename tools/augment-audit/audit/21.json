@@ -1,5 +1,15 @@
 [
  {
+  "id": "riskyGamble",
+  "name": "위험한 도박",
+  "tier": "prismatic",
+  "power": 18,
+  "target": 25,
+  "gap": -7,
+  "verdict": "weak",
+  "reason": "즉시 증강 선택 1회(평균 골드~자수정 약18), 현재 체력 30% 손실은 일시적"
+ },
+ {
   "id": "hitAccel",
   "name": "피격 가속",
   "tier": "silver",

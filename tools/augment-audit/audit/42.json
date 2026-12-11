@@ -1,5 +1,15 @@
 [
  {
+  "id": "boomerangHover",
+  "name": "부메랑 공중 정지",
+  "tier": "gold",
+  "power": 10,
+  "target": 15,
+  "gap": -5,
+  "verdict": "weak",
+  "reason": "소용돌이 5틱×25%×1.5명=1.9atk/투척, 부메랑 약 6초 가정→0.31atk/s(+6.2), 쿨감 7.5%(+8.1%×0.46=+3.7)"
+ },
+ {
   "id": "parryWhiffWave",
   "name": "받아치기 충격파",
   "tier": "silver",

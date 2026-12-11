@@ -1,5 +1,15 @@
 [
  {
+  "id": "comboIaidoDash",
+  "name": "질풍 발도",
+  "tier": "prismatic",
+  "power": 12,
+  "target": 25,
+  "gap": -13,
+  "verdict": "weak",
+  "reason": "돌진 경로 발도 120%×3명=3.6atk/8초=0.45atk/s(+9), 기절 1.5초 +3(추정)"
+ },
+ {
   "id": "comboCrossNeedle",
   "name": "교차 바늘 사출",
   "tier": "silver",

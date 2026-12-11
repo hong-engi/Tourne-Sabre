@@ -1,5 +1,15 @@
 [
  {
+  "id": "healVitalEdge",
+  "name": "활력의 검",
+  "tier": "silver",
+  "power": 3,
+  "target": 10,
+  "gap": -7,
+  "verdict": "weak",
+  "reason": "회복 5/25초=0.2: 길이 +20%(검 +14%)·검 +15%=검 +31%×0.35×0.2(+2.2), 쿨 5%(+0.5)"
+ },
+ {
   "id": "twinCrossGuard",
   "name": "교차 방어",
   "tier": "silver",

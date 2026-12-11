@@ -1,5 +1,15 @@
 [
  {
+  "id": "trojanHorse",
+  "name": "트로이의 목마",
+  "tier": "prismatic",
+  "power": 7,
+  "target": 25,
+  "gap": -18,
+  "verdict": "weak",
+  "reason": "인형 파괴 80%×6초 10틱×atk 40%×적 2명=8atk/20초→0.32atk/s(+6.4), 어그로 추정 +0.5"
+ },
+ {
   "id": "fixedGiantBlade",
   "name": "거대 검 고정",
   "tier": "prismatic",

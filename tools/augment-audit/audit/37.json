@@ -1,5 +1,15 @@
 [
  {
+  "id": "crossWideCut",
+  "name": "넓은 검흔",
+  "tier": "silver",
+  "power": 15,
+  "target": 10,
+  "gap": 5,
+  "verdict": "strong",
+  "reason": "검흔 폭 +45%를 길이 환산 0.7×45%=+31.5%×0.39(+12), 교차점 둔화 추정 +1, 쿨 5%×0.39(+2)"
+ },
+ {
   "id": "parryRecovery",
   "name": "방어의 숨결",
   "tier": "silver",

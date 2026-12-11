@@ -1,5 +1,15 @@
 [
  {
+  "id": "comboThrustWall",
+  "name": "성벽 창진",
+  "tier": "gold",
+  "power": 15,
+  "target": 15,
+  "gap": 0,
+  "verdict": "ok",
+  "reason": "검벽 쿨 12초 가정, 찌르기 3×130%×2명=7.8atk→0.65atk/s(+13), 기절 1초 +2(추정)"
+ },
+ {
   "id": "comboReverseNeedle",
   "name": "역풍 바늘 회오리",
   "tier": "gold",

@@ -1,5 +1,15 @@
 [
  {
+  "id": "goldSupremacy",
+  "name": "황금 만능주의",
+  "tier": "transcendent",
+  "power": 15,
+  "target": 50,
+  "gap": -35,
+  "verdict": "weak",
+  "reason": "바닥 결정 평균 30개 가정→피해 +15%, 쌓아 두면 레벨업이 늦어지는 손해와 맞바꿈"
+ },
+ {
   "id": "runawayTrain",
   "name": "폭주 기관차",
   "tier": "prismatic",

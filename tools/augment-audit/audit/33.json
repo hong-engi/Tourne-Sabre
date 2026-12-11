@@ -1,5 +1,15 @@
 [
  {
+  "id": "earthSplitIaido",
+  "name": "대지 가르기 발도",
+  "tier": "transcendent",
+  "power": 35,
+  "target": 50,
+  "gap": -15,
+  "verdict": "weak",
+  "reason": "화면 끝까지 뻗어 추가 적 1.5명×atk 500%=7.5atk+불길 4명×1.5초×atk 50%=3atk→10.5atk/7.2초=1.46atk/s(+29), 쿨감 10%(11%×0.32=+3.6), 길이 전환 +2 추정"
+ },
+ {
   "id": "merryGoRound",
   "name": "회전목마",
   "tier": "transcendent",

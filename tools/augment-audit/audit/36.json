@@ -1,5 +1,15 @@
 [
  {
+  "id": "heavyNeedles",
+  "name": "묵직한 바늘",
+  "tier": "gold",
+  "power": 10,
+  "target": 15,
+  "gap": -5,
+  "verdict": "weak",
+  "reason": "바늘 피해 +30%×쿨감 1.081=+40.5%×0.26(+10.5), 밀쳐내기 상실 방어 −1 추정"
+ },
+ {
   "id": "returningNeedles",
   "name": "돌아오는 바늘",
   "tier": "gold",

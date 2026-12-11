@@ -1,5 +1,15 @@
 [
  {
+  "id": "sawBounce",
+  "name": "튕기는 톱날",
+  "tier": "gold",
+  "power": 7,
+  "target": 15,
+  "gap": -8,
+  "verdict": "weak",
+  "reason": "튕김 3회×35%=1.05atk/8.3초=0.13atk/s(+2.5), 적 많은 곳에 머묾 +10%×0.24(+2.4), 쿨 7.5%(+2)"
+ },
+ {
   "id": "sawRecallSlide",
   "name": "끌어오는 톱날",
   "tier": "gold",

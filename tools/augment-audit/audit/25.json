@@ -1,5 +1,15 @@
 [
  {
+  "id": "triBladeFormation",
+  "name": "삼각 검진",
+  "tier": "prismatic",
+  "power": 25,
+  "target": 25,
+  "gap": 0,
+  "verdict": "ok",
+  "reason": "쌍날검 작은 검 30%·0.65크기(×0.7 겹침×0.755=+16%)→65%·같은 크기(×0.7=+45.5%): 검 +30%×0.35=+10, 세 검 적중 추가 75%(0.75atk/s×20)=+15"
+ },
+ {
   "id": "sereneYard",
   "name": "고요한 뜰",
   "tier": "prismatic",

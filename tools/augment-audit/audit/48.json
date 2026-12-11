@@ -1,5 +1,15 @@
 [
  {
+  "id": "glitchClone",
+  "name": "오류 복제",
+  "tier": "gold",
+  "power": 17,
+  "target": 15,
+  "gap": 2,
+  "verdict": "ok",
+  "reason": "7초마다 5틱×공55%×평균 2명=공5.5/7s=0.79/s(+16), 둔화 +1 추정"
+ },
+ {
   "id": "frameSkip",
   "name": "프레임 스킵",
   "tier": "gold",

@@ -1,5 +1,15 @@
 [
  {
+  "id": "turnEconomy",
+  "name": "회전의 경제",
+  "tier": "gold",
+  "power": 4,
+  "target": 15,
+  "gap": -11,
+  "verdict": "weak",
+  "reason": "5명 동시 적중 30% 초 가정→초당 0.15초 쿨 단축, 스킬 2개 회복 +7.5%×0.55=+4"
+ },
+ {
   "id": "shards",
   "name": "반짝이는 파편",
   "tier": "gold",
