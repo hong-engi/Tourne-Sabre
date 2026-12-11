@@ -1,6 +1,7 @@
 import {effectArt} from './effectArt';
 import {map} from './map';
 import { SWORDSAINT_SKIN, swordSkinArt } from './swordSkinArt';
+import { ARMOR_MAP } from './metaTree';
 import ghostTrailFx from './ghostTrailFx';
 import {
   sprites, sprite, spriteSilhouette, BLOOD_NEON, IGNITE_NEON, AOE_NEON, neonBody,
@@ -578,10 +579,16 @@ function knightArtReady(key) {
   const image = sprites[key];
   return image.complete && image.naturalWidth > 0;
 }
-function knightBodyKey(key, skinId) {
-  if (skinId !== SWORDSAINT_SKIN) return key;
+// Armour owns the knight's body. Only the swordsaint suit has its own sheet so far;
+// the rest are placeholders that tint the base knight until their art lands.
+function knightBodyKey(key, armorId) {
+  if (armorId !== 'armor_swordsaint') return key;
   const skinnedKey = `${SWORDSAINT_SKIN}:${key}`;
   return knightArtReady(skinnedKey) ? skinnedKey : key;
+}
+function knightArmorTint(armorId) {
+  const armor = armorId && ARMOR_MAP[armorId];
+  return armor && !armor.art ? armor.tint : null;
 }
 function knightActionPose(key, direction, phase, steps=3) {
   return {key, direction, frame:KNIGHT_ACTION_VIEWS[direction] * steps + phase, frames:steps * 3, flip:direction==='left'};
@@ -772,7 +779,7 @@ function actor(ctx, p, own, x, y, time, reduced, {debuffs=p.debuffs, debuffNow, 
     const hurt = hurtAge !== null ? knightHurtPose(facing, hurtAge, reduced) : null;
     body = dash || hurt || knightCastPose(p, time, reduced, facing)
       || knightPose(facing, time, moving && !reduced && !p.combatState?.dash);
-    body.key = knightBodyKey(body.key, skinId);
+    body.key = knightBodyKey(body.key, drawState.activeArmorId);
   } else {
     let faceLeft = actorFacing.get(p.id) || false;
     if (p.fixedFacing) faceLeft = false;
@@ -801,6 +808,7 @@ function actor(ctx, p, own, x, y, time, reduced, {debuffs=p.debuffs, debuffNow, 
   if(flashed)ctx.filter='brightness(2.8) saturate(.3)';
   else if(poisoned)ctx.filter='sepia(.7) saturate(2.5) hue-rotate(235deg) brightness(1.05)';
   else if(VARIANT_FILTER[variantEnemy?.variant])ctx.filter=VARIANT_FILTER[variantEnemy.variant];
+  else if(own&&knightArmorTint(drawState.activeArmorId))ctx.filter=knightArmorTint(drawState.activeArmorId);
   // One body glow at a time, most urgent state first.
   const tone=stealthed?'stealth':ghost?'ghost':poisoned?'poison':burning?'burn':own&&p.combatState?.bloodFuel?'bloodFuel':bossBuff?'bossBuff':null;
   ctx.save();
@@ -1110,7 +1118,8 @@ function drawPlayerDeath(ctx, player, x, y, time, elapsed, reduced, holdPose = f
   if (body.flip) ctx.scale(-1, 1);
   if (!fallReady && !holdPose && t >= fallAt) ctx.globalAlpha = Math.max(0, 1 - (t - fallAt) / (DEATH_COLLAPSE_MS + DEATH_DUST_MS));
   if (flash > 0 && 'filter' in ctx) ctx.filter = `brightness(${1 + 1.6 * flash}) sepia(${flash}) saturate(${1 + 5 * flash}) hue-rotate(-40deg)`;
-  sprite(ctx, knightBodyKey(body.key, drawState.activeSkinId), -width / 2, -height / 2, width, height, body.frame, body.frames);
+  else if (knightArmorTint(drawState.activeArmorId) && 'filter' in ctx) ctx.filter = knightArmorTint(drawState.activeArmorId);
+  sprite(ctx, knightBodyKey(body.key, drawState.activeArmorId), -width / 2, -height / 2, width, height, body.frame, body.frames);
   ctx.filter = 'none';
   ctx.restore();
   if (!reduced && !holdPose) {

@@ -463,6 +463,7 @@ const drawState = {
   hideHealthBars: false,
   bossIntro: null,
   activeSkinId: null,
+  activeArmorId: null,
   activeSkinTime: 0,
   lastEnemyList: [],
   hideEnemyWarnings: false,

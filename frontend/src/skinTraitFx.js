@@ -217,4 +217,79 @@ function drawSlamMark(ctx,mark,x,y,r,k,fade,reduced,seed){
   ctx.save();ctx.translate(x,y);ctx.globalAlpha=fade;fn(ctx,r,k,fade,reduced,seed||0);ctx.restore();
 }
 
-module.exports={paintBellGauge,drawSkinBody,paintSkinTrail,drawSlamMark};
+// 세트 처치 연출: the sword and its armour together leave a mark on every kill.
+// Elites and bosses get the full burst; ordinary enemies get a short echo.
+function killParticles(n,seed,fn){for(let i=0;i<n;i++)fn(i,hash(seed*7.3+i*1.7),hash(seed*3.1+i*4.9),hash(seed*1.3+i*9.7));}
+function petal(ctx,len,wid){ctx.beginPath();ctx.ellipse(0,0,len,wid,0,0,TAU);ctx.fill();}
+const SKIN_KILLS={
+  // 종루: black ash flakes and gold dust sink to the floor.
+  skin_swordsaint_blade(ctx,big,k,seed,R){
+    killParticles(big?16:5,seed,(i,a,b,c)=>{
+      const ang=a*TAU,d=R*(.3+b*.9)*Math.min(1,k*3),x=Math.cos(ang)*d,y=Math.sin(ang)*d*.6+k*k*R*.9;
+      ctx.fillStyle=i%3===0?`rgba(232,192,106,${1-k})`:`rgba(20,18,24,${(1-k)*.9})`;
+      const sz=i%3===0?1.5:2+c*2;ctx.fillRect(x-sz/2,y-sz/2,sz,sz);
+    });
+  },
+  // 심홍: a burst of petals that flutter down.
+  skin_crimson_sovereign(ctx,big,k,seed,R){
+    killParticles(big?14:2,seed,(i,a,b,c)=>{
+      const ang=a*TAU,d=R*(.4+b*1.1)*(1-(1-k)**3),x=Math.cos(ang)*d+Math.sin(k*9+i)*4,y=Math.sin(ang)*d*.7+k*R*.5;
+      ctx.save();ctx.translate(x,y);ctx.rotate(ang+k*(4+c*6));
+      ctx.fillStyle=`rgba(${200+c*55|0},${40+c*30|0},${55+c*20|0},${1-k*k})`;petal(ctx,4,2);ctx.restore();
+    });
+  },
+  // 성운: stardust rising and twinkling out.
+  skin_astral_eclipse(ctx,big,k,seed,R){
+    killParticles(big?18:6,seed,(i,a,b,c)=>{
+      const x=(a-.5)*R*1.6,y=-k*R*(.8+b*1.2)+(c-.5)*R*.4,tw=.5+.5*Math.sin(k*20+i*2);
+      ctx.fillStyle=`rgba(${i%4?'200,190,255':'255,255,255'},${(1-k)*tw})`;
+      const sz=1+c*1.8;ctx.fillRect(x-sz,y-.4,sz*2,.8);ctx.fillRect(x-.4,y-sz,.8,sz*2);
+    });
+  },
+  // 만화경: coloured glass shards flying out and spinning.
+  skin_prism_kaleidoscope(ctx,big,k,seed,R){
+    killParticles(big?12:4,seed,(i,a,b,c)=>{
+      const ang=a*TAU,d=R*(.4+b*1.3)*(1-(1-k)**2);
+      ctx.save();ctx.translate(Math.cos(ang)*d,Math.sin(ang)*d+k*k*R*.4);ctx.rotate(ang+k*8*(c-.5));
+      ctx.fillStyle=`hsla(${(c*360+k*200)%360},85%,68%,${(1-k)*.9})`;ctx.strokeStyle=`rgba(255,255,255,${(1-k)*.7})`;ctx.lineWidth=.8;
+      const sz=3+b*3;ctx.beginPath();ctx.moveTo(0,-sz);ctx.lineTo(sz*.7,sz*.6);ctx.lineTo(-sz*.6,sz*.4);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
+    });
+  },
+  // 업화: the body collapses into charcoal while embers rise.
+  skin_hellfire_obsidian(ctx,big,k,seed,R){
+    killParticles(big?9:3,seed,(i,a,b,c)=>{
+      const x=(a-.5)*R*1.2,y=k*k*R*.7+(b-.5)*R*.5,sz=3+c*4;
+      ctx.fillStyle=`rgba(${26+c*20|0},14,12,${1-k})`;ctx.fillRect(x-sz/2,y-sz/2,sz,sz*.7);
+      ctx.fillStyle=`rgba(255,106,42,${(1-k)*.8})`;ctx.fillRect(x-sz/2,y-sz/2,sz,1);
+    });
+    killParticles(big?12:4,seed+5,(i,a,b,c)=>{
+      const x=(a-.5)*R*1.4+Math.sin(k*8+i)*3,y=-k*R*(.6+b),sz=1+c;
+      ctx.fillStyle=`rgba(255,${150+c*80|0},60,${(1-k)*(.6+.4*Math.sin(k*30+i))})`;ctx.fillRect(x,y,sz,sz);
+    });
+  },
+  // 황금 서약: gold letter fragments scatter like a torn oath.
+  skin_gilded_aegis(ctx,big,k,seed,R){
+    killParticles(big?10:3,seed,(i,a,b,c)=>{
+      const ang=a*TAU,d=R*(.3+b*1.1)*(1-(1-k)**2);
+      ctx.save();ctx.translate(Math.cos(ang)*d,Math.sin(ang)*d-k*R*.2);ctx.rotate((c-.5)*2+k*3*(c-.5));
+      ctx.globalAlpha=1-k;ctx.fillStyle='#ffd75e';ctx.strokeStyle='#7a5410';ctx.lineWidth=.8;
+      ctx.fillRect(-3,-4,6,8);ctx.strokeRect(-3,-4,6,8);
+      ctx.fillStyle='#7a5410';ctx.fillRect(-2,-2,4,.8);ctx.fillRect(-2,0,c>.5?4:2.5,.8);ctx.fillRect(-2,2,b>.5?3:4,.8);
+      ctx.restore();
+    });
+  },
+};
+function drawSkinKill(ctx,skin,fx,x,y,elapsed,reduced){
+  const fn=SKIN_KILLS[skin];
+  if(!fn)return;
+  const tier=fx.enemyBody&&fx.enemyBody.tier;
+  const big=tier==='elite'||tier==='boss';
+  const life=reduced?(big?500:300):(big?950:480);
+  if(elapsed>=life)return;
+  const R=Math.max(16,Math.min(60,(fx.enemyBody&&fx.enemyBody.r)||16))*(big?1.4:1);
+  ctx.save();ctx.translate(x,y);
+  fn(ctx,big&&!reduced,elapsed/life,fx.seed||0,R);
+  ctx.restore();
+}
+
+module.exports={paintBellGauge,drawSkinBody,paintSkinTrail,drawSlamMark,drawSkinKill};

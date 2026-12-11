@@ -331,6 +331,7 @@ function drawWorld(ctx, me, size, time, reduced, deathElapsed, holdDeathPose, po
 export default function draw(ctx, me, size, time, reduced, {deathElapsed, holdDeathPose = false, zoomScale = 1, cameraAt = null} = {}) {
   if (!size.width || !size.height) return;
   drawState.activeSkinId = (me?.runMetaState ?? getMetaState()).equippedSkin ?? null;
+  drawState.activeArmorId = (me?.runMetaState ?? getMetaState()).equippedArmor ?? null;
   drawState.activeSkinTime = reduced ? null : time;
   const zoom = arenaZoom(size) * zoomScale;
   const pointerScale = finePointer?.matches ? 1.75 : 1;
@@ -425,6 +426,7 @@ export function drawEffectSample(ctx,{hazards,zones,walls},size,time,reduced){
 // is centred between the dummy player and the enemy, zoomed by `zoom`.
 export function drawLabScene(ctx,scene,size,time,{at=time,zoom=1,reduced=false,simple=false,enemies:sampledEnemies=null,dummy:sampledDummy=null,player=null,projectiles=null,camera=null,cameraMode='player',dt=1/60,delay=0,showBladeHitboxes=false}={}){
   drawState.activeSkinId = (player?.runMetaState ?? getMetaState()).equippedSkin ?? null;
+  drawState.activeArmorId = (player?.runMetaState ?? getMetaState()).equippedArmor ?? null;
   drawState.activeSkinTime = reduced ? null : time;
   ctx.fillStyle='#111e24';ctx.fillRect(0,0,size.width,size.height);
   if(!scene)return;

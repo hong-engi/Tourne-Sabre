@@ -12,6 +12,9 @@ const {
   respecState,
   canBuySkin,
   applyBuySkin,
+  canBuyArmor,
+  applyBuyArmor,
+  META_ARMORS,
   getExchangeRate,
 } = require('../../../frontend/src/metaTree');
 const {
@@ -76,7 +79,11 @@ function accountMetaState(account) {
     ? Object.fromEntries(META_NODES.map(node => [node.id, node.maxRank]))
     : meta.ranks;
   const achievementSkins = getClaimedAchievementSkins(account.achievementState);
-  return normalizeMetaState({ ...meta, ranks, ownedSkins: owned.concat(achievementSkins, account.secretSwordSkins || []) });
+  const secretSkins = account.secretSwordSkins || [];
+  // The cheat that unlocks a sword also unlocks its armor.
+  const secretArmors = META_ARMORS.filter(armor => secretSkins.includes(armor.skin)).map(armor => armor.id);
+  const ownedArmors = (Array.isArray(meta.ownedArmors) ? meta.ownedArmors : []).concat(secretArmors);
+  return normalizeMetaState({ ...meta, ranks, ownedSkins: owned.concat(achievementSkins, secretSkins), ownedArmors });
 }
 
 function accountAchievementState(account, meta = accountMetaState(account)) {
@@ -359,11 +366,13 @@ function accountRoutes({ clientId = process.env.GOOGLE_CLIENT_ID, origin = proce
       disabledUnlocks: req.body?.disabledUnlocks ?? current.disabledUnlocks,
       activeContracts: req.body?.activeContracts ?? current.activeContracts,
       equippedSkin: req.body?.equippedSkin !== undefined ? req.body.equippedSkin : current.equippedSkin,
+      equippedArmor: req.body?.equippedArmor !== undefined ? req.body.equippedArmor : current.equippedArmor,
     });
     const set = {};
     if (req.body?.disabledUnlocks !== undefined) set['metaState.disabledUnlocks'] = next.disabledUnlocks;
     if (req.body?.activeContracts !== undefined) set['metaState.activeContracts'] = next.activeContracts;
     if (req.body?.equippedSkin !== undefined) set['metaState.equippedSkin'] = next.equippedSkin;
+    if (req.body?.equippedSkin !== undefined || req.body?.equippedArmor !== undefined) set['metaState.equippedArmor'] = next.equippedArmor;
     if (!Object.keys(set).length) return res.json({ account: publicAccount(existing) });
     const updated = await Account.findOneAndUpdate(
       { _id: session.accountId, 'metaState.ranks': { $eq: existing.metaState?.ranks ?? null } },
@@ -398,7 +407,35 @@ function accountRoutes({ clientId = process.env.GOOGLE_CLIENT_ID, origin = proce
     const updated = await Account.findOneAndUpdate(filter, {
       $inc: inc,
       $addToSet: { 'metaState.ownedSkins': skinId },
-      $set: { 'metaState.equippedSkin': applied.state.equippedSkin },
+      $set: { 'metaState.equippedSkin': applied.state.equippedSkin, 'metaState.equippedArmor': applied.state.equippedArmor },
+    }, { new: true }).lean();
+    if (!updated) return res.status(409).end();
+    res.json({ account: publicAccount(updated) });
+  }));
+
+  router.post('/meta/armor', run(async (req, res) => {
+    const session = await currentSession(req);
+    if (!session) return res.status(401).end();
+    if (session.accountId !== req.body?.accountId) return res.status(409).end();
+    const armorId = typeof req.body?.armorId === 'string' ? req.body.armorId : '';
+    const existing = await Account.findById(session.accountId).lean();
+    if (!existing) return res.status(401).end();
+    const wallet = { shards: Math.max(0, existing.shards || 0), seals: Math.max(0, existing.seals || 0), essences: Math.max(0, existing.essences || 0) };
+    const current = accountMetaState(existing);
+    if (!canBuyArmor(armorId, current, wallet)) return res.status(400).end();
+    const applied = applyBuyArmor(armorId, current);
+    const filter = { _id: session.accountId, 'metaState.ownedArmors': { $ne: armorId } };
+    if (applied.cost.shards) filter.shards = { $gte: applied.cost.shards };
+    if (applied.cost.seals) filter.seals = { $gte: applied.cost.seals };
+    if (applied.cost.essences) filter.essences = { $gte: applied.cost.essences };
+    const inc = {};
+    if (applied.cost.shards) inc.shards = -applied.cost.shards;
+    if (applied.cost.seals) inc.seals = -applied.cost.seals;
+    if (applied.cost.essences) inc.essences = -applied.cost.essences;
+    const updated = await Account.findOneAndUpdate(filter, {
+      $inc: inc,
+      $addToSet: { 'metaState.ownedArmors': armorId },
+      $set: { 'metaState.equippedArmor': applied.state.equippedArmor },
     }, { new: true }).lean();
     if (!updated) return res.status(409).end();
     res.json({ account: publicAccount(updated) });

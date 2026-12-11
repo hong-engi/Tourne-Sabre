@@ -138,19 +138,38 @@ const META_SKINS = [
   },
 ];
 
+// Knight armor sold apart from its sword (docs/SKIN_DESIGN.md §2). 종루 armor comes with its sword.
+// `art: false` marks a placeholder: the knight keeps the base sprite with a tint until the sheets exist.
+const ARMOR_COST = { shards: 280, seals: 3, essences: 1 };
+const META_ARMORS = [
+  { id: 'armor_swordsaint', skin: 'skin_swordsaint_blade', name: '종루의 흑철 갑옷', bundled: true, art: true, cost: { shards: 0, seals: 0, essences: 0 },
+    description: '금빛 장식이 들어간 흑철 갑옷입니다. 종루의 검을 얻으면 함께 얻습니다.' },
+  { id: 'armor_crimson', skin: 'skin_crimson_sovereign', name: '심홍 패왕 갑주', art: false, tint: 'sepia(1) saturate(3) hue-rotate(300deg) brightness(.8)', cost: ARMOR_COST,
+    description: '진홍 망토와 금빛 왕관 장식이 달린 갑주입니다.' },
+  { id: 'armor_astral', skin: 'skin_astral_eclipse', name: '성운 일식 갑주', art: false, tint: 'sepia(1) saturate(2) hue-rotate(205deg) brightness(.75)', cost: ARMOR_COST,
+    description: '밤하늘빛 판금에 은빛 초승달 견갑을 두른 갑주입니다.' },
+  { id: 'armor_prism', skin: 'skin_prism_kaleidoscope', name: '만화경 수정 갑주', art: false, tint: 'sepia(1) saturate(2.2) hue-rotate(230deg) brightness(.95)', cost: ARMOR_COST,
+    description: '보랏빛 수정판을 겹겹이 이어 붙인 갑주입니다.' },
+  { id: 'armor_hellfire', skin: 'skin_hellfire_obsidian', name: '흑요석 업화 갑주', art: false, tint: 'sepia(1) saturate(3) hue-rotate(320deg) brightness(.55)', cost: ARMOR_COST,
+    description: '흑요석 판 사이로 용암빛 균열이 흐르는 갑주입니다.' },
+  { id: 'armor_gilded', skin: 'skin_gilded_aegis', name: '황금 서약 갑주', art: false, tint: 'sepia(1) saturate(2.4) hue-rotate(5deg) brightness(1.05)', cost: ARMOR_COST,
+    description: '흰 판금에 금을 입히고 가슴에 방패 문장을 새긴 갑주입니다.' },
+];
 const NODE_MAP = Object.create(null);
 for (let i = 0; i < META_NODES.length; i++) NODE_MAP[META_NODES[i].id] = META_NODES[i];
 const CONTRACT_MAP = Object.create(null);
 for (let i = 0; i < META_CONTRACTS.length; i++) CONTRACT_MAP[META_CONTRACTS[i].id] = META_CONTRACTS[i];
 const SKIN_MAP = Object.create(null);
 for (let i = 0; i < META_SKINS.length; i++) SKIN_MAP[META_SKINS[i].id] = META_SKINS[i];
+const ARMOR_MAP = Object.create(null);
+for (let i = 0; i < META_ARMORS.length; i++) ARMOR_MAP[META_ARMORS[i].id] = META_ARMORS[i];
 
 function emptyWallet() {
   return { shards: 0, seals: 0, essences: 0 };
 }
 
 function emptyMetaState() {
-  return { ranks: {}, disabledUnlocks: [], activeContracts: [], ownedSkins: [], equippedSkin: null, firstBossKills: [], defeatedBosses: [] };
+  return { ranks: {}, disabledUnlocks: [], activeContracts: [], ownedSkins: [], equippedSkin: null, ownedArmors: [], equippedArmor: null, firstBossKills: [], defeatedBosses: [] };
 }
 
 function normalizeCost(raw) {
@@ -196,9 +215,18 @@ function normalizeMetaState(raw) {
     }
   }
   const equippedSkin = src.equippedSkin && ownedSkins.indexOf(src.equippedSkin) >= 0 ? src.equippedSkin : null;
+  const ownedArmors = [];
+  for (let i = 0; i < META_ARMORS.length; i++) {
+    const armor = META_ARMORS[i];
+    const listed = Array.isArray(src.ownedArmors) && src.ownedArmors.indexOf(armor.id) >= 0;
+    if ((listed || armor.bundled) && ownedSkins.indexOf(armor.skin) >= 0) ownedArmors.push(armor.id);
+  }
+  // Before armor was sold apart, equipping the 종루 sword also dressed the knight; keep that look.
+  const wantedArmor = src.equippedArmor === undefined && equippedSkin === 'skin_swordsaint_blade' ? 'armor_swordsaint' : src.equippedArmor;
+  const equippedArmor = wantedArmor && ownedArmors.indexOf(wantedArmor) >= 0 ? wantedArmor : null;
   const firstBossKills = Array.isArray(src.firstBossKills) ? src.firstBossKills.slice() : [];
   const defeatedBosses = Array.isArray(src.defeatedBosses) ? src.defeatedBosses.slice() : [];
-  return { ranks: ranks, disabledUnlocks: disabledUnlocks, activeContracts: activeContracts, ownedSkins: ownedSkins, equippedSkin: equippedSkin, firstBossKills: firstBossKills, defeatedBosses: defeatedBosses };
+  return { ranks: ranks, disabledUnlocks: disabledUnlocks, activeContracts: activeContracts, ownedSkins: ownedSkins, equippedSkin: equippedSkin, ownedArmors: ownedArmors, equippedArmor: equippedArmor, firstBossKills: firstBossKills, defeatedBosses: defeatedBosses };
 }
 
 function totalSpentByCurrency(ranks) {
@@ -289,6 +317,8 @@ function respecState(state) {
       activeContracts: [],
       ownedSkins: norm.ownedSkins.slice(),
       equippedSkin: norm.equippedSkin,
+      ownedArmors: norm.ownedArmors.slice(),
+      equippedArmor: norm.equippedArmor,
       firstBossKills: norm.firstBossKills.slice(),
       defeatedBosses: norm.defeatedBosses.slice(),
     },
@@ -312,8 +342,35 @@ function applyBuySkin(skinId, state) {
   const nextOwned = norm.ownedSkins.concat(skinId);
   return {
     cost: normalizeCost(skin.cost),
-    state: Object.assign({}, norm, { ownedSkins: nextOwned, equippedSkin: skinId }),
+    state: normalizeMetaState(Object.assign({}, norm, { ownedSkins: nextOwned, equippedSkin: skinId,
+      equippedArmor: skinId === 'skin_swordsaint_blade' ? 'armor_swordsaint' : norm.equippedArmor })),
   };
+}
+
+function canBuyArmor(armorId, state, wallet) {
+  const armor = ARMOR_MAP[armorId];
+  if (!armor || armor.bundled) return false;
+  const norm = normalizeMetaState(state);
+  if (norm.ownedArmors.indexOf(armorId) >= 0 || norm.ownedSkins.indexOf(armor.skin) < 0) return false;
+  return canAfford(wallet, armor.cost);
+}
+
+function applyBuyArmor(armorId, state) {
+  const armor = ARMOR_MAP[armorId];
+  if (!armor) return null;
+  const norm = normalizeMetaState(state);
+  if (norm.ownedArmors.indexOf(armorId) >= 0 || norm.ownedSkins.indexOf(armor.skin) < 0) return null;
+  return {
+    cost: normalizeCost(armor.cost),
+    state: Object.assign({}, norm, { ownedArmors: norm.ownedArmors.concat(armorId), equippedArmor: armorId }),
+  };
+}
+
+// Matching sword and armor turn on the set's kill effect.
+function skinSetActive(state) {
+  const norm = normalizeMetaState(state);
+  const armor = norm.equippedArmor && ARMOR_MAP[norm.equippedArmor];
+  return !!(armor && norm.equippedSkin && armor.skin === norm.equippedSkin);
 }
 
 function hasAffordableUpgrade(wallet, state) {
@@ -349,6 +406,7 @@ const NOOP_META = {
   baseSkillCap: 4, baseSpellCap: 2, skillUpgradeMax: 5,
   unlockedTranscendentTrees: ['titan', 'resolve', 'storm', 'lance', 'skill'],
   equippedSkin: null,
+  equippedArmor: null,
   cacheKey: 'noop',
 };
 
@@ -488,6 +546,7 @@ function compileMeta(state, enabled, difficulty) {
     skillUpgradeMax: rankOf('unlock_skill_upgrade_max', norm) > 0 ? 5 : 3,
     unlockedTranscendentTrees: unlockedTranscendentTrees,
     equippedSkin: norm.equippedSkin,
+    equippedArmor: norm.equippedArmor,
     cacheKey: [rSpd, rLen, rSpin, rCd, rCrit, rCritD, rFate, isUnlockActive('core_sword_heart', norm) ? 'h' : ''].join(','),
   };
 }
@@ -542,6 +601,8 @@ module.exports = {
   heartProgress: heartProgress,
   META_CONTRACTS: META_CONTRACTS,
   META_SKINS: META_SKINS,
+  META_ARMORS: META_ARMORS,
+  ARMOR_MAP: ARMOR_MAP,
   NODE_MAP: NODE_MAP,
   CONTRACT_MAP: CONTRACT_MAP,
   SKIN_MAP: SKIN_MAP,
@@ -557,6 +618,9 @@ module.exports = {
   respecState: respecState,
   canBuySkin: canBuySkin,
   applyBuySkin: applyBuySkin,
+  canBuyArmor: canBuyArmor,
+  applyBuyArmor: applyBuyArmor,
+  skinSetActive: skinSetActive,
   hasAffordableUpgrade: hasAffordableUpgrade,
   compileMeta: compileMeta,
   isDifficultyUnlocked: isDifficultyUnlocked,

@@ -10,6 +10,9 @@ const {
   respecState,
   canBuySkin,
   applyBuySkin,
+  canBuyArmor,
+  applyBuyArmor,
+  META_ARMORS,
   META_NODES,
   META_SKINS,
   totalSpentByCurrency,
@@ -39,6 +42,7 @@ const localRanks = localUnlockMode
   ? META_NODES.reduce((ranks, node) => { ranks[node.id] = node.maxRank; return ranks; }, {})
   : null;
 const localSkins = localUnlockMode ? META_SKINS.map(skin => skin.id) : null;
+const localArmors = localUnlockMode ? META_ARMORS.map(armor => armor.id) : null;
 const localAchievements = localUnlockMode ? ACHIEVEMENTS.map(achievement => achievement.id) : null;
 const localUnlockedAchievements = localUnlockMode
   ? localAchievements.reduce((unlocked, id) => { unlocked[id] = 1; return unlocked; }, {})
@@ -114,7 +118,7 @@ function writeWallet(wallet, earned = false, delta = null) {
 
 function getMetaState() {
   const saved = readJson(accountId ? metaCacheKey(accountId) : META_KEY);
-  if (localUnlockMode) return normalizeMetaState(Object.assign({}, saved, { ranks: localRanks, ownedSkins: localSkins }));
+  if (localUnlockMode) return normalizeMetaState(Object.assign({}, saved, { ranks: localRanks, ownedSkins: localSkins, ownedArmors: localArmors }));
   if (accountId) return normalizeMetaState(saved);
   const owned = saved && Array.isArray(saved.ownedSkins) ? saved.ownedSkins : [];
   return normalizeMetaState(Object.assign({}, saved, {
@@ -461,10 +465,38 @@ function equipSkin(skinId) {
   });
 }
 
+function buyArmor(armorId) {
+  const wallet = getWallet();
+  const state = getMetaState();
+  if (!canBuyArmor(armorId, state, wallet)) return false;
+  const applied = applyBuyArmor(armorId, state);
+  if (!applied) return false;
+  const almighty = isAlmighty();
+  if (!almighty) writeWallet({
+    shards: Math.max(0, wallet.shards - applied.cost.shards),
+    seals: Math.max(0, wallet.seals - applied.cost.seals),
+    essences: Math.max(0, wallet.essences - applied.cost.essences),
+  });
+  writeMetaState(applied.state);
+  postPurchase('/meta/armor', { armorId: armorId }, almighty ? applied.cost : null);
+  return true;
+}
+
+function equipArmor(armorId) {
+  const state = getMetaState();
+  const nextArmor = state.equippedArmor === armorId ? null : armorId;
+  const next = normalizeMetaState(Object.assign({}, state, { equippedArmor: nextArmor }));
+  writeMetaState(next);
+  postAccountMeta('/meta/preferences', 'PUT', {
+    equippedArmor: next.equippedArmor,
+  });
+}
+
 async function unlockByCode(code) {
   if (accountId) return Boolean(await postAccountMeta('/meta/code', 'POST', { code: code }));
   const state = getMetaState();
   state.ownedSkins = META_SKINS.map(skin => skin.id);
+  state.ownedArmors = META_ARMORS.map(armor => armor.id);
   if (code === 'allunlock') {
     state.ranks = META_NODES.reduce((ranks, node) => { ranks[node.id] = node.maxRank; return ranks; }, {});
   }
@@ -703,6 +735,8 @@ module.exports = {
   clearContracts: clearContracts,
   buySkin: buySkin,
   equipSkin: equipSkin,
+  buyArmor: buyArmor,
+  equipArmor: equipArmor,
   recordBossDefeat: recordBossDefeat,
   exchangeCurrency: exchangeCurrency,
   subscribeMeta: subscribeMeta,

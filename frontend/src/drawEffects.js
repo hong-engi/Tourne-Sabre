@@ -19,7 +19,8 @@ import { HAZARD_IMPACT_START, drawResonanceRipple } from './drawHazards';
 import { knightBodyKey, knightHurtPose, knightPose } from './drawActors';
 const skillZoneFx=require('./skillZoneFx');
 const {drawShieldShatter}=require('./shieldFx');
-const {drawSlamMark}=require('./skinTraitFx');
+const {drawSlamMark,drawSkinKill}=require('./skinTraitFx');
+const {ARMOR_MAP}=require('./metaTree');
 const {AUGMENT_VALS,worldLimit}=require('./gameRules');
 const {drawFieldTerrain}=require('./terrainArt');
 
@@ -505,7 +506,7 @@ function drawHitContactShapes(ctx,fx,{age,elapsed,reduced,hurt,target,boss,drawS
   if(!fx.hitFragmentColors){
     const facing=hurt&&player?(knightFacing.get(player.skills||player)||'down'):'down';
     const pose=hurt&&(knightHurtPose(facing,0,reduced)||knightPose(facing,fx.born,false));
-    if(pose)pose.key=knightBodyKey(pose.key,drawState.activeSkinId);
+    if(pose)pose.key=knightBodyKey(pose.key,drawState.activeArmorId);
     const palette=pose?spriteFragmentPalette(pose):enemyFragmentPalette(fx.enemyBody||target,fx.born,reduced);
     if(palette.length)fx.hitFragmentColors=Array.from({length:5},()=>palette[Math.floor(Math.random()*palette.length)]);
   }
@@ -666,6 +667,7 @@ function drawFeedback(ctx,camera,width,height,time,reduced,slamPalette){
       paintProcessedEffect(ctx,hitArt[0],x+Math.cos(angle)*offset,y+Math.sin(angle)*offset,hitArt[1],elapsed,{angle,reduced});
     }
     if(fx.type==='kill'&&elapsed<KILL_BURST_MS)drawKillBurst(ctx,fx,x,y,elapsed,reduced);
+    if(fx.type==='kill'&&drawState.activeSkinId&&ARMOR_MAP[drawState.activeArmorId]?.skin===drawState.activeSkinId)drawSkinKill(ctx,drawState.activeSkinId,fx,x,y,elapsed,reduced);
     if((fx.type==='aftershock'||fx.type==='quake')&&elapsed<450){
       const radius=fx.r||AUGMENT_VALS[fx.type].radius,fade=1-elapsed/450;
       const drawn=paintProcessedEffect(ctx,'art386',x,y,radius*64/28,elapsed,{left:450-elapsed,reduced});

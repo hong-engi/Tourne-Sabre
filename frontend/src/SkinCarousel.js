@@ -3,9 +3,10 @@ import './skin-carousel.css';
 import sabreSprite from './assets/pixel/sabre.png';
 import { SWORDSAINT_SKIN, swordsaintKnightArt, swordSkinArt } from './swordSkinArt';
 import swordsaintSwordSprite from './assets/pixel/weapons/307-swordsaint-sword.png';
+import knightSprite from './assets/pixel/knight.png';
 import SkinParticles from './SkinParticles';
-const { META_SKINS, canBuySkin } = require('./metaTree');
-const { buySkin, equipSkin } = require('./metaStore');
+const { META_SKINS, META_ARMORS, canBuySkin, canBuyArmor } = require('./metaTree');
+const { buySkin, equipSkin, buyArmor, equipArmor } = require('./metaStore');
 
 const DEFAULT_SKIN = {
   id: 'default',
@@ -14,6 +15,15 @@ const DEFAULT_SKIN = {
   description: '처음부터 함께한 기본 사브르입니다.',
 };
 const SKINS = [DEFAULT_SKIN].concat(META_SKINS);
+const DEFAULT_ARMOR = {
+  id: 'armor_default',
+  isDefault: true,
+  isArmor: true,
+  name: '기본 갑옷',
+  description: '처음부터 입고 있던 강철 갑옷입니다.',
+};
+// 갑옷 목록은 검 목록과 같은 순서라서 검/갑옷을 바꿔도 같은 칸을 보고 있다.
+const ARMORS = [DEFAULT_ARMOR].concat(META_ARMORS.map(a => Object.assign({ isArmor: true }, a)));
 
 // 스킨별 무대 테마: accent는 무대 조명·프레임 색, particle은 SkinParticles 종류.
 const LOCKED_ACCENT = '#6b7a8f';
@@ -29,20 +39,26 @@ export const SKIN_THEMES = {
 
 export function skinTheme(skin, owned) {
   if (!owned) return { accent: LOCKED_ACCENT, particle: 'dust', locked: true };
-  const t = SKIN_THEMES[skin.id] || SKIN_THEMES.default;
+  const t = SKIN_THEMES[skin.skin || skin.id] || SKIN_THEMES.default;
   return { accent: t.accent, particle: t.particle, locked: false };
 }
 
 function isOwned(skin, metaState) {
+  if (skin.isArmor) return skin.isDefault || (metaState.ownedArmors || []).indexOf(skin.id) >= 0;
   return skin.isDefault || metaState.ownedSkins.indexOf(skin.id) >= 0;
 }
 
 function isEquipped(skin, metaState) {
+  if (skin.isArmor) return skin.isDefault ? !metaState.equippedArmor : metaState.equippedArmor === skin.id;
   return skin.isDefault ? !metaState.equippedSkin : metaState.equippedSkin === skin.id;
 }
 
 function equip(skin, metaState) {
   if (isEquipped(skin, metaState)) return;
+  if (skin.isArmor) {
+    equipArmor(skin.isDefault ? metaState.equippedArmor : skin.id);
+    return;
+  }
   // equipSkin은 같은 id를 다시 넣으면 해제한다: 기본 검 장착 = 현재 스킨 해제.
   equipSkin(skin.isDefault ? metaState.equippedSkin : skin.id);
 }
@@ -52,17 +68,17 @@ const SKIN_SPRITES = {
   [SWORDSAINT_SKIN]: swordsaintSwordSprite,
 };
 
+// 전용 그림이 없는 갑옷은 기본 기사에 색만 입힌 임시 그림이다.
+function ArmorArt({ armor }) {
+  const url = armor.id === 'armor_swordsaint' ? swordsaintKnightArt.knight : knightSprite;
+  const style = armor.tint && !armor.art ? { filter: armor.tint } : undefined;
+  return <img className="skin-knight-art is-armor" src={url} style={style} alt="" draggable={false} />;
+}
+
 function SkinArt({ skin }) {
+  if (skin.isArmor) return <ArmorArt armor={skin} />;
   const url = swordSkinArt[skin.id]?.url || SKIN_SPRITES[skin.id] || sabreSprite;
   const blade = <img className="skin-blade-art is-sprite" src={url} alt="" draggable={false} />;
-  if (skin.id === SWORDSAINT_SKIN) {
-    return (
-      <span className="skin-art-pair">
-        <img className="skin-knight-art" src={swordsaintKnightArt.knight} alt="" draggable={false} />
-        {blade}
-      </span>
-    );
-  }
   return blade;
 }
 
@@ -174,6 +190,8 @@ function prefersReducedMotion() {
 }
 
 export default function SkinCarousel({ metaState, wallet, walletNode = null }) {
+  const [kind, setKind] = useState('sword');
+  const ITEMS = kind === 'armor' ? ARMORS : SKINS;
   const [index, setIndex] = useState(() => {
     const i = SKINS.findIndex(s => isEquipped(s, metaState));
     return i >= 0 ? i : 0;
@@ -181,7 +199,7 @@ export default function SkinCarousel({ metaState, wallet, walletNode = null }) {
   const [lockPull, setLockPull] = useState(null);
   const [burst, setBurst] = useState(null);
   const lockLayouts = useMemo(
-    () => Object.fromEntries(SKINS.map(s => [s.id, createSkinLockLayout()])),
+    () => Object.fromEntries(SKINS.concat(ARMORS).map(s => [s.id, createSkinLockLayout()])),
     [],
   );
 
@@ -327,6 +345,9 @@ export default function SkinCarousel({ metaState, wallet, walletNode = null }) {
     });
     layoutRef.current();
   }, []);
+
+  // 검/갑옷을 바꾸면 카드가 새로 그려지므로 위치를 다시 잡는다.
+  useEffect(() => { layoutRef.current(); }, [kind]);
 
   useEffect(() => {
     const onResize = () => layoutRef.current();
@@ -494,10 +515,11 @@ export default function SkinCarousel({ metaState, wallet, walletNode = null }) {
     e.stopPropagation();
   };
 
-  const skin = SKINS[index];
+  const skin = ITEMS[index];
   const owned = isOwned(skin, metaState);
   const equipped = isEquipped(skin, metaState);
-  const canBuy = !skin.isDefault && canBuySkin(skin.id, metaState, wallet);
+  const swordOwned = !skin.isArmor || skin.isDefault || metaState.ownedSkins.indexOf(skin.skin) >= 0;
+  const canBuy = !skin.isDefault && (skin.isArmor ? canBuyArmor(skin.id, metaState, wallet) : canBuySkin(skin.id, metaState, wallet));
   const theme = skinTheme(skin, owned);
 
   // 장착 연출은 약 500ms 뒤 정리한다.
@@ -517,11 +539,13 @@ export default function SkinCarousel({ metaState, wallet, walletNode = null }) {
         {equipped ? '장착 중' : '장착'}
       </button>
     );
+  } else if (!swordOwned) {
+    action = <button type="button" className="skin-action-btn" disabled>검 먼저 필요</button>;
   } else if (skin.unlockType === 'achievement') {
     action = <button type="button" className="skin-action-btn" disabled>업적 해금</button>;
   } else {
     action = (
-      <button type="button" className="skin-action-btn is-buy" disabled={!canBuy} onClick={() => buySkin(skin.id)}>
+      <button type="button" className="skin-action-btn is-buy" disabled={!canBuy} onClick={() => (skin.isArmor ? buyArmor(skin.id) : buySkin(skin.id))}>
         {costText(skin.cost)}
       </button>
     );
@@ -537,6 +561,12 @@ export default function SkinCarousel({ metaState, wallet, walletNode = null }) {
         </div>
         <SkinParticles accent={theme.accent} kind={theme.particle} locked={theme.locked} />
         {walletNode && <div className="skin-wallet">{walletNode}</div>}
+        <div className="skin-kind" role="tablist" aria-label="꾸미기 종류">
+          {[['sword', '검'], ['armor', '갑옷']].map(([k, label]) => (
+            <button key={k} type="button" role="tab" aria-selected={kind === k}
+              className={`skin-kind-btn${kind === k ? ' is-on' : ''}`} onClick={() => setKind(k)}>{label}</button>
+          ))}
+        </div>
         <button type="button" className="skin-arrow is-left" onClick={() => go(-1)} aria-label="이전 스킨">
           <svg viewBox="0 0 6 10" width="18" height="30" shapeRendering="crispEdges"><path d="M4 0h2v2H4zM2 2h2v2H2zM0 4h2v2H0zM2 6h2v2H2zM4 8h2v2H4z" fill="currentColor" /></svg>
         </button>
@@ -549,7 +579,7 @@ export default function SkinCarousel({ metaState, wallet, walletNode = null }) {
           onPointerCancel={endTrackDrag}
           onClickCapture={onTrackClickCapture}
         >
-          {SKINS.map((s, i) => {
+          {ITEMS.map((s, i) => {
             const sOwned = isOwned(s, metaState);
             const sEquipped = isEquipped(s, metaState);
             const isCenter = i === index;
@@ -568,7 +598,7 @@ export default function SkinCarousel({ metaState, wallet, walletNode = null }) {
                 className={cls}
                 onClick={() => {
                   const base = Math.round(physRef.current.pos);
-                  const d = circularDelta(i, base, SKINS.length);
+                  const d = circularDelta(i, base, ITEMS.length);
                   if (d !== 0) {
                     animateTo(base + d);
                   } else if (!sOwned) {
@@ -578,7 +608,7 @@ export default function SkinCarousel({ metaState, wallet, walletNode = null }) {
                 tabIndex={isCenter ? -1 : 0}
                 aria-label={s.name}
               >
-                <span className="skin-card-art" data-skin={s.id}>
+                <span className="skin-card-art" data-skin={s.skin || s.id}>
                   <SkinArt skin={s} />
                 </span>
                 {!sOwned && (() => {
@@ -654,7 +684,7 @@ export default function SkinCarousel({ metaState, wallet, walletNode = null }) {
       </div>
 
       <div className="skin-pips">
-        {SKINS.map((s, i) => (
+        {ITEMS.map((s, i) => (
           <button
             type="button"
             key={s.id}
@@ -662,7 +692,7 @@ export default function SkinCarousel({ metaState, wallet, walletNode = null }) {
             onClick={() => {
               const phys = physRef.current;
               const base = phys.mode === 'snap' ? phys.target : Math.round(phys.pos);
-              const d = circularDelta(i, base, SKINS.length);
+              const d = circularDelta(i, base, ITEMS.length);
               if (d !== 0) animateTo(base + d);
             }}
             aria-label={s.name}
@@ -674,6 +704,7 @@ export default function SkinCarousel({ metaState, wallet, walletNode = null }) {
         <div className="skin-info-text">
           <span className="skin-info-name">{skin.name}</span>
           <p className="skin-info-desc">{skin.description}</p>
+          {skin.isArmor && !skin.isDefault && !skin.art && <p className="skin-info-cond">전용 그림 준비 중: 지금은 색만 입힌 임시 모습입니다.</p>}
           {!owned && skin.condition && <p className="skin-info-cond">해금 조건: {skin.condition.label}</p>}
         </div>
         {action}

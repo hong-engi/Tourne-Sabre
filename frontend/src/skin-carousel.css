@@ -471,3 +471,22 @@
   .skin-lock-icon { width: 36px; height: 45px; }
   .skin-info { flex-direction: column; align-items: stretch; }
 }
+
+.skin-kind {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  z-index: 6;
+  display: flex;
+  gap: 4px;
+}
+.skin-kind-btn {
+  padding: 6px 12px;
+  border: 0;
+  background: #1c1e26;
+  color: #a1a1aa;
+  font: 700 12px/1 var(--font-pixel);
+  cursor: pointer;
+}
+.skin-kind-btn.is-on { background: var(--skin-accent); color: #0b0c10; }
+.skin-knight-art.is-armor { width: auto; height: min(80%, 168px); }
