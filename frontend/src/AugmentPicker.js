@@ -393,6 +393,18 @@ export function AugmentCard({augment,acquisition,owned,counts,augmentProgress,lo
 
 const ARROWS=new Set(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight']);
 
+// 터치 화면에서는 보유 증강 칩이 카드 아래로 밀려 안 보이므로, 머리글 버튼으로 전체 목록을 띄웁니다.
+function OwnedAugmentsToggle({touchMode,pending,requiredPick,count,open,onToggle}){
+  if(!touchMode||!(pending>0)||requiredPick||!count)return null;
+  return <button type="button" className="mode-switch-btn augment-owned-toggle" aria-expanded={open} onClick={onToggle}>내 증강 {count}</button>;
+}
+function OwnedAugmentsSheet({open,touchMode,pending,owned,augmentProgress,lostAugments,onClose}){
+  if(!open||!touchMode||!(pending>0))return null;
+  return <div className="augment-owned-sheet" role="dialog" aria-label="보유 증강">
+    <div className="augment-owned-sheet-head"><h3>내 증강</h3><button type="button" className="mode-switch-btn augment-owned-toggle" onClick={onClose}>닫기</button></div>
+    <OwnedAugments owned={owned} augmentProgress={augmentProgress} lostAugments={lostAugments}/>
+  </div>;
+}
 export function OwnedAugments({owned=[],compact=false,augmentProgress={},lostAugments=[]}){
   const {selectedId,setSelectedId,setHoveredId,openId,pos,rootRef,popupRef,setAnchorRef}=useAnchoredPopup(300,140);
   const ownedAugments=owned.filter(id=>!String(id).startsWith(rules.LEARN_PREFIX));
@@ -502,10 +514,12 @@ export default function AugmentPicker({hud,touchMode,onChoose,onReroll,onChooseS
   const [skillTip,setSkillTip]=useState(null),[skillModal,setSkillModal]=useState(null);
   const [pickerGuide,setPickerGuide]=useState(null);
   const [pickIndex,setPickIndex]=useState(null);
+  const [ownedOpen,setOwnedOpen]=useState(false);
   const armedRef=useRef(false);
   useEffect(()=>{const t=setTimeout(()=>{armedRef.current=true;setArmed(true);},ARM_MS);return()=>clearTimeout(t);},[]);
   const owned=hud.augments||[],ownedAugments=owned.filter(id=>!String(id).startsWith(rules.LEARN_PREFIX));
   const pending=Math.max(0,offerCount(hud.lv,hud.bonusAugments||0)-owned.length);
+  useEffect(()=>{setOwnedOpen(false);},[pending]);
   const synCounts=synergyCounts(owned);
   const serverOffer=pending?hud.augmentOffer:null;
   // A server that still sends one tutorial card only accepts that card.
@@ -622,6 +636,7 @@ export default function AugmentPicker({hud,touchMode,onChoose,onReroll,onChooseS
       </div>
       {!pending&&<button className="augment-close" onClick={onClose}>닫기</button>}
       {onCancelDraft&&<button type="button" className="mode-switch-btn" disabled={busy} onClick={onCancelDraft}>선택 종료</button>}
+      <OwnedAugmentsToggle touchMode={touchMode} pending={pending} requiredPick={requiredPick} count={ownedAugments.length} open={ownedOpen} onToggle={()=>setOwnedOpen(v=>!v)}/>
       {!touchMode&&offerLegend}
       {pending>0&&tier&&!mixed&&!skillOnly&&<span className="augment-tier-badge" aria-label={`${tier.name} 등급`}><PixelGem tier={tier.id}/>{tier.name}{pickerStage==='tiers'&&<TutorialHighlight/>}</span>}
     </header>
@@ -693,6 +708,7 @@ export default function AugmentPicker({hud,touchMode,onChoose,onReroll,onChooseS
     {!pending&&ownedAugments.length>0&&<AugmentIconLegend texts={[...new Set(ownedAugments)].map(id=>find(id)?.description)}/>}
     {!pending&&!ownedAugments.length&&<p className="augment-waiting">레벨이 오를 때마다 증강을 고를 수 있어요.</p>}
   </section>
+  <OwnedAugmentsSheet open={ownedOpen} touchMode={touchMode} pending={pending} owned={owned} augmentProgress={hud.augmentProgress} lostAugments={hud.lostAugments} onClose={()=>setOwnedOpen(false)}/>
   {skillTip&&!skillModal&&<div className={`augment-skill-tooltip${skillTip.above?' above':''}`} style={{left:skillTip.left,top:skillTip.top,'--tier-color':skillTip.color}} role="tooltip">
     <div className="augment-skill-popup-head">
       <span className="augment-skill-frame"><SkillIcon id={skillTip.def.id}/></span>

@@ -543,3 +543,12 @@
 .augment-card-fusion-label { padding:1px 5px; color:#fff3c4; background:#2b3a20; border:1px solid #c9b46a; font-size:10px; }
 .augment-card-fusion-part { display:inline-flex; align-items:center; gap:3px; }
 .augment-card-fusion-icon { width:16px; height:16px; }
+
+/* 모바일 증강 선택 중 '내 증강' 목록 */
+.touch-ui .augment-owned-toggle { min-height:44px; padding:0 14px; font-size:13px; }
+.augment-owned-sheet { position:absolute; inset:0; z-index:2; display:flex; flex-direction:column; gap:10px; overflow:auto; padding:calc(env(safe-area-inset-top,0px) + 12px) calc(env(safe-area-inset-right,0px) + 12px) calc(env(safe-area-inset-bottom,0px) + 12px) calc(env(safe-area-inset-left,0px) + 12px); background:#0b171cf7; }
+.augment-owned-sheet-head { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.augment-owned-sheet-head h3 { margin:0; font-size:18px; color:#f1f4dd; }
+.augment-owned-sheet .augment-owned-trees { grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr)); gap:16px; }
+.augment-owned-sheet .augment-owned-row { padding:8px 10px 8px 14px; gap:6px; }
+.augment-owned-sheet .augment-owned-desc { font:12px/1.6 var(--font-pixel); }
