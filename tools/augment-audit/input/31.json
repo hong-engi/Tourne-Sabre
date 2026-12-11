@@ -1,0 +1,244 @@
+[
+ {
+  "id": "xR03",
+  "name": "중심 타격",
+  "tier": "gold",
+  "requires": "slam",
+  "vals": {
+   "cooldownCut": 0.05,
+   "centerRadius": 70,
+   "centerPower": 1.3
+  },
+  "text": "'내려찍기'의 [text 중심에 맞은 적에게는] [damage 1.3배] 피해를 줍니다. 내려찍기의 재사용 대기시간이 [cd 5%] 감소합니다."
+ },
+ {
+  "id": "xD02",
+  "name": "긴 보폭",
+  "tier": "silver",
+  "requires": "ghost",
+  "vals": {
+   "cooldownCut": 0.05,
+   "speed": 0.4
+  },
+  "text": "[text 유체화하는 동안] [speed +40%] 빨라집니다. 유체화의 재사용 대기시간이 [cd 5%] 감소합니다."
+ },
+ {
+  "id": "xD03",
+  "name": "정밀 벼락",
+  "tier": "gold",
+  "requires": "smite",
+  "vals": {
+   "damage": 2,
+   "refund": 0.2
+  },
+  "text": "'벼락'이 [text 범위 안의 정예·보스를 먼저 노리고] 정예·보스에게 [damage 2배] 피해를 줍니다. [text 벼락으로 적을 처치하면] 남은 재사용 대기시간이 [cd 20%] 줄어듭니다."
+ },
+ {
+  "id": "xD04",
+  "name": "가짜의 최후",
+  "tier": "gold",
+  "requires": "decoy",
+  "vals": {
+   "radius": 180,
+   "power": 0.9,
+   "slow": 0.7,
+   "slowMs": 1000
+  },
+  "text": "[text 인형이 부서질 때 폭발해] [text 주변 적에게] [atk 90%] 피해를 주고 1초 동안 [slow 30%] 느리게 합니다."
+ },
+ {
+  "id": "xF03",
+  "name": "탈진 고리",
+  "tier": "gold",
+  "requires": "exhaust",
+  "vals": {
+   "radius": 180,
+   "ticks": 4,
+   "intervalMs": 500,
+   "slow": 0.65,
+   "slowMs": 600,
+   "durationMs": 2000
+  },
+  "text": "[text 탈진을 쓰면 가장 가까이 맞은 적의 자리에 2초 동안 장판이 생깁니다]. [text 장판 안의 다른 적은] [slow 35%] 느려집니다."
+ },
+ {
+  "id": "xF04",
+  "name": "재점화",
+  "tier": "gold",
+  "requires": "ignite",
+  "vals": {
+   "hits": 2,
+   "power": 0.5
+  },
+  "text": "[text 내 점화로 불타는 적을 검으로 2번 맞히면 그 적에게 불꽃이 터져] [atk 50%] 추가 피해를 줍니다."
+ },
+ {
+  "id": "xF07",
+  "name": "불완전 연소",
+  "tier": "gold",
+  "requires": "bloodFuel",
+  "vals": {},
+  "text": "'피의 연료'가 [text 9초 동안] 직접 주는 피해가 [damage +65%] 늘어나고, [text 준 피해의 20%만큼] [hp]을 회복합니다. 피의 연료의 재사용 대기시간이 [cd 12.5%] 감소합니다."
+ },
+ {
+  "id": "slamFreeze",
+  "name": "동결 파동",
+  "tier": "silver",
+  "requires": "slam",
+  "vals": {
+   "cooldownCut": 0.05,
+   "rootMs": 2000,
+   "slow": 0.5,
+   "slowMs": 6000,
+   "clearRadius": 700
+  },
+  "text": "'내려찍기'가 주변 적을 2초 동안 얼려 움직이지 못하게 하고, 주변 넓은 범위의 적 투사체를 없앱니다.\n[cd -5%]"
+ },
+ {
+  "id": "xF08",
+  "name": "빙판 깨기",
+  "tier": "gold",
+  "requires": "slam",
+  "vals": {
+   "power": 0.6
+  },
+  "text": "'동결 파동'에 얼어붙은 적에게 [text 얼어 있는 동안 내 검이 처음 적중하면] [atk 60%] 피해를 더 줍니다."
+ },
+ {
+  "id": "needleFocus",
+  "name": "바늘비 집중",
+  "tier": "silver",
+  "requires": "needleRain",
+  "vals": {
+   "cooldownCut": 0.05,
+   "spreadScale": 0.5,
+   "damagePerHit": 0.15
+  },
+  "text": "'바늘비'가 절반만 퍼지며 [text 사거리 안 가장 강한 적을 노립니다]. [text 같은 적을 다시 맞힐 때마다] 바늘 피해가 [damage +15%] 늘어납니다.\n[cd -5%]"
+ },
+ {
+  "id": "ghostSlam",
+  "name": "유체화 강타",
+  "tier": "gold",
+  "requires": "ghost",
+  "vals": {
+   "power": 1.6,
+   "radius": 240,
+   "fullDistance": 2350
+  },
+  "text": "'유체화'가 끝나면 [text 이동 거리에 따라] 주변에 최대 [atk 160%] 피해를 줍니다. 기본 최고 속도로 3초간 이동한 거리에서 최대 피해를 줍니다."
+ },
+ {
+  "id": "igniteBurst",
+  "name": "점화 폭발",
+  "tier": "silver",
+  "requires": "ignite",
+  "vals": {
+   "intervalMs": 3000
+  },
+  "text": "'점화'로 내가 태우던 적에게 다시 점화나 화상을 걸면 [text 이전 화상의 남은 피해를 즉시 한꺼번에 줍니다]. 같은 적에게는 3초에 한 번 발동합니다."
+ },
+ {
+  "id": "wallChill",
+  "name": "서리 검벽",
+  "tier": "silver",
+  "requires": "swordWall",
+  "vals": {
+   "slow": 0.7,
+   "slowMs": 2500,
+   "cooldownCut": 0.05
+  },
+  "text": "'검벽'에 [text 닿은 적은 2.5초 동안] [slow 30%] 느려집니다. 검벽의 재사용 대기시간이 [cd 5%] 감소합니다."
+ },
+ {
+  "id": "reverseGale",
+  "name": "역회전 광풍",
+  "tier": "silver",
+  "requires": "reverse",
+  "vals": {
+   "cooldownCut": 0.05,
+   "ticks": 3,
+   "tickMs": 150,
+   "power": 0.2,
+   "radiusScale": 2.2
+  },
+  "text": "'역회전 베기'가 끝나면 [text 주변 적에게] [atk 20%] [text 피해를 세 번 줍니다]. 역회전 베기의 재사용 대기시간이 [cd 5%] 감소합니다."
+ },
+ {
+  "id": "reverseKnockStun",
+  "name": "충돌 베기",
+  "tier": "gold",
+  "requires": "reverse",
+  "vals": {
+   "cooldownCut": 0.075,
+   "knockback": 2,
+   "stunMs": 1000,
+   "windowMs": 1500,
+   "minSpeed": 60
+  },
+  "text": "'역회전 베기'가 적을 2배 멀리 밀칩니다. 밀려난 일반·정예 적이 [text 벽이나 다른 적과 부딪히면] [text 1초간 기절합니다].\n[cd -7.5%]"
+ },
+ {
+  "id": "giantPulse",
+  "name": "거대 검 파동",
+  "tier": "gold",
+  "requires": "giant",
+  "vals": {
+   "cooldownCut": 0.075,
+   "power": 0.75,
+   "width": 90,
+   "speed": 1500
+  },
+  "text": "'거대 검'을 [text 켤 때와 끝날 때] [text 앞쪽으로] [len]만큼 충격파를 쏴 [atk 75%] 피해를 줍니다.\n[cd -7.5%]"
+ },
+ {
+  "id": "accelBurst",
+  "name": "회전 가속 폭발",
+  "tier": "gold",
+  "requires": "accel",
+  "vals": {
+   "cooldownCut": 0.075,
+   "power": 0.5,
+   "cap": 3,
+   "radius": 260
+  },
+  "text": "'회전 가속'[text 이 끝나면 주변 적에게] 회전 가속 중 돈 [text 바퀴당] [atk 50%] 피해를 줍니다(최대 [atk 300%]).\n[cd -7.5%]"
+ },
+ {
+  "id": "thrustPierce",
+  "name": "찌르기 관통",
+  "tier": "silver",
+  "requires": "thrust",
+  "vals": {
+   "cooldownCut": 0.05,
+   "range": 0.3
+  },
+  "text": "'찌르기'의 사거리가 +30% 늘어나고, 맞은 적을 [text 밀쳐내지 않고 뚫고 지나갑니다].\n[cd -5%]"
+ },
+ {
+  "id": "dashFlame",
+  "name": "돌진 베기 잔광",
+  "tier": "silver",
+  "requires": "blink",
+  "vals": {
+   "cooldownCut": 0.05,
+   "durationMs": 1500,
+   "intervalMs": 500,
+   "power": 0.15,
+   "width": 70
+  },
+  "text": "'돌진 베기'의 [text 경로에 불꽃이 1.5초 동안 남아] [text 0.5초마다] [atk 15%] 피해를 줍니다.\n[cd -5%]"
+ },
+ {
+  "id": "twinCross",
+  "name": "쌍검 교차",
+  "tier": "gold",
+  "requires": "twinBlade",
+  "vals": {
+   "cooldownCut": 0.075,
+   "power": 1,
+   "radius": 240
+  },
+  "text": "'쌍검'이 [text 끝날 때 두 검이 합쳐지며] [text 주변을 크게 베어] [atk 100%] 피해를 줍니다.\n[cd -7.5%]"
+ }
+]

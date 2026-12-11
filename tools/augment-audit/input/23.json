@@ -1,0 +1,270 @@
+[
+ {
+  "id": "persistentAim",
+  "name": "끈질긴 노림수",
+  "tier": "silver",
+  "requires": null,
+  "vals": {
+   "chanceStep": 0.03,
+   "maxChance": 0.3,
+   "keepChance": 0.1
+  },
+  "text": "[text 검 공격이 치명타가 아니면] 다음 검 치명타 확률이 [swordCrit +3%] 높아집니다(최대 +30%). [text 치명타가 나면 초기화되지만] 10% 확률로 유지됩니다."
+ },
+ {
+  "id": "risingFervor",
+  "name": "기세 축적",
+  "tier": "gold",
+  "requires": null,
+  "vals": {
+   "damagePerStack": 0.01,
+   "maxStacks": 25,
+   "gainIcdMs": 300,
+   "blastPower": 1.5,
+   "blastRadius": 220,
+   "crystals": 3,
+   "crystalXp": 10,
+   "hitLossRatio": 0.5
+  },
+  "text": "공격이 맞을 때마다 주는 피해가 [damage +1%] 늘어납니다(0.3초마다). [text 25번 쌓이면] 기세를 모두 써서 주변에 [atk 150%] 피해를 주고 경험치 결정 3개를 얻습니다. [text 피해를 받으면 기세의 절반을 잃습니다]."
+ },
+ {
+  "id": "guardianSpirit",
+  "name": "수호령",
+  "tier": "prismatic",
+  "requires": null,
+  "vals": {
+   "intervalMs": 60000,
+   "invulnMs": 1000
+  },
+  "text": "죽을 피해를 받으면 수호령이 [text 그 피해를 대신 막아 주고] [text 1초 동안 무적이 됩니다](60초마다)."
+ },
+ {
+  "id": "skillChainBurst",
+  "name": "스킬 연쇄 폭발",
+  "tier": "prismatic",
+  "requires": null,
+  "vals": {
+   "skills": 4,
+   "damage": 1.75
+  },
+  "text": "[text 서로 다른 스킬을 4개 쓸 때마다] 네 번째 스킬이 [damage 1.75배] 피해를 줍니다."
+ },
+ {
+  "id": "reverseChainReset",
+  "name": "역순 연쇄 초기화",
+  "tier": "prismatic",
+  "requires": null,
+  "vals": {
+   "skills": 4
+  },
+  "text": "[text 서로 다른 스킬 4개]를 쓰면 네 번째 스킬의 재사용 대기시간이 초기화됩니다."
+ },
+ {
+  "id": "eraOfTurret",
+  "name": "포탑의 시대",
+  "tier": "prismatic",
+  "requires": null,
+  "vals": {
+   "intervalMs": 15000,
+   "durationMs": 7000,
+   "everyMs": 600,
+   "power": 0.43,
+   "radius": 135
+  },
+  "text": "15초마다 내 자리에 [text 미니 검 포탑이 7초 동안 세워져] [text 0.6초마다 주변 적에게] [atk 43%] 피해를 줍니다."
+ },
+ {
+  "id": "eraOfBoomerang",
+  "name": "부메랑의 시대",
+  "tier": "silver",
+  "requires": null,
+  "vals": {
+   "intervalMs": 5000,
+   "power": 0.4,
+   "range": 340,
+   "speed": 760,
+   "radius": 44,
+   "tickMs": 80
+  },
+  "text": "5초마다 [text 이동 방향으로 미니 부메랑]이 날아가 경로의 적에게 [atk 40%] 피해를 줍니다."
+ },
+ {
+  "id": "eraOfSmite",
+  "name": "벼락의 시대",
+  "tier": "prismatic",
+  "requires": null,
+  "vals": {
+   "charges": 5,
+   "windowMs": 4000,
+   "power": 1.5,
+   "forks": 2,
+   "forkPower": 0.5,
+   "forkRadius": 220
+  },
+  "text": "4초 안에 [text 서로 다른 적 5명을 검으로 맞히면] 마지막 적에게 벼락이 떨어져 [atk 150%] 피해를 주고, 주변 적 2명에게 번져 [atk 50%] 피해를 줍니다."
+ },
+ {
+  "id": "eraOfWall",
+  "name": "검벽의 시대",
+  "tier": "gold",
+  "requires": null,
+  "vals": {
+   "intervalMs": 10000,
+   "durationMs": 2000,
+   "power": 0.23,
+   "len": 160,
+   "off": 70,
+   "push": 480,
+   "range": 300,
+   "awayCos": 0.5,
+   "minSpeed": 60
+  },
+  "text": "[text 적에게서 멀어지면] [text 등 뒤에 2초 동안 작은 검벽이 세워져] 닿은 적에게 [atk 23%] 피해를 주고 밀쳐냅니다(10초마다)."
+ },
+ {
+  "id": "eraOfIaido",
+  "name": "발도의 시대",
+  "tier": "silver",
+  "requires": null,
+  "vals": {
+   "intervalMs": 5000,
+   "power": 1.25,
+   "len": 320,
+   "width": 95
+  },
+  "text": "5초마다 [text 다음 검 적중 시] 맞힌 방향의 [text 직선 범위를 즉시 베어] [atk 125%] 피해를 줍니다."
+ },
+ {
+  "id": "eraOfSaw",
+  "name": "톱날의 시대",
+  "tier": "prismatic",
+  "requires": null,
+  "vals": {
+   "intervalMs": 10000,
+   "durationMs": 6000,
+   "everyMs": 300,
+   "power": 0.25,
+   "radius": 60,
+   "orbit": 165,
+   "count": 2,
+   "turnMs": 2400
+  },
+  "text": "10초마다 [text 내 주위를 크게 도는 톱날 2개]가 6초 동안 생겨 닿은 적에게 0.3초마다 [atk 25%] 피해를 줍니다."
+ },
+ {
+  "id": "eraOfCross",
+  "name": "십자 검흔의 시대",
+  "tier": "gold",
+  "requires": null,
+  "vals": {
+   "power": 0.25,
+   "len": 190,
+   "width": 44,
+   "intervalMs": 500
+  },
+  "text": "[crit] [text 발동 시] [text 그 적 자리에 작은 X자 검흔이 그어져] 각 줄이 [atk 25%] 피해를 줍니다(0.5초마다)."
+ },
+ {
+  "id": "perfectFinale",
+  "name": "완벽한 피날레",
+  "tier": "gold",
+  "requires": null,
+  "vals": {
+   "hpBelow": 0.2,
+   "hpDamage": 0.2
+  },
+  "text": "[hp] [text 20% 이하인 보스를 검으로 맞히면] 그 보스 최대 [hp 20%] 일섬 피해를 줍니다([text 보스마다 1회])."
+ },
+ {
+  "id": "unlimitedBladeWorks",
+  "name": "무한의 검제",
+  "tier": "transcendent",
+  "requires": null,
+  "vals": {
+   "intervalMs": 15000,
+   "durationMs": 4000,
+   "everyMs": 120,
+   "power": 0.3,
+   "range": 680,
+   "speed": 900,
+   "radius": 14,
+   "spread": 180
+  },
+  "text": "15초마다 4초 동안 [text 공격할 적의 반대편에서 검이 쏟아져] 0.12초마다 [text 가까운 적에게 날아가] [atk 30%] 피해를 줍니다."
+ },
+ {
+  "id": "oneStrikeKill",
+  "name": "일격 필살",
+  "tier": "prismatic",
+  "requires": null,
+  "vals": {
+   "intervalMs": 10000,
+   "bossPower": 2.5
+  },
+  "text": "10초마다 다음 검 적중 1회가 [text 일반 적은 즉시 처치하고] [text 보스와 정예에게는] [atk 250%] 추가 피해를 줍니다."
+ },
+ {
+  "id": "billiardKnockback",
+  "name": "부딪히는 몸",
+  "tier": "gold",
+  "requires": "knockback",
+  "vals": {
+   "power": 0.5,
+   "stunMs": 500,
+   "minSpeed": 60,
+   "windowMs": 1500
+  },
+  "text": "'중량'으로 밀쳐낸 적이 [text 벽이나 다른 적과 처음 부딪히면] [atk 50%] 피해를 주고 0.5초 동안 기절시킵니다(다른 적과 부딪히면 [text 둘 다 적용])."
+ },
+ {
+  "id": "bladeSlide",
+  "name": "칼날 미끄럼",
+  "tier": "prismatic",
+  "requires": null,
+  "vals": {
+   "damage": 0.1,
+   "cooldownMs": 1200,
+   "push": 260
+  },
+  "text": "검의 [text 안쪽 절반]으로 적을 맞히면 즉시 기본 검 피해의 [sword 1.1배]로 다시 베고 칼끝 방향으로 밀쳐냅니다(적마다 1.2초)."
+ },
+ {
+  "id": "uncooledBlood",
+  "name": "식지 않는 피",
+  "tier": "silver",
+  "requires": "bloodlust",
+  "vals": {
+   "decayMs": 1000,
+   "damage": 0.1
+  },
+  "text": "'피의 갈증'이 끝날 때 [text 중첩이 한꺼번에 사라지지 않고] [text 1초마다 1중첩씩 줄어듭니다]. 5중첩일 때는 검 피해가 [sword +10%] 늘어납니다."
+ },
+ {
+  "id": "overflowingCup",
+  "name": "넘치는 잔",
+  "tier": "gold",
+  "requires": "vampLord",
+  "vals": {
+   "intervalMs": 1000,
+   "share": 1.5,
+   "cap": 3,
+   "radius": 220
+  },
+  "text": "'흡혈 군주'의 보호막이 최대일 때 [text 보호막에 담기지 않은 변환량을 1초간 모아], [text 주변 적에게 모은 양의 150%를 피해로 줍니다](최대 [atk 300%])."
+ },
+ {
+  "id": "electrified",
+  "name": "대전",
+  "tier": "gold",
+  "requires": "lightning",
+  "vals": {
+   "durationMs": 2000,
+   "everyMs": 500,
+   "power": 0.2,
+   "range": 240,
+   "maxPairs": 6
+  },
+  "text": "번개 피해를 받은 적은 2초간 전기를 띱니다. [text 0.5초마다 가까운 적끼리 최대 6쌍]을 연결해 [text 번개 선에 닿은 적]에게 [atk 20%] 피해를 줍니다."
+ }
+]

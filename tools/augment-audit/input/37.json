@@ -1,0 +1,261 @@
+[
+ {
+  "id": "parryRecovery",
+  "name": "방어의 숨결",
+  "tier": "silver",
+  "requires": "parryStance",
+  "vals": {
+   "healPct": 0.03,
+   "shield": 0.05,
+   "shieldMs": 3000,
+   "cooldownCut": 0.05
+  },
+  "text": "'받아치기'가 발동하면 [hp +3%]를 회복하고, 끝날 때 3초 동안 [shield 5%]를 얻습니다.\n[cd -5%]"
+ },
+ {
+  "id": "decoyIronStuffing",
+  "name": "단단한 솜",
+  "tier": "silver",
+  "requires": "decoy",
+  "vals": {
+   "hpBonus": 0.5,
+   "decoyGuard": 0.25,
+   "cooldownCut": 0.05
+  },
+  "text": "'인형 소환'의 [text 인형 최대 체력이 +50% 늘어나고], 인형이 받는 피해를 [guard 25%] 방어합니다.\n[cd -5%]"
+ },
+ {
+  "id": "decoySwiftEscape",
+  "name": "도주용 인형",
+  "tier": "silver",
+  "requires": "decoy",
+  "vals": {
+   "speed": 0.25,
+   "speedMs": 3500,
+   "shield": 0.06,
+   "shieldMs": 3000,
+   "cooldownCut": 0.05
+  },
+  "text": "'인형 소환'을 쓰면 3.5초 동안 [speed +25%] 빨라지고, 3초 동안 [shield 6%]를 얻습니다.\n[cd -5%]"
+ },
+ {
+  "id": "bloodFuelThickSkin",
+  "name": "응고된 피",
+  "tier": "silver",
+  "requires": "bloodFuel",
+  "vals": {
+   "damageCut": 0.15,
+   "cooldownCut": 0.05
+  },
+  "text": "'피의 연료'가 켜진 동안 피해를 [guard 15%] 방어하고 [text 밀려나지 않습니다]. 피의 연료의 재사용 대기시간이 [cd 5%] 감소합니다."
+ },
+ {
+  "id": "bloodFuelFreshStart",
+  "name": "첫 수혈",
+  "tier": "silver",
+  "requires": "bloodFuel",
+  "vals": {
+   "healPct": 0.06,
+   "cooldownCut": 0.05
+  },
+  "text": "'피의 연료'를 쓰면 즉시 [hp +6%]를 회복하고, [text 걸려 있던 둔화와 속박이 풀립니다]. 피의 연료의 재사용 대기시간이 [cd 5%] 감소합니다."
+ },
+ {
+  "id": "veilMendFinish",
+  "name": "검막 회생",
+  "tier": "silver",
+  "requires": "bladeVeil",
+  "vals": {
+   "damageCut": 0.1,
+   "healPct": 0.05,
+   "cooldownCut": 0.05
+  },
+  "text": "'검막'이 유지되는 동안 피해를 [guard 10%] 방어합니다. [text 검막이 끝날 때 보호막이 남아 있으면] [hp +5%]를 회복합니다.\n[cd -5%]"
+ },
+ {
+  "id": "iaidoSheathGuard",
+  "name": "납도 호흡",
+  "tier": "silver",
+  "requires": "iaido",
+  "vals": {
+   "shield": 0.07,
+   "shieldMs": 3000,
+   "eliteRefund": 0.15,
+   "cooldownCut": 0.05
+  },
+  "text": "'발도'로 적을 맞히면 3초 동안 [shield 7%]를 얻습니다. [text 보스나 정예를 맞히면] 발도의 남은 재사용 대기시간이 [cd 15%] 추가로 감소합니다.\n[cd -5%]"
+ },
+ {
+  "id": "wallShelter",
+  "name": "방벽의 숨결",
+  "tier": "silver",
+  "requires": "swordWall",
+  "vals": {
+   "shield": 0.08,
+   "shieldMs": 3000,
+   "perBlockRefund": 0.04,
+   "maxRefund": 0.32,
+   "cooldownCut": 0.05
+  },
+  "text": "'검벽'을 세우면 3초 동안 [shield 8%]를 얻습니다. [text 벽이 적이나 적 투사체를 막을 때마다] 검벽의 남은 재사용 대기시간이 [cd 4%] 줄어납니다(최대 32%).\n[cd -5%]"
+ },
+ {
+  "id": "bloodFuelBleedEdge",
+  "name": "혈흔 검신",
+  "tier": "silver",
+  "requires": "bloodFuel",
+  "vals": {
+   "length": 0.15,
+   "bleedPower": 0.25,
+   "bleedMs": 3000,
+   "cooldownCut": 0.05
+  },
+  "text": "'피의 연료'가 켜진 동안 검이 [len +15%] 길어지고, 검에 맞은 적은 3초 동안 매초 [atk 25%] 출혈 피해를 받습니다.\n[cd -5%]"
+ },
+ {
+  "id": "iaidoDeepCut",
+  "name": "깊은 베기",
+  "tier": "silver",
+  "requires": "iaido",
+  "vals": {
+   "vuln": 0.15,
+   "vulnMs": 4000,
+   "bleedPower": 0.25,
+   "bleedMs": 3000,
+   "cooldownCut": 0.05
+  },
+  "text": "'발도'에 맞은 적은 4초 동안 받는 피해가 [def +15%] 늘어나고, [text 3초 동안 매초] [atk 25%] 출혈 피해를 받습니다.\n[cd -5%]"
+ },
+ {
+  "id": "sawArmorShred",
+  "name": "톱니 마모",
+  "tier": "silver",
+  "requires": "sawThrow",
+  "vals": {
+   "vulnPerStack": 0.05,
+   "maxStacks": 3,
+   "vulnMs": 3000,
+   "cooldownCut": 0.05
+  },
+  "text": "'톱날 투척'에 맞은 적은 3초 동안 받는 피해가 [def +5%] 늘어납니다(최대 3회). 톱날 투척의 재사용 대기시간이 [cd 5%] 감소합니다."
+ },
+ {
+  "id": "crossBloodSip",
+  "name": "검흔 흡혈",
+  "tier": "silver",
+  "requires": "crossScar",
+  "vals": {
+   "healPerHit": 0.01,
+   "maxHealPerCast": 0.03,
+   "bleedRefundMs": 400,
+   "cooldownCut": 0.05
+  },
+  "text": "'십자참'으로 적을 맞히면 적 1명당 [hp +1%]를 회복합니다(시전당 최대 3%). [text 이미 출혈 중인 적을 맞히면] 십자참의 남은 재사용 대기시간이 [cd 0.4초] 줄어듭니다(시전당 1회).\n[cd -5%]"
+ },
+ {
+  "id": "decoyRecycle",
+  "name": "재활용 솜뭉치",
+  "tier": "silver",
+  "requires": "decoy",
+  "vals": {
+   "healPct": 0.04,
+   "breakRefund": 0.2,
+   "icdMs": 1000,
+   "cooldownCut": 0.05
+  },
+  "text": "인형이 부서지면 [hp +4%]를 회복하고 '인형 소환'의 남은 재사용 대기시간이 [cd 20%] 감소합니다(1초마다).\n[cd -5%]"
+ },
+ {
+  "id": "needleCritVolley",
+  "name": "급소 바늘",
+  "tier": "silver",
+  "requires": "needleRain",
+  "vals": {
+   "critChance": 0.1,
+   "refundMs": 200,
+   "maxProcsPerCast": 5,
+   "cooldownCut": 0.05
+  },
+  "text": "'바늘비'의 치명타 확률이 [crit +10%] 높아집니다. [text 바늘비가 치명타로 적중하면] 바늘비의 남은 재사용 대기시간이 [cd 0.2초] 줄어듭니다(시전당 최대 5회).\n[cd -5%]"
+ },
+ {
+  "id": "parryWeakPoint",
+  "name": "빈틈 포착",
+  "tier": "silver",
+  "requires": "parryStance",
+  "vals": {
+   "vuln": 0.2,
+   "damageMinus": 0.2,
+   "durationMs": 3500,
+   "cooldownCut": 0.05
+  },
+  "text": "'받아치기'의 반격에 맞은 적은 3.5초 동안 받는 피해가 [def +20%] 늘어나고, 그 적이 주는 피해가 [damage_minus 20%] 줄어듭니다.\n[cd -5%]"
+ },
+ {
+  "id": "decoyThorns",
+  "name": "가시 인형",
+  "tier": "silver",
+  "requires": "decoy",
+  "vals": {
+   "power": 0.45,
+   "slow": 0.75,
+   "slowMs": 2000,
+   "icdMs": 800,
+   "cooldownCut": 0.05
+  },
+  "text": "인형을 공격한 적에게 [atk 45%] 피해를 되돌려 주고, 2초 동안 [slow 25%] 느리게 합니다(적마다 0.8초).\n[cd -5%]"
+ },
+ {
+  "id": "decoyBackstab",
+  "name": "시선 분산",
+  "tier": "silver",
+  "requires": "decoy",
+  "vals": {
+   "radius": 280,
+   "vuln": 0.18,
+   "swordBonus": 0.1,
+   "cooldownCut": 0.05
+  },
+  "text": "인형 주변의 적이 받는 피해가 [def +18%] 늘어납니다. 인형이 서 있는 동안 내 검 피해가 [sword +10%] 늘어납니다.\n[cd -5%]"
+ },
+ {
+  "id": "decoyWideTaunt",
+  "name": "시선 강탈",
+  "tier": "silver",
+  "requires": "decoy",
+  "vals": {
+   "tauntRadiusScale": 1.4,
+   "slow": 0.6,
+   "slowMs": 1500,
+   "slowRadius": 280,
+   "cooldownCut": 0.05
+  },
+  "text": "'인형 소환'의 [text 적 유인 범위가 40% 넓어지고], 인형이 세워질 때 주변 적을 1.5초 동안 [slow 40%] 느리게 합니다. 인형 소환의 재사용 대기시간이 [cd 5%] 감소합니다."
+ },
+ {
+  "id": "bloodFuelOverfill",
+  "name": "선혈 방벽",
+  "tier": "silver",
+  "requires": "bloodFuel",
+  "vals": {
+   "share": 0.5,
+   "maxShield": 0.15,
+   "shieldMs": 5000,
+   "cooldownCut": 0.05
+  },
+  "text": "'피의 연료'로 최대 체력을 넘겨 회복한 양의 절반만큼 5초 동안 최대 [shield 15%]까지 보호막을 얻습니다. 피의 연료의 재사용 대기시간이 [cd 5%] 감소합니다."
+ },
+ {
+  "id": "bloodFuelSiphonCd",
+  "name": "혈액 순환",
+  "tier": "silver",
+  "requires": "bloodFuel",
+  "vals": {
+   "bossHits": 4,
+   "refundMs": 500,
+   "maxRefundMs": 5000,
+   "cooldownCut": 0.05
+  },
+  "text": "'피의 연료'가 켜진 동안 [text 적을 처치하거나 보스·정예를 4번 맞힐 때마다] 피의 연료의 남은 재사용 대기시간이 [cd 0.5초] 줄어듭니다(시전당 최대 5초).\n[cd -5%]"
+ }
+]

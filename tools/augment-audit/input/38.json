@@ -1,0 +1,274 @@
+[
+ {
+  "id": "veilChillRim",
+  "name": "서리 검막",
+  "tier": "silver",
+  "requires": "bladeVeil",
+  "vals": {
+   "slow": 0.7,
+   "damageMinus": 0.15,
+   "durationMs": 2000,
+   "cooldownCut": 0.05
+  },
+  "text": "'검막'이 유지되는 동안 검에 맞은 적은 2초 동안 [slow 30%] 느려지고, 그 적이 주는 피해가 [damage_minus 15%] 줄어듭니다.\n[cd -5%]"
+ },
+ {
+  "id": "veilHitRefund",
+  "name": "칼날 충전",
+  "tier": "silver",
+  "requires": "bladeVeil",
+  "vals": {
+   "refundMs": 200,
+   "maxRefundMs": 3000,
+   "cooldownCut": 0.05
+  },
+  "text": "'검막'이 유지되는 동안 [text 검으로 적을 맞힐 때마다] 검막의 남은 재사용 대기시간이 [cd 0.2초] 줄어듭니다(시전당 최대 3초).\n[cd -5%]"
+ },
+ {
+  "id": "needleSplinter",
+  "name": "파편 바늘",
+  "tier": "gold",
+  "requires": "needleRain",
+  "vals": {
+   "hitsToTrigger": 1,
+   "radius": 120,
+   "power": 0.3,
+   "icdMs": 500,
+   "cooldownCut": 0.075
+  },
+  "text": "'바늘비'가 [text 적을 맞히면] 주변에 파편이 터져 [atk 30%] 피해를 줍니다(적마다 0.5초).\n[cd -7.5%]"
+ },
+ {
+  "id": "parryCritCounter",
+  "name": "일섬 받아치기",
+  "tier": "gold",
+  "requires": "parryStance",
+  "vals": {
+   "critChance": 0.15,
+   "critDamage": 0.25,
+   "buffMs": 4000,
+   "cooldownCut": 0.075
+  },
+  "text": "'받아치기'의 반격이 [text 확정 치명타]로 적중합니다. 받아치기가 발동하면 4초 동안 치명타 확률이 [crit +15%] 높아지고 치명타 피해가 [critDmg +25%] 늘어납니다.\n[cd -7.5%]"
+ },
+ {
+  "id": "crossGravitySnap",
+  "name": "교점 결속",
+  "tier": "gold",
+  "requires": "crossScar",
+  "vals": {
+   "pull": 380,
+   "centerPower": 0.65,
+   "centerRadius": 95,
+   "cooldownCut": 0.075
+  },
+  "text": "'십자참'이 [text 검흔에 닿은 일반 적을 교차점으로 끌어당기고], 교차점의 모든 적에게 [atk 65%] 추가 피해를 줍니다.\n[cd -7.5%]"
+ },
+ {
+  "id": "crossSearingX",
+  "name": "작열 검흔",
+  "tier": "gold",
+  "requires": "crossScar",
+  "vals": {
+   "burnPower": 0.3,
+   "burnMs": 3000,
+   "dualDotMult": 1.3,
+   "cooldownCut": 0.075
+  },
+  "text": "'십자참'에 맞은 적은 3초 동안 매초 [atk 30%] 화상 피해를 받습니다. [text 출혈과 화상이 함께 걸린 적에게는] 십자참이 [damage 1.3배] 피해를 줍니다.\n[cd -7.5%]"
+ },
+ {
+  "id": "crossRupture",
+  "name": "출혈 파열",
+  "tier": "gold",
+  "requires": "crossScar",
+  "vals": {
+   "extraBleedMs": 1000,
+   "detonateScale": 1.2,
+   "icdMs": 3000,
+   "cooldownCut": 0.075
+  },
+  "text": "'십자참'의 출혈 지속시간이 1초 늘어납니다. [text 출혈 중인 적을 십자참으로 맞히면] 남은 출혈 피해를 1.2배로 즉시 한꺼번에 주고 출혈을 새로 겁니다(적마다 3초).\n[cd -7.5%]"
+ },
+ {
+  "id": "decoyBladeSpin",
+  "name": "검 든 인형",
+  "tier": "gold",
+  "requires": "decoy",
+  "vals": {
+   "blades": 2,
+   "power": 0.35,
+   "lengthScale": 0.65,
+   "cooldownCut": 0.075
+  },
+  "text": "인형 주위에 [text 작은 검 2자루가 돌아] 닿은 적에게 [atk 35%] 피해를 줍니다. 인형 소환의 재사용 대기시간이 [cd 7.5%] 감소합니다."
+ },
+ {
+  "id": "decoyFireworks",
+  "name": "불꽃 인형",
+  "tier": "gold",
+  "requires": "decoy",
+  "vals": {
+   "hitsToProc": 3,
+   "power": 0.55,
+   "burnPower": 0.25,
+   "burnMs": 3000,
+   "radius": 200,
+   "icdMs": 1000,
+   "cooldownCut": 0.075
+  },
+  "text": "인형이 [text 공격을 3번 받을 때마다] 주변에 불꽃을 터뜨려 [atk 55%] 피해를 주고, 3초 동안 매초 [atk 25%] 화상 피해를 줍니다(인형마다 1초).\n[cd -7.5%]"
+ },
+ {
+  "id": "decoyCritBait",
+  "name": "허수아비 급소",
+  "tier": "gold",
+  "requires": "decoy",
+  "vals": {
+   "critChance": 0.15,
+   "critDamage": 0.3,
+   "decoyHealPct": 0.05,
+   "radius": 280,
+   "icdMs": 1000,
+   "cooldownCut": 0.075
+  },
+  "text": "인형이 서 있는 동안 치명타 확률이 [crit +15%] 높아집니다. [text 인형 주변의 적에게 치명타가 적중하면] 치명타 피해가 [critDmg +30%] 늘어나고 인형이 [hp +5%]를 회복합니다(1초마다).\n[cd -7.5%]"
+ },
+ {
+  "id": "decoySoulLink",
+  "name": "대신 맞는 인형",
+  "tier": "gold",
+  "requires": "decoy",
+  "vals": {
+   "transferShare": 0.3,
+   "spinPerProc": 0.15,
+   "maxSpin": 0.45,
+   "buffMs": 2000,
+   "cooldownCut": 0.075
+  },
+  "text": "인형이 서 있는 동안 [text 내가 받는 피해의 30%를 인형이 대신 받습니다]. 인형이 대신 피해를 받을 때마다 2초 동안 검이 [spin +15%] 빨리 돕니다(최대 +45%).\n[cd -7.5%]"
+ },
+ {
+  "id": "bloodFuelCritFrenzy",
+  "name": "혈광 치명",
+  "tier": "gold",
+  "requires": "bloodFuel",
+  "vals": {
+   "critChance": 0.15,
+   "critDamage": 0.25,
+   "critHealMult": 1.5,
+   "cooldownCut": 0.075
+  },
+  "text": "'피의 연료'가 켜진 동안 치명타 확률이 [crit +15%] 높아지고 치명타 피해가 [critDmg +25%] 늘어납니다. [text 피의 연료 중 치명타로 준 피해는] 체력 회복량이 1.5배가 됩니다.\n[cd -7.5%]"
+ },
+ {
+  "id": "bloodFuelExtendKill",
+  "name": "혈기 연장",
+  "tier": "gold",
+  "requires": "bloodFuel",
+  "vals": {
+   "bossHits": 5,
+   "extendMs": 400,
+   "maxExtendMs": 3200,
+   "cooldownCut": 0.075
+  },
+  "text": "'피의 연료'가 켜진 동안 [text 적을 처치하거나 보스·정예를 5번 맞힐 때마다] 지속시간이 0.4초 늘어납니다(시전당 최대 3.2초).\n[cd -7.5%]"
+ },
+ {
+  "id": "bloodFuelCrimsonWave",
+  "name": "선혈 파동",
+  "tier": "gold",
+  "requires": "bloodFuel",
+  "vals": {
+   "healStep": 0.05,
+   "power": 1.1,
+   "radius": 220,
+   "vuln": 0.15,
+   "vulnMs": 3000,
+   "icdMs": 1000,
+   "cooldownCut": 0.075
+  },
+  "text": "'피의 연료'의 회복량이 최대 체력의 5% 쌓일 때마다(초과 회복 포함) [text 주변에 선혈 파동이 퍼져] [atk 110%] 피해를 주고, 맞은 적이 3초 동안 받는 피해가 [def +15%] 늘어납니다(1초마다).\n[cd -7.5%]"
+ },
+ {
+  "id": "bloodFuelBerserk",
+  "name": "붉은 광기",
+  "tier": "gold",
+  "requires": "bloodFuel",
+  "vals": {
+   "maxExtraDamage": 0.4,
+   "minHpRatio": 0.3,
+   "lowHpThreshold": 0.5,
+   "spin": 0.25,
+   "cooldownCut": 0.075
+  },
+  "text": "체력이 낮을수록 '피의 연료'의 피해 증가량이 커져, [text 체력 30% 이하일 때] 최대 [damage +40%] 더 늘어납니다. 피의 연료 중 체력이 50% 이하이면 검이 [spin +25%] 빨리 돕니다.\n[cd -7.5%]"
+ },
+ {
+  "id": "bloodFuelVampOrb",
+  "name": "혈구 공전",
+  "tier": "gold",
+  "requires": "bloodFuel",
+  "vals": {
+   "count": 4,
+   "power": 0.5,
+   "rehitMs": 500,
+   "respawnMs": 1500,
+   "orbitRadius": 115,
+   "cooldownCut": 0.075
+  },
+  "text": "'피의 연료'가 켜진 동안 [text 피의 구슬 4개가 내 주위를 돌며 적 투사체를 막고], 닿은 적에게 [atk 50%] 피해를 줍니다(적마다 0.5초). 투사체를 막은 구슬은 1.5초 뒤 다시 생깁니다.\n[cd -7.5%]"
+ },
+ {
+  "id": "sawLinger",
+  "name": "오래 머무는 날",
+  "tier": "gold",
+  "requires": "sawThrow",
+  "vals": {
+   "extraTicks": 4,
+   "extraMs": 1200,
+   "cooldownCut": 0.075
+  },
+  "text": "톱날이 머무는 시간이 1.2초 늘어나 [text 적을 네 번 더 타격합니다]. 톱날 투척의 재사용 대기시간이 [cd 7.5%] 감소합니다."
+ },
+ {
+  "id": "sawRoll",
+  "name": "굴러가는 톱날",
+  "tier": "silver",
+  "requires": "sawThrow",
+  "vals": {
+   "durationMs": 1000,
+   "everyMs": 300,
+   "power": 0.2,
+   "speed": 240,
+   "cooldownCut": 0.05
+  },
+  "text": "머무는 시간이 끝나면 톱날이 [text 앞으로 1초 동안 천천히 굴러가며] 닿은 적에게 0.3초마다 [atk 20%] 피해를 줍니다.\n[cd -5%]"
+ },
+ {
+  "id": "sawReturn",
+  "name": "돌아오는 톱날",
+  "tier": "silver",
+  "requires": "sawThrow",
+  "vals": {
+   "power": 0.75,
+   "width": 70,
+   "cooldownCut": 0.05
+  },
+  "text": "톱날이 사라질 때 [text 내게 돌아오며 경로의 적에게] [atk 75%] 피해를 줍니다. 톱날 투척의 재사용 대기시간이 [cd 5%] 감소합니다."
+ },
+ {
+  "id": "sawBounce",
+  "name": "튕기는 톱날",
+  "tier": "gold",
+  "requires": "sawThrow",
+  "vals": {
+   "bounces": 3,
+   "power": 0.35,
+   "range": 320,
+   "speed": 900,
+   "cooldownCut": 0.075
+  },
+  "text": "톱날이 적에게 닿으면 [text 가까운 적 사이를 최대 3번 튕기며] [atk 35%] 피해를 준 뒤 마지막 자리에 머뭅니다.\n[cd -7.5%]"
+ }
+]

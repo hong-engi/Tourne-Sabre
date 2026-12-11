@@ -1,0 +1,338 @@
+[
+ {
+  "id": "nebula",
+  "name": "칼날 성운",
+  "tier": "prismatic",
+  "requires": null,
+  "vals": {
+   "hits": 8,
+   "intervalMs": 5000,
+   "durationMs": 3000,
+   "count": 2,
+   "radius": 95,
+   "power": 0.23
+  },
+  "text": "[text 검으로 8번 맞힐 때마다] 3초 동안 작은 위성 검 2개가 내 주위를 돌며 [atk 23%] 피해를 줍니다. 5초마다 발동할 수 있습니다."
+ },
+ {
+  "id": "healToHarm",
+  "name": "회복의 반대편",
+  "tier": "prismatic",
+  "requires": null,
+  "vals": {
+   "damage": 1.4,
+   "durationMs": 2000
+  },
+  "text": "기본 [hp] 재생과 흡혈을 제외한 방법으로 [hp]을 [text 회복하면 2초 동안 주는 피해가] [damage 1.4배]로 늘어납니다."
+ },
+ {
+  "id": "weakSpot",
+  "name": "선명한 약점",
+  "tier": "prismatic",
+  "requires": null,
+  "vals": {
+   "chance": 0.25,
+   "exposedMs": 3000,
+   "damage": 1.08
+  },
+  "text": "검 치명타 확률이 [swordCrit +25%] 높아집니다. [crit]를 [text 맞은 적은 3초 동안] [def 1.08배] 피해를 받습니다."
+ },
+ {
+  "id": "doom",
+  "name": "지연된 파국",
+  "tier": "prismatic",
+  "requires": null,
+  "vals": {
+   "intervalMs": 10000,
+   "radius": 240,
+   "delayMs": 1000,
+   "power": 1.75
+  },
+  "text": "10초마다, [text 다음에 처치한 적의 자리에서 1초 뒤 큰 폭발이 일어나] 주변에 [atk 175%] 피해를 줍니다."
+ },
+ {
+  "id": "fourBreaths",
+  "name": "네 가지 호흡",
+  "tier": "prismatic",
+  "requires": null,
+  "vals": {
+   "skills": 4,
+   "refund": 0.2
+  },
+  "text": "[text 서로 다른 스킬 4개]를 쓰면 대기시간이 가장 많이 남은 스킬의 남은 시간이 [cd 20%] 줄어듭니다."
+ },
+ {
+  "id": "thornCloak",
+  "name": "보복 포화",
+  "tier": "gold",
+  "requires": null,
+  "vals": {
+   "taken": 0.5,
+   "power": 0.5,
+   "range": 320,
+   "radius": 40,
+   "intervalMs": 3000,
+   "flightMs": 450
+  },
+  "text": "3초마다 한 번, 피해를 받으면 그 피해를 [guard 50%] 방어하고 [text 주변의 모든 적에게 칼날을 포물선으로 던져] [atk 50%] 피해를 줍니다."
+ },
+ {
+  "id": "sanctuary",
+  "name": "수호 성역",
+  "tier": "gold",
+  "requires": null,
+  "vals": {
+   "intervalMs": 12000,
+   "radius": 160,
+   "durationMs": 5000,
+   "heal": 0.015,
+   "damageCut": 0.15
+  },
+  "text": "12초마다 발밑에 5초 동안 수호 성역이 펼쳐집니다. [text 성역 안에서는 매초] [hp +1.5%]를 회복하고 피해를 [guard 15%] 방어합니다."
+ },
+ {
+  "id": "timeShell",
+  "name": "시간 갑피",
+  "tier": "gold",
+  "requires": "heal",
+  "vals": {
+   "durationMs": 3000,
+   "share": 0.5
+  },
+  "text": "'회복'을 쓴 뒤 3초 동안 [text 잃은 체력의 절반]을 3초가 끝나면 되찾습니다."
+ },
+ {
+  "id": "fortress",
+  "name": "움직이는 성채",
+  "tier": "prismatic",
+  "requires": "giant",
+  "vals": {
+   "lengthScale": 1.2,
+   "shield": 0.2,
+   "cooldownCut": 0.1
+  },
+  "text": "'거대 검'을 쓰면 [text 지속시간 동안] [shield 20%]를 얻고 검이 [len 1.2배] 길어집니다.\n[cd -10%]"
+ },
+ {
+  "id": "chainRush",
+  "name": "연쇄 돌입",
+  "tier": "prismatic",
+  "requires": "blink",
+  "vals": {
+   "invulnerableMs": 400,
+   "maxChains": 1,
+   "windowMs": 3000,
+   "refundMs": 60000
+  },
+  "text": "'돌진 베기'가 [text 적중하면 3초 안에 한 번 더 돌진할 수 있습니다]. 돌진 중 무적 시간이 0.4초 늘어납니다."
+ },
+ {
+  "id": "retreatGust",
+  "name": "후퇴 검풍",
+  "tier": "gold",
+  "requires": "blink",
+  "vals": {
+   "power": 0.9,
+   "length": 460,
+   "spread": 50,
+   "delayMs": 260,
+   "aimRange": 450
+  },
+  "text": "'돌진 베기'가 [text 끝나면 가장 가까운 적을 향해 검풍이 저절로 날아가] [atk 90%] 피해를 줍니다."
+ },
+ {
+  "id": "turretWell",
+  "name": "포탑 중력장",
+  "tier": "gold",
+  "requires": "turret",
+  "vals": {
+   "well": {
+    "shape": "circle",
+    "at": "self",
+    "r": 240,
+    "ticks": 15,
+    "every": 200,
+    "power": 0,
+    "pull": 80,
+    "tag": "well",
+    "last": 3000
+   },
+   "blast": {
+    "shape": "circle",
+    "at": "self",
+    "r": 240,
+    "delay": 3000,
+    "power": 1.1,
+    "tag": "wellEnd"
+   }
+  },
+  "text": "'검 포탑'을 세우면 3초간 [text 주변 적을 포탑으로 끌어당깁니다]. [text 끝날 때 폭발해] [atk 110%] 피해를 줍니다."
+ },
+ {
+  "id": "stormTrail",
+  "name": "폭풍의 궤적",
+  "tier": "gold",
+  "requires": "ghost",
+  "vals": {
+   "radius": 55,
+   "durationMs": 2000,
+   "power": 0.45,
+   "spacing": 60,
+   "intervalMs": 1000,
+   "ticks": 2
+  },
+  "text": "'유체화'하는 동안 [text 지나간 길에 2초 동안 검풍이 남아], 그 위의 적에게 매초 [atk 45%] 피해를 줍니다."
+ },
+ {
+  "id": "phoenix",
+  "name": "불사조 검무",
+  "tier": "prismatic",
+  "requires": "thrust",
+  "vals": {
+   "power": 0.75,
+   "length": 360,
+   "width": 60,
+   "spread": 20,
+   "burn": 0.2,
+   "burnMs": 3000,
+   "cooldownCut": 0.1
+  },
+  "text": "'찌르기'를 할 때마다 [atk 75%] 피해를 주는 [text 불꽃 검풍 3갈래가 함께 나갑니다]. [text 맞은 적은 3초간] 매초 [atk 20%] 화상 피해를 받습니다.\n[cd -10%]"
+ },
+ {
+  "id": "bladeRain",
+  "name": "검우",
+  "tier": "gold",
+  "requires": null,
+  "vals": {
+   "intervalMs": 10000,
+   "range": 500,
+   "zone": {
+    "shape": "circle",
+    "at": "self",
+    "r": 180,
+    "delay": 300,
+    "ticks": 8,
+    "every": 500,
+    "power": 0.28,
+    "status": {
+     "slow": [
+      0.6,
+      700
+     ]
+    },
+    "tag": "rain",
+    "last": 4000
+   }
+  },
+  "text": "10초마다 [text 가장 가까운 적 위치에 4초 동안 검의 비가 내립니다]. 0.5초마다 주변 적에게 [atk 28%] 피해를 주고 [slow 40%] 느리게 합니다."
+ },
+ {
+  "id": "gravityWell",
+  "name": "중력 우물",
+  "tier": "gold",
+  "requires": null,
+  "vals": {
+   "intervalMs": 12000,
+   "range": 500,
+   "well": {
+    "shape": "circle",
+    "at": "self",
+    "r": 240,
+    "ticks": 15,
+    "every": 200,
+    "power": 0,
+    "pull": 80,
+    "tag": "well",
+    "last": 3000
+   },
+   "blast": {
+    "shape": "circle",
+    "at": "self",
+    "r": 240,
+    "delay": 3000,
+    "power": 1.1,
+    "tag": "wellEnd"
+   }
+  },
+  "text": "12초마다 [text 가장 가까운 적 자리에 3초간 주변 적을 끌어당기는 중력 우물이 생깁니다]. 끝나면 폭발해 [atk 110%] 피해를 줍니다."
+ },
+ {
+  "id": "execCircle",
+  "name": "집행 원",
+  "tier": "prismatic",
+  "requires": null,
+  "vals": {
+   "intervalMs": 12000,
+   "range": 450,
+   "zone": {
+    "shape": "circle",
+    "at": "self",
+    "r": 190,
+    "delay": 900,
+    "power": 2.1,
+    "low": [
+     0.3,
+     0.75
+    ],
+    "warn": true
+   }
+  },
+  "text": "12초마다 가장 가까운 적 주변에 원을 그려 0.9초 뒤 [atk 210%] 피해를 줍니다. [text 남은 체력이 30%를 넘지 않는 적에게] [damage +75%] 피해를 줍니다."
+ },
+ {
+  "id": "timeGarden",
+  "name": "시간 정원",
+  "tier": "gold",
+  "requires": null,
+  "vals": {
+   "intervalMs": 20000,
+   "rate": 1.25,
+   "zone": {
+    "shape": "circle",
+    "at": "self",
+    "r": 220,
+    "ticks": 10,
+    "every": 500,
+    "power": 0,
+    "status": {
+     "slow": [
+      0.7,
+      600
+     ]
+    },
+    "tag": "garden",
+    "last": 5000
+   }
+  },
+  "text": "20초마다 발밑에 5초 동안 시간 정원이 펼쳐집니다. [text 정원 안에서는 스킬] [cd] 회복 속도가 25% 빨라지고 적이 [slow 30%] 느려집니다."
+ },
+ {
+  "id": "kingsMarch",
+  "name": "검왕의 행진",
+  "tier": "prismatic",
+  "requires": null,
+  "vals": {
+   "intervalMs": 18000,
+   "durationMs": 7000,
+   "count": 5,
+   "radius": 230,
+   "power": 0.33
+  },
+  "text": "18초마다 7초 동안 [text 작은 검 5개가 내 주위를 넓게 돌며], 닿은 적에게 [atk 33%] 피해를 줍니다."
+ },
+ {
+  "id": "warBanner",
+  "name": "전투 깃발",
+  "tier": "gold",
+  "requires": null,
+  "vals": {
+   "intervalMs": 12000,
+   "radius": 340,
+   "durationMs": 7000,
+   "damage": 0.18,
+   "speed": 1.2
+  },
+  "text": "12초마다 발밑에 7초 동안 [text 전투 깃발이 꽂히며], [range] [text 안에서는 주는 피해가] [damage +18%] 늘고 [speed 1.2배] 빨라집니다."
+ }
+]

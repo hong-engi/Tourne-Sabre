@@ -1,0 +1,268 @@
+[
+ {
+  "id": "twinCrossGuard",
+  "name": "교차 방어",
+  "tier": "silver",
+  "requires": "twinBlade",
+  "vals": {
+   "shield": 0.06,
+   "shieldMs": 3000,
+   "damageCut": 0.1,
+   "cooldownCut": 0.05
+  },
+  "text": "'쌍검'을 쓰면 3초 동안 [shield 6%]를 얻습니다. 쌍검을 켠 동안 피해를 [guard 10%] 방어합니다.\n[cd -5%]"
+ },
+ {
+  "id": "ghostWispBarrier",
+  "name": "유령 장막",
+  "tier": "silver",
+  "requires": "ghost",
+  "vals": {
+   "shield": 0.08,
+   "shieldMs": 4000,
+   "cooldownCut": 0.05
+  },
+  "text": "'유체화'를 쓰면 4초 동안 [shield 8%]를 얻고, [text 걸려 있던 둔화와 속박이 풀립니다]. 유체화의 재사용 대기시간이 [cd 5%] 감소합니다."
+ },
+ {
+  "id": "healCrisisBoost",
+  "name": "위기 처방",
+  "tier": "silver",
+  "requires": "heal",
+  "vals": {
+   "hpThreshold": 0.5,
+   "healMult": 1.5,
+   "damageCut": 0.15,
+   "buffMs": 5000,
+   "cooldownCut": 0.05
+  },
+  "text": "체력이 [text 50% 이하일 때 '회복'을 쓰면] 회복량이 1.5배가 되고, 5초 동안 피해를 [guard 15%] 방어합니다.\n[cd -5%]"
+ },
+ {
+  "id": "exhaustSiphonSpeed",
+  "name": "기력 탈취",
+  "tier": "silver",
+  "requires": "exhaust",
+  "vals": {
+   "speed": 0.2,
+   "spin": 0.2,
+   "durationMs": 4000,
+   "cooldownCut": 0.05
+  },
+  "text": "'탈진'을 쓰면 4초 동안 [speed +20%] 빨라지고 검이 [spin +20%] 빨리 돕니다. 탈진의 재사용 대기시간이 [cd 5%] 감소합니다."
+ },
+ {
+  "id": "giantCrushSlow",
+  "name": "짓누르는 검압",
+  "tier": "silver",
+  "requires": "giant",
+  "vals": {
+   "slow": 0.65,
+   "vuln": 0.1,
+   "durationMs": 2500,
+   "cooldownCut": 0.05
+  },
+  "text": "'거대 검'을 켠 동안 검에 맞은 적은 2.5초 동안 [slow 35%] 느려지고 받는 피해가 [def +10%] 늘어납니다.\n[cd -5%]"
+ },
+ {
+  "id": "slamBastion",
+  "name": "대지 보호막",
+  "tier": "silver",
+  "requires": "slam",
+  "vals": {
+   "shield": 0.08,
+   "shieldMs": 3000,
+   "damageMinus": 0.2,
+   "debuffMs": 3000,
+   "cooldownCut": 0.05
+  },
+  "text": "'내려찍기'를 쓰면 3초 동안 [shield 8%]를 얻습니다. 내려찍기에 맞은 적은 3초 동안 주는 피해가 [damage_minus 20%] 줄어듭니다.\n[cd -5%]"
+ },
+ {
+  "id": "igniteAshGuard",
+  "name": "잿빛 보호막",
+  "tier": "silver",
+  "requires": "ignite",
+  "vals": {
+   "shield": 0.08,
+   "shieldMs": 4000,
+   "damageMinus": 0.15,
+   "cooldownCut": 0.05
+  },
+  "text": "'점화'를 쓰면 4초 동안 [shield 8%]를 얻습니다. [text 불타고 있는 적이 주는 피해가] [damage_minus 15%] 줄어듭니다.\n[cd -5%]"
+ },
+ {
+  "id": "turretWard",
+  "name": "수호 포탑",
+  "tier": "silver",
+  "requires": "turret",
+  "vals": {
+   "radius": 220,
+   "damageCut": 0.12,
+   "shield": 0.04,
+   "shieldMs": 3000,
+   "cooldownCut": 0.05
+  },
+  "text": "'검 포탑' [text 가까이 있으면] 피해를 [guard 12%] 방어합니다. 포탑을 세울 때 3초 동안 [shield 4%]를 얻습니다.\n[cd -5%]"
+ },
+ {
+  "id": "healCleansingPulse",
+  "name": "정화의 파동",
+  "tier": "silver",
+  "requires": "heal",
+  "vals": {
+   "power": 0.8,
+   "radius": 220,
+   "push": 700,
+   "slow": 0.65,
+   "slowMs": 2500,
+   "cooldownCut": 0.05
+  },
+  "text": "'회복'을 쓰면 주변 적을 밀쳐내고 [atk 80%] 피해를 주며, 맞은 적을 2.5초 동안 [slow 35%] 느리게 합니다.\n[cd -5%]"
+ },
+ {
+  "id": "reverseMomentum",
+  "name": "역풍 탄력",
+  "tier": "silver",
+  "requires": "reverse",
+  "vals": {
+   "speed": 0.2,
+   "speedMs": 2000,
+   "perHitRefund": 0.05,
+   "maxRefund": 0.3,
+   "cooldownCut": 0.05
+  },
+  "text": "'역회전 베기'를 쓰면 2초 동안 [speed +20%] 빨라지고, [text 맞힌 적 1명당] 역회전 베기의 남은 재사용 대기시간이 [cd 5%] 감소합니다(최대 30%).\n[cd -5%]"
+ },
+ {
+  "id": "twinLongEdge",
+  "name": "긴 쌍날",
+  "tier": "silver",
+  "requires": "twinBlade",
+  "vals": {
+   "extraLength": 0.3,
+   "slow": 0.7,
+   "slowMs": 1500,
+   "cooldownCut": 0.05
+  },
+  "text": "'쌍검'의 [text 추가 검이] [len +30%] 길어지고, 추가 검에 맞은 적은 1.5초 동안 [slow 30%] 느려집니다.\n[cd -5%]"
+ },
+ {
+  "id": "exhaustWideWave",
+  "name": "넓어지는 탈진",
+  "tier": "silver",
+  "requires": "exhaust",
+  "vals": {
+   "radiusScale": 1.35,
+   "power": 0.8,
+   "push": 650,
+   "cooldownCut": 0.05
+  },
+  "text": "'탈진'의 적용 범위가 35% 넓어지고, 탈진을 쓰면 범위 안의 적을 밀쳐내며 [atk 80%] 피해를 줍니다. 탈진의 재사용 대기시간이 [cd 5%] 감소합니다."
+ },
+ {
+  "id": "exhaustDullShots",
+  "name": "무뎌진 탄환",
+  "tier": "silver",
+  "requires": "exhaust",
+  "vals": {
+   "shotSlow": 0.5,
+   "shotSlowMs": 3000,
+   "radius": 340,
+   "shield": 0.07,
+   "shieldMs": 3000,
+   "cooldownCut": 0.05
+  },
+  "text": "'탈진'을 쓰면 주변 적 투사체가 3초 동안 [slow 50%] 느려지고, 3초 동안 [shield 7%]를 얻습니다.\n[cd -5%]"
+ },
+ {
+  "id": "giantProjectileCleave",
+  "name": "거검 파쇄",
+  "tier": "silver",
+  "requires": "giant",
+  "vals": {
+   "length": 0.1,
+   "damagePerClear": 0.05,
+   "maxBonus": 0.25,
+   "cooldownCut": 0.05
+  },
+  "text": "'거대 검'을 켠 동안 검이 [len +10%] 더 길어지고 검에 닿은 [text 적 투사체를 지웁니다]. 투사체를 지울 때마다 거대 검이 끝날 때까지 검 피해가 [sword +5%] 늘어납니다(최대 +25%).\n[cd -5%]"
+ },
+ {
+  "id": "accelShieldSpin",
+  "name": "회전 방벽",
+  "tier": "silver",
+  "requires": "accel",
+  "vals": {
+   "turnsPerShield": 2,
+   "shield": 0.03,
+   "maxShield": 0.09,
+   "shieldMs": 3000,
+   "cooldownCut": 0.05
+  },
+  "text": "'회전 가속' 동안 [text 검이 2바퀴 돌 때마다] 3초 동안 [shield 3%]를 얻습니다(최대 9%).\n[cd -5%]"
+ },
+ {
+  "id": "accelCritSpin",
+  "name": "고속 급소",
+  "tier": "silver",
+  "requires": "accel",
+  "vals": {
+   "critChance": 0.1,
+   "speed": 0.15,
+   "speedMs": 1500,
+   "cooldownCut": 0.05
+  },
+  "text": "'회전 가속' 동안 치명타 확률이 [crit +10%] 높아지고, [text 검 치명타가 적중하면] 1.5초 동안 [speed +15%] 빨라집니다.\n[cd -5%]"
+ },
+ {
+  "id": "twinCritSync",
+  "name": "쌍검 급소",
+  "tier": "silver",
+  "requires": "twinBlade",
+  "vals": {
+   "critChance": 0.1,
+   "refundMs": 200,
+   "maxProcsPerCast": 5,
+   "cooldownCut": 0.05
+  },
+  "text": "'쌍검'을 켠 동안 치명타 확률이 [crit +10%] 높아집니다. [text 쌍검 중 치명타가 적중하면] 쌍검의 남은 재사용 대기시간이 [cd 0.2초] 줄어듭니다(시전당 최대 5회).\n[cd -5%]"
+ },
+ {
+  "id": "igniteCinderRefund",
+  "name": "잔불 회수",
+  "tier": "silver",
+  "requires": "ignite",
+  "vals": {
+   "hitRefundMs": 250,
+   "maxRefundMs": 4000,
+   "cooldownCut": 0.05
+  },
+  "text": "'점화'가 켜진 동안 검으로 적을 맞힐 때마다 점화의 남은 재사용 대기시간이 [cd 0.25초] 줄어듭니다(시전당 최대 4초). 점화의 재사용 대기시간이 [cd 5%] 감소합니다."
+ },
+ {
+  "id": "ghostChillPass",
+  "name": "한기 통과",
+  "tier": "silver",
+  "requires": "ghost",
+  "vals": {
+   "slow": 0.65,
+   "vuln": 0.12,
+   "durationMs": 2500,
+   "cooldownCut": 0.05
+  },
+  "text": "'유체화'하는 동안 [text 몸을 통과한 적은] 2.5초 동안 [slow 35%] 느려지고 받는 피해가 [def +12%] 늘어납니다.\n[cd -5%]"
+ },
+ {
+  "id": "ghostReapCd",
+  "name": "영혼 수확",
+  "tier": "silver",
+  "requires": "ghost",
+  "vals": {
+   "refundMs": 350,
+   "maxRefundMs": 4200,
+   "cooldownCut": 0.05
+  },
+  "text": "'유체화'하는 동안 [text 적을 처음 통과하거나 처치할 때마다] 유체화의 남은 재사용 대기시간이 [cd 0.35초] 줄어듭니다(시전당 최대 4.2초).\n[cd -5%]"
+ }
+]

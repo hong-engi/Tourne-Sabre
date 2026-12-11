@@ -1,0 +1,268 @@
+[
+ {
+  "id": "hitAccel",
+  "name": "피격 가속",
+  "tier": "silver",
+  "requires": null,
+  "vals": {
+   "movement": 0.15,
+   "spin": 0.15,
+   "durationMs": 2000
+  },
+  "text": "[text 피해를 받으면 2초 동안] [speed +15%] 빨라지고 검이 [spin +15%] 빨리 돕니다."
+ },
+ {
+  "id": "vitalSplit",
+  "name": "피를 나눈 검",
+  "tier": "prismatic",
+  "requires": null,
+  "vals": {
+   "hpScale": 0.5,
+   "blades": 2,
+   "bleedChance": 0.3333333333333333,
+   "bleed": 0.2,
+   "bleedMs": 2000
+  },
+  "text": "최대 [hp 50%]로 줄어드는 대신 검이 2자루 늘어나고, 검에 맞은 적은 [text 1/3 확률로] 2초 동안 매초 [atk 20%] [text 출혈 피해를 받습니다]."
+ },
+ {
+  "id": "shieldDump",
+  "name": "보호막 몰빵",
+  "tier": "transcendent",
+  "requires": null,
+  "vals": {
+   "hpScale": 0.5,
+   "shieldShare": 0.25,
+   "intervalMs": 5000,
+   "shieldMs": 5000
+  },
+  "text": "최대 [hp]이 [text 절반으로 줄어드는 대신], [text 5초마다] 5초 동안 원래 최대 체력의 25%만큼 [shield]을 얻습니다."
+ },
+ {
+  "id": "skillEchoMark",
+  "name": "스킬 궤적 저장",
+  "tier": "prismatic",
+  "requires": null,
+  "vals": {
+   "delayMs": 5000,
+   "power": 0.3,
+   "max": 4
+  },
+  "text": "공격 스킬을 쓰면 시전한 자리에 표식이 남아 [text 5초 뒤 공격을 30% 위력으로 되풀이합니다](최대 4개)."
+ },
+ {
+  "id": "spellSwapper",
+  "name": "실시간 교체",
+  "tier": "gold",
+  "requires": null,
+  "vals": {
+   "intervalMs": 30000
+  },
+  "text": "30초마다 [text 장착하지 않은 무작위 주문 1개가] [cd] [text 없이 발동합니다]."
+ },
+ {
+  "id": "bossTransform",
+  "name": "보스 변신",
+  "tier": "prismatic",
+  "requires": null,
+  "vals": {
+   "intervalMs": 20000,
+   "durationMs": 8000,
+   "size": 2,
+   "damage": 1.75
+  },
+  "text": "20초마다 [text 8초 동안 보스처럼 거대해져] 몸과 검의 길이·굵기가 2배가 되고 [text 주는 피해가] [damage 1.75배]로 늘어납니다."
+ },
+ {
+  "id": "ringMiniGame",
+  "name": "미니 게임",
+  "tier": "prismatic",
+  "requires": null,
+  "vals": {
+   "intervalMs": 25000,
+   "durationMs": 5000,
+   "count": 3,
+   "radius": 52,
+   "spread": 220
+  },
+  "text": "25초마다 근처에 빛나는 고리 3개가 5초 동안 나타납니다. [text 모두 지나가면] 모든 스킬과 주문의 남은 [cd]이 [text 초기화됩니다]."
+ },
+ {
+  "id": "enemyShrinker",
+  "name": "적 축소기",
+  "tier": "prismatic",
+  "requires": null,
+  "vals": {
+   "durationMs": 6000,
+   "stepMs": 1000,
+   "sizeStep": 0.1,
+   "damageStep": 0.05,
+   "maxStacks": 5
+  },
+  "text": "공격에 맞은 적은 6초간 매초 내 공격에 받는 피해가 [def +5%] 늘어납니다. 일반 적은 크기도 매초 10% 줄어듭니다(최대 5회). [text 최대치로 줄어든 일반 적과 부딪히면 즉시 처치합니다]."
+ },
+ {
+  "id": "buffRoulette",
+  "name": "랜덤 버프 룰렛",
+  "tier": "prismatic",
+  "requires": null,
+  "vals": {
+   "intervalMs": 10000,
+   "durationMs": 5000,
+   "invulnMs": 2500,
+   "spin": 1.25,
+   "damage": 0.25,
+   "movement": 1.25
+  },
+  "text": "[text 10초마다 무작위 효과 하나]를 얻습니다. 검 회전 [spin 1.25배], 주는 피해 [damage +25%], 이동 속도 [speed 1.25배]는 5초 동안, [text 무적은 2.5초 동안] 지속됩니다."
+ },
+ {
+  "id": "miniMe",
+  "name": "미니 나",
+  "tier": "prismatic",
+  "requires": null,
+  "vals": {
+   "power": 0.4,
+   "scale": 0.4,
+   "offset": 75
+  },
+  "text": "내 옆을 따라다니는 [text 작은 분신이 항상 함께] 돌며 [atk 40%] 피해를 줍니다."
+ },
+ {
+  "id": "invertedControls",
+  "name": "거꾸로 조작",
+  "tier": "transcendent",
+  "requires": null,
+  "vals": {
+   "damage": 2,
+   "cooldownCut": 0.3
+  },
+  "text": "[text 이동 방향이 상하좌우 반대로 뒤집히는 대신] 주는 모든 피해가 [damage 2배]로 늘어나고, 모든 스킬과 주문의 재사용 대기시간이 [cd 30%] 감소합니다."
+ },
+ {
+  "id": "bloodLottery",
+  "name": "피의 복권",
+  "tier": "silver",
+  "requires": null,
+  "vals": {
+   "chance": 0.015,
+   "heal": 0.5,
+   "invulnMs": 3000,
+   "crystals": 6,
+   "xp": 20
+  },
+  "text": "적을 처치할 때 [text 1.5% 확률로] [hp +50%]를 회복하고, [text 3초 동안 무적이 되며 경험치 결정 6개가 떨어집니다]."
+ },
+ {
+  "id": "skillCopier",
+  "name": "스킬 복사기",
+  "tier": "gold",
+  "requires": null,
+  "vals": {
+   "intervalMs": 15000,
+   "power": 0.5,
+   "offset": 240
+  },
+  "text": "15초마다 반대편 위치에서 [text 마지막으로 쓴 스킬이 50% 위력으로 한 번 더 발동합니다]."
+ },
+ {
+  "id": "fateCoin",
+  "name": "운명의 동전",
+  "tier": "gold",
+  "requires": null,
+  "vals": {
+   "intervalMs": 10000,
+   "durationMs": 5000,
+   "damage": 0.25,
+   "shield": 0.1
+  },
+  "text": "10초마다 동전을 던져 [text 앞면이면] 5초 동안 주는 피해가 [damage +25%] 늘고, [text 뒷면이면] 5초 동안 [shield 10%]를 얻습니다."
+ },
+ {
+  "id": "goblinClub",
+  "name": "도깨비 방망이",
+  "tier": "gold",
+  "requires": null,
+  "vals": {
+   "knockback": 2,
+   "stunMs": 300,
+   "cooldownMs": 2000
+  },
+  "text": "검에 맞은 적이 [text 2배 멀리 밀려나고 0.3초 동안 기절합니다](적마다 2초에 한 번)."
+ },
+ {
+  "id": "shadowLegion",
+  "name": "그림자 군단",
+  "tier": "gold",
+  "requires": null,
+  "vals": {
+   "intervalMs": 30000,
+   "durationMs": 5000,
+   "everyMs": 1000,
+   "power": 0.4,
+   "radius": 140,
+   "max": 5,
+   "orbit": 130
+  },
+  "text": "[text 처치한 정예 수만큼](최대 5마리) 30초마다 5초 동안 [text 영혼이 내 주위에 나타납니다]. 각 영혼이 소환 자리에 머물며 매초 [atk 40%] 범위 피해를 줍니다."
+ },
+ {
+  "id": "catSpirit",
+  "name": "고양이 소환",
+  "tier": "silver",
+  "requires": null,
+  "vals": {
+   "intervalMs": 3000,
+   "power": 0.3,
+   "bleed": 0.075,
+   "bleedMs": 3000,
+   "radius": 85
+  },
+  "text": "3초마다 [text 검 끝에서 고양이 영혼]이 주변을 할퀴어 [atk 30%] 피해를 주고 3초 동안 매초 [atk 7.5%] [text 출혈 피해]를 줍니다."
+ },
+ {
+  "id": "endlessTrail",
+  "name": "무한 궤적",
+  "tier": "prismatic",
+  "requires": null,
+  "vals": {
+   "durationMs": 3000,
+   "power": 0.28,
+   "rehitMs": 1000,
+   "radius": 42,
+   "spacing": 55,
+   "maxZones": 18,
+   "everyMs": 250
+  },
+  "text": "[text 이동 경로에 3초 동안 잔상이 남아], [text 잔상에 닿은 적에게] [atk 28%] 피해를 줍니다(적마다 1초에 한 번)."
+ },
+ {
+  "id": "chaosBlade",
+  "name": "혼돈의 검",
+  "tier": "prismatic",
+  "requires": null,
+  "vals": {
+   "intervalMs": 5000,
+   "durationMs": 3000,
+   "length": 1.4,
+   "spin": 1.35,
+   "twinPower": 0.5
+  },
+  "text": "5초마다 3초 동안 [len 1.4배], 추가 검 1자루([atk 50%]), [spin 1.35배], 확정 [crit] 중 [text 하나를 무작위로 얻습니다]."
+ },
+ {
+  "id": "energyDrink",
+  "name": "에너지 드링크",
+  "tier": "silver",
+  "requires": null,
+  "vals": {
+   "intervalMs": 20000,
+   "durationMs": 5000,
+   "movement": 0.25,
+   "spin": 0.25,
+   "spawnDist": 220,
+   "lifeMs": 20000
+  },
+  "text": "20초마다 근처에 캔이 떨어집니다. [text 캔을 주우면 5초 동안] [speed +25%] 빨라지고 검이 [spin +25%] 빨리 돕니다."
+ }
+]

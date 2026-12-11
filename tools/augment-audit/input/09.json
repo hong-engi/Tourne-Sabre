@@ -1,0 +1,245 @@
+[
+ {
+  "id": "counterWindow",
+  "name": "역습의 기회",
+  "tier": "silver",
+  "requires": null,
+  "vals": {
+   "durationMs": 3000,
+   "damage": 1
+  },
+  "text": "[text 보스가 큰 기술을 끝낸 직후 3초] 동안 보스에게 주는 피해가 [damage +100%] 늘어납니다."
+ },
+ {
+  "id": "overhealShield",
+  "name": "초과 회복 저장",
+  "tier": "gold",
+  "requires": null,
+  "vals": {
+   "share": 0.4,
+   "cap": 0.15,
+   "durationMs": 8000
+  },
+  "text": "[text 체력이 가득 찬 상태에서 회복하면] [text 회복량의 40%를 8초간 보호막]으로 얻습니다(최대 [shield 15%])."
+ },
+ {
+  "id": "shieldRetort",
+  "name": "깨진 보호막 반격",
+  "tier": "gold",
+  "requires": null,
+  "vals": {
+   "share": 0.6,
+   "cap": 3,
+   "radius": 260
+  },
+  "text": "[shield]이 [text 깨지거나 사라지면] [text 막아 낸 피해의 60%]를 주변 적에게 충격파로 돌려줍니다(최대 [atk 300%])."
+ },
+ {
+  "id": "damageSpread",
+  "name": "피해 분산",
+  "tier": "gold",
+  "requires": null,
+  "vals": {
+   "hpShare": 0.2,
+   "parts": 3,
+   "gapMs": 1000
+  },
+  "text": "한 번에 받은 피해 중 최대 [hp 20%]를 [text 넘는 부분은 1초 간격으로 3번에 나뉘어] 들어옵니다."
+ },
+ {
+  "id": "bloodShield",
+  "name": "피의 방패",
+  "tier": "silver",
+  "requires": null,
+  "vals": {
+   "hpBelow": 0.5,
+   "shield": 0.075,
+   "shieldMs": 4000,
+   "intervalMs": 18000
+  },
+  "text": "[hp] [text 50% 이하로 떨어지면] 4초 동안 [shield 7.5%]를 얻습니다(18초마다)."
+ },
+ {
+  "id": "guardianAura",
+  "name": "수호의 기운",
+  "tier": "gold",
+  "requires": null,
+  "vals": {
+   "intervalMs": 15000
+  },
+  "text": "15초마다 [text 적의 공격 1회를 완전히 막는] 방어막을 얻습니다. 방어막은 1개까지 유지됩니다."
+ },
+ {
+  "id": "quickAid",
+  "name": "신속 응급처치",
+  "tier": "gold",
+  "requires": null,
+  "vals": {
+   "windowMs": 2000,
+   "heal": 0.2
+  },
+  "text": "[text 피해를 받은 뒤 2초 안에 처음으로 적을 처치하면] [text 방금 받은 피해의 20%]만큼 [hp]을 회복합니다."
+ },
+ {
+  "id": "healReflect",
+  "name": "회복 반사",
+  "tier": "prismatic",
+  "requires": null,
+  "vals": {
+   "power": 1.5,
+   "cap": 1.5,
+   "intervalMs": 1000,
+   "radius": 260
+  },
+  "text": "[hp]을 회복하면 주변 적에게 [text 회복량의 150% 피해]를 줍니다. 같은 적에게는 1초마다 [atk 150%]까지만 줍니다."
+ },
+ {
+  "id": "nearMiss",
+  "name": "전투 회피",
+  "tier": "silver",
+  "requires": null,
+  "vals": {
+   "speed": 1.3,
+   "durationMs": 1000,
+   "intervalMs": 2000,
+   "graze": 25
+  },
+  "text": "적의 투사체가 피해를 주지 않고 [text 내 몸 가까이를 스쳐 지나가면] 1초 동안 [speed +30%] 빨라집니다. 2초에 한 번 발동합니다."
+ },
+ {
+  "id": "collisionRebound",
+  "name": "충돌 반발",
+  "tier": "silver",
+  "requires": null,
+  "vals": {
+   "cut": 0.3,
+   "push": 2
+  },
+  "text": "적과 몸이 부딪히면 충돌 피해를 [guard 30%] 방어하고 [text 적을 평소보다 2배 멀리] 밀쳐냅니다."
+ },
+ {
+  "id": "ghostStep",
+  "name": "유령 발걸음",
+  "tier": "silver",
+  "requires": null,
+  "vals": {
+   "intervalMs": 10000,
+   "durationMs": 1500
+  },
+  "text": "10초마다 1.5초 동안 [text 적과 몸이 부딪히지 않고 통과]합니다."
+ },
+ {
+  "id": "sharpTurn",
+  "name": "급선회",
+  "tier": "silver",
+  "requires": null,
+  "vals": {
+   "speed": 1.5,
+   "durationMs": 400,
+   "intervalMs": 2000,
+   "turnMs": 120
+  },
+  "text": "[text 이동 방향을 반대로 꺾으면] 0.4초 동안 [speed +50%] 빨라집니다. 2초에 한 번 발동합니다."
+ },
+ {
+  "id": "miniShield",
+  "name": "미니 방패",
+  "tier": "silver",
+  "requires": null,
+  "vals": {
+   "count": 2,
+   "regenMs": 5000,
+   "orbit": 14,
+   "radius": 13,
+   "turnSpeed": 3
+  },
+  "text": "내 몸 주위를 도는 아주 작은 [text 방패 2개가 적의 투사체를 1개씩 막습니다]. 막은 방패는 5초 뒤 다시 생깁니다."
+ },
+ {
+  "id": "shotBurst",
+  "name": "투사체 폭발",
+  "tier": "silver",
+  "requires": null,
+  "vals": {
+   "power": 0.3,
+   "radius": 110,
+   "intervalMs": 400
+  },
+  "text": "[text 적 투사체를 지우거나 반사하면] 그 자리에서 폭발해 주변 적에게 [atk 30%] 피해를 줍니다. 같은 적에게는 0.4초에 한 번만 피해를 줍니다."
+ },
+ {
+  "id": "skillAmp",
+  "name": "마력 증폭",
+  "tier": "silver",
+  "requires": null,
+  "vals": {
+   "skills": 2,
+   "damage": 0.15
+  },
+  "text": "[text 서로 다른 스킬을 2개] 쓸 때마다 [text 두 번째 스킬의 피해]가 [damage +15%] 늘어납니다."
+ },
+ {
+  "id": "skillEcho",
+  "name": "스킬 반향",
+  "tier": "gold",
+  "requires": null,
+  "vals": {
+   "chance": 0.15,
+   "delayMs": 1000,
+   "scale": 0.6
+  },
+  "text": "스킬이 끝날 때 [text 15% 확률로 1초 뒤 같은 스킬이 메아리]로 한 번 더 발동합니다. 메아리의 피해와 지속시간에 0.6배가 적용됩니다."
+ },
+ {
+  "id": "singleFocus",
+  "name": "단일 스킬 집중",
+  "tier": "prismatic",
+  "requires": null,
+  "vals": {
+   "damage": 1.3,
+   "cooldownCut": 0.13
+  },
+  "text": "보유한 스킬 중 [text 무작위로 하나를 잃는 대신], 남은 스킬의 피해가 [damage 1.3배]로 늘어납니다.\n[cd -13%]"
+ },
+ {
+  "id": "energyRelease",
+  "name": "에너지 방출",
+  "tier": "prismatic",
+  "requires": null,
+  "vals": {
+   "casts": 4,
+   "rays": 8,
+   "power": 0.6,
+   "length": 520,
+   "width": 64
+  },
+  "text": "[text 스킬을 4번 쓸 때마다] [text 사방으로 검기 8개]를 발사해 각각 [atk 60%] 피해를 줍니다. 같은 적은 한 번의 방출에서 검기에 한 번만 맞습니다."
+ },
+ {
+  "id": "savedMana",
+  "name": "저축된 마나",
+  "tier": "silver",
+  "requires": null,
+  "vals": {
+   "cycleMs": 18000,
+   "lockMs": 6000,
+   "buffMs": 12000,
+   "damage": 1.5
+  },
+  "text": "18초마다 [text 6초 동안 스킬이 잠기는 대신], [text 이후 12초 동안] 모든 피해가 [damage 1.5배]로 늘어납니다."
+ },
+ {
+  "id": "levelShock",
+  "name": "레벨업 충격파",
+  "tier": "silver",
+  "requires": null,
+  "vals": {
+   "durationMs": 3000,
+   "radius": 130,
+   "push": 700,
+   "stunMs": 500,
+   "tickMs": 100
+  },
+  "text": "[text 레벨이 오르면] 그 자리에 [text 3초 동안 빛 기둥]이 생깁니다. 빛 기둥에 처음 들어가는 적마다 밀쳐내고 0.5초 동안 기절시킵니다."
+ }
+]

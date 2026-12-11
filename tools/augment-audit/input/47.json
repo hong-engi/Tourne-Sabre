@@ -1,0 +1,282 @@
+[
+ {
+  "id": "emberBloom",
+  "name": "잿불 꽃",
+  "tier": "prismatic",
+  "requires": "ignite",
+  "vals": {
+   "radius": 250,
+   "power": 0.15,
+   "ticks": 6,
+   "every": 500,
+   "durationMs": 3000,
+   "burn": 0.18,
+   "burnMs": 3000
+  },
+  "text": "'점화'를 쓰면 [text 그 자리에 3초 동안 불꽃 장판이 깔려] 0.5초마다 [atk 15%] 피해를 주고, 장판에 닿은 적을 [text 3초 동안 불태워] 매초 [atk 18%] 피해를 줍니다."
+ },
+ {
+  "id": "lifeAnchor",
+  "name": "생명의 닻",
+  "tier": "gold",
+  "requires": null,
+  "vals": {
+   "hpBelow": 0.4,
+   "durationMs": 8000,
+   "heal": 0.1,
+   "invulnerableMs": 500,
+   "intervalMs": 40000
+  },
+  "text": "[text 체력이 최대치의 40%보다 낮을 때] 맞으면 8초간 닻을 남깁니다. 닻이 있는 동안 죽을 피해를 받으면 [text 닻으로 돌아가 체력 10%로 살아나고] 0.5초간 무적이 됩니다(40초마다)."
+ },
+ {
+  "id": "oath",
+  "name": "불굴의 맹세",
+  "tier": "prismatic",
+  "requires": null,
+  "vals": {
+   "durationMs": 8000,
+   "heal": 0.25,
+   "intervalMs": 150000
+  },
+  "text": "[text 죽을 피해를 받으면 8초 동안 체력이 1 아래로 떨어지지 않습니다]. 끝나면 [hp +25%]를 회복합니다(150초마다)."
+ },
+ {
+  "id": "secondDawn",
+  "name": "두 번째 새벽",
+  "tier": "gold",
+  "requires": "heal",
+  "vals": {
+   "shield": 0.1,
+   "shieldMs": 4000,
+   "speed": 1.2,
+   "speedMs": 4000
+  },
+  "text": "'회복'을 쓰면 [shield 10%]를 4초 동안 얻고 [text 상태이상이 풀립니다]. 4초 동안 [speed 1.2배] 빨라집니다."
+ },
+ {
+  "id": "rainbowKing",
+  "name": "일곱 빛의 검왕",
+  "tier": "transcendent",
+  "requires": null,
+  "vals": {
+   "blades": 2,
+   "hits": 77,
+   "durationMs": 7000,
+   "novaRadius": 320,
+   "novaPower": 5,
+   "novaPush": 600,
+   "damage": 0.77,
+   "spinScale": 1.77,
+   "heal": 0.15,
+   "shield": 0.2,
+   "speedScale": 1.77,
+   "boltRange": 420,
+   "boltCount": 7,
+   "boltPower": 7.77,
+   "rainRadius": 340,
+   "rainIntervalMs": 1000,
+   "rainTicks": 7,
+   "rainPower": 1.2,
+   "rainSlow": 0.6,
+   "rainSlowMs": 700,
+   "needleSpread": 10,
+   "needleLength": 520,
+   "needleWidth": 48,
+   "needlePower": 4.9,
+   "needlePush": 520,
+   "knockback": 1100,
+   "giantPower": 2,
+   "bladePower": 0.6
+  },
+  "text": "[text 같은 크기의 검 2자루가 더 생겨] 모든 검이 무지개빛으로 빛납니다. 검으로 77번 맞힐 때마다 뭔가 터집니다!"
+ },
+ {
+  "id": "timeSplitter",
+  "name": "시간을 가르는 자",
+  "tier": "transcendent",
+  "requires": null,
+  "vals": {
+   "cooldownCut": 0.075,
+   "echoPower": 0.35,
+   "durationScale": 1.5
+  },
+  "text": "공격 스킬이 [text 0.6초 뒤 같은 자리]에서 35% 위력으로 반복됩니다. [text 지속형 스킬은 1.5배] 오래갑니다.\n모든 스킬의 재사용 대기시간이 [cd 7.5%] 감소합니다."
+ },
+ {
+  "id": "endlessDance",
+  "name": "끝나지 않는 검무",
+  "tier": "transcendent",
+  "requires": null,
+  "vals": {
+   "skills": 3,
+   "durationMs": 4000,
+   "damage": 0.13,
+   "refundMs": 1000,
+   "spin": 1.3
+  },
+  "text": "[text 서로 다른 스킬 3개]를 쓰면 4초간 검이 [spin 1.3배] 빨리 돌고 주는 피해가 [damage +13%] 늘어납니다. 모든 스킬의 남은 재사용 대기시간이 [cd 1초] 줄어듭니다."
+ },
+ {
+  "id": "workshopHeart",
+  "name": "무한 공방의 심장",
+  "tier": "transcendent",
+  "requires": null,
+  "vals": {
+   "intervalMs": 8000,
+   "count": 2,
+   "radius": 110,
+   "power": 0.55,
+   "bonus": 0.35,
+   "durationMs": 3000
+  },
+  "text": "8초마다 [text 작은 검 인형 2개가 3초 동안 나타나] [atk 55%] 피해를 주며 싸웁니다. 검 포탑과 [text 인형의 피해가] [damage +35%] 늘어납니다."
+ },
+ {
+  "id": "causalKnot",
+  "name": "인과의 매듭",
+  "tier": "transcendent",
+  "requires": null,
+  "vals": {
+   "rewindMs": 3000,
+   "heal": 0.5,
+   "invulnerableMs": 2500
+  },
+  "text": "단 1회, [text 죽을 피해를 받으면 3초 전에 있던 자리로 돌아가] [hp 50%]로 살아나고 2.5초 동안 무적이 됩니다."
+ },
+ {
+  "id": "devourerStar",
+  "name": "별빛 폭발",
+  "tier": "transcendent",
+  "requires": null,
+  "vals": {
+   "intervalMs": 2000,
+   "targets": 5,
+   "range": 240,
+   "power": 1,
+   "push": 120
+  },
+  "text": "2초마다 [text 주변 적 최대 5명에게 별빛을 터뜨려] [atk 100%] 피해를 주고 밀쳐냅니다."
+ },
+ {
+  "id": "dawnForge",
+  "name": "여명의 용광로",
+  "tier": "transcendent",
+  "requires": null,
+  "vals": {
+   "intervalMs": 2000,
+   "radius": 220,
+   "gain": 2,
+   "cap": 4,
+   "power": 1
+  },
+  "text": "[text 회복량의 2배를 모아 다음 스킬을 쓸 때 주변에 폭발 피해를 줍니다](최대 [atk 400%], 2초마다)."
+ },
+ {
+  "id": "chaosConcert",
+  "name": "혼돈의 합주",
+  "tier": "transcendent",
+  "requires": null,
+  "vals": {
+   "skills": 4,
+   "rays": 6,
+   "length": 300,
+   "width": 60,
+   "power": 0.5,
+   "shield": 0.1,
+   "shieldMs": 4000,
+   "damage": 0.3,
+   "buffMs": 6000
+  },
+  "text": "[text 서로 다른 스킬 4개]를 쓰면 6방향으로 [atk 50%] 검풍을 날리고 4초간 [shield 10%]를 얻습니다. 6초간 주는 피해가 [damage +30%] 늘어납니다."
+ },
+ {
+  "id": "skillSlots6",
+  "name": "여섯 갈래 검술",
+  "tier": "prismatic",
+  "requires": null,
+  "vals": {
+   "cap": 6
+  },
+  "text": "[text 스킬을 최대 6개까지 얻을 수 있습니다]."
+ },
+ {
+  "id": "skillSlots8",
+  "name": "여덟 갈래 검술",
+  "tier": "transcendent",
+  "requires": null,
+  "vals": {
+   "cap": 8
+  },
+  "text": "[text 스킬을 최대 8개까지 얻을 수 있습니다]."
+ },
+ {
+  "id": "phaseError",
+  "name": "위상 오차",
+  "tier": "silver",
+  "requires": null,
+  "vals": {
+   "dodge": 0.5,
+   "movement": 0.25,
+   "durationMs": 2000,
+   "intervalMs": 5000
+  },
+  "text": "5초마다 다음 받는 피해를 [text 50% 확률로 회피]합니다. 회피에 성공하면 2초 동안 [speed +25%] 빨라집니다."
+ },
+ {
+  "id": "glitchStep",
+  "name": "글리치 스텝",
+  "tier": "silver",
+  "requires": null,
+  "vals": {
+   "durationMs": 1500,
+   "movement": 0.2,
+   "intervalMs": 5000
+  },
+  "text": "피해를 받으면 1.5초 동안 [speed +20%] 빨라지고 [text 적을 통과합니다](5초마다)."
+ },
+ {
+  "id": "codeEcho",
+  "name": "잔상 오류",
+  "tier": "silver",
+  "requires": null,
+  "vals": {
+   "intervalMs": 5000,
+   "delayMs": 400,
+   "power": 0.5,
+   "radius": 95
+  },
+  "text": "5초마다 검에 맞은 적 위치에 [text 0.4초 뒤 잔상 타격이 남아] [atk 50%] 피해를 줍니다."
+ },
+ {
+  "id": "glitchClone",
+  "name": "오류 복제",
+  "tier": "gold",
+  "requires": null,
+  "vals": {
+   "intervalMs": 7000,
+   "durationMs": 2500,
+   "tickMs": 500,
+   "range": 360,
+   "radius": 105,
+   "power": 0.55,
+   "slow": 0.25,
+   "slowMs": 1200
+  },
+  "text": "7초마다 2.5초 동안 [text 글리치 잔상이 나타나] 0.5초마다 주변 적에게 순간이동하며 [atk 55%] 피해를 주고 1.2초 동안 [slow 25%] 느리게 합니다."
+ },
+ {
+  "id": "frameSkip",
+  "name": "프레임 스킵",
+  "tier": "gold",
+  "requires": null,
+  "vals": {
+   "dodge": 1,
+   "intervalMs": 15000,
+   "power": 0.9,
+   "radius": 190,
+   "push": 650
+  },
+  "text": "15초마다 다음 받는 피해를 [text 반드시 회피]하고, 주변 적에게 [atk 90%] 피해를 주며 밀쳐냅니다."
+ }
+]

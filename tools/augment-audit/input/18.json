@@ -1,0 +1,280 @@
+[
+ {
+  "id": "rainbowPrismBlade",
+  "name": "무지개 프리즘 검",
+  "tier": "prismatic",
+  "requires": null,
+  "vals": {
+   "burn": 0.15,
+   "bleed": 0.15,
+   "dotMs": 2000,
+   "slow": 0.75,
+   "slowMs": 1000,
+   "shock": 0.25,
+   "push": 750,
+   "heal": 0.005,
+   "enemyCdMs": 1500,
+   "healCdMs": 2000
+  },
+  "text": "검에 맞히면 [text 칼날 색에 따라] 효과가 발동합니다([text 적마다 1.5초]).\n[detail 치명타|검 공격이 {text=확정 치명타]로 적중합니다.} · [detail 화상·출혈|색에 따라 화상이나 출혈을 걸어 {text=2초간 매초 공격력의 15% 피해]를 줍니다.} · [detail 둔화·감전|색에 따라 {text=1초간 25%] 느려지게 하거나 공격력의 25% 감전 피해를 줍니다.} · [detail 밀치기·회복|색에 따라 적을 밀쳐내거나 {text=최대 체력의 0.5%]를 회복합니다. [text 회복은 2초에 한 번] 발동합니다.}"
+ },
+ {
+  "id": "shadowCloneBlade",
+  "name": "그림자 분신 검",
+  "tier": "gold",
+  "requires": null,
+  "vals": {
+   "durationMs": 3000,
+   "power": 0.25,
+   "max": 2
+  },
+  "text": "[text 스킬을 쓰면 검의 그림자가 그 자리에 남아] 3초 동안 돌며 [atk 25%] 피해를 줍니다(최대 2개)."
+ },
+ {
+  "id": "rearGuardWings",
+  "name": "후방 방어 날개",
+  "tier": "silver",
+  "requires": null,
+  "vals": {
+   "power": 0.3,
+   "rehitMs": 1200,
+   "spreadDeg": 35,
+   "scale": 0.75,
+   "minSpeed": 20
+  },
+  "text": "[text 이동하는 동안 등 뒤 양옆으로 날개 검 2자루가 펼쳐져] 뒤따라오는 적에게 [atk 30%] 피해를 줍니다(적마다 1.2초에 한 번)."
+ },
+ {
+  "id": "angleLockSpin",
+  "name": "회전 각도 고정",
+  "tier": "gold",
+  "requires": null,
+  "vals": {
+   "stillSpeed": 20,
+   "maxTurns": 3,
+   "burstSpeed": 3
+  },
+  "text": "[text 가만히 있으면] 검도 멈추고 회전력을 모읍니다(최대 3바퀴). [text 다시 움직이면] 모아 둔 바퀴를 3배 빠르게 돕니다."
+ },
+ {
+  "id": "moonBlade",
+  "name": "달의 검",
+  "tier": "prismatic",
+  "requires": null,
+  "vals": {
+   "intervalMs": 8000,
+   "durationMs": 2000,
+   "everyMs": 250,
+   "power": 0.3,
+   "radius": 200
+  },
+  "text": "8초마다 2초 동안 [text 검이 보름달처럼 원형으로 펼쳐져] 주변 적에게 0.25초마다 [atk 30%] 피해를 줍니다."
+ },
+ {
+  "id": "shotAbsorbBlade",
+  "name": "투사체 흡수 검",
+  "tier": "silver",
+  "requires": [
+   "parry",
+   "reflexSplit",
+   "eraserSword"
+  ],
+  "vals": {
+   "length": 0.025,
+   "max": 5,
+   "durationMs": 2000
+  },
+  "text": "검으로 [text 적 투사체를 쳐내거나 지울 때마다] 2초 동안 검이 [len +2.5%] 길어집니다(최대 +12.5%)."
+ },
+ {
+  "id": "trinityBlades",
+  "name": "삼위일체 검",
+  "tier": "prismatic",
+  "requires": null,
+  "vals": {
+   "minExtra": 2,
+   "everyMs": 5000,
+   "windupMs": 400,
+   "reachScale": 2.6,
+   "power": 1,
+   "stunMs": 1000
+  },
+  "text": "[text 추가 검이 2자루 이상이면] 5초마다 [text 세 검이 내게서 멀리 뻗어 큰 정삼각형을 이룹니다]. 삼각형 안의 적은 [atk 100%] 피해를 받고 [text 1초간 기절합니다]."
+ },
+ {
+  "id": "constellationLink",
+  "name": "별자리 연결",
+  "tier": "prismatic",
+  "requires": null,
+  "vals": {
+   "minExtra": 3,
+   "everyMs": 400,
+   "power": 0.2,
+   "width": 32
+  },
+  "text": "추가 검이 3자루 이상이면 [text 검과 검 사이에 빛의 선이 이어져], 닿은 적에게 0.4초마다 [atk 20%] 피해를 줍니다."
+ },
+ {
+  "id": "suicideSatellite",
+  "name": "자폭 위성",
+  "tier": "gold",
+  "requires": [
+   "extraBlade",
+   "bladeStorm"
+  ],
+  "vals": {
+   "intervalMs": 8000,
+   "regenMs": 4000,
+   "power": 2,
+   "radius": 140,
+   "range": 700,
+   "speed": 720
+  },
+  "text": "8초마다 [text 추가 검 1자루가 가장 강한 적에게 날아가 자폭해] 주변에 [atk 200%] 피해를 주고, 4초 뒤 다시 생깁니다."
+ },
+ {
+  "id": "shieldSatellite",
+  "name": "방패 위성",
+  "tier": "gold",
+  "requires": [
+   "extraBlade",
+   "bladeStorm"
+  ],
+  "vals": {
+   "cooldownMs": 800
+  },
+  "text": "[text 추가 검 1자루가 방패로 바뀌어] 닿는 적 투사체를 막아 지웁니다(0.8초마다)."
+ },
+ {
+  "id": "accelSatellite",
+  "name": "가속 위성",
+  "tier": "prismatic",
+  "requires": [
+   "extraBlade",
+   "bladeStorm"
+  ],
+  "vals": {
+   "durationMs": 500,
+   "spin": 0.3,
+   "overlapDeg": 12
+  },
+  "text": "검의 절반이 번갈아 반대 방향으로 돌며, [text 서로 반대로 도는 검이 겹칠 때마다] 0.5초 동안 검이 [spin +30%] 빨리 돕니다."
+ },
+ {
+  "id": "reverseEdgeBlade",
+  "name": "역날 검",
+  "tier": "silver",
+  "requires": null,
+  "vals": {
+   "innerScale": 1.5,
+   "outerScale": 0.85
+  },
+  "text": "[text 검의 안쪽 절반으로 맞힌 적에게는] [sword 1.5배], [text 바깥쪽 절반으로 맞힌 적에게는] [sword 0.85배] 피해를 줍니다."
+ },
+ {
+  "id": "reverseOrbit",
+  "name": "반전 궤도",
+  "tier": "silver",
+  "requires": null,
+  "vals": {
+   "intervalMs": 3000,
+   "power": 0.3,
+   "radius": 170
+  },
+  "text": "3초마다 [text 검 회전 방향이 바뀌며 주변에 충격파가 터져] [atk 30%] 피해를 줍니다."
+ },
+ {
+  "id": "infiniteThrust",
+  "name": "사거리 무한 찌르기",
+  "tier": "prismatic",
+  "requires": null,
+  "vals": {
+   "intervalMs": 6000,
+   "power": 1.5,
+   "len": 1600,
+   "width": 52,
+   "extendMs": 120,
+   "retractMs": 230
+  },
+  "text": "6초마다 [text 가장 가까운 적 방향으로 검이 화면 끝까지 뻗어] 닿은 적에게 [atk 150%] 피해를 줍니다."
+ },
+ {
+  "id": "bloodSword",
+  "name": "혈검",
+  "tier": "silver",
+  "requires": null,
+  "vals": {
+   "length": 0.25,
+   "bleed": 0.13,
+   "bleedMs": 2000
+  },
+  "text": "[text 피해를 받으면 다음 한 바퀴 동안] 검이 [len +25%] 길어지고, [text 그 바퀴에 맞은 적은] 2초 동안 매초 [atk 13%] 출혈 피해를 받습니다."
+ },
+ {
+  "id": "contactCounterBlade",
+  "name": "충돌 반사 검",
+  "tier": "silver",
+  "requires": null,
+  "vals": {
+   "hits": 3,
+   "power": 0.25,
+   "gapMs": 100,
+   "intervalMs": 2000
+  },
+  "text": "[text 적과 몸이 부딪히면 그 적을 빠르게 3번 베어] 타격마다 [atk 25%] 피해를 줍니다(2초마다)."
+ },
+ {
+  "id": "windupClockBlade",
+  "name": "기계식 태엽 검",
+  "tier": "silver",
+  "requires": null,
+  "vals": {
+   "intervalMs": 15000,
+   "fastMs": 5000,
+   "slowMs": 3000,
+   "fastSpin": 0.5,
+   "slowCut": 0.3
+  },
+  "text": "15초마다 5초 동안 검이 [spin +50%] [text 빨리 돌고], [text 그 뒤 3초 동안은] [spin -30%] 느려집니다."
+ },
+ {
+  "id": "magneticSword",
+  "name": "자성 검",
+  "tier": "gold",
+  "requires": null,
+  "vals": {
+   "durationMs": 2000,
+   "targets": 2,
+   "radius": 220,
+   "pull": 140,
+   "cooldownMs": 3000
+  },
+  "text": "[text 검에 맞은 적은 2초 동안 자성을 띠어] 주변 일반 적 최대 2명을 끌어당깁니다(적마다 3초에 한 번)."
+ },
+ {
+  "id": "sonicSword",
+  "name": "음향 검",
+  "tier": "silver",
+  "requires": null,
+  "vals": {
+   "turns": 5,
+   "power": 0.5,
+   "radius": 240
+  },
+  "text": "[text 검이 5바퀴를 돌 때마다 파열음이 터져] 주변 적에게 [atk 50%] 피해를 줍니다."
+ },
+ {
+  "id": "spinBoomerang",
+  "name": "회전 부메랑",
+  "tier": "gold",
+  "requires": null,
+  "vals": {
+   "turns": 4,
+   "power": 0.75,
+   "range": 340,
+   "width": 70,
+   "flightMs": 900
+  },
+  "text": "[text 검이 4바퀴를 돌 때마다 부메랑 검기가 앞쪽으로 날아갔다 돌아오며] 경로의 적에게 [atk 75%] 피해를 줍니다."
+ }
+]

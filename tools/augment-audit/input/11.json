@@ -1,0 +1,266 @@
+[
+ {
+  "id": "skillCopy",
+  "name": "스킬 복사",
+  "tier": "prismatic",
+  "requires": null,
+  "vals": {
+   "power": 0.35
+  },
+  "text": "주문을 쓸 때 [text 직전에 나간 스킬이 35% 위력으로 함께 발동합니다]."
+ },
+ {
+  "id": "bladeFall",
+  "name": "칼날 비",
+  "tier": "transcendent",
+  "requires": null,
+  "vals": {
+   "intervalMs": 500,
+   "power": 0.4,
+   "range": 700,
+   "radius": 60,
+   "delayMs": 250
+  },
+  "text": "0.5초마다 [text 가까운 적 머리 위로 작은 검이 떨어져] [atk 40%] 피해를 줍니다."
+ },
+ {
+  "id": "soulBond",
+  "name": "영혼 결속",
+  "tier": "prismatic",
+  "requires": null,
+  "vals": {
+   "intervalMs": 2000,
+   "range": 700,
+   "share": 0.5
+  },
+  "text": "2초마다 가장 가까운 적 1명과 영혼이 이어집니다. 그동안 [text 다른 적에게 주는 피해의 50%가 연결된 적에게도 들어갑니다]."
+ },
+ {
+  "id": "allSwords",
+  "name": "모두가 나의 검",
+  "tier": "transcendent",
+  "requires": null,
+  "vals": {
+   "durationMs": 4000,
+   "power": 0.2,
+   "max": 10,
+   "scale": 0.5,
+   "orbit": 150
+  },
+  "text": "적을 처치하면 그 적이 4초 동안 [text 작은 검이 되어 내 주위를 돌며] [atk 20%] 피해를 줍니다. 작은 검은 최대 10자루까지 돕니다."
+ },
+ {
+  "id": "screenSword",
+  "name": "화면 끝까지 검",
+  "tier": "transcendent",
+  "requires": null,
+  "vals": {
+   "length": 3,
+   "spin": 0.5,
+   "damage": 0.75
+  },
+  "text": "검이 [len 3배] 길어지는 대신 회전이 [spin 0.5배]로 느려지고 모든 피해가 [damage 0.75배]로 줄어듭니다."
+ },
+ {
+  "id": "fanBlade",
+  "name": "선풍기",
+  "tier": "transcendent",
+  "requires": null,
+  "vals": {
+   "spin": 2.5,
+   "length": 0.8
+  },
+  "text": "검이 [spin 2.5배] 빨리 도는 대신 [len 0.8배]로 짧아집니다."
+ },
+ {
+  "id": "splitClones",
+  "name": "무한 분열 검",
+  "tier": "transcendent",
+  "requires": null,
+  "vals": {
+   "durationMs": 1000,
+   "power": 0.15,
+   "max": 12,
+   "scale": 0.6
+  },
+  "text": "검으로 적을 맞히면 [text 그 자리에 1초간] [atk 15%] 피해를 주는 복제 검을 남깁니다(최대 12자루). [text 복제 검은 복제되지 않습니다]."
+ },
+ {
+  "id": "reverseTwin",
+  "name": "역방향 쌍둥이",
+  "tier": "transcendent",
+  "requires": null,
+  "vals": {
+   "count": 3,
+   "power": 0.25,
+   "crossPower": 0.5,
+   "crossWindowMs": 600,
+   "crossIntervalMs": 600
+  },
+  "text": "같은 크기의 검 3자루가 [text 반대로 돌며] 각각 [atk 25%] 피해를 줍니다. 반대로 도는 검과 기존 검이 [text 0.6초 안에 같은 적을 맞히면] [atk 50%] 추가 피해를 줍니다(적마다 0.6초)."
+ },
+ {
+  "id": "rubberBlade",
+  "name": "고무줄 검",
+  "tier": "transcendent",
+  "requires": null,
+  "vals": {
+   "orbit": 3,
+   "damage": 1.5,
+   "fullSpeed": 420
+  },
+  "text": "[text 빠르게 움직일수록 검이 원심력으로 몸에서 멀어져] 궤도가 최대 3배까지 넓어지고, 멀어진 만큼 검 피해가 최대 [sword 1.5배]까지 늘어납니다."
+ },
+ {
+  "id": "bladeWalk",
+  "name": "검의 산책",
+  "tier": "prismatic",
+  "requires": null,
+  "vals": {
+   "intervalMs": 12000,
+   "durationMs": 5000,
+   "damage": 1.5,
+   "range": 620,
+   "cluster": 170
+  },
+  "text": "12초마다 검이 몸을 떠나 5초 동안 [text 적이 가장 많은 곳에서] [sword 1.5배] 피해로 베고 돌아옵니다."
+ },
+ {
+  "id": "bladeShards",
+  "name": "칼날의 비",
+  "tier": "transcendent",
+  "requires": null,
+  "vals": {
+   "intervalMs": 200,
+   "power": 0.1,
+   "range": 280,
+   "speed": 640,
+   "radius": 18
+  },
+  "text": "[text 검이 도는 동안 0.2초마다 네 방향으로 검 파편을 흩뿌려] [atk 10%] 피해를 줍니다. 같은 적은 한 번에 파편 하나의 피해만 받습니다."
+ },
+ {
+  "id": "planetSystem",
+  "name": "공전 행성계",
+  "tier": "transcendent",
+  "requires": null,
+  "vals": {
+   "planets": 3,
+   "moons": 2,
+   "planetPower": 0.2,
+   "moonPower": 0.075,
+   "planetScale": 0.42,
+   "moonScale": 0.26,
+   "planetOrbit": 0.62,
+   "moonOrbit": 0.3
+  },
+  "text": "몸 주위에 작은 검 3자루가 돌고, [text 각 검 주위에 더 작은 검 2자루가 돕니다]. 각각 [atk 20%], [atk 7.5%] 피해를 줍니다."
+ },
+ {
+  "id": "eraserSword",
+  "name": "지우개 검",
+  "tier": "transcendent",
+  "requires": null,
+  "vals": {
+   "intervalMs": 250,
+   "durationMs": 1000,
+   "damage": 0.15,
+   "max": 3,
+   "reach": 1.5
+  },
+  "text": "검 길이의 1.5배 범위 안에 있는 [text 적 투사체·장판·말뚝·알을 0.25초마다 하나씩 지웁니다]. [text 지울 때마다] 1초간 검 피해가 [sword +15%] 늘어납니다(최대 +45%)."
+ },
+ {
+  "id": "mirrorGiant",
+  "name": "거울 세계의 검",
+  "tier": "prismatic",
+  "requires": null,
+  "vals": {
+   "power": 1,
+   "length": 2.4,
+   "width": 90,
+   "delayMs": 250
+  },
+  "text": "검이 한 바퀴 돌 때마다 [text 나를 기준으로 검 반대편에 거대 검이 나타나] 한 번 베어 [atk 100%] 피해를 줍니다."
+ },
+ {
+  "id": "reflexSplit",
+  "name": "반사 신경 1000%",
+  "tier": "transcendent",
+  "requires": null,
+  "vals": {
+   "count": 3,
+   "power": 0.75,
+   "spread": 0.4,
+   "speed": 560,
+   "flightMs": 1300
+  },
+  "text": "검으로 적 투사체를 치면 [text 3개로 갈라져 적에게 되돌아갑니다]. 갈라진 투사체마다 [atk 75%] 피해를 줍니다."
+ },
+ {
+  "id": "blackHoleTip",
+  "name": "블랙홀 칼끝",
+  "tier": "transcendent",
+  "requires": null,
+  "vals": {
+   "durationMs": 2000,
+   "intervalMs": 250,
+   "power": 0.3,
+   "radius": 210,
+   "pull": 160,
+   "pullMs": 50,
+   "cooldownMs": 4000
+  },
+  "text": "[text 검 끝으로 적을 처치하면 그 자리에 2초 동안 블랙홀이 열려] 주변 적을 빨아들이고 0.25초마다 [atk 30%] 피해를 줍니다(4초에 한 번)."
+ },
+ {
+  "id": "lightTrail",
+  "name": "빛의 궤적",
+  "tier": "transcendent",
+  "requires": null,
+  "vals": {
+   "durationMs": 2000,
+   "power": 0.75,
+   "intervalMs": 1000,
+   "width": 46,
+   "segmentMs": 120
+  },
+  "text": "[text 검이 스친 자리에 2초 동안 빛의 선이 남습니다]. 빛의 선을 밟은 적에게 [atk 75%] 피해를 주며, 같은 적에게는 1초에 한 번 적용됩니다."
+ },
+ {
+  "id": "superCrit",
+  "name": "슈퍼 치명타",
+  "tier": "transcendent",
+  "requires": null,
+  "vals": {
+   "chance": 0.2,
+   "damage": 2
+  },
+  "text": "[crit] 발동 시 [text 20% 확률로] 슈퍼 [crit]가 터져 치명타 피해가 [critDmg 2배]가 되고 [crit] 발동 효과도 2배로 적용됩니다."
+ },
+ {
+  "id": "nukeChain",
+  "name": "핵폭발 연쇄",
+  "tier": "transcendent",
+  "requires": null,
+  "vals": {
+   "power": 1,
+   "radius": 110,
+   "scale": 1.3,
+   "chains": 3
+  },
+  "text": "처치한 적이 폭발해 주변에 [atk 100%] 피해를 줍니다. [text 폭발로 적을 처치하면 크기와 피해를 1.3배씩 키워] 최대 3번 이어집니다."
+ },
+ {
+  "id": "damageCompound",
+  "name": "피해량 복리",
+  "tier": "transcendent",
+  "requires": null,
+  "vals": {
+   "step": 1.075,
+   "max": 1.75,
+   "windowMs": 1000
+  },
+  "text": "[text 같은 적을 1초 안에] 다시 맞힐 때마다 그 적에게 주는 피해에 1.075배를 곱합니다([text 최대 1.75배]). 1초간 못 맞히면 초기화됩니다."
+ }
+]

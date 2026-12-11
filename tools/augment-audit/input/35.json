@@ -1,0 +1,260 @@
+[
+ {
+  "id": "returnStrike",
+  "name": "귀환 일격",
+  "tier": "prismatic",
+  "requires": "boomerang",
+  "vals": {
+   "perHit": 0.175,
+   "max": 0.7,
+   "charges": 3,
+   "cooldownCut": 0.1
+  },
+  "text": "'부메랑'이 돌아오면 이번 투척의 적중 횟수당 [text 다음 검 적중 3회의 피해가] [sword +17.5%] 늘어납니다(최대 +70%).\n[cd -10%]"
+ },
+ {
+  "id": "crackedEarth",
+  "name": "갈라진 땅",
+  "tier": "silver",
+  "requires": "slam",
+  "vals": {
+   "durationMs": 4000,
+   "damage": 0.15,
+   "radius": 260,
+   "cooldownCut": 0.05
+  },
+  "text": "내려찍은 자리에 4초 동안 균열이 남아, [text 균열 위의 적이 받는 피해가] [def +15%] 늘어납니다.\n[cd -5%]"
+ },
+ {
+  "id": "quakeLine",
+  "name": "지진 줄기",
+  "tier": "gold",
+  "requires": "slam",
+  "vals": {
+   "count": 3,
+   "step": 140,
+   "delayStepMs": 150,
+   "power": 0.75,
+   "radius": 120,
+   "cooldownCut": 0.075
+  },
+  "text": "'내려찍기'의 충격이 [text 이동 방향으로 세 번 이어서 뻗어 나가] 각각 [atk 75%] 피해를 줍니다.\n[cd -7.5%]"
+ },
+ {
+  "id": "reboundSlam",
+  "name": "반동 도약",
+  "tier": "gold",
+  "requires": "slam",
+  "vals": {
+   "minTargets": 3,
+   "delayMs": 500,
+   "power": 0.75,
+   "radius": 260,
+   "cooldownCut": 0.075
+  },
+  "text": "'내려찍기'로 [text 적을 3명 이상 맞히면] 0.5초 뒤 현재 자리에서 [text 한 번 더 내려찍어] [atk 75%] 피해를 줍니다.\n[cd -7.5%]"
+ },
+ {
+  "id": "fallingSlamBlades",
+  "name": "쁘띠 운석",
+  "tier": "gold",
+  "requires": "slam",
+  "vals": {
+   "count": 3,
+   "delayMs": 400,
+   "power": 0.9,
+   "radius": 95,
+   "areaRadius": 220,
+   "cooldownCut": 0.075
+  },
+  "text": "내려찍은 0.4초 뒤 [range] 안에 [text 작은 운석 3개가 떨어져] 각각 [atk 90%] 피해를 줍니다.\n[cd -7.5%]"
+ },
+ {
+  "id": "chargedSlam",
+  "name": "모아 찍기",
+  "tier": "prismatic",
+  "requires": "slam",
+  "vals": {
+   "chargeMs": 800,
+   "radiusScale": 1.6,
+   "damageScale": 1.75,
+   "movement": 0.5,
+   "cooldownCut": 0.1
+  },
+  "text": "'내려찍기'가 [text 0.8초 동안 힘을 모은 뒤] [range] 1.6배, [damage 1.75배]로 내려찍습니다. 힘을 모으는 동안 이동 속도가 [speed 0.5배]로 줄어듭니다.\n[cd -10%]"
+ },
+ {
+  "id": "wideSlam",
+  "name": "넓은 진동",
+  "tier": "silver",
+  "requires": "slam",
+  "vals": {
+   "radius": 0.2,
+   "cooldownCut": 0.05
+  },
+  "text": "'내려찍기' [range]가 [text +20% 넓어집니다]. 내려찍기의 재사용 대기시간이 [cd 5%] 감소합니다."
+ },
+ {
+  "id": "slamEcho",
+  "name": "땅울림 회수",
+  "tier": "silver",
+  "requires": "slam",
+  "vals": {
+   "perHit": 0.04,
+   "max": 0.4,
+   "cooldownCut": 0.05
+  },
+  "text": "'내려찍기'에 맞은 [text 적 1명당 내려찍기의 남은 재사용 대기시간이 4% 감소합니다](최대 40%).\n[cd -5%]"
+ },
+ {
+  "id": "slamLaunch",
+  "name": "띄워 올리기",
+  "tier": "gold",
+  "requires": "slam",
+  "vals": {
+   "airMs": 800,
+   "height": 70,
+   "power": 0.8,
+   "radius": 130,
+   "cooldownCut": 0.075
+  },
+  "text": "'내려찍기'에 맞은 일반 적이 0.8초간 [text 공중에 뜨며 기절합니다]. 떨어질 때 주변에 [atk 80%] 피해를 줍니다.\n[cd -7.5%]"
+ },
+ {
+  "id": "doubleTremor",
+  "name": "겹치는 진동",
+  "tier": "prismatic",
+  "requires": "slam",
+  "vals": {
+   "delayMs": 2000,
+   "radiusScale": 1.5,
+   "power": 2,
+   "cooldownCut": 0.1
+  },
+  "text": "내려찍은 2초 뒤 같은 자리가 한 번 더 울려 [text 1.5배 넓은] [range]에 [atk 200%] 피해를 줍니다.\n[cd -10%]"
+ },
+ {
+  "id": "openWound",
+  "name": "벌어진 상처",
+  "tier": "silver",
+  "requires": "crossScar",
+  "vals": {
+   "bleedBonus": 0.6,
+   "vuln": 0.15,
+   "cooldownCut": 0.05
+  },
+  "text": "'십자참'의 출혈 피해가 [damage +60%] 늘어나고, [text 출혈 중인 적이 받는 모든 피해가] [def +15%] 늘어납니다.\n[cd -5%]"
+ },
+ {
+  "id": "chainStroke",
+  "name": "연속 긋기",
+  "tier": "silver",
+  "requires": "crossScar",
+  "vals": {
+   "length": 0.4,
+   "cooldownCut": 0.05
+  },
+  "text": "'십자참'의 [text 줄 길이가 +40% 늘어납니다]. 십자참의 재사용 대기시간이 [cd 5%] 감소합니다."
+ },
+ {
+  "id": "crossBurst",
+  "name": "교점 폭발",
+  "tier": "silver",
+  "requires": "crossScar",
+  "vals": {
+   "power": 0.45,
+   "radius": 115,
+   "icdMs": 1000,
+   "cooldownCut": 0.05
+  },
+  "text": "출혈 중인 적을 내 검으로 맞히면 적 주변에 [text 폭발이 일어나] [atk 45%] 피해를 줍니다(적마다 1초에 1회).\n[cd -5%]"
+ },
+ {
+  "id": "rescar",
+  "name": "덧그은 흉터",
+  "tier": "gold",
+  "requires": "crossScar",
+  "vals": {
+   "power": 0.6,
+   "delayMs": 150,
+   "cooldownCut": 0.075
+  },
+  "text": "'십자참'으로 [text 적을 처치하면 그 자리에 0.6배 피해로 한 번 더 발동합니다]. 추가 십자참은 연쇄되지 않습니다.\n[cd -7.5%]"
+ },
+ {
+  "id": "critRhythmCross",
+  "name": "치명의 리듬",
+  "tier": "prismatic",
+  "requires": "crossScar",
+  "vals": {
+   "critChance": 0.25,
+   "buffMs": 3000,
+   "refundPct": 0.1
+  },
+  "text": "'십자참'은 [text 항상 치명타로 적중합니다]. 시전 후 3초간 검 치명타 확률이 [swordCrit +25%] 높아지고, [text 검 치명타마다 십자참의 남은 대기시간이 10% 줄어듭니다]."
+ },
+ {
+  "id": "lingeringScar",
+  "name": "남는 검흔",
+  "tier": "gold",
+  "requires": "crossScar",
+  "vals": {
+   "durationMs": 3000,
+   "everyMs": 500,
+   "power": 0.125,
+   "slow": 0.3,
+   "slowMs": 600,
+   "cooldownCut": 0.075
+  },
+  "text": "'십자참'이 [text 3초 동안 남아 지나가는 적에게] 0.5초마다 [atk 12.5%] 피해를 줍니다. 남은 검흔에 닿은 적은 [slow 70%] 느려집니다.\n[cd -7.5%]"
+ },
+ {
+  "id": "crossExecution",
+  "name": "처형 표식",
+  "tier": "prismatic",
+  "requires": "crossScar",
+  "vals": {
+   "hpBelow": 0.25,
+   "bossDamage": 2,
+   "refundPct": 0.3,
+   "cooldownCut": 0.1
+  },
+  "text": "'십자참'이 [text 남은 체력이 25%를 넘지 않는 일반·정예 적을 처형하고] 남은 대기시간을 30% 줄입니다. 보스에게 [damage 2배] 피해를 줍니다.\n[cd -10%]"
+ },
+ {
+  "id": "thousandScars",
+  "name": "천 갈래 검흔",
+  "tier": "transcendent",
+  "requires": "crossScar",
+  "vals": {
+   "targets": 3,
+   "damageScale": 1.5,
+   "range": 520
+  },
+  "text": "십자참이 [text 가까운 적 최대 3명에게 동시에 그어지고] 각 줄이 [damage 1.5배] 피해를 줍니다. 같은 적은 십자참 한 개의 피해만 받습니다."
+ },
+ {
+  "id": "embeddedNeedles",
+  "name": "박힌 바늘",
+  "tier": "gold",
+  "requires": "needleRain",
+  "vals": {
+   "durationMs": 3000,
+   "max": 6,
+   "power": 0.15,
+   "cooldownCut": 0.075
+  },
+  "text": "'바늘비'가 [text 적에게 3초간 바늘을 남깁니다](적마다 최대 6개). [text 검으로 맞혀 바늘을 빼면] 바늘당 [atk 15%] 추가 피해를 줍니다.\n[cd -7.5%]"
+ },
+ {
+  "id": "heavyNeedles",
+  "name": "묵직한 바늘",
+  "tier": "gold",
+  "requires": "needleRain",
+  "vals": {
+   "damage": 0.3,
+   "cooldownCut": 0.075
+  },
+  "text": "'바늘비'가 [text 적을 밀쳐내지 않는 대신] 피해가 [damage +30%] 늘어납니다. 바늘비의 재사용 대기시간이 [cd 7.5%] 감소합니다."
+ }
+]

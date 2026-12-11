@@ -1,0 +1,294 @@
+[
+ {
+  "id": "veilLongBlade",
+  "name": "검막 연장",
+  "tier": "silver",
+  "requires": "bladeVeil",
+  "vals": {
+   "length": 0.2,
+   "swordDamage": 0.15,
+   "cooldownCut": 0.05
+  },
+  "text": "'검막'이 유지되는 동안 검이 [len +20%] 길어지고 검 피해가 [sword +15%] 늘어납니다. 검막의 재사용 대기시간이 [cd 5%] 감소합니다."
+ },
+ {
+  "id": "veilCritEdge",
+  "name": "예리한 검막",
+  "tier": "gold",
+  "requires": "bladeVeil",
+  "vals": {
+   "critChance": 0.15,
+   "critDamage": 0.25,
+   "shieldRestore": 0.015,
+   "icdMs": 500,
+   "maxRestore": 0.09,
+   "cooldownCut": 0.075
+  },
+  "text": "'검막'이 유지되는 동안 치명타 확률이 [crit +15%] 높아지고 치명타 피해가 [critDmg +25%] 늘어납니다. [text 검막 중 검 치명타가 적중하면] 보호막이 최대 체력의 1.5%만큼 채워집니다(0.5초마다, 시전당 최대 9%).\n[cd -7.5%]"
+ },
+ {
+  "id": "veilShotClear",
+  "name": "탄막 장막",
+  "tier": "gold",
+  "requires": "bladeVeil",
+  "vals": {
+   "shieldPerClear": 0.02,
+   "maxRestore": 0.1,
+   "cooldownCut": 0.075
+  },
+  "text": "'검막'이 유지되는 동안 [text 밀려나지 않고] 검에 닿은 적 투사체를 지웁니다. 투사체를 지울 때마다 보호막이 최대 체력의 2%만큼 채워집니다(시전당 최대 10%).\n[cd -7.5%]"
+ },
+ {
+  "id": "veilRazorAura",
+  "name": "칼날 장막",
+  "tier": "gold",
+  "requires": "bladeVeil",
+  "vals": {
+   "everyMs": 500,
+   "power": 0.45,
+   "radius": 190,
+   "bleedPower": 0.2,
+   "bleedMs": 3000,
+   "cooldownCut": 0.075
+  },
+  "text": "'검막'이 유지되는 동안 0.5초마다 주변 적에게 [atk 45%] 피해를 주고, 3초 동안 매초 [atk 20%] 출혈 피해를 줍니다.\n[cd -7.5%]"
+ },
+ {
+  "id": "veilRetaliateWave",
+  "name": "검막 반발",
+  "tier": "gold",
+  "requires": "bladeVeil",
+  "vals": {
+   "power": 0.75,
+   "radius": 220,
+   "push": 700,
+   "icdMs": 600,
+   "cooldownCut": 0.075
+  },
+  "text": "'검막'의 [text 보호막으로 공격을 막을 때마다] 주변에 칼날 파동이 퍼져 [atk 75%] 피해를 주고 밀쳐냅니다(0.6초마다).\n[cd -7.5%]"
+ },
+ {
+  "id": "veilShatterStun",
+  "name": "산산조각 충격",
+  "tier": "gold",
+  "requires": "bladeVeil",
+  "vals": {
+   "power": 1.2,
+   "radius": 230,
+   "stunMs": 1200,
+   "breakRefund": 0.2,
+   "cooldownCut": 0.075
+  },
+  "text": "'검막'이 [text 깨지거나 끝날 때] 주변 적에게 [atk 120%] 피해를 주고 1.2초 동안 기절시킵니다. 보호막이 깨져 끝났다면 검막의 남은 재사용 대기시간이 [cd 20%] 감소합니다.\n[cd -7.5%]"
+ },
+ {
+  "id": "veilOverloadSpin",
+  "name": "흡수 가속",
+  "tier": "gold",
+  "requires": "bladeVeil",
+  "vals": {
+   "spinPerBlock": 0.12,
+   "swordPerBlock": 0.08,
+   "maxStacks": 5,
+   "cooldownCut": 0.075
+  },
+  "text": "'검막'의 [text 보호막으로 공격을 막을 때마다] 검막이 끝날 때까지 검이 [spin +12%] 빨리 돌고 검 피해가 [sword +8%] 늘어납니다(최대 5회).\n[cd -7.5%]"
+ },
+ {
+  "id": "wallBladeVolley",
+  "name": "검벽 일제 사출",
+  "tier": "prismatic",
+  "requires": "swordWall",
+  "vals": {
+   "everyMs": 750,
+   "count": 4,
+   "power": 0.55,
+   "len": 340,
+   "width": 40,
+   "cooldownCut": 0.1
+  },
+  "text": "'검벽'이 서 있는 동안 [text 0.75초마다 벽 앞쪽으로 검기 4개를 쏴] 각각 [atk 55%] 피해를 줍니다(발사마다 적별 1회 적중).\n[cd -10%]"
+ },
+ {
+  "id": "wallMirrorReflect",
+  "name": "거울 검벽",
+  "tier": "prismatic",
+  "requires": "swordWall",
+  "vals": {
+   "reflectPower": 1.1,
+   "speedScale": 1.3,
+   "flightMs": 1800,
+   "vuln": 0.2,
+   "vulnMs": 3000,
+   "cooldownCut": 0.1
+  },
+  "text": "'검벽'에 닿은 [text 적 투사체를 즉시 되돌려 보내] [atk 110%] 피해를 줍니다. 벽에 닿은 적은 3초 동안 받는 피해가 [def +20%] 늘어납니다.\n[cd -10%]"
+ },
+ {
+  "id": "wallResonancePulse",
+  "name": "공명 검벽",
+  "tier": "prismatic",
+  "requires": "swordWall",
+  "vals": {
+   "power": 0.6,
+   "radius": 170,
+   "icdMs": 600,
+   "cooldownCut": 0.1
+  },
+  "text": "'검벽'이 서 있는 동안 [text 내 검이 적을 맞힐 때마다 검벽 주변에 공명 파동이 퍼져] [atk 60%] 피해를 줍니다(0.6초마다).\n[cd -10%]"
+ },
+ {
+  "id": "needleThunderArc",
+  "name": "뇌전 바늘",
+  "tier": "prismatic",
+  "requires": "needleRain",
+  "vals": {
+   "chainTargets": 2,
+   "chainRange": 220,
+   "chainPower": 0.4,
+   "chainIcdMs": 200,
+   "vuln": 0.15,
+   "vulnMs": 3000,
+   "cooldownCut": 0.1
+  },
+  "text": "'바늘비'가 적중하면 [text 가까운 다른 적 최대 2명에게 번개가 튀어] 각각 [atk 40%] 피해를 줍니다(적마다 0.2초). 맞은 적은 3초 동안 받는 피해가 [def +15%] 늘어납니다.\n[cd -10%]"
+ },
+ {
+  "id": "parryVortexBlade",
+  "name": "반격 검풍진",
+  "tier": "prismatic",
+  "requires": "parryStance",
+  "vals": {
+   "waveCount": 3,
+   "spreadDeg": 24,
+   "power": 0.9,
+   "len": 360,
+   "width": 46,
+   "otherCdCutMs": 1000,
+   "maxProcsPerCast": 3,
+   "cooldownCut": 0.1
+  },
+  "text": "'받아치기'로 공격을 막을 때마다 공격한 적 방향으로 [text 검기 3갈래를 날려] 각각 [atk 90%] 피해를 주고, 다른 모든 스킬의 남은 재사용 대기시간이 [cd 1초] 줄어듭니다(시전당 최대 3회).\n[cd -10%]"
+ },
+ {
+  "id": "crossDominoCut",
+  "name": "연쇄 검흔",
+  "tier": "prismatic",
+  "requires": "crossScar",
+  "vals": {
+   "maxTargets": 2,
+   "range": 380,
+   "powerScale": 0.7,
+   "soloBonusPower": 0.9,
+   "cooldownCut": 0.1
+  },
+  "text": "'십자참'의 교차점에 적을 맞히거나 보스·정예를 맞히면, [text 주변 다른 적 최대 2명에게] [damage 0.7배] 위력의 십자참이 함께 그어집니다. [text 주변에 다른 적이 없으면] 대상에게 [atk 90%] 추가 피해를 줍니다(추가 십자참은 연쇄되지 않음).\n[cd -10%]"
+ },
+ {
+  "id": "decoyBulletSponge",
+  "name": "탄막 인형",
+  "tier": "prismatic",
+  "requires": "decoy",
+  "vals": {
+   "attractRadius": 220,
+   "maxCharges": 10,
+   "everyMs": 2000,
+   "powerPerCharge": 0.3,
+   "range": 460,
+   "width": 44,
+   "cooldownCut": 0.1
+  },
+  "text": "인형이 주변 [text 적 투사체를 끌어당겨 대신 맞으며], 공격이나 투사체를 막을 때마다 힘을 모읍니다(최대 10회). 2초마다 모은 힘을 써서 가장 가까운 적에게 광선을 쏴 횟수당 [atk 30%] 피해를 줍니다.\n[cd -10%]"
+ },
+ {
+  "id": "decoyVortexDoll",
+  "name": "인형 소용돌이",
+  "tier": "prismatic",
+  "requires": "decoy",
+  "vals": {
+   "everyMs": 1500,
+   "pull": 320,
+   "power": 0.75,
+   "radius": 220,
+   "stunMs": 1000,
+   "breakRadiusScale": 1.5,
+   "breakPower": 1.5,
+   "cooldownCut": 0.1
+  },
+  "text": "인형이 1.5초마다 주변 일반 적을 끌어당기고, 주변 모든 적에게 [atk 75%] 피해를 주며 1초 동안 기절시킵니다. [text 인형이 부서지면 범위가 1.5배 넓은 충격파]가 터져 [atk 150%] 피해를 줍니다.\n[cd -10%]"
+ },
+ {
+  "id": "decoyEchoPuppet",
+  "name": "꼭두각시 모방",
+  "tier": "prismatic",
+  "requires": "decoy",
+  "vals": {
+   "power": 0.55,
+   "len": 380,
+   "width": 48,
+   "range": 480,
+   "icdMs": 1000,
+   "maxHitsPerEnemy": 2,
+   "hpBonus": 0.4,
+   "cooldownCut": 0.1
+  },
+  "text": "인형의 최대 체력이 +40% 늘어납니다. [text 인형이 서 있는 동안 내가 스킬을 쓰면] 각 인형이 가장 가까운 적 방향으로 검기를 날려 [atk 55%] 피해를 줍니다(1초마다, 적별 최대 2회 적중).\n[cd -10%]"
+ },
+ {
+  "id": "bloodFuelCrimsonBlades",
+  "name": "선혈 검진",
+  "tier": "prismatic",
+  "requires": "bloodFuel",
+  "vals": {
+   "extraBlades": 2,
+   "power": 0.6,
+   "slow": 0.7,
+   "slowMs": 2000,
+   "extraMs": 1500,
+   "cooldownCut": 0.1
+  },
+  "text": "'피의 연료'의 지속시간이 1.5초 늘어납니다. 피의 연료가 켜진 동안 [text 피의 검 2자루가 내 주위를 함께 돌며] 각각 [atk 60%] 피해를 주고, 맞은 적을 2초 동안 [slow 30%] 느리게 합니다.\n[cd -10%]"
+ },
+ {
+  "id": "bloodFuelEmergencyTransfusion",
+  "name": "긴급 수혈",
+  "tier": "prismatic",
+  "requires": "bloodFuel",
+  "vals": {
+   "hpThreshold": 0.35,
+   "autoDurationMs": 4000,
+   "autoIcdMs": 25000,
+   "skillCdRate": 1.35,
+   "cooldownCut": 0.1
+  },
+  "text": "피해를 받아 체력이 [text 35% 이하로 떨어지면] 재사용 대기시간과 별개로 '피의 연료'가 4초 동안 자동 발동합니다(25초마다). 피의 연료가 켜진 동안 모든 스킬의 재사용 대기시간 회복 속도가 1.35배가 됩니다.\n[cd -10%]"
+ },
+ {
+  "id": "bloodFuelBloodBoil",
+  "name": "끓어오르는 피",
+  "tier": "prismatic",
+  "requires": "bloodFuel",
+  "vals": {
+   "markMs": 4000,
+   "maxMarks": 15,
+   "power": 1.5,
+   "radius": 150,
+   "stunMs": 800,
+   "cooldownCut": 0.1
+  },
+  "text": "'피의 연료'가 켜진 동안 직접 피해를 준 적에게 4초 동안 혈액 표식을 남깁니다(최대 15명). [text 피의 연료가 끝나거나 표식이 남은 적이 죽으면] 표식이 터져 주변에 [atk 150%] 피해를 주고 0.8초 동안 기절시킵니다(폭발로는 연쇄되지 않음).\n[cd -10%]"
+ },
+ {
+  "id": "veilOrbitBlades",
+  "name": "호위 검막",
+  "tier": "prismatic",
+  "requires": "bladeVeil",
+  "vals": {
+   "extraBlades": 3,
+   "power": 0.55,
+   "extraMs": 1500,
+   "cooldownCut": 0.1
+  },
+  "text": "'검막'의 지속시간이 1.5초 늘어납니다. 검막이 유지되는 동안 [text 작은 검 3자루가 내 주위를 함께 돌며] 각각 [atk 55%] 피해를 줍니다.\n[cd -10%]"
+ }
+]

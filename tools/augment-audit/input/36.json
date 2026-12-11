@@ -1,0 +1,262 @@
+[
+ {
+  "id": "returningNeedles",
+  "name": "돌아오는 바늘",
+  "tier": "gold",
+  "requires": "needleRain",
+  "vals": {
+   "delayMs": 1000,
+   "power": 0.25,
+   "cooldownCut": 0.075
+  },
+  "text": "'바늘비' 발사 1초 뒤 [text 같은 경로로 바늘이 돌아오며] 경로의 적에게 [atk 25%] 피해를 줍니다.\n[cd -7.5%]"
+ },
+ {
+  "id": "piercingNeedles",
+  "name": "꿰뚫는 바늘",
+  "tier": "gold",
+  "requires": "needleRain",
+  "vals": {
+   "lenScale": 1.35,
+   "perEnemy": 0.1,
+   "maxBonus": 0.3,
+   "cooldownCut": 0.075
+  },
+  "text": "'바늘비'가 적을 관통하고 사거리가 35% 늘어납니다. [text 관통한 적 하나당 다음 적에게] [damage +10%] 피해를 더 줍니다(최대 +30%).\n[cd -7.5%]"
+ },
+ {
+  "id": "homingNeedles",
+  "name": "유도 바늘",
+  "tier": "gold",
+  "requires": "needleRain",
+  "vals": {
+   "damage": 0.1,
+   "range": 500,
+   "cooldownCut": 0.075
+  },
+  "text": "'바늘비'의 각 바늘이 [text 발사 순간 가장 가까운 적을 향해 자동 조준되며] 피해가 [damage +10%] 늘어납니다.\n[cd -7.5%]"
+ },
+ {
+  "id": "needleDownpour",
+  "name": "바늘 폭우",
+  "tier": "prismatic",
+  "requires": "needleRain",
+  "vals": {
+   "casts": 3,
+   "extraNeedles": 7,
+   "power": 0.45,
+   "maxHitsPerEnemy": 4,
+   "radius": 65,
+   "areaRadius": 220,
+   "staggerMs": 50,
+   "delayMs": 400,
+   "cooldownCut": 0.1
+  },
+  "text": "세 번째 '바늘비'마다 마지막 발사에 [text 바늘이 7개 늘고] 넓게 떨어집니다. 바늘마다 [atk 45%] 피해를 주며, 적 하나에 최대 4번 적중합니다.\n[cd -10%]"
+ },
+ {
+  "id": "threadBind",
+  "name": "실 꿰기",
+  "tier": "prismatic",
+  "requires": "needleRain",
+  "vals": {
+   "max": 100,
+   "durationMs": 2000,
+   "share": 0.15,
+   "cooldownCut": 0.1
+  },
+  "text": "'바늘비'가 [text 적을 2초간 실로 묶습니다]. 묶인 적이 [text 받은 피해의 15%를 나머지 묶인 적에게] 한 번 전달합니다.\n[cd -10%]"
+ },
+ {
+  "id": "needleCurtain",
+  "name": "바늘 장막",
+  "tier": "gold",
+  "requires": "needleRain",
+  "vals": {
+   "extraNeedles": 5,
+   "arcDeg": 90,
+   "power": 0.5,
+   "cooldownCut": 0.075
+  },
+  "text": "'바늘비'의 바늘이 5개 늘어나고 [text 앞쪽 90도 부채꼴로 한꺼번에 쏩니다]. 바늘에 닿은 [text 적 투사체를 막습니다].\n[cd -7.5%]"
+ },
+ {
+  "id": "endlessRain",
+  "name": "그치지 않는 비",
+  "tier": "transcendent",
+  "requires": "needleRain",
+  "vals": {
+   "intervalMs": 200,
+   "power": 0.25,
+   "range": 420,
+   "movement": 0.75
+  },
+  "text": "[text 사거리 안에 적이 있으면 0.2초마다] 가장 가까운 적에게 바늘을 계속 쏴 [atk 25%] 피해를 줍니다. 바늘을 쏘는 동안 이동 속도가 [speed 0.75배]로 줄어듭니다."
+ },
+ {
+  "id": "russianNeedles",
+  "name": "러시안 바늘비",
+  "tier": "silver",
+  "requires": "needleRain",
+  "vals": {
+   "extraNeedles": 1,
+   "perNeedles": 6,
+   "specialDamage": 2,
+   "stunMs": 1000,
+   "cooldownCut": 0.05
+  },
+  "text": "'바늘비'의 바늘이 1개 늘어나며, [text 6발마다 무작위 1개가 특수 바늘이 되어] [damage 2배] 피해를 주고, 맞은 적을 1초 동안 기절시킵니다.\n[cd -5%]"
+ },
+ {
+  "id": "wildBoomerang",
+  "name": "야바위 부메랑",
+  "tier": "gold",
+  "requires": "boomerang",
+  "vals": {
+   "goldDamage": 1.6,
+   "goldCrystalXp": 8,
+   "goldMaxCrystals": 3,
+   "giantSize": 1.6,
+   "giantStunMs": 1000,
+   "dudSize": 0.7,
+   "dudRefund": 0.5,
+   "cooldownCut": 0.075
+  },
+  "text": "'부메랑'을 [text 던질 때마다] 무작위 효과를 얻습니다.\n[detail 황금|부메랑이 {text=1.6배 피해]를 주고, 적중하면 경험치 결정을 떨어뜨립니다([text 최대 3개]).} · [detail 거대|부메랑이 1.6배 커지고 적을 {text=1초 동안 기절]시킵니다.} · [detail 불발|부메랑 크기가 0.7배가 되고 {text=남은 대기시간이 절반]으로 줄어듭니다.}\n[cd -7.5%]"
+ },
+ {
+  "id": "iaidoFocus",
+  "name": "정신 집중",
+  "tier": "gold",
+  "requires": "iaido",
+  "vals": {
+   "damageCut": 0.75,
+   "cooldownCut": 0.075
+  },
+  "text": "'발도'를 [text 준비하는 동안] 피해를 [guard 75%] 방어합니다. 발도의 재사용 대기시간이 [cd 7.5%] 감소합니다."
+ },
+ {
+  "id": "quietSheath",
+  "name": "고요한 칼집",
+  "tier": "silver",
+  "requires": "iaido",
+  "vals": {
+   "idleMs": 3000,
+   "damage": 0.3,
+   "cooldownCut": 0.05
+  },
+  "text": "[text 3초 동안 피해를 받지 않았다면] 다음 '발도'의 피해가 [damage +30%] 늘어납니다. 발도의 재사용 대기시간이 [cd 5%] 감소합니다."
+ },
+ {
+  "id": "iaidoTrail",
+  "name": "남은 칼자국",
+  "tier": "silver",
+  "requires": "iaido",
+  "vals": {
+   "durationMs": 2000,
+   "intervalMs": 500,
+   "power": 0.2,
+   "cooldownCut": 0.05
+  },
+  "text": "'발도'가 지나간 선에 [text 2초 동안 칼자국이 남아] 0.5초마다 [atk 20%] 피해를 줍니다.\n[cd -5%]"
+ },
+ {
+  "id": "iaidoCircle",
+  "name": "사방 발도",
+  "tier": "gold",
+  "requires": "iaido",
+  "vals": {
+   "radius": 260,
+   "powerScale": 0.7,
+   "cooldownCut": 0.075
+  },
+  "text": "'발도'가 앞쪽 대신 [text 내 주위 원형으로 벱니다]. 피해는 [damage 0.7배]가 됩니다. 발도의 재사용 대기시간이 [cd 7.5%] 감소합니다."
+ },
+ {
+  "id": "iaidoCharge",
+  "name": "모아 베기",
+  "tier": "gold",
+  "requires": "iaido",
+  "vals": {
+   "chargeMs": 1100,
+   "lenScale": 1.5,
+   "powerScale": 1.4,
+   "cooldownCut": 0.075
+  },
+  "text": "'발도'의 [text 준비 시간이 1.1초로 늘어나는 대신] [range]가 1.5배로 넓어지고 [damage 1.4배] 피해를 줍니다.\n[cd -7.5%]"
+ },
+ {
+  "id": "iaidoCounter",
+  "name": "반격 발도",
+  "tier": "prismatic",
+  "requires": "iaido",
+  "vals": {
+   "damageScale": 1.25,
+   "cooldownCut": 0.1
+  },
+  "text": "'발도'를 준비하는 동안 [text 공격을 받으면 그 공격을 막고 즉시 공격한 적 방향으로] [damage 1.25배] 발도를 날립니다.\n[cd -10%]"
+ },
+ {
+  "id": "iaidoChain",
+  "name": "일섬 연계",
+  "tier": "prismatic",
+  "requires": "iaido",
+  "vals": {
+   "delayMs": 200,
+   "powerScale": 0.5,
+   "cooldownCut": 0.1
+  },
+  "text": "'발도'로 [text 적을 처치하면 0.2초 뒤 가장 가까운 적 방향으로] [damage 0.5배] 위력의 발도가 한 번 더 나갑니다(시전당 1회).\n[cd -10%]"
+ },
+ {
+  "id": "iaidoTimeSlow",
+  "name": "멈춘 시간",
+  "tier": "prismatic",
+  "requires": "iaido",
+  "vals": {
+   "slow": 0.2,
+   "radius": 360,
+   "cooldownCut": 0.1
+  },
+  "text": "'발도'를 준비하는 동안 [text 주변 적이] [slow 80%] 느려집니다. 발도의 재사용 대기시간이 [cd 10%] 감소합니다."
+ },
+ {
+  "id": "iaidoQuickDraw",
+  "name": "쾌속 발도",
+  "tier": "silver",
+  "requires": "iaido",
+  "vals": {
+   "prepCut": 0.4,
+   "speed": 0.25,
+   "speedMs": 2000,
+   "cooldownCut": 0.05
+  },
+  "text": "'발도'의 [text 준비 시간이 40% 줄어들고], 발도 직후 2초 동안 [speed +25%] 빨라집니다.\n[cd -5%]"
+ },
+ {
+  "id": "needleFrostTip",
+  "name": "서리 바늘",
+  "tier": "silver",
+  "requires": "needleRain",
+  "vals": {
+   "extraNeedles": 1,
+   "slow": 0.7,
+   "slowMs": 2500,
+   "cooldownCut": 0.05
+  },
+  "text": "'바늘비'의 바늘이 1개 늘어나고, [text 맞은 적을 2.5초 동안] [slow 30%] 느리게 합니다.\n[cd -5%]"
+ },
+ {
+  "id": "crossWideCut",
+  "name": "넓은 검흔",
+  "tier": "silver",
+  "requires": "crossScar",
+  "vals": {
+   "widthScale": 1.45,
+   "slow": 0.6,
+   "slowMs": 2000,
+   "cooldownCut": 0.05
+  },
+  "text": "'십자참'의 [text 검흔 폭이 45% 넓어지고], 교차점에 맞은 적은 2초 동안 [slow 40%] 느려집니다. 십자참의 재사용 대기시간이 [cd 5%] 감소합니다."
+ }
+]

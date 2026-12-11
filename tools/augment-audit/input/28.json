@@ -1,0 +1,297 @@
+[
+ {
+  "id": "healOverhealFury",
+  "name": "넘쳐나는 생기",
+  "tier": "gold",
+  "requires": "heal",
+  "vals": {
+   "damagePerStack": 0.08,
+   "spinPerStack": 0.08,
+   "maxStacks": 5,
+   "buffMs": 4000,
+   "cooldownCut": 0.075
+  },
+  "text": "'회복'으로 [text 최대 체력을 넘겨 회복할 때마다] 4초 동안 주는 피해가 [damage +8%] 늘고 검이 [spin +8%] 빨리 돕니다(최대 5회).\n[cd -7.5%]"
+ },
+ {
+  "id": "healSanctuaryTrail",
+  "name": "치유의 화단",
+  "tier": "gold",
+  "requires": "heal",
+  "vals": {
+   "durationMs": 5000,
+   "radius": 220,
+   "healPerSec": 0.02,
+   "slow": 0.65,
+   "vuln": 0.15,
+   "cooldownCut": 0.075
+  },
+  "text": "'회복'을 쓰면 그 자리에 5초 동안 치유 장판이 펼쳐집니다. 장판 안에서는 매초 [hp +2%]를 추가로 회복하고, 장판 위의 적은 [slow 35%] 느려지며 받는 피해가 [def +15%] 늘어납니다.\n[cd -7.5%]"
+ },
+ {
+  "id": "healBulletPurge",
+  "name": "정화 장막",
+  "tier": "gold",
+  "requires": "heal",
+  "vals": {
+   "clearRadius": 240,
+   "shieldPerClear": 0.02,
+   "maxShield": 0.1,
+   "shieldMs": 3000,
+   "cooldownCut": 0.075
+  },
+  "text": "'회복'이 체력을 회복할 때마다 내 주변의 [text 적 투사체를 모두 지웁니다]. 투사체를 지울 때마다 3초 동안 [shield 2%]를 얻습니다(시전당 최대 10%).\n[cd -7.5%]"
+ },
+ {
+  "id": "exhaustCritPunish",
+  "name": "무력화 급소",
+  "tier": "gold",
+  "requires": "exhaust",
+  "vals": {
+   "critChance": 0.15,
+   "critDamage": 0.35,
+   "extendMs": 1000,
+   "cooldownCut": 0.075
+  },
+  "text": "'탈진'에 걸린 적에게는 치명타 확률이 [crit +15%] 높아지고 치명타 피해가 [critDmg +35%] 늘어납니다. [text 탈진에 걸린 적에게 치명타가 적중하면] 탈진 지속시간이 1초 늘어납니다(시전당 적별 1회).\n[cd -7.5%]"
+ },
+ {
+  "id": "exhaustWitherDot",
+  "name": "쇠약의 독기",
+  "tier": "gold",
+  "requires": "exhaust",
+  "vals": {
+   "dotPower": 0.45,
+   "executeHp": 0.15,
+   "bossDotBonus": 0.5,
+   "cooldownCut": 0.075
+  },
+  "text": "'탈진'에 걸린 적은 지속시간 동안 매초 [atk 45%] 피해를 받고, [text 일반·정예 적의 체력이 15% 이하가 되면 즉시 처치]합니다. 보스에게는 지속 피해가 [damage +50%] 늘어납니다.\n[cd -7.5%]"
+ },
+ {
+  "id": "exhaustWeightCrush",
+  "name": "짓누르는 피로",
+  "tier": "gold",
+  "requires": "exhaust",
+  "vals": {
+   "stunMs": 1200,
+   "bossStunMs": 500,
+   "knockbackScale": 1.5,
+   "cooldownCut": 0.075
+  },
+  "text": "'탈진'을 쓰면 범위 안의 [text 일반·정예 적이 1.2초 동안 기절]합니다(보스는 0.5초). 탈진에 걸린 적을 검으로 맞히면 1.5배 멀리 밀쳐냅니다.\n[cd -7.5%]"
+ },
+ {
+  "id": "exhaustShieldSteal",
+  "name": "기력 방벽",
+  "tier": "gold",
+  "requires": "exhaust",
+  "vals": {
+   "shieldPerEnemy": 0.02,
+   "maxShield": 0.16,
+   "bossShield": 0.08,
+   "shieldMs": 5000,
+   "extraDamageMinus": 0.15,
+   "cooldownCut": 0.075
+  },
+  "text": "'탈진'에 걸린 적 1명마다 5초 동안 [shield 2%]를 얻습니다(최대 16%). [text 보스나 정예를 탈진시키면] 즉시 [shield 8%]를 추가로 얻고, 탈진에 걸린 적이 주는 피해를 추가로 [damage_minus 15%] 줄입니다.\n[cd -7.5%]"
+ },
+ {
+  "id": "exhaustChainCollapse",
+  "name": "탈진 붕괴",
+  "tier": "gold",
+  "requires": "exhaust",
+  "vals": {
+   "bossHits": 6,
+   "power": 1.1,
+   "radius": 170,
+   "spreadExhaustMs": 2000,
+   "icdMs": 2000,
+   "cooldownCut": 0.075
+  },
+  "text": "'탈진'에 걸린 적이 죽거나, [text 탈진에 걸린 보스·정예를 6번 맞히면] 충격파가 터져 주변 적에게 [atk 110%] 피해를 주고 2초 동안 탈진을 겁니다(적마다 2초, 폭발로는 연쇄되지 않음).\n[cd -7.5%]"
+ },
+ {
+  "id": "boomerangTether",
+  "name": "부메랑 검실",
+  "tier": "prismatic",
+  "requires": "boomerang",
+  "vals": {
+   "everyMs": 250,
+   "power": 0.45,
+   "width": 28,
+   "slow": 0.7,
+   "slowMs": 1000,
+   "maxLinks": 1,
+   "cooldownCut": 0.1
+  },
+  "text": "'부메랑'이 날아가는 동안 [text 나와 부메랑 사이에 검실이 이어져], 닿은 적에게 0.25초마다 [atk 45%] 피해를 주고 1초 동안 [slow 30%] 느리게 합니다.\n[cd -10%]"
+ },
+ {
+  "id": "thrustRipOut",
+  "name": "회수 파열",
+  "tier": "prismatic",
+  "requires": "thrust",
+  "vals": {
+   "vuln": 0.2,
+   "vulnMs": 4000,
+   "power": 1.1,
+   "radius": 140,
+   "cooldownCut": 0.1
+  },
+  "text": "'찌르기'의 [text 회수 타격이 적중하면] 적이 4초 동안 받는 피해가 [def +20%] 늘어나고, 주변에 파열 충격이 일어나 [atk 110%] 피해를 줍니다.\n[cd -10%]"
+ },
+ {
+  "id": "thrustLanceClear",
+  "name": "파공 찌르기",
+  "tier": "prismatic",
+  "requires": "thrust",
+  "vals": {
+   "backPowerScale": 1,
+   "shield": 0.08,
+   "shieldMs": 3000,
+   "cooldownCut": 0.1
+  },
+  "text": "'찌르기'가 [text 앞뒤 양방향으로 동시에 나가며] 경로의 적 투사체를 지웁니다. [text 투사체를 1개 이상 지우면] 3초 동안 [shield 8%]를 얻습니다.\n[cd -10%]"
+ },
+ {
+  "id": "turretOverclock",
+  "name": "과충전 포탑",
+  "tier": "prismatic",
+  "requires": "turret",
+  "vals": {
+   "spinPerStack": 0.1,
+   "damagePerStack": 0.08,
+   "maxStacks": 6,
+   "pulseMs": 1500,
+   "pulsePower": 0.55,
+   "pulseRadius": 180,
+   "cooldownCut": 0.1
+  },
+  "text": "'검 포탑'이 적을 맞힐 때마다 그 포탑의 검이 [spin +10%] 빨리 돌고 피해가 [damage +8%] 늘어납니다(최대 6회). [text 최대 중첩 포탑은 1.5초마다] 주변에 [atk 55%] 전기 충격파를 일으킵니다.\n[cd -10%]"
+ },
+ {
+  "id": "giantSeismicHits",
+  "name": "거신의 진동",
+  "tier": "prismatic",
+  "requires": "giant",
+  "vals": {
+   "hitsPerProc": 5,
+   "power": 1.5,
+   "radius": 260,
+   "stunMs": 800,
+   "icdMs": 1000,
+   "cooldownCut": 0.1
+  },
+  "text": "'거대 검'을 켠 동안 [text 검이 5번 적중할 때마다] 내 주변에 지진 파동이 퍼져 [atk 150%] 피해를 주고 0.8초 동안 기절시킵니다(1초마다).\n[cd -10%]"
+ },
+ {
+  "id": "accelPhantomOrbit",
+  "name": "잔상 궤도",
+  "tier": "prismatic",
+  "requires": "accel",
+  "vals": {
+   "turnsPerZone": 2,
+   "durationMs": 1500,
+   "everyMs": 300,
+   "power": 0.35,
+   "radius": 160,
+   "maxZones": 3,
+   "cooldownCut": 0.1
+  },
+  "text": "'회전 가속' 동안 [text 검이 2바퀴 돌 때마다] 현재 자리에 1.5초 동안 회전 잔상이 남아 0.3초마다 [atk 35%] 피해를 줍니다(최대 3개).\n[cd -10%]"
+ },
+ {
+  "id": "twinBladeParry",
+  "name": "쌍검 탄막 베기",
+  "tier": "prismatic",
+  "requires": "twinBlade",
+  "vals": {
+   "reflectPower": 0.9,
+   "speedScale": 1.25,
+   "flightMs": 1800,
+   "extendMs": 400,
+   "maxExtendMs": 2000,
+   "cooldownCut": 0.1
+  },
+  "text": "'쌍검'의 추가 검이 닿은 [text 적 투사체를 되돌려 보내] [atk 90%] 피해를 줍니다. 투사체를 반사할 때마다 쌍검 지속시간이 0.4초 늘어납니다(시전당 최대 2초).\n[cd -10%]"
+ },
+ {
+  "id": "twinResonanceWave",
+  "name": "쌍검 공명진",
+  "tier": "prismatic",
+  "requires": "twinBlade",
+  "vals": {
+   "hitsPerProc": 6,
+   "power": 1.2,
+   "len": 280,
+   "width": 54,
+   "vuln": 0.2,
+   "vulnMs": 3000,
+   "icdMs": 800,
+   "cooldownCut": 0.1
+  },
+  "text": "'쌍검'을 켠 동안 [text 검이 6번 적중할 때마다] 내 주변에 십자 검기가 퍼져 [atk 120%] 피해를 주고, 맞은 적이 3초 동안 받는 피해가 [def +20%] 늘어납니다(0.8초마다).\n[cd -10%]"
+ },
+ {
+  "id": "slamShatterWave",
+  "name": "지진 쇄도",
+  "tier": "prismatic",
+  "requires": "slam",
+  "vals": {
+   "markMs": 4000,
+   "power": 0.85,
+   "radius": 135,
+   "refundMs": 300,
+   "maxRefundMs": 3000,
+   "icdMs": 800,
+   "cooldownCut": 0.1
+  },
+  "text": "'내려찍기'에 맞은 적은 4초 동안 지진 표식이 남습니다. [text 표식이 남은 적을 검으로 맞힐 때마다] 적 주변에 충격파가 터져 [atk 85%] 피해를 주고, 내려찍기의 남은 재사용 대기시간이 [cd 0.3초] 줄어듭니다(적마다 0.8초, 시전당 최대 3초).\n[cd -10%]"
+ },
+ {
+  "id": "igniteFireTrail",
+  "name": "불길의 궤적",
+  "tier": "prismatic",
+  "requires": "ignite",
+  "vals": {
+   "speed": 0.2,
+   "durationMs": 3000,
+   "everyMs": 500,
+   "power": 0.4,
+   "radius": 65,
+   "spacing": 70,
+   "maxSegments": 10,
+   "cooldownCut": 0.1
+  },
+  "text": "'점화'가 켜진 동안 [speed +20%] 빨라지고, [text 지나간 자리에 3초 동안 불길이 남아] 0.5초마다 [atk 40%] 피해를 주고 점화 화상을 겁니다(최대 10구간).\n[cd -10%]"
+ },
+ {
+  "id": "ignitePyreExecute",
+  "name": "화장터",
+  "tier": "prismatic",
+  "requires": "ignite",
+  "vals": {
+   "burnBonus": 0.5,
+   "bossBurnBonus": 0.4,
+   "executeHp": 0.2,
+   "blastPower": 1.4,
+   "blastRadius": 170,
+   "cooldownCut": 0.1
+  },
+  "text": "'점화'의 화상 피해가 [damage +50%] 늘어납니다. [text 불타고 있는 일반·정예 적의 체력이 20% 이하가 되면 즉시 처치]하고 주변에 화염 폭발을 일으켜 [atk 140%] 피해를 줍니다(폭발로는 연쇄되지 않음). 보스에게는 화상 피해가 추가로 [damage +40%] 늘어납니다.\n[cd -10%]"
+ },
+ {
+  "id": "ghostSpectralBlades",
+  "name": "영혼 검진",
+  "tier": "prismatic",
+  "requires": "ghost",
+  "vals": {
+   "extraBlades": 2,
+   "power": 0.55,
+   "length": 0.2,
+   "cooldownCut": 0.1
+  },
+  "text": "'유체화'하는 동안 [text 유령 검 2자루가 내 주위를 함께 돌며] 각각 [atk 55%] 피해를 줍니다. 유체화하는 동안 모든 검이 [len +20%] 길어집니다.\n[cd -10%]"
+ }
+]

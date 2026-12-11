@@ -1,0 +1,257 @@
+[
+ {
+  "id": "twinCrossBlast",
+  "name": "쌍검 교차 폭발",
+  "tier": "gold",
+  "requires": "twinBlade",
+  "vals": {
+   "cooldownCut": 0.075,
+   "windowMs": 1500,
+   "intervalMs": 2000,
+   "power": 0.25,
+   "radius": 130
+  },
+  "text": "'쌍검'의 두 검으로 [text 1.5초 안에 같은 적을 맞히면] [text 주변에] [atk 25%] 피해를 주는 충격파가 터집니다(적마다 2초).\n[cd -7.5%]"
+ },
+ {
+  "id": "turretSlam",
+  "name": "포탑 강화",
+  "tier": "silver",
+  "requires": "turret",
+  "vals": {
+   "cooldownCut": 0.05,
+   "intervalMs": 4000,
+   "power": 0.6,
+   "radius": 200
+  },
+  "text": "'검 포탑'이 [text 4초마다 주변을 내려찍어] [atk 60%] 피해를 줍니다. 검 포탑의 재사용 대기시간이 [cd 5%] 감소합니다."
+ },
+ {
+  "id": "turretLink",
+  "name": "포탑 연계",
+  "tier": "gold",
+  "requires": "turret",
+  "vals": {
+   "cooldownCut": 0.075,
+   "intervalMs": 500,
+   "power": 0.2,
+   "width": 50
+  },
+  "text": "'검 포탑'이 [text 2개 이상 있으면 포탑 사이에 전기가 흘러] [text 닿은 적에게] 0.5초마다 [atk 20%] 피해를 줍니다.\n[cd -7.5%]"
+ },
+ {
+  "id": "turretBond",
+  "name": "기사와 포탑",
+  "tier": "gold",
+  "requires": "turret",
+  "vals": {
+   "radius": 200,
+   "knightDamage": 0.25,
+   "turretDamage": 0.4
+  },
+  "text": "가까이에 내 '검 포탑'이 있으면 [text 내 검의 피해가] [sword +25%] 늘어납니다. 범위 안의 포탑은 [text 자기 검의 피해가] [sword +40%] 늘어납니다. 포탑이 여러 개 있어도 내 효과는 한 번만 적용됩니다."
+ },
+ {
+  "id": "turretMarch",
+  "name": "행군 포탑",
+  "tier": "gold",
+  "requires": "turret",
+  "vals": {
+   "stopRadius": 110,
+   "moveSpeed": 260
+  },
+  "text": "'검 포탑'이 [text 나와 일정 거리 이상 멀어지면 내 쪽으로 이동하며 싸웁니다]. 가까이 오면 멈춥니다."
+ },
+ {
+  "id": "boomerangOrbit",
+  "name": "부메랑 궤도",
+  "tier": "gold",
+  "requires": "boomerang",
+  "vals": {
+   "cooldownCut": 0.075,
+   "range": 0.2,
+   "turns": 1
+  },
+  "text": "'부메랑'이 던진 자리에서 원을 [text 한 바퀴 넓혀 나갔다가 한 바퀴 좁히며 돌아옵니다]. 사거리가 20% 늘어납니다.\n[cd -7.5%]"
+ },
+ {
+  "id": "boomerangMagnet",
+  "name": "부메랑 자석",
+  "tier": "silver",
+  "requires": "boomerang",
+  "vals": {
+   "cooldownCut": 0.05,
+   "radius": 90
+  },
+  "text": "'부메랑'이 [text 돌아오며 주변의 경험치 결정과 아이템을 회수합니다]. 부메랑의 재사용 대기시간이 [cd 5%] 감소합니다."
+ },
+ {
+  "id": "boomerangCatch",
+  "name": "부메랑 회수 가속",
+  "tier": "silver",
+  "requires": "boomerang",
+  "vals": {
+   "catchCut": 0.3,
+   "awayDistance": 140,
+   "catchRadius": 60
+  },
+  "text": "돌아오는 '부메랑'을 던진 자리에서 벗어나 [text 직접 마중 나가 받으면] 부메랑의 남은 재사용 대기시간이 [cd 30%] 감소합니다."
+ },
+ {
+  "id": "boomerangSplit",
+  "name": "부메랑 분열",
+  "tier": "silver",
+  "requires": "boomerang",
+  "vals": {
+   "cooldownCut": 0.05,
+   "power": 0.55,
+   "range": 340,
+   "speed": 980,
+   "radius": 26
+  },
+  "text": "'부메랑'이 [text 한 번 던진 검이 각 적에게 처음 닿을 때 파편 2개가] [text 양옆으로 튕겨 나가] 각각 [atk 55%] 피해를 줍니다.\n[cd -5%]"
+ },
+ {
+  "id": "crossStar",
+  "name": "십자 검흔 확장",
+  "tier": "silver",
+  "requires": "crossScar",
+  "vals": {
+   "cooldownCut": 0.05,
+   "power": 0.5
+  },
+  "text": "십자참에 [text 선이 2줄 더 추가되어 별 모양으로 벱니다]. 추가된 선은 각각 [atk 50%] 피해를 줍니다.\n[cd -5%]"
+ },
+ {
+  "id": "needleScatter",
+  "name": "바늘비 산탄",
+  "tier": "silver",
+  "requires": "needleRain",
+  "vals": {
+   "cooldownCut": 0.05,
+   "extraNeedles": 2,
+   "spread": 8
+  },
+  "text": "'바늘비'의 [text 바늘이 2개 늘어나고 더 넓은 부채꼴]로 쏩니다. 바늘비의 재사용 대기시간이 [cd 5%] 감소합니다."
+ },
+ {
+  "id": "iaidoBlink",
+  "name": "발도 순간이동",
+  "tier": "gold",
+  "requires": "iaido",
+  "vals": {
+   "cooldownCut": 0.075,
+   "radius": 200,
+   "power": 1.5,
+   "push": 1200,
+   "invulnerableMs": 400
+  },
+  "text": "'발도'로 [text 베기의 끝에 순간이동해] 주변 적에게 [atk 150%] 피해를 주고 밀쳐냅니다. [text 도착 후 0.4초간 무적입니다].\n[cd -7.5%]"
+ },
+ {
+  "id": "sawTwin",
+  "name": "톱날 다중 투척",
+  "tier": "gold",
+  "requires": "sawThrow",
+  "vals": {
+   "cooldownCut": 0.075,
+   "angle": 15,
+   "damageCut": 0.35
+  },
+  "text": "톱날을 정면에서 좌우로 15도씩 벌려 [text 하나씩, 총 2개 던집니다]. 톱날마다 피해가 [damage_minus 35%] 줄어듭니다.\n[cd -7.5%]"
+ },
+ {
+  "id": "wallBank",
+  "name": "검벽 반사 강화",
+  "tier": "gold",
+  "requires": "swordWall",
+  "vals": {
+   "cooldownCut": 0.075,
+   "max": 5,
+   "power": 0.3,
+   "speed": 700,
+   "flightMs": 900,
+   "radius": 10
+  },
+  "text": "'검벽'이 [text 막은 투사체를 최대 5발 모읍니다]. [text 벽이 사라지면 전방으로 발사해] 한 발당 [atk 30%] 피해를 줍니다.\n[cd -7.5%]"
+ },
+ {
+  "id": "wallChase",
+  "name": "검벽 추격",
+  "tier": "silver",
+  "requires": "swordWall",
+  "vals": {
+   "cooldownCut": 0.05,
+   "speed": 0.35,
+   "baseSpeed": 432
+  },
+  "text": "'검벽'이 [text 세워진 방향으로] 기본 속도의 [speed 0.35배]로 [text 전진합니다]. 검벽의 재사용 대기시간이 [cd 5%] 감소합니다."
+ },
+ {
+  "id": "parryDash",
+  "name": "받아치기 이동",
+  "tier": "gold",
+  "requires": "parryStance",
+  "vals": {
+   "cooldownCut": 0.075,
+   "power": 0.9,
+   "range": 400,
+   "stopGap": 30
+  },
+  "text": "'받아치기'의 [text 첫 반격을 일으킨 적이 가까우면 그 적에게 짧게 돌진하며] [atk 90%] 피해를 줍니다.\n[cd -7.5%]"
+ },
+ {
+  "id": "turretLegion",
+  "name": "무한 포탑 군단",
+  "tier": "transcendent",
+  "requires": "turret",
+  "vals": {
+   "max": 4,
+   "damage": 0.7,
+   "orbitRadius": 260,
+   "followSpeed": 340
+  },
+  "text": "'검 포탑'이 [text 사라지지 않고 최대 포탑 수가 3개 늘어나] [text 나를 따라다니며 싸웁니다]. 포탑 피해가 [damage_minus 30%] 줄어듭니다."
+ },
+ {
+  "id": "boomerangSwarm",
+  "name": "부메랑 떼",
+  "tier": "prismatic",
+  "requires": "boomerang",
+  "vals": {
+   "count": 5,
+   "spreadDeg": 18,
+   "damageCut": 0.35,
+   "cooldownCut": 0.1
+  },
+  "text": "'부메랑'을 던질 때 [text 5개가 부채꼴로 날아갑니다]. 부메랑마다 피해가 [damage_minus 35%] 줄어듭니다. 부메랑의 재사용 대기시간이 [cd 10%] 감소합니다."
+ },
+ {
+  "id": "meteorSlam",
+  "name": "운석 내려찍기",
+  "tier": "transcendent",
+  "requires": "slam",
+  "vals": {
+   "count": 6,
+   "power": 0.6,
+   "radius": 119,
+   "areaRadius": 780,
+   "staggerMs": 80
+  },
+  "text": "내려찍으면 [text 내려찍기 범위의 3배 안에 큰 운석 6개가 차례로 떨어져] [text 각각] [atk 60%] 피해를 줍니다."
+ },
+ {
+  "id": "earthSplitIaido",
+  "name": "대지 가르기 발도",
+  "tier": "transcendent",
+  "requires": "iaido",
+  "vals": {
+   "len": 1400,
+   "durationMs": 3000,
+   "intervalMs": 500,
+   "power": 0.25,
+   "cooldownCut": 0.1
+  },
+  "text": "'발도'가 [text 화면 끝까지 뻗고 3초간 불길을 남겨] 매초 [atk 50%] 피해를 줍니다. [text 다른 증강의 길이 증가량은 발도 피해로 바뀝니다].\n[cd -10%]"
+ }
+]

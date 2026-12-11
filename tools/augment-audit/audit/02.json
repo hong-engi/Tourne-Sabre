@@ -1,0 +1,202 @@
+[
+ {
+  "id": "pierce",
+  "name": "예리한 일격",
+  "tier": "silver",
+  "power": 6,
+  "target": 10,
+  "gap": -4,
+  "verdict": "weak",
+  "reason": "찌르기 피해 +25%×0.2(+5), 쿨감 5%→+5.3%×0.2(+1)"
+ },
+ {
+  "id": "runner",
+  "name": "질주 칼날",
+  "tier": "silver",
+  "power": 11,
+  "target": 10,
+  "gap": 1,
+  "verdict": "ok",
+  "reason": "검 길이 평균 +25% 가정(이동 중 짧음)→검 적중 +20%×0.5(+10), 사거리 생존 +1 추정"
+ },
+ {
+  "id": "fleet",
+  "name": "가벼운 발",
+  "tier": "silver",
+  "power": 7,
+  "target": 10,
+  "gap": -3,
+  "verdict": "weak",
+  "reason": "이동 속도 +13%×0.5=6.5"
+ },
+ {
+  "id": "armor",
+  "name": "단단한 피부",
+  "tier": "silver",
+  "power": 3,
+  "target": 10,
+  "gap": -7,
+  "verdict": "weak",
+  "reason": "받는 피해 5% 감소×0.6"
+ },
+ {
+  "id": "harvest",
+  "name": "수확의 칼날",
+  "tier": "silver",
+  "power": 14,
+  "target": 10,
+  "gap": 4,
+  "verdict": "strong",
+  "reason": "경험치 +25%×0.5(+12.5), 검으로 결정 줍기 편의 +1.5 추정"
+ },
+ {
+  "id": "longThrow",
+  "name": "먼 비행",
+  "tier": "silver",
+  "power": 6,
+  "target": 10,
+  "gap": -4,
+  "verdict": "weak",
+  "reason": "거리+25%·크기+15%로 부메랑 적중 +25% 추정×0.2(+5), 쿨감 5%(+1)"
+ },
+ {
+  "id": "momentum",
+  "name": "가속 돌진",
+  "tier": "silver",
+  "power": 7,
+  "target": 10,
+  "gap": -3,
+  "verdict": "weak",
+  "reason": "돌진 피해 +25%×0.2(+5), 거리 +20%로 적중 소폭 증가(+1), 쿨감 5%(+1)"
+ },
+ {
+  "id": "reverse",
+  "name": "역류",
+  "tier": "silver",
+  "power": 6,
+  "target": 10,
+  "gap": -4,
+  "verdict": "weak",
+  "reason": "쿨당 검 적중 ~25회 가정, 5회 ×1.5→검 +10%×0.5(+5) 추정, 쿨감 5%(+1)"
+ },
+ {
+  "id": "chain",
+  "name": "연쇄",
+  "tier": "silver",
+  "power": 10,
+  "target": 10,
+  "gap": 0,
+  "verdict": "ok",
+  "reason": "적중당 0.15초로 평균 쿨 30% 추가 감소 가정+5%→총 33.5%: 0.335/0.665=+50%×0.2"
+ },
+ {
+  "id": "bloodlust",
+  "name": "피의 갈증",
+  "tier": "silver",
+  "power": 11,
+  "target": 10,
+  "gap": 1,
+  "verdict": "ok",
+  "reason": "웨이브 중 평균 3중첩(+30% 회전) 가정×0.5=15, 가동률 75%"
+ },
+ {
+  "id": "knockback",
+  "name": "중량",
+  "tier": "gold",
+  "power": 7,
+  "target": 15,
+  "gap": -8,
+  "verdict": "weak",
+  "reason": "강한 밀치기로 받는 피해 ~12% 감소 추정×0.6, 검 사거리 밖으로 밀어 손해 일부 상쇄"
+ },
+ {
+  "id": "tip",
+  "name": "칼끝 일격",
+  "tier": "silver",
+  "power": 9,
+  "target": 10,
+  "gap": -1,
+  "verdict": "ok",
+  "reason": "칼끝 적중 비율 35% 가정→검 +17.5%×0.5"
+ },
+ {
+  "id": "vampire",
+  "name": "피의 수확",
+  "tier": "silver",
+  "power": 6,
+  "target": 10,
+  "gap": -4,
+  "verdict": "weak",
+  "reason": "처치당 0.5% 회복, 받는 피해 ~10% 상쇄 효과로 추정×0.6"
+ },
+ {
+  "id": "doubleEdge",
+  "name": "쌍날검",
+  "tier": "silver",
+  "power": 10,
+  "target": 10,
+  "gap": 0,
+  "verdict": "ok",
+  "reason": "작은 검(크기 0.65)이 30% 피해→검 +20%×0.5"
+ },
+ {
+  "id": "pursuit",
+  "name": "추격 찌르기",
+  "tier": "silver",
+  "power": 10,
+  "target": 10,
+  "gap": 0,
+  "verdict": "ok",
+  "reason": "찌르기 쿨 ~8초 가정, 3초 +50% 이속(가동률 37.5%)→+19%×0.5(+9), 쿨감 5%(+1)"
+ },
+ {
+  "id": "pursuitDash",
+  "name": "추격 돌진",
+  "tier": "silver",
+  "power": 10,
+  "target": 10,
+  "gap": 0,
+  "verdict": "ok",
+  "reason": "돌진 쿨 ~8초 가정, 3초 +50% 이속(가동률 37.5%)→+19%×0.5(+9), 쿨감 5%(+1)"
+ },
+ {
+  "id": "execute",
+  "name": "처형",
+  "tier": "silver",
+  "power": 6,
+  "target": 10,
+  "gap": -4,
+  "verdict": "weak",
+  "reason": "찌르기 처치율 70% 가정, 남은 쿨 30% 감소→실효 쿨감 21%: +27%×0.2"
+ },
+ {
+  "id": "riposte",
+  "name": "반격",
+  "tier": "silver",
+  "power": 7,
+  "target": 10,
+  "gap": -3,
+  "verdict": "weak",
+  "reason": "피격 시 1초 검 ×1.5, 가동률 15% 추정→검 +7.5%×0.5(+4), 5초당 첫 타 25% 방어→받는 피해 ~5%×0.6(+3)"
+ },
+ {
+  "id": "spoils",
+  "name": "전리품",
+  "tier": "silver",
+  "power": 7,
+  "target": 10,
+  "gap": -3,
+  "verdict": "weak",
+  "reason": "웨이브 중 보호막 ~10% 유지·5초마다 갱신, 최대 체력 +14% 상당 추정×0.5"
+ },
+ {
+  "id": "thorns",
+  "name": "가시 갑옷",
+  "tier": "gold",
+  "power": 22,
+  "target": 15,
+  "gap": 7,
+  "verdict": "strong",
+  "reason": "충돌 피해가 받는 피해의 40% 가정→80% 방어=32%×0.6(+19), 되돌림 75% 피해 +3 추정"
+ }
+]

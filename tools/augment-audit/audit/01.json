@@ -1,0 +1,202 @@
+[
+ {
+  "id": "lightWrist",
+  "name": "가벼운 손목",
+  "tier": "silver",
+  "power": 8,
+  "target": 10,
+  "gap": -2,
+  "verdict": "ok",
+  "reason": "이속 +10%(+5)에 회전 +5%(이속 절반, ×0.5=+2.5); 회전 상한 15%는 다른 이속과 겹칠 때만 의미"
+ },
+ {
+  "id": "heavySwing",
+  "name": "묵직한 한 방",
+  "tier": "silver",
+  "power": 5,
+  "target": 10,
+  "gap": -5,
+  "verdict": "weak",
+  "reason": "회전 -7.5%·검 피해 +15% → 검 ×1.064(+3.2); 밀치기 +60% 추정 +2"
+ },
+ {
+  "id": "ironOrbit",
+  "name": "철벽 궤도",
+  "tier": "gold",
+  "power": 5,
+  "target": 15,
+  "gap": -10,
+  "verdict": "weak",
+  "reason": "검 3자루 가정 → 피해 9% 방어 ×0.6=+5.4 (자루 수 추정)"
+ },
+ {
+  "id": "closeCombat",
+  "name": "초근접 전투",
+  "tier": "silver",
+  "power": 5,
+  "target": 10,
+  "gap": -5,
+  "verdict": "weak",
+  "reason": "안쪽 절반 적중 비율 40% 추정 → 검 +10% ×0.5=+5"
+ },
+ {
+  "id": "overloadSpin",
+  "name": "과부하 회전",
+  "tier": "gold",
+  "power": 7,
+  "target": 15,
+  "gap": -8,
+  "verdict": "weak",
+  "reason": "평균 대기 중 스킬 2개 추정 → 회전 +14% ×0.5=+7"
+ },
+ {
+  "id": "decisiveHit",
+  "name": "확정된 일격",
+  "tier": "silver",
+  "power": 9,
+  "target": 10,
+  "gap": -1,
+  "verdict": "ok",
+  "reason": "검 치확 +5%에 8타마다 확정(실효 +12.5%) → 검 +17.5% ×0.5≈+9"
+ },
+ {
+  "id": "criticalOpening",
+  "name": "치명적 틈새",
+  "tier": "gold",
+  "power": 20,
+  "target": 15,
+  "gap": 5,
+  "verdict": "strong",
+  "reason": "치확 +15%(+15), 기절·둔화 적 가동률 30% 추정 ×15=+4.5"
+ },
+ {
+  "id": "bleedingEdge",
+  "name": "핏빛 칼날",
+  "tier": "gold",
+  "power": 7,
+  "target": 15,
+  "gap": -8,
+  "verdict": "weak",
+  "reason": "검 치확 +10%(검 +10), 치명 시 출혈 45%atk·갱신 겹침 감안 검 +3 → 검 +13 ×0.5≈+7"
+ },
+ {
+  "id": "critHarvest",
+  "name": "치명타 수확",
+  "tier": "silver",
+  "power": 6,
+  "target": 10,
+  "gap": -4,
+  "verdict": "weak",
+  "reason": "검 치확 +10%(+5), 초당 치명 0.4회 가정 시 초당 0.06초 환급 ≈ 전체 쿨감 2%(+1)"
+ },
+ {
+  "id": "overkill",
+  "name": "과잉 살상",
+  "tier": "prismatic",
+  "power": 9,
+  "target": 25,
+  "gap": -16,
+  "verdict": "weak",
+  "reason": "초과 피해 비중 25% 추정 × 35% 전달 ≈ +9 (튕긴 피해도 일부 낭비)"
+ },
+ {
+  "id": "deathSentence",
+  "name": "사형 선고",
+  "tier": "silver",
+  "power": 6,
+  "target": 10,
+  "gap": -4,
+  "verdict": "weak",
+  "reason": "보스·정예 체력 50% 이하(구간 절반) ×25%=12.5 → 보스 보정 ×0.4=+5, 정예 몫 +1"
+ },
+ {
+  "id": "battleRhythm",
+  "name": "전투의 리듬",
+  "tier": "gold",
+  "power": 13,
+  "target": 15,
+  "gap": -2,
+  "verdict": "ok",
+  "reason": "검 3타/5초는 전투 중 거의 상시, 가동률 85% 추정 × 15%=+12.75"
+ },
+ {
+  "id": "bloodPrice",
+  "name": "피의 대가",
+  "tier": "gold",
+  "power": 20,
+  "target": 15,
+  "gap": 5,
+  "verdict": "strong",
+  "reason": "치확 +15%(+15), 평균 잃은 체력 25~30% → 치확 +5"
+ },
+ {
+  "id": "spin",
+  "name": "날쌘 궤도",
+  "tier": "silver",
+  "power": 8,
+  "target": 10,
+  "gap": -2,
+  "verdict": "ok",
+  "reason": "회전 +15% ×0.5=+7.5"
+ },
+ {
+  "id": "haste",
+  "name": "신속한 시전",
+  "tier": "silver",
+  "power": 3,
+  "target": 10,
+  "gap": -7,
+  "verdict": "weak",
+  "reason": "모든 스킬 쿨감 5% → 0.05/0.95=5.3% ×0.5=+2.6"
+ },
+ {
+  "id": "top",
+  "name": "팽이",
+  "tier": "silver",
+  "power": 22,
+  "target": 10,
+  "gap": 12,
+  "verdict": "strong",
+  "reason": "정지 시 검 ×2.25·그 외 ×1.5 → 전체 +87.5%, 가동률 25% 추정(잔류 감쇠 포함) ≈ +22"
+ },
+ {
+  "id": "cyclone",
+  "name": "회오리 베기",
+  "tier": "silver",
+  "power": 12,
+  "target": 10,
+  "gap": 2,
+  "verdict": "ok",
+  "reason": "역회전 1회전(스킬의 70% 가정) 동안 피해 ×1.25·길이 +100%로 적중 ×1.4 추정 → 스킬 +52% ×0.2=+10.5, 쿨감 5% +1"
+ },
+ {
+  "id": "length",
+  "name": "장검",
+  "tier": "silver",
+  "power": 9,
+  "target": 10,
+  "gap": -1,
+  "verdict": "ok",
+  "reason": "길이·굵기 +15% → 적중 범위 넓어져 검 피해 +18% 추정 ×0.5=+9"
+ },
+ {
+  "id": "duration",
+  "name": "거인의 호흡",
+  "tier": "silver",
+  "power": 6,
+  "target": 10,
+  "gap": -4,
+  "verdict": "weak",
+  "reason": "거대 검 기본 4초 가정 → 지속 +25% ×0.2=+5, 쿨감 5% ×0.2=+1"
+ },
+ {
+  "id": "reach",
+  "name": "긴 창끝",
+  "tier": "silver",
+  "power": 10,
+  "target": 10,
+  "gap": 0,
+  "verdict": "ok",
+  "reason": "찌르기 사거리 +75% → 적중 수 +45% 추정 ×0.2=+9, 쿨감 5% +1"
+ }
+]

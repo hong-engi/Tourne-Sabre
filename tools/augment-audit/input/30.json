@@ -1,0 +1,232 @@
+[
+ {
+  "id": "wallIntercept",
+  "name": "보스 저지",
+  "tier": "prismatic",
+  "requires": "swordWall",
+  "vals": {
+   "cooldownCut": 0.1,
+   "stunMs": 1500
+  },
+  "text": "적이 '검벽'에 [text 처음 닿으면] [text 1.5초 동안 기절합니다]. 보스에게도 발동합니다.\n[cd -10%]"
+ },
+ {
+  "id": "wallCitadel",
+  "name": "성역의 요새",
+  "tier": "transcendent",
+  "requires": "swordWall",
+  "vals": {
+   "durationMs": 5000,
+   "damage": 0.5
+  },
+  "text": "'검벽'이 사방을 감싸는 성채로 5초 동안 세워집니다. [text 성채 안에 있는 동안] [text 주는 피해가] [damage +50%] 늘어납니다."
+ },
+ {
+  "id": "igniteSpread",
+  "name": "점화 전염",
+  "tier": "gold",
+  "requires": "ignite",
+  "vals": {
+   "intervalMs": 2000,
+   "range": 260,
+   "power": 0.3,
+   "durationMs": 3000
+  },
+  "text": "'점화'로 직접 불을 붙인 적은 2초마다 [text 주변 적 1명에게 화상을 옮깁니다]. [text 옮겨 붙은 적은 3초 동안] 매초 [atk 30%] 피해를 받습니다."
+ },
+ {
+  "id": "smiteExecute",
+  "name": "강타 처형",
+  "tier": "gold",
+  "requires": "smite",
+  "vals": {
+   "range": 320,
+   "power": 1,
+   "refund": 0.5
+  },
+  "text": "'벼락'이 노린 적을 처치하면 [text 가장 가까운 다른 적에게 벼락이 한 번 더 떨어지고] 벼락의 남은 재사용 대기시간이 [cd 50%] 감소합니다."
+ },
+ {
+  "id": "endlessTurret",
+  "name": "무한 포탑",
+  "tier": "prismatic",
+  "requires": "turret",
+  "vals": {
+   "max": 2,
+   "damage": 0.6
+  },
+  "text": "'검 포탑'이 [text 사라지지 않고 남으며] [text 최대 포탑 수가 1개] 늘어납니다. 대신 포탑 피해가 [damage_minus 40%] 줄어듭니다."
+ },
+ {
+  "id": "xQ01",
+  "name": "역회전 잔상",
+  "tier": "gold",
+  "requires": "reverse",
+  "vals": {
+   "cooldownCut": 0.075,
+   "turns": 2
+  },
+  "text": "역회전 베기가 [text 두 바퀴를 휘두르고 마지막 바퀴에 적을 밀칩니다]. 역회전 베기의 재사용 대기시간이 [cd 7.5%] 감소합니다."
+ },
+ {
+  "id": "xQ02",
+  "name": "꿰맨 상처",
+  "tier": "gold",
+  "requires": "thrust",
+  "vals": {
+   "cooldownCut": 0.1,
+   "power": 0.23,
+   "durationMs": 3000
+  },
+  "text": "찌르기에 맞은 적은 [text 3초 동안 매초] [atk 23%]에 해당하는 [text 출혈 피해를 받습니다]. 찌르기의 재사용 대기시간이 [cd 10%] 감소합니다."
+ },
+ {
+  "id": "xQ03",
+  "name": "손끝 조종",
+  "tier": "gold",
+  "requires": "boomerang",
+  "vals": {
+   "refundMs": 130
+  },
+  "text": "부메랑이 [text 적을 맞힐 때마다] 부메랑의 재사용 대기시간이 [cd 0.13초] 줄어듭니다."
+ },
+ {
+  "id": "splitSword",
+  "name": "분리되는 검",
+  "tier": "silver",
+  "requires": "boomerang",
+  "vals": {
+   "power": 0.35,
+   "cooldownCut": 0.05
+  },
+  "text": "'부메랑'을 던져도 몸 주위에 [text 예비 검 1자루가 남아 계속 돌며] [atk 35%] [text 피해를 줍니다].\n[cd -5%]"
+ },
+ {
+  "id": "xQ05",
+  "name": "정확한 교점",
+  "tier": "gold",
+  "requires": "crossScar",
+  "vals": {
+   "stunMs": 600,
+   "fullStunMs": 1600
+  },
+  "text": "십자참의 한 줄에만 맞아도 0.6초 기절하고, [text 교차점에 맞은 적은 1.6초 기절합니다].\n[cd -10%]"
+ },
+ {
+  "id": "xQ07",
+  "name": "마지막 바늘",
+  "tier": "gold",
+  "requires": "needleRain",
+  "vals": {
+   "stunMs": 500,
+   "bossSlow": 0.7,
+   "bossSlowMs": 500
+  },
+  "text": "바늘비의 검에 맞을 때마다 [text 일반 적의 기절이 0.5초 늘어납니다]. 보스는 0.5초간 [slow 30%] 느려집니다. [text 마지막 검은] [atk 150%] 피해를 줍니다.\n[cd -10%]"
+ },
+ {
+  "id": "horizon",
+  "name": "지평선 절단",
+  "tier": "prismatic",
+  "requires": "iaido",
+  "vals": {},
+  "text": "'발도'의 [range]가 [text 2배 넓어집니다]. 발도의 재사용 대기시간이 [cd 10%] 감소합니다."
+ },
+ {
+  "id": "xQ08",
+  "name": "납도",
+  "tier": "gold",
+  "requires": "iaido",
+  "vals": {
+   "delayMs": 350,
+   "power": 0.75
+  },
+  "text": "'발도'로 적을 맞히면 0.35초 뒤 [text 같은 범위를 다시 베어] [atk 75%] 피해를 줍니다.\n[cd -10%]"
+ },
+ {
+  "id": "xQ10",
+  "name": "이빨의 왕",
+  "tier": "prismatic",
+  "requires": "sawThrow",
+  "vals": {
+   "radius": 160,
+   "power": 0.9
+  },
+  "text": "톱날이 머무는 동안 주변 적을 끌어당기고, [text 사라질 때 폭발해] [text 주변에] [atk 90%] 피해를 줍니다.\n[cd -10%]"
+ },
+ {
+  "id": "xW01",
+  "name": "거인의 뒷날",
+  "tier": "gold",
+  "requires": "giant",
+  "vals": {
+   "cooldownCut": 0.05,
+   "length": 0.7,
+   "offset": 0.35,
+   "power": 1.5
+  },
+  "text": "거대 검을 장착하면 [text 항상 본체 검 반대편에 본체 길이의 70%인 검이 생겨] [atk 150%] 피해를 줍니다.\n[cd -5%]"
+ },
+ {
+  "id": "xW02",
+  "name": "완벽한 박자",
+  "tier": "gold",
+  "requires": "parryStance",
+  "vals": {},
+  "text": "받아치기의 반격이 주변에 [atk 150%] 피해를 줍니다. [text 맞은 적은 1초 동안] [slow 40%] [text 느려집니다].\n[cd -10%]"
+ },
+ {
+  "id": "xW03",
+  "name": "깨지는 칼집",
+  "tier": "silver",
+  "requires": "bladeVeil",
+  "vals": {
+   "targets": 3,
+   "length": 200,
+   "width": 60,
+   "speed": 850,
+   "power": 0.5,
+   "push": 1100
+  },
+  "text": "검막 [shield]이 [text 깨지거나 사라지면 파편 3개가 날아가] 닿은 적에게 [atk 50%] 피해를 주고 [text 크게 밀쳐냅니다].\n[cd -5%]"
+ },
+ {
+  "id": "xW08",
+  "name": "불타는 검벽",
+  "tier": "gold",
+  "requires": "swordWall",
+  "vals": {
+   "burn": 0.3,
+   "burnMs": 3000
+  },
+  "text": "검벽에 닿은 적은 [text 3초 동안 매초] [atk 30%]에 해당하는 [text 화상 피해를 받습니다]. 검벽의 재사용 대기시간이 [cd 10%] 감소합니다."
+ },
+ {
+  "id": "xE02",
+  "name": "급정거",
+  "tier": "gold",
+  "requires": "blink",
+  "vals": {
+   "cooldownCut": 0.05,
+   "length": 240,
+   "spread": 160,
+   "delayMs": 120,
+   "power": 0.5,
+   "slow": 0.6,
+   "slowMs": 1000,
+   "lengthScale": 1.2
+  },
+  "text": "돌진 베기 동안 검이 [len 1.2배] [text 길어집니다]. [text 넓어진 베기] [range]에 [atk 50%] 피해를 주고, 맞은 적은 1초 동안 [slow 40%] 느려집니다.\n[cd -5%]"
+ },
+ {
+  "id": "xR01",
+  "name": "엇박 쌍검",
+  "tier": "gold",
+  "requires": "twinBlade",
+  "vals": {
+   "cooldownCut": 0.05,
+   "firstHit": 1.5
+  },
+  "text": "'쌍검' 중 [text 검의 절반이 반대로 돕니다]. [text 적마다 반대로 도는 검에 처음 맞을 때] [sword 1.5배] 피해를 받습니다.\n[cd -5%]"
+ }
+]

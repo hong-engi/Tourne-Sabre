@@ -1,0 +1,270 @@
+[
+ {
+  "id": "snowballSword",
+  "name": "눈덩이 검",
+  "tier": "prismatic",
+  "requires": null,
+  "vals": {
+   "length": 0.04,
+   "max": 0.5
+  },
+  "text": "[text 검으로 적을 처치할 때마다] 검이 [len +4%] 길어집니다(최대 +50%). [text 피해를 받으면 원래 크기로 돌아갑니다]."
+ },
+ {
+  "id": "clockHands",
+  "name": "시계바늘",
+  "tier": "transcendent",
+  "requires": null,
+  "vals": {
+   "sectors": 12,
+   "power": 0.3,
+   "rehitMs": 300,
+   "len": 420,
+   "width": 44,
+   "minGapMs": 100
+  },
+  "text": "검이 [text 시계의 정시 방향 12곳을 지날 때마다] 그 방향으로 검기를 쏴 [atk 30%] 피해를 줍니다. 같은 적은 0.3초에 한 번 맞습니다."
+ },
+ {
+  "id": "bladeCloneBug",
+  "name": "칼날 복제 버그",
+  "tier": "prismatic",
+  "requires": [
+   "parry",
+   "reflexSplit",
+   "eraserSword"
+  ],
+  "vals": {
+   "durationMs": 3000,
+   "power": 0.3,
+   "max": 8,
+   "orbit": 135,
+   "scale": 0.55
+  },
+  "text": "[text 검으로 쳐내거나 지운 적 투사체가 작은 아군 검으로 바뀌어] 3초 동안 내 주위를 돌며 [atk 30%] 피해를 줍니다(최대 8자루)."
+ },
+ {
+  "id": "enemyInfighting",
+  "name": "적 내분",
+  "tier": "gold",
+  "requires": null,
+  "vals": {
+   "intervalMs": 10000,
+   "share": 0.3,
+   "maxTargets": 6,
+   "durationMs": 4000,
+   "power": 0.3,
+   "hitMs": 500,
+   "range": 850
+  },
+  "text": "10초마다 화면 안 [text 일반 적의 30%(최대 6명)가 4초 동안 혼란에 빠져 서로 부딪히며] 0.5초마다 [atk 30%] 피해를 주고받습니다."
+ },
+ {
+  "id": "aoeAbsorb",
+  "name": "광역 흡수",
+  "tier": "gold",
+  "requires": null,
+  "vals": {
+   "power": 2,
+   "cooldownMs": 4000
+  },
+  "text": "[text 적의 광역 피해를 막고 공격 범위를 저장]합니다(4초마다, 하나만 저장). [text 다음 검 적중 지점]에 같은 크기로 폭발을 일으켜 [atk 200%] 피해를 줍니다."
+ },
+ {
+  "id": "shotBetrayal",
+  "name": "투사체 아군화",
+  "tier": "gold",
+  "requires": null,
+  "vals": {
+   "intervalMs": 1000,
+   "minAgeMs": 300,
+   "power": 0.75,
+   "speed": 520,
+   "flightMs": 1500
+  },
+  "text": "1초마다 나와 [text 가장 가까운 적 투사체 하나가 아군 투사체로 바뀌어] 쏜 적에게 되돌아가 [atk 75%] 피해를 줍니다."
+ },
+ {
+  "id": "gravityToy",
+  "name": "중력 장난감",
+  "tier": "gold",
+  "requires": null,
+  "vals": {
+   "intervalMs": 8000,
+   "durationMs": 2000,
+   "speed": 150
+  },
+  "text": "8초마다 2초 동안 [text 맵의 중력이 무작위 방향으로 쏠려], 모든 적과 적 투사체가 그 방향으로 미끄러집니다."
+ },
+ {
+  "id": "miniBoss",
+  "name": "보스 미니화",
+  "tier": "prismatic",
+  "requires": null,
+  "vals": {
+   "sizeScale": 0.5,
+   "hpCut": 0.25,
+   "speedScale": 1.3
+  },
+  "text": "[text 보스가 절반 크기로 작아지고] 최대 [hp]이 25% 줄어드는 [text 대신] 1.3배 빨라집니다."
+ },
+ {
+  "id": "monsterPacman",
+  "name": "몬스터 팩맨",
+  "tier": "gold",
+  "requires": null,
+  "vals": {
+   "hpBelow": 0.15,
+   "heal": 0.01
+  },
+  "text": "[hp] 15% 이하인 일반 적에게 [text 몸으로 부딪히면 접촉 피해를 받지 않고 즉시 처치하고] [hp +1%]를 회복합니다."
+ },
+ {
+  "id": "knockbackBilliards",
+  "name": "무한 넉백 당구",
+  "tier": "transcendent",
+  "requires": null,
+  "vals": {
+   "power": 0.75,
+   "bounce": 1.1,
+   "maxBounces": 2,
+   "maxHits": 12,
+   "minSpeed": 60
+  },
+  "text": "밀려난 적이 [text 벽에 닿으면 최대 2번 반대편으로 튕겨 나갑니다]. 튕긴 적이 다른 적과 부딪히면 [atk 75%] 피해를 주고 함께 밀어냅니다."
+ },
+ {
+  "id": "godParry",
+  "name": "패링의 신",
+  "tier": "transcendent",
+  "requires": null,
+  "vals": {
+   "power": 2.5,
+   "stunMs": 3000,
+   "normalCooldownMs": 1000,
+   "bossStunMs": 1000,
+   "bossCooldownMs": 8000
+  },
+  "text": "[text 공격을 준비하는 적을 검으로 맞히면] 공격을 끊고 [atk 250%] 반격 피해를 주며 3초 동안 기절시킵니다(적마다 1초, 보스는 1초 기절·8초마다)."
+ },
+ {
+  "id": "gemcutter",
+  "name": "보석 세공사",
+  "tier": "gold",
+  "requires": null,
+  "vals": {
+   "chance": 0.03,
+   "xp": 60
+  },
+  "text": "[text 경험치 결정이 떨어질 때] 3% 확률로 황금 보석이 섞여 나옵니다. 황금 보석을 획득하면 모든 스킬과 주문의 남은 [cd]이 초기화됩니다."
+ },
+ {
+  "id": "bossOnePlusOne",
+  "name": "보스 1+1",
+  "tier": "prismatic",
+  "requires": null,
+  "vals": {
+   "hpScale": 0.6,
+   "rewards": 2
+  },
+  "text": "다음 보스전에 [text 보스 2마리가 각각] [hp 60%] 상태로 함께 등장합니다. 두 보스를 모두 처치하면 [text 보스 처치 보상을 2회 얻습니다]."
+ },
+ {
+  "id": "discoBall",
+  "name": "디스코 볼",
+  "tier": "transcendent",
+  "requires": null,
+  "vals": {
+   "intervalMs": 2000,
+   "rays": 8,
+   "power": 0.5,
+   "stunMs": 1000,
+   "len": 460,
+   "width": 36
+  },
+  "text": "2초마다 [text 사방으로 레이저 8줄을 쏴] [atk 50%] 피해를 주고 [text 맞은 적을 1초 동안 기절시킵니다]."
+ },
+ {
+  "id": "catPunch",
+  "name": "고양이 펀치",
+  "tier": "prismatic",
+  "requires": null,
+  "vals": {
+   "hits": 5,
+   "power": 1.5,
+   "push": 1600,
+   "radius": 130
+  },
+  "text": "[text 검이 5번 적중할 때마다] 거대한 앞발이 튀어나와 주변 적에게 [atk 150%] 피해를 주고 [text 일반 적을 멀리 날려 보냅니다]."
+ },
+ {
+  "id": "meteorStep",
+  "name": "메테오 스텝",
+  "tier": "transcendent",
+  "requires": null,
+  "vals": {
+   "stepDist": 430,
+   "intervalMs": 600,
+   "delayMs": 500,
+   "power": 1.25,
+   "radius": 120
+  },
+  "text": "[text 일정 거리를 이동할 때마다 내 뒤쪽에 운석이 떨어져] [atk 125%] 피해를 줍니다(0.6초마다)."
+ },
+ {
+  "id": "fearGaze",
+  "name": "공포의 눈빛",
+  "tier": "transcendent",
+  "requires": null,
+  "vals": {
+   "range": 380,
+   "spreadDeg": 70,
+   "durationMs": 2000,
+   "damage": 0.25,
+   "cooldownMs": 5000
+  },
+  "text": "[text 이동 방향 앞의 일반 적이 2초 동안 공포에 질려 도망가며], 그동안 받는 피해가 [def +25%] 늘어납니다(적마다 5초에 한 번)."
+ },
+ {
+  "id": "giantBoulder",
+  "name": "거대 돌덩이 소환",
+  "tier": "prismatic",
+  "requires": null,
+  "vals": {
+   "intervalMs": 12000,
+   "power": 2.5,
+   "radius": 85,
+   "range": 1400,
+   "speed": 540,
+   "push": 1200,
+   "selfPush": 550
+  },
+  "text": "12초마다 [text 맵 한쪽에서 거대한 돌덩이가 굴러와] 경로의 적에게 [atk 250%] 피해를 주고 밀어냅니다. 나도 맞으면 밀려납니다."
+ },
+ {
+  "id": "copyPaste",
+  "name": "복사 붙여넣기",
+  "tier": "transcendent",
+  "requires": null,
+  "vals": {
+   "durationMs": 5000,
+   "power": 0.35,
+   "intervalMs": 700,
+   "radius": 120,
+   "max": 5
+  },
+  "text": "적을 처치하면 그 자리에 [text 복제 영혼이 5초 동안 남아] 0.7초마다 주변 적에게 [atk 35%] 피해를 줍니다(최대 5마리)."
+ },
+ {
+  "id": "goldSupremacy",
+  "name": "황금 만능주의",
+  "tier": "transcendent",
+  "requires": null,
+  "vals": {
+   "step": 10,
+   "damage": 0.05,
+   "max": 0.5
+  },
+  "text": "[text 바닥에 남아 있는 경험치 결정 10개마다] 주는 피해가 [damage +5%] 늘어납니다(최대 +50%)."
+ }
+]

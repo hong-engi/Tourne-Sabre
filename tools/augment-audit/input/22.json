@@ -1,0 +1,303 @@
+[
+ {
+  "id": "bluffGuard",
+  "name": "허세 방어",
+  "tier": "silver",
+  "requires": null,
+  "vals": {
+   "chance": 0.2,
+   "shield": 0.06,
+   "shieldMs": 3000,
+   "speed": 0.1,
+   "speedMs": 1500
+  },
+  "text": "피해를 받을 때 [text 20% 확률로 그 피해를 무시]하고 3초 동안 [shield 6%]를 얻습니다. [text 실패하면] 1.5초 동안 [speed +10%] 빨라집니다."
+ },
+ {
+  "id": "scratchTicket",
+  "name": "즉석 복권",
+  "tier": "silver",
+  "requires": null,
+  "vals": {
+   "stoneChance": 0.7,
+   "stonePower": 0.3,
+   "stoneSpeed": 620,
+   "stoneRange": 460,
+   "stoneRadius": 12,
+   "waveChance": 0.25,
+   "wavePower": 0.55,
+   "waveRadius": 170,
+   "jackpotScale": 3,
+   "intervalMs": 2000
+  },
+  "text": "[text 스킬을 쓰면] 복권 효과가 발동합니다([text 2초마다]).\n[detail 돌 70%|{text=가장 가까운 적]에게 [text 공격력의 30% 피해]를 주는 돌을 던집니다.} · [detail 충격파 25%|주변 적에게 {text=공격력의 55% 피해]를 주는 충격파를 일으킵니다.} · [detail 당첨 5%|방금 쓴 {text=스킬의 크기와 피해가 3배]가 됩니다.}"
+ },
+ {
+  "id": "doubleOrNothing",
+  "name": "더블 오어 낫싱",
+  "tier": "gold",
+  "requires": null,
+  "vals": {
+   "intervalMs": 5000,
+   "winChance": 0.5,
+   "lengthStep": 0.2,
+   "damageStep": 0.2,
+   "maxWins": 4,
+   "bustLength": 0.8,
+   "bustDamage": 0.8
+  },
+  "text": "5초마다 50% 확률로 승리합니다. [text 연승당 검 길이와 검 피해가 20%씩] 늘어납니다(최대 4연승). [text 패배하면 연승이 끊기고] 5초간 검 길이와 검 피해가 0.8배로 줄어듭니다."
+ },
+ {
+  "id": "slotMachine",
+  "name": "슬롯머신",
+  "tier": "prismatic",
+  "requires": null,
+  "vals": {
+   "casts": 3,
+   "pairDamage": 0.25,
+   "pairDamageMs": 4000,
+   "pairBoltTargets": 4,
+   "pairBoltPower": 0.8,
+   "pairHeal": 0.06,
+   "tripleDamage": 0.6,
+   "tripleBlades": 2,
+   "tripleDamageMs": 5000,
+   "tripleBoltTargets": 8,
+   "tripleBoltPower": 1.8,
+   "tripleBoltStunMs": 1000,
+   "tripleHeal": 0.15,
+   "tripleShield": 0.15,
+   "tripleShieldMs": 5000,
+   "tripleInvulnMs": 1500,
+   "boltRange": 460
+  },
+  "text": "[text 스킬을 3번] 쓰면 슬롯을 돌립니다. [text 같은 그림이 2개 또는 3개] 나오면 보상을 얻습니다.\n[detail 검|2개는 {text=4초간 주는 피해가 25%] 늘어납니다. 3개는 [text 5초간 주는 피해가 60%] 늘고 [text 검 2자루]를 얻습니다.} · [detail 번개|2개는 가까운 적 {text=최대 4명]에게 공격력의 80% 피해를 줍니다. 3개는 [text 최대 8명]에게 공격력의 180% 피해를 주고 [text 1초간 기절]시킵니다. [text 보스는 피해만] 받습니다.} · [detail 하트|2개는 {text=최대 체력의 6%]를 회복합니다. 3개는 [text 최대 체력의 15%를 회복]하고, [text 5초간] 최대 체력의 15%만큼 보호막을 얻고, [text 1.5초간 무적]이 됩니다.}"
+ },
+ {
+  "id": "goldenCoinFlip",
+  "name": "황금 양면 동전",
+  "tier": "prismatic",
+  "requires": null,
+  "vals": {
+   "intervalMs": 8000,
+   "durationMs": 5000,
+   "edgeChance": 0.1,
+   "damage": 0.35,
+   "spin": 0.2,
+   "shield": 0.15,
+   "damageCut": 0.2,
+   "edgeRefundMs": 2000
+  },
+  "text": "[text 8초마다] 동전을 던져 [text 5초간] 효과를 얻습니다.\n[detail 앞면|{text=주는 피해가 35%] 늘고 [text 검이 20% 빨리] 돕니다.} · [detail 뒷면|최대 체력의 15%만큼 {text=보호막]을 얻고 [text 받는 피해를 20% 방어]합니다.} · [detail 동전이 설 때 10%|{text=앞면과 뒷면 효과를 모두] 얻으며, 모든 스킬의 [text 남은 대기시간이 2초] 줄어듭니다.}"
+ },
+ {
+  "id": "cursedDice",
+  "name": "저주받은 20면체",
+  "tier": "prismatic",
+  "requires": null,
+  "vals": {
+   "intervalMs": 6000,
+   "durationMs": 6000,
+   "fumbleDamage": 0.75,
+   "fumbleMove": 0.85,
+   "lowLength": 0.15,
+   "lowMove": 0.1,
+   "highDamage": 0.25,
+   "highCrit": 0.1,
+   "nat20Damage": 1.75,
+   "nat20InvulnMs": 1500
+  },
+  "text": "[text 6초마다] 주사위를 굴려 눈에 맞는 효과를 얻습니다.\n[detail 1|주는 {text=피해가 25% 줄고] 이동 속도가 [text 15% 느려집니다].} · [detail 2~10|검이 {text=15% 길어지고] [text 이동 속도가 10%] 빨라집니다.} · [detail 11~19|{text=주는 피해가 25% 늘고] [text 치명타 확률이 10%] 높아집니다.} · [detail 20|{text=1.5초간 무적]이 되고 다음 주사위까지 [text 확정 치명타]로 [text 1.75배 피해]를 줍니다.}"
+ },
+ {
+  "id": "highRoller",
+  "name": "하이 롤러",
+  "tier": "prismatic",
+  "requires": null,
+  "vals": {
+   "winChance": 0.5,
+   "winXp": 1.5,
+   "winSpin": 0.15,
+   "winMove": 0.15,
+   "winMs": 4000,
+   "loseChance": 0.4,
+   "loseXp": 0.7,
+   "jackpotXp": 3,
+   "jackpotPower": 0.9,
+   "jackpotRadius": 200,
+   "jackpotIcdMs": 1000
+  },
+  "text": "[text 경험치를 얻을 때] 획득량이 바뀝니다.\n50% — [text 경험치 1.5배]를 얻고, 4초간 검 회전과 이동 속도가 각각 15% 빨라집니다.\n40% — [text 경험치 0.7배]를 얻습니다.\n10% — [text 경험치 3배]를 얻습니다."
+ },
+ {
+  "id": "wildCardSpell",
+  "name": "조커 주문",
+  "tier": "prismatic",
+  "requires": null,
+  "vals": {
+   "freeChance": 0.4,
+   "freeScale": 0.5,
+   "refundChance": 0.35,
+   "refundCut": 0.3,
+   "blastPower": 1.2,
+   "blastRadius": 210,
+   "blastPush": 800,
+   "intervalMs": 1000
+  },
+  "text": "[text 주문을 쓰면] [text 1초에 한 번] 무작위 효과가 발동합니다.\n[detail 추가 주문 40%|{text=장착하지 않은 무작위 주문]의 효과를 얻습니다. [text 돌진 베기는 제외]됩니다.} · [detail 대기시간 감소 35%|사용한 주문의 대기시간의 30%만큼 {text=모든 스킬의 남은 대기시간]이 줄어듭니다.} · [detail 폭발 25%|주변 적에게 {text=공격력의 120% 피해]를 주고 밀쳐냅니다.}"
+ },
+ {
+  "id": "casinoRoyale",
+  "name": "카지노 로얄",
+  "tier": "transcendent",
+  "requires": null,
+  "vals": {
+   "intervalMs": 7000,
+   "durationMs": 5000,
+   "goldCrystalXp": 6,
+   "goldEnemyIcdMs": 500,
+   "allInBlades": 2,
+   "allInSpin": 1.6,
+   "allInTaken": 1.2,
+   "execHpBelow": 0.3,
+   "execBossDamage": 2.5,
+   "execBossIcdMs": 1000,
+   "bustLengthCut": 0.25,
+   "bustSurvivePower": 3,
+   "bustSurviveRadius": 300,
+   "bustSurviveHeal": 0.2
+  },
+  "text": "[text 7초마다] 무작위 효과 하나가 [text 5초간] 발동합니다.\n[detail 황금 타임|{text=모든 공격이 치명타]로 적중하고 경험치 결정을 떨어뜨립니다. 같은 적에게선 0.5초마다 결정이 떨어집니다.} · [detail 올인 광풍|{text=검 2자루]를 더 얻고 검이 1.6배 빨리 돕니다. [text 받는 피해는 1.2배]로 늘어납니다.} · [detail 블랙잭 처형|체력이 30%를 넘지 않는 일반·정예 적은 맞히면 {text=처형합니다]. [text 보스에게는 1초에 한 번 2.5배 피해]를 줍니다.} · [detail 파산 위기|검이 25% 짧아집니다. {text=5초간 맞지 않으면] 주변에 [text 공격력의 300% 피해]를 주고 [text 최대 체력의 20%]를 회복합니다.}"
+ },
+ {
+  "id": "jackpotOverdrive",
+  "name": "잭팟 폭주",
+  "tier": "transcendent",
+  "requires": null,
+  "vals": {
+   "baseChance": 0.07,
+   "critChance": 0.14,
+   "damage": 3.5,
+   "blastPower": 1.2,
+   "blastRadius": 180,
+   "icdMs": 1000,
+   "feverIcdMs": 600,
+   "feverMs": 3000,
+   "feverCooldownMs": 8000,
+   "feverMult": 2,
+   "feverRefundMs": 400
+  },
+  "text": "공격이 맞으면 [text 7% 확률(치명타는 14%)]로 [damage 3.5배] 피해와 주변 [atk 120%] 폭발을 일으킵니다(1초마다).\n잭팟이 터지면 3초간 피버가 발동합니다(8초마다). [text 피버 중 확률은 2배], 잭팟 간격은 0.6초이며 잭팟마다 모든 스킬의 남은 대기시간이 0.4초 줄어듭니다."
+ },
+ {
+  "id": "mysteryTicket",
+  "name": "미지의 복권",
+  "tier": "silver",
+  "requires": null,
+  "vals": {
+   "silverChance": 0.45,
+   "goldChance": 0.45,
+   "prismaticChance": 0.1
+  },
+  "text": "이 증강을 고르면 [text 즉시 무작위 증강 1개를 얻습니다](실버 45%, 골드 45%, 자수정 10%)."
+ },
+ {
+  "id": "luckyReroll",
+  "name": "행운의 리롤",
+  "tier": "silver",
+  "requires": null,
+  "vals": {
+   "upgradeChance": 0.1
+  },
+  "text": "선택지의 일반 증강을 다시 뽑을 때 [text 10% 확률로 등급이 한 단계 올라갑니다]."
+ },
+ {
+  "id": "augmentReforge",
+  "name": "증강 재련",
+  "tier": "gold",
+  "requires": null,
+  "vals": {
+   "count": 2
+  },
+  "text": "보유한 증강 중 무작위 2개(스킬 획득·초월 제외)를 [text 각각 한 단계 높은 등급의 무작위 증강으로 변환합니다]."
+ },
+ {
+  "id": "blackMarketBundle",
+  "name": "암시장 꾸러미",
+  "tier": "gold",
+  "requires": null,
+  "vals": {
+   "count": 3,
+   "goldChance": 0.2
+  },
+  "text": "이 증강을 고르면 즉시 무작위 실버 증강 3개를 얻습니다. 얻는 증강은 [text 각각 20% 확률로 무작위 골드 증강으로 변환됩니다]."
+ },
+ {
+  "id": "prismaticPouch",
+  "name": "보랏빛 주머니",
+  "tier": "gold",
+  "requires": null,
+  "vals": {
+   "count": 1
+  },
+  "text": "이 증강을 고르면 [text 즉시 무작위 자수정 증강 1개를 얻습니다]."
+ },
+ {
+  "id": "silverAlchemy",
+  "name": "은빛 연금술",
+  "tier": "prismatic",
+  "requires": null,
+  "vals": {
+   "fallbackCount": 1
+  },
+  "text": "[text 보유한 실버 증강]을 각각 [text 무작위 골드]로 바꿉니다(스킬 획득 제외). 바꿀 증강이 없으면 무작위 자수정 증강 1개를 얻습니다."
+ },
+ {
+  "id": "gamblerChoice",
+  "name": "도박사의 선택지",
+  "tier": "prismatic",
+  "requires": null,
+  "vals": {
+   "hiddenSlots": 1,
+   "upChance": {
+    "silver": 0.5,
+    "gold": 0.3,
+    "prismatic": 0.2
+   },
+   "transcendentBonusChance": 0.5
+  },
+  "text": "일반 증강 선택에 '미지의 카드' 1장이 추가됩니다. 고르면 [text 제안 등급의 무작위 증강]을 얻습니다.\n[text 한 등급 오를 확률]은 실버 50%, 골드 30%, 자수정 20%입니다. 초월은 50% 확률로 골드 증강도 얻습니다."
+ },
+ {
+  "id": "goldenSack",
+  "name": "황금 보따리",
+  "tier": "prismatic",
+  "requires": null,
+  "vals": {
+   "count": 3
+  },
+  "text": "이 증강을 고르면 [text 즉시 무작위 골드 증강 3개]를 얻습니다."
+ },
+ {
+  "id": "forbiddenBox",
+  "name": "금지된 상자",
+  "tier": "prismatic",
+  "requires": null,
+  "vals": {
+   "count": 1
+  },
+  "text": "이 증강을 고르면 [text 즉시 무작위 초월 증강 1개]를 얻습니다."
+ },
+ {
+  "id": "tableFlip",
+  "name": "판 뒤집기",
+  "tier": "transcendent",
+  "requires": null,
+  "vals": {
+   "minOwned": 10,
+   "ratio": 0.5
+  },
+  "text": "무작위로 고른 [text 보유 증강의 절반]을 [text 한 등급 높은] 무작위 증강으로 바꿉니다(스킬 획득 제외, 반올림). 초월은 다른 초월로 바뀝니다."
+ }
+]

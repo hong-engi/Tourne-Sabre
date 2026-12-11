@@ -1,0 +1,273 @@
+[
+ {
+  "id": "comboBlinkSlam",
+  "name": "돌격 강하",
+  "tier": "gold",
+  "requires": [
+   "blink",
+   "slam"
+  ],
+  "vals": {
+   "power": 0.9
+  },
+  "text": "'돌진 베기'가 [text 끝난 자리에서 '내려찍기'가 자동 발동합니다]. 이 내려찍기는 [atk 90%] 피해를 주며 내려찍기 증강이 모두 적용됩니다."
+ },
+ {
+  "id": "comboDecoyTurret",
+  "name": "인형 포탑 전환",
+  "tier": "gold",
+  "requires": [
+   "decoy",
+   "turret"
+  ],
+  "vals": {
+   "durationMs": 4000,
+   "everyMs": 500,
+   "power": 0.5,
+   "radius": 135
+  },
+  "text": "인형이 [text 부서지면 그 자리에 검 포탑이 4초 동안 세워져] 0.5초마다 주변 적에게 [atk 50%] 피해를 줍니다."
+ },
+ {
+  "id": "comboBoomerangSaw",
+  "name": "칼날 회오리 연계",
+  "tier": "gold",
+  "requires": [
+   "boomerang",
+   "sawThrow"
+  ],
+  "vals": {
+   "durationMs": 2000,
+   "everyMs": 250,
+   "power": 0.3,
+   "radius": 130
+  },
+  "text": "날아가는 [text 부메랑이 톱날과 만나면 그 자리에 2초 동안 칼날 회오리가 생겨] 0.25초마다 [atk 30%] 피해를 줍니다(투척마다 1회)."
+ },
+ {
+  "id": "comboIaidoSpin",
+  "name": "원형 발도 연계",
+  "tier": "gold",
+  "requires": [
+   "iaido",
+   "blink"
+  ],
+  "vals": {
+   "power": 1.5,
+   "radius": 220
+  },
+  "text": "돌진 베기가 [text 끝나면 그 자리에서 사방으로 발도가 나가] [atk 150%] 피해를 줍니다."
+ },
+ {
+  "id": "frostMail",
+  "name": "서리 갑주",
+  "tier": "gold",
+  "requires": null,
+  "vals": {
+   "intervalMs": 14000,
+   "shield": 0.06,
+   "shieldMs": 3000,
+   "zone": {
+    "shape": "circle",
+    "at": "self",
+    "follow": true,
+    "r": 150,
+    "ticks": 6,
+    "every": 500,
+    "power": 0,
+    "status": {
+     "slow": [
+      0.65,
+      600
+     ]
+    },
+    "tag": "frost",
+    "last": 3000
+   }
+  },
+  "text": "[text 14초마다 3초 동안] [shield 6%]를 얻고 주변 적이 [slow 35%] 느려집니다."
+ },
+ {
+  "id": "bloodSeal",
+  "name": "혈인",
+  "tier": "gold",
+  "requires": null,
+  "vals": {
+   "intervalMs": 8000,
+   "range": 400,
+   "targets": 3,
+   "durationMs": 4000,
+   "power": 0.6,
+   "heal": 0.02
+  },
+  "text": "8초마다 가까운 적 최대 3명에게 4초간 표식을 남깁니다. [text 표식이 있는 적을 검으로 베면] [atk 60%] 피해를 더 주고 [hp +2%]를 회복합니다."
+ },
+ {
+  "id": "sheath",
+  "name": "검집의 여유",
+  "tier": "silver",
+  "requires": null,
+  "vals": {
+   "cycleMs": 9000,
+   "lockMs": 2000,
+   "shieldMs": 7000,
+   "shield": 0.1
+  },
+  "text": "9초마다 [text 2초 동안 스킬을 사용하지 못하며], 이후 7초 동안 [shield 10%]를 얻습니다."
+ },
+ {
+  "id": "toughen",
+  "name": "아픈 만큼 단단하게",
+  "tier": "silver",
+  "requires": null,
+  "vals": {
+   "taken": 0.7,
+   "durationMs": 2000,
+   "intervalMs": 5000
+  },
+  "text": "피해를 받으면 2초 동안 피해를 [guard 30%] 방어합니다. [text 5초마다 발동할 수 있습니다]."
+ },
+ {
+  "id": "kindling",
+  "name": "마른 장작",
+  "tier": "silver",
+  "requires": null,
+  "vals": {
+   "hits": 4,
+   "power": 0.1,
+   "cooldownMs": 4000
+  },
+  "text": "[text 같은 적을 4번 베면] 그 적이 3초 동안 불타며 매초 [atk 10%] 피해를 받습니다(적마다 4초)."
+ },
+ {
+  "id": "frostlet",
+  "name": "작은 서리",
+  "tier": "silver",
+  "requires": null,
+  "vals": {
+   "intervalMs": 2000,
+   "slow": 0.8,
+   "slowMs": 800
+  },
+  "text": "[text 2초마다 다음 검 적중으로 적을] 0.8초 동안 [slow 20%] 느리게 합니다."
+ },
+ {
+  "id": "tidy",
+  "name": "빠른 수습",
+  "tier": "silver",
+  "requires": null,
+  "vals": {
+   "regen": 0.005
+  },
+  "text": "기본 [hp] 재생이 초당 최대 [hp +0.5%] 증가합니다."
+ },
+ {
+  "id": "balance",
+  "name": "무게 중심",
+  "tier": "silver",
+  "requires": null,
+  "vals": {
+   "power": 0.2,
+   "intervalMs": 2000
+  },
+  "text": "적을 [text 밀치거나 끌어당긴 뒤 다음 검 적중이] [atk 20%] 피해를 더 줍니다(2초에 한 번)."
+ },
+ {
+  "id": "heatLeft",
+  "name": "남겨진 열기",
+  "tier": "gold",
+  "requires": null,
+  "vals": {
+   "radius": 100,
+   "delayMs": 500,
+   "power": 0.5,
+   "intervalMs": 2000
+  },
+  "text": "돌진·순간이동이 [text 끝난 자리에 0.5초 뒤] [atk 50%] 폭발을 일으킵니다(2초마다)."
+ },
+ {
+  "id": "scarCollector",
+  "name": "상처 수집가",
+  "tier": "silver",
+  "requires": null,
+  "vals": {
+   "heal": 0.01,
+   "intervalMs": 500
+  },
+  "text": "[text 불타거나 피 흘리는 적을 처치하면] [hp +1%]를 회복합니다(0.5초마다)."
+ },
+ {
+  "id": "fillGap",
+  "name": "빈틈 채우기",
+  "tier": "gold",
+  "requires": null,
+  "vals": {
+   "skills": 2,
+   "shield": 0.04,
+   "shieldMs": 3000
+  },
+  "text": "[text 서로 다른 스킬을 2개 쓸 때마다] [shield 4%]를 3초 동안 얻습니다. 같은 스킬을 반복해 쓰면 세지 않습니다."
+ },
+ {
+  "id": "tipWatch",
+  "name": "끝을 보는 자",
+  "tier": "gold",
+  "requires": null,
+  "vals": {
+   "hits": 5,
+   "damage": 1.18
+  },
+  "text": "[text 검 끝으로 적을 5번 맞힐 때마다 다음에 쓰는 스킬이] [damage 1.18배] 피해를 줍니다."
+ },
+ {
+  "id": "escape",
+  "name": "피할 자리",
+  "tier": "gold",
+  "requires": null,
+  "vals": {
+   "hpBelow": 0.35,
+   "slow": 0.3,
+   "slowMs": 1000,
+   "push": 500,
+   "radius": 200,
+   "intervalMs": 20000
+  },
+  "text": "[hp] [text 35% 아래로 떨어지면] 주변 적을 밀어내고 1초 동안 [slow 70%] 느리게 합니다. 20초마다 발동할 수 있습니다."
+ },
+ {
+  "id": "turnEconomy",
+  "name": "회전의 경제",
+  "tier": "gold",
+  "requires": null,
+  "vals": {
+   "targets": 5,
+   "windowMs": 1000,
+   "refundMs": 500,
+   "intervalMs": 1000
+  },
+  "text": "1초 안에 [text 서로 다른 적 5명을 베면] 대기시간이 가장 많이 남은 스킬의 남은 시간이 [cd 0.5초] 줄어듭니다(1초마다)."
+ },
+ {
+  "id": "shards",
+  "name": "반짝이는 파편",
+  "tier": "gold",
+  "requires": null,
+  "vals": {
+   "targets": 2,
+   "power": 0.4,
+   "range": 320
+  },
+  "text": "적 투사체가 검이나 '검벽'에 닿으면 [text 가까운 적 2명에게] [atk 40%] 피해를 줍니다(투사체당 한 번). 파편이 생겨도 투사체는 계속 날아갑니다."
+ },
+ {
+  "id": "echoArt",
+  "name": "메아리 검술",
+  "tier": "prismatic",
+  "requires": null,
+  "vals": {
+   "intervalMs": 8000,
+   "power": 0.23
+  },
+  "text": "8초마다, [text 다음에 쓰는 공격 스킬이 0.6초 뒤] 같은 자리에서 23% 위력으로 한 번 더 터집니다."
+ }
+]

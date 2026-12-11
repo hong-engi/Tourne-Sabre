@@ -1,0 +1,249 @@
+[
+ {
+  "id": "breakFlow",
+  "name": "흐름 끊기",
+  "tier": "silver",
+  "requires": "reverse",
+  "vals": {
+   "cooldownCut": 0.05
+  },
+  "text": "'역회전 베기'에 맞은 적은 [text 보스를 포함해 준비 중이던 공격이 취소됩니다]. 역회전 베기의 재사용 대기시간이 [cd 5%] 감소합니다."
+ },
+ {
+  "id": "reverseHarvest",
+  "name": "역회전 수확",
+  "tier": "prismatic",
+  "requires": "reverse",
+  "vals": {
+   "shield": 0.015,
+   "max": 0.12,
+   "shieldMs": 5000,
+   "cooldownCut": 0.1
+  },
+  "text": "'역회전 베기'로 [text 맞힌 적 하나마다] [shield 1.5%]를 5초 동안 얻습니다(시전당 최대 12%).\n[cd -10%]"
+ },
+ {
+  "id": "reverseEcho",
+  "name": "메아리 회전",
+  "tier": "prismatic",
+  "requires": "reverse",
+  "vals": {
+   "delayMs": 1000,
+   "turns": 4,
+   "spinMs": 150,
+   "power": 0.5,
+   "cooldownCut": 0.1
+  },
+  "text": "'역회전 베기'가 [text 끝난 1초 뒤 같은 자리에서 잔상이 네 바퀴를 빠르게 돌며] 한 바퀴마다 0.5배 위력으로 벱니다. 잔상에도 역회전 베기 증강이 적용됩니다.\n[cd -10%]"
+ },
+ {
+  "id": "reverseCrit",
+  "name": "역회전 일격",
+  "tier": "prismatic",
+  "requires": "reverse",
+  "vals": {
+   "critDamage": 0.25,
+   "cooldownCut": 0.1
+  },
+  "text": "'역회전 베기'가 [text 확정] [crit]로 들어가며, 이때 치명타 피해가 [critDmg +25%] 늘어납니다. 역회전 베기의 재사용 대기시간이 [cd 10%] 감소합니다."
+ },
+ {
+  "id": "dizzyVortex",
+  "name": "어지러운 소용돌이",
+  "tier": "prismatic",
+  "requires": "reverse",
+  "vals": {
+   "durationMs": 2000,
+   "damage": 0.25,
+   "cooldownCut": 0.1
+  },
+  "text": "'역회전 베기'에 맞은 적은 [text 2초 동안 혼란에 빠지며], 그동안 받는 피해가 [def +25%] 늘어납니다.\n[cd -10%]"
+ },
+ {
+  "id": "tipWeight",
+  "name": "칼끝 무게",
+  "tier": "gold",
+  "requires": "giant",
+  "vals": {
+   "damage": 0.5,
+   "cooldownCut": 0.075
+  },
+  "text": "'거대 검'을 켠 동안 [text 검 바깥쪽 절반으로 맞힌 적에게 주는] 검 피해가 [sword +50%] 늘어나고, 안쪽 절반으로 맞힌 적은 밀려나지 않습니다.\n[cd -7.5%]"
+ },
+ {
+  "id": "heavySteps",
+  "name": "육중한 발걸음",
+  "tier": "silver",
+  "requires": "giant",
+  "vals": {
+   "movement": 0.8,
+   "damageCut": 0.1,
+   "cooldownCut": 0.05
+  },
+  "text": "'거대 검'을 켠 동안 이동 속도가 [speed 0.8배]로 줄어드는 대신 [text 밀려나지 않고] 피해를 [guard 10%] 방어합니다.\n[cd -5%]"
+ },
+ {
+  "id": "earthPlant",
+  "name": "대지 꽂기",
+  "tier": "gold",
+  "requires": "giant",
+  "vals": {
+   "power": 1.25,
+   "stunMs": 1000,
+   "cooldownCut": 0.075
+  },
+  "text": "'거대 검'이 [text 끝날 때 검을 바닥에 꽂아 주변 적에게] [atk 125%] 피해를 주고 1초 동안 기절시킵니다.\n[cd -7.5%]"
+ },
+ {
+  "id": "giantSlayerBlade",
+  "name": "거인 살해자",
+  "tier": "gold",
+  "requires": "giant",
+  "vals": {
+   "extendMs": 300,
+   "maxExtendMs": 2000,
+   "damage": 0.25,
+   "cooldownCut": 0.075
+  },
+  "text": "'거대 검' 중 [text 정예·보스]에게 주는 피해가 [damage +25%] 늘고, 맞힐 때마다 0.3초 오래갑니다([text 시전당 최대 2초]).\n[cd -7.5%]"
+ },
+ {
+  "id": "mountainSplitter",
+  "name": "산을 쪼개는 자",
+  "tier": "transcendent",
+  "requires": "giant",
+  "vals": {
+   "lengthScale": 2.5,
+   "damageScale": 2,
+   "delayMs": 1500,
+   "echoPower": 1,
+   "spinScale": 0.6,
+   "width": 70,
+   "segmentMs": 220
+  },
+  "text": "'거대 검'이 [len 2.5배] 길어지고 [sword 2배] 피해를 주지만 회전 속도가 [spin 0.6배]로 줄어듭니다. [text 검이 지나간 자리가 1.5초 뒤 갈라져] [atk 100%] 피해를 줍니다."
+ },
+ {
+  "id": "spinInertia",
+  "name": "관성",
+  "tier": "silver",
+  "requires": "accel",
+  "vals": {
+   "decayMs": 3000,
+   "cooldownCut": 0.05
+  },
+  "text": "'회전 가속'이 끝난 뒤 [spin]가 [text 바로 돌아오지 않고 3초에 걸쳐 서서히 줄어듭니다].\n[cd -5%]"
+ },
+ {
+  "id": "windbreakSpin",
+  "name": "바람막이",
+  "tier": "silver",
+  "requires": "accel",
+  "vals": {
+   "cooldownCut": 0.05
+  },
+  "text": "'회전 가속' 동안 [text 검에 닿은 적 투사체가 사라집니다]. 회전 가속의 재사용 대기시간이 [cd 5%] 감소합니다."
+ },
+ {
+  "id": "sprintSpin",
+  "name": "질주 회전",
+  "tier": "gold",
+  "requires": "accel",
+  "vals": {
+   "movement": 0.15,
+   "damage": 0.5,
+   "cooldownCut": 0.075
+  },
+  "text": "'회전 가속' 동안 [speed +15%] 빨라지고, [text 이동 방향 앞쪽 반원에 있는 검의 피해가] [sword +50%] 늘어납니다.\n[cd -7.5%]"
+ },
+ {
+  "id": "centrifugalThrow",
+  "name": "원심 투척",
+  "tier": "gold",
+  "requires": "accel",
+  "vals": {
+   "count": 4,
+   "power": 0.6,
+   "len": 400,
+   "width": 56,
+   "cooldownCut": 0.075
+  },
+  "text": "'회전 가속'이 끝날 때 [text 바깥쪽으로 검기 4개가 흩어져] 각각 [atk 60%] 피해를 줍니다(적당 1회 적중).\n[cd -7.5%]"
+ },
+ {
+  "id": "accelOverload",
+  "name": "가속 과부하",
+  "tier": "prismatic",
+  "requires": "accel",
+  "vals": {
+   "perHit": 0.15,
+   "max": 3,
+   "radius": 260,
+   "cooldownCut": 0.1
+  },
+  "text": "'회전 가속'이 끝나면 주변에 충격파가 터집니다. 가속 중 [text 검이 적을 맞힌 횟수마다] [atk 15%]씩 피해가 쌓입니다(최대 [atk 300%]).\n[cd -10%]"
+ },
+ {
+  "id": "gearTeeth",
+  "name": "톱니 바퀴",
+  "tier": "silver",
+  "requires": "accel",
+  "vals": {
+   "windowMs": 700,
+   "damage": 0.075,
+   "maxStacks": 3,
+   "cooldownCut": 0.05
+  },
+  "text": "'회전 가속' 중 [text 같은 적을 0.7초 안에 다시 맞힐 때마다] 그 적이 받는 검 피해가 [sword +7.5%] 늘어납니다(최대 3회, 가속 종료까지).\n[cd -5%]"
+ },
+ {
+  "id": "accelLink",
+  "name": "가속 연동",
+  "tier": "gold",
+  "requires": "accel",
+  "vals": {
+   "rate": 1.25
+  },
+  "text": "'회전 가속' 동안 [text 다른 모든 스킬의] [cd] 회복 속도가 1.25배가 됩니다."
+ },
+ {
+  "id": "mainspring",
+  "name": "태엽",
+  "tier": "prismatic",
+  "requires": "accel",
+  "vals": {
+   "turnsPerStack": 1,
+   "maxStacks": 3,
+   "extendMs": 1000,
+   "spin": 0.15,
+   "cooldownCut": 0.1
+  },
+  "text": "'회전 가속'이 꺼진 동안 [text 검이 한 바퀴 돌 때마다 태엽을 감습니다](최대 3개). 회전 가속을 쓰면 [text 태엽당 1초 더 지속되고] 검이 [spin +15%] 빨리 돕니다.\n[cd -10%]"
+ },
+ {
+  "id": "whirlwindSaw",
+  "name": "폭풍 톱날",
+  "tier": "transcendent",
+  "requires": "accel",
+  "vals": {
+   "spinScale": 3,
+   "durationMs": 4000,
+   "rehitMs": 100,
+   "power": 0.15,
+   "movement": 0.7
+  },
+  "text": "'회전 가속' 중 [text 4초간] 검이 [spin 3배] [text 빨리 돌며] 닿은 적에게 0.1초마다 [atk 15%] 피해를 줍니다. 이동 속도는 [speed 0.7배]로 줄어듭니다."
+ },
+ {
+  "id": "stakePin",
+  "name": "말뚝 박기",
+  "tier": "gold",
+  "requires": "thrust",
+  "vals": {
+   "pinMs": 2500,
+   "damage": 1.5,
+   "cooldownCut": 0.075
+  },
+  "text": "'찌르기'에 맞은 적은 2.5초 동안 [text 그 자리에 박혀 기절합니다]. [text 박힌 적을 검으로 베면] [sword 1.5배] 피해를 줍니다.\n[cd -7.5%]"
+ }
+]

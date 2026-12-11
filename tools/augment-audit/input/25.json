@@ -1,0 +1,271 @@
+[
+ {
+  "id": "sereneYard",
+  "name": "고요한 뜰",
+  "tier": "prismatic",
+  "requires": [
+   "timeGarden",
+   "sanctuary"
+  ],
+  "vals": {
+   "intervalMs": 10000
+  },
+  "text": "'시간 정원'과 수호 성역이 [text 10초마다 동시에 발밑에 펼쳐집니다]."
+ },
+ {
+  "id": "reflectOrbs",
+  "name": "반사 구슬",
+  "tier": "prismatic",
+  "requires": [
+   "orb",
+   "parry"
+  ],
+  "vals": {
+   "bonusPower": 0.2
+  },
+  "text": "'수호 구슬'이 적 투사체를 되받아쳐도 [text 구슬이 사라지지 않고 유지되며], [text 구슬이 반사한 투사체의 피해가] [damage +20%] 늘어납니다."
+ },
+ {
+  "id": "executionerEye",
+  "name": "처형인의 눈",
+  "tier": "prismatic",
+  "requires": [
+   "guillotine",
+   "critExecute"
+  ],
+  "vals": {
+   "hpBelow": 0.25,
+   "markHpBelow": 0.35,
+   "targets": 2,
+   "durationMs": 2000,
+   "range": 320
+  },
+  "text": "'단두대'의 처형 기준이 [text 체력 25%]로 높아집니다. 처형 시 남은 체력이 [text 35%를 넘지 않는] 주변 일반·정예 적 최대 2명에게 2초간 표식을 남깁니다. 검으로 맞히면 처형합니다."
+ },
+ {
+  "id": "kingOfBrink",
+  "name": "벼랑의 왕",
+  "tier": "transcendent",
+  "requires": [
+   "berserk",
+   "brink"
+  ],
+  "vals": {
+   "hpBelow": 0.3,
+   "damage": 1.25,
+   "invulnMs": 1000,
+   "intervalMs": 30000
+  },
+  "text": "체력 30% 이하일 때 검으로 [sword 1.25배] 피해를 줍니다. 이때 [text 죽을 피해를 받으면 체력 1로 버티고] [text 1초 동안 무적이 됩니다](30초마다)."
+ },
+ {
+  "id": "thunderLedger",
+  "name": "뇌전 장부",
+  "tier": "transcendent",
+  "requires": [
+   "lightning",
+   "stormMath"
+  ],
+  "vals": {
+   "markMs": 3000,
+   "cooldownMs": 600,
+   "power": 0.3
+  },
+  "text": "'연쇄 번개'로 맞힌 적도 '폭풍의 계산'의 횟수에 셉니다. [text 폭풍의 계산 벼락에 맞은 적을 3초 안에 직접 때리면] [atk 30%] [text 번개가 떨어집니다](적마다 0.6초)."
+ },
+ {
+  "id": "colossusDescent",
+  "name": "거신 강림",
+  "tier": "prismatic",
+  "requires": [
+   "colossus",
+   "titanForm"
+  ],
+  "vals": {
+   "power": 0.75,
+   "push": 950,
+   "cooldownMs": 1000
+  },
+  "text": "보스가 아닌 적과 몸이 부딪혀도 밀려나지 않고, [text 그 적을 짓밟아] [atk 75%] 피해를 주고 [text 밀쳐냅니다](적마다 1초에 한 번)."
+ },
+ {
+  "id": "hammerThrow",
+  "name": "해머 던지기",
+  "tier": "prismatic",
+  "requires": null,
+  "vals": {
+   "intervalMs": 7000,
+   "spinMs": 2000,
+   "turnsPerSec": 1.5,
+   "radius": 155,
+   "power": 0.7,
+   "rehitMs": 350,
+   "push": 550,
+   "throwSpeed": 900,
+   "flyMs": 700,
+   "throwPower": 1.5,
+   "stunMs": 1500
+  },
+  "text": "[text 검에 맞은 일반 적을 2초간 돌려] 다른 적에게 [atk 70%] 피해를 주고 밀쳐냅니다. 끝에 던진 적이 다른 적과 부딪히면 [text 둘 다] [atk 150%] 피해를 받고 1.5초간 기절합니다(7초마다)."
+ },
+ {
+  "id": "yoyoEnemy",
+  "name": "요요",
+  "tier": "prismatic",
+  "requires": null,
+  "vals": {
+   "intervalMs": 7000,
+   "durationMs": 3600,
+   "periodMs": 900,
+   "reach": 280,
+   "power": 0.8,
+   "rehitMs": 350,
+   "push": 450
+  },
+  "text": "[text 검에 맞은 일반 적을 3.6초간] 요요처럼 이동 방향으로 왕복시킵니다. 부딪힌 적에게 [atk 80%] 피해를 주고 밀쳐냅니다(7초마다)."
+ },
+ {
+  "id": "giantSwing",
+  "name": "거인의 휘두름",
+  "tier": "silver",
+  "requires": "giant",
+  "vals": {
+   "spin": 0.2,
+   "speed": 0.12,
+   "cooldownCut": 0.05
+  },
+  "text": "'거대 검'을 켠 동안 검이 [spin +20%] 빨리 돌고 [speed +12%] 빨라집니다. 거대 검의 재사용 대기시간이 [cd 5%] 감소합니다."
+ },
+ {
+  "id": "twinSwiftStep",
+  "name": "쌍검 보법",
+  "tier": "silver",
+  "requires": "twinBlade",
+  "vals": {
+   "speed": 0.18,
+   "spin": 0.15,
+   "cooldownCut": 0.05
+  },
+  "text": "'쌍검'을 켠 동안 [speed +18%] 빨라지고 검이 [spin +15%] 빨리 돕니다. 쌍검의 재사용 대기시간이 [cd 5%] 감소합니다."
+ },
+ {
+  "id": "igniteQuickSpark",
+  "name": "화염 질주",
+  "tier": "silver",
+  "requires": "ignite",
+  "vals": {
+   "speed": 0.15,
+   "spin": 0.15,
+   "cooldownCut": 0.05
+  },
+  "text": "'점화'가 켜진 동안 [speed +15%] 빨라지고 검이 [spin +15%] 빨리 돕니다. 점화의 재사용 대기시간이 [cd 5%] 감소합니다."
+ },
+ {
+  "id": "ghostPhaseSpin",
+  "name": "영체 가속",
+  "tier": "silver",
+  "requires": "ghost",
+  "vals": {
+   "spin": 0.25,
+   "afterSpeed": 0.2,
+   "afterMs": 2000,
+   "cooldownCut": 0.05
+  },
+  "text": "'유체화'하는 동안 검이 [spin +25%] 빨리 돌고, 유체화가 끝나도 2초 동안 [speed +20%] 빨라집니다.\n[cd -5%]"
+ },
+ {
+  "id": "bloodFuelRush",
+  "name": "혈기 질주",
+  "tier": "silver",
+  "requires": "bloodFuel",
+  "vals": {
+   "speed": 0.2,
+   "spin": 0.2,
+   "cooldownCut": 0.05
+  },
+  "text": "'피의 연료'가 켜진 동안 [speed +20%] 빨라지고 검이 [spin +20%] 빨리 돕니다. 피의 연료의 재사용 대기시간이 [cd 5%] 감소합니다."
+ },
+ {
+  "id": "exhaustFragile",
+  "name": "허약한 틈",
+  "tier": "silver",
+  "requires": "exhaust",
+  "vals": {
+   "vuln": 0.15,
+   "cooldownCut": 0.05
+  },
+  "text": "'탈진'에 걸린 적이 받는 모든 피해가 [def +15%] 늘어납니다. 탈진의 재사용 대기시간이 [cd 5%] 감소합니다."
+ },
+ {
+  "id": "igniteLongFlame",
+  "name": "긴 불꽃",
+  "tier": "silver",
+  "requires": "ignite",
+  "vals": {
+   "length": 0.2,
+   "burnExtendMs": 2000,
+   "cooldownCut": 0.05
+  },
+  "text": "'점화'가 켜진 동안 검이 [len +20%] 길어지고, 점화로 거는 화상의 지속시간이 2초 늘어납니다. 점화의 재사용 대기시간이 [cd 5%] 감소합니다."
+ },
+ {
+  "id": "turretWideBlade",
+  "name": "장검 포탑",
+  "tier": "silver",
+  "requires": "turret",
+  "vals": {
+   "length": 0.25,
+   "spin": 0.2,
+   "cooldownCut": 0.05
+  },
+  "text": "'검 포탑'의 검이 [len +25%] 길어지고 [spin +20%] 빨리 돕니다. 검 포탑의 재사용 대기시간이 [cd 5%] 감소합니다."
+ },
+ {
+  "id": "ghostBreath",
+  "name": "유령의 숨결",
+  "tier": "silver",
+  "requires": "ghost",
+  "vals": {
+   "extraMs": 1500,
+   "damageCut": 0.15,
+   "cooldownCut": 0.05
+  },
+  "text": "'유체화'의 [text 지속시간이 1.5초 늘어나고], 유체화하는 동안 피해를 [guard 15%] 방어합니다. 유체화의 재사용 대기시간이 [cd 5%] 감소합니다."
+ },
+ {
+  "id": "healInstantBurst",
+  "name": "긴급 치유",
+  "tier": "silver",
+  "requires": "heal",
+  "vals": {
+   "instantHeal": 0.06,
+   "damageCut": 0.1,
+   "cooldownCut": 0.05
+  },
+  "text": "'회복'을 쓰면 즉시 [hp +6%]를 추가로 회복하고, 회복이 켜진 동안 피해를 [guard 10%] 방어합니다.\n[cd -5%]"
+ },
+ {
+  "id": "healDurationExtend",
+  "name": "이어지는 온기",
+  "tier": "silver",
+  "requires": "heal",
+  "vals": {
+   "extraMs": 2000,
+   "spin": 0.15,
+   "cooldownCut": 0.05
+  },
+  "text": "'회복'의 [text 지속시간이 2초 늘어나고], 회복이 켜진 동안 검이 [spin +15%] 빨리 돕니다. 회복의 재사용 대기시간이 [cd 5%] 감소합니다."
+ },
+ {
+  "id": "healVitalEdge",
+  "name": "활력의 검",
+  "tier": "silver",
+  "requires": "heal",
+  "vals": {
+   "length": 0.2,
+   "swordDamage": 0.15,
+   "cooldownCut": 0.05
+  },
+  "text": "'회복'이 켜진 동안 검이 [len +20%] 길어지고 검 피해가 [sword +15%] 늘어납니다. 회복의 재사용 대기시간이 [cd 5%] 감소합니다."
+ }
+]

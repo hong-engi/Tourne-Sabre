@@ -1,0 +1,240 @@
+[
+ {
+  "id": "thornBastion",
+  "name": "가시 성채",
+  "tier": "prismatic",
+  "requires": "thorns",
+  "vals": {
+   "contactTaken": 0.1,
+   "contactKnockback": 0,
+   "power": 1.5,
+   "push": 1050,
+   "staggerMs": 450
+  },
+  "text": "적과 부딪히면 충돌 피해를 [guard 90%] 방어하고 [text 밀려나지 않습니다]. 부딪힌 적을 크게 밀쳐내며 [atk 150%] [text 피해를 되돌려 줍니다]."
+ },
+ {
+  "id": "lightning",
+  "name": "연쇄 번개",
+  "tier": "prismatic",
+  "requires": null,
+  "vals": {
+   "chance": 0.15,
+   "radius": 260,
+   "targets": 3,
+   "power": 0.3
+  },
+  "text": "공격이 적중하면 [text 15% 확률로 가까운 적 3명]에게 [atk 30%] 피해를 주는 번개를 떨어뜨립니다."
+ },
+ {
+  "id": "stormLord",
+  "name": "뇌신",
+  "tier": "prismatic",
+  "requires": null,
+  "vals": {
+   "intervalMs": 1500,
+   "targets": 3,
+   "power": 0.75,
+   "radius": 380
+  },
+  "text": "[text 1.5초마다 가까운 적 3명]에게 [atk 75%] 피해를 주는 벼락을 떨어뜨립니다."
+ },
+ {
+  "id": "perpetual",
+  "name": "영구 기관",
+  "tier": "prismatic",
+  "requires": null,
+  "vals": {
+   "cooldownCut": 0.15
+  },
+  "text": "모든 스킬의 재사용 대기시간이 [cd 15%] 감소합니다."
+ },
+ {
+  "id": "titanForm",
+  "name": "거인화",
+  "tier": "prismatic",
+  "requires": null,
+  "vals": {
+   "lengthScale": 1.5,
+   "width": 1.5,
+   "movement": 0.85,
+   "damage": 1.5
+  },
+  "text": "이동 속도가 [speed 0.85배]로 줄어드는 대신 검이 [len 1.5배] 길어지고 모든 피해가 [damage 1.5배]로 늘어납니다."
+ },
+ {
+  "id": "chainReaction",
+  "name": "연쇄 폭발",
+  "tier": "prismatic",
+  "requires": null,
+  "vals": {
+   "power": 1,
+   "secondPower": 0.5,
+   "radius": 130
+  },
+  "text": "처치한 적이 폭발해 주변에 [atk 100%] 피해를 줍니다. [text 폭발로 처치한 적도 한 번만 폭발]해 [atk 50%] 피해를 줍니다."
+ },
+ {
+  "id": "stormMath",
+  "name": "폭풍의 계산",
+  "tier": "prismatic",
+  "requires": null,
+  "vals": {
+   "hits": 10,
+   "targets": 5,
+   "power": 0.75,
+   "radius": 300
+  },
+  "text": "[text 검이 10번 적중할 때마다] 가까운 적 5명에게 벼락이 떨어져 [atk 75%] 피해를 줍니다."
+ },
+ {
+  "id": "brink",
+  "name": "삶과 죽음의 경계",
+  "tier": "prismatic",
+  "requires": null,
+  "vals": {
+   "hpBelow": 0.3,
+   "damage": 1.25,
+   "taken": 0.6,
+   "heal": 0.025
+  },
+  "text": "[hp] [text 30% 이하]일 때 피해를 [guard 40%] 방어하고 [damage 1.25배] 피해를 주며, [text 주는 모든 피해의 2.5%]만큼 [hp]을 회복합니다."
+ },
+ {
+  "id": "guardians",
+  "name": "수호 검진",
+  "tier": "prismatic",
+  "requires": null,
+  "vals": {
+   "power": 1,
+   "radius": 150,
+   "length": 80
+  },
+  "text": "[text 넓은 궤도를 반대로 도는 짧은 검 2자루]를 추가합니다."
+ },
+ {
+  "id": "vampLord",
+  "name": "흡혈 군주",
+  "tier": "prismatic",
+  "requires": null,
+  "vals": {
+   "lifesteal": 0.01,
+   "shieldShare": 0.5,
+   "shieldCap": 0.12
+  },
+  "text": "[text 주는 모든 피해의 1%]만큼 [hp]을 회복합니다. 회복으로 최대 [hp]을 [text 넘친 양의 절반]은 [shield]이 됩니다(최대 [shield 12%]까지)."
+ },
+ {
+  "id": "gravity",
+  "name": "중력장",
+  "tier": "prismatic",
+  "requires": null,
+  "vals": {
+   "radius": 320,
+   "slow": 0.6,
+   "intervalMs": 1000,
+   "power": 0.4
+  },
+  "text": "주변 적을 [slow 40%] 느리게 하고 [text 1초마다] [atk 40%] 피해를 줍니다."
+ },
+ {
+  "id": "relentless",
+  "name": "무자비한 추격",
+  "tier": "gold",
+  "requires": null,
+  "vals": {
+   "slow": 0.7,
+   "slowMs": 2000
+  },
+  "text": "[text 체력이 가득 찬 적을 검으로 맞히면] [text 확정 치명타]가 터지고 2초간 [slow 30%] 느려집니다."
+ },
+ {
+  "id": "hardShell",
+  "name": "단단한 껍질",
+  "tier": "gold",
+  "requires": null,
+  "vals": {
+   "speed": 0.5,
+   "durationMs": 1000
+  },
+  "text": "[shield]이 있는 동안 [text 적에게 밀려나지 않습니다]. [shield]이 [text 깨지거나 사라지면] 1초 동안 [speed +50%] 빨라집니다."
+ },
+ {
+  "id": "shardMail",
+  "name": "파편 갑주",
+  "tier": "silver",
+  "requires": null,
+  "vals": {
+   "radius": 260,
+   "push": 900,
+   "stunMs": 800
+  },
+  "text": "[shield]이 [text 깨지거나 사라지면] 주변 적을 밀쳐내고 [text 0.8초 동안 기절]시킵니다."
+ },
+ {
+  "id": "manaLoop",
+  "name": "마력 순환",
+  "tier": "silver",
+  "requires": null,
+  "vals": {
+   "refundMs": 500
+  },
+  "text": "[text 주문을 쓸 때마다] 모든 스킬의 남은 재사용 대기시간이 [cd 0.5초] 줄어듭니다."
+ },
+ {
+  "id": "doubleCast",
+  "name": "이중 시전",
+  "tier": "prismatic",
+  "requires": null,
+  "vals": {
+   "chance": 0.3
+  },
+  "text": "스킬을 쓰면 [text 30% 확률로 재사용 대기시간이 즉시 초기화]됩니다."
+ },
+ {
+  "id": "warLord",
+  "name": "전장의 지배자",
+  "tier": "gold",
+  "requires": null,
+  "vals": {
+   "radius": 360,
+   "push": 1100,
+   "durationMs": 5000,
+   "rate": 2
+  },
+  "text": "[text 레벨이 오를 때마다] 주변 적을 밀쳐내고, 5초 동안 모든 스킬의 [cd] [text 회복 속도가 2배]가 됩니다."
+ },
+ {
+  "id": "quickStart",
+  "name": "급발진",
+  "tier": "gold",
+  "requires": null,
+  "vals": {
+   "spin": 0.3
+  },
+  "text": "스킬을 쓰면 [text 다음 한 바퀴 동안] 검이 [spin +30%] 빨리 돕니다."
+ },
+ {
+  "id": "recoilSpin",
+  "name": "반동 회전",
+  "tier": "gold",
+  "requires": null,
+  "vals": {
+   "spin": 0.2,
+   "durationMs": 1000,
+   "intervalMs": 1500
+  },
+  "text": "[text 적을 밀쳐내면] [text 검의 회전 방향이 반대로] 바뀌고 1초 동안 검이 [spin +20%] 빨리 돕니다. 1.5초마다 발동합니다."
+ },
+ {
+  "id": "offsetOrbit",
+  "name": "편심 궤도",
+  "tier": "silver",
+  "requires": null,
+  "vals": {
+   "front": 0.2,
+   "back": 0.1
+  },
+  "text": "[text 검 궤도가 이동 방향으로 치우쳐], 앞쪽을 지날 때는 [len +20%] 길어지고 뒤쪽을 지날 때는 [len -10%] 짧아집니다."
+ }
+]

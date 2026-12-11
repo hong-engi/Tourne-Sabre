@@ -1,0 +1,264 @@
+[
+ {
+  "id": "healKillRefund",
+  "name": "생기 회수",
+  "tier": "silver",
+  "requires": "heal",
+  "vals": {
+   "bossHits": 5,
+   "refundMs": 400,
+   "icdMs": 1000,
+   "cooldownCut": 0.05
+  },
+  "text": "[text 적을 처치하거나 보스·정예를 5번 맞힐 때마다] '회복'의 남은 재사용 대기시간이 [cd 0.4초] 줄어듭니다(1초마다). 회복의 재사용 대기시간이 [cd 5%] 감소합니다."
+ },
+ {
+  "id": "exhaustShatterCd",
+  "name": "탈진 회수",
+  "tier": "silver",
+  "requires": "exhaust",
+  "vals": {
+   "bossHits": 4,
+   "refundMs": 500,
+   "maxRefundMs": 5000,
+   "cooldownCut": 0.05
+  },
+  "text": "'탈진'에 걸린 적을 [text 처치하거나 보스·정예를 4번 맞힐 때마다] 탈진의 남은 재사용 대기시간이 [cd 0.5초] 줄어듭니다(시전당 최대 5초).\n[cd -5%]"
+ },
+ {
+  "id": "exhaustDrainTouch",
+  "name": "기력 흡수",
+  "tier": "silver",
+  "requires": "exhaust",
+  "vals": {
+   "healPct": 0.01,
+   "icdMs": 1000,
+   "cooldownCut": 0.05
+  },
+  "text": "'탈진'에 걸린 적을 검으로 맞히면 [hp +1%]를 회복합니다(1초마다). 탈진의 재사용 대기시간이 [cd 5%] 감소합니다."
+ },
+ {
+  "id": "reverseLacerate",
+  "name": "역회전 열상",
+  "tier": "gold",
+  "requires": "reverse",
+  "vals": {
+   "bleedPower": 0.3,
+   "bleedMs": 4000,
+   "bleedBonusMult": 1.35,
+   "cooldownCut": 0.075
+  },
+  "text": "'역회전 베기'에 맞은 적은 4초 동안 매초 [atk 30%] 출혈 피해를 받습니다. [text 이미 출혈 중인 적에게는] 역회전 베기가 [sword 1.35배] 피해를 줍니다.\n[cd -7.5%]"
+ },
+ {
+  "id": "reverseDualEdge",
+  "name": "양날 역회전",
+  "tier": "gold",
+  "requires": "reverse",
+  "vals": {
+   "mirrorPower": 0.85,
+   "cooldownCut": 0.075
+  },
+  "text": "'역회전 베기'를 쓰는 동안 [text 반대편에도 환영 검 1자루가 함께 역회전해] 닿은 적에게 [atk 85%] 피해를 줍니다.\n[cd -7.5%]"
+ },
+ {
+  "id": "giantCritWave",
+  "name": "거검 일도",
+  "tier": "gold",
+  "requires": "giant",
+  "vals": {
+   "critChance": 0.15,
+   "wavePower": 0.85,
+   "len": 340,
+   "width": 64,
+   "icdMs": 800,
+   "cooldownCut": 0.075
+  },
+  "text": "'거대 검'을 켠 동안 치명타 확률이 [crit +15%] 높아집니다. 거대 검 중 치명타가 터지면 검 방향으로 검기를 날려 [atk 85%] 피해를 줍니다(0.8초마다).\n[cd -7.5%]"
+ },
+ {
+  "id": "giantVitality",
+  "name": "거인의 활력",
+  "tier": "gold",
+  "requires": "giant",
+  "vals": {
+   "lenPerKill": 0.04,
+   "maxKills": 6,
+   "healPerKill": 0.01,
+   "cooldownCut": 0.075
+  },
+  "text": "'거대 검'을 켠 동안 적을 처치할 때마다 거대 검이 끝날 때까지 검이 [len +4%] 더 길어지고 [hp +1%]를 회복합니다(시전당 최대 6회).\n[cd -7.5%]"
+ },
+ {
+  "id": "accelOverheat",
+  "name": "과열 회전",
+  "tier": "gold",
+  "requires": "accel",
+  "vals": {
+   "burnPower": 0.25,
+   "burnMs": 3000,
+   "turnsPerRing": 3,
+   "ringPower": 0.65,
+   "ringRadius": 210,
+   "cooldownCut": 0.075
+  },
+  "text": "'회전 가속' 동안 검에 맞은 적은 3초 동안 매초 [atk 25%] 화상 피해를 받습니다. [text 검이 3바퀴 돌 때마다] 주변에 화염 고리가 퍼져 [atk 65%] 피해를 줍니다.\n[cd -7.5%]"
+ },
+ {
+  "id": "accelCentrifugalReach",
+  "name": "원심 연장",
+  "tier": "gold",
+  "requires": "accel",
+  "vals": {
+   "length": 0.2,
+   "outerDamage": 0.25,
+   "cooldownCut": 0.075
+  },
+  "text": "'회전 가속' 동안 검이 [len +20%] 길어지고, [text 검의 바깥쪽 절반으로] 적을 맞히면 검 피해가 [sword +25%] 늘어납니다.\n[cd -7.5%]"
+ },
+ {
+  "id": "igniteScorchCrit",
+  "name": "작열 치명",
+  "tier": "gold",
+  "requires": "ignite",
+  "vals": {
+   "critChance": 0.15,
+   "burnCritDamage": 0.35,
+   "burnExtendMs": 1500,
+   "icdMs": 2000,
+   "cooldownCut": 0.075
+  },
+  "text": "'점화'가 켜진 동안 치명타 확률이 [crit +15%] 높아집니다. [text 불타고 있는 적에게 주는] 치명타 피해가 [critDmg +35%] 늘어나고, 치명타 적중 시 화상 지속시간이 1.5초 늘어납니다(적마다 2초).\n[cd -7.5%]"
+ },
+ {
+  "id": "igniteFlameWave",
+  "name": "화염 검기",
+  "tier": "gold",
+  "requires": "ignite",
+  "vals": {
+   "power": 0.75,
+   "len": 380,
+   "width": 52,
+   "icdMs": 700,
+   "cooldownCut": 0.075
+  },
+  "text": "'점화'가 켜진 동안 [text 검이 한 바퀴 돌 때마다] 이동 방향으로 불꽃 검기를 날려 닿은 적에게 [atk 75%] 피해를 주고 점화 화상을 겁니다(0.7초마다).\n[cd -7.5%]"
+ },
+ {
+  "id": "igniteStackingBurn",
+  "name": "겹치는 불길",
+  "tier": "gold",
+  "requires": "ignite",
+  "vals": {
+   "maxStacks": 3,
+   "slow": 0.7,
+   "slowMs": 2000,
+   "cooldownCut": 0.075
+  },
+  "text": "'점화'로 거는 화상이 [text 같은 적에게 최대 3회까지 중첩됩니다]. 3중첩이 된 적은 2초 동안 [slow 30%] 느려집니다.\n[cd -7.5%]"
+ },
+ {
+  "id": "igniteCauterize",
+  "name": "화염 정화",
+  "tier": "gold",
+  "requires": "ignite",
+  "vals": {
+   "healPerSec": 0.01,
+   "cooldownCut": 0.075
+  },
+  "text": "'점화'가 켜진 동안 검에 닿은 [text 적 투사체를 태워 없앱니다]. 점화가 켜진 동안 불타는 적이 있으면 매초 [hp +1%]를 회복합니다.\n[cd -7.5%]"
+ },
+ {
+  "id": "ghostCritAmbush",
+  "name": "유령 습격",
+  "tier": "gold",
+  "requires": "ghost",
+  "vals": {
+   "critChance": 0.15,
+   "windowMs": 3000,
+   "critDamage": 0.3,
+   "cooldownCut": 0.075
+  },
+  "text": "'유체화'하는 동안 치명타 확률이 [crit +15%] 높아집니다. [text 몸을 통과한 적을 3초 안에 검으로 맞히면] 확정 [crit]로 들어가며 치명타 피해가 [critDmg +30%] 늘어납니다(시전당 적별 1회).\n[cd -7.5%]"
+ },
+ {
+  "id": "ghostPhaseDodge",
+  "name": "반투명 회피",
+  "tier": "gold",
+  "requires": "ghost",
+  "vals": {
+   "damagePerPass": 0.08,
+   "maxBonus": 0.4,
+   "buffMs": 2000,
+   "cooldownCut": 0.075
+  },
+  "text": "'유체화'하는 동안 [text 적 투사체에 피해를 받지 않고 통과합니다]. 투사체를 통과할 때마다 2초 동안 검 피해가 [sword +8%] 늘어납니다(최대 +40%).\n[cd -7.5%]"
+ },
+ {
+  "id": "ghostSoulSiphon",
+  "name": "영혼 흡수",
+  "tier": "gold",
+  "requires": "ghost",
+  "vals": {
+   "healPerEnemy": 0.01,
+   "maxHeal": 0.06,
+   "power": 0.45,
+   "cooldownCut": 0.075
+  },
+  "text": "'유체화'하는 동안 [text 적을 처음 통과할 때마다] 그 적에게 [atk 45%] 피해를 주고 [hp +1%]를 회복합니다(시전당 최대 6%).\n[cd -7.5%]"
+ },
+ {
+  "id": "ghostPhantomClone",
+  "name": "잔영 유체",
+  "tier": "gold",
+  "requires": "ghost",
+  "vals": {
+   "durationMs": 3000,
+   "power": 0.7,
+   "maxClones": 2,
+   "cooldownCut": 0.075
+  },
+  "text": "'유체화'가 시작된 자리와 끝난 자리에 [text 3초 동안 영혼 분신 1명이 남아] 검을 휘두르며 [atk 70%] 피해를 줍니다(최대 2명).\n[cd -7.5%]"
+ },
+ {
+  "id": "ghostSlipstream",
+  "name": "유체화 순풍",
+  "tier": "gold",
+  "requires": "ghost",
+  "vals": {
+   "cdRate": 1.4,
+   "extendMs": 600,
+   "maxExtendMs": 1800,
+   "cooldownCut": 0.075
+  },
+  "text": "'유체화'하는 동안 [text 다른 모든 스킬의 재사용 대기시간 회복 속도가 1.4배]가 됩니다. 유체화 중 스킬을 쓰면 유체화 지속시간이 0.6초 늘어납니다(시전당 최대 1.8초).\n[cd -7.5%]"
+ },
+ {
+  "id": "healRadiantNova",
+  "name": "치유의 빛줄기",
+  "tier": "gold",
+  "requires": "heal",
+  "vals": {
+   "power": 0.75,
+   "radius": 210,
+   "damageMinus": 0.2,
+   "debuffMs": 3000,
+   "cooldownCut": 0.075
+  },
+  "text": "'회복'이 체력을 회복할 때마다 내 주변에 빛의 파동이 퍼져 [atk 75%] 피해를 주고, 맞은 적이 3초 동안 주는 피해를 [damage_minus 20%] 줄입니다.\n[cd -7.5%]"
+ },
+ {
+  "id": "healCritBlessing",
+  "name": "활력의 급소",
+  "tier": "gold",
+  "requires": "heal",
+  "vals": {
+   "critChance": 0.15,
+   "critDamage": 0.3,
+   "extendMs": 300,
+   "maxExtendMs": 2400,
+   "cooldownCut": 0.075
+  },
+  "text": "'회복'이 켜진 동안 치명타 확률이 [crit +15%] 높아지고 치명타 피해가 [critDmg +30%] 늘어납니다. [text 회복 중 치명타가 적중하면] 회복의 지속시간이 0.3초 늘어납니다(시전당 최대 2.4초).\n[cd -7.5%]"
+ }
+]

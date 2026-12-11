@@ -1,0 +1,252 @@
+[
+ {
+  "id": "sawRecallSlide",
+  "name": "끌어오는 톱날",
+  "tier": "gold",
+  "requires": "sawThrow",
+  "vals": {
+   "durationMs": 900,
+   "everyMs": 300,
+   "power": 0.28,
+   "cooldownCut": 0.075
+  },
+  "text": "머무는 시간이 끝나면 톱날이 0.9초 동안 [text 내 쪽으로 미끄러져 오며] 경로의 적에게 0.3초마다 [atk 28%] 피해를 줍니다.\n[cd -7.5%]"
+ },
+ {
+  "id": "sawGrow",
+  "name": "검으로 키우기",
+  "tier": "gold",
+  "requires": "sawThrow",
+  "vals": {
+   "sizeScale": 1.5,
+   "extraTicks": 3,
+   "extraMs": 1000,
+   "cooldownCut": 0.075
+  },
+  "text": "머무는 톱날에 [text 내 검이 닿으면 톱날 크기가 1.5배가 되고] 머무는 시간이 1초 늘어납니다(톱날마다 1회).\n[cd -7.5%]"
+ },
+ {
+  "id": "sawBleed",
+  "name": "톱니 출혈",
+  "tier": "prismatic",
+  "requires": "sawThrow",
+  "vals": {
+   "power": 0.1,
+   "maxStacks": 4,
+   "durationMs": 4000,
+   "cooldownCut": 0.1
+  },
+  "text": "톱날이 [text 적을 맞힐 때마다 출혈을 1중첩 쌓습니다](최대 4회). 출혈은 4초 동안 중첩마다 매초 [atk 10%] 피해를 줍니다.\n[cd -10%]"
+ },
+ {
+  "id": "sawPierce",
+  "name": "관통 회전톱",
+  "tier": "gold",
+  "requires": "sawThrow",
+  "vals": {
+   "rangeScale": 2,
+   "everyMs": 100,
+   "power": 0.23,
+   "speed": 520,
+   "cooldownCut": 0.075
+  },
+  "text": "톱날이 멈추지 않고 던진 방향으로 [text 기본 거리의 2배까지 관통해 날아가며] 경로의 적에게 0.1초마다 [atk 23%] 피해를 줍니다.\n[cd -7.5%]"
+ },
+ {
+  "id": "sawNest",
+  "name": "톱날 둥지",
+  "tier": "prismatic",
+  "requires": "sawThrow",
+  "vals": {
+   "casts": 2,
+   "sizeScale": 2,
+   "powerScale": 1.5,
+   "durationMs": 3000,
+   "cooldownCut": 0.1
+  },
+  "text": "'톱날 투척'을 [text 2번 쓸 때마다 크기 2배], [damage 1.5배]의 거대한 톱날이 나가 3초 동안 머물며 갈아냅니다.\n[cd -10%]"
+ },
+ {
+  "id": "parryStride",
+  "name": "받아치기 발걸음",
+  "tier": "silver",
+  "requires": "parryStance",
+  "vals": {
+   "speed": 0.3,
+   "durationMs": 1000,
+   "cooldownCut": 0.05
+  },
+  "text": "'받아치기'가 발동하면 [text 1초 동안] [speed +30%] 빨라집니다. 받아치기의 재사용 대기시간이 [cd 5%] 감소합니다."
+ },
+ {
+  "id": "ironStance",
+  "name": "철벽 자세",
+  "tier": "silver",
+  "requires": "parryStance",
+  "vals": {
+   "cooldownCut": 0.05
+  },
+  "text": "'받아치기' 동안 [text 밀려나지 않고 기절과 둔화에 걸리지 않습니다]. 받아치기의 재사용 대기시간이 [cd 5%] 감소합니다."
+ },
+ {
+  "id": "parryShotReflect",
+  "name": "투사체 반사",
+  "tier": "gold",
+  "requires": "parryStance",
+  "vals": {
+   "power": 1,
+   "speed": 600,
+   "flightMs": 1800,
+   "radius": 55,
+   "cooldownCut": 0.075
+  },
+  "text": "적 투사체에 [text 맞기 직전] 준비된 '받아치기'가 자동 발동합니다. 받아치기 중 닿은 [text 투사체를 되돌려 쏜 적에게] [atk 100%] 피해를 줍니다.\n[cd -7.5%]"
+ },
+ {
+  "id": "parryExtend",
+  "name": "이어지는 막기",
+  "tier": "gold",
+  "requires": "parryStance",
+  "vals": {
+   "extendMs": 500,
+   "cooldownCut": 0.075
+  },
+  "text": "'받아치기' [text 지속시간이 0.5초 늘어납니다]. 받아치기의 재사용 대기시간이 [cd 7.5%] 감소합니다."
+ },
+ {
+  "id": "parryRage",
+  "name": "쌓이는 분노",
+  "tier": "gold",
+  "requires": "parryStance",
+  "vals": {
+   "damage": 0.075,
+   "maxStacks": 5,
+   "durationMs": 3000,
+   "cooldownCut": 0.075
+  },
+  "text": "'받아치기' [text 반격에 맞은 적 1명당] 3초 동안 검 피해가 [sword +7.5%] 늘어납니다(최대 +37.5%).\n[cd -7.5%]"
+ },
+ {
+  "id": "parryDance",
+  "name": "반격 검무",
+  "tier": "gold",
+  "requires": "parryStance",
+  "vals": {
+   "durationMs": 800,
+   "spin": 1.5,
+   "cooldownCut": 0.075
+  },
+  "text": "'받아치기' 반격이 발동하면 0.8초 동안 검이 [spin 1.5배] 빨리 돌고, [text 받아치기가 끝나면 0.8초 동안 무적이 됩니다].\n[cd -7.5%]"
+ },
+ {
+  "id": "parryPayback",
+  "name": "되갚음",
+  "tier": "prismatic",
+  "requires": "parryStance",
+  "vals": {
+   "share": 1.5,
+   "cap": 3,
+   "radius": 240,
+   "cooldownCut": 0.1
+  },
+  "text": "'받아치기'가 끝나면 [text 그동안 줄인 피해의 150%를 주변 적에게 돌려줍니다](최대 [atk 300%]).\n[cd -10%]"
+ },
+ {
+  "id": "parryAbsolute",
+  "name": "절대 패링",
+  "tier": "transcendent",
+  "requires": "parryStance",
+  "vals": {
+   "power": 3,
+   "stunMs": 3000,
+   "bossStunMs": 1500,
+   "refund": 0.5,
+   "range": 320
+  },
+  "text": "'받아치기'로 [text 처음 막은 보스·정예의 공격을 끊고] [atk 300%] 피해를 줍니다. 정예는 3초, 보스는 1.5초 기절하며, 받아치기의 남은 대기시간이 절반으로 줄어듭니다."
+ },
+ {
+  "id": "rearWall",
+  "name": "등 뒤 검벽",
+  "tier": "silver",
+  "requires": "swordWall",
+  "vals": {
+   "lenScale": 1.3,
+   "cooldownCut": 0.05
+  },
+  "text": "'검벽'을 앞쪽 대신 [text 이동 반대쪽에 세우고] 검벽의 길이가 +30% 늘어납니다.\n[cd -5%]"
+ },
+ {
+  "id": "roundWall",
+  "name": "둥근 검벽",
+  "tier": "gold",
+  "requires": "swordWall",
+  "vals": {
+   "durationMs": 2000,
+   "radius": 120,
+   "cooldownCut": 0.075
+  },
+  "text": "'검벽'이 [text 직선 대신 2초 동안 내 주위를 원형으로 감쌉니다]. 검벽의 재사용 대기시간이 [cd 7.5%] 감소합니다."
+ },
+ {
+  "id": "wallPinStun",
+  "name": "벽면 충격",
+  "tier": "silver",
+  "requires": "swordWall",
+  "vals": {
+   "power": 0.6,
+   "stunMs": 1000,
+   "windowMs": 700,
+   "minSpeed": 140,
+   "cooldownCut": 0.05
+  },
+  "text": "'검벽'에 밀려난 적이 [text 맵 경계나 다른 검벽에 부딪히면] [atk 60%] 피해를 받고 1초 동안 기절합니다(검벽당 적별 1회).\n[cd -5%]"
+ },
+ {
+  "id": "wallFortify",
+  "name": "견고한 검벽",
+  "tier": "silver",
+  "requires": "swordWall",
+  "vals": {
+   "extraMs": 1500,
+   "damage": 0.35,
+   "cooldownCut": 0.05
+  },
+  "text": "'검벽'의 [text 지속시간이 1.5초 늘어나고] 벽에 닿은 적에게 주는 피해가 [damage +35%] 늘어납니다. 검벽의 재사용 대기시간이 [cd 5%] 감소합니다."
+ },
+ {
+  "id": "sawRapidTeeth",
+  "name": "고속 톱니",
+  "tier": "silver",
+  "requires": "sawThrow",
+  "vals": {
+   "intervalCut": 0.25,
+   "cooldownCut": 0.05
+  },
+  "text": "'톱날 투척'의 [text 타격 간격이 25% 짧아져] 같은 시간 동안 더 자주 벱니다. 톱날 투척의 재사용 대기시간이 [cd 5%] 감소합니다."
+ },
+ {
+  "id": "veilThickLayer",
+  "name": "두꺼운 검막",
+  "tier": "silver",
+  "requires": "bladeVeil",
+  "vals": {
+   "extraMs": 1500,
+   "bonusShield": 0.08,
+   "cooldownCut": 0.05
+  },
+  "text": "'검막'의 [text 지속시간이 1.5초 늘어나고], 검막을 쓰면 [shield 8%]를 추가로 얻습니다. 검막의 재사용 대기시간이 [cd 5%] 감소합니다."
+ },
+ {
+  "id": "veilSwiftOrbit",
+  "name": "경쾌한 검막",
+  "tier": "silver",
+  "requires": "bladeVeil",
+  "vals": {
+   "spin": 0.2,
+   "speed": 0.15,
+   "cooldownCut": 0.05
+  },
+  "text": "'검막'이 유지되는 동안 검이 [spin +20%] 더 빨리 돌고 [speed +15%] 빨라집니다. 검막의 재사용 대기시간이 [cd 5%] 감소합니다."
+ }
+]
