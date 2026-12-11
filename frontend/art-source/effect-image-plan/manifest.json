@@ -66733,7 +66733,7 @@
       }
     ],
     "prompt": "prompts/894-slag-warden-walk-redraw.txt",
-    "status": "불합격 · 930-slag-warden-walk-redraw2로 재요청"
+    "status": "불합격 · 959-slag-warden-walk-redraw2로 재요청"
   },
   {
     "id": "895-vent-keeper-walk-redraw",
@@ -66781,7 +66781,7 @@
       }
     ],
     "prompt": "prompts/895-vent-keeper-walk-redraw.txt",
-    "status": "불합격 · 931-vent-keeper-walk-redraw2로 재요청"
+    "status": "불합격 · 960-vent-keeper-walk-redraw2로 재요청"
   },
   {
     "id": "896-root-binder-walk-redraw",
@@ -66829,7 +66829,7 @@
       }
     ],
     "prompt": "prompts/896-root-binder-walk-redraw.txt",
-    "status": "불합격 · 932-root-binder-walk-redraw2로 재요청"
+    "status": "불합격 · 961-root-binder-walk-redraw2로 재요청"
   },
   {
     "id": "897-rubble-guard-walk-redraw",
@@ -66877,7 +66877,7 @@
       }
     ],
     "prompt": "prompts/897-rubble-guard-walk-redraw.txt",
-    "status": "불합격 · 933-rubble-guard-walk-redraw2로 재요청"
+    "status": "불합격 · 962-rubble-guard-walk-redraw2로 재요청"
   },
   {
     "id": "898-gale-hunter-glide-redraw",
@@ -66920,7 +66920,7 @@
       }
     ],
     "prompt": "prompts/898-gale-hunter-glide-redraw.txt",
-    "status": "불합격 · 934-gale-hunter-glide-redraw2로 재요청"
+    "status": "불합격 · 963-gale-hunter-glide-redraw2로 재요청"
   },
   {
     "id": "899-plate-striker-idle-redraw",
@@ -66963,7 +66963,7 @@
       }
     ],
     "prompt": "prompts/899-plate-striker-idle-redraw.txt",
-    "status": "불합격 · 935-plate-striker-idle-redraw2로 재요청"
+    "status": "불합격 · 964-plate-striker-idle-redraw2로 재요청"
   },
   {
     "id": "900-gate-marshal-idle-redraw",
@@ -67006,7 +67006,7 @@
       }
     ],
     "prompt": "prompts/900-gate-marshal-idle-redraw.txt",
-    "status": "불합격 · 936-gate-marshal-idle-redraw2로 재요청"
+    "status": "불합격 · 965-gate-marshal-idle-redraw2로 재요청"
   },
   {
     "id": "901-vanguard-walk",
@@ -67261,7 +67261,7 @@
       }
     ],
     "prompt": "prompts/904-duelist-walk-redraw.txt",
-    "status": "불합격 · 937-duelist-walk-redraw2로 재요청"
+    "status": "불합격 · 966-duelist-walk-redraw2로 재요청"
   },
   {
     "id": "905-gardener-walk-redraw",
@@ -67308,7 +67308,7 @@
       }
     ],
     "prompt": "prompts/905-gardener-walk-redraw.txt",
-    "status": "불합격 · 938-gardener-walk-redraw2로 재요청"
+    "status": "불합격 · 967-gardener-walk-redraw2로 재요청"
   },
   {
     "id": "906-clock-judge-walk-redraw",
@@ -67355,7 +67355,7 @@
       }
     ],
     "prompt": "prompts/906-clock-judge-walk-redraw.txt",
-    "status": "불합격 · 939-clock-judge-walk-redraw2로 재요청"
+    "status": "불합격 · 968-clock-judge-walk-redraw2로 재요청"
   },
   {
     "id": "907-echo-drummer-walk-redraw",
@@ -67402,7 +67402,7 @@
       }
     ],
     "prompt": "prompts/907-echo-drummer-walk-redraw.txt",
-    "status": "불합격 · 940-echo-drummer-walk-redraw2로 재요청"
+    "status": "불합격 · 969-echo-drummer-walk-redraw2로 재요청"
   },
   {
     "id": "908-valve-knight-walk-redraw",
@@ -67449,7 +67449,7 @@
       }
     ],
     "prompt": "prompts/908-valve-knight-walk-redraw.txt",
-    "status": "불합격 · 941-valve-knight-walk-redraw2로 재요청"
+    "status": "불합격 · 970-valve-knight-walk-redraw2로 재요청"
   },
   {
     "id": "909-sculptor-walk-redraw",
@@ -67644,7 +67644,7 @@
     }
   },
   {
-    "id": "930-slag-warden-walk-redraw2",
+    "id": "959-slag-warden-walk-redraw2",
     "name": "슬래그 감시자 · 걷기 루프 (재제작 2차)",
     "asset_type": "body",
     "priority": "A",
@@ -67688,11 +67688,11 @@
         "description": "기존 788 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
       }
     ],
-    "prompt": "prompts/930-slag-warden-walk-redraw2.txt",
+    "prompt": "prompts/959-slag-warden-walk-redraw2.txt",
     "status": "미제작"
   },
   {
-    "id": "931-vent-keeper-walk-redraw2",
+    "id": "960-vent-keeper-walk-redraw2",
     "name": "증기 수호자 · 걷기 루프 (재제작 2차)",
     "asset_type": "body",
     "priority": "A",
@@ -67736,11 +67736,11 @@
         "description": "기존 790 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
       }
     ],
-    "prompt": "prompts/931-vent-keeper-walk-redraw2.txt",
+    "prompt": "prompts/960-vent-keeper-walk-redraw2.txt",
     "status": "미제작"
   },
   {
-    "id": "932-root-binder-walk-redraw2",
+    "id": "961-root-binder-walk-redraw2",
     "name": "뿌리 구속자 · 걷기 루프 (재제작 2차)",
     "asset_type": "body",
     "priority": "A",
@@ -67784,11 +67784,11 @@
         "description": "기존 792 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
       }
     ],
-    "prompt": "prompts/932-root-binder-walk-redraw2.txt",
+    "prompt": "prompts/961-root-binder-walk-redraw2.txt",
     "status": "미제작"
   },
   {
-    "id": "933-rubble-guard-walk-redraw2",
+    "id": "962-rubble-guard-walk-redraw2",
     "name": "잔해 수호자 · 걷기 루프 (재제작 2차)",
     "asset_type": "body",
     "priority": "A",
@@ -67832,11 +67832,11 @@
         "description": "기존 799 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
       }
     ],
-    "prompt": "prompts/933-rubble-guard-walk-redraw2.txt",
+    "prompt": "prompts/962-rubble-guard-walk-redraw2.txt",
     "status": "미제작"
   },
   {
-    "id": "934-gale-hunter-glide-redraw2",
+    "id": "963-gale-hunter-glide-redraw2",
     "name": "질풍 사냥꾼 · 깃 망토 펼침 (재제작 2차)",
     "asset_type": "body",
     "priority": "A",
@@ -67875,11 +67875,11 @@
         "description": "기존 192 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
       }
     ],
-    "prompt": "prompts/934-gale-hunter-glide-redraw2.txt",
+    "prompt": "prompts/963-gale-hunter-glide-redraw2.txt",
     "status": "미제작"
   },
   {
-    "id": "935-plate-striker-idle-redraw2",
+    "id": "964-plate-striker-idle-redraw2",
     "name": "강판 타격자 · 철판 들어 올리기 (재제작 2차)",
     "asset_type": "body",
     "priority": "A",
@@ -67918,11 +67918,11 @@
         "description": "기존 194 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
       }
     ],
-    "prompt": "prompts/935-plate-striker-idle-redraw2.txt",
+    "prompt": "prompts/964-plate-striker-idle-redraw2.txt",
     "status": "미제작"
   },
   {
-    "id": "936-gate-marshal-idle-redraw2",
+    "id": "965-gate-marshal-idle-redraw2",
     "name": "성문 원수 · 중갑 발걸음 (재제작 2차)",
     "asset_type": "body",
     "priority": "A",
@@ -67961,11 +67961,11 @@
         "description": "기존 190 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
       }
     ],
-    "prompt": "prompts/936-gate-marshal-idle-redraw2.txt",
+    "prompt": "prompts/965-gate-marshal-idle-redraw2.txt",
     "status": "미제작"
   },
   {
-    "id": "937-duelist-walk-redraw2",
+    "id": "966-duelist-walk-redraw2",
     "name": "거울 결투가 · 걷기 루프 (재제작 2차)",
     "asset_type": "body",
     "priority": "A",
@@ -68008,11 +68008,11 @@
         "description": "기존 724 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
       }
     ],
-    "prompt": "prompts/937-duelist-walk-redraw2.txt",
+    "prompt": "prompts/966-duelist-walk-redraw2.txt",
     "status": "미제작"
   },
   {
-    "id": "938-gardener-walk-redraw2",
+    "id": "967-gardener-walk-redraw2",
     "name": "가시덩굴 정원사 · 걷기 루프 (재제작 2차)",
     "asset_type": "body",
     "priority": "A",
@@ -68055,11 +68055,11 @@
         "description": "기존 771 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
       }
     ],
-    "prompt": "prompts/938-gardener-walk-redraw2.txt",
+    "prompt": "prompts/967-gardener-walk-redraw2.txt",
     "status": "미제작"
   },
   {
-    "id": "939-clock-judge-walk-redraw2",
+    "id": "968-clock-judge-walk-redraw2",
     "name": "시계탑 대심판관 · 정면 걷기 루프 (재제작 2차)",
     "asset_type": "body",
     "priority": "A",
@@ -68102,11 +68102,11 @@
         "description": "기존 725 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
       }
     ],
-    "prompt": "prompts/939-clock-judge-walk-redraw2.txt",
+    "prompt": "prompts/968-clock-judge-walk-redraw2.txt",
     "status": "미제작"
   },
   {
-    "id": "940-echo-drummer-walk-redraw2",
+    "id": "969-echo-drummer-walk-redraw2",
     "name": "메아리 북지기 · 걷기 루프 (재제작 2차)",
     "asset_type": "body",
     "priority": "A",
@@ -68149,11 +68149,11 @@
         "description": "기존 794 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
       }
     ],
-    "prompt": "prompts/940-echo-drummer-walk-redraw2.txt",
+    "prompt": "prompts/969-echo-drummer-walk-redraw2.txt",
     "status": "미제작"
   },
   {
-    "id": "941-valve-knight-walk-redraw2",
+    "id": "970-valve-knight-walk-redraw2",
     "name": "증기 밸브 기사 · 걷기 루프 (재제작 2차)",
     "asset_type": "body",
     "priority": "A",
@@ -68196,7 +68196,7 @@
         "description": "기존 773 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
       }
     ],
-    "prompt": "prompts/941-valve-knight-walk-redraw2.txt",
+    "prompt": "prompts/970-valve-knight-walk-redraw2.txt",
     "status": "미제작"
   },
   {
