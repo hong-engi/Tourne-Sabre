@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 // 계약판 장식 캔버스: 룬 문자 고리와 봉인 사슬. 무대 640×640 좌표를 2칸당 1픽셀(320×320)로 그린다.
 const STAGE = 640;
@@ -154,7 +154,42 @@ function addChain(cells, x1, y1, x2, y2) {
 }
 
 // 봉인 사슬: 핵에서 각 인장 가장자리까지 어둡게 뻗고, 핵만 X자로 감는다. 배경 쪽으로 누른 단색 회색.
+// 핵(156px)과 인장(72px)은 CSS 픽셀 고정에 화면별 scale이 붙고 무대는 화면 크기를 따라가므로,
+// 실제 그려진 크기를 무대 좌표로 바꿔(fit) 사슬 길이를 육각형 가장자리에 맞춘다.
 const CORE_HEX_R = 78;
+const SOCKET_HEX_R = 36;
+
+function cssScale(el) {
+  if (!el) return 1;
+  const v = parseFloat(window.getComputedStyle(el).scale);
+  return Number.isFinite(v) && v > 0 ? v : 1;
+}
+
+function useStageFit(ref) {
+  const [fit, setFit] = useState({ core: 1, socket: 1 });
+  useEffect(() => {
+    const canvas = ref.current;
+    const stage = canvas && canvas.parentElement;
+    if (!stage) return undefined;
+    const measure = () => {
+      const px = canvas.clientWidth;
+      if (!px) return;
+      const perUnit = STAGE / px;
+      const core = Math.round(cssScale(stage.querySelector('.contract-core')) * perUnit * 100) / 100;
+      const socket = Math.round(cssScale(stage.querySelector('.contract-socket-anchor')) * perUnit * 100) / 100;
+      setFit(prev => (prev.core === core && prev.socket === socket ? prev : { core, socket }));
+    };
+    measure();
+    if (typeof ResizeObserver === 'undefined') {
+      window.addEventListener('resize', measure);
+      return () => window.removeEventListener('resize', measure);
+    }
+    const observer = new ResizeObserver(measure);
+    observer.observe(canvas);
+    return () => observer.disconnect();
+  }, [ref]);
+  return fit;
+}
 
 export function PixelSealChains({ center, sockets }) {
   // 핵을 감는 사슬 3줄: 서로 약 60° 간격에 무작위로 흔든 각도. 마운트마다 한 번만 정한다.
@@ -162,25 +197,31 @@ export function PixelSealChains({ center, sockets }) {
     const base = Math.random() * Math.PI;
     return [0, 1, 2].map(i => base + (i * Math.PI) / 3 + (Math.random() - 0.5) * 0.4);
   }, []);
+  const fitRef = useRef(null);
+  const fit = useStageFit(fitRef);
   const ref = useCanvasDraw(ctx => {
     const spokes = {};
     const core = {};
     const cx = center[0], cy = center[1];
+    const coreR = CORE_HEX_R * fit.core, socketR = SOCKET_HEX_R * fit.socket;
     sockets.forEach(s => {
       const dx = s.x - cx, dy = s.y - cy;
       const d = Math.hypot(dx, dy);
-      addChain(spokes, cx + (dx / d) * 80, cy + (dy / d) * 80, cx + (dx / d) * (d - 40), cy + (dy / d) * (d - 40));
+      const from = coreR + 2, to = d - socketR - 4;
+      if (to <= from) return;
+      addChain(spokes, cx + (dx / d) * from, cy + (dy / d) * from, cx + (dx / d) * to, cy + (dy / d) * to);
     });
-    // 핵 육각형(꼭짓점이 위아래, 외접 반지름 78)의 가장자리까지 뻗는다. 변이 중앙에서 먼 만큼 길이가 달라진다.
+    // 핵 육각형(꼭짓점이 위아래)의 가장자리까지 뻗는다. 변이 중앙에서 먼 만큼 길이가 달라진다.
     coreAngles.forEach(a => {
       const delta = ((((a + Math.PI / 6) % (Math.PI / 3)) + Math.PI / 3) % (Math.PI / 3)) - Math.PI / 6;
-      const r = (CORE_HEX_R * Math.cos(Math.PI / 6)) / Math.cos(delta) + 6;
+      const r = (coreR * Math.cos(Math.PI / 6)) / Math.cos(delta) + 6 * fit.core;
       addChain(core, cx - Math.cos(a) * r, cy - Math.sin(a) * r, cx + Math.cos(a) * r, cy + Math.sin(a) * r);
     });
     paintCells(ctx, spokes, ['#2c3135', '#3a4044', '#4b5257'], '#0b0f12');
     paintCells(ctx, core, ['#454c51', '#5c6469', '#7b8388'], '#0b0f12');
-  }, 'chains');
-  return <canvas ref={ref} className="contract-sigil-canvas contract-chains" width={CELLS} height={CELLS} aria-hidden="true" />;
+  }, `chains:${fit.core}:${fit.socket}`);
+  const setRefs = el => { ref.current = el; fitRef.current = el; };
+  return <canvas ref={setRefs} className="contract-sigil-canvas contract-chains" width={CELLS} height={CELLS} aria-hidden="true" />;
 }
 
 // 모서리 장식(액자): 왼쪽 위 기준으로 그리고, CSS로 뒤집어 네 모서리에 둔다. 96×96칸.
