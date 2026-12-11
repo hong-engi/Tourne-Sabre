@@ -120,10 +120,10 @@ function drawBetray(ctx,x,y,tx,ty,elapsed,seed,reduced){
   ctx.restore();
 }
 // 포탑 관문: a collapsing ring where the knight entered and an opening ring where it exits.
-function drawTurretGate(ctx,x,y,tx,ty,elapsed,reduced){
+function drawTurretGate(ctx,x,y,tx,ty,elapsed,reduced,reach=56){
   const t=elapsed/GATE_MS,fade=1-t,hero=AOE_HERO.join(',');
   ctx.save();
-  circle(ctx,x,y,56*(1-t*.8),null,`rgba(${hero},${fade})`,4*fade+1);
+  circle(ctx,x,y,reach*(1-t*.8),null,`rgba(${hero},${fade})`,4*fade+1);
   circle(ctx,x,y,30*(1-t),`rgba(${hero},${.25*fade})`);
   const k=Math.min(1,t/.4);
   if(t<.15)circle(ctx,tx,ty,28*(1+t*3),`rgba(255,255,255,${.8*(1-t/.15)})`);
@@ -574,7 +574,7 @@ function drawFeedback(ctx,camera,width,height,time,reduced,slamPalette){
       ctx.save();ctx.globalAlpha=1;drawAoeAbsorb(ctx,x,y,width/2+anchor.x-camera.x,height/2+anchor.y-camera.y,fx.r||60,elapsed/AOE_ABSORB_MS,fx.seed,reduced);ctx.restore();
     }
     if(fx.type==='betray'&&elapsed<BETRAY_MS){ctx.save();ctx.globalAlpha=1;drawBetray(ctx,x,y,width/2+(fx.toX??fx.x)-camera.x,height/2+(fx.toY??fx.y)-camera.y,elapsed,fx.seed||0,reduced);ctx.restore();}
-    if(fx.type==='turretGate'&&elapsed<GATE_MS){ctx.save();ctx.globalAlpha=1;drawTurretGate(ctx,x,y,width/2+(fx.toX??fx.x)-camera.x,height/2+(fx.toY??fx.y)-camera.y,elapsed,reduced);ctx.restore();}
+    if(fx.type==='turretGate'&&elapsed<GATE_MS){ctx.save();ctx.globalAlpha=1;drawTurretGate(ctx,x,y,width/2+(fx.toX??fx.x)-camera.x,height/2+(fx.toY??fx.y)-camera.y,elapsed,reduced,fx.r);ctx.restore();}
     if(fx.type==='aoeRelease'&&elapsed<AOE_RELEASE_MS){ctx.save();ctx.globalAlpha=1;drawAoeRelease(ctx,x,y,fx.r||60,elapsed,fx.seed,reduced);ctx.restore();}
     const deflect=fx.type==='deflect'&&elapsed<effectArt.deflectImpact.duration
       &&paintProcessedEffect(ctx,'deflectImpact',x,y,46,elapsed,{angle:fx.seed,reduced});
@@ -655,7 +655,7 @@ function drawFeedback(ctx,camera,width,height,time,reduced,slamPalette){
     if(!reduced){
       if(['level','shockwave','shield'].includes(fx.type)&&!(fx.bladeContact&&fx.type==='shield')){
         const duration=fx.type==='shockwave'?450:650;
-        if(elapsed<duration){const t=elapsed/duration;circle(ctx,x,y,12+t*(fx.type==='shockwave'?110:fx.type==='level'?140:60),null,color,3*(1-t)+.5);}
+        if(elapsed<duration){const t=elapsed/duration;circle(ctx,x,y,12+t*(fx.type==='shockwave'?Math.max(12,(fx.r||122))-12:fx.type==='level'?140:60),null,color,3*(1-t)+.5);}
       }
       if(fx.type==='exhaust'&&elapsed<EXHAUST_FX_MS){
         const t=elapsed/EXHAUST_FX_MS,fade=1-t;

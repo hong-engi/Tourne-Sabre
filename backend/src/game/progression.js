@@ -228,7 +228,8 @@ function ensureOfferSync(id) {
   }
   if (goldUp && !offer.skillOnly) p.fateUsed = true;
   p.augmentOffer = offer;
-  if (!offer.skillOnly) p[pityKey] = rules.nextPity(p[pityKey], offer.tier, p.meta);
+  // 시너지 집중 대기 제안은 등급이 아직 없다. 천장은 시너지를 고른 뒤 실제 등급으로 한 번만 센다.
+  if (!offer.skillOnly && !offer.synergyFocusPending) p[pityKey] = rules.nextPity(p[pityKey], offer.tier, p.meta);
   return p;
 }
 

@@ -196,7 +196,7 @@ const methods={
           const land={x:clampTo(to.x+m.dx*(reach+10),lim),y:clampTo(to.y+m.dy*(reach+10),lim)};
           sk.icd.turretGate=now+v.intervalMs;to.gateArmed=false;from.gateArmed=false;
           zone(this,id,'turretGate',from.x,from.y,now,base(),{look:'turretWarp',shape:'line',angle:Math.atan2(to.y-from.y,to.x-from.x),len:d,w:v.width,power:v.power,once:true,tag:'turretWarp'});
-          this.reward(id).hits.push({id:`gate-${++this.sequence}`,x:from.x,y:from.y,toX:land.x,toY:land.y,damage:0,burst:'turretGate'});
+          this.reward(id).hits.push({id:`gate-${++this.sequence}`,x:from.x,y:from.y,toX:land.x,toY:land.y,damage:0,burst:'turretGate',r:reach});
           this.playerCorrections.push({id,dx:land.x-p.x,dy:land.y-p.y,dvx:0,dvy:0});
         }
       }

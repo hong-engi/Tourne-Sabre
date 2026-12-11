@@ -623,7 +623,7 @@ function install(EnemyArena, ctx) {
         const rad=Math.round(V.corpseBomb.radius*rScale);
         const amount=Math.round(stats(killer.lv||1,killer.augments,killer.difficulty,killer.mode==='pvp').damage*mod.damageScale*mod.corpseBomb*boost*dScale);
         if (r) r.hits.push({id:e.id,x:e.x,y:e.y,damage:0,burst:'corpseBlast',r:rad});
-        for (const other of this.enemies) if (other!==e && other.hp>0 && Math.hypot(other.x-e.x,other.y-e.y)<rad) {
+        for (const other of this.enemies) if (other!==e && other.hp>0 && Math.hypot(other.x-e.x,other.y-e.y)<rad+(other.r||0)) {
           this.damageEnemy(other,amount,credit,{flags:{shock:true,aug:'corpse'}},now);
           if (demo>=4&&other.hp>0) this.applyDemoHit(other,{owner:credit},mod,now);
         }
@@ -1310,7 +1310,7 @@ function install(EnemyArena, ctx) {
         if (caster && mod.quake && skill.giant && tip) {
           this.reward(id).hits.push({id:e.id,x:at.x,y:at.y,r:V.quake.radius,damage:0,burst:'quake'});
           this.enemies.forEach(other=>{
-            if (other.id!==e.id && other.hp>0 && Math.hypot(other.x-at.x,other.y-at.y)<V.quake.radius) this.damageEnemy(other,Math.round(base*V.quake.power),id,{flags:{shock:true}},now);
+            if (other.id!==e.id && other.hp>0 && Math.hypot(other.x-at.x,other.y-at.y)<V.quake.radius+(other.r||0)) this.damageEnemy(other,Math.round(base*V.quake.power),id,{flags:{shock:true}},now);
           });
         }
         if (solid&&mod.own.wallRebound&&e.hp>0&&invMass>0) this.batch22Rebound(e,pushX,pushY);

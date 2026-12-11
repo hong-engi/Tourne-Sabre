@@ -105,7 +105,7 @@ const methods=({QWER,SPELL_IDS,H,near,wardOn})=>({
       e.staggerUntil=Math.max(e.staggerUntil||0,now+300);
     }
     sk.cdRushUntil=now+v.durationMs;sk.flags.warLord=v.durationMs;
-    this.reward(id).hits.push({id:`lv-${++this.sequence}`,x:p.x,y:p.y,damage:0,shockwave:true});
+    this.reward(id).hits.push({id:`lv-${++this.sequence}`,x:p.x,y:p.y,damage:0,shockwave:true,r:v.radius});
   },
   // 반동 회전: shoving an enemy flips the blade's turning direction.
   recoilSpin(state,now){

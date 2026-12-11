@@ -1135,7 +1135,7 @@ function pickSynergyFocusChoices(owned,loadout,meta,random) {
   const groups=[activeSyns,ownedSyns,otherSyns];
   for (let g=0;g<groups.length;g++) {
     const pool=groups[g];
-    while (picks.length<3&&pool.length) {
+    while (picks.length<((meta&&meta.synergyChoiceCount)||3)&&pool.length) {
       picks.push(pool.splice(Math.floor(random()*pool.length),1)[0]);
     }
   }
@@ -1179,8 +1179,8 @@ function rollOffer(owned,random=Math.random,loadout,pity,level=0,boss=false,gold
   let tierSurged=false;
   if (meta&&meta.enabled&&meta.offerSurgeChance>0&&random()<meta.offerSurgeChance) {
     const tierIds=TIERS.map(t=>t.id);
-    const lockTrans=transcendentLocked(meta,owned,loadout);
-    const maxIdx=lockTrans?tierIds.indexOf('prismatic'):tierIds.length-1;
+    // 운명의 가호는 자수정까지만 올린다. 초월은 일반 등급 굴림으로만 나온다.
+    const maxIdx=tierIds.indexOf('prismatic');
     const curIdx=tierIds.indexOf(tier);
     if (curIdx>=0&&curIdx<maxIdx) {tier=tierIds[curIdx+1];tierSurged=true;}
   }
@@ -1261,9 +1261,10 @@ function rerollOffer(owned,offer,index,random=Math.random,loadout,metaArg) {
   const hasLucky=(owned||[]).includes('luckyReroll'),metaUp=meta&&meta.enabled?meta.rerollUpgradeChance||0:0;
   if ((hasLucky||metaUp>0)&&!String(previous).startsWith(LEARN_PREFIX)&&!acquisitions[previous]) {
     const idxTier=tierIds.indexOf(baseTier);
-    const luck=modifiers(owned).luck||0;
+    // 증강 운과 성흔(운명의 가호) 운을 함께 반영한다.
+    const luck=(modifiers(owned).luck||0)+(meta&&meta.enabled?meta.luck||0:0);
     const baseChance=(hasLucky?AUGMENT_VALS.luckyReroll.upgradeChance:0)+metaUp;
-    const chance=Math.min(0.95,baseChance*(1+luck));
+    const chance=Math.min((meta&&meta.enabled&&meta.rerollUpgradeMax)||0.95,baseChance*(1+luck));
     if (idxTier>=0&&idxTier<maxTierIdx&&random()<chance) {
       cardTier=tierIds[idxTier+1];
       upgraded=true;
