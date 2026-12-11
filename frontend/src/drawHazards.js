@@ -965,10 +965,12 @@ function isActiveFireTrail(h,elapsed){
 }
 // 다른 장판(4px)보다 두 배 촘촘하게 쪼개 냉기 자국의 결을 곱게 보인다.
 const FROST_CELL=2;
+// 흰 테두리 → 옅은 하늘색 안쪽 띠 → 바닥이 비치는 흰 서리 → 각진 얼음 금.
 const FROST_TIERS=[
-  {max:3,color:'rgba(224,247,255,.9)'},
-  {max:9,color:'rgba(115,199,242,.75)'},
-  {max:1e9,color:'rgba(71,148,217,.65)'},
+  {max:2.5,color:'rgba(246,252,255,.95)'},
+  {max:7,color:'rgba(178,226,247,.72)'},
+  {max:1e9,color:'rgba(216,243,255,.6)'},
+  {color:'rgba(255,255,255,.88)'},
 ];
 function frostNoise(gx,gy){
   let n=(Math.imul(gx,374761393)+Math.imul(gy,668265263))|0;
@@ -976,6 +978,22 @@ function frostNoise(gx,gy){
   return ((n^(n>>>16))>>>0)/4294967296;
 }
 // 칸마다 따로 튀는 잡점 대신 4칸 간격 값을 부드럽게 이어 가장자리가 덩어리째 굽이치게 한다.
+// 12칸 구역마다 얼음 결정 금 하나: 긴 금 한 줄과 가운데에서 비스듬히 갈라지는 짧은 가지 하나.
+const FROST_DIRS=[[1,0],[0,1],[.7071,.7071],[.7071,-.7071]];
+function onFrostSegment(dx,dy,dir,len){
+  const along=dx*dir[0]+dy*dir[1];
+  return Math.abs(dx*dir[1]-dy*dir[0])<.55&&along>-len&&along<len;
+}
+function frostCrack(gx,gy){
+  const bx=Math.floor(gx/12),by=Math.floor(gy/12);
+  if(frostNoise(bx+7,by-3)<.45)return false;
+  const k=Math.floor(frostNoise(bx-5,by+9)*4);
+  const cx=bx*12+3+frostNoise(bx+3,by+3)*6,cy=by*12+3+frostNoise(bx-3,by+5)*6;
+  const dx=gx+.5-cx,dy=gy+.5-cy;
+  if(onFrostSegment(dx,dy,FROST_DIRS[k],2.5+frostNoise(bx+11,by)*2))return true;
+  const b=FROST_DIRS[(k+(frostNoise(bx,by+13)<.5?2:3))%4],side=frostNoise(bx+17,by)<.5?-1:1;
+  return onFrostSegment(dx-b[0]*1.6*side,dy-b[1]*1.6*side,b,1.6);
+}
 function frostSmooth(gx,gy){
   const x=gx/4,y=gy/4,x0=Math.floor(x),y0=Math.floor(y);
   let fx=x-x0,fy=y-y0;fx=fx*fx*(3-2*fx);fy=fy*fy*(3-2*fy);
@@ -1042,8 +1060,7 @@ function drawFrostTrail(ctx,hazards,size,viewX,viewY,elapsed){
     const near=(keep.has(key+65536)?1:0)+(keep.has(key-65536)?1:0)+(keep.has(key+1)?1:0)+(keep.has(key-1)?1:0);
     if(near<2)return;
     const gy=((key%65536)+65536+32768)%65536-32768,gx=(key-gy)/65536;
-    // 안쪽에는 큰 얼음 결만 한 단 밝게 둔다.
-    tiers.set(key,frost<FROST_TIERS[0].max?0:frost<FROST_TIERS[1].max||frostSmooth((gx+101)/2,(gy+37)/2)>.74?1:2);
+    tiers.set(key,frost<FROST_TIERS[0].max?0:frost<FROST_TIERS[1].max?1:frostCrack(gx,gy)?3:2);
   });
   // 같은 단이 가로로 이어진 칸은 사각형 하나로 묶어 그리는 수를 줄인다.
   const paths=FROST_TIERS.map(()=>null);
