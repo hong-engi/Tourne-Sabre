@@ -17,7 +17,7 @@ const CODE_FILE = /\.(jsx?|cjs|mjs|tsx?|css|py|sh)$/i;
 const CODE_DIR = /(^|\/)(frontend|backend|tools|scripts)(\/|$)/;
 const NOT_CODE = /(^|\/)(docs|output|logs|node_modules|scratchpad)(\/|$)|\.(md|jsonl?|log|txt)$/i;
 
-const ASK = `Search at most ${MAX_FILES} code files by name, or ask Agent(subagent_type: "explorer") for file:line + a one-line summary, wait for its report, then Read only those lines with offset/limit.`;
+const ASK = `If the whole request needs at most ${MAX_FILES} code files, search those by name. Otherwise do not split this into smaller calls: ask Agent(subagent_type: "explorer") for file:line + a one-line summary, wait for its report, then Read only those lines with offset/limit.`;
 const READ = 'Use Read with offset/limit.';
 const WAIT = 'An explorer is still running. Do not read or search code until its report arrives: do work that needs no code, or end the turn; you are resumed automatically. Do not poll.';
 
