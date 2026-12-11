@@ -386,7 +386,6 @@ function drawHazardArt(ctx,h,reduced){
   if(h.art==='gatekeeperSlam'||h.art==='gatekeeperCrack'){
     const opts={left:h.left,reduced};
     if(h.art==='gatekeeperSlam'){
-      circle(ctx,0,0,h.r,'#80b6d51c','#9ac7dd',2.5);
       const age=-h.armIn,frame=hazardEffectFrame(h.art,effectArt.gatekeeperSlam,age,opts);
       paintProcessedEffect(ctx,'gatekeeperSlam',0,0,h.r*2,age,{...opts,frame});
     }else{
@@ -404,10 +403,8 @@ function drawHazardArt(ctx,h,reduced){
     return drawLineBandSprite(ctx,key,h,frame,frames,fade);
   }
   ctx.save();ctx.globalAlpha=fade;
-  hazardShape(ctx,h,0);
-  ctx.fillStyle=trap?'#829b3026':bog?'#791e302f':fire?'#ff78223d':rhythm?'#825ba04d':'#ab5c272c';ctx.fill();
-  ctx.strokeStyle=trap?'#d0e77ab8':bog?'#ee8798a8':fire?'#ffd09bc9':rhythm?'#e4bcf2be':'#f0c385be';ctx.lineWidth=bog?1:1.5;ctx.stroke();
-  if(trap)ctx.clip();
+  // 스프라이트만 그린다. 범위 원·테두리를 덧그리던 것은 뺐다(함정은 원 안으로만 자른다).
+  if(trap){hazardShape(ctx,h,0);ctx.clip();}
   ctx.rotate(h.angle||0);
   if(bog)ctx.filter='grayscale(1) sepia(1) saturate(4) hue-rotate(302deg) brightness(1.45)';
   if(trap){
@@ -582,11 +579,7 @@ function drawBossHazardEffect(ctx,h,tint,reduced,sharedEdge){
     const alpha=Math.min(1,(h.left??220)/(meta?.fadeMs||220));
     return drawLineBandSprite(ctx,key,h,frame,frames,alpha);
   }
-  hazardShape(ctx,h,0);
-  ctx.fillStyle=`rgba(${tint},${h.harmful?.12:.05})`;ctx.fill();
-  if(!sharedEdge){
-    ctx.strokeStyle=`rgba(${tint},${h.harmful?.9:.45})`;ctx.lineWidth=h.harmful?2:1.2;ctx.stroke();
-  }
+  // 스프라이트가 범위를 그리므로 같은 자리에 색 원·테두리를 덧그리지 않는다.
   // A valveSteam puff can be a circle hazard with no length/spread; it falls through to the generic circle art.
   if(key==='magnetPull'||(key==='valveSteam'&&h.kind!=='circle')){
     const width=h.length*1.08, offset=width*(.5-3/96);
@@ -631,7 +624,9 @@ function drawBossHazardEffect(ctx,h,tint,reduced,sharedEdge){
     for(const turn of [0,Math.PI/2])paintProcessedEffect(ctx,key,0,0,h.r*2.1,age,{...opts,angle:angle+turn});
   }else{
     const frame=hazardEffectFrame(key,effectArt[key],age,opts);
-    paintProcessedEffect(ctx,key,0,0,h.r*2.15,age,{...opts,frame});
+    // 고리 위험(해골 충격파)은 r가 없으므로 지금 퍼진 반지름으로 크기를 잡는다.
+    const size=h.kind==='ring'?(ringRadius(h,age,h.left+age)+(h.band||0)/2)*2:h.r*2.15;
+    paintProcessedEffect(ctx,key,0,0,size,age,{...opts,frame});
   }
   return true;
 }
@@ -959,8 +954,11 @@ const FIRE_TRAIL_PALETTES={
   rift:['rgba(8,66,72,.52)','rgba(14,108,116,.8)','rgba(20,170,178,.88)','rgba(70,228,232,.93)','rgba(214,255,252,.96)'],
 };
 // 피해를 주는 냉기 자국(냉기 도롱뇽)은 가장자리를 깎지 않는 화염 자국 쪽에서 그린다.
+// 냉기 변종 자국, 서리 달팽이의 얼음길·냉기 원, 소라게의 냉기 장판은 모두 같은 픽셀 서리 무늬로 그린다.
 function isActiveFrostTrail(h,elapsed){
-  return h.trail&&h.style==='frost'&&h.kind==='circle'&&(!h.harmful||h.effect==='slow')&&h.armIn<=elapsed;
+  if(h.style!=='frost'||h.armIn>elapsed)return false;
+  if(h.kind==='circle')return h.trail?(!h.harmful||h.effect==='slow'):h.effect==='slow';
+  return h.kind==='line'&&h.effect==='slow'&&!h.arrow;
 }
 function isActiveFireTrail(h,elapsed){
   return h.trail&&h.harmful&&h.kind==='circle'&&!!FIRE_TRAIL_PALETTES[h.style]&&h.armIn<=elapsed&&!isActiveFrostTrail(h,elapsed);
@@ -994,15 +992,34 @@ function stampTrailCircle(mask,h,elapsed,cell,fadeMs){
     }
   }
 }
+// 띠 모양: 가운데 줄 1, 양옆 가장자리 0. 끝은 띠 폭의 절반만큼 둥글게 줄어든다.
+function stampTrailLine(mask,h,elapsed,cell,fadeMs){
+  const fade=Math.min(1,(h.left-elapsed)/fadeMs),half=h.width/2;
+  const ux=Math.cos(h.angle||0),uy=Math.sin(h.angle||0),ex=h.x+ux*h.length,ey=h.y+uy*h.length;
+  const g0x=Math.floor((Math.min(h.x,ex)-half)/cell),g1x=Math.floor((Math.max(h.x,ex)+half)/cell);
+  const g0y=Math.floor((Math.min(h.y,ey)-half)/cell),g1y=Math.floor((Math.max(h.y,ey)+half)/cell);
+  for(let gy=g0y;gy<=g1y;gy++){
+    for(let gx=g0x;gx<=g1x;gx++){
+      const px=(gx+.5)*cell-h.x,py=(gy+.5)*cell-h.y;
+      const t=Math.max(0,Math.min(h.length,px*ux+py*uy));
+      const d=Math.hypot(px-ux*t,py-uy*t);
+      const v=(1-d/half)*fade;
+      if(v<=0)continue;
+      const key=gx*65536+gy;
+      if(v>(mask.get(key)||0))mask.set(key,v);
+    }
+  }
+}
 // 모은 값에서 노이즈를 빼 임계값으로 자른다.
 function drawFrostTrail(ctx,hazards,size,viewX,viewY,elapsed){
   let mask;
   for(const h of hazards){
     if(!isActiveFrostTrail(h,elapsed)||h.showIn>elapsed||h.left<elapsed)continue;
-    const x=viewX+h.x,y=viewY+h.y,r=h.r;
+    const r=h.kind==='line'?h.length+h.width:h.r,x=viewX+h.x,y=viewY+h.y;
     if(x+r<0||x-r>size.width||y+r<0||y-r>size.height)continue;
     if(!mask)mask=new Map();
-    stampTrailCircle(mask,h,elapsed,FROST_CELL,700);
+    if(h.kind==='line')stampTrailLine(mask,h,elapsed,FROST_CELL,700);
+    else stampTrailCircle(mask,h,elapsed,FROST_CELL,700);
   }
   if(!mask)return;
   const paths=FROST_TIERS.map(()=>null);

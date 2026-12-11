@@ -1937,12 +1937,15 @@ const AI={
         if (!e.pattern) {
           for (let i=0;i<3;i++) {
             const a=i*TAU/3+A.random(),d=i?110:0;
-            A.addHazard(e,{kind:'circle',x:c.p.x+Math.cos(a)*d,y:c.p.y+Math.sin(a)*d,r:110,angle:a,armAt:now+650,until:now+4650,damage:0,effect:'slow',force:.5,art:'rootBog'});
+            A.addHazard(e,{kind:'circle',x:c.p.x+Math.cos(a)*d,y:c.p.y+Math.sin(a)*d,r:110,angle:a,armAt:now+650,until:now+4650,damage:0,effect:'slow',force:.5,art:'rootBog',fx:'rootcrownBog'});
           }
         } else {
           for (let i=0;i<6;i++) {
             const d=e.r+30+i*68;
-            A.addHazard(e,{kind:'circle',x:e.x+e.aimX*d,y:e.y+e.aimY*d,r:38,angle:e.facing,armAt:now+750+i*130,until:now+900+i*130,damage:dmg(A,e,16,now),root:true,blast:true,art:'rootBurst'});
+            const x=e.x+e.aimX*d,y=e.y+e.aimY*d,arm=now+750+i*130;
+            // 뿌리 왕관과 같은 원형 분출 시트로 그린다(고리 스프라이트 위에 원을 덧그리지 않음).
+            A.addHazard(e,{kind:'circle',x,y,r:38,angle:e.facing,armAt:arm,until:arm+150,damage:dmg(A,e,16,now),root:true,blast:true,art:'rootBurst',fx:'rootPathBurst'});
+            A.addCombatEffect(e,'rootPathBurst',now,420,{x,y,r:38,angle:e.facing,delay:arm-now});
           }
         }
       },
@@ -2214,8 +2217,10 @@ const AI={
         aimAt(e,c);
         for (let i=0;i<T.bursts;i++) {
           const d=T.burstStart+i*T.burstGap,arm=now+T.windup+i*T.burstStep;
-          A.addHazard(e,{kind:'circle',x:e.x+e.aimX*d,y:e.y+e.aimY*d,r:T.burstR,angle:e.facing,armAt:arm,until:arm+T.burstMs,damage:dmg(A,e,T.damage,now),
-            blast:true,art:'rootBurst',hitSlow:{ms:T.slowMs,factor:T.slowFactor}});
+          const x=e.x+e.aimX*d,y=e.y+e.aimY*d;
+          A.addHazard(e,{kind:'circle',x,y,r:T.burstR,angle:e.facing,armAt:arm,until:arm+T.burstMs,damage:dmg(A,e,T.damage,now),
+            blast:true,art:'rootBurst',fx:'rootPathBurst',hitSlow:{ms:T.slowMs,factor:T.slowFactor}});
+          A.addCombatEffect(e,'rootPathBurst',now,420,{x,y,r:T.burstR,angle:e.facing,delay:arm-now});
         }
         // The roots stay in the ground: the burst lane plus a few strands sprawling off in random directions.
         const arm=now+T.windup+T.bursts*T.burstStep;
