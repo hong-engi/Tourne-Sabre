@@ -496,7 +496,7 @@ function drawHitContactShapes(ctx,fx,{age,elapsed,reduced,hurt,target,boss,drawS
     ctx.globalAlpha=reduced?Math.min(1,(1-age)*2):Math.min(1,(BLADE_CONTACT_FLASH_MS-elapsed)/BLADE_CONTACT_FLASH_FADE_MS);
     const bladeHit=!hurt&&fx.type!=='shield';
     drawBladeHitFlash(ctx,{hit:bladeHit?activeSwordEffects().hit:null,critical:bladeHit&&!!fx.crit,
-      progress:Math.min(1,elapsed/BLADE_CONTACT_FLASH_MS),reduced});
+      progress:Math.min(1,elapsed/BLADE_CONTACT_FLASH_MS),reduced,seed:fx.born||0});
   }
   if(!drawShards){ctx.restore();return;}
   const spread=reduced?.45:1-(1-age)**2;

@@ -43,10 +43,12 @@ export const swordSkinEffects = {
   skin_crimson_sovereign: {
     slam: {body: '#9b1742', edge: '#f15c8e', spark: '#ffb1cb'},
     cut: {body: '172,27,75', edge: '255,154,188', shard: '238,75,136', sheetFilter: 'sepia(1) saturate(2.3) hue-rotate(289deg)'},
+    hit: {shape: 'slash', fill: '#e0245e', stroke: '#4a0718', accent: '#ff9abc'},
   },
   skin_astral_eclipse: {
     slam: {body: '#5346ad', edge: '#b1a0fa', spark: '#e3d9ff'},
     cut: {body: '104,86,210', edge: '206,191,255', shard: '169,151,255', sheetFilter: 'sepia(1) saturate(1.9) hue-rotate(215deg)'},
+    hit: {shape: 'crescent', fill: '#e4dcff', stroke: '#3b2f8f', accent: '#fff6c8'},
     ghost: [
       {offset: 0, spread: 1.25, color: '#6151ce', alpha: .21},
       {offset: -.52, spread: .1, color: '#a597ff', alpha: .75},
@@ -57,14 +59,17 @@ export const swordSkinEffects = {
   skin_prism_kaleidoscope: {
     slam: {body: '#663b98', edge: '#b781f2', spark: '#e9d4ff'},
     cut: {body: '125,69,185', edge: '222,186,255', shard: '173,107,235', sheetFilter: 'sepia(1) saturate(2) hue-rotate(232deg)'},
+    hit: {shape: 'shards', stroke: '#2c1a44'},
   },
   skin_hellfire_obsidian: {
     slam: {body: '#1c1216', edge: '#dc2626', spark: '#ff4d4d'},
     cut: {body: '28,16,20', edge: '255,68,68', shard: '185,28,28', sheetFilter: 'sepia(1) saturate(3.2) hue-rotate(316deg) brightness(.72)'},
+    hit: {shape: 'crack', fill: '#140d10', stroke: '#3a0a0a', accent: '#ff4444'},
     ignite: {glow: '#d91e26', embers: ['#1b1115', '#7f1d1d', '#dc2626', '#ff4444'], ignitionEdge: .27},
   },
   skin_gilded_aegis: {
     slam: {body: '#927931', edge: '#f3d77b', spark: '#fff0ba'},
     cut: {body: '192,157,57', edge: '255,233,160', shard: '245,203,92', sheetFilter: 'sepia(1) saturate(2.5) hue-rotate(8deg)'},
+    hit: {shape: 'shield', fill: '#ffe9a8', stroke: '#8a6418', accent: '#b07a1e'},
   },
 };
