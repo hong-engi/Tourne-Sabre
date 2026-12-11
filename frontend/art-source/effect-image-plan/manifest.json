@@ -66738,7 +66738,24 @@
       }
     ],
     "prompt": "prompts/894-slag-warden-walk-redraw.txt",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/894-slag-warden-walk-redraw.png",
+      "preview": "previews/894-slag-warden-walk-redraw.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/894-slag-warden-walk-redraw.png"
+    }
   },
   {
     "id": "895-vent-keeper-walk-redraw",
@@ -66791,7 +66808,24 @@
       }
     ],
     "prompt": "prompts/895-vent-keeper-walk-redraw.txt",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/895-vent-keeper-walk-redraw.png",
+      "preview": "previews/895-vent-keeper-walk-redraw.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/895-vent-keeper-walk-redraw.png"
+    }
   },
   {
     "id": "896-root-binder-walk-redraw",
@@ -66844,7 +66878,24 @@
       }
     ],
     "prompt": "prompts/896-root-binder-walk-redraw.txt",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/896-root-binder-walk-redraw.png",
+      "preview": "previews/896-root-binder-walk-redraw.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/896-root-binder-walk-redraw.png"
+    }
   },
   {
     "id": "897-rubble-guard-walk-redraw",
@@ -66897,7 +66948,24 @@
       }
     ],
     "prompt": "prompts/897-rubble-guard-walk-redraw.txt",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/897-rubble-guard-walk-redraw.png",
+      "preview": "previews/897-rubble-guard-walk-redraw.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/897-rubble-guard-walk-redraw.png"
+    }
   },
   {
     "id": "898-gale-hunter-glide-redraw",

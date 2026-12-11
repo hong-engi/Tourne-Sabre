@@ -3241,7 +3241,7 @@
       "id": "scrapper",
       "name": "고철 포수",
       "tier": "elite",
-      "summary": "기둥과 벽에 3번 튕기는 반사 경로를 예고한 뒤 막기 불가 녹은 고철 탄을 발사하고, 번갈아 양옆으로 갈라져 2번 튕기는 2연발을 쏜다. 튕긴 자리에 용암 웅덩이를 남기며(2연발은 첫 튕김만) 개체당 동시에 3개(둘이 함께면 2개)까지 유지된다",
+      "summary": "기둥과 벽에 5번 튕기는 반사 경로를 예고한 뒤 막기 불가 녹은 고철 탄을 발사하고, 번갈아 양옆으로 갈라져 4번 튕기는 2연발을 쏜다. 튕긴 자리와 탄이 녹아 사라진 자리에 용암 웅덩이를 남기며(2연발은 첫 튕김과 소멸 시) 개체당 동시에 3개(둘이 함께면 2개)까지 유지된다",
       "animation_status": "partial_sheets",
       "sheets": {
         "scrapper": {
@@ -4521,7 +4521,7 @@
           ]
         },
         "slagWardenWalk": {
-          "asset": "frontend/src/assets/pixel/enemies/788-slag-warden-walk.png",
+          "asset": "frontend/src/assets/pixel/enemies/894-slag-warden-walk-redraw.png",
           "frames": 6,
           "duration_ms": 720,
           "mode": "loop",
@@ -4702,7 +4702,7 @@
           ]
         },
         "ventKeeperWalk": {
-          "asset": "frontend/src/assets/pixel/enemies/790-vent-keeper-walk.png",
+          "asset": "frontend/src/assets/pixel/enemies/895-vent-keeper-walk-redraw.png",
           "frames": 6,
           "duration_ms": 720,
           "mode": "loop",
@@ -4890,7 +4890,7 @@
           ]
         },
         "rootBinderWalk": {
-          "asset": "frontend/src/assets/pixel/enemies/792-root-binder-walk.png",
+          "asset": "frontend/src/assets/pixel/enemies/896-root-binder-walk-redraw.png",
           "frames": 6,
           "duration_ms": 720,
           "mode": "loop",
@@ -5886,7 +5886,7 @@
           ]
         },
         "rubbleGuardWalk": {
-          "asset": "frontend/src/assets/pixel/enemies/799-rubble-guard-walk.png",
+          "asset": "frontend/src/assets/pixel/enemies/897-rubble-guard-walk-redraw.png",
           "frames": 6,
           "duration_ms": 720,
           "mode": "loop",
