@@ -58607,5 +58607,482 @@
         432
       ]
     ]
+  },
+  "1107-slam-icon": {
+    "sha256": "59389c438627e40e6332940aa35fe90c6afcde8b32933ff4717887883441b72a",
+    "source_size": [
+      2048,
+      2048
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        2048,
+        2048
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        136,
+        91,
+        1866,
+        1729
+      ]
+    ],
+    "original_name": "1107-slam-icon.png",
+    "received": "2026-12-12"
+  },
+  "1109-needle-rain-icon": {
+    "sha256": "78e1a920962cfd619a38e8f3da825cba7f0e101cb39e28da573ea4b53bfaf39e",
+    "source_size": [
+      2048,
+      2048
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        2048,
+        2048
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        105,
+        105,
+        1943,
+        1680
+      ]
+    ],
+    "original_name": "1109-needle-rain-icon.png",
+    "received": "2026-12-12"
+  },
+  "1110-iaido-icon": {
+    "sha256": "d573933ae4c419f8607a2ed42b38f4edc9011ebf51f281202c2d00674c85156b",
+    "source_size": [
+      960,
+      960
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        960,
+        960
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        21,
+        250,
+        939,
+        647
+      ]
+    ],
+    "original_name": "1110-iaido-icon.png",
+    "received": "2026-12-12"
+  },
+  "1111-saw-throw-icon": {
+    "sha256": "da26d347d0971eebf2ae20db5a02721515c8cb06e85729196fd414c28a520cc3",
+    "source_size": [
+      2048,
+      2048
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        2048,
+        2048
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        162,
+        54,
+        1886,
+        1779
+      ]
+    ],
+    "original_name": "1111-saw-throw-icon.png",
+    "received": "2026-12-12"
+  },
+  "1112-parry-stance-icon": {
+    "sha256": "808d3315e62a83a29cced8676160a039d86535449510dc9a347acca6342807f7",
+    "source_size": [
+      960,
+      960
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        960,
+        960
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        168,
+        72,
+        816,
+        696
+      ]
+    ],
+    "original_name": "1112-parry-stance-icon.png",
+    "received": "2026-12-12"
+  },
+  "1113-sword-wall-icon": {
+    "sha256": "55d3e37e13e743956c372e148b8df6f21abbd6f5e628f84c41a6894a63f14dd4",
+    "source_size": [
+      2048,
+      2048
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        2048,
+        2048
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        369,
+        102,
+        1679,
+        1556
+      ]
+    ],
+    "original_name": "1113-sword-wall-icon.png",
+    "received": "2026-12-12"
+  },
+  "1114-blink-icon": {
+    "sha256": "a30fe643e33e6a7f79390406b444e86de1250e613a137c27992622862b903b45",
+    "source_size": [
+      2048,
+      2048
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        2048,
+        2048
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        46,
+        419,
+        2001,
+        1583
+      ]
+    ],
+    "original_name": "1114-blink-icon.png",
+    "received": "2026-12-12"
+  },
+  "1115-ghost-icon": {
+    "sha256": "60cfa1bc38450654869271bdd7c0c392fc695ad8dd8f582d587100007b01981c",
+    "source_size": [
+      2048,
+      2048
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        2048,
+        2048
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        307,
+        154,
+        1690,
+        1587
+      ]
+    ],
+    "original_name": "1115-ghost-icon.png",
+    "received": "2026-12-12"
+  },
+  "1116-heal-icon": {
+    "sha256": "1e584b59172f3179af8dd2024aeffbe30f169c9d7eed011ecd6eaad865b24f1e",
+    "source_size": [
+      960,
+      960
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        960,
+        960
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        109,
+        44,
+        895,
+        785
+      ]
+    ],
+    "original_name": "1116-heal-icon.png",
+    "received": "2026-12-12"
+  },
+  "1100-reverse-icon": {
+    "sha256": "906711e540d1b238874e603d91db9e019f1cb05d8b4c98e6d4a41e2a6c9fae7b",
+    "source_size": [
+      2048,
+      2048
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        2048,
+        2048
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        287,
+        164,
+        1761,
+        1679
+      ]
+    ]
+  },
+  "1101-giant-icon": {
+    "sha256": "d8b0a0701610f869ebd70d4b79eea10c3bdd67c929c473185c69422e7d6ddb8f",
+    "source_size": [
+      2048,
+      2048
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        2048,
+        2048
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        287,
+        164,
+        1720,
+        1638
+      ]
+    ]
+  },
+  "1102-accel-icon": {
+    "sha256": "460c258ae1def7c85bcfed593850f3eeb77c48ebb1346c66b8d1bad592205294",
+    "source_size": [
+      2048,
+      2048
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        2048,
+        2048
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        213,
+        128,
+        1835,
+        1621
+      ]
+    ]
+  },
+  "1103-thrust-icon": {
+    "sha256": "5cabcaf4058e5edc8433c67924ac73f12aed5ff294535efe73a95378041616c3",
+    "source_size": [
+      2048,
+      2048
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        2048,
+        2048
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        128,
+        85,
+        1920,
+        1664
+      ]
+    ]
+  },
+  "1104-twin-blade-icon": {
+    "sha256": "1e2a4969e36641b06138b58750d0cab345513e0a4a364550f5e8a4684beb5188",
+    "source_size": [
+      2048,
+      2048
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        2048,
+        2048
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        246,
+        123,
+        1802,
+        1557
+      ]
+    ]
+  },
+  "1105-turret-icon": {
+    "sha256": "aa2207a694a8daaa3b6bedde562ef2cdce73a00988934a2094169637c1391a56",
+    "source_size": [
+      2048,
+      2048
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        2048,
+        2048
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        213,
+        85,
+        1792,
+        1579
+      ]
+    ]
+  },
+  "1106-boomerang-icon": {
+    "sha256": "132b6a7bccd377ef8cb713e8e7ed9b6e1b45e72868a52547e752a587273e9311",
+    "source_size": [
+      2048,
+      2048
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        2048,
+        2048
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        256,
+        102,
+        1792,
+        1536
+      ]
+    ]
+  },
+  "1108-cross-scar-icon": {
+    "sha256": "62d03b59d90558ac41d838cddfb79b75f6d963896c90dc8cf197c69c075782db",
+    "source_size": [
+      2048,
+      2048
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        2048,
+        2048
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        341,
+        128,
+        1707,
+        1536
+      ]
+    ]
   }
 }

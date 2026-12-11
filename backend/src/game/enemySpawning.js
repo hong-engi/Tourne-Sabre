@@ -7,10 +7,10 @@ const FIELD_EVENTS=['rush','convoy','blood','ward'];
 const FIELD_EVENT_ENEMIES=['stalker','mite','leech','flea'];
 // 필드 이벤트 수치. 시간은 ms, 거리는 월드 픽셀.
 const FIELD_FX={
-  convoy:{durationMs:12000,speed:125,r:34,escorts:4,escortType:'stalker',hitEveryMs:300,shardsPerHit:1,maxHits:18,rewardShards:6},
-  rush:{durationMs:20000,inner:560,outer:740,goal:[24,30],waves:4,waveEveryMs:3500,variantShare:.6,rewardShards:10,rewardSeals:1,rewardXp:.3},
+  convoy:{durationMs:14000,speed:125,r:34,escorts:4,escortType:'stalker',hitEveryMs:300,shardsPerHit:1,maxHits:18,rewardShards:6},
+  rush:{durationMs:20000,inner:560,outer:740,goal:[20,26],waves:4,waveEveryMs:3500,variantShare:.45,rewardShards:10,rewardSeals:1,rewardXp:.3},
   blood:{durationMs:20000,r:56,holdMs:2000,costPct:.2},
-  ward:{durationMs:25000,r:150,lure:900,holdMs:8000,waves:2,attackersPerWave:7,attackRing:460,dollHpPerPower:180,rewardShards:10,rewardSeals:1},
+  ward:{durationMs:25000,r:150,lure:900,holdMs:8000,waves:2,attackersPerWave:7,attackRing:460,dollHpPerPower:180,rewardShards:12,rewardSeals:1},
 };
 // 검이 도는 고리: 몸에서 검 뿌리까지(inner)와 검 끝까지(outer). 최근 기본 검 자세로 잰다.
 function bladeReach(player){
@@ -118,11 +118,10 @@ function threatScale(level,mode='pvp') {
   // every threat keeps the same real numbers as before. Elites and bosses use
   // the old curves unchanged (elitePower).
   const early=Math.min(n,4),late=Math.max(0,n-4);
-  const ease=Math.max(0,(SCALE_KNEE+1-level)/SCALE_KNEE);
   return {
-    hp:(1+.2*early+.35*late)*(1-.25*ease)/.75,
+    hp:(1+.2*early+.35*late)/.75,
     eliteHp:1+.1*early+.18*late,
-    power:(1+.16*early+.2*late)*(1-.2*ease)/REGULAR_DAMAGE,
+    power:(1+.16*early+.2*late)/REGULAR_DAMAGE,
     elitePower:1+.16*early+.2*late,
     speed,
   };
@@ -151,7 +150,7 @@ const MAX_ENEMIES=34;
 const LOBBY_MAX_ENEMIES=10;
 const LOBBY_SWORD_HP_RATE=.1;
 function spawnPlan(level,players=1,mode='pvp'){
-  if (mode==='pve') return {cap:Math.min(12,6+2*players),interval:1000,pack:1};
+  if (mode==='pve') return {cap:level>=4?Math.min(14,8+2*players):Math.min(12,6+2*players),interval:1000,pack:1};
   const n=Math.max(0,level-1);
   const pack=level<=2?1:level<=6?2:3;
   return {cap:Math.min(MAX_ENEMIES,6+players*2+2*n),interval:1000,pack};
@@ -635,8 +634,37 @@ function install(EnemyArena, ctx) {
     },
     pickType(level,exclude=[]) {
       const banners=this.enemies.filter(o=>o.type==='banner'&&o.hp>0).length;
-      const open=this.normalTypes(level,banners>=bestiary.BANNER_MAX_ALIVE?[...exclude,'banner']:exclude);
-      const weight=type=>type==='banner'?bestiary.BANNER_SPAWN_WEIGHT:1;
+      let open=this.normalTypes(level,banners>=bestiary.BANNER_MAX_ALIVE?[...exclude,'banner']:exclude);
+      const alive={};
+      for (const o of this.enemies) if (o.hp>0) alive[o.type]=(alive[o.type]||0)+1;
+      const cnt=t=>alive[t]||0;
+      const tanks=cnt('shellback')+cnt('rubbleGuard')+cnt('gateMarshal')+cnt('valveKnight');
+      const gemBlock=cnt('shotbug')+cnt('mortarHermit');
+      const allowed=type=>{
+        if (type==='magnet'&&cnt('shroom')>=1) return false;
+        if (type==='shroom'&&cnt('magnet')>=1) return false;
+        if (type==='bell'&&cnt('alchemist')>=1&&cnt('bell')>=1) return false;
+        if (type==='alchemist'&&cnt('bell')>=2) return false;
+        if (type==='mender'&&tanks>=2&&cnt('mender')>=1) return false;
+        if ((type==='shellback'||type==='rubbleGuard'||type==='gateMarshal'||type==='valveKnight')&&cnt('mender')>=2&&tanks>=1) return false;
+        if (type==='gemThief'&&gemBlock>=2) return false;
+        if ((type==='shotbug'||type==='mortarHermit')&&cnt('gemThief')>=1&&gemBlock>=1) return false;
+        if (type==='snail'&&cnt('stormray')>=1&&cnt('snail')>=1) return false;
+        if (type==='stormray'&&cnt('snail')>=2) return false;
+        if (type==='sculptor'&&(cnt('warden')>=1||cnt('crab')>=1)) return false;
+        if (type==='warden'&&(cnt('sculptor')>=1||cnt('crab')>=1)) return false;
+        if (type==='crab'&&(cnt('sculptor')>=1||cnt('warden')>=1)) return false;
+        if (type==='skeleton'&&cnt('banner')>=2&&cnt('skeleton')>=1) return false;
+        if (type==='banner'&&cnt('skeleton')>=2&&cnt('banner')>=1) return false;
+        return true;
+      };
+      const filtered=open.filter(allowed);
+      if (filtered.length) open=filtered;
+      const playerCount=this.players?.size??this.lastPlayers?.length??1;
+      if (this.mode==='pve'&&level!=null&&level>=4&&!exclude.includes('gemThief')&&!open.includes('gemThief')&&cnt('gemThief')<(playerCount>=3?2:1)&&allowed('gemThief')) {
+        open=[...open,'gemThief'];
+      }
+      const weight=type=>type==='banner'?bestiary.BANNER_SPAWN_WEIGHT:type==='gemThief'?0.35:1;
       let roll=this.random()*open.reduce((sum,type)=>sum+weight(type),0);
       for(const type of open){roll-=weight(type);if(roll<0)return type;}
       return open[open.length-1];

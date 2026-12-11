@@ -238,16 +238,28 @@ function drawPixelEmber(ctx, x, y, progress, seed, size) {
   ctx.fillRect(Math.round((x + sway) / size) * size, Math.round((y - step * 10 * size) / size) * size, size, size);
 }
 
+// 플레이어 화상: 얼굴·가슴 중앙은 비우고 망토 끝·어깨 외곽에 비대칭 작은 불꽃을 밀착시킨다.
+const PLAYER_BURN_SLOTS = [
+  {x: -.62, y: .84, ratio: .46, phase: 0, offset: 0, flip: false},
+  {x: .72, y: .12, ratio: .40, phase: .31, offset: 2, flip: true},
+  {x: .58, y: .92, ratio: .42, phase: .62, offset: 1, flip: true},
+  {x: -.68, y: -.14, ratio: .36, phase: .83, offset: 3, flip: false},
+];
+
 export function drawBodyFlames(ctx, radius, time, reduced) {
-  const {frames, pixelSize} = resolveFlameSpec(radius, 1.05);
   ctx.save();
-  for (const side of [-1, 1]) {
-    const x = side * radius * .69, y = radius * .44;
-    drawPixelFlame(ctx, x, y, frames[flameFrame(time, side === 1 ? 2 : 0, reduced)], pixelSize, side === 1);
-    for (let i = 0; i < (reduced ? 1 : 2); i++) {
-      const age = reduced ? .3 : (time / 850 + (side === 1 ? .42 : 0) + i / 2) % 1;
-      drawPixelEmber(ctx, x + side * pixelSize * (i + 3), y - frames[0].height * pixelSize, age, i + side, pixelSize);
-    }
+  const slots = reduced ? PLAYER_BURN_SLOTS.slice(0, 2) : PLAYER_BURN_SLOTS;
+  for (let i = 0; i < slots.length; i++) {
+    const s = slots[i];
+    const cycleT = reduced ? .35 : (time / 1350 + s.phase) % 1;
+    if (!reduced && cycleT > .82) continue;
+    const edgeScale = !reduced && (cycleT < .1 || cycleT > .72) ? .72 : 1;
+    const {frames, pixelSize} = resolveFlameSpec(radius, s.ratio * edgeScale, 1);
+    const x = s.x * radius, y = s.y * radius;
+    drawPixelFlame(ctx, x, y, frames[flameFrame(time, s.offset, reduced)], pixelSize, s.flip);
+    const emberSize = Math.max(1, pixelSize);
+    const age = reduced ? .35 : (time / 780 + s.phase) % 1;
+    drawPixelEmber(ctx, x + (s.x < 0 ? -1 : 1) * emberSize * 1.5, y - frames[0].height * pixelSize * .75, age, i * 1.7, emberSize);
   }
   ctx.restore();
 }

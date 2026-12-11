@@ -159,7 +159,7 @@ Object.entries({
   shellback: shellbackUrl, lancer: lancerUrl, lancerSpear: lancerSpearUrl, flea: fleaUrl,
   banner: bannerUrl, bannerFlag: bannerFlagUrl, hound: houndUrl,
   sickler: sicklerUrl, shroom: shroomUrl, lantern: lanternUrl, leech: leechUrl, bell: bellUrl,
-  mender: menderUrl, brood: broodUrl, thief: thiefUrl, magnet: magnetUrl, seeder: seederUrl,
+  mender: menderUrl, brood: broodUrl, thief: thiefUrl, gemThief: thiefUrl, magnet: magnetUrl, seeder: seederUrl,
   roller: rollerUrl, shotbug: shotbugUrl,
   skeleton: skeletonUrl, skeletonCore: skeletonCoreUrl, salamander: salamanderUrl, sculptor: sculptorUrl, herald: heraldUrl,
   balloon: balloonUrl, snail: snailUrl, masker: maskerUrl, playerDoll: decoyUrl,

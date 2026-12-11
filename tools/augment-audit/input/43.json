@@ -1,17 +1,15 @@
 [
  {
   "id": "mainspring",
-  "name": "태엽",
+  "name": "태엽 감기",
   "tier": "prismatic",
   "requires": "accel",
   "vals": {
    "turnsPerStack": 1,
-   "maxStacks": 3,
-   "extendMs": 1000,
-   "spin": 0.15,
+   "spin": 0.2,
    "cooldownCut": 0.1
   },
-  "text": "'회전 가속'이 꺼진 동안 [text 검이 한 바퀴 돌 때마다 태엽을 감습니다](최대 3개). 회전 가속을 쓰면 [text 태엽당 1초 더 지속되고] 검이 [spin 15%] 빨리 돕니다.\n[cd -10%]"
+  "text": "'회전 가속'이 꺼진 동안 [text 검이 한 바퀴 돌 때마다 태엽이 감깁니다]. 회전 가속을 쓰면 감긴 태엽이 풀리며 [text 태엽당 검 회전이] [spin 20%] 더 빨라집니다.\n[cd -10%]"
  },
  {
   "id": "whirlwindSaw",

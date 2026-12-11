@@ -364,6 +364,64 @@ function blade(ctx,p,time,reduced,paintOverride,currentOverride,own=false,zones)
   }
   if(p.combatState?.tipGlow)paintTip(ctx,angle,radius,drawn.sw_w,height,reduced,paint,type);
   if(own&&type==='sabre'&&!lift&&p.skinTrait?.skin===SWORDSAINT_SKIN)paintBellGauge(ctx,p,angle,radius,drawn.sw_w,height,reduced,paint,type,time);
+  const springStacks=p.combatState?.springStacks||0,springActive=p.combatState?.springActive||0;
+  if((springStacks>0||springActive>0)&&!lift)paintMainspringHilt(ctx,p.id,angle,radius,drawn.sw_w,height,type,springStacks,springActive,time,reduced);
+  else if(springActive<=0)springUnwinds.delete(p.id);
+}
+const springUnwinds=new Map();
+function paintMainspringHilt(ctx,pid,angle,radius,w,h,type,stacks,active,time,reduced){
+  const {hilt}=playerWeaponFrame(type,w,h),hy=hilt-radius;
+  const unwinding=active>0;
+  let burst=0,rot;
+  if(unwinding){
+    if(!springUnwinds.has(pid))springUnwinds.set(pid,time);
+    const elapsed=Math.max(0,time-springUnwinds.get(pid));
+    burst=elapsed<520?1-elapsed/520:0;
+    rot=reduced?0:-elapsed*.022*(1+Math.min(8,active)*.2);
+  }else{
+    springUnwinds.delete(pid);
+    rot=stacks*.9;
+  }
+  const count=unwinding?active:stacks;
+  const turns=1.2+Math.min(6,count)*.3;
+  const maxR=4.2+Math.min(6,count)*.55;
+  ctx.save();
+  ctx.rotate(-angle);
+  ctx.translate(0,hy);
+  if(!reduced&&unwinding){ctx.shadowColor='#5fe3ff';ctx.shadowBlur=7+burst*8;}
+  // Crisp dark backing + ice-blue coil aligned with the player's sword hilt.
+  for(let pass=0;pass<2;pass++){
+    ctx.beginPath();
+    const steps=Math.max(18,Math.round(turns*14));
+    for(let i=0;i<=steps;i++){
+      const f=i/steps,a=rot+f*turns*Math.PI*2,r=1.2+f*(maxR-1.2);
+      const px=Math.cos(a)*r,py=Math.sin(a)*r;
+      if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
+    }
+    ctx.lineCap='round';ctx.lineJoin='round';
+    ctx.lineWidth=pass===0?2.6:1.3;
+    ctx.strokeStyle=pass===0?'#0b1220':unwinding?'#d8f8ff':'#7fe7ff';
+    ctx.stroke();
+  }
+  ctx.fillStyle='#e8fbff';
+  ctx.beginPath();ctx.arc(0,0,1.4,0,Math.PI*2);ctx.fill();
+  const ticks=Math.min(8,count);
+  if(!unwinding&&ticks>0){
+    ctx.fillStyle='#c4f6ff';
+    for(let i=0;i<ticks;i++){
+      const ta=rot+i*(Math.PI*2/ticks),tr=maxR+2;
+      ctx.fillRect(Math.cos(ta)*tr-1,Math.sin(ta)*tr-1,2,2);
+    }
+  }
+  if(!reduced&&unwinding&&burst>0){
+    ctx.strokeStyle=`rgba(158,242,255,${burst.toFixed(3)})`;
+    ctx.lineWidth=1.4;
+    for(let i=0;i<4;i++){
+      const sa=rot+i*(Math.PI/2),r0=maxR+1,r1=maxR+4+(1-burst)*8;
+      ctx.beginPath();ctx.moveTo(Math.cos(sa)*r0,Math.sin(sa)*r0);ctx.lineTo(Math.cos(sa)*r1,Math.sin(sa)*r1);ctx.stroke();
+    }
+  }
+  ctx.restore();
 }
 function paintTip(ctx,angle,radius,w,h,reduced,paint=paintSabre,type='sabre'){
   const {tip,hilt}=playerWeaponFrame(type,w,h),glow=reduced?0:12;
@@ -1277,5 +1335,5 @@ export {
   activeSabreSpriteKey, paintSabre, paintExtendedSabre, drawPlayerBladeBounds,
   drawSpectralKnight, knightBodyKey, knightHurtPose, knightPose,
   drawSummoningSprite, actor, drawHoundBlades, drawDetachedBlades,
-  drawPlayerDeath,
+  drawSwordSaintRibbon, drawPlayerDeath,
 };

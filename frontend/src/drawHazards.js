@@ -10,6 +10,7 @@ import {
   HAZARD_TINT, ELEMENT_TINT, WEAPON_VARIANT_GLOW,
   paintEnemyWeapon, strokeEnemyBladeBounds, withWeaponVariant, drawWeaponVariantFx,
   drawPoisonBubble, drawPoisonFlask, drawPoisonFlaskBurst, variantShard,
+  enemySpriteExtent, enemySheetPose, shouldFlipUpright,
 } from './drawVariants';
 const {effectFrame}=require('./effectAnimation');
 const skillZoneFx=require('./skillZoneFx');
@@ -1244,6 +1245,14 @@ function drawFireTrail(ctx,hazards,size,viewX,viewY,elapsed,time,reduced){
   });
   ctx.restore();
 }
+const WARDEN_WHIP_HANDS=[[8,22],[10,21],[44,35],[48,30],[37,46],[43,40]];
+function wardenHandPoint(e,time,reduced){
+  const drawn=enemySpriteExtent('warden',e.r);
+  const pose=enemySheetPose(e,'warden',time,reduced,map.serverNow(time));
+  const flip=pose?Boolean(pose.flip):shouldFlipUpright(e);
+  const [px,py]=pose?.key==='enemy-sheet:wardenChainWhip'?(WARDEN_WHIP_HANDS[pose.frame]||WARDEN_WHIP_HANDS[3]):[42,41];
+  return {x:e.x+(px-28)/32*drawn*(flip?-1:1),y:e.y+(py-32)/32*drawn};
+}
 function drawHazards(ctx,me,size,time,reduced,source=map.hazards,showBladeHitboxes=false){
   const elapsed=Math.max(0,time-(source.at??time));
   const hazards=source.list||[];
@@ -1261,6 +1270,14 @@ function drawHazards(ctx,me,size,time,reduced,source=map.hazards,showBladeHitbox
     // Attached attacks use the drawn body position, which is smoother than the snapshot position.
     const anchor=h.anchorId!=null&&drawState.renderEnemies.find(e=>e.id===h.anchorId);
     if(anchor){h.x=anchor.x;h.y=anchor.y;}
+    if(h.style==='chain'&&h.kind==='line'&&h.endId!=null){
+      const endOwner=drawState.renderEnemies.find(e=>e.id===h.endId);
+      if(endOwner){
+        const hand=wardenHandPoint(endOwner,time,reduced);
+        const dx=hand.x-h.x,dy=hand.y-h.y;
+        h.angle=Math.atan2(dy,dx);h.length=Math.hypot(dx,dy);
+      }
+    }
     const x=viewX+h.x,y=viewY+h.y;
     const reach=(h.length||0)+(h.r||0)+Math.max(h.from||0,h.to||0)+(h.width||0)+(h.band||0)+60;
     if(x<-reach||x>size.width+reach||y<-reach||y>size.height+reach)continue;

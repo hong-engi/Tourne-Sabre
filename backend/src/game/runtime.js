@@ -57,7 +57,7 @@ function reset() {
 
 // The swing runs on a copy (packet position and poses), so carry back what its
 // hit and kill hooks wrote onto the player: kill-driven stacks, timers and direct heals.
-const KEPT_ON_ATTACK = ['smallWinStacks', 'goldenKills', 'devoured'];
+const KEPT_ON_ATTACK = ['smallWinStacks', 'healVitalGrowthStacks', 'goldenKills', 'devoured'];
 const KEPT_UNTIL_ON_ATTACK = ['invulnerableUntil', 'sleepUntil'];
 function keepAttackWrites(stored, attacker, hpBefore) {
   KEPT_ON_ATTACK.forEach(k => { if (attacker[k] !== stored[k]) stored[k] = attacker[k]; });

@@ -233,10 +233,10 @@
   "vals": {
    "count": 3,
    "spreadDeg": 60,
-   "damageCut": 0.35,
+   "damageCut": 0.3,
    "cooldownCut": 0.1
   },
-  "text": "'부메랑'을 던질 때 [text 3개가 넓은 부채꼴로 날아갑니다]. 부메랑마다 피해가 [damage_minus 35%] 줄어듭니다. 부메랑의 [cd 10%] 감소합니다."
+  "text": "'부메랑'을 던질 때 [text 3개가 넓은 부채꼴로 날아갑니다]. 부메랑마다 피해가 [damage_minus 30%] 줄어듭니다. 부메랑의 [cd 10%] 감소합니다."
  },
  {
   "id": "meteorSlam",
@@ -247,7 +247,7 @@
    "count": 6,
    "power": 0.6,
    "radius": 119,
-   "areaRadius": 780,
+   "areaRadiusScale": 3,
    "staggerMs": 80
   },
   "text": "내려찍으면 [text '내려찍기' 범위의 3배 안에 큰 운석 6개가 차례로 떨어져] [text 각각] [atk 60%] 피해를 줍니다."

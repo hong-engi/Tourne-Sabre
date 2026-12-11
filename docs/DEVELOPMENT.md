@@ -19,6 +19,7 @@
   - 기능을 바꿔 테스트가 깨지면, 위 대상에 속하는 테스트만 새 동작에 맞게 고치고 그 밖의 테스트는 지운다. 실패한 채로 두지 않는다.
 - 프런트는 Jest + React Testing Library를 사용하며 `*.test.js`는 소스 옆에 둔다. 커버리지 기준은 없다. 입력 테스트는 한글 문자의 물리 `KeyboardEvent.code` 값을 다룬다.
 - 실행 요청 시 프런트 1회는 `CI=true npm test --prefix frontend -- --watchAll=false`, 감시 모드는 `npm test --prefix frontend`, 백엔드는 `npm test --prefix backend`를 사용한다. 수동 플레이 검증을 요청받으면 관련 이동·전투·접속 끊김 동작을 확인해 보고한다.
+- 남은 테스트 공백(2026-12-05 정리 기준): ① 일시정지 중 서버 적 패턴 타이머(`nextShot`, `nextHop`, `TIME_FIELDS`) 및 보스 링·길들인 변칙 타이머 보존 ② 솔로 Worker 전송(`frontend/src/soloTransport.js`) 메시지 형식 ③ 감쇠·보호막·배율 결합 시 최종 피해 유한·비음수 불변식 (참고: PvP `enemies.js` `threatScale()`의 `SCALE_KNEE` 미정의 여부 확인 필요).
 
 ### UI·비주얼 결과 확인
 

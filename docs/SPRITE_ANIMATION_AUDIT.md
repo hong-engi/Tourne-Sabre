@@ -56,3 +56,13 @@
 ## 남은 일
 
 - 959~1018 원본을 받으면 위 기준으로 검수한 뒤 연결한다. 1012~1017은 `<종류>Walk` 키를, 1018은 `smithSparkFan` 키를 새로 만든다.
+
+## 2026-12-12 재검수 및 아이콘 가공
+
+- **스킬·주문 아이콘 17종 합격·연결 (`1100~1116`):** `reverse`, `giant`, `accel`, `thrust`, `twinBlade`, `turret`, `boomerang`, `slam`, `crossScar`, `needleRain`, `iaido`, `sawThrow`, `parryStance`, `swordWall`, `blink`(`dash.png`), `ghost`, `heal` 40×40 무손실 팔레트 PNG 가공·전수 육안 검수 통과(`17 ok, 0 warn, 0 fail`) 후 `frontend/src/assets/pixel/skills/`에 반영.
+- **미제작 목록 정정:** `1058~1060`(선봉 돌격장 위협도 3 재제작)은 원본·가공본이 없는데 `적용·검증 완료`로 잘못 적혀 있어 `미제작`으로 되돌림. 남은 미제작: `1058~1060`(3), `1117~1121`(주문 아이콘 5), `1122-charger-side-walk`(돌격수 3/4 측면 걷기 1).
+- **이미 연결된 `969~1064` 중 재요청 필요(육안+수치 검수 미달):**
+  - 걷기 동작 부족(rigid < 0.17): `1055-gardener-walk-redraw3`(0.09), `1056-clock-judge-walk-redraw3`(0.16)
+  - 점묘 노이즈 과다(noise ≥ 0.13): `997-bladedancer-walk-clean`(0.165), `1052-plate-striker-idle-redraw3`(0.156), `1053-gate-marshal-idle-redraw3`(0.143), `1051-gale-hunter-glide-redraw3`(0.140), `1062-warden-clean-redraw`(0.136)
+  - 프레임 튐·노이즈 복합: `1013-salamander-walk-6f`(rigid 0.62, noise 0.102, foot 5), `1012-stalker-walk-6f`(rigid 0.72)
+  - 경계선 노이즈(0.09~0.11, 후순위): `969-echo-drummer-walk-redraw2`(0.106), `972-mender-clean`(0.098), `1050-rubble-guard-walk-redraw3`(0.097), `1049-root-binder-walk-redraw3`(0.093), `976-gatekeeper-b-clean`(0.091)

@@ -128,10 +128,15 @@ def reconstruct(entry, process, probe, cells=None, anchors=None, target_anchor=N
             metadata.append({'source_anchor': [x, y], 'source_crop': box, 'transparent_tail': True})
             continue
         raw = io.BytesIO()
-        crop.save(raw, format='PNG')
+        fixer_crop = crop
+        fixer_pitch = pitch
+        if fixer_crop.width * fixer_crop.height > 3_900_000:
+            fixer_crop = fixer_crop.resize((max(1, fixer_crop.width // 2), max(1, fixer_crop.height // 2)), Image.Resampling.BOX)
+            fixer_pitch = pitch / 2
+        fixer_crop.save(raw, format='PNG')
         # Fixer's OpenCV clustering otherwise changes its palette between runs.
         cv2.setRNGSeed(0)
-        result = process(raw.getvalue(), mode='full', force_step=pitch)
+        result = process(raw.getvalue(), mode='full', force_step=fixer_pitch)
         fixed = Image.open(io.BytesIO(result.pop('png'))).convert('RGBA')
         assert fixed.size == (width, height), (entry['id'], index, fixed.size)
         fixed.save(fixer_dir / f'{index:02d}.png')
@@ -587,6 +592,14 @@ def main():
             if id in redraws or not path.is_file() or (entry.get('processing') and not args.only):
                 continue
             source = Image.open(path).convert('RGBA')
+            if entry['frames'] == 1 and source.width >= 1024 and source.height >= 1024:
+                arr = np.array(source)
+                # Strip isolated Gemini sparkle watermark in bottom-right corner if disconnected.
+                x0, y0 = int(source.width * 0.88), int(source.height * 0.88)
+                corner = arr[y0:, x0:, 3] > 24
+                if corner.any() and int(corner.sum()) <= 2000 and not (arr[y0, x0:, 3] > 24).any() and not (arr[y0:, x0, 3] > 24).any():
+                    arr[y0:, x0:] = 0
+                    source = Image.fromarray(arr, 'RGBA')
             if entry['asset_type'] == 'tile':
                 frames, boxes, metadata = fix_tiles(entry, source, process)
                 cell_bounds = [(0, 0, right - left, bottom - top) for left, top, right, bottom in boxes]

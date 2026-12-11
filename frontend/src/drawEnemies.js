@@ -11,7 +11,7 @@ import {
   HEALTH_COLOR, PLAYER_HEALTH_COLOR, variantHealthColor, hasEnemyVariant,
   GOLDEN_LIFE_MS, drawCountdownBar, drawHealthFill, drawVulnerableBar, drawHealthTicks, drawEliteHealthFrame, drawPlateBar, drawVariantHealthMark,
   paintPixelEffect, drawPixelGroundStatus, drawPixelDebuffs,
-  paintEffectArt, paintProcessedEffect, followAnchor,
+  paintEffectArt, paintProcessedEffect, followAnchor, swordSaintRibbons,
 } from './drawSprites';
 import {
   ELEMENT_TINT, WEAPON_VARIANT_GLOW, paintSpinnerSword, paintSaintSword, SPINNER_BLADE,
@@ -24,7 +24,7 @@ import {
 import { BOMB_RADIUS, arrowPath } from './drawHazards';
 import {
   trailed, SKINNED_CUT_LOOKS, activeSabreSpriteKey, paintExtendedSabre, paintSabre,
-  drawSpectralKnight, drawSummoningSprite, actor,
+  drawSpectralKnight, drawSummoningSprite, actor, drawSwordSaintRibbon,
 } from './drawActors';
 const {draw:drawReverseAfterimage,silhouette:drawSabreSilhouette}=require('./reverseAfterimage');
 const skillZoneFx=require('./skillZoneFx');
@@ -678,6 +678,17 @@ function drawEnemyBody(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), 
   }
   enemySprites();
   if(!sprites[art]){const sp=createEnemySprite(art);if(sp)sprites[art]=sp;}
+  if (e.type === 'gemThief' && e.stolenCount > 0) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(x + e.r * 0.65, y + e.r * 0.35, Math.min(16, 6 + e.stolenCount * 1.2), 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(96,225,255,0.35)';
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = 'rgba(180,245,255,0.85)';
+    ctx.stroke();
+    ctx.restore();
+  }
   // Support links: mender threads, banner aura, herald trumpet.
   const menderLinks=e.linkIds||(e.linkId?[e.linkId]:[]);
   if(menderLinks.length){
@@ -830,16 +841,24 @@ function drawEnemyBody(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), 
     const blade=orbitalBladePose(e.type,e,e.sword);
     const swordGhost=variantWeaponPainter('swordsaint',e.variant)||paintSaintSword;
     const swordCurrent=variantWeaponPainter('swordsaint',e.variant,variantSeed(e),time,reduced)||swordGhost;
-    trailed(ctx,e.id,e.angle,blade.radius,blade.width,blade.length,time,reduced,{length:80,alpha:.22,maxSteps:1},swordGhost,swordCurrent);
+    const saintRibbon=e.type==='swordsaint'&&!reduced;
+    if(saintRibbon)drawSwordSaintRibbon(ctx,`enemy:${e.id}`,e,{sw_angle:e.angle,sw_w:blade.width,sw_h:blade.length},blade.radius,time);
+    else swordSaintRibbons.delete(`enemy:${e.id}`);
+    trailed(ctx,e.id,e.angle,blade.radius,blade.width,blade.length,time,reduced||saintRibbon,{length:80,alpha:.22,maxSteps:1},swordGhost,swordCurrent);
     const age=debuffNow-e.saintAttackAt;
     drawSaintSwordEffect(ctx,e,blade,age,reduced,true);
     if(showBladeHitboxes&&!e.sword.harmless)drawOrbitBladeBounds(ctx,blade,0,0);
     if(e.sword.dual){
       const back=orbitalBladePose(e.type,e,e.sword,Math.PI);
-      trailed(ctx,`${e.id}:2`,e.angle+Math.PI,back.radius,back.width,back.length,time,reduced,{length:80,alpha:.22,maxSteps:1},swordGhost,swordCurrent);
+      if(saintRibbon)drawSwordSaintRibbon(ctx,`enemy:${e.id}:2`,e,{sw_angle:e.angle+Math.PI,sw_w:back.width,sw_h:back.length},back.radius,time);
+      else swordSaintRibbons.delete(`enemy:${e.id}:2`);
+      trailed(ctx,`${e.id}:2`,e.angle+Math.PI,back.radius,back.width,back.length,time,reduced||saintRibbon,{length:80,alpha:.22,maxSteps:1},swordGhost,swordCurrent);
       drawSaintSwordEffect(ctx,e,back,age,reduced,false);
       if(showBladeHitboxes&&!e.sword.harmless)drawOrbitBladeBounds(ctx,back,0,0);
-    }
+    }else swordSaintRibbons.delete(`enemy:${e.id}:2`);
+  }else if(e.type==='swordsaint'){
+    swordSaintRibbons.delete(`enemy:${e.id}`);
+    swordSaintRibbons.delete(`enemy:${e.id}:2`);
   }
   if(e.type==='gatekeeper'&&e.guarding){
     const g=ctx.createRadialGradient(0,0,e.r*.45,0,0,e.r+12);
@@ -948,7 +967,7 @@ function drawEnemyBody(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), 
       // Walking upright bodies bob a little instead of rocking side to side. The bob
       // grows with speed, so physics jitter near standstill never makes the head nod.
       // One-frame bodies have no walk cycle, so they step harder and rock a little.
-      const still=!(bodyPose?.frames>1);
+      const still=!(bodyPose?.frames>1)||(e.type==='charger'&&e.phase==='hunt');
       const spd=walkSpeed?walkSpeed(e):Math.hypot(e.vx||0,e.vy||0);
       const walk=Math.min(1,Math.max(0,(spd-(still?4:12))/(still?30:48)));
       if(walk>0){
@@ -1001,7 +1020,7 @@ function drawEnemyBody(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), 
       // The 6-frame clockhand walk/slash sheets fill the 48x64 cell with the torso (55/52px tall, centred)
       // whereas the 1-frame art puts a 36px torso above the hanging hand; scale and centre them to match.
       const clockhandSheet=art==='clockhand'&&frames>1;
-      const bodyDrawn=clockhandSheet?drawn*(key==='enemy-sheet:clockhandTickSlash'?36/52:36/55):drawn*(PENDULUM_SHEET_SCALE[key]||1);
+      const bodyDrawn=clockhandSheet?drawn*(key==='enemy-sheet:clockhandTickSlash'?36/52:36/55):drawn*(key==='enemy-sheet:stakePulse'?36/30:(PENDULUM_SHEET_SCALE[key]||1));
       // Keeps the wheel hub on the aim line in every launch frame.
       const hubShift=key==='enemy-sheet:rollerWheelLaunch'?ROLLER_HUB_SHIFT[frame]*drawn*2/56:0;
       if(flip){ctx.save();ctx.scale(-1,1);}

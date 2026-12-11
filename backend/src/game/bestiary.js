@@ -59,6 +59,7 @@ const SPECS={
   railCrawler: {r:30,hp:52,speed:92,xp:29,contact:9,unlock:37,mass:1.2},
   leech:     {r:20,hp:18,speed:95,xp:0, contact:10,unlock:Infinity,mass:.6},
   chick:     {r:14,hp:16,speed:110,xp:0,contact:9,unlock:Infinity,mass:.5},
+  gemThief:  {r:24,hp:48,speed:145,xp:14,contact:6,unlock:4},
   // Elites arrive in packs of 2-3 (THEME_ELITES), so each is about 60% of the old solo elite.
   warden:    {r:34,hp:180,speed:68,xp:45,contact:16,tier:'elite',mass:3},
   duelist:   {r:32,hp:360,speed:60,xp:48,contact:12,tier:'elite'},
@@ -106,9 +107,9 @@ const TIME_FIELDS=['stuckAt','detourUntil','phaseUntil','nextShot','nextAttack',
   'seedVolleyAt','eggDropAt','restUntil','leapReady','patternFireAt','sutureReady','sutureEndAt','frostTrailAt','coilShotAt','railEndAt','chargeEndAt','maskSwapSince','maskSwapUntil','bodyActionAt','bodyWindupUntil',
   'intermissionSecondAt','intermissionSecondFireAt','secondWaveAt','regrowWarnAt',
   'sabreWarpAt','rootGridAt','gateDropAt','boulderAt','ricochetAt','railTurnAt','sporeWindAt','secondVolleyAt','snailFrostCd'];
-const ELITES=['duelist','warden','alchemist','bladedancer','smith','scrapper','gardener','bogroot','clockJudge','valveKnight','scrapCaptain',...Object.keys(ELITE_SPECS)];
+const ELITES=['duelist','warden','alchemist','bladedancer','smith','scrapper','gardener','bogroot','clockJudge','valveKnight','scrapCaptain',...Object.keys(ELITE_SPECS).filter(t=>t!=='slagWarden')];
 const BOSSES=['swordsaint','forge','rootcrown','gatekeeper','maestro','stormray','crab','centipede'];
-const THEME_ELITES={swordsaint:['duelist','bladedancer','sabreSentinel','clockJudge'],forge:['smith','scrapper','slagWarden','ventKeeper','valveKnight','scrapCaptain'],rootcrown:['gardener','bogroot','rootBinder','sporeShepherd'],gatekeeper:['warden','gateMarshal'],maestro:['alchemist','echoDrummer'],stormray:['galeHunter','windCaller'],crab:['mortarHermit','rubbleGuard'],centipede:['railRavager','plateStriker']};
+const THEME_ELITES={swordsaint:['duelist','bladedancer','sabreSentinel','clockJudge'],forge:['smith','scrapper','ventKeeper','valveKnight','scrapCaptain'],rootcrown:['gardener','bogroot','rootBinder','sporeShepherd'],gatekeeper:['warden','gateMarshal'],maestro:['alchemist','echoDrummer'],stormray:['galeHunter','windCaller'],crab:['mortarHermit','rubbleGuard'],centipede:['railRavager','plateStriker']};
 const PVE_STARTERS=['stalker','charger','spitter'];
 const PVE_MIN_POOL=PVE_STARTERS.length;
 const PVE_THEME_INTROS={
@@ -1511,7 +1512,7 @@ const AI={
           const dx=s2.x-s1.x,dy=s2.y-s1.y;
           s1.pulseUntil=now+1750;
           if (s2&&s2.type==='stake') s2.pulseUntil=now+1750;
-          A.addHazard(e,{kind:'line',x:s1.x,y:s1.y,angle:Math.atan2(dy,dx),length:Math.hypot(dx,dy),width:42,armAt:now+750,until:now+1750,damage:dmg(A,e,8,now),tick:true,tickMs:400,chain:true,anchorId:s1.id});
+          A.addHazard(e,{kind:'line',x:s1.x,y:s1.y,angle:Math.atan2(dy,dx),length:Math.hypot(dx,dy),width:42,armAt:now+750,until:now+1750,damage:dmg(A,e,8,now),tick:true,tickMs:400,chain:true,anchorId:s1.id,endId:s2===e?e.id:undefined});
         }
       }});
     if (e.phase==='hunt') keepRange(e,c,200,90,.55);else stop(e);
@@ -1859,14 +1860,24 @@ const AI={
     const T=THEME_TUNING.scrapper,now=c.now;
     const slagOut=A.projectiles.some(s=>s.kind==='slag'&&s.owner==='enemy'&&s.sourceId===e.id&&s.until>now);
     const partners=A.enemies.filter(o=>o.hp>0&&o.id!==e.id&&o.type==='scrapper');
-    const split=e.pattern===1||(c.dist<T.closeRange&&(e.splitStreak||0)<2);
-    const windup=split?T.splitWindup:T.bankWindup;
-    cycle(A,e,c,{windup,recover:e.isSplit?T.splitRecover:T.bankRecover,cooldown:e.isSplit?T.splitCooldown:T.bankCooldown,
+    const fan=e.pattern===2;
+    const split=!fan&&(e.pattern===1||(c.dist<T.closeRange&&(e.splitStreak||0)<2));
+    const windup=fan?750:split?T.splitWindup:T.bankWindup;
+    cycle(A,e,c,{windup,recover:e.isFan?1050:e.isSplit?T.splitRecover:T.bankRecover,cooldown:e.isFan?2100:e.isSplit?T.splitCooldown:T.bankCooldown,
       // A second gunner waits until the first one's windup is a little old.
-      ready:()=>!slagOut&&c.dist<(split?T.splitRange:T.bankRange)&&!partners.some(o=>o.scrapWindupAt>now-T.packGapMs),
+      ready:()=>!slagOut&&c.dist<(fan?460:split?T.splitRange:T.bankRange)&&!partners.some(o=>o.scrapWindupAt>now-T.packGapMs),
       start:()=>{
         aimAt(e,c);
-        e.isSplit=split;e.scrapWindupAt=now;
+        e.isFan=fan;e.isSplit=split;e.scrapWindupAt=now;
+        if (fan) {
+          e.fanAngle=e.facing;
+          for (const off of [-18*DEG,0,18*DEG]) {
+            A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing+off,length:320,width:22,armAt:now+windup,until:now+windup,damage:0,telegraph:true});
+          }
+          const lim=edgeOf(A,75),px=clamp(e.x+Math.cos(e.facing)*150,-lim,lim),py=clamp(e.y+Math.sin(e.facing)*150,-lim,lim);
+          A.addHazard(e,{kind:'circle',x:px,y:py,r:72,armAt:now+windup,until:now+windup+4000,damage:dmg(A,e,4,now),tick:true,tickMs:400,fire:true});
+          return;
+        }
         const R=split?T.splitR:T.bankR,lavaR=split?T.splitLavaR:T.bankLavaR;
         // The shot is drawn with addShot's big scaling and a frenzy-shortened windup.
         const shotR=Math.round(R*(e.big?e.r/SPECS.scrapper.r:1)),delay=Math.round(windup*(frenzied(e)?FRENZY_WINDUP:1));
@@ -1882,6 +1893,17 @@ const AI={
         }
       },
       strike:()=>{
+        if (e.isFan) {
+          e.bodyActionAt=now-100;
+          const base=e.fanAngle??e.facing;
+          for (const off of [-18*DEG,0,18*DEG]) {
+            const a=base+off;
+            A.addShot(e,{kind:'slag',x:e.x+Math.cos(a)*(e.r+10),y:e.y+Math.sin(a)*(e.r+10),vx:Math.cos(a)*300,vy:Math.sin(a)*300,r:14,
+              damage:dmg(A,e,15,now),until:now+2100,finite:true,unblockable:true});
+          }
+          e.isFan=false;e.splitStreak=0;e.pattern=0;
+          return;
+        }
         const sp=!!e.isSplit,damage=dmg(A,e,sp?T.splitDamage:T.bankDamage,now);
         const lava={r:sp?T.splitLavaR:T.bankLavaR,arm:sp?T.splitLavaArm:T.bankLavaArm,last:sp?T.splitLavaMs:T.bankLavaMs,
           damage:dmg(A,e,sp?T.splitLavaTick:T.bankLavaTick,now),tag:'scrapLava',cap:partners.length?T.lavaCapPack:T.lavaCapSolo,
@@ -1894,7 +1916,7 @@ const AI={
         }
         e.shotPlans=null;
         e.splitStreak=sp?(e.splitStreak||0)+1:0;
-        e.pattern=sp?0:1;
+        e.pattern=sp?2:1;
       }});
     if (e.phase==='hunt') {keepRange(e,c,T.keep,90,.7);aimAt(e,c);}
     else {stop(e);if (e.phase==='windup') {e.pushVx=0;e.pushVy=0;}}
@@ -2790,6 +2812,31 @@ const AI={
     turnToward(e,c,3.2);
     const speed=c.base*Math.max(0,Math.cos(angleDiff(Math.atan2(c.ny,c.nx),e.facing)));
     e.vx=Math.cos(e.facing)*speed;e.vy=Math.sin(e.facing)*speed;
+  },
+  gemThief(A,e,c){
+    e.speedScale=Math.max(0.45,1-(e.stolenOrbs?e.stolenOrbs.length:0)*0.06);
+    let best=null,bestIdx=-1,bestD=720;
+    const orbs=A.orbs||[];
+    for (let i=0;i<orbs.length;i++) {
+      const o=orbs[i];
+      if (o.owner||(o.kind!=='chip'&&o.kind!=='gem'&&o.kind!=='super'&&o.kind!=='elite')) continue;
+      const d=Math.hypot(o.x-e.x,o.y-e.y);
+      if (d<bestD) {bestD=d;best=o;bestIdx=i;}
+    }
+    if (best) {
+      if (bestD<=e.r+(best.r||10)+12) {
+        orbs.splice(bestIdx,1);
+        (e.stolenOrbs=e.stolenOrbs||[]).push({xp:best.xp,kind:best.kind});
+        e.stolenXp=(e.stolenXp||0)+best.xp;
+        stop(e);
+      } else {
+        const dx=best.x-e.x,dy=best.y-e.y,len=bestD||1,spd=e.speed*e.speedScale;
+        e.vx=dx/len*spd;e.vy=dy/len*spd;
+        e.facing=Math.atan2(dy,dx);e.aimX=dx/len;e.aimY=dy/len;
+      }
+      return;
+    }
+    keepRange(e,c,320,80,0.75);
   },
 
 };

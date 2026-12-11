@@ -94,12 +94,12 @@
   "requires": "slam",
   "vals": {
    "chargeMs": 800,
-   "radiusScale": 1.6,
-   "damageScale": 1.75,
+   "radiusScale": 1.5,
+   "damageScale": 1.5,
    "movement": 0.5,
    "cooldownCut": 0.1
   },
-  "text": "'내려찍기'가 [text 0.8초 동안 힘을 모은 뒤] [range] 1.6배, [damage 1.75배]로 내려찍습니다. 힘을 모으는 동안 [speed 0.5배]로 줄어듭니다.\n[cd -10%]"
+  "text": "'내려찍기'가 [text 0.8초 동안 힘을 모은 뒤] [range] 1.5배, [damage 1.5배]로 내려찍습니다. 힘을 모으는 동안 [speed 0.5배]로 줄어듭니다.\n[cd -10%]"
  },
  {
   "id": "wideSlam",
@@ -161,7 +161,7 @@
    "vuln": 0.15,
    "cooldownCut": 0.05
   },
-  "text": "'십자참'의 출혈 [damage 1.6배] 늘어나고, [text 출혈 중인 적이 받는 모든 피해가] [def 1.15배] 늘어납니다.\n[cd -5%]"
+  "text": "'십자참'의 출혈이 [damage 1.6배] 늘어나고, \n[text 출혈 중인 적이 받는 모든 피해가] [def 1.15배] 늘어납니다.\n[cd -5%]"
  },
  {
   "id": "chainStroke",
@@ -205,11 +205,11 @@
   "tier": "prismatic",
   "requires": "crossScar",
   "vals": {
-   "critChance": 0.25,
-   "buffMs": 3000,
-   "refundPct": 0.1
+   "critChance": 0.5,
+   "buffMs": 5000,
+   "refundPct": 0.15
   },
-  "text": "'십자참'을 시전하면 3초간 [swordCrit 25%] 높아지고, [text 검 치명타마다 십자참의 남은 대기시간이 10% 줄어듭니다]."
+  "text": "'십자참'을 시전하면 5초간 [swordCrit 50%] 높아지고, [text 검 치명타마다 십자참의 남은 대기시간이 15% 줄어듭니다]."
  },
  {
   "id": "lingeringScar",

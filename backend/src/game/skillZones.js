@@ -842,11 +842,17 @@ const methods=({QWER,def,H,near,isSummonZone,crossedWall})=>({
         const focus=mod?.own.needleFocus&&z.skill==='needleRain'&&!z.copy;
         const focusStacks=focus?(e.needleFocusStacks?.[z.owner]||0):0;
         if (focusStacks) power*=1+focusStacks*V.needleFocus.damagePerHit;
-        const zoneCrit=!!(!sword&&(z.crit||(z.skill==='needleRain'&&!z.copy&&mod&&mod.own.needleCritVolley&&Math.random()<V.needleCritVolley.critChance)||(z.skill==='parryStance'&&z.counter&&mod&&mod.own.parryCritCounter))&&mod&&!mod.own.steadyDeal);
-        if (zoneCrit&&z.skill==='needleRain'&&!z.copy&&mod&&mod.own.needleCritVolley&&sk) {
-          if (!sk.needleCrit||sk.needleCrit.born!==z.born) sk.needleCrit={born:z.born,procs:0};
-          if (sk.needleCrit.procs<V.needleCritVolley.maxProcsPerCast) {sk.needleCrit.procs++;sk.refunds.push({id:'needleRain',ms:V.needleCritVolley.refundMs});}
-        }
+        const zoneForceCrit=!sword&&(z.crit||(z.skill==='parryStance'&&z.counter&&mod&&mod.own.parryCritCounter));
+        const needleCrit=!sword&&z.skill==='needleRain'&&!z.copy&&mod&&mod.own.needleCritVolley;
+        const zoneCritOpts=Object.assign(
+          {},
+          zoneForceCrit?{forceCrit:true}:{},
+          needleCrit?{extraCritChance:V.needleCritVolley.critChance,onCrit:()=>{
+            if (!sk) return;
+            if (!sk.needleCrit||sk.needleCrit.born!==z.born) sk.needleCrit={born:z.born,procs:0};
+            if (sk.needleCrit.procs<V.needleCritVolley.maxProcsPerCast) {sk.needleCrit.procs++;sk.refunds.push({id:'needleRain',ms:V.needleCritVolley.refundMs});}
+          }}:{}
+        );
         const crossBossMult=(z.skill==='crossScar'&&z.tag!=='scarEcho'&&mod&&mod.own.crossExecution&&e.tier==='boss')?V.crossExecution.bossDamage:1;
         const crossDualMult=(z.skill==='crossScar'&&z.tag!=='scarEcho'&&mod&&mod.own.crossSearingX&&e.bleedUntil>now&&e.burnUntil>now)?V.crossSearingX.dualDotMult:1;
         const openWoundMult=(mod&&mod.own.openWound&&e.bleedUntil>now)?1+V.openWound.vuln:1;
@@ -858,11 +864,11 @@ const methods=({QWER,def,H,near,isSummonZone,crossedWall})=>({
         const decoyBackMult=(mod&&mod.own.decoyBackstab&&this.decoys.some(d=>d.owner===z.owner&&d.until>now&&d.hp>0&&near(d,e)<=V.decoyBackstab.radius))?1+V.decoyBackstab.vuln:1;
         const iaidoSawMult=(z.skill==='iaido'&&mod&&mod.own.comboIaidoSaw&&e.skSlowUntil>now&&e.skSlow<1)?1+V.comboIaidoSaw.iaidoBonus:1;
         const giantParryMult=(z.skill==='parryStance'&&z.counter&&mod&&mod.own.comboGiantParry&&(owner.skillState?.giant||now<(sk?.activeUntil?.giant||0)))?1+V.comboGiantParry.counterBonus:1;
-        const amount=Math.max(1,Math.round(z.base*power*crossBossMult*crossDualMult*openWoundMult*deepCutMult*sawShredMult*parryWeakMult*ghostVulnMult*decoyBackMult*exhaustFragileMult*iaidoSawMult*giantParryMult*(e.exposedUntil>now?V.weakSpot.damage:1)*(zoneCrit?mod.critDamage:1)));
+        const amount=Math.max(1,Math.round(z.base*power*crossBossMult*crossDualMult*openWoundMult*deepCutMult*sawShredMult*parryWeakMult*ghostVulnMult*decoyBackMult*exhaustFragileMult*iaidoSawMult*giantParryMult*(e.exposedUntil>now?V.weakSpot.damage:1)));
         const preHp=e.hp;
         if (sk) sk.dealt=(sk.dealt||0)+Math.min(amount,preHp);
         const fireFlag=!!(z.fire||z.tag==='flame'||z.tag==='scorch'||z.tag==='ember'||z.skill==='synSolarPillar');
-        const dealtAmt=this.damageEnemy(e,amount,z.owner,{...impact,...swordInfo,...(zoneCrit?{critRolled:true}:{}),flags:Object.assign({skill:z.skill,fromX:z.x,fromY:z.y},zoneCrit?{crit:true}:{},z.aug||z.copy?{aug:z.skill}:{},fireFlag?{fire:true}:{},z.lightning?{lightning:true}:{})},now);
+        const dealtAmt=this.damageEnemy(e,amount,z.owner,{...impact,...swordInfo,...zoneCritOpts,flags:Object.assign({skill:z.skill,fromX:z.x,fromY:z.y},z.aug||z.copy?{aug:z.skill}:{},fireFlag?{fire:true}:{},z.lightning?{lightning:true}:{})},now);
         if (dealtAmt>0&&crossIgnited) crossIgnited.add(e.id);
         if (focus&&dealtAmt>0) {
           const stacks=e.needleFocusStacks||(e.needleFocusStacks=Object.create(null));

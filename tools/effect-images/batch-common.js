@@ -237,7 +237,9 @@ function batchFiles(item) {
   if (!fs.readFileSync(promptPath, 'utf8').trim()) throw new Error(`prompt 파일이 비어 있습니다: ${prompt}`);
 
   if (item.attachments !== undefined) {
-    if (!Array.isArray(item.attachments) || !item.attachments.length) throw new Error('attachments에 첨부 이미지가 한 장 이상 필요합니다.');
+    if (!Array.isArray(item.attachments) || (!item.attachments.length && item.attach_reference !== false)) {
+      throw new Error('attachments에 첨부 이미지가 한 장 이상 필요합니다.');
+    }
     const promptLines = fs.readFileSync(promptPath, 'utf8').split(/\r?\n/);
     const attachments = item.attachments.map((attachment, index) => {
       const file = attachmentPath(item, index);

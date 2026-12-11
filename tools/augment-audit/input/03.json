@@ -2,12 +2,13 @@
  {
   "id": "untouchable",
   "name": "불가침",
-  "tier": "gold",
+  "tier": "prismatic",
   "requires": null,
   "vals": {
-   "gap": 5
+   "gap": 5,
+   "hpScale": 1.1
   },
-  "text": "[text 돌진 중인 적을 제외]하면 적을 밀어내 간격을 유지하고, 서로 [text 접촉 피해를 주고받지 않습니다]."
+  "text": "[text 돌진 중인 적을 제외]하면 적을 밀어내 간격을 유지하고, 서로 [text 접촉 피해를 주고받지 않습니다]. 최대 [hp 1.1배]로 늘어납니다."
  },
  {
   "id": "turretTwin",

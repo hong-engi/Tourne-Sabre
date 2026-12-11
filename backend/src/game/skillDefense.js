@@ -160,6 +160,7 @@ const methods=({H,near,wardMs,wardOn,crossedWall})=>({
         }
         this.zones.push({id:`z-${++this.sequence}`,owner:id,skill:'parryStance',look:own.xW02?'parryPerfectBeat':'parryWave',shape:'circle',x:p.x,y:p.y,r:pr.r,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+250,power:pr.power*(own.parryPro?1+V.parryPro.damage:1)*beat,base:pr.base,status:pr.slow?{slow:pr.slow}:null,hitIds:new Set(),counter:true});
         if (own.parryStride) sk.flags.parryStride=V.parryStride.durationMs;
+        if (own.parryCritCounter) sk.parryCritUntil=now+V.parryCritCounter.buffMs;
         if (own.parryDash&&!pr.dashed) {
           pr.dashed=true;
           const v=V.parryDash,t=this.byId(ev.sourceId);

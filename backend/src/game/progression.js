@@ -13,8 +13,12 @@ const clampCoord = (v,mode='pve') => Math.max(-rules.worldLimit(mode)+25, Math.m
 
 const wire = v => (typeof v === 'number' && !Number.isInteger(v) ? Math.round(v * 100) / 100 : v);
 
-// 작은 승리: permanent max-hp stacks earned from kills during the run.
-const grownHp = (p, hpmax) => Math.round(hpmax * (1 + (p.smallWinStacks || 0) * rules.AUGMENT_VALS.smallWin.hp));
+// 작은 승리 & 생명의 뿌리: permanent max-hp stacks earned during the run.
+const grownHp = (p, hpmax) => Math.round(
+  hpmax *
+  (1 + (p.smallWinStacks || 0) * rules.AUGMENT_VALS.smallWin.hp) *
+  (1 + Math.min(rules.AUGMENT_VALS.healVitalGrowth.maxCap, (p.healVitalGrowthStacks || 0) * rules.AUGMENT_VALS.healVitalGrowth.maxHpPerCast))
+);
 
 function isStealthed(p, now = Date.now()) {
   return Boolean(p && (p.stealthUntil || 0) > now);
@@ -80,6 +84,7 @@ function playerRecord(p, debuffs) {
     devoured: p.devoured || [],
     goldenKills: p.goldenKills || 0,
     smallWinStacks: p.smallWinStacks || 0,
+    healVitalGrowthStacks: p.healVitalGrowthStacks || 0,
     runShards: p.runShards || 0,
     runWallet: p.runWallet || { shards: 0, seals: 0, essences: 0 },
     equippedSkin: p.equippedSkin || null,

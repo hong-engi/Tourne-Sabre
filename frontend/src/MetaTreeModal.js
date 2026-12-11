@@ -424,13 +424,11 @@ const NODE_SIZES = { 'size-sm': 44, 'size-md': 50, 'size-lg': 58 };
 const NODE_FRAME_INSET = 6;
 const NODE_GLYPH_INSET = NODE_FRAME_INSET + 1;
 const BRANCH_NODE_COLORS = {
-  power: { owned: '#ffd43b', available: '#7d6420' },
-  tempo: { owned: '#3ef0ad', available: '#1d6b50' },
-  fortune: { owned: '#cf9bff', available: '#6a3fa0' },
+  power: { owned: '#ffd43b', available: '#7d6420', locked: '#3d341c' },
+  tempo: { owned: '#3ef0ad', available: '#1d6b50', locked: '#183c34' },
+  fortune: { owned: '#cf9bff', available: '#6a3fa0', locked: '#35244d' },
 };
 
-const LOCKED_LINE_COLOR = '#2f4a57';
-const LOCKED_LINE_DASH = [2, 3];
 const ROOT_IDS = ['b1_hp', 'unlock_diff_easy', 'b2_speed', 'b3_magnet_jackpot'];
 const HEART_LINK_ORIGIN = [500, 560];
 const HEART_STAR_POS = [500, 556];
@@ -491,19 +489,41 @@ function getAncestorEdges(targetId) {
   return edges;
 }
 
-// 별자리 펼치기: 심장에서 먼 별일수록 늦게 날아오고, 선은 앞쪽 별이 닿은 뒤 다음 별까지 이어 그린다.
-const UNFOLD_MAX_DELAY = 450;
-const UNFOLD_SPREAD = 750;
-function unfoldDelayAt(x, y) {
-  const heart = NODE_POS.core_sword_heart;
-  return Math.round(Math.min(1, Math.hypot(x - heart[0], y - heart[1]) / UNFOLD_SPREAD) * UNFOLD_MAX_DELAY);
+// 별자리 펼치기(BFS): 기원의 별(깊이 0)에서 한 깊이씩 선이 뻗어 닿으면 별이 나타나고, 그 다음 깊이로 이어진다.
+const UNFOLD_DEPTH = (() => {
+  const depth = { __heart__: 0 };
+  const queue = [];
+  META_NODES.forEach(n => {
+    if (n.requiresAllMax) depth[n.id] = 0;
+    else if (!n.requires || !n.requires.length) {
+      depth[n.id] = 1;
+      queue.push(n.id);
+    }
+  });
+  let head = 0;
+  while (head < queue.length) {
+    const id = queue[head++];
+    META_NODES.forEach(n => {
+      if (depth[n.id] == null && n.requires && n.requires.indexOf(id) >= 0) {
+        depth[n.id] = depth[id] + 1;
+        queue.push(n.id);
+      }
+    });
+  }
+  return depth;
+})();
+const UNFOLD_STEP = 260;
+const UNFOLD_LINE_GAP = 80;
+const UNFOLD_EDGE_DUR = 180;
+function unfoldDelayOf(nodeId) {
+  return (UNFOLD_DEPTH[nodeId] || 0) * UNFOLD_STEP;
 }
-// 선은 기원의 별에서 뻗어 나가고, 성흔은 선이 닿는 순간(UNFOLD_ARRIVE 뒤) 원이 그려지고 아이콘이 튀어나온다.
-const UNFOLD_LINE_START = 120;
-const UNFOLD_ARRIVE = 200;
 function withUnfoldTiming(line) {
-  const delay = unfoldDelayAt(line.x1, line.y1) + UNFOLD_LINE_START;
-  return { ...line, delay, dur: Math.max(80, unfoldDelayAt(line.x2, line.y2) + UNFOLD_ARRIVE - delay) };
+  const dFrom = UNFOLD_DEPTH[line.fromId] || 0;
+  const dTo = UNFOLD_DEPTH[line.toId] || 0;
+  const delay = dFrom * UNFOLD_STEP + UNFOLD_LINE_GAP;
+  const dur = dTo > dFrom ? Math.max(UNFOLD_EDGE_DUR, dTo * UNFOLD_STEP - delay) : UNFOLD_EDGE_DUR;
+  return { ...line, delay, dur };
 }
 
 function metaTreeLines(metaState, wallet) {
@@ -513,10 +533,10 @@ function metaTreeLines(metaState, wallet) {
     const p = NODE_POS[rootId];
     const palette = BRANCH_NODE_COLORS[(NODE_MAP[rootId] || {}).branch] || BRANCH_NODE_COLORS.power;
     const reachable = (metaState.ranks[rootId] || 0) > 0 || canUpgradeNode(rootId, metaState, wallet);
-    const line = { id: `__heart__->${rootId}`, x1: 500, y1: 560, x2: p[0], y2: p[1] };
+    const line = { id: `__heart__->${rootId}`, fromId: '__heart__', toId: rootId, x1: 500, y1: 560, x2: p[0], y2: p[1] };
     if (heartLit || (metaState.ranks[rootId] || 0) > 0) lines.push({ ...line, color: palette.owned, thick: true, active: true });
-    else if (reachable) lines.push({ ...line, color: '#2b4652' });
-    else lines.push({ ...line, color: LOCKED_LINE_COLOR, dash: LOCKED_LINE_DASH });
+    else if (reachable) lines.push({ ...line, color: palette.available });
+    else lines.push({ ...line, color: palette.locked });
   });
   const addLink = (reqId, node) => {
     const from = NODE_POS[reqId];
@@ -527,10 +547,10 @@ function metaTreeLines(metaState, wallet) {
     const bothOwned = (metaState.ranks[reqId] || 0) > 0 && (metaState.ranks[node.id] || 0) > 0;
     const canBuy = canUpgradeNode(node.id, metaState, wallet);
     const palette = BRANCH_NODE_COLORS[node.branch] || BRANCH_NODE_COLORS.power;
-    const base = { id: `${reqId}->${node.id}`, x1: from[0], y1: from[1], x2: to[0], y2: to[1] };
-    if (bothOwned) lines.push({ ...base, color: palette.owned, thick: true, active: true, dash: crossBranch ? [2, 2] : undefined, alpha: crossBranch ? 0.55 : 1 });
-    else if (canBuy) lines.push({ ...base, color: palette.available, dash: crossBranch ? [2, 2] : undefined, alpha: crossBranch ? 0.55 : 1 });
-    else lines.push({ ...base, color: LOCKED_LINE_COLOR, dash: LOCKED_LINE_DASH, alpha: crossBranch ? 0.55 : 1 });
+    const base = { id: `${reqId}->${node.id}`, fromId: reqId, toId: node.id, x1: from[0], y1: from[1], x2: to[0], y2: to[1] };
+    if (bothOwned) lines.push({ ...base, color: palette.owned, thick: true, active: true, alpha: crossBranch ? 0.55 : 1 });
+    else if (canBuy) lines.push({ ...base, color: palette.available, alpha: crossBranch ? 0.55 : 1 });
+    else lines.push({ ...base, color: palette.locked, alpha: crossBranch ? 0.55 : 1 });
   };
   META_NODES.forEach(node => (node.requires || []).forEach(reqId => addLink(reqId, node)));
   return lines.map(withUnfoldTiming);
@@ -1100,7 +1120,7 @@ export default function MetaTreeModal({ onClose, view = 'tree', embedded = false
                   ? { left: pct(vp[0]), top: pct(vp[1]), '--b-owned': palette.owned, '--b-available': palette.available }
                   : { left: pct(vp[0]), top: pct(vp[1]) };
                 if (respecDelay != null) anchorStyle['--respec-delay'] = `${respecDelay}ms`;
-                anchorStyle['--unfold-delay'] = `${isHeart ? 0 : unfoldDelayAt(pos[0], pos[1]) + UNFOLD_ARRIVE}ms`;
+                anchorStyle['--unfold-delay'] = `${isHeart ? 0 : unfoldDelayOf(node.id)}ms`;
                 return (
                   <div
                     key={node.id}

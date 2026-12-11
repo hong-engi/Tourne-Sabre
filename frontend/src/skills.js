@@ -697,7 +697,6 @@ function activateSkill(player,code,now,passiveReverse=false) {
   if (id==='accel'&&mod.own.comboAccelTwin) s.until.twinBlade=Math.max(s.until.twinBlade||0,now)+((s.until.twinBlade||0)>now?V.comboAccelTwin.extendMs:V.comboAccelTwin.twinDurationMs);
   if (id==='accel'&&mod.own.mainspring) {
     s.springActive=s.springStacks||0;s.springStacks=0;s.springTurn=s.turnAcc||0;
-    s.until.accel+=s.springActive*V.mainspring.extendMs;
   }
   if (id==='accel') {
     const burst=s.bursts[s.bursts.length-1];
@@ -1223,8 +1222,8 @@ export function updateWeapon(player,now,dt,serverTime=Date.now(),skillZones) {
   const dashInvulnerable=now<(s.dashInvulnerableUntil||0);
   if (mod.own.mainspring) {
     const v=V.mainspring,step=(v.turnsPerStack||1)*TAU;
-    if (fast||s.springTurn===undefined||(s.springStacks||0)>=v.maxStacks) s.springTurn=s.turnAcc||0;
-    else while ((s.turnAcc||0)-s.springTurn>=step&&(s.springStacks||0)<v.maxStacks) {s.springStacks=(s.springStacks||0)+1;s.springTurn+=step;}
+    if (fast||s.springTurn===undefined) s.springTurn=s.turnAcc||0;
+    else while ((s.turnAcc||0)-s.springTurn>=step) {s.springStacks=(s.springStacks||0)+1;s.springTurn+=step;}
   }
   const ghost=now<(s.spellUntil.ghost||0),ignite=now<(s.spellUntil.ignite||0),bloodFuel=now<(s.spellUntil.bloodFuel||0),heal=now<(s.spellUntil.heal||0),iaidoOn=on('iaido');
   if (mod.own.ghostPhaseSpin&&s.wasGhost&&!ghost) s.ghostAfterSpeedUntil=now+V.ghostPhaseSpin.afterMs;
@@ -1399,7 +1398,7 @@ export function updateWeapon(player,now,dt,serverTime=Date.now(),skillZones) {
     s.bursts.push({kind:'aftershock',x,y});
   }
   player.hpCapRatio=mod.hpCapRatio;
-  player.combatState={giant,fast,thrust,whirl,whirlLast:whirl&&!!mod.own.xQ01&&!mod.own.merryGoRound&&now-(s.castAt.reverse??now)>=revTotalMs-revMs,ghost:ghost||book.phase,ignite,bloodFuel:now<(s.spellUntil.bloodFuel||0),aoeStore:mod.own.aoeAbsorb?s.aoeStore||0:0,twin,dash:dashing,reverseToken:s.reverseToken,dashInvulnerable,top:mod.top?Math.round(s.topCharge*100)/100:0,primed,rootedTop:!!(mod.own.rootedTop&&topStill&&(s.topHoldMs||0)>=V.rootedTop.holdMs),stepOff,rainbow:!!(mod.own.rainbowKing||mod.own.rainbowPrismBlade),tipGlow:!!(mod.tip||mod.quake||mod.own.critTip||mod.own.tipWatch),...aug.flags,...(mod.own.focusArc&&s.edge?{edge:true}:{})};
+  player.combatState={giant,fast,thrust,whirl,whirlLast:whirl&&!!mod.own.xQ01&&!mod.own.merryGoRound&&now-(s.castAt.reverse??now)>=revTotalMs-revMs,ghost:ghost||book.phase,ignite,bloodFuel:now<(s.spellUntil.bloodFuel||0),aoeStore:mod.own.aoeAbsorb?s.aoeStore||0:0,twin,dash:dashing,reverseToken:s.reverseToken,dashInvulnerable,top:mod.top?Math.round(s.topCharge*100)/100:0,springStacks:mod.own.mainspring?s.springStacks||0:0,springActive:mod.own.mainspring&&fast?s.springActive||0:0,primed,rootedTop:!!(mod.own.rootedTop&&topStill&&(s.topHoldMs||0)>=V.rootedTop.holdMs),stepOff,rainbow:!!(mod.own.rainbowKing||mod.own.rainbowPrismBlade),tipGlow:!!(mod.tip||mod.quake||mod.own.critTip||mod.own.tipWatch),...aug.flags,...(mod.own.focusArc&&s.edge?{edge:true}:{})};
   player.combatState.bowlingBall=!!mod.own.bowlingBall&&!mod.own.bodyBlade&&bowlingBallActive(serverTime);
   // Every blade drawn this frame; the server re-checks each one's hits.
   const blades=[{blade:'main',sw_angle:player.sw_angle,sw_r:player.sw_r,sw_w:player.sw_w,sw_h:player.sw_h,power:(twin?twinPower:1)*(mod.heartTwin?mod.heartTwin.mainPower:1),skillState:{...player.combatState,dash:dashSwing},...(dashPath?{x:player.pos.x,y:player.pos.y,dashPath}:{}),...(thrust?{thrustToken:s.thrustToken,thrustPhase:now-s.castAt.thrust<skillDef('thrust').duration/2?'out':'return'}:{})}];

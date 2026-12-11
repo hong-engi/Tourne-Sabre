@@ -40,6 +40,16 @@
   "reason": "처치 0.5명/초×4초→평균 2자루, 자루당 공 0.35/초=공 0.7/초(+14), 보스 구간 처치 적어 ×0.8"
  },
  {
+  "id": "lootArsenal",
+  "name": "전리품 무기고",
+  "tier": "transcendent",
+  "power": 6,
+  "target": 50,
+  "gap": -44,
+  "verdict": "weak",
+  "reason": "정예 2마리/약 185초 기준: 드롭률 35%→100%·피해 40%→80%(지속 25초)로 평균 궤도 무기 0.095→0.27자루(+0.29atk/s=+5.7)"
+ },
+ {
   "id": "screenSword",
   "name": "화면 끝까지 검",
   "tier": "transcendent",

@@ -48,8 +48,9 @@ const methods={
     const ctx=this.ctxAt(player,id,sk,mod,now,{x:at.x,y:at.y},aim.x,aim.y);
     const add=(name,f,extra)=>this.addZone(ctx,name,f,Object.assign({aug:true},extra));
     const drop=(name,v,delayOf,look='meteor')=>{
+      const area=v.areaRadiusScale?SLAM_RADIUS*v.areaRadiusScale:v.areaRadius;
       for (let i=0;i<v.count;i++) {
-        const a=this.random()*Math.PI*2,d=Math.sqrt(this.random())*v.areaRadius*k;
+        const a=this.random()*Math.PI*2,d=Math.sqrt(this.random())*area*k;
         this.demoBlast(add(name,{look,shape:'circle',at:'self',r:v.radius,delay:delayOf(i),power:v.power,warn:true,tag:'meteor'},{x:at.x+Math.cos(a)*d,y:at.y+Math.sin(a)*d}),now);
       }
     };

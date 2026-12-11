@@ -619,11 +619,12 @@ const methods=({QWER,SPELL_IDS,H,near,wardOn})=>({
       if (gOwn.ghostChillPass||gOwn.ghostReapCd||gOwn.ghostCritAmbush||gOwn.ghostSoulSiphon||gOwn.ghostHauntMark) {
         if (gOwn.ghostReapCd&&(!sk.ghostReap||sk.ghostReap.until!==sk.ghostUntil)) sk.ghostReap={until:sk.ghostUntil,refunded:0,passed:new Set()};
         if (gOwn.ghostSoulSiphon&&(!sk.ghostSiphon||sk.ghostSiphon.until!==sk.ghostUntil)) sk.ghostSiphon={until:sk.ghostUntil,healed:0,passed:new Set()};
+        if (gOwn.ghostCritAmbush&&(!sk.ghostAmbush||sk.ghostAmbush.until!==sk.ghostUntil)) sk.ghostAmbush={until:sk.ghostUntil,passed:new Set()};
         const pr=player.r||25;
         for (const e of this.enemies) if (e.hp>0&&Math.hypot(e.x-player.x,e.y-player.y)<=pr+(e.r||20)) {
           if (gOwn.ghostChillPass) {e.slowUntil=Math.max(e.slowUntil||0,now+V.ghostChillPass.durationMs);e.slowFactor=Math.min(e.slowFactor||1,V.ghostChillPass.slow);e.ghostVulnUntil=Math.max(e.ghostVulnUntil||0,now+V.ghostChillPass.durationMs);}
           if (gOwn.ghostReapCd&&!sk.ghostReap.passed.has(e.id)&&sk.ghostReap.refunded<V.ghostReapCd.maxRefundMs) {sk.ghostReap.passed.add(e.id);sk.ghostReap.refunded+=V.ghostReapCd.refundMs;sk.refunds.push({id:'ghost',ms:V.ghostReapCd.refundMs});}
-          if (gOwn.ghostCritAmbush) e.ghostAmbushUntil=Math.max(e.ghostAmbushUntil||0,now+V.ghostCritAmbush.windowMs);
+          if (gOwn.ghostCritAmbush&&!sk.ghostAmbush.passed.has(e.id)) {sk.ghostAmbush.passed.add(e.id);e.ghostAmbushUntil=now+V.ghostCritAmbush.windowMs;e.ghostAmbushBy=String(player._id);}
           if (gOwn.ghostSoulSiphon&&!sk.ghostSiphon.passed.has(e.id)) {
             sk.ghostSiphon.passed.add(e.id);
             this.damageEnemy(e,Math.max(1,Math.round(this.skillBase(player,gMod,sk,now)*V.ghostSoulSiphon.power)),String(player._id),{flags:{skill:'ghost',aug:'ghostSoulSiphon'}},now);

@@ -404,11 +404,11 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
     }
   }
   const metaExtra=require('./metaTree').compileMeta(me.runMetaState,!me.tutorialRun&&!me.dps?.settings?.disableMeta,me.difficulty);
-  const magnetBonus=metaExtra&&metaExtra.enabled?metaExtra.magnetRadius||0:0;
-  const maxItemCheck=Math.max((me.r+14)*CRYSTAL_REACH*(magnet?SCENT_PULL_MULTIPLIER:1)+frameMove+magnetBonus,bladeReach+14);
+  const magnetScale=1+(metaExtra&&metaExtra.enabled?metaExtra.magnetRadiusPct||0:0);
+  const maxItemCheck=Math.max((me.r+14)*CRYSTAL_REACH*magnetScale*(magnet?SCENT_PULL_MULTIPLIER:1)+frameMove,bladeReach+14);
   // Kill-drop pull range ramps from 0 to 3x the previous base over 3s; 경험의 향기 triples it further.
   const firstTutorialPickup=me.tutorialPhase&&!me.tutorialFinished&&!me.tutorialFirstPickup;
-  const orbPull=firstTutorialPickup?0:(me.r+KILL_ORB_REACH_BONUS+KILL_ORB_PULL)*1.5*(magnet?SCENT_PULL_MULTIPLIER:1)+magnetBonus;
+  const orbPull=firstTutorialPickup?0:(me.r+KILL_ORB_REACH_BONUS+KILL_ORB_PULL)*1.5*magnetScale*(magnet?SCENT_PULL_MULTIPLIER:1);
   const takeOrb=orb=>{
     if(map.pendingOrbs?.has(orb.id))return;
     if(['augment','shard','seal','essence'].includes(orb.kind))return map.collectOrb(orb.id);
@@ -524,7 +524,7 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
     if(firstTutorialPickup)break;
     if(!row.homing&&(Math.abs(row.x-me.pos.x)>maxItemCheck||Math.abs(row.y-me.pos.y)>maxItemCheck))continue;
     // 경험의 향기: crystals within three times the pickup reach fly to the player.
-    const gap=Math.hypot(row.x-me.pos.x,row.y-me.pos.y),reach=(me.r+row.r)*CRYSTAL_REACH;
+    const gap=Math.hypot(row.x-me.pos.x,row.y-me.pos.y),reach=(me.r+row.r)*CRYSTAL_REACH*magnetScale;
     if(row.homing||(magnet&&gap>reach&&gap<=reach*SCENT_PULL_MULTIPLIER)){
       row.homing=true;
       const maxPull=Math.max(900,playerSpeed+450);

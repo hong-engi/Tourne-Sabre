@@ -311,21 +311,24 @@ function install(EnemyArena, ctx) {
         let chance=mod.critChance+mod.allCritChance+this.conditionalCrit(attacker,mod,e,now)+this.swordCritBonus(e,state,mod,now);
         if (mod.own.critThrust&&(info.flags.skill==='thrust'||info.flags.skill==='thousandSpears'||info.flags.skill==='rethrust'||info.flags.skill==='piercingExecute'||info.flags.skill==='comboThrustDash'||info.flags.skill==='comboThrustBoomerang')) chance=Math.max(chance,1);
         const chaos=mod.own.chaosBlade&&state.sk?.chaosMode===3&&now<state.sk.chaosUntil;
-        if (swordZone.forceCrit||guaranteed||chase||chaos||attacker.metaCritBuffUntil>now||(chance>0&&this.random()<chance)) {
+        const ghostAmbush=mod.own.ghostCritAmbush&&e.ghostAmbushUntil>now&&(!e.ghostAmbushBy||e.ghostAmbushBy===credit);
+        if (ghostAmbush) e.ghostAmbushUntil=0;
+        if (swordZone.forceCrit||guaranteed||chase||chaos||ghostAmbush||attacker.metaCritBuffUntil>now||(chance>0&&this.random()<chance)) {
           const superHit=mod.own.superCrit&&this.random()<V.superCrit.chance;
-          amount=Math.round(amount*this.critMultiplier(e,state,mod,chance,now,0,credit)*(superHit?V.superCrit.damage:1));
+          amount=Math.round(amount*this.critMultiplier(e,state,mod,chance,now,ghostAmbush?V.ghostCritAmbush.critDamage:0,credit)*(superHit?V.superCrit.damage:1));
           info={...info,flags:{...info.flags,crit:true,...(superHit?{superCrit:true}:{})}};
         }
       } else if (!swordZone&&mod&&!mod.own.steadyDeal&&!info.critRolled&&!info.flags?.crit) {
-        const chance=mod.allCritChance+this.conditionalCrit(attacker,mod,e,now);
-        if (attacker.metaCritBuffUntil>now||(chance>0&&this.random()<chance)) {
+        const chance=mod.allCritChance+this.conditionalCrit(attacker,mod,e,now)+(info.extraCritChance||0);
+        if (info.forceCrit||attacker.metaCritBuffUntil>now||(chance>0&&this.random()<chance)) {
           const cState=this.attackState.get(credit),cFocus=mod.synergy?.crit>=4&&cState?.sk?.critFocusUntil>now?(mod.synergy.crit>=9?1.8:1.3):1;
           const superHit=mod.own.superCrit&&this.random()<V.superCrit.chance;
           const superMult=superHit?V.superCrit.damage:1;
-          const extraCritDmg=(mod.own.exhaustCritPunish&&e.exhaustUntil>now?V.exhaustCritPunish.critDamage:0)+(mod.own.veilCritEdge&&cState?.sk?.veilUntil>now?V.veilCritEdge.critDamage:0)+this.batch35CritDamage(e,cState,mod,now,credit);
+          const extraCritDmg=(mod.own.exhaustCritPunish&&e.exhaustUntil>now?V.exhaustCritPunish.critDamage:0)+(mod.own.veilCritEdge&&cState?.sk?.veilUntil>now?V.veilCritEdge.critDamage:0)+(mod.own.parryCritCounter&&cState?.sk?.parryCritUntil>now?V.parryCritCounter.critDamage:0)+this.batch35CritDamage(e,cState,mod,now,credit);
           amount=Math.round(amount*(mod.critDamage+extraCritDmg+Math.max(0,chance-1)*(.5+(mod.own.overCrit?V.overCrit.damage:0)))*cFocus*superMult);
           if (mod.own.exhaustCritPunish&&e.exhaustUntil>now&&e.exhaustExtendedCastId!==(e.exhaustCastId||0)) {e.exhaustExtendedCastId=e.exhaustCastId||0;e.exhaustUntil+=V.exhaustCritPunish.extendMs;}
           info={...info,flags:{...info.flags,crit:true,...(superHit?{superCrit:true}:{})}};
+          if (info.onCrit) info.onCrit();
           if (mod.own.critChain&&info.flags.aug!=='critChain') allCritChainMod={mod,superMult};
         }
       }
@@ -437,7 +440,7 @@ function install(EnemyArena, ctx) {
       const sk=this.attackState.get(String(player._id))?.sk;
       const persist=(mod.own.persistentAim&&sk&&sk.persistCrit)||0;
       const d20=(mod.own.cursedDice&&sk&&sk.d20&&sk.d20.until>now&&sk.d20.roll>=11&&sk.d20.roll<=19)?V.cursedDice.highCrit:0;
-      return opening+(mod.own.bloodPrice?Math.floor((missing+Number.EPSILON)/V.bloodPrice.hpStep)*V.bloodPrice.chance:0)+persist+d20+(mod.own.exhaustCritPunish&&e.exhaustUntil>now?V.exhaustCritPunish.critChance:0)+(mod.own.veilCritEdge&&sk&&sk.veilUntil>now?V.veilCritEdge.critChance:0)+this.batch35CritChance(player,mod,e,now);
+      return opening+(mod.own.bloodPrice?Math.floor((missing+Number.EPSILON)/V.bloodPrice.hpStep)*V.bloodPrice.chance:0)+persist+d20+(mod.own.exhaustCritPunish&&e.exhaustUntil>now?V.exhaustCritPunish.critChance:0)+(mod.own.veilCritEdge&&sk&&sk.veilUntil>now?V.veilCritEdge.critChance:0)+(mod.own.parryCritCounter&&sk&&sk.parryCritUntil>now?V.parryCritCounter.critChance:0)+(mod.own.ghostCritAmbush&&sk&&sk.ghostUntil>now?V.ghostCritAmbush.critChance:0)+this.batch35CritChance(player,mod,e,now);
     },
     onKilled(e,credit,now,info={}) {
       const event=this.fieldEvent;
@@ -509,6 +512,13 @@ function install(EnemyArena, ctx) {
         this.metaXpRemainders.set(credit,bonus%100);
       }
       if (this.mode==='pve'&&dropXp>0) this.dropOrb(e.x,e.y,dropXp,e.tier==='elite'||e.big||e.variant==='golden'?1:0);
+      if (e.type==='gemThief'&&e.stolenOrbs&&e.stolenOrbs.length) {
+        for (let i=0;i<e.stolenOrbs.length;i++) {
+          const a=(i/e.stolenOrbs.length)*TAU+this.random()*0.4,dist=14+this.random()*22;
+          this.dropOrb(e.x+Math.cos(a)*dist,e.y+Math.sin(a)*dist,e.stolenOrbs[i].xp,0);
+        }
+        e.stolenOrbs.length=0;e.stolenXp=0;
+      }
       if (this.mode==='pve') this.dropShardOrb(e,killer,encounterComplete,now);
       if (this.mode==='pve'&&killer) this.dropLootWeapon(e,killer,mod,now);
       const r=this.reward(credit);
@@ -1070,11 +1080,8 @@ function install(EnemyArena, ctx) {
         // Critical hits: chance from the crit augments, x2 base damage.
         let critChance=mod.critChance+mod.allCritChance+(mod.own.critTip&&tip?V.critTip.chance:0)+(sword?this.swordCritBonus(e,state,mod,now):0);
         critChance+=this.conditionalCrit(player,mod,hitTarget,now);
-        // Orb hits keep only the crit chance that is not sword-only (치명타 군주, 과잉 치명).
-        if (!sword&&!mod.own.critConversion&&mod.critChance>0) {
-          const general=(mod.own.critLord?V.critLord.chance:0)+(mod.own.overCrit?V.overCrit.chance:0);
-          critChance-=Math.max(0,mod.critChance-general);
-        }
+        // Orb and heart hits do not receive sword-only crit chance unless critConversion is owned.
+        if (!sword&&!mod.own.critConversion&&mod.critChance>0) critChance-=mod.critChance;
         if (mod.own.critThrust&&caster&&skill.thrust) critChance=Math.max(critChance,1);
         const revCrit=mod.own.reverseCrit&&caster&&skill.whirl&&!skill.thrust&&!skill.dash;
         if (revCrit) critChance=Math.max(critChance,1);
@@ -1094,12 +1101,14 @@ function install(EnemyArena, ctx) {
           this.playerCorrections.push({id,dx:e.x+(e.x-player.x)/d*go-player.x,dy:e.y+(e.y-player.y)/d*go-player.y,dvx:0,dvy:0});
         }
         const chaosCrit=sword&&mod.own.chaosBlade&&ownerState.sk&&ownerState.sk.chaosMode===3&&now<(ownerState.sk.chaosUntil||0);
-        const crit=!mod.own.steadyDeal&&(player.metaCritBuffUntil>now||guaranteed||chaosCrit||shadowed||prism===0||chase||resonant||tpStrike||(critChance>0&&this.random()<critChance));
+        const ghostAmbush=sword&&mod.own.ghostCritAmbush&&hitTarget.ghostAmbushUntil>now&&(!hitTarget.ghostAmbushBy||hitTarget.ghostAmbushBy===id);
+        if (ghostAmbush) hitTarget.ghostAmbushUntil=0;
+        const crit=!mod.own.steadyDeal&&(player.metaCritBuffUntil>now||guaranteed||chaosCrit||ghostAmbush||shadowed||prism===0||chase||resonant||tpStrike||(critChance>0&&this.random()<critChance));
         let superMult=1,superHit=false;
         if (crit) {
           superHit=!!(mod.own.superCrit&&this.random()<V.superCrit.chance);
           if (superHit) superMult=V.superCrit.damage;
-          const bladeCritDamage=(satellite?V.resonanceSatellite.critDamage:0)+(revCrit?V.reverseCrit.critDamage:0);
+          const bladeCritDamage=(satellite?V.resonanceSatellite.critDamage:0)+(revCrit?V.reverseCrit.critDamage:0)+(ghostAmbush?V.ghostCritAmbush.critDamage:0);
           factor*=this.critMultiplier(hitTarget,ownerState,mod,critChance,now,bladeCritDamage,id)*superMult;
           this.applySwordCritStatus(hitTarget,player,ownerState,mod,now,sword);
           // A resonant crit never opens a new window, or the blades would keep guaranteeing each other.
@@ -1689,8 +1698,9 @@ function install(EnemyArena, ctx) {
       const focus=mod.synergy?.crit>=4&&now<(state?.sk?.critFocusUntil||0)?(mod.synergy.crit>=9?1.8:1.3):1;
       const exhaust=mod.own.exhaustCritPunish&&e.exhaustUntil>now?V.exhaustCritPunish.critDamage:0;
       const veil=mod.own.veilCritEdge&&now<(state?.sk?.veilUntil||0)?V.veilCritEdge.critDamage:0;
+      const parry=mod.own.parryCritCounter&&now<(state?.sk?.parryCritUntil||0)?V.parryCritCounter.critDamage:0;
       const excess=Math.max(0,chance-1)*(.5+(mod.own.overCrit?V.overCrit.damage:0));
-      return (mod.critDamage+exhaust+veil+excess+bladeBonus+this.batch35CritDamage(e,state,mod,now,ownerId))*focus;
+      return (mod.critDamage+exhaust+veil+parry+excess+bladeBonus+this.batch35CritDamage(e,state,mod,now,ownerId))*focus;
     },
     applySwordCritStatus(e,player,state,mod,now,sword) {
       if (mod.own.exhaustCritPunish&&e.exhaustUntil>now&&e.exhaustExtendedCastId!==(e.exhaustCastId||0)) {

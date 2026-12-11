@@ -66,6 +66,34 @@ function install(EnemyArena, ctx) {
         const cut=Math.round((hazard.armAt-now)*(1-VARIANTS.frenzy.windup));
         hazard.armAt-=cut;if (hazard.until) hazard.until-=cut;
       }
+      // Global caps for non-boss telegraphs and active ground zones so crowded arenas stay readable.
+      if (hazard.kind!=='visual'&&e.tier!=='boss'&&!e.part) {
+        const isTelegraph=!!(hazard.telegraph||(hazard.armAt>now&&hazard.damage>0));
+        const isZone=!!(!isTelegraph&&(hazard.tick||hazard.dot||(hazard.until&&hazard.armAt!=null&&(hazard.until-hazard.armAt)>500&&hazard.damage>0)));
+        if (isTelegraph) {
+          let pending=0,oldestIdx=-1;
+          for (let i=0;i<this.hazards.length;i++) {
+            const o=this.hazards[i];
+            if (o.kind==='visual'||o.until<=now) continue;
+            if (o.telegraph||(o.armAt>now&&o.damage>0)) {
+              pending++;
+              if (oldestIdx<0&&TYPES[o.sourceType]?.tier!=='boss'&&!TYPES[o.sourceType]?.part) oldestIdx=i;
+            }
+          }
+          if (pending>=24&&oldestIdx>=0) this.hazards.splice(oldestIdx,1);
+        } else if (isZone) {
+          let zones=0,oldestIdx=-1;
+          for (let i=0;i<this.hazards.length;i++) {
+            const o=this.hazards[i];
+            if (o.kind==='visual'||o.until<=now) continue;
+            if (!o.telegraph&&!(o.armAt>now&&o.damage>0)&&(o.tick||o.dot||(o.until&&o.armAt!=null&&(o.until-o.armAt)>500&&o.damage>0))) {
+              zones++;
+              if (oldestIdx<0&&TYPES[o.sourceType]?.tier!=='boss'&&!TYPES[o.sourceType]?.part) oldestIdx=i;
+            }
+          }
+          if (zones>=18&&oldestIdx>=0) this.hazards.splice(oldestIdx,1);
+        }
+      }
       this.hazards.push(hazard);return hazard;
     },
     // A delayed visual is a future-armed hazard, so cancelHazards drops it together with the attack it belongs to.
@@ -373,9 +401,8 @@ function install(EnemyArena, ctx) {
       if (target) {
         const owner=shot.sourceId&&this.playerInfo.get(shot.sourceId),omod=owner&&modifiers(owner.augments);
         const marked=omod?.synergy?.summoner>=6&&target.commandMarkUntil>now&&target.commandMarkBy===shot.sourceId?1.35:1;
-        const crit=shot.crit&&omod&&!omod.own.steadyDeal;
-        const info=crit?{critRolled:true,flags:{...(shot.aug?{aug:shot.aug}:{}),crit:true}}:shot.aug?{flags:{aug:shot.aug}}:{};
-        this.damageEnemy(target,Math.max(1,Math.round(shot.damage*marked*(crit?omod.critDamage:1))),shot.sourceId,{...info,impactX:shot.vx,impactY:shot.vy},now);
+        const info={...(shot.crit?{forceCrit:true}:{}),...(shot.aug?{flags:{aug:shot.aug}}:{})};
+        this.damageEnemy(target,Math.max(1,Math.round(shot.damage*marked)),shot.sourceId,{...info,impactX:shot.vx,impactY:shot.vy},now);
         shot.until=0;
       } else {shot.x+=dx;shot.y+=dy;}
     },
@@ -663,10 +690,8 @@ function install(EnemyArena, ctx) {
             if (s.aimedParry&&s.hitIds.length>=s.aimedParry) break;
             if (e.hp<=0||e.spawnUntil>now||s.hitIds.includes(e.id)||(!s.aimedParry&&!touches(e,e.r))) continue;
             s.hitIds.push(e.id);
-            const crit=s.crit&&modifiers((this.playerInfo.get(String(s.sourceId))||{}).augments);
-            const critical=crit&&!crit.own.steadyDeal;
-            this.damageEnemy(e,critical?Math.round(s.damage*crit.critDamage):s.damage,s.sourceId,
-              {impactX:s.vx,impactY:s.vy,critRolled:!!critical,flags:critical?{deflect:true,crit:true}:{deflect:true}},now);
+            this.damageEnemy(e,s.damage,s.sourceId,
+              {impactX:s.vx,impactY:s.vy,...(s.crit?{forceCrit:true}:{}),flags:{deflect:true}},now);
           }
           if (s.aimedParry&&s.hitIds.length>=s.aimedParry) s.until=0;
         }

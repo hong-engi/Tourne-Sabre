@@ -191,10 +191,11 @@
   "vals": {
    "chargeMs": 1100,
    "lenScale": 1.5,
-   "powerScale": 1.4,
+   "wScale": 0.6,
+   "powerScale": 2,
    "cooldownCut": 0.075
   },
-  "text": "'발도'의 [text 준비 시간이 1.1초로 늘어나는 대신] [range]가 1.5배로 넓어지고 [damage 1.4배] 피해를 줍니다.\n[cd -7.5%]"
+  "text": "'발도'의 [text 준비 시간이 1.1초로 늘어나는 대신] [text 폭이 0.6배로 좁아지고 길이가 1.5배로 길어지며] [damage 2배] 피해를 줍니다.\n[cd -7.5%]"
  },
  {
   "id": "iaidoCounter",

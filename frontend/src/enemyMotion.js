@@ -284,8 +284,7 @@ function sheetKey(e,art,now){
       if((ph==='windup'||ph==='recover')&&e.pattern===1)return 'vanguardFanShot';
       break;
     case 'charger':
-      if(ph==='charge'||(ph==='windup'&&pa>=180)||(ph==='recover'&&pa<280)||acted)return 'chargerChargeDash';
-      return 'chargerWalk';
+      return 'chargerChargeDash';
     case 'bomber':
       if(e.fuseLeft>0)return 'bomberFuseSwell';
       break;
@@ -496,13 +495,9 @@ function frameFor(e,art,spec,time,now,reduced,offset){
       // 0-1 open and load the muzzles over the 650 ms windup, 2 is the volley, 3 the recoil.
       if(ph==='windup')return reduced?1:pa<325?0:1;
       return pa<140?2:3;
-    case 'chargerWalk':
-      if(ph==='windup')return 2;
-      return moving?moveSeq(SEQ6,spec.duration/spec.frames):3;
     case 'chargerChargeDash':
-      if(ph==='windup')return 1;
       if(ph==='charge')return reduced?3:pa<120?2:3;
-      if(ph==='recover'||acted)return 4;
+      if(ph==='recover'||acted)return reduced?1:pa<280?4:1;
       return 1;
     case 'charger':
       if(ph==='windup')return 0;
@@ -708,7 +703,7 @@ function frameFor(e,art,spec,time,now,reduced,offset){
       if(spec.frames>=4){
         if(spec.mode==='loop'){
           const seq=spec.frames===4?SEQ4:SEQ6;
-          if(art==='stormrayFlyLoop'||art==='galewingFlyLoop'||art==='stake'||art==='rootlet'){
+          if(art==='stormrayFlyLoop'||art==='galewingFlyLoop'||art==='stake'||art==='stakePulse'||art==='rootlet'||art==='rootletPulse'){
             return loop(seq,spec.duration/spec.frames);
           }
           return moving?moveSeq(seq,spec.duration/spec.frames):0;

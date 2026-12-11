@@ -3,11 +3,11 @@
   "id": "crossWideCut",
   "name": "넓은 검흔",
   "tier": "silver",
-  "power": 15,
+  "power": 13,
   "target": 10,
-  "gap": 5,
+  "gap": 3,
   "verdict": "strong",
-  "reason": "검흔 폭 +45%를 길이 환산 0.7×45%=+31.5%×0.39(+12), 교차점 둔화 추정 +1, 쿨 5%×0.39(+2)"
+  "reason": "검흔 폭 +45% 길이 환산 +31.5%×0.34(+10.7), 교차점 둔화 +0.8, 쿨감 5%(+1.8)"
  },
  {
   "id": "parryRecovery",
@@ -123,11 +123,11 @@
   "id": "crossBloodSip",
   "name": "검흔 흡혈",
   "tier": "silver",
-  "power": 9,
+  "power": 5,
   "target": 10,
-  "gap": -1,
-  "verdict": "ok",
-  "reason": "출혈 적중 70% 가정 0.4초/3.3초 단축=+13.7%×0.39×0.7(+3.7), 시전당 회복 3% 추정 +3, 쿨 5%×0.39(+2)"
+  "gap": -5,
+  "verdict": "weak",
+  "reason": "주기 4.27초>출혈 3초라 환급 가끔(30%) 발동(+0.9), 시전당 회복 3% 추정 +2.2, 쿨감 5%(+1.8)"
  },
  {
   "id": "decoyRecycle",

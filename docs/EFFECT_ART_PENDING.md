@@ -66,3 +66,10 @@
 ## 참고 (은퇴 증강 / 시너지 전용)
 - **은퇴(`RETIRED`)된 비-스프라이트 증강**: `xpBomb` (경험치 폭탄, `generic`), `magnetLeap` (자력 도약, `windPath` 직선), `deadlyReflect` (치명적 반사, `drawBetray` 커스텀 드로잉), `decoyBackfire` (분신 역이용, `lightning` 선).
 - **시너지 전용 비-스프라이트 장판**: `synCritWave`, `synResonance`, `synSummonPulse`, `synDemoEcho`, `synDemoMega`, `synDomPulse`, `synResolveWave`, `synLifeWave` (모두 `plain` 계열), `synToyBox`, `synAnomalyGlitch`, `synCartoon` (`generic`).
+
+---
+
+## 연출 보강 후보 (2026-12-04 감사 통합)
+기존 시트 재사용 원칙(`PENDING.md`)에 맞춰, 별도 도형 목록 외에 시인성·구분감 보강 여지가 남은 항목들:
+- **플래그·시트 재사용 혼동**: `overkill`(과잉 살상)·`critChain`(치명 연쇄)의 `lightning` 선 재사용, `titanSteps`(거인의 발걸음)의 `gatekeeperSlam` 재사용, `emergencyBrake`(급제동)의 파란 `bombExplosion` 재사용, `stone`/`crystal`/`iceSlide` 등.
+- **시각 연출 누락/약함**: `flexBlade`(유연한 검신 휨 호), `executionerEye`(처형인의 눈)·`carvedX`(새겨진 X)·`embeddedNeedles`(박힌 바늘)·`threadBind`(실 꿰기)의 적 표식·연결선, `perfectFinale`·`colossusDescent`·`flashSlash`·`parryDash`·`blinkPinball`·`houndDash`·`devourerStar` 등의 전용 타격/궤적 연출.

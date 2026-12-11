@@ -22,7 +22,7 @@
 | Lab 메모 확인·수정, `/lab-check`, `$lab-check` | [Lab](docs/LAB.md), [lab-check 스킬](.agents/skills/lab-check/SKILL.md) |
 | 증강 제작·개편, 스킬·증강 규칙 변경 | [증강 규칙](docs/AUGMENT_RULES.md). 규칙 변경 시 [총람](docs/AUGMENT.md)도 갱신한다. |
 | 플레이어에게 보이는 설명 | [설명 문구](docs/DESCRIPTION_STYLE.md). 조작 안내·힌트 문구는 요청 없이 넣지 않는다. |
-| 시너지 설명·검토·설계 / 태그·필요 개수 | [시너지 검토](docs/SYNERGY_REVIEW.md) / [시너지 조정](docs/SYNERGY_TUNING_HANDOFF.md) |
+| 시너지 설명·검토·설계 / 태그·필요 개수 | [시너지 검토](docs/SYNERGY_REVIEW.md) / [시너지 태그·조정](docs/SYNERGY_TAG_REVIEW.md) |
 | 진행·보스·스폰 / 적 패턴에 의존하는 설계 | [PvE 로드맵](docs/PVE_ROADMAP.md) / [적 도감](docs/ENEMIES.md) |
 | 솔로 엔진·서버 전투 경로·멀티플레이 | [전투 엔진과 서버 구조](docs/DEPLOY.md#architecture) |
 | 증강 성장·적 체력 / 재미·판 구조·메타 성장(보류) | [DPS 실험](docs/PVE_DPS_EXPERIMENT.md) / [재미 방향](docs/FUN_DIRECTION.md) |

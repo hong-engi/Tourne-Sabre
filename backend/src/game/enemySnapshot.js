@@ -198,6 +198,7 @@ function install(EnemyArena, ctx) {
         row.tpFromX=wire(e.tpFromX);row.tpFromY=wire(e.tpFromY);row.tpProgress=wire((now-e.tpAt)/450);
       }
       if (e.type==='stake'&&e.pulseUntil>now) row.pulsing=1;
+      if (e.stolenOrbs&&e.stolenOrbs.length>0) row.stolenCount=e.stolenOrbs.length;
       return row;
     });},
     fieldEventSnapshot(now){
@@ -217,7 +218,7 @@ function install(EnemyArena, ctx) {
         projectiles:this.projectiles.map(({id,owner,x,y,vx,vy,r,kind,sourceType,sourceId,slow,sizeScale,red,swattable,spinAngle,spinMs,turnStart,turnAim,turnMs,vfx,aug,scar,carveAt,returnStart})=>({id,owner,...(vfx?{vfx}:{}),...(aug==='recycleShot'?{art:aug}:{}),x:wire(x),y:wire(y),vx:wire(vx*(slow||1)),vy:wire(vy*(slow||1)),r,spinAngle,...(spinMs?{spinMs:Math.round(spinMs)}:{}),...(turnStart!=null?{turnAim:Math.round(turnAim*1000)/1000,turnT:Math.round(now-turnStart),turnMs}:{}),...(kind==='clockhand'&&scar&&now>=carveAt?{carveT:Math.round(now-carveAt),carveMs:Math.round(returnStart!=null?returnStart-carveAt:scar.arc*spinMs)}:{}),...(sizeScale?{sizeScale}:{}),...(red?{red:true}:{}),...(owner==='enemy'&&swattable?{swattable:true}:{}),
           kind:kind||(sourceType==='spitter:shot'?'spit':undefined),...(kind==='sabreWave'&&sourceType?{sourceType}:{}),...(owner==='player'&&sourceId!=null?{by:String(sourceId)}:{})})),
         // Hazard timing is relative (ms from now) so clients need no clock sync.
-        hazards:this.hazards.map(h=>compactObj({id:h.id,anchorId:h.followActive?h.sourceId:undefined,kind:h.kind,x:h.x,y:h.y,r:h.r,angle:h.angle,length:h.length,width:h.width,spread:h.spread,
+        hazards:this.hazards.map(h=>compactObj({id:h.id,anchorId:h.followActive?h.sourceId:undefined,endId:h.endId,kind:h.kind,x:h.x,y:h.y,r:h.r,angle:h.angle,length:h.length,width:h.width,spread:h.spread,
           from:h.from,to:h.to,growFrom:h.growFrom,band:h.band,sizeScale:h.sizeScale,gapAngle:h.gapAngle,gapSize:h.gapSize,gapCount:h.gapCount>1?h.gapCount:undefined,showIn:h.showAt>now?Math.round(h.showAt-now):undefined,armIn:Math.round(h.armAt-now),left:Math.round(h.until-now),total:Math.round(h.armAt-h.born),fx:h.fx,vfx:h.vfx,trail:h.trail,
           harmful:h.damage>0||!!h.statusOnly||!!h.telegraph&&!h.rest,rest:h.rest,bar:!!h.bar,arrow:!!h.arrow,roundEnds:h.roundEnds||undefined,sweep:!!h.sweep,sweepReverse:h.sweepReverse||undefined,redSabre:h.redSabre||undefined,bladeArt:h.bladeArt||(h.redSabre?h.sourceType:undefined),bomb:!!h.bomb,flask:h.flask||undefined,growMs:h.growMs||undefined,blast:!!h.blast,fromX:h.fromX,fromY:h.fromY,effect:h.effect,force:h.force,onePush:h.onePush,bounceWall:h.bounceWall||undefined,art:h.art,order:h.order,style:h.style??(h.fire?'fire':h.poison?'poison':h.frost?'frost':h.wind?'wind':h.trap?'trap':h.echo?'echo':h.chain?'chain':h.marker?'marker':null)})),
         blasts:this.blasts.map(({id,x,y,r,kind,art})=>compactObj({id,x,y,r,kind,art})),threat:this.threatPreview(now),

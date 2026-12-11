@@ -153,7 +153,9 @@ export function PixelLinks({ lines, rings, portrait, viewW = VIEW_W, viewH = VIE
       ctx.globalAlpha = l.alpha == null ? 1 : l.alpha;
       ctx.fillStyle = l.color;
       const x0 = px(l.x1, l.y1), y0 = py(l.x1, l.y1), x1 = px(l.x2, l.y2), y1 = py(l.x2, l.y2);
-      plotLine(ctx, x0, y0, Math.round(x0 + (x1 - x0) * part), Math.round(y0 + (y1 - y0) * part), l.thick, l.dash);
+      const hx = data.smooth ? x0 + (x1 - x0) * part : Math.round(x0 + (x1 - x0) * part);
+      const hy = data.smooth ? y0 + (y1 - y0) * part : Math.round(y0 + (y1 - y0) * part);
+      plotLine(ctx, x0, y0, hx, hy, l.thick, l.dash);
 
       // Idle 성광 펄스: 활성 선 위를 1~2px 빛 알갱이가 뿌리→가지 끝으로 천천히 순환한다.
       if (data.idlePulse && l.active && part >= 1) {
@@ -371,7 +373,7 @@ export function PixelLinks({ lines, rings, portrait, viewW = VIEW_W, viewH = VIE
         return;
       }
       frameRef.current = requestAnimationFrame(tick);
-      if (now - last < 1000 / 30) return;
+      if (revealDone && now - last < 1000 / 30) return;
       last = now;
       draw(now);
     };

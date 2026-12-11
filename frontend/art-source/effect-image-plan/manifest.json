@@ -74467,7 +74467,29 @@
       }
     ],
     "prompt": "prompts/1100-reverse-icon.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/1100-reverse-icon.png",
+      "preview": "previews/1100-reverse-icon.gif",
+      "frame_size": [
+        40,
+        40
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        40,
+        40
+      ],
+      "status": "가공 완료",
+      "source": "sources/1100-reverse-icon.png"
+    },
+    "game": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/skills/reverse.png",
+      "renderer": "frontend/src/SkillIcon.js"
+    }
   },
   {
     "id": "1101-giant-icon",
@@ -74508,7 +74530,29 @@
       }
     ],
     "prompt": "prompts/1101-giant-icon.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/1101-giant-icon.png",
+      "preview": "previews/1101-giant-icon.gif",
+      "frame_size": [
+        40,
+        40
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        40,
+        40
+      ],
+      "status": "가공 완료",
+      "source": "sources/1101-giant-icon.png"
+    },
+    "game": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/skills/giant.png",
+      "renderer": "frontend/src/SkillIcon.js"
+    }
   },
   {
     "id": "1102-accel-icon",
@@ -74549,7 +74593,29 @@
       }
     ],
     "prompt": "prompts/1102-accel-icon.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/1102-accel-icon.png",
+      "preview": "previews/1102-accel-icon.gif",
+      "frame_size": [
+        40,
+        40
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        40,
+        40
+      ],
+      "status": "가공 완료",
+      "source": "sources/1102-accel-icon.png"
+    },
+    "game": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/skills/accel.png",
+      "renderer": "frontend/src/SkillIcon.js"
+    }
   },
   {
     "id": "1103-thrust-icon",
@@ -74590,7 +74656,29 @@
       }
     ],
     "prompt": "prompts/1103-thrust-icon.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/1103-thrust-icon.png",
+      "preview": "previews/1103-thrust-icon.gif",
+      "frame_size": [
+        40,
+        40
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        40,
+        40
+      ],
+      "status": "가공 완료",
+      "source": "sources/1103-thrust-icon.png"
+    },
+    "game": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/skills/thrust.png",
+      "renderer": "frontend/src/SkillIcon.js"
+    }
   },
   {
     "id": "1104-twin-blade-icon",
@@ -74631,7 +74719,29 @@
       }
     ],
     "prompt": "prompts/1104-twin-blade-icon.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/1104-twin-blade-icon.png",
+      "preview": "previews/1104-twin-blade-icon.gif",
+      "frame_size": [
+        40,
+        40
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        40,
+        40
+      ],
+      "status": "가공 완료",
+      "source": "sources/1104-twin-blade-icon.png"
+    },
+    "game": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/skills/twin-blade.png",
+      "renderer": "frontend/src/SkillIcon.js"
+    }
   },
   {
     "id": "1105-turret-icon",
@@ -74672,7 +74782,29 @@
       }
     ],
     "prompt": "prompts/1105-turret-icon.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/1105-turret-icon.png",
+      "preview": "previews/1105-turret-icon.gif",
+      "frame_size": [
+        40,
+        40
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        40,
+        40
+      ],
+      "status": "가공 완료",
+      "source": "sources/1105-turret-icon.png"
+    },
+    "game": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/skills/turret.png",
+      "renderer": "frontend/src/SkillIcon.js"
+    }
   },
   {
     "id": "1106-boomerang-icon",
@@ -74713,7 +74845,29 @@
       }
     ],
     "prompt": "prompts/1106-boomerang-icon.txt",
-    "status": "원본 수령"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/1106-boomerang-icon.png",
+      "preview": "previews/1106-boomerang-icon.gif",
+      "frame_size": [
+        40,
+        40
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        40,
+        40
+      ],
+      "status": "가공 완료",
+      "source": "sources/1106-boomerang-icon.png"
+    },
+    "game": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/skills/boomerang.png",
+      "renderer": "frontend/src/SkillIcon.js"
+    }
   },
   {
     "id": "1107-slam-icon",
@@ -74754,7 +74908,29 @@
       }
     ],
     "prompt": "prompts/1107-slam-icon.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/1107-slam-icon.png",
+      "preview": "previews/1107-slam-icon.gif",
+      "frame_size": [
+        40,
+        40
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        40,
+        40
+      ],
+      "status": "가공 완료",
+      "source": "sources/1107-slam-icon.png"
+    },
+    "game": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/skills/slam.png",
+      "renderer": "frontend/src/SkillIcon.js"
+    }
   },
   {
     "id": "1108-cross-scar-icon",
@@ -74795,7 +74971,29 @@
       }
     ],
     "prompt": "prompts/1108-cross-scar-icon.txt",
-    "status": "원본 수령"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/1108-cross-scar-icon.png",
+      "preview": "previews/1108-cross-scar-icon.gif",
+      "frame_size": [
+        40,
+        40
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        40,
+        40
+      ],
+      "status": "가공 완료",
+      "source": "sources/1108-cross-scar-icon.png"
+    },
+    "game": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/skills/cross-scar.png",
+      "renderer": "frontend/src/SkillIcon.js"
+    }
   },
   {
     "id": "1109-needle-rain-icon",
@@ -74836,7 +75034,29 @@
       }
     ],
     "prompt": "prompts/1109-needle-rain-icon.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/1109-needle-rain-icon.png",
+      "preview": "previews/1109-needle-rain-icon.gif",
+      "frame_size": [
+        40,
+        40
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        40,
+        40
+      ],
+      "status": "가공 완료",
+      "source": "sources/1109-needle-rain-icon.png"
+    },
+    "game": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/skills/needle-rain.png",
+      "renderer": "frontend/src/SkillIcon.js"
+    }
   },
   {
     "id": "1110-iaido-icon",
@@ -74877,7 +75097,29 @@
       }
     ],
     "prompt": "prompts/1110-iaido-icon.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/1110-iaido-icon.png",
+      "preview": "previews/1110-iaido-icon.gif",
+      "frame_size": [
+        40,
+        40
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        40,
+        40
+      ],
+      "status": "가공 완료",
+      "source": "sources/1110-iaido-icon.png"
+    },
+    "game": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/skills/iaido.png",
+      "renderer": "frontend/src/SkillIcon.js"
+    }
   },
   {
     "id": "1111-saw-throw-icon",
@@ -74918,7 +75160,29 @@
       }
     ],
     "prompt": "prompts/1111-saw-throw-icon.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/1111-saw-throw-icon.png",
+      "preview": "previews/1111-saw-throw-icon.gif",
+      "frame_size": [
+        40,
+        40
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        40,
+        40
+      ],
+      "status": "가공 완료",
+      "source": "sources/1111-saw-throw-icon.png"
+    },
+    "game": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/skills/saw-throw.png",
+      "renderer": "frontend/src/SkillIcon.js"
+    }
   },
   {
     "id": "1112-parry-stance-icon",
@@ -74959,7 +75223,29 @@
       }
     ],
     "prompt": "prompts/1112-parry-stance-icon.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/1112-parry-stance-icon.png",
+      "preview": "previews/1112-parry-stance-icon.gif",
+      "frame_size": [
+        40,
+        40
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        40,
+        40
+      ],
+      "status": "가공 완료",
+      "source": "sources/1112-parry-stance-icon.png"
+    },
+    "game": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/skills/parry-stance.png",
+      "renderer": "frontend/src/SkillIcon.js"
+    }
   },
   {
     "id": "1113-sword-wall-icon",
@@ -75000,7 +75286,29 @@
       }
     ],
     "prompt": "prompts/1113-sword-wall-icon.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/1113-sword-wall-icon.png",
+      "preview": "previews/1113-sword-wall-icon.gif",
+      "frame_size": [
+        40,
+        40
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        40,
+        40
+      ],
+      "status": "가공 완료",
+      "source": "sources/1113-sword-wall-icon.png"
+    },
+    "game": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/skills/sword-wall.png",
+      "renderer": "frontend/src/SkillIcon.js"
+    }
   },
   {
     "id": "1114-blink-icon",
@@ -75041,7 +75349,29 @@
       }
     ],
     "prompt": "prompts/1114-blink-icon.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/1114-blink-icon.png",
+      "preview": "previews/1114-blink-icon.gif",
+      "frame_size": [
+        40,
+        40
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        40,
+        40
+      ],
+      "status": "가공 완료",
+      "source": "sources/1114-blink-icon.png"
+    },
+    "game": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/skills/dash.png",
+      "renderer": "frontend/src/SkillIcon.js"
+    }
   },
   {
     "id": "1115-ghost-icon",
@@ -75082,7 +75412,29 @@
       }
     ],
     "prompt": "prompts/1115-ghost-icon.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/1115-ghost-icon.png",
+      "preview": "previews/1115-ghost-icon.gif",
+      "frame_size": [
+        40,
+        40
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        40,
+        40
+      ],
+      "status": "가공 완료",
+      "source": "sources/1115-ghost-icon.png"
+    },
+    "game": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/skills/ghost.png",
+      "renderer": "frontend/src/SkillIcon.js"
+    }
   },
   {
     "id": "1116-heal-icon",
@@ -75123,7 +75475,29 @@
       }
     ],
     "prompt": "prompts/1116-heal-icon.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/1116-heal-icon.png",
+      "preview": "previews/1116-heal-icon.gif",
+      "frame_size": [
+        40,
+        40
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        40,
+        40
+      ],
+      "status": "가공 완료",
+      "source": "sources/1116-heal-icon.png"
+    },
+    "game": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/skills/heal.png",
+      "renderer": "frontend/src/SkillIcon.js"
+    }
   },
   {
     "id": "1117-ignite-icon",
@@ -75518,7 +75892,7 @@
       }
     ],
     "prompt": "prompts/1021-charger-walk-redraw.txt",
-    "status": "적용·검증 완료",
+    "status": "보류 · 1122-charger-side-walk로 재요청",
     "processing": {
       "output": "processed/1021-charger-walk-redraw.png",
       "preview": "previews/1021-charger-walk-redraw.gif",
@@ -78118,7 +78492,7 @@
     "frames_description": "1. 왼발이 앞으로 나가며 기병창 끝이 살짝 앞으로 기욺. 군기가 오른쪽으로 날림.\n2. 양발이 모아지며 몸이 1px 올라가는 통과 자세.\n3. 오른발이 앞으로 나가며 팔 대포를 든 오른팔이 살짝 뒤로 흔들림.\n4. 오른발이 체중을 받아 몸이 1px 낮아지고 견갑과 깃털 장식이 흔들림.\n5. 양발이 모아지며 몸이 1px 올라가는 통과 자세. 군기가 왼쪽으로 날림.\n6. 왼발을 내디딜 준비를 하며 1번으로 이어짐.",
     "attachments": [],
     "prompt": "prompts/1058-vanguard-walk-redraw.txt",
-    "status": "적용·검증 완료"
+    "status": "미제작"
   },
   {
     "id": "1059-vanguard-charge-redraw",
@@ -78153,7 +78527,7 @@
     "frames_description": "1. 기병창을 겨드랑이에 끼워 앞으로 낮게 겨눔. 눈구멍 안광이 밝아짐.\n2. 뒷발로 땅을 차며 몸을 낮춤. 발밑에 작은 흙먼지 2~3px.\n3. 창끝이 붉게 달아오름(예고 최고조).\n4. 창을 앞세워 튀어 나가는 돌진 자세. 몸이 앞으로 기울고 깃털과 군기가 뒤로 길게 날림.\n5. 돌진 유지. 다리가 길게 뻗음.\n6. 돌진을 멈추며 창을 세워 드는 회복 자세.",
     "attachments": [],
     "prompt": "prompts/1059-vanguard-charge-redraw.txt",
-    "status": "적용·검증 완료"
+    "status": "미제작"
   },
   {
     "id": "1060-vanguard-fan-shot-redraw",
@@ -78188,6 +78562,2410 @@
     "frames_description": "1. 오른 팔뚝의 팔 대포를 앞으로 들어 올림. 부채꼴로 벌어진 포구 다섯 개가 보임. 기병창은 왼손에 세워 듦.\n2. 다섯 포구에 붉은 불씨가 모임.\n3. 다섯 포구에서 동시에 짧은 붉은 섬광(발사 순간). 탄 자체는 그리지 않음.\n4. 반동으로 오른팔과 몸이 1px 뒤로 밀림.",
     "attachments": [],
     "prompt": "prompts/1060-vanguard-fan-shot-redraw.txt",
-    "status": "적용·검증 완료"
+    "status": "미제작"
+  },
+  {
+    "id": "1122-charger-side-walk",
+    "name": "돌격수 · 3/4 측면 묵직한 걷기",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      52,
+      68
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 720,
+    "sheet_size": [
+      156,
+      136
+    ],
+    "source_request_size": [
+      1248,
+      1088
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js (charger)",
+      "frontend/src/enemyMotion.js (charger)"
+    ],
+    "redraw_of": "1021-charger-walk-redraw",
+    "reason": "1021-charger-walk-redraw 정면 시트 보류(2026-12-12): 게임 내 822 돌진 시트 1~4번이 오른쪽을 바라보는 3/4 측면 시점이라, 정면 시점 걷기에서 전환할 때 시점이 갑자기 튀어 어색합니다. 822 1번 프레임과 동일한 오른쪽 방향 3/4 측면 시점으로 6프레임 걷기를 새로 제작합니다(게임에서는 sideways: true로 왼쪽 이동 시 좌우 반전).",
+    "frames_description": [
+      "오른쪽을 향한 3/4 측면 기본 자세에서 오른쪽 앞발과 왼쪽 뒷발을 들어 내딛음.",
+      "내디딘 발이 쿵 착지하며 몸통과 머리가 1px 낮아짐.",
+      "체중을 앞으로 옮기며 반대쪽(왼쪽 앞발·오른쪽 뒷발)을 들어 올릴 준비.",
+      "왼쪽 앞발과 오른쪽 뒷발을 앞으로 내딛으며 몸이 살짝 앞으로 기욺.",
+      "내디딘 발이 쿵 착지하며 몸통이 1px 낮아지고 뿔 끝이 살짝 흔들림.",
+      "발을 정리해 1번 자세로 자연스럽게 이어짐."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/charger-side-f1-8x.png",
+        "label": "돌격수 3/4 측면 기준",
+        "description": "게임에서 쓰는 822 돌진 시트 1번 프레임을 8배 확대한 그림입니다. 오른쪽을 바라보는 3/4 측면 시점, 머리·굽은 뿔·등 갑각·작은 해골 장식·네 다리 비율·팔레트의 기준으로 씁니다."
+      },
+      {
+        "path": "attachments/audit-charger-side-f3-8x.png",
+        "label": "돌격수 측면 돌진 참고",
+        "description": "822 돌진 시트 3번 프레임을 8배 확대한 그림입니다. 측면에서 본 앞·뒷다리 교차와 꼬리 위치만 참고하고, 웅크린 돌진 자세가 아니라 묵직한 보행 자세로 그립니다."
+      }
+    ],
+    "prompt": "prompts/1122-charger-side-walk.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1123-stigma-b1-atk",
+    "name": "성흔 로고 · 예리한 칼날 (고해상도 시범)",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      64,
+      64
+    ],
+    "source_request_size": [
+      64,
+      64
+    ],
+    "source_scale": 1,
+    "attach_reference": false,
+    "sources": [
+      "frontend/src/metaTree.js · b1_atk",
+      "frontend/src/metaArt.js · META_NODE_ICONS.b1_atk"
+    ],
+    "reason": "성흔 로고 고해상도 재제작 시범(2026-12-12, 사용자 요청): 기존 16×16 아이콘은 픽셀이 너무 커 투박하므로 64×64 고해상도 원형 픽셀 일러스트로 새로 제작합니다. 힘 성운(#ffd43b) 계열의 고유 픽셀 배경까지 원형 배지 안쪽을 꽉 채워 그리고, UI에서 바깥 경계를 매끄러운 원형으로 마감합니다. 기존 16×16 아이콘은 작업에 방해되므로 참고 이미지로 첨부하지 않습니다.",
+    "frames_description": [
+      "힘 성운 '예리한 칼날' 성흔 로고 1장. 어두운 흑갈색·호박색 대장간 불씨 픽셀 배경 위에 황금빛(#ffd43b)으로 날카롭게 빛나는 검날과 참격 섬광을 중앙에 배치. 원형 테두리는 그리지 않고 배경을 48×48 끝까지 채움."
+    ],
+    "attachments": [],
+    "prompt": "prompts/1123-stigma-b1-atk.txt",
+    "status": "원본 수령"
+  },
+  {
+    "id": "1124-stigma-b2-crit-chance",
+    "name": "성흔 로고 · 급소 포착 (고해상도 시범)",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      48,
+      48
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      48,
+      48
+    ],
+    "source_request_size": [
+      48,
+      48
+    ],
+    "source_scale": 1,
+    "attach_reference": false,
+    "sources": [
+      "frontend/src/metaTree.js · b2_crit_chance",
+      "frontend/src/metaArt.js · META_NODE_ICONS.b2_crit_chance"
+    ],
+    "reason": "성흔 로고 고해상도 재제작 시범(2026-12-12, 사용자 요청): 기존 16×16 아이콘은 픽셀이 너무 커 투박하므로 48×48 고해상도 픽셀 일러스트로 새로 제작합니다. 기교 성운(#3ef0ad) 계열의 고유 픽셀 배경까지 캔버스에 꽉 채워 그리고, UI에서 바깥 테두리만 매끄러운 원형으로 잘라냅니다. 기존 16×16 아이콘은 작업에 방해되므로 참고 이미지로 첨부하지 않습니다.",
+    "frames_description": [
+      "기교 성운 '급소 포착' 성흔 로고 1장. 어두운 심해 청록색 속도선·별빛 파편 픽셀 배경 위에 에메랄드 민트(#3ef0ad) 빛 십자 균열 표적과 이를 꿰뚫는 단검 섬광을 중앙에 배치. 원형 테두리는 그리지 않고 배경을 48×48 끝까지 채움."
+    ],
+    "attachments": [],
+    "prompt": "prompts/1124-stigma-b2-crit-chance.txt",
+    "status": "원본 수령"
+  },
+  {
+    "id": "1125-stigma-unlock-diff-easy",
+    "name": "성흔 로고 · 쉬움 모드 개방",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      64,
+      64
+    ],
+    "source_request_size": [
+      64,
+      64
+    ],
+    "source_scale": 1,
+    "attach_reference": false,
+    "sources": [
+      "frontend/src/metaTree.js · unlock_diff_easy",
+      "frontend/src/metaArt.js · META_NODE_ICONS.unlock_diff_easy"
+    ],
+    "reason": "성흔 로고 고해상도 재제작(2026-12-12, 사용자 요청): 기존 16×16 아이콘을 힘 성운 색감의 64×64 고해상도 원형 픽셀 일러스트로 새로 제작합니다. 기존 아이콘은 참고 이미지로 첨부하지 않습니다.",
+    "frames_description": [
+      "테두리 없는 호박색 새벽빛 배경 중앙에 두 개의 별보석을 품은 황금빛 보호 방패가 빛나는 성흔 픽셀 일러스트"
+    ],
+    "attachments": [],
+    "prompt": "prompts/1125-stigma-unlock-diff-easy.txt",
+    "status": "원본 수령"
+  },
+  {
+    "id": "1126-stigma-b1-hp",
+    "name": "성흔 로고 · 강철 체격",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      64,
+      64
+    ],
+    "source_request_size": [
+      64,
+      64
+    ],
+    "source_scale": 1,
+    "attach_reference": false,
+    "sources": [
+      "frontend/src/metaTree.js · b1_hp",
+      "frontend/src/metaArt.js · META_NODE_ICONS.b1_hp"
+    ],
+    "reason": "성흔 로고 고해상도 재제작(2026-12-12, 사용자 요청): 기존 16×16 아이콘을 힘 성운 색감의 64×64 고해상도 원형 픽셀 일러스트로 새로 제작합니다. 기존 아이콘은 참고 이미지로 첨부하지 않습니다.",
+    "frames_description": [
+      "테두리 없는 어두운 강철 격자 배경 중앙에 생명 보석이 박힌 황금빛 방패가 빛나는 성흔 픽셀 일러스트"
+    ],
+    "attachments": [],
+    "prompt": "prompts/1126-stigma-b1-hp.txt",
+    "status": "원본 수령"
+  },
+  {
+    "id": "1127-stigma-unlock-slot-skill4",
+    "name": "성흔 로고 · 네 번째 검술 칸",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      64,
+      64
+    ],
+    "source_request_size": [
+      64,
+      64
+    ],
+    "source_scale": 1,
+    "attach_reference": false,
+    "sources": [
+      "frontend/src/metaTree.js · unlock_slot_skill4",
+      "frontend/src/metaArt.js · META_NODE_ICONS.unlock_slot_skill4"
+    ],
+    "reason": "성흔 로고 고해상도 재제작(2026-12-12, 사용자 요청): 기존 16×16 아이콘을 힘 성운 색감의 64×64 고해상도 원형 픽셀 일러스트로 새로 제작합니다. 기존 아이콘은 참고 이미지로 첨부하지 않습니다.",
+    "frames_description": [
+      "테두리 없는 호박색 광선 배경 중앙에 네 개의 마름모 슬롯 중 마지막 한 칸이 황금빛으로 열리는 성흔 픽셀 일러스트"
+    ],
+    "attachments": [],
+    "prompt": "prompts/1127-stigma-unlock-slot-skill4.txt",
+    "status": "원본 수령"
+  },
+  {
+    "id": "1128-stigma-b1-length",
+    "name": "성흔 로고 · 장검 수련",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      64,
+      64
+    ],
+    "source_request_size": [
+      64,
+      64
+    ],
+    "source_scale": 1,
+    "attach_reference": false,
+    "sources": [
+      "frontend/src/metaTree.js · b1_length",
+      "frontend/src/metaArt.js · META_NODE_ICONS.b1_length"
+    ],
+    "reason": "성흔 로고 고해상도 재제작(2026-12-12, 사용자 요청): 기존 16×16 아이콘을 힘 성운 색감의 64×64 고해상도 원형 픽셀 일러스트로 새로 제작합니다. 기존 아이콘은 참고 이미지로 첨부하지 않습니다.",
+    "frames_description": [
+      "테두리 없는 사선 바람결 배경 중앙을 길게 가로지르는 황금빛 장검과 연장된 검기의 성흔 픽셀 일러스트"
+    ],
+    "attachments": [],
+    "prompt": "prompts/1128-stigma-b1-length.txt",
+    "status": "원본 수령"
+  },
+  {
+    "id": "1129-stigma-unlock-skills-tactical",
+    "name": "성흔 로고 · 전술 검술서",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      64,
+      64
+    ],
+    "source_request_size": [
+      64,
+      64
+    ],
+    "source_scale": 1,
+    "attach_reference": false,
+    "sources": [
+      "frontend/src/metaTree.js · unlock_skills_tactical",
+      "frontend/src/metaArt.js · META_NODE_ICONS.unlock_skills_tactical"
+    ],
+    "reason": "성흔 로고 고해상도 재제작(2026-12-12, 사용자 요청): 기존 16×16 아이콘을 힘 성운 색감의 64×64 고해상도 원형 픽셀 일러스트로 새로 제작합니다. 기존 아이콘은 참고 이미지로 첨부하지 않습니다.",
+    "frames_description": [
+      "테두리 없는 전술 격자 배경 중앙에 펼쳐진 책 위로 황금빛 검 포탑이 떠오른 성흔 픽셀 일러스트"
+    ],
+    "attachments": [],
+    "prompt": "prompts/1129-stigma-unlock-skills-tactical.txt",
+    "status": "원본 수령"
+  },
+  {
+    "id": "1130-stigma-unlock-skill-upgrade-max",
+    "name": "성흔 로고 · 극한 검술 연마",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      64,
+      64
+    ],
+    "source_request_size": [
+      64,
+      64
+    ],
+    "source_scale": 1,
+    "attach_reference": false,
+    "sources": [
+      "frontend/src/metaTree.js · unlock_skill_upgrade_max",
+      "frontend/src/metaArt.js · META_NODE_ICONS.unlock_skill_upgrade_max"
+    ],
+    "reason": "성흔 로고 고해상도 재제작(2026-12-12, 사용자 요청): 기존 16×16 아이콘을 힘 성운 색감의 64×64 고해상도 원형 픽셀 일러스트로 새로 제작합니다. 기존 아이콘은 참고 이미지로 첨부하지 않습니다.",
+    "frames_description": [
+      "테두리 없는 대장간 불똥 배경 중앙에 모루 위 검날을 벼리며 다섯 갈래 불꽃이 튀는 성흔 픽셀 일러스트"
+    ],
+    "attachments": [],
+    "prompt": "prompts/1130-stigma-unlock-skill-upgrade-max.txt",
+    "status": "원본 수령"
+  },
+  {
+    "id": "1131-stigma-unlock-skills-arcane",
+    "name": "성흔 로고 · 비전 검술서",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      64,
+      64
+    ],
+    "source_request_size": [
+      64,
+      64
+    ],
+    "source_scale": 1,
+    "attach_reference": false,
+    "sources": [
+      "frontend/src/metaTree.js · unlock_skills_arcane",
+      "frontend/src/metaArt.js · META_NODE_ICONS.unlock_skills_arcane"
+    ],
+    "reason": "성흔 로고 고해상도 재제작(2026-12-12, 사용자 요청): 기존 16×16 아이콘을 힘 성운 색감의 64×64 고해상도 원형 픽셀 일러스트로 새로 제작합니다. 기존 아이콘은 참고 이미지로 첨부하지 않습니다.",
+    "frames_description": [
+      "테두리 없는 별자리 밤하늘 배경 중앙에 비전서 위로 공중 부양한 황금빛 마력 검의 성흔 픽셀 일러스트"
+    ],
+    "attachments": [],
+    "prompt": "prompts/1131-stigma-unlock-skills-arcane.txt",
+    "status": "원본 수령"
+  },
+  {
+    "id": "1132-stigma-unlock-start-skill-pick",
+    "name": "성흔 로고 · 시작 검술 지정",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      64,
+      64
+    ],
+    "source_request_size": [
+      64,
+      64
+    ],
+    "source_scale": 1,
+    "attach_reference": false,
+    "sources": [
+      "frontend/src/metaTree.js · unlock_start_skill_pick",
+      "frontend/src/metaArt.js · META_NODE_ICONS.unlock_start_skill_pick"
+    ],
+    "reason": "성흔 로고 고해상도 재제작(2026-12-12, 사용자 요청): 기존 16×16 아이콘을 힘 성운 색감의 64×64 고해상도 원형 픽셀 일러스트로 새로 제작합니다. 기존 아이콘은 참고 이미지로 첨부하지 않습니다.",
+    "frames_description": [
+      "테두리 없는 방사형 빛줄기 배경 중앙에서 단 하나의 황금빛 검이 선택되어 빛나는 성흔 픽셀 일러스트"
+    ],
+    "attachments": [],
+    "prompt": "prompts/1132-stigma-unlock-start-skill-pick.txt",
+    "status": "원본 수령"
+  },
+  {
+    "id": "1133-stigma-unlock-diff-hard",
+    "name": "성흔 로고 · 하드 모드 개방",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      64,
+      64
+    ],
+    "source_request_size": [
+      64,
+      64
+    ],
+    "source_scale": 1,
+    "attach_reference": false,
+    "sources": [
+      "frontend/src/metaTree.js · unlock_diff_hard",
+      "frontend/src/metaArt.js · META_NODE_ICONS.unlock_diff_hard"
+    ],
+    "reason": "성흔 로고 고해상도 재제작(2026-12-12, 사용자 요청): 기존 16×16 아이콘을 힘 성운 색감의 64×64 고해상도 원형 픽셀 일러스트로 새로 제작합니다. 기존 아이콘은 참고 이미지로 첨부하지 않습니다.",
+    "frames_description": [
+      "테두리 없는 바위 절벽 불똥 배경 중앙에 뿔 달린 황금빛 투구와 십자 섬광이 빛나는 성흔 픽셀 일러스트"
+    ],
+    "attachments": [],
+    "prompt": "prompts/1133-stigma-unlock-diff-hard.txt",
+    "status": "원본 수령"
+  },
+  {
+    "id": "1134-stigma-unlock-synergy-element",
+    "name": "성흔 로고 · 화염과 제압",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      64,
+      64
+    ],
+    "source_request_size": [
+      64,
+      64
+    ],
+    "source_scale": 1,
+    "attach_reference": false,
+    "sources": [
+      "frontend/src/metaTree.js · unlock_synergy_element",
+      "frontend/src/metaArt.js · META_NODE_ICONS.unlock_synergy_element"
+    ],
+    "reason": "성흔 로고 고해상도 재제작(2026-12-12, 사용자 요청): 기존 16×16 아이콘을 힘 성운 색감의 64×64 고해상도 원형 픽셀 일러스트로 새로 제작합니다. 기존 아이콘은 참고 이미지로 첨부하지 않습니다.",
+    "frames_description": [
+      "테두리 없는 화염 파편 배경 중앙에 불타는 폭탄 구체와 황금 왕관이 결합된 성흔 픽셀 일러스트"
+    ],
+    "attachments": [],
+    "prompt": "prompts/1134-stigma-unlock-synergy-element.txt",
+    "status": "원본 수령"
+  },
+  {
+    "id": "1135-stigma-unlock-boss-mid",
+    "name": "성흔 로고 · 성채와 무대",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      64,
+      64
+    ],
+    "source_request_size": [
+      64,
+      64
+    ],
+    "source_scale": 1,
+    "attach_reference": false,
+    "sources": [
+      "frontend/src/metaTree.js · unlock_boss_mid",
+      "frontend/src/metaArt.js · META_NODE_ICONS.unlock_boss_mid"
+    ],
+    "reason": "성흔 로고 고해상도 재제작(2026-12-12, 사용자 요청): 기존 16×16 아이콘을 힘 성운 색감의 64×64 고해상도 원형 픽셀 일러스트로 새로 제작합니다. 기존 아이콘은 참고 이미지로 첨부하지 않습니다.",
+    "frames_description": [
+      "테두리 없는 무대 조명 배경 중앙에 쌍둥이 성문 탑과 황금빛 하프·지휘봉이 어우러진 성흔 픽셀 일러스트"
+    ],
+    "attachments": [],
+    "prompt": "prompts/1135-stigma-unlock-boss-mid.txt",
+    "status": "원본 수령"
+  },
+  {
+    "id": "1136-stigma-b1-boss-bounty",
+    "name": "성흔 로고 · 승전의 보물",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      64,
+      64
+    ],
+    "source_request_size": [
+      64,
+      64
+    ],
+    "source_scale": 1,
+    "attach_reference": false,
+    "sources": [
+      "frontend/src/metaTree.js · b1_boss_bounty",
+      "frontend/src/metaArt.js · META_NODE_ICONS.b1_boss_bounty"
+    ],
+    "reason": "성흔 로고 고해상도 재제작(2026-12-12, 사용자 요청): 기존 16×16 아이콘을 힘 성운 색감의 64×64 고해상도 원형 픽셀 일러스트로 새로 제작합니다. 기존 아이콘은 참고 이미지로 첨부하지 않습니다.",
+    "frames_description": [
+      "테두리 없는 금빛 축포 배경 중앙에 열린 보물 상자에서 보석과 회복 광채가 솟아오르는 성흔 픽셀 일러스트"
+    ],
+    "attachments": [],
+    "prompt": "prompts/1136-stigma-b1-boss-bounty.txt",
+    "status": "원본 수령"
+  },
+  {
+    "id": "1137-stigma-unlock-boss-late",
+    "name": "성흔 로고 · 폭풍과 철갑",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      64,
+      64
+    ],
+    "source_request_size": [
+      64,
+      64
+    ],
+    "source_scale": 1,
+    "attach_reference": false,
+    "sources": [
+      "frontend/src/metaTree.js · unlock_boss_late",
+      "frontend/src/metaArt.js · META_NODE_ICONS.unlock_boss_late"
+    ],
+    "reason": "성흔 로고 고해상도 재제작(2026-12-12, 사용자 요청): 기존 16×16 아이콘을 힘 성운 색감의 64×64 고해상도 원형 픽셀 일러스트로 새로 제작합니다. 기존 아이콘은 참고 이미지로 첨부하지 않습니다.",
+    "frames_description": [
+      "테두리 없는 호박색 번개 구름 배경 중앙에 가오리 날개와 철갑 뿔투구가 결합된 성흔 픽셀 일러스트"
+    ],
+    "attachments": [],
+    "prompt": "prompts/1137-stigma-unlock-boss-late.txt",
+    "status": "원본 수령"
+  },
+  {
+    "id": "1138-stigma-b1-last-stand",
+    "name": "성흔 로고 · 최후의 보루",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      64,
+      64
+    ],
+    "source_request_size": [
+      64,
+      64
+    ],
+    "source_scale": 1,
+    "attach_reference": false,
+    "sources": [
+      "frontend/src/metaTree.js · b1_last_stand",
+      "frontend/src/metaArt.js · META_NODE_ICONS.b1_last_stand"
+    ],
+    "reason": "성흔 로고 고해상도 재제작(2026-12-12, 사용자 요청): 기존 16×16 아이콘을 힘 성운 색감의 64×64 고해상도 원형 픽셀 일러스트로 새로 제작합니다. 기존 아이콘은 참고 이미지로 첨부하지 않습니다.",
+    "frames_description": [
+      "테두리 없는 충격파 파편 배경 중앙에 금 간 방패 위로 황금빛 불사조 날개와 검광이 솟구치는 성흔 픽셀 일러스트"
+    ],
+    "attachments": [],
+    "prompt": "prompts/1138-stigma-b1-last-stand.txt",
+    "status": "원본 수령"
+  },
+  {
+    "id": "1139-stigma-unlock-transcendent-power",
+    "name": "성흔 로고 · 거신과 불굴의 초월",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      64,
+      64
+    ],
+    "source_request_size": [
+      64,
+      64
+    ],
+    "source_scale": 1,
+    "attach_reference": false,
+    "sources": [
+      "frontend/src/metaTree.js · unlock_transcendent_power",
+      "frontend/src/metaArt.js · META_NODE_ICONS.unlock_transcendent_power"
+    ],
+    "reason": "성흔 로고 고해상도 재제작(2026-12-12, 사용자 요청): 기존 16×16 아이콘을 힘 성운 색감의 64×64 고해상도 원형 픽셀 일러스트로 새로 제작합니다. 기존 아이콘은 참고 이미지로 첨부하지 않습니다.",
+    "frames_description": [
+      "테두리 없는 황금 빛기둥 배경 중앙에 거신 갑주와 눈부신 팔각 보석 핵이 빛나는 성흔 픽셀 일러스트"
+    ],
+    "attachments": [],
+    "prompt": "prompts/1139-stigma-unlock-transcendent-power.txt",
+    "status": "원본 수령"
+  },
+  {
+    "id": "1140-stigma-b2-speed",
+    "name": "성흔 로고 · 경쾌한 보법",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      64,
+      64
+    ],
+    "source_request_size": [
+      64,
+      64
+    ],
+    "source_scale": 1,
+    "attach_reference": false,
+    "sources": [
+      "frontend/src/metaTree.js · b2_speed",
+      "frontend/src/metaArt.js · META_NODE_ICONS.b2_speed"
+    ],
+    "reason": "성흔 로고 고해상도 재제작(2026-12-12, 사용자 요청): 기존 16×16 아이콘을 기교 성운 색감의 64×64 고해상도 원형 픽셀 일러스트로 새로 제작합니다. 기존 아이콘은 참고 이미지로 첨부하지 않습니다.",
+    "frames_description": [
+      "테두리 없는 수평 바람결 배경 중앙에 날개 달린 에메랄드빛 부츠가 도약하는 성흔 픽셀 일러스트"
+    ],
+    "attachments": [],
+    "prompt": "prompts/1140-stigma-b2-speed.txt",
+    "status": "원본 수령"
+  },
+  {
+    "id": "1141-stigma-b2-spin",
+    "name": "성흔 로고 · 가속 손목",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      64,
+      64
+    ],
+    "source_request_size": [
+      64,
+      64
+    ],
+    "source_scale": 1,
+    "attach_reference": false,
+    "sources": [
+      "frontend/src/metaTree.js · b2_spin",
+      "frontend/src/metaArt.js · META_NODE_ICONS.b2_spin"
+    ],
+    "reason": "성흔 로고 고해상도 재제작(2026-12-12, 사용자 요청): 기존 16×16 아이콘을 기교 성운 색감의 64×64 고해상도 원형 픽셀 일러스트로 새로 제작합니다. 기존 아이콘은 참고 이미지로 첨부하지 않습니다.",
+    "frames_description": [
+      "테두리 없는 청록 소용돌이 배경 중앙에서 한 쌍의 민트빛 초승달 검기가 고속 회전하는 성흔 픽셀 일러스트"
+    ],
+    "attachments": [],
+    "prompt": "prompts/1141-stigma-b2-spin.txt",
+    "status": "원본 수령"
+  },
+  {
+    "id": "1142-stigma-b2-haste",
+    "name": "성흔 로고 · 신속 순환",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      64,
+      64
+    ],
+    "source_request_size": [
+      64,
+      64
+    ],
+    "source_scale": 1,
+    "attach_reference": false,
+    "sources": [
+      "frontend/src/metaTree.js · b2_haste",
+      "frontend/src/metaArt.js · META_NODE_ICONS.b2_haste"
+    ],
+    "reason": "성흔 로고 고해상도 재제작(2026-12-12, 사용자 요청): 기존 16×16 아이콘을 기교 성운 색감의 64×64 고해상도 원형 픽셀 일러스트로 새로 제작합니다. 기존 아이콘은 참고 이미지로 첨부하지 않습니다.",
+    "frames_description": [
+      "테두리 없는 시간 입자 배경 중앙에 민트빛 톱니바퀴와 순환 화살표가 맞물린 성흔 픽셀 일러스트"
+    ],
+    "attachments": [],
+    "prompt": "prompts/1142-stigma-b2-haste.txt",
+    "status": "원본 수령"
+  },
+  {
+    "id": "1143-stigma-unlock-slot-spell2",
+    "name": "성흔 로고 · 두 번째 주문 칸",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      64,
+      64
+    ],
+    "source_request_size": [
+      64,
+      64
+    ],
+    "source_scale": 1,
+    "attach_reference": false,
+    "sources": [
+      "frontend/src/metaTree.js · unlock_slot_spell2",
+      "frontend/src/metaArt.js · META_NODE_ICONS.unlock_slot_spell2"
+    ],
+    "reason": "성흔 로고 고해상도 재제작(2026-12-12, 사용자 요청): 기존 16×16 아이콘을 기교 성운 색감의 64×64 고해상도 원형 픽셀 일러스트로 새로 제작합니다. 기존 아이콘은 참고 이미지로 첨부하지 않습니다.",
+    "frames_description": [
+      "테두리 없는 마력 물결 배경 중앙에 한 쌍의 육각 주문 슬롯이 에메랄드빛으로 빛나는 성흔 픽셀 일러스트"
+    ],
+    "attachments": [],
+    "prompt": "prompts/1143-stigma-unlock-slot-spell2.txt",
+    "status": "원본 수령"
+  },
+  {
+    "id": "1144-stigma-unlock-spells-tactical",
+    "name": "성흔 로고 · 전술 주문서",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      64,
+      64
+    ],
+    "source_request_size": [
+      64,
+      64
+    ],
+    "source_scale": 1,
+    "attach_reference": false,
+    "sources": [
+      "frontend/src/metaTree.js · unlock_spells_tactical",
+      "frontend/src/metaArt.js · META_NODE_ICONS.unlock_spells_tactical"
+    ],
+    "reason": "성흔 로고 고해상도 재제작(2026-12-12, 사용자 요청): 기존 16×16 아이콘을 기교 성운 색감의 64×64 고해상도 원형 픽셀 일러스트로 새로 제작합니다. 기존 아이콘은 참고 이미지로 첨부하지 않습니다.",
+    "frames_description": [
+      "테두리 없는 청록 안개 배경 중앙에 펼쳐진 주문서 위로 민트빛 마력 불꽃과 사슬이 피어오르는 성흔 픽셀 일러스트"
+    ],
+    "attachments": [],
+    "prompt": "prompts/1144-stigma-unlock-spells-tactical.txt",
+    "status": "원본 수령"
+  },
+  {
+    "id": "1145-stigma-unlock-synergy-tactical",
+    "name": "성흔 로고 · 공명과 시간",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      64,
+      64
+    ],
+    "source_request_size": [
+      64,
+      64
+    ],
+    "source_scale": 1,
+    "attach_reference": false,
+    "sources": [
+      "frontend/src/metaTree.js · unlock_synergy_tactical",
+      "frontend/src/metaArt.js · META_NODE_ICONS.unlock_synergy_tactical"
+    ],
+    "reason": "성흔 로고 고해상도 재제작(2026-12-12, 사용자 요청): 기존 16×16 아이콘을 기교 성운 색감의 64×64 고해상도 원형 픽셀 일러스트로 새로 제작합니다. 기존 아이콘은 참고 이미지로 첨부하지 않습니다.",
+    "frames_description": [
+      "테두리 없는 공명 파동 배경 중앙에 에메랄드 모래시계와 공명하는 쌍검이 떠오른 성흔 픽셀 일러스트"
+    ],
+    "attachments": [],
+    "prompt": "prompts/1145-stigma-unlock-synergy-tactical.txt",
+    "status": "원본 수령"
+  },
+  {
+    "id": "1146-stigma-b2-crit-dmg",
+    "name": "성흔 로고 · 치명 증폭",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      64,
+      64
+    ],
+    "source_request_size": [
+      64,
+      64
+    ],
+    "source_scale": 1,
+    "attach_reference": false,
+    "sources": [
+      "frontend/src/metaTree.js · b2_crit_dmg",
+      "frontend/src/metaArt.js · META_NODE_ICONS.b2_crit_dmg"
+    ],
+    "reason": "성흔 로고 고해상도 재제작(2026-12-12, 사용자 요청): 기존 16×16 아이콘을 기교 성운 색감의 64×64 고해상도 원형 픽셀 일러스트로 새로 제작합니다. 기존 아이콘은 참고 이미지로 첨부하지 않습니다.",
+    "frames_description": [
+      "테두리 없는 파열선 배경 중앙에 산산조각 난 결정 위로 거대한 민트빛 팔각 섬광이 터지는 성흔 픽셀 일러스트"
+    ],
+    "attachments": [],
+    "prompt": "prompts/1146-stigma-b2-crit-dmg.txt",
+    "status": "원본 수령"
+  },
+  {
+    "id": "1147-stigma-unlock-transcendent-tempo",
+    "name": "성흔 로고 · 폭풍과 관통의 초월",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      64,
+      64
+    ],
+    "source_request_size": [
+      64,
+      64
+    ],
+    "source_scale": 1,
+    "attach_reference": false,
+    "sources": [
+      "frontend/src/metaTree.js · unlock_transcendent_tempo",
+      "frontend/src/metaArt.js · META_NODE_ICONS.unlock_transcendent_tempo"
+    ],
+    "reason": "성흔 로고 고해상도 재제작(2026-12-12, 사용자 요청): 기존 16×16 아이콘을 기교 성운 색감의 64×64 고해상도 원형 픽셀 일러스트로 새로 제작합니다. 기존 아이콘은 참고 이미지로 첨부하지 않습니다.",
+    "frames_description": [
+      "테두리 없는 청록 폭풍 배경 중앙에 바람 날개를 꿰뚫고 솟아오르는 민트빛 창끝의 성흔 픽셀 일러스트"
+    ],
+    "attachments": [],
+    "prompt": "prompts/1147-stigma-unlock-transcendent-tempo.txt",
+    "status": "원본 수령"
+  },
+  {
+    "id": "1148-stigma-unlock-variant-t1",
+    "name": "성흔 로고 · 원소 변칙 생태",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      64,
+      64
+    ],
+    "source_request_size": [
+      64,
+      64
+    ],
+    "source_scale": 1,
+    "attach_reference": false,
+    "sources": [
+      "frontend/src/metaTree.js · unlock_variant_t1",
+      "frontend/src/metaArt.js · META_NODE_ICONS.unlock_variant_t1"
+    ],
+    "reason": "성흔 로고 고해상도 재제작(2026-12-12, 사용자 요청): 기존 16×16 아이콘을 기교 성운 색감의 64×64 고해상도 원형 픽셀 일러스트로 새로 제작합니다. 기존 아이콘은 참고 이미지로 첨부하지 않습니다.",
+    "frames_description": [
+      "테두리 없는 원소 안개 배경 중앙에 네 갈래 원소 결정이 돋은 에메랄드빛 변칙 핵의 성흔 픽셀 일러스트"
+    ],
+    "attachments": [],
+    "prompt": "prompts/1148-stigma-unlock-variant-t1.txt",
+    "status": "원본 수령"
+  },
+  {
+    "id": "1149-stigma-unlock-diff-superhard",
+    "name": "성흔 로고 · 슈퍼하드 개방",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      64,
+      64
+    ],
+    "source_request_size": [
+      64,
+      64
+    ],
+    "source_scale": 1,
+    "attach_reference": false,
+    "sources": [
+      "frontend/src/metaTree.js · unlock_diff_superhard",
+      "frontend/src/metaArt.js · META_NODE_ICONS.unlock_diff_superhard"
+    ],
+    "reason": "성흔 로고 고해상도 재제작(2026-12-12, 사용자 요청): 기존 16×16 아이콘을 기교 성운 색감의 64×64 고해상도 원형 픽셀 일러스트로 새로 제작합니다. 기존 아이콘은 참고 이미지로 첨부하지 않습니다.",
+    "frames_description": [
+      "테두리 없는 청록 번개 배경 중앙에 이중 뿔이 솟은 민트빛 변칙 괴수 투구의 성흔 픽셀 일러스트"
+    ],
+    "attachments": [],
+    "prompt": "prompts/1149-stigma-unlock-diff-superhard.txt",
+    "status": "원본 수령"
+  },
+  {
+    "id": "1150-stigma-unlock-variant-t2",
+    "name": "성흔 로고 · 이공간 변칙 생태",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      64,
+      64
+    ],
+    "source_request_size": [
+      64,
+      64
+    ],
+    "source_scale": 1,
+    "attach_reference": false,
+    "sources": [
+      "frontend/src/metaTree.js · unlock_variant_t2",
+      "frontend/src/metaArt.js · META_NODE_ICONS.unlock_variant_t2"
+    ],
+    "reason": "성흔 로고 고해상도 재제작(2026-12-12, 사용자 요청): 기존 16×16 아이콘을 기교 성운 색감의 64×64 고해상도 원형 픽셀 일러스트로 새로 제작합니다. 기존 아이콘은 참고 이미지로 첨부하지 않습니다.",
+    "frames_description": [
+      "테두리 없는 차원 균열 배경 중앙에 공간 틈새 속 민트빛 중력 결정이 번뜩이는 성흔 픽셀 일러스트"
+    ],
+    "attachments": [],
+    "prompt": "prompts/1150-stigma-unlock-variant-t2.txt",
+    "status": "원본 수령"
+  },
+  {
+    "id": "1151-stigma-unlock-diff-hell",
+    "name": "성흔 로고 · 지옥 개방",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      64,
+      64
+    ],
+    "source_request_size": [
+      64,
+      64
+    ],
+    "source_scale": 1,
+    "attach_reference": false,
+    "sources": [
+      "frontend/src/metaTree.js · unlock_diff_hell",
+      "frontend/src/metaArt.js · META_NODE_ICONS.unlock_diff_hell"
+    ],
+    "reason": "성흔 로고 고해상도 재제작(2026-12-12, 사용자 요청): 기존 16×16 아이콘을 기교 성운 색감의 64×64 고해상도 원형 픽셀 일러스트로 새로 제작합니다. 기존 아이콘은 참고 이미지로 첨부하지 않습니다.",
+    "frames_description": [
+      "테두리 없는 에메랄드 불기둥 배경 중앙에 뿔 달린 심연 악마 두개골이 빛나는 성흔 픽셀 일러스트"
+    ],
+    "attachments": [],
+    "prompt": "prompts/1151-stigma-unlock-diff-hell.txt",
+    "status": "원본 수령"
+  },
+  {
+    "id": "1152-stigma-unlock-contracts",
+    "name": "성흔 로고 · 고난도 계약",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      64,
+      64
+    ],
+    "source_request_size": [
+      64,
+      64
+    ],
+    "source_scale": 1,
+    "attach_reference": false,
+    "sources": [
+      "frontend/src/metaTree.js · unlock_contracts",
+      "frontend/src/metaArt.js · META_NODE_ICONS.unlock_contracts"
+    ],
+    "reason": "성흔 로고 고해상도 재제작(2026-12-12, 사용자 요청): 기존 16×16 아이콘을 기교 성운 색감의 64×64 고해상도 원형 픽셀 일러스트로 새로 제작합니다. 기존 아이콘은 참고 이미지로 첨부하지 않습니다.",
+    "frames_description": [
+      "테두리 없는 청록 석판 배경 중앙에 밀랍 인장과 깃펜이 놓인 에메랄드빛 계약 두루마리의 성흔 픽셀 일러스트"
+    ],
+    "attachments": [],
+    "prompt": "prompts/1152-stigma-unlock-contracts.txt",
+    "status": "원본 수령"
+  },
+  {
+    "id": "1153-stigma-b3-magnet-jackpot",
+    "name": "성흔 로고 · 자석 수집가",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      64,
+      64
+    ],
+    "source_request_size": [
+      64,
+      64
+    ],
+    "source_scale": 1,
+    "attach_reference": false,
+    "sources": [
+      "frontend/src/metaTree.js · b3_magnet_jackpot",
+      "frontend/src/metaArt.js · META_NODE_ICONS.b3_magnet_jackpot"
+    ],
+    "reason": "성흔 로고 고해상도 재제작(2026-12-12, 사용자 요청): 기존 16×16 아이콘을 운명 성운 색감의 64×64 고해상도 원형 픽셀 일러스트로 새로 제작합니다. 기존 아이콘은 참고 이미지로 첨부하지 않습니다.",
+    "frames_description": [
+      "테두리 없는 별가루 흡입 배경 중앙에 보석 조각을 끌어당기는 라벤더빛 말굽 자석의 성흔 픽셀 일러스트"
+    ],
+    "attachments": [],
+    "prompt": "prompts/1153-stigma-b3-magnet-jackpot.txt",
+    "status": "원본 수령"
+  },
+  {
+    "id": "1154-stigma-unlock-variant-golden",
+    "name": "성흔 로고 · 황금 개체 출현",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      64,
+      64
+    ],
+    "source_request_size": [
+      64,
+      64
+    ],
+    "source_scale": 1,
+    "attach_reference": false,
+    "sources": [
+      "frontend/src/metaTree.js · unlock_variant_golden",
+      "frontend/src/metaArt.js · META_NODE_ICONS.unlock_variant_golden"
+    ],
+    "reason": "성흔 로고 고해상도 재제작(2026-12-12, 사용자 요청): 기존 16×16 아이콘을 운명 성운 색감의 64×64 고해상도 원형 픽셀 일러스트로 새로 제작합니다. 기존 아이콘은 참고 이미지로 첨부하지 않습니다.",
+    "frames_description": [
+      "테두리 없는 자수정 별가루 배경 중앙에 왕관을 쓴 황금빛 보물 정령 결정체가 빛나는 성흔 픽셀 일러스트"
+    ],
+    "attachments": [],
+    "prompt": "prompts/1154-stigma-unlock-variant-golden.txt",
+    "status": "원본 수령"
+  },
+  {
+    "id": "1155-stigma-b3-xp-golden",
+    "name": "성흔 로고 · 황금 추적자",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      64,
+      64
+    ],
+    "source_request_size": [
+      64,
+      64
+    ],
+    "source_scale": 1,
+    "attach_reference": false,
+    "sources": [
+      "frontend/src/metaTree.js · b3_xp_golden",
+      "frontend/src/metaArt.js · META_NODE_ICONS.b3_xp_golden"
+    ],
+    "reason": "성흔 로고 고해상도 재제작(2026-12-12, 사용자 요청): 기존 16×16 아이콘을 운명 성운 색감의 64×64 고해상도 원형 픽셀 일러스트로 새로 제작합니다. 기존 아이콘은 참고 이미지로 첨부하지 않습니다.",
+    "frames_description": [
+      "테두리 없는 추적 빛줄기 배경 중앙에 황금 별결정을 포착한 라벤더빛 돋보기의 성흔 픽셀 일러스트"
+    ],
+    "attachments": [],
+    "prompt": "prompts/1155-stigma-b3-xp-golden.txt",
+    "status": "원본 수령"
+  },
+  {
+    "id": "1156-stigma-unlock-field-events",
+    "name": "성흔 로고 · 전장 돌발 이벤트",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      64,
+      64
+    ],
+    "source_request_size": [
+      64,
+      64
+    ],
+    "source_scale": 1,
+    "attach_reference": false,
+    "sources": [
+      "frontend/src/metaTree.js · unlock_field_events",
+      "frontend/src/metaArt.js · META_NODE_ICONS.unlock_field_events"
+    ],
+    "reason": "성흔 로고 고해상도 재제작(2026-12-12, 사용자 요청): 기존 16×16 아이콘을 운명 성운 색감의 64×64 고해상도 원형 픽셀 일러스트로 새로 제작합니다. 기존 아이콘은 참고 이미지로 첨부하지 않습니다.",
+    "frames_description": [
+      "테두리 없는 신호 불꽃 배경 중앙에 보석이 가득한 라벤더빛 보물 수레와 깃발의 성흔 픽셀 일러스트"
+    ],
+    "attachments": [],
+    "prompt": "prompts/1156-stigma-unlock-field-events.txt",
+    "status": "원본 수령"
+  },
+  {
+    "id": "1157-stigma-unlock-synergy-fortune",
+    "name": "성흔 로고 · 도박과 장난감",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      64,
+      64
+    ],
+    "source_request_size": [
+      64,
+      64
+    ],
+    "source_scale": 1,
+    "attach_reference": false,
+    "sources": [
+      "frontend/src/metaTree.js · unlock_synergy_fortune",
+      "frontend/src/metaArt.js · META_NODE_ICONS.unlock_synergy_fortune"
+    ],
+    "reason": "성흔 로고 고해상도 재제작(2026-12-12, 사용자 요청): 기존 16×16 아이콘을 운명 성운 색감의 64×64 고해상도 원형 픽셀 일러스트로 새로 제작합니다. 기존 아이콘은 참고 이미지로 첨부하지 않습니다.",
+    "frames_description": [
+      "테두리 없는 별사탕 점광 배경 중앙에 라벤더빛 주사위와 태엽 열쇠가 어우러진 성흔 픽셀 일러스트"
+    ],
+    "attachments": [],
+    "prompt": "prompts/1157-stigma-unlock-synergy-fortune.txt",
+    "status": "원본 수령"
+  },
+  {
+    "id": "1158-stigma-b3-synergy-focus",
+    "name": "성흔 로고 · 시너지 집중",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      64,
+      64
+    ],
+    "source_request_size": [
+      64,
+      64
+    ],
+    "source_scale": 1,
+    "attach_reference": false,
+    "sources": [
+      "frontend/src/metaTree.js · b3_synergy_focus",
+      "frontend/src/metaArt.js · META_NODE_ICONS.b3_synergy_focus"
+    ],
+    "reason": "성흔 로고 고해상도 재제작(2026-12-12, 사용자 요청): 기존 16×16 아이콘을 운명 성운 색감의 64×64 고해상도 원형 픽셀 일러스트로 새로 제작합니다. 기존 아이콘은 참고 이미지로 첨부하지 않습니다.",
+    "frames_description": [
+      "테두리 없는 수렴 광선 배경 중앙에 세 갈래 빛을 응집하는 라벤더빛 프리즘의 성흔 픽셀 일러스트"
+    ],
+    "attachments": [],
+    "prompt": "prompts/1158-stigma-b3-synergy-focus.txt",
+    "status": "원본 수령"
+  },
+  {
+    "id": "1159-stigma-unlock-synergy-chaos",
+    "name": "성흔 로고 · 변칙과 만화경",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      64,
+      64
+    ],
+    "source_request_size": [
+      64,
+      64
+    ],
+    "source_scale": 1,
+    "attach_reference": false,
+    "sources": [
+      "frontend/src/metaTree.js · unlock_synergy_chaos",
+      "frontend/src/metaArt.js · META_NODE_ICONS.unlock_synergy_chaos"
+    ],
+    "reason": "성흔 로고 고해상도 재제작(2026-12-12, 사용자 요청): 기존 16×16 아이콘을 운명 성운 색감의 64×64 고해상도 원형 픽셀 일러스트로 새로 제작합니다. 기존 아이콘은 참고 이미지로 첨부하지 않습니다.",
+    "frames_description": [
+      "테두리 없는 만화경 모자이크 배경 중앙에 변칙 결정과 별 프리즘이 결합된 성흔 픽셀 일러스트"
+    ],
+    "attachments": [],
+    "prompt": "prompts/1159-stigma-unlock-synergy-chaos.txt",
+    "status": "원본 수령"
+  },
+  {
+    "id": "1160-stigma-b3-lucky-reroll",
+    "name": "성흔 로고 · 행운의 새로고침",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      64,
+      64
+    ],
+    "source_request_size": [
+      64,
+      64
+    ],
+    "source_scale": 1,
+    "attach_reference": false,
+    "sources": [
+      "frontend/src/metaTree.js · b3_lucky_reroll",
+      "frontend/src/metaArt.js · META_NODE_ICONS.b3_lucky_reroll"
+    ],
+    "reason": "성흔 로고 고해상도 재제작(2026-12-12, 사용자 요청): 기존 16×16 아이콘을 운명 성운 색감의 64×64 고해상도 원형 픽셀 일러스트로 새로 제작합니다. 기존 아이콘은 참고 이미지로 첨부하지 않습니다.",
+    "frames_description": [
+      "테두리 없는 별가루 기류 배경 중앙에 회전 화살표가 라벤더빛 카드를 휘감는 성흔 픽셀 일러스트"
+    ],
+    "attachments": [],
+    "prompt": "prompts/1160-stigma-b3-lucky-reroll.txt",
+    "status": "원본 수령"
+  },
+  {
+    "id": "1161-stigma-b3-ban-extra",
+    "name": "성흔 로고 · 한 장 더",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      64,
+      64
+    ],
+    "source_request_size": [
+      64,
+      64
+    ],
+    "source_scale": 1,
+    "attach_reference": false,
+    "sources": [
+      "frontend/src/metaTree.js · b3_ban_extra",
+      "frontend/src/metaArt.js · META_NODE_ICONS.b3_ban_extra"
+    ],
+    "reason": "성흔 로고 고해상도 재제작(2026-12-12, 사용자 요청): 기존 16×16 아이콘을 운명 성운 색감의 64×64 고해상도 원형 픽셀 일러스트로 새로 제작합니다. 기존 아이콘은 참고 이미지로 첨부하지 않습니다.",
+    "frames_description": [
+      "테두리 없는 사선 광선 배경 중앙에 펼쳐진 카드 옆에서 밝은 추가 카드 한 장이 솟아오르는 성흔 픽셀 일러스트"
+    ],
+    "attachments": [],
+    "prompt": "prompts/1161-stigma-b3-ban-extra.txt",
+    "status": "원본 수령"
+  },
+  {
+    "id": "1162-stigma-b3-fate-surge",
+    "name": "성흔 로고 · 운명의 가호",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      64,
+      64
+    ],
+    "source_request_size": [
+      64,
+      64
+    ],
+    "source_scale": 1,
+    "attach_reference": false,
+    "sources": [
+      "frontend/src/metaTree.js · b3_fate_surge",
+      "frontend/src/metaArt.js · META_NODE_ICONS.b3_fate_surge"
+    ],
+    "reason": "성흔 로고 고해상도 재제작(2026-12-12, 사용자 요청): 기존 16×16 아이콘을 운명 성운 색감의 64×64 고해상도 원형 픽셀 일러스트로 새로 제작합니다. 기존 아이콘은 참고 이미지로 첨부하지 않습니다.",
+    "frames_description": [
+      "테두리 없는 상승 광선 배경 중앙에 세 장의 카드 위로 상승 화살표와 별빛 왕관이 솟는 성흔 픽셀 일러스트"
+    ],
+    "attachments": [],
+    "prompt": "prompts/1162-stigma-b3-fate-surge.txt",
+    "status": "원본 수령"
+  },
+  {
+    "id": "1163-stigma-b3-double-pick",
+    "name": "성흔 로고 · 더블 찬스",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      64,
+      64
+    ],
+    "source_request_size": [
+      64,
+      64
+    ],
+    "source_scale": 1,
+    "attach_reference": false,
+    "sources": [
+      "frontend/src/metaTree.js · b3_double_pick",
+      "frontend/src/metaArt.js · META_NODE_ICONS.b3_double_pick"
+    ],
+    "reason": "성흔 로고 고해상도 재제작(2026-12-12, 사용자 요청): 기존 16×16 아이콘을 운명 성운 색감의 64×64 고해상도 원형 픽셀 일러스트로 새로 제작합니다. 기존 아이콘은 참고 이미지로 첨부하지 않습니다.",
+    "frames_description": [
+      "테두리 없는 쌍둥이 별빛 배경 중앙에 밝은 라벤더빛 카드 두 장이 동시에 뽑혀 올라오는 성흔 픽셀 일러스트"
+    ],
+    "attachments": [],
+    "prompt": "prompts/1163-stigma-b3-double-pick.txt",
+    "status": "원본 수령"
+  },
+  {
+    "id": "1164-stigma-unlock-transcendent-fortune",
+    "name": "성흔 로고 · 비전 스킬의 초월",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      64,
+      64
+    ],
+    "source_request_size": [
+      64,
+      64
+    ],
+    "source_scale": 1,
+    "attach_reference": false,
+    "sources": [
+      "frontend/src/metaTree.js · unlock_transcendent_fortune",
+      "frontend/src/metaArt.js · META_NODE_ICONS.unlock_transcendent_fortune"
+    ],
+    "reason": "성흔 로고 고해상도 재제작(2026-12-12, 사용자 요청): 기존 16×16 아이콘을 운명 성운 색감의 64×64 고해상도 원형 픽셀 일러스트로 새로 제작합니다. 기존 아이콘은 참고 이미지로 첨부하지 않습니다.",
+    "frames_description": [
+      "테두리 없는 자수정 오로라 배경 중앙에 공중 부양한 라벤더빛 마검과 초월 성석의 성흔 픽셀 일러스트"
+    ],
+    "attachments": [],
+    "prompt": "prompts/1164-stigma-unlock-transcendent-fortune.txt",
+    "status": "원본 수령"
+  },
+  {
+    "id": "1165-loot-weapon-smith",
+    "name": "풀무 대장장이 · 용광로 대장장이 망치",
+    "asset_type": "weapon",
+    "priority": "B",
+    "frame_size": [
+      40,
+      96
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      40,
+      96
+    ],
+    "source_request_size": [
+      320,
+      768
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/gameRules.js · LOOT_WEAPON_OF.smith",
+      "frontend/src/enemyWeaponArt.js",
+      "frontend/src/drawActors.js · LOOT_WEAPON_ART"
+    ],
+    "reason": "정예 24종 중 전용 무기 스프라이트가 없던 풀무 대장장이(smith)의 전리품 공전 무기·바닥 아이템용 전용 그림을 등록합니다.",
+    "frames_description": [
+      "시뻘건 쇳물이 스민 무거운 사각 쇠망치와 주철 자루. 끝부분이 위로 향하는 수직 배치. 무기 끝이 위쪽을 향한 세로 정면 단일 무기."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/loot-ref-smith-8x.png",
+        "label": "풀무 대장장이 본체",
+        "description": "풀무 대장장이(smith)의 실제 게임 본체 스프라이트를 8배 확대한 그림입니다. 이 몬스터의 색감·장비 재질·분위기를 그대로 따라 전용 전리품 무기를 그립니다. 캐릭터 본체는 그리지 마세요."
+      }
+    ],
+    "prompt": "prompts/1165-loot-weapon-smith.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1166-loot-weapon-scrapper",
+    "name": "고철 포수 · 고철 반사 총창",
+    "asset_type": "weapon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      96
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      96
+    ],
+    "source_request_size": [
+      256,
+      768
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/gameRules.js · LOOT_WEAPON_OF.scrapper",
+      "frontend/src/enemyWeaponArt.js",
+      "frontend/src/drawActors.js · LOOT_WEAPON_ART"
+    ],
+    "reason": "정예 24종 중 전용 무기 스프라이트가 없던 고철 포수(scrapper)의 전리품 공전 무기·바닥 아이템용 전용 그림을 등록합니다.",
+    "frames_description": [
+      "리벳 박힌 고철 포신과 총검 날이 위를 향해 뻗은 중화기 창. 용광로 슬래그 불빛이 감돔. 무기 끝이 위쪽을 향한 세로 정면 단일 무기."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/loot-ref-scrapper-8x.png",
+        "label": "고철 포수 본체",
+        "description": "고철 포수(scrapper)의 실제 게임 본체 스프라이트를 8배 확대한 그림입니다. 이 몬스터의 색감·장비 재질·분위기를 그대로 따라 전용 전리품 무기를 그립니다. 캐릭터 본체는 그리지 마세요."
+      }
+    ],
+    "prompt": "prompts/1166-loot-weapon-scrapper.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1167-loot-weapon-gate-marshal",
+    "name": "성문 원수 · 성문 쇠메 도끼창",
+    "asset_type": "weapon",
+    "priority": "B",
+    "frame_size": [
+      40,
+      104
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      40,
+      104
+    ],
+    "source_request_size": [
+      320,
+      832
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/gameRules.js · LOOT_WEAPON_OF.gateMarshal",
+      "frontend/src/enemyWeaponArt.js",
+      "frontend/src/drawActors.js · LOOT_WEAPON_ART"
+    ],
+    "reason": "정예 24종 중 전용 무기 스프라이트가 없던 성문 원수(gateMarshal)의 전리품 공전 무기·바닥 아이템용 전용 그림을 등록합니다.",
+    "frames_description": [
+      "성문 문양의 두꺼운 철제 쇠메 머리와 위를 향한 묵직한 창날이 달린 장병기. 무기 끝이 위쪽을 향한 세로 정면 단일 무기."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/loot-ref-gate-marshal-8x.png",
+        "label": "성문 원수 본체",
+        "description": "성문 원수(gateMarshal)의 실제 게임 본체 스프라이트를 8배 확대한 그림입니다. 이 몬스터의 색감·장비 재질·분위기를 그대로 따라 전용 전리품 무기를 그립니다. 캐릭터 본체는 그리지 마세요."
+      }
+    ],
+    "prompt": "prompts/1167-loot-weapon-gate-marshal.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1168-loot-weapon-plate-striker",
+    "name": "강판 타격자 · 강판 파쇄 해머",
+    "asset_type": "weapon",
+    "priority": "B",
+    "frame_size": [
+      40,
+      96
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      40,
+      96
+    ],
+    "source_request_size": [
+      320,
+      768
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/gameRules.js · LOOT_WEAPON_OF.plateStriker",
+      "frontend/src/enemyWeaponArt.js",
+      "frontend/src/drawActors.js · LOOT_WEAPON_ART"
+    ],
+    "reason": "정예 24종 중 전용 무기 스프라이트가 없던 강판 타격자(plateStriker)의 전리품 공전 무기·바닥 아이템용 전용 그림을 등록합니다.",
+    "frames_description": [
+      "두꺼운 겹장갑 철판을 깎아 만든 직사각 파쇄 망치. 주황빛 열기 선이 새겨진 묵직한 해머. 무기 끝이 위쪽을 향한 세로 정면 단일 무기."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/loot-ref-plate-striker-8x.png",
+        "label": "강판 타격자 본체",
+        "description": "강판 타격자(plateStriker)의 실제 게임 본체 스프라이트를 8배 확대한 그림입니다. 이 몬스터의 색감·장비 재질·분위기를 그대로 따라 전용 전리품 무기를 그립니다. 캐릭터 본체는 그리지 마세요."
+      }
+    ],
+    "prompt": "prompts/1168-loot-weapon-plate-striker.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1169-loot-weapon-warden",
+    "name": "사슬 간수 · 사슬 말뚝 철퇴",
+    "asset_type": "weapon",
+    "priority": "B",
+    "frame_size": [
+      36,
+      104
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      36,
+      104
+    ],
+    "source_request_size": [
+      288,
+      832
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/gameRules.js · LOOT_WEAPON_OF.warden",
+      "frontend/src/enemyWeaponArt.js",
+      "frontend/src/drawActors.js · LOOT_WEAPON_ART"
+    ],
+    "reason": "정예 24종 중 전용 무기 스프라이트가 없던 사슬 간수(warden)의 전리품 공전 무기·바닥 아이템용 전용 그림을 등록합니다.",
+    "frames_description": [
+      "고리 사슬이 감긴 쇠말뚝 형태의 무거운 철퇴. 뾰족한 말뚝 끝이 위를 향함. 무기 끝이 위쪽을 향한 세로 정면 단일 무기."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/loot-ref-warden-8x.png",
+        "label": "사슬 간수 본체",
+        "description": "사슬 간수(warden)의 실제 게임 본체 스프라이트를 8배 확대한 그림입니다. 이 몬스터의 색감·장비 재질·분위기를 그대로 따라 전용 전리품 무기를 그립니다. 캐릭터 본체는 그리지 마세요."
+      }
+    ],
+    "prompt": "prompts/1169-loot-weapon-warden.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1170-loot-weapon-slag-warden",
+    "name": "슬래그 감시자 · 슬래그 용암 도끼창",
+    "asset_type": "weapon",
+    "priority": "B",
+    "frame_size": [
+      40,
+      104
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      40,
+      104
+    ],
+    "source_request_size": [
+      320,
+      832
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/gameRules.js · LOOT_WEAPON_OF.slagWarden",
+      "frontend/src/enemyWeaponArt.js",
+      "frontend/src/drawActors.js · LOOT_WEAPON_ART"
+    ],
+    "reason": "정예 24종 중 전용 무기 스프라이트가 없던 슬래그 감시자(slagWarden)의 전리품 공전 무기·바닥 아이템용 전용 그림을 등록합니다.",
+    "frames_description": [
+      "검은 슬래그 껍질 사이로 주황빛 용암 날이 빛나는 거대한 양날 도끼창. 무기 끝이 위쪽을 향한 세로 정면 단일 무기."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/loot-ref-slag-warden-8x.png",
+        "label": "슬래그 감시자 본체",
+        "description": "슬래그 감시자(slagWarden)의 실제 게임 본체 스프라이트를 8배 확대한 그림입니다. 이 몬스터의 색감·장비 재질·분위기를 그대로 따라 전용 전리품 무기를 그립니다. 캐릭터 본체는 그리지 마세요."
+      }
+    ],
+    "prompt": "prompts/1170-loot-weapon-slag-warden.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1171-loot-weapon-vent-keeper",
+    "name": "증기 수호자 · 증기 밸브 도끼",
+    "asset_type": "weapon",
+    "priority": "B",
+    "frame_size": [
+      40,
+      104
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      40,
+      104
+    ],
+    "source_request_size": [
+      320,
+      832
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/gameRules.js · LOOT_WEAPON_OF.ventKeeper",
+      "frontend/src/enemyWeaponArt.js",
+      "frontend/src/drawActors.js · LOOT_WEAPON_ART"
+    ],
+    "reason": "정예 24종 중 전용 무기 스프라이트가 없던 증기 수호자(ventKeeper)의 전리품 공전 무기·바닥 아이템용 전용 그림을 등록합니다.",
+    "frames_description": [
+      "황동 압력 밸브 톱니가 자루에 달린 증기 배관 도끼. 뜨거운 구리빛과 강철 날이 위를 향함. 무기 끝이 위쪽을 향한 세로 정면 단일 무기."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/loot-ref-vent-keeper-8x.png",
+        "label": "증기 수호자 본체",
+        "description": "증기 수호자(ventKeeper)의 실제 게임 본체 스프라이트를 8배 확대한 그림입니다. 이 몬스터의 색감·장비 재질·분위기를 그대로 따라 전용 전리품 무기를 그립니다. 캐릭터 본체는 그리지 마세요."
+      }
+    ],
+    "prompt": "prompts/1171-loot-weapon-vent-keeper.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1172-loot-weapon-bogroot",
+    "name": "늪지 뿌리괴 · 뒤틀린 뿌리 도끼",
+    "asset_type": "weapon",
+    "priority": "B",
+    "frame_size": [
+      40,
+      104
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      40,
+      104
+    ],
+    "source_request_size": [
+      320,
+      832
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/gameRules.js · LOOT_WEAPON_OF.bogroot",
+      "frontend/src/enemyWeaponArt.js",
+      "frontend/src/drawActors.js · LOOT_WEAPON_ART"
+    ],
+    "reason": "정예 24종 중 전용 무기 스프라이트가 없던 늪지 뿌리괴(bogroot)의 전리품 공전 무기·바닥 아이템용 전용 그림을 등록합니다.",
+    "frames_description": [
+      "진흙과 이끼가 엉킨 고목 뿌리로 빚은 거친 도끼. 어두운 나무 자루 끝에 녹빛 날이 위를 향함. 무기 끝이 위쪽을 향한 세로 정면 단일 무기."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/loot-ref-bogroot-8x.png",
+        "label": "늪지 뿌리괴 본체",
+        "description": "늪지 뿌리괴(bogroot)의 실제 게임 본체 스프라이트를 8배 확대한 그림입니다. 이 몬스터의 색감·장비 재질·분위기를 그대로 따라 전용 전리품 무기를 그립니다. 캐릭터 본체는 그리지 마세요."
+      }
+    ],
+    "prompt": "prompts/1172-loot-weapon-bogroot.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1173-loot-weapon-gale-hunter",
+    "name": "질풍 사냥꾼 · 질풍 활공창",
+    "asset_type": "weapon",
+    "priority": "B",
+    "frame_size": [
+      28,
+      104
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      28,
+      104
+    ],
+    "source_request_size": [
+      224,
+      832
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/gameRules.js · LOOT_WEAPON_OF.galeHunter",
+      "frontend/src/enemyWeaponArt.js",
+      "frontend/src/drawActors.js · LOOT_WEAPON_ART"
+    ],
+    "reason": "정예 24종 중 전용 무기 스프라이트가 없던 질풍 사냥꾼(galeHunter)의 전리품 공전 무기·바닥 아이템용 전용 그림을 등록합니다.",
+    "frames_description": [
+      "청록빛 바람 깃이 양옆에 달린 날렵한 유선형 창. 얇고 예리한 창끝이 위를 향함. 무기 끝이 위쪽을 향한 세로 정면 단일 무기."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/loot-ref-gale-hunter-8x.png",
+        "label": "질풍 사냥꾼 본체",
+        "description": "질풍 사냥꾼(galeHunter)의 실제 게임 본체 스프라이트를 8배 확대한 그림입니다. 이 몬스터의 색감·장비 재질·분위기를 그대로 따라 전용 전리품 무기를 그립니다. 캐릭터 본체는 그리지 마세요."
+      }
+    ],
+    "prompt": "prompts/1173-loot-weapon-gale-hunter.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1174-loot-weapon-echo-drummer",
+    "name": "메아리 북지기 · 공명 북채 창",
+    "asset_type": "weapon",
+    "priority": "B",
+    "frame_size": [
+      28,
+      96
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      28,
+      96
+    ],
+    "source_request_size": [
+      224,
+      768
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/gameRules.js · LOOT_WEAPON_OF.echoDrummer",
+      "frontend/src/enemyWeaponArt.js",
+      "frontend/src/drawActors.js · LOOT_WEAPON_ART"
+    ],
+    "reason": "정예 24종 중 전용 무기 스프라이트가 없던 메아리 북지기(echoDrummer)의 전리품 공전 무기·바닥 아이템용 전용 그림을 등록합니다.",
+    "frames_description": [
+      "금빛 고리와 울림통 머리가 달린 의장용 공명 북채. 둥근 타격부와 장식 끝이 위를 향함. 무기 끝이 위쪽을 향한 세로 정면 단일 무기."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/loot-ref-echo-drummer-8x.png",
+        "label": "메아리 북지기 본체",
+        "description": "메아리 북지기(echoDrummer)의 실제 게임 본체 스프라이트를 8배 확대한 그림입니다. 이 몬스터의 색감·장비 재질·분위기를 그대로 따라 전용 전리품 무기를 그립니다. 캐릭터 본체는 그리지 마세요."
+      }
+    ],
+    "prompt": "prompts/1174-loot-weapon-echo-drummer.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1175-loot-weapon-mortar-hermit",
+    "name": "박격포 소라 · 소라 포격 지팡이",
+    "asset_type": "weapon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      96
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      96
+    ],
+    "source_request_size": [
+      256,
+      768
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/gameRules.js · LOOT_WEAPON_OF.mortarHermit",
+      "frontend/src/enemyWeaponArt.js",
+      "frontend/src/drawActors.js · LOOT_WEAPON_ART"
+    ],
+    "reason": "정예 24종 중 전용 무기 스프라이트가 없던 박격포 소라(mortarHermit)의 전리품 공전 무기·바닥 아이템용 전용 그림을 등록합니다.",
+    "frames_description": [
+      "소라 껍데기 문양의 무쇠 포구와 청동 테가 둘러진 짧은 포격 지팡이. 포구 끝이 위를 향함. 무기 끝이 위쪽을 향한 세로 정면 단일 무기."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/loot-ref-mortar-hermit-8x.png",
+        "label": "박격포 소라 본체",
+        "description": "박격포 소라(mortarHermit)의 실제 게임 본체 스프라이트를 8배 확대한 그림입니다. 이 몬스터의 색감·장비 재질·분위기를 그대로 따라 전용 전리품 무기를 그립니다. 캐릭터 본체는 그리지 마세요."
+      }
+    ],
+    "prompt": "prompts/1175-loot-weapon-mortar-hermit.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1176-loot-weapon-gardener",
+    "name": "가시덩굴 정원사 · 가시 전지 창날",
+    "asset_type": "weapon",
+    "priority": "B",
+    "frame_size": [
+      28,
+      104
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      28,
+      104
+    ],
+    "source_request_size": [
+      224,
+      832
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/gameRules.js · LOOT_WEAPON_OF.gardener",
+      "frontend/src/enemyWeaponArt.js",
+      "frontend/src/drawActors.js · LOOT_WEAPON_ART"
+    ],
+    "reason": "정예 24종 중 전용 무기 스프라이트가 없던 가시덩굴 정원사(gardener)의 전리품 공전 무기·바닥 아이템용 전용 그림을 등록합니다.",
+    "frames_description": [
+      "굵은 장미 가시와 덩굴이 감긴 긴 정원용 전지 창. 굽은 강철 전지 날 끝이 위를 향함. 무기 끝이 위쪽을 향한 세로 정면 단일 무기."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/loot-ref-gardener-8x.png",
+        "label": "가시덩굴 정원사 본체",
+        "description": "가시덩굴 정원사(gardener)의 실제 게임 본체 스프라이트를 8배 확대한 그림입니다. 이 몬스터의 색감·장비 재질·분위기를 그대로 따라 전용 전리품 무기를 그립니다. 캐릭터 본체는 그리지 마세요."
+      }
+    ],
+    "prompt": "prompts/1176-loot-weapon-gardener.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1177-loot-weapon-alchemist",
+    "name": "궤도 연금술사 · 연금술 플라스크 지팡이",
+    "asset_type": "weapon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      104
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      104
+    ],
+    "source_request_size": [
+      256,
+      832
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/gameRules.js · LOOT_WEAPON_OF.alchemist",
+      "frontend/src/enemyWeaponArt.js",
+      "frontend/src/drawActors.js · LOOT_WEAPON_ART"
+    ],
+    "reason": "정예 24종 중 전용 무기 스프라이트가 없던 궤도 연금술사(alchemist)의 전리품 공전 무기·바닥 아이템용 전용 그림을 등록합니다.",
+    "frames_description": [
+      "황동 궤도 고리 안에 빛나는 녹색/자주색 연금 약병이 박힌 지팡이. 뾰족한 침 끝이 위를 향함. 무기 끝이 위쪽을 향한 세로 정면 단일 무기."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/loot-ref-alchemist-8x.png",
+        "label": "궤도 연금술사 본체",
+        "description": "궤도 연금술사(alchemist)의 실제 게임 본체 스프라이트를 8배 확대한 그림입니다. 이 몬스터의 색감·장비 재질·분위기를 그대로 따라 전용 전리품 무기를 그립니다. 캐릭터 본체는 그리지 마세요."
+      }
+    ],
+    "prompt": "prompts/1177-loot-weapon-alchemist.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1178-loot-weapon-spore-shepherd",
+    "name": "포자 목자 · 포자 목자의 지팡이",
+    "asset_type": "weapon",
+    "priority": "B",
+    "frame_size": [
+      32,
+      104
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      104
+    ],
+    "source_request_size": [
+      256,
+      832
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/gameRules.js · LOOT_WEAPON_OF.sporeShepherd",
+      "frontend/src/enemyWeaponArt.js",
+      "frontend/src/drawActors.js · LOOT_WEAPON_ART"
+    ],
+    "reason": "정예 24종 중 전용 무기 스프라이트가 없던 포자 목자(sporeShepherd)의 전리품 공전 무기·바닥 아이템용 전용 그림을 등록합니다.",
+    "frames_description": [
+      "발광하는 보라·연두빛 버섯 갓이 끝에 맺힌 뒤틀린 나무 목장. 버섯 갓 위쪽 끝이 위를 향함. 무기 끝이 위쪽을 향한 세로 정면 단일 무기."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/loot-ref-spore-shepherd-8x.png",
+        "label": "포자 목자 본체",
+        "description": "포자 목자(sporeShepherd)의 실제 게임 본체 스프라이트를 8배 확대한 그림입니다. 이 몬스터의 색감·장비 재질·분위기를 그대로 따라 전용 전리품 무기를 그립니다. 캐릭터 본체는 그리지 마세요."
+      }
+    ],
+    "prompt": "prompts/1178-loot-weapon-spore-shepherd.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1179-loot-weapon-scrap-captain",
+    "name": "고철 포격장 · 고철 박격포 창",
+    "asset_type": "weapon",
+    "priority": "B",
+    "frame_size": [
+      36,
+      104
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      36,
+      104
+    ],
+    "source_request_size": [
+      288,
+      832
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/gameRules.js · LOOT_WEAPON_OF.scrapCaptain",
+      "frontend/src/enemyWeaponArt.js",
+      "frontend/src/drawActors.js · LOOT_WEAPON_ART"
+    ],
+    "reason": "정예 24종 중 전용 무기 스프라이트가 없던 고철 포격장(scrapCaptain)의 전리품 공전 무기·바닥 아이템용 전용 그림을 등록합니다. (아직 전용 본체 PNG가 없어 프로토타입 참고 첨부 사용)",
+    "frames_description": [
+      "용광로 고철 장갑판과 포탄 탄두가 결합된 지휘관용 포격 창. 탄두 끝이 위를 향함. 무기 끝이 위쪽을 향한 세로 정면 단일 무기."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/loot-ref-scrapper-8x.png",
+        "label": "고철 포격장 본체 (프로토타입 참고)",
+        "description": "프로토타입 참고: 고철 포격장(scrapCaptain)의 전용 본체 스프라이트가 아직 없어 같은 테마/역할의 기존 몬스터(scrapper.png)를 8배 확대한 참고 그림입니다. 색감과 재질감만 참고하고 캐릭터 본체는 그리지 마세요."
+      }
+    ],
+    "prompt": "prompts/1179-loot-weapon-scrap-captain.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1180-loot-weapon-valve-knight",
+    "name": "증기 밸브 기사 · 밸브 압력 도끼",
+    "asset_type": "weapon",
+    "priority": "B",
+    "frame_size": [
+      40,
+      104
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      40,
+      104
+    ],
+    "source_request_size": [
+      320,
+      832
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/gameRules.js · LOOT_WEAPON_OF.valveKnight",
+      "frontend/src/enemyWeaponArt.js",
+      "frontend/src/drawActors.js · LOOT_WEAPON_ART"
+    ],
+    "reason": "정예 24종 중 전용 무기 스프라이트가 없던 증기 밸브 기사(valveKnight)의 전리품 공전 무기·바닥 아이템용 전용 그림을 등록합니다. (아직 전용 본체 PNG가 없어 프로토타입 참고 첨부 사용)",
+    "frames_description": [
+      "붉은 회전 밸브 바퀴가 코등이에 달린 중장갑 기사의 배관 도끼. 도끼날 끝이 위를 향함. 무기 끝이 위쪽을 향한 세로 정면 단일 무기."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/loot-ref-vent-keeper-8x.png",
+        "label": "증기 밸브 기사 본체 (프로토타입 참고)",
+        "description": "프로토타입 참고: 증기 밸브 기사(valveKnight)의 전용 본체 스프라이트가 아직 없어 같은 테마/역할의 기존 몬스터(vent-keeper.png)를 8배 확대한 참고 그림입니다. 색감과 재질감만 참고하고 캐릭터 본체는 그리지 마세요."
+      }
+    ],
+    "prompt": "prompts/1180-loot-weapon-valve-knight.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1181-loot-weapon-root-binder",
+    "name": "뿌리 구속자 · 구속 덩굴 창",
+    "asset_type": "weapon",
+    "priority": "B",
+    "frame_size": [
+      28,
+      104
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      28,
+      104
+    ],
+    "source_request_size": [
+      224,
+      832
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/gameRules.js · LOOT_WEAPON_OF.rootBinder",
+      "frontend/src/enemyWeaponArt.js",
+      "frontend/src/drawActors.js · LOOT_WEAPON_ART"
+    ],
+    "reason": "정예 24종 중 전용 무기 스프라이트가 없던 뿌리 구속자(rootBinder)의 전리품 공전 무기·바닥 아이템용 전용 그림을 등록합니다. (아직 전용 본체 PNG가 없어 프로토타입 참고 첨부 사용)",
+    "frames_description": [
+      "매듭진 검은 뿌리와 가시 덩굴이 창대처럼 꼬여 날을 이룬 구속의 창. 창끝이 위를 향함. 무기 끝이 위쪽을 향한 세로 정면 단일 무기."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/loot-ref-gardener-8x.png",
+        "label": "뿌리 구속자 본체 (프로토타입 참고)",
+        "description": "프로토타입 참고: 뿌리 구속자(rootBinder)의 전용 본체 스프라이트가 아직 없어 같은 테마/역할의 기존 몬스터(gardener.png)를 8배 확대한 참고 그림입니다. 색감과 재질감만 참고하고 캐릭터 본체는 그리지 마세요."
+      }
+    ],
+    "prompt": "prompts/1181-loot-weapon-root-binder.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1182-loot-weapon-wind-caller",
+    "name": "바람 부름꾼 · 회오리 바람 지팡이",
+    "asset_type": "weapon",
+    "priority": "B",
+    "frame_size": [
+      28,
+      104
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      28,
+      104
+    ],
+    "source_request_size": [
+      224,
+      832
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/gameRules.js · LOOT_WEAPON_OF.windCaller",
+      "frontend/src/enemyWeaponArt.js",
+      "frontend/src/drawActors.js · LOOT_WEAPON_ART"
+    ],
+    "reason": "정예 24종 중 전용 무기 스프라이트가 없던 바람 부름꾼(windCaller)의 전리품 공전 무기·바닥 아이템용 전용 그림을 등록합니다. (아직 전용 본체 PNG가 없어 프로토타입 참고 첨부 사용)",
+    "frames_description": [
+      "소용돌이치는 깃털과 은청색 풍향 고리가 달린 바람 부름 지팡이. 깃털 창끝이 위를 향함. 무기 끝이 위쪽을 향한 세로 정면 단일 무기."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/loot-ref-gale-hunter-8x.png",
+        "label": "바람 부름꾼 본체 (프로토타입 참고)",
+        "description": "프로토타입 참고: 바람 부름꾼(windCaller)의 전용 본체 스프라이트가 아직 없어 같은 테마/역할의 기존 몬스터(gale-hunter.png)를 8배 확대한 참고 그림입니다. 색감과 재질감만 참고하고 캐릭터 본체는 그리지 마세요."
+      }
+    ],
+    "prompt": "prompts/1182-loot-weapon-wind-caller.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1183-loot-weapon-rubble-guard",
+    "name": "잔해 수호자 · 잔해 성벽 해머",
+    "asset_type": "weapon",
+    "priority": "B",
+    "frame_size": [
+      40,
+      96
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      40,
+      96
+    ],
+    "source_request_size": [
+      320,
+      768
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/gameRules.js · LOOT_WEAPON_OF.rubbleGuard",
+      "frontend/src/enemyWeaponArt.js",
+      "frontend/src/drawActors.js · LOOT_WEAPON_ART"
+    ],
+    "reason": "정예 24종 중 전용 무기 스프라이트가 없던 잔해 수호자(rubbleGuard)의 전리품 공전 무기·바닥 아이템용 전용 그림을 등록합니다. (아직 전용 본체 PNG가 없어 프로토타입 참고 첨부 사용)",
+    "frames_description": [
+      "부서진 성벽 돌덩이와 무쇠 보강재를 엮어 만든 거대한 수호자 망치. 망치 머리가 위를 향함. 무기 끝이 위쪽을 향한 세로 정면 단일 무기."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/loot-ref-mortar-hermit-8x.png",
+        "label": "잔해 수호자 본체 (프로토타입 참고)",
+        "description": "프로토타입 참고: 잔해 수호자(rubbleGuard)의 전용 본체 스프라이트가 아직 없어 같은 테마/역할의 기존 몬스터(mortar-hermit.png)를 8배 확대한 참고 그림입니다. 색감과 재질감만 참고하고 캐릭터 본체는 그리지 마세요."
+      }
+    ],
+    "prompt": "prompts/1183-loot-weapon-rubble-guard.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1184-loot-weapon-rail-ravager",
+    "name": "철로 약탈자 · 과열 철로 대검해머",
+    "asset_type": "weapon",
+    "priority": "B",
+    "frame_size": [
+      40,
+      104
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      40,
+      104
+    ],
+    "source_request_size": [
+      320,
+      832
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/gameRules.js · LOOT_WEAPON_OF.railRavager",
+      "frontend/src/enemyWeaponArt.js",
+      "frontend/src/drawActors.js · LOOT_WEAPON_ART"
+    ],
+    "reason": "정예 24종 중 전용 무기 스프라이트가 없던 철로 약탈자(railRavager)의 전리품 공전 무기·바닥 아이템용 전용 그림을 등록합니다. (아직 전용 본체 PNG가 없어 프로토타입 참고 첨부 사용)",
+    "frames_description": [
+      "시뻘겋게 달아오른 쇠레일 조각을 날로 삼은 육중한 약탈자 쇠망치검. 끝이 위를 향함. 무기 끝이 위쪽을 향한 세로 정면 단일 무기."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/loot-ref-plate-striker-8x.png",
+        "label": "철로 약탈자 본체 (프로토타입 참고)",
+        "description": "프로토타입 참고: 철로 약탈자(railRavager)의 전용 본체 스프라이트가 아직 없어 같은 테마/역할의 기존 몬스터(plate-striker.png)를 8배 확대한 참고 그림입니다. 색감과 재질감만 참고하고 캐릭터 본체는 그리지 마세요."
+      }
+    ],
+    "prompt": "prompts/1184-loot-weapon-rail-ravager.txt",
+    "status": "미제작"
   }
 ]

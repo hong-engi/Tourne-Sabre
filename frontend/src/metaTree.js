@@ -63,7 +63,7 @@ const META_NODES = [
   { id: 'unlock_diff_hell', branch: 'tempo', subBranch: 'variants', name: '지옥 개방', category: 'unlock_difficulty', maxRank: 1, costs: [{ seals: 6, essences: 4 }], vals: { difficulty: 'hell' }, description: '모든 일반 적이 변칙 개체로 등장하고 결정 {text=2.25배}와 최고 수준의 인장·정수를 얻는 {text=지옥 난이도}를 해금합니다.', requires: ['unlock_variant_t2', 'unlock_diff_superhard'], toggleableInLobby: false },
   { id: 'unlock_contracts', branch: 'tempo', subBranch: 'variants', name: '고난도 계약', category: 'mechanic', maxRank: 1, costs: [{ seals: 8, essences: 6 }], vals: { contractsBoard: true }, description: '보스 1+1, 이중 변칙, 강철 갑옷 등 {text=자발적 고난도 계약}을 켜고 재화 보상을 증폭할 수 있는 계약판을 해금합니다.', requires: ['unlock_diff_hell'], toggleableInLobby: false },
 
-  { id: 'b3_magnet_jackpot', branch: 'fortune', subBranch: 'trunk', name: '자석 수집가', category: 'utility', maxRank: 4, costs: [{ shards: 20 }, { shards: 40 }, { shards: 65 }, { shards: 95 }], vals: { magnetRadiusPerRank: 35, jackpotChancePerRank: 0.05, jackpotMult: 2 }, description: '경험치 조각과 결정의 흡수 범위가 {text=25%} 넓어지고, 정예나 보스를 처치하면 {text=5%} 확률로 결정이 2배로 떨어집니다.', requires: [], toggleableInLobby: false },
+  { id: 'b3_magnet_jackpot', branch: 'fortune', subBranch: 'trunk', name: '자석 수집가', category: 'utility', maxRank: 4, costs: [{ shards: 20 }, { shards: 40 }, { shards: 65 }, { shards: 95 }], vals: { magnetRadiusPctPerRank: 0.25, jackpotChancePerRank: 0.05, jackpotMult: 2 }, description: '경험치 조각과 결정의 흡수 범위가 {text=25%} 넓어지고, 정예나 보스를 처치하면 {text=5%} 확률로 결정이 2배로 떨어집니다.', requires: [], toggleableInLobby: false },
   { id: 'unlock_variant_golden', branch: 'fortune', subBranch: 'events_synergy', name: '황금 개체 출현', category: 'unlock_variant', maxRank: 1, costs: [{ shards: 45 }], vals: { variants: ['golden'], baseGoldenChance: 0.01 }, description: '처치 시 막대한 경험치와 결정 8개를 주고, 난이도에 따라 15~60% 확률로 초월 정수를 떨어뜨리는 {text=황금 변칙 개체}가 필드에 등장합니다.', requires: ['b3_magnet_jackpot'], toggleableInLobby: false },
   { id: 'b3_xp_golden', branch: 'fortune', subBranch: 'events_synergy', name: '황금 추적자', category: 'utility', maxRank: 4, costs: [{ shards: 35 }, { shards: 55 }, { shards: 80 }, { shards: 105 }], vals: { xpBonusPerRank: 0.03, totalXpBonusCap: 0.60, goldenChanceBonusPerRank: 0.0035 }, description: '적 처치 경험치가 {text=3%} 늘어나고, 황금 변칙 개체가 나타날 확률이 {text=0.35%} 늘어납니다.', requires: ['unlock_variant_golden'], toggleableInLobby: false },
   { id: 'unlock_field_events', branch: 'fortune', subBranch: 'events_synergy', name: '전장 돌발 이벤트', category: 'mechanic', maxRank: 1, costs: [{ shards: 150, seals: 4 }], vals: { events: ['goldenConvoy', 'rushWave', 'bloodOrWard'] }, description: '전투 중 가끔 {text=보물수레, 무쌍 러시, 수호 거점 및 피의 제단} 돌발 이벤트가 발생하도록 해금합니다.', requires: ['b3_xp_golden'], toggleableInLobby: true },
@@ -392,7 +392,7 @@ function rankOf(nodeId, norm) {
 const NOOP_META = {
   enabled: false,
   flatHp: 0, flatDamage: 0, moveSpeed: 0, length: 0, spin: 0, cooldownCut: 0, swordCrit: 0, critDamage: 0, luck: 0,
-  magnetRadius: 0, jackpotChance: 0, jackpotMult: 2, xpBonus: 0, totalXpBonusCap: 0.5, goldenChanceBonus: 0,
+  magnetRadiusPct: 0, jackpotChance: 0, jackpotMult: 2, xpBonus: 0, totalXpBonusCap: 0.5, goldenChanceBonus: 0,
   extraReroll: 0, rerollUpgradeChance: 0, rerollUpgradeMax: 0, bonusSlotChance: 0,
   lastStandRank: 0, lastStandHealPct: 0, lastStandInvulnMs: 0, lastStandCritBuffMs: 0, lastStandKbRadius: 280, lastStandKbForce: 1100,
   eliteHealPct: 0, bossHealPct: 0, doubleBossRewardChance: 0, doublePickChance: 0, offerSurgeChance: 0,
@@ -490,7 +490,7 @@ function compileMeta(state, enabled, difficulty) {
 
   const nLast = NODE_MAP.b1_last_stand.vals;
   const vBounty = NODE_MAP.b1_boss_bounty.vals, vFate = NODE_MAP.b3_fate_surge.vals, vDouble = NODE_MAP.b3_double_pick.vals;
-  const vReroll = NODE_MAP.b3_lucky_reroll.vals, vSyn = NODE_MAP.b3_synergy_focus.vals;
+  const vReroll = NODE_MAP.b3_lucky_reroll.vals, vSyn = NODE_MAP.b3_synergy_focus.vals, vMag = NODE_MAP.b3_magnet_jackpot.vals;
   return {
     enabled: true,
     originStar: isUnlockActive('core_sword_heart', norm),
@@ -503,7 +503,7 @@ function compileMeta(state, enabled, difficulty) {
     swordCrit: rCrit * 0.03,
     critDamage: rCritD * 0.10,
     luck: rFate * vFate.luckPerRank,
-    magnetRadius: rMag * 35,
+    magnetRadiusPct: rMag * vMag.magnetRadiusPctPerRank,
     jackpotChance: rMag * 0.05,
     jackpotMult: 2,
     xpBonus: rXp * 0.03,

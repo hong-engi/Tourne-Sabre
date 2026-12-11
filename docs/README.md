@@ -8,9 +8,9 @@
 - [버전 기록](../frontend/VERSION_HISTORY.md)은 게임 버전별 변경 사항을 담고 있으며, 로비 오른쪽 아래의 버전 번호를 눌러 확인할 수 있다.
 - [LAB.md](LAB.md): Lab (도감) guide: tabs, files, routes, trigger situations, memo files. Read it before working on the Lab or the user's notes in it.
 - [MEMO.md](MEMO.md): how to act on the user's memos — playtest voice/typed memos (`backend/logs/play/memos.jsonl` + screenshots) and Lab memos together. **When the user asks to fix, check or apply what they noted (“메모해 놓은 것 고쳐 줘”, “메모 확인”, “음성 메모 반영”), read `docs/MEMO.md` first and follow it.**
-- [MEMO_HANDOFF.md](MEMO_HANDOFF.md): pending memos sorted on 2026-12-10 into per-session bundles (A: ready to implement, B: Web UI art, C: Gemini rework, D: decide with the user). Read only the assigned bundle; delete items as they are finished.
 - [GEMINI_PROMPT.md](GEMINI_PROMPT.md): how to hand almost any work to Gemini web, including writing code from short snippets (what to include with snippets, 10-file attachment limit, `===== FILE:` bundles, prompt structure, output formats, checking answers). **The user wants as much work as possible offloaded to Gemini, coding included; read it before preparing any Gemini prompt or attachments, and when a task could be done that way, suggest it.**
-- [SYNERGY_REVIEW.md](SYNERGY_REVIEW.md): 스킬·증강 시너지 점검 및 개편 설계 보고 규칙(스킬 1개씩 분리, 전체 증강 표 + 효과 설명 선행, 선 설계 보고 후 구현). **스킬/증강 시너지를 설명·검토·설계할 때 먼저 읽고 따른다.**
+- [SYNERGY_REVIEW.md](SYNERGY_REVIEW.md): 스킬·증강 시너지 점검 및 개편 설계 보고 규칙(스킬 1개씩 분리, 전체 증강 표 + 효과 설명 선행, 선 설계 보고 후 구현) 및 시너지 일괄 점검·모의 추첨(`tools/synergy-sim/`) 절차. **스킬/증강 시너지를 설명·검토·설계할 때 먼저 읽고 따른다.**
+- [SYNERGY_TAG_REVIEW.md](SYNERGY_TAG_REVIEW.md): 시너지별 태그 기준·적용 및 `offerWeights` 도달률 정리.
 - [DESCRIPTION_STYLE.md](DESCRIPTION_STYLE.md): 스킬·주문·증강 툴팁 설명 문구 작성 규칙(문체·수치 표기·생략 기준). 설명을 쓰거나 고칠 때 따른다.
 - [DESCRIPTION_AUDIT.md](DESCRIPTION_AUDIT.md): 2026-12-11 설명·툴팁 전수 점검 결과(고친 것, 결정 필요 항목). 항목별 표는 DESCRIPTION_AUDIT_ENTRIES.md, 재실행은 `node tools/desc-audit/audit.js --impl`.
 - [AUGMENT_RULES.md](AUGMENT_RULES.md): 증강 제작·개편 주의사항(좁은 대상·드문 조건·등장 조건 누락·강제 조작·하위 호환·연쇄·미구현·폐기 방법, 등록 체크리스트). **증강을 새로 만들거나 고치기 전에 읽고 따른다.**
@@ -20,13 +20,9 @@
 
 - [PVE_ROADMAP.md](PVE_ROADMAP.md): PvE progression, boss order, and enemy unlock/spawn design roadmap. **Read it whenever designing or changing the overall game flow, progression, boss order, or enemy spawn structure.**
 - [FUN_DIRECTION.md](FUN_DIRECTION.md): 재미 분석과 강화 제안 F01~F18(서바이버라이크 hybrid 방향, 코드 대조 결과 포함). **보류 중. 재미·판 구조·메타 성장·클리어 도입을 논의할 때 먼저 읽는다.**
-- [SYNERGY_THRESHOLD_HANDOFF.md](SYNERGY_THRESHOLD_HANDOFF.md): 시너지 필요 개수 조정의 진행 기록. 네 번째 보스 진입 시 최종 단계 50% 목표, 실제 플레이 표본, 모의 추첨 결과와 다음 검토 항목을 정리한다.
-- [SYNERGY_TUNING_HANDOFF.md](SYNERGY_TUNING_HANDOFF.md): 시너지별 점검 절차(태그 기준·단계 효과 적용·모의 추첨 `tools/synergy-sim/`로 필요 개수 결정)와 현재 도달률 표, 새 세션용 프롬프트. **시너지 태그나 필요 개수를 손볼 때 먼저 읽는다.**
 - [PVE_DPS_EXPERIMENT.md](PVE_DPS_EXPERIMENT.md): PvE 더미 DPS 실험의 실행 명령, 기준 결과, 제외 조건과 후속 실험 절차. **증강 성장이나 적 체력 배율을 다시 평가할 때 먼저 읽는다.**
-- [ENEMIES.md](ENEMIES.md): implemented enemy & boss roster, threat scaling, patterns, and weaknesses (display names/summaries in `frontend/src/enemyNames.js`). **Read it whenever designing combat/augment mechanics that depend on enemy types or patterns.**
-- [ENEMY_REDTEAM_AUDIT.md](ENEMY_REDTEAM_AUDIT.md): 2026-12 enemy red-team audit — telegraph/hitbox mismatches, missing effects, weak or redundant enemies, deflectable-shot review.
+- [ENEMIES.md](ENEMIES.md): implemented enemy & boss roster, boss arenas, threat scaling, patterns, weaknesses, and remaining follow-ups (display names/summaries in `frontend/src/enemyNames.js`). **Read it whenever designing combat/augment mechanics that depend on enemy types or patterns.**
 - [AUGMENT.md](AUGMENT.md): 현재 게임에 적용된 증강 총람(`gameRules.js`·`skillBook.js` 기준). 증강·스킬 규칙 변경 시 함께 갱신한다.
-- [AUGMENT_PLAN.md](AUGMENT_PLAN.md): 증강 개편 계획 및 진행 중 결정 사항. 증강·레벨 보상 개편 논의 시 참고한다.
 
 ## 아트·이펙트·운영·배포
 
@@ -35,7 +31,9 @@
 - [EFFECT_DESIGN.md](EFFECT_DESIGN.md): combat, status, and hazard visual effect guidelines (including avoiding generic border auras around characters). **Read it whenever designing or changing visual effects.**
 - [SKIN_DESIGN.md](SKIN_DESIGN.md): 스킨 6종의 검·갑옷·스킬 이펙트·검 특성 설계안과 검/갑옷 판매 구조. **스킨을 만들거나 바꿀 때 먼저 읽는다.**
 - [EFFECT_IMAGE_PLAN.md](EFFECT_IMAGE_PLAN.md): 전투·스킬·주문·증강·적 이펙트 이미지 제작 목록 및 우선순위(`tools/effect-images/server.js`가 `/plan.md`로 직접 제공).
+- [EFFECT_ART_PENDING.md](EFFECT_ART_PENDING.md): 캔버스 2D 도형으로 직접 그리는 현역 비-스프라이트 증강 이펙트 및 연출 보강 후보 목록.
+- [EFFECT_HOOKUP_AUDIT.md](EFFECT_HOOKUP_AUDIT.md): 스킬·증강 997개 실제 발동 시 이펙트 연결 여부 점검표.
+- [SPRITE_ANIMATION_AUDIT.md](SPRITE_ANIMATION_AUDIT.md): 적 몸체 시트 196장 애니메이션 품질·재요청 점검표.
 - [art-catalog/README.md](art-catalog/README.md): 보스·정예(`bosses-elites.json`), 일반 몬스터·파츠(`monsters.json`), 적 공격 이펙트(`enemy-effects.json`), 스킬·증강(`skills-augments.json`)의 시트·프레임·동작별 재생 시간 JSON 카탈로그(`node tools/art-catalog/build.js`로 갱신).
 - [OPERATIONS.md](OPERATIONS.md): 플레이어 통계 조회(`tools/stats/report.js`) 및 스코어보드 초기화(`scripts/reset-scoreboard.js`) 절차.
 - [DEPLOY.md](DEPLOY.md): production deployment guide (single-port server, `Dockerfile`, `render.yaml`, MongoDB Atlas, `MONGODB_URI` / `.env.local` handling), `scripts/deploy.js` 절차와 배포 사이트 점검 순서.
-- `archive/`: 구현 완료·대체된 과거 기획서·초안·연구 로그 보관소.

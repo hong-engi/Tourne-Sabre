@@ -134,8 +134,8 @@ const EXCLUSIVE = [
   {id:'wallChase',tree:'titan',name:'검벽 추격',tier:'silver',requires:'swordWall',exclusive:true,vals:{cooldownCut:.05,speed:.35,baseSpeed:432},description:'\'검벽\'이 {text=세워진 방향으로} 기본 속도의 {speed=0.35배}로 {text=전진합니다}. 검벽의 {cd=5%} 감소합니다.'},
   {id:'parryDash',tree:'resolve',name:'받아치기 이동',tier:'gold',requires:'parryStance',exclusive:true,vals:{cooldownCut:.075,power:.9,range:400,stopGap:30},description:'\'받아치기\'의 {text=첫 반격을 일으킨 적이 가까우면 그 적에게 짧게 돌진하며} {atk=90%} 피해를 줍니다.\n{cd=-7.5%}'},
   {id:'turretLegion',tree:'titan',name:'무한 포탑 군단',tier:'transcendent',requires:'turret',exclusive:true,vals:{max:4,damage:.7,orbitRadius:260,followSpeed:340},description:'\'검 포탑\'이 {text=사라지지 않고 최대 포탑 수가 3개 늘어나} {text=나를 따라다니며 싸웁니다}. 포탑 피해가 {damage_minus=30%} 줄어듭니다.'},
-  {id:'boomerangSwarm',tree:'storm',name:'부메랑 떼',tier:'prismatic',requires:'boomerang',exclusive:true,vals:{count:3,spreadDeg:60,damageCut:.35,cooldownCut:.1},description:'\'부메랑\'을 던질 때 {text=3개가 넓은 부채꼴로 날아갑니다}. 부메랑마다 피해가 {damage_minus=35%} 줄어듭니다. 부메랑의 {cd=10%} 감소합니다.'},
-  {id:'meteorSlam',tree:'titan',name:'운석 내려찍기',tier:'transcendent',requires:'slam',exclusive:true,vals:{count:6,power:.6,radius:119,areaRadius:780,staggerMs:80},description:'내려찍으면 {text=\'내려찍기\' 범위의 3배 안에 큰 운석 6개가 차례로 떨어져} {text=각각} {atk=60%} 피해를 줍니다.'},
+  {id:'boomerangSwarm',tree:'storm',name:'부메랑 떼',tier:'prismatic',requires:'boomerang',exclusive:true,vals:{count:3,spreadDeg:60,damageCut:.3,cooldownCut:.1},description:'\'부메랑\'을 던질 때 {text=3개가 넓은 부채꼴로 날아갑니다}. 부메랑마다 피해가 {damage_minus=30%} 줄어듭니다. 부메랑의 {cd=10%} 감소합니다.'},
+  {id:'meteorSlam',tree:'titan',name:'운석 내려찍기',tier:'transcendent',requires:'slam',exclusive:true,vals:{count:6,power:.6,radius:119,areaRadiusScale:3,staggerMs:80},description:'내려찍으면 {text=\'내려찍기\' 범위의 3배 안에 큰 운석 6개가 차례로 떨어져} {text=각각} {atk=60%} 피해를 줍니다.'},
   {id:'earthSplitIaido',tree:'lance',name:'대지 가르기 발도',tier:'transcendent',requires:'iaido',exclusive:true,vals:{len:1400,durationMs:3000,intervalMs:500,power:.25,cooldownCut:.1},description:'\'발도\'가 {text=화면 끝까지 뻗고 3초간 불길을 남겨} 매초 {atk=50%} 피해를 줍니다. {text=다른 증강의 길이 증가량은 발도 피해로 바뀝니다}.\n{cd=-10%}'},
   {id:'merryGoRound',tree:'storm',name:'회전목마',tier:'transcendent',requires:'reverse',exclusive:true,vals:{durationMs:3000,turns:10,cooldownCut:-.5,damageScale:.75},description:'\'역회전 베기\'가 {text=3초 동안 기본 10바퀴}를 돌며 {damage=0.75배} 피해를 줍니다. {text=검 회전이 빠를수록 더 많이} 돌고 대기시간이 {cd=1.5배}로 늘어납니다.'},
   {id:'highwayDash',tree:'lance',name:'고속도로 돌진',tier:'transcendent',requires:'blink',exclusive:true,offerConflicts:['blinkPinball','dashSquad'],vals:{maxDistance:1400,speed:1400,power:1.5,radius:180,maxCarry:12,invulnerableMs:660,corridor:90,turnRate:.9},description:'\'돌진 베기\'로 길게 돌진해 {text=일반 적을 최대 12명까지} 밀고 가며, 끝에서 {atk=150%} 피해를 줍니다. 조금씩 방향을 틀 수 있고, {text=처음 0.66초간 무적}입니다.'},
@@ -192,7 +192,7 @@ const EXCLUSIVE = [
   {id:'reboundSlam',tree:'titan',name:'반동 도약',tier:'gold',requires:'slam',exclusive:true,vals:{minTargets:3,delayMs:500,power:.75,radius:260,cooldownCut:.075},description:'\'내려찍기\'로 {text=적을 3명 이상 맞히면} 0.5초 뒤 현재 자리에서 {text=한 번 더 내려찍어} {atk=75%} 피해를 줍니다.\n{cd=-7.5%}'},
   {id:'slamInterrupt',tree:'titan',name:'돌진 끊기',tier:'gold',requires:'slam',exclusive:true,vals:{damage:1.5,stunMs:2000,cooldownCut:.075},description:'돌진 중인 적을 \'내려찍기\'로 맞히면 {damage=1.5배} 피해를 주고 2초 동안 기절시킵니다(보스는 기절하지 않습니다).\n{cd=-7.5%}'},
   {id:'fallingSlamBlades',tree:'titan',name:'쁘띠 운석',tier:'gold',requires:'slam',exclusive:true,vals:{count:3,delayMs:400,power:.9,radius:95,areaRadius:220,cooldownCut:.075},description:'내려찍은 0.4초 뒤 {range} 안에 {text=작은 운석 3개가 떨어져} 각각 {atk=90%} 피해를 줍니다.\n{cd=-7.5%}'},
-  {id:'chargedSlam',tree:'titan',name:'모아 찍기',tier:'prismatic',requires:'slam',exclusive:true,vals:{chargeMs:800,radiusScale:1.6,damageScale:1.75,movement:.5,cooldownCut:.1},description:'\'내려찍기\'가 {text=0.8초 동안 힘을 모은 뒤} {range} 1.6배, {damage=1.75배}로 내려찍습니다. 힘을 모으는 동안 {speed=0.5배}로 줄어듭니다.\n{cd=-10%}'},
+  {id:'chargedSlam',tree:'titan',name:'모아 찍기',tier:'prismatic',requires:'slam',exclusive:true,vals:{chargeMs:800,radiusScale:1.5,damageScale:1.5,movement:.5,cooldownCut:.1},description:'\'내려찍기\'가 {text=0.8초 동안 힘을 모은 뒤} {range} 1.5배, {damage=1.5배}로 내려찍습니다. 힘을 모으는 동안 {speed=0.5배}로 줄어듭니다.\n{cd=-10%}'},
   {id:'wideSlam',tree:'titan',name:'넓은 진동',tier:'silver',requires:'slam',exclusive:true,vals:{radius:.2,cooldownCut:.05},description:'\'내려찍기\' {range}가 {text=+20% 넓어집니다}. 내려찍기의 {cd=5%} 감소합니다.'},
   {id:'slamEcho',tree:'titan',name:'땅울림 회수',tier:'silver',requires:'slam',exclusive:true,vals:{perHit:.04,max:.4,cooldownCut:.05},description:'\'내려찍기\'에 맞은 {text=적 1명당 내려찍기의 남은 재사용 대기시간이 4% 감소합니다}(최대 40%).\n{cd=-5%}'},
   {id:'slamLaunch',tree:'titan',name:'띄워 올리기',tier:'gold',requires:'slam',exclusive:true,vals:{airMs:800,height:70,power:.8,radius:130,cooldownCut:.075},description:'\'내려찍기\'에 맞은 일반 적이 0.8초간 {text=공중에 뜨며 기절합니다}. 떨어질 때 주변에 {atk=80%} 피해를 줍니다.\n{cd=-7.5%}'},
@@ -202,7 +202,7 @@ const EXCLUSIVE = [
   {id:'crossBurst',tree:'lance',name:'교점 폭발',tier:'silver',requires:'crossScar',exclusive:true,vals:{power:.45,radius:115,icdMs:1000,cooldownCut:.05},description:'출혈 중인 적을 내 검으로 맞히면 적 주변에 {text=폭발이 일어나} {atk=45%} 피해를 줍니다(적마다 1초에 1회).\n{cd=-5%}'},
   {id:'carvedX',tree:'lance',name:'새겨진 X',tier:'gold',requires:'crossScar',exclusive:true,vals:{durationMs:4000,power:1.0,radius:130,cooldownCut:.075},description:'\'십자참\'에 맞은 적에게 4초 동안 X 표식이 남습니다. 표식이 남은 적을 내 검으로 베면 표식이 터지며 주변에 {atk=100%} 피해를 줍니다.\n{cd=-7.5%}'},
   {id:'rescar',tree:'lance',name:'덧그은 흉터',tier:'gold',requires:'crossScar',exclusive:true,vals:{power:.6,delayMs:150,cooldownCut:.075},description:'\'십자참\'으로 {text=적을 처치하면 그 자리에 0.6배 피해로 한 번 더 발동합니다}. 추가 십자참은 연쇄되지 않습니다.\n{cd=-7.5%}'},
-  {id:'critRhythmCross',tree:'storm',name:'치명의 리듬',tier:'prismatic',requires:'crossScar',exclusive:true,vals:{critChance:.25,buffMs:3000,refundPct:.1},description:'\'십자참\'을 시전하면 3초간 {swordCrit=25%} 높아지고, {text=검 치명타마다 십자참의 남은 대기시간이 10% 줄어듭니다}.'},
+  {id:'critRhythmCross',tree:'storm',name:'치명의 리듬',tier:'prismatic',requires:'crossScar',exclusive:true,vals:{critChance:.5,buffMs:5000,refundPct:.15},description:'\'십자참\'을 시전하면 5초간 {swordCrit=50%} 높아지고, {text=검 치명타마다 십자참의 남은 대기시간이 15% 줄어듭니다}.'},
   {id:'lingeringScar',tree:'lance',name:'남는 검흔',tier:'gold',requires:'crossScar',exclusive:true,vals:{durationMs:3000,everyMs:500,power:.125,slow:.3,slowMs:600,cooldownCut:.075},description:'\'십자참\'이 {text=3초 동안 남아 지나가는 적에게} 0.5초마다 {atk=12.5%} 피해를 줍니다. 남은 검흔에 닿은 적은 {slow=70%} 느려집니다.\n{cd=-7.5%}'},
   {id:'crossExecution',tree:'lance',name:'처형 표식',tier:'prismatic',requires:'crossScar',exclusive:true,vals:{hpBelow:.25,bossDamage:2,refundPct:.3,cooldownCut:.1},description:'\'십자참\'이 {text=남은 체력이 25%를 넘지 않는 일반·정예 적을 처형하고} 남은 대기시간을 30% 줄입니다. 보스에게 {damage=2배} 피해를 줍니다.\n{cd=-10%}'},
   {id:'thousandScars',tree:'lance',name:'천 갈래 검흔',tier:'transcendent',requires:'crossScar',exclusive:true,vals:{targets:3,damageScale:1.5,range:520},description:'\'십자참\'이 {text=가까운 적 최대 3명에게 동시에 그어지고} 각 줄이 {damage=1.5배} 피해를 줍니다. 같은 적은 십자참 한 개의 피해만 받습니다.'},
@@ -221,7 +221,7 @@ const EXCLUSIVE = [
   {id:'quietSheath',tree:'lance',name:'고요한 칼집',tier:'silver',requires:'iaido',exclusive:true,vals:{idleMs:3000,damage:.3,cooldownCut:.05},description:'{text=3초 동안 피해를 받지 않았다면} 다음 \'발도\'의 {damage=1.3배} 늘어납니다. 발도의 {cd=5%} 감소합니다.'},
   {id:'iaidoTrail',tree:'lance',name:'남은 칼자국',tier:'silver',requires:'iaido',exclusive:true,vals:{durationMs:2000,intervalMs:500,power:.2,cooldownCut:.05},description:'\'발도\'가 지나간 선에 {text=2초 동안 칼자국이 남아} 0.5초마다 {atk=20%} 피해를 줍니다.\n{cd=-5%}'},
   {id:'iaidoCircle',tree:'lance',name:'사방 발도',tier:'gold',requires:'iaido',exclusive:true,offerConflicts:['iaidoBlink'],vals:{radius:260,powerScale:.7,cooldownCut:.075},description:'\'발도\'가 앞쪽 대신 {text=내 주위 원형으로 벱니다}. {damage=0.7배}가 됩니다. 발도의 {cd=7.5%} 감소합니다.'},
-  {id:'iaidoCharge',tree:'lance',name:'모아 베기',tier:'gold',requires:'iaido',exclusive:true,vals:{chargeMs:1100,lenScale:1.5,powerScale:1.4,cooldownCut:.075},description:'\'발도\'의 {text=준비 시간이 1.1초로 늘어나는 대신} {range}가 1.5배로 넓어지고 {damage=1.4배} 피해를 줍니다.\n{cd=-7.5%}'},
+  {id:'iaidoCharge',tree:'lance',name:'모아 베기',tier:'gold',requires:'iaido',exclusive:true,vals:{chargeMs:1100,lenScale:1.5,wScale:.6,powerScale:2,cooldownCut:.075},description:'\'발도\'의 {text=준비 시간이 1.1초로 늘어나는 대신} {text=폭이 0.6배로 좁아지고 길이가 1.5배로 길어지며} {damage=2배} 피해를 줍니다.\n{cd=-7.5%}'},
   {id:'iaidoCounter',tree:'resolve',name:'반격 발도',tier:'prismatic',requires:'iaido',exclusive:true,vals:{damageScale:1.25,cooldownCut:.1},description:'\'발도\'를 준비하는 동안 {text=공격을 받으면 그 공격을 막고 즉시 공격한 적 방향으로} {damage=1.25배} 발도를 날립니다.\n{cd=-10%}'},
   {id:'iaidoChain',tree:'lance',name:'일섬 연계',tier:'prismatic',requires:'iaido',exclusive:true,vals:{delayMs:200,powerScale:.5,cooldownCut:.1},description:'\'발도\'로 {text=적을 처치하면 0.2초 뒤 가장 가까운 적 방향으로} {damage=0.5배} 위력의 발도가 한 번 더 나갑니다(시전당 1회).\n{cd=-10%}'},
   {id:'iaidoTimeSlow',tree:'storm',name:'멈춘 시간',tier:'prismatic',requires:'iaido',exclusive:true,vals:{slow:.2,radius:360,cooldownCut:.1},description:'\'발도\'를 준비하는 동안 {text=주변 적이} {slow=80%} 느려집니다. 발도의 {cd=10%} 감소합니다.'},
@@ -314,7 +314,7 @@ const EXCLUSIVE = [
   {id:'veilAutoAegis',tree:'resolve',name:'자동 검막',tier:'prismatic',requires:'bladeVeil',exclusive:true,vals:{hpThreshold:.4,autoDurationMs:3000,autoIcdMs:20000,skillCdRate:1.4,cooldownCut:.1},description:'피해를 받아 체력이 {text=40% 이하로 떨어지면} 재사용 대기시간과 별개로 \'검막\'이 3초 동안 자동 발동합니다(20초마다). 검막이 유지되는 동안 모든 스킬의 재사용 대기시간 회복 속도가 1.4배가 됩니다.\n{cd=-10%}'},
   {id:'veilBladeBarrage',tree:'lance',name:'사방 검막 사출',tier:'prismatic',requires:'bladeVeil',exclusive:true,vals:{everyMs:600,count:2,spreadDeg:18,power:.85,len:380,width:44,vuln:.2,vulnMs:3000,cooldownCut:.1},description:'\'검막\'이 유지되는 동안 {text=0.6초마다 가장 가까운 적 방향으로 검기 2갈래를 날려} 각각 {atk=85%} 피해를 줍니다. 검기에 맞은 적은 3초 동안 {def=1.2배} 늘어납니다.\n{cd=-10%}'},
   {id:'veilCounterDischarge',tree:'titan',name:'축적 방출',tier:'prismatic',requires:'bladeVeil',exclusive:true,vals:{maxStacks:12,powerPerStack:.3,radius:260,stunMs:1000,cooldownCut:.1},description:'\'검막\'이 유지되는 동안 검으로 적을 맞히거나 보호막으로 공격을 막을 때마다 검기를 모읍니다(최대 12회). {text=검막이 끝날 때 모은 검기가 사방으로 터져} 주변 적에게 횟수당 {atk=30%} 피해를 주고 1초 동안 기절시킵니다.\n{cd=-10%}'},
-  {id:'sawMillCore',tree:'storm',name:'무한 제재소',tier:'transcendent',requires:'sawThrow',exclusive:true,vals:{durationMs:4000,everyMs:250,power:.65,sizeScale:1.6,hitsPerVolley:5,miniCount:2,miniPower:.6,maxMiniPerCast:10,miniSpeed:760,miniRange:420},description:'\'톱날 투척\'의 {text=크기가 1.6배 커지고 4초 동안 머무는 제재 톱날}로 바뀌어 0.25초마다 {atk=65%} 피해를 주고 적 투사체를 지웁니다. {text=적을 5번 타격할 때마다} 가장 가까운 적에게 작은 톱날 2개를 날려 각각 {atk=60%} 피해를 줍니다(시전당 최대 10개).'},
+  {id:'sawMillCore',tree:'storm',name:'무한 회전톱',tier:'transcendent',requires:'sawThrow',exclusive:true,vals:{durationMs:4000,everyMs:250,power:.65,sizeScale:1.6,hitsPerVolley:5,miniCount:2,miniPower:.6,maxMiniPerCast:10,miniSpeed:760,miniRange:420},description:'\'톱날 투척\'의 {text=크기가 1.6배 커지고 4초 동안 머무는 거대 톱날}로 바뀌어 0.25초마다 {atk=65%} 피해를 주고 적 투사체를 지웁니다. {text=적을 5번 타격할 때마다} 가장 가까운 적에게 작은 톱날 2개를 날려 각각 {atk=60%} 피해를 줍니다(시전당 최대 10개).'},
   {id:'decoyMarchingGolem',tree:'titan',name:'거대 인형 골렘',tier:'transcendent',requires:'decoy',exclusive:true,vals:{hpScale:2,sizeScale:1.6,moveSpeed:240,everyMs:1000,power:1.4,radius:200,stunMs:800,ownerDamage:.25},description:'\'인형 소환\'이 {text=최대 체력 2배의 거대 인형 골렘}으로 바뀝니다. 골렘은 가장 가까운 적을 쫓아가며 1초마다 땅을 내려쳐 {atk=140%} 피해를 주고 0.8초 동안 기절시킵니다. 골렘이 살아 있는 동안 내가 {damage=1.25배} 늘어납니다.'},
   {id:'decoyMatryoshka',tree:'resolve',name:'마트료시카 인형',tier:'transcendent',requires:'decoy',exclusive:true,vals:{splitCount:2,maxStages:2,maxActive:7,hpRatio:.6,breakPower:1.3,radius:170,refundMs:1500,maxRefundMs:9000},description:'인형이 부서지면 주변에 {atk=130%} 폭발 피해를 주고 {text=작은 인형 2개로 갈라집니다}(최대 2단계, 동시 최대 7개). 갈라진 인형은 이전 단계 체력의 60%를 가지며, 인형이 부서질 때마다 \'인형 소환\'의 남은 {cd=1.5초} 줄어듭니다(시전당 최대 9초).'},
   {id:'bloodFuelCrimsonLord',tree:'resolve',name:'선혈의 화신',tier:'transcendent',requires:'bloodFuel',exclusive:true,vals:{damageCut:.25,invulnMs:1500,storeShare:.2,capAtk:5,radius:280,endHealPct:.15},description:'\'피의 연료\'가 켜진 동안 피해를 {guard=25%} 방어하며, {text=죽을 피해를 받으면 1회 막고 1.5초 동안 무적이 됩니다}(시전당 1회). 피의 연료 중 준 피해의 20%를 모았다가 끝날 때 주변 적에게 한꺼번에 주고(최대 {atk=500%}), 적중 시 {hp=15%}를 회복합니다.'},
@@ -357,7 +357,7 @@ const EXCLUSIVE = [
   {id:'accelOverload',tree:'storm',name:'가속 과부하',tier:'prismatic',requires:'accel',exclusive:true,vals:{perHit:.15,max:3,radius:260,cooldownCut:.1},description:'\'회전 가속\'이 끝나면 주변에 충격파가 터집니다. 가속 중 {text=검이 적을 맞힌 횟수마다} {atk=15%}씩 피해가 쌓입니다(최대 {atk=300%}).\n{cd=-10%}'},
   {id:'gearTeeth',tree:'storm',name:'톱니 바퀴',tier:'silver',requires:'accel',exclusive:true,vals:{windowMs:700,damage:.075,maxStacks:3,cooldownCut:.05},description:'\'회전 가속\' 중 {text=같은 적을 0.7초 안에 다시 맞힐 때마다} 그 적이 받는 {sword=7.5%} 늘어납니다(최대 3회, 가속 종료까지).\n{cd=-5%}'},
   {id:'accelLink',tree:'storm',name:'가속 연동',tier:'gold',requires:'accel',exclusive:true,vals:{rate:1.25},description:'\'회전 가속\' 동안 {text=다른 모든 스킬의} {cd} 회복 속도가 1.25배가 됩니다.'},
-  {id:'mainspring',tree:'storm',name:'태엽',tier:'prismatic',requires:'accel',exclusive:true,vals:{turnsPerStack:1,maxStacks:3,extendMs:1000,spin:.15,cooldownCut:.1},description:'\'회전 가속\'이 꺼진 동안 {text=검이 한 바퀴 돌 때마다 태엽을 감습니다}(최대 3개). 회전 가속을 쓰면 {text=태엽당 1초 더 지속되고} 검이 {spin=15%} 빨리 돕니다.\n{cd=-10%}'},
+  {id:'mainspring',tree:'storm',name:'태엽 감기',tier:'prismatic',requires:'accel',exclusive:true,vals:{turnsPerStack:1,spin:.2,cooldownCut:.1},description:'\'회전 가속\'이 꺼진 동안 {text=검이 한 바퀴 돌 때마다 태엽이 감깁니다}. 회전 가속을 쓰면 감긴 태엽이 풀리며 {text=태엽당 검 회전이} {spin=20%} 더 빨라집니다.\n{cd=-10%}'},
   {id:'whirlwindSaw',tree:'storm',name:'폭풍 톱날',tier:'transcendent',requires:'accel',exclusive:true,vals:{spinScale:3,durationMs:4000,rehitMs:100,power:.15,movement:.7},description:'\'회전 가속\' 중 {text=4초간} 검이 {spin=3배} {text=빨리 돌며} 닿은 적에게 0.1초마다 {atk=15%} 피해를 줍니다. {speed=0.7배}로 줄어듭니다.'},
   {id:'stakePin',tree:'lance',name:'말뚝 박기',tier:'gold',requires:'thrust',exclusive:true,vals:{pinMs:2500,damage:1.5,cooldownCut:.075},description:'\'찌르기\'에 맞은 적은 2.5초 동안 {text=그 자리에 박혀 기절합니다}. {text=박힌 적을 검으로 베면} {sword=1.5배} 피해를 줍니다.\n{cd=-7.5%}'},
   {id:'pierceLance',tree:'lance',name:'관통창',tier:'gold',requires:'thrust',exclusive:true,vals:{perEnemy:.05,max:.25,cooldownCut:.075},description:'\'찌르기\'가 적을 밀쳐내지 않고, {text=먼저 맞힌 적 하나당 뒤쪽 적에게 주는 피해가} {damage=5%} 늘어납니다(최대 +25%).\n{cd=-7.5%}'},
@@ -592,8 +592,13 @@ function tuneSawThrow(spec, owned) {
   const hasSkate = set.has('sawSkate');
   const hasTwin = set.has('sawTwin');
   const hasLinger = set.has('sawLinger');
+  const hasMill = set.has('sawMillCore');
   const lv = valOf('sawLinger');
   const thrownSaw = clone(baseSaw);
+  if (hasMill) {
+    const mill = valOf('sawMillCore');
+    thrownSaw.r = Math.round(thrownSaw.r * mill.sizeScale);
+  }
   if (hasMayhem) {
     const mv = valOf('sawMayhem');
     delete thrownSaw.flight; delete thrownSaw.ticks; delete thrownSaw.every;
@@ -610,6 +615,11 @@ function tuneSawThrow(spec, owned) {
     thrownSaw.last = Math.round(range / pv.speed * 1000) + (hasLinger ? (lv.extraMs || 1200) : 0);
     thrownSaw.ticks = Math.max(1, Math.floor(thrownSaw.last / pv.everyMs));
     thrownSaw.power = pv.power;
+  } else if (hasMill) {
+    const mill = valOf('sawMillCore');
+    spec.duration = mill.durationMs + (hasLinger ? (lv.extraMs || 1200) : 0);
+    thrownSaw.power = mill.power;
+    thrownSaw.ticks = Math.max(1, Math.round(spec.duration / mill.everyMs) + 1);
   } else if (hasLinger) {
     if (thrownSaw.ticks) thrownSaw.ticks += (lv.extraTicks || 4);
     spec.duration += (lv.extraMs || 1200);
@@ -701,7 +711,7 @@ function tuneIaido(spec, owned) {
   cut.delay = chargeMs;
   let lenMult = 1, wMult = 1, powMult = 1;
   if (hasHorizon) { lenMult *= 2; wMult *= 2; }
-  if (hasCharge) { const cv = valOf('iaidoCharge'); lenMult *= (cv.lenScale || 1.5); powMult *= (cv.powerScale || 1.4); }
+  if (hasCharge) { const cv = valOf('iaidoCharge'); lenMult *= (cv.lenScale || 1.5); wMult *= (cv.wScale || 1); powMult *= (cv.powerScale || 2); }
   if (hasSpirit) { const sv = valOf('iaidoSpiritBomb'); wMult *= (sv.widthScale || 3); powMult *= (sv.powerScale || 6); cut.spiritBomb = true; }
   if (hasCircle) {
     const civ = valOf('iaidoCircle');

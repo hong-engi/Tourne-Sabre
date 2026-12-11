@@ -61,7 +61,7 @@
  },
  {
   "id": "sawMillCore",
-  "name": "무한 제재소",
+  "name": "무한 회전톱",
   "tier": "transcendent",
   "power": 47,
   "target": 50,
@@ -163,11 +163,11 @@
   "id": "homingBoomerang",
   "name": "추적 부메랑",
   "tier": "silver",
-  "power": 5,
+  "power": 3,
   "target": 10,
-  "gap": -5,
+  "gap": -7,
   "verdict": "weak",
-  "reason": "비행 20% 단축으로 주기 약 5% 단축 가정(+5%×0.46=+2.3), 쿨감 5%(+5.3%×0.46=+2.4)"
+  "reason": "비행 20% 단축 주기 3.9→3.72초(+4.8%)×쿨감 1.04=+9%×0.32"
  },
  {
   "id": "sawPickup",

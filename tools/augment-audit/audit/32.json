@@ -3,21 +3,21 @@
   "id": "twinCross",
   "name": "쌍검 교차",
   "tier": "gold",
-  "power": 12,
+  "power": 10,
   "target": 15,
-  "gap": -3,
+  "gap": -5,
   "verdict": "weak",
-  "reason": "쌍검 끝 atk 100%×반경 240 적 2.5명=2.5atk/4.6초=0.54atk/s(+10.8), 쿨감 7.5%(8.1%×0.19=+1.5)"
+  "reason": "쌍검 끝 100%×2.5명=2.5atk/5.78초=0.43atk/s(+8.7), 쿨감 7.5%(3.9%×0.27=+1.1)"
  },
  {
   "id": "twinCrossBlast",
   "name": "쌍검 교차 폭발",
   "tier": "gold",
-  "power": 10,
+  "power": 8,
   "target": 15,
-  "gap": -5,
+  "gap": -7,
   "verdict": "weak",
-  "reason": "쌍검 중 두 검 연속 적중 약 4회×atk 25%×적 2명=2atk/4.6초=0.43atk/s(+8.7), 쿨감 7.5%(+1.5)"
+  "reason": "쌍검 중 연속 적중 4회×25%×2명=2.0atk/5.78초=0.35atk/s(+6.9), 쿨감 7.5%(+1.1)"
  },
  {
   "id": "turretSlam",
@@ -63,41 +63,41 @@
   "id": "boomerangOrbit",
   "name": "부메랑 궤도",
   "tier": "gold",
-  "power": 15,
+  "power": 10,
   "target": 15,
-  "gap": 0,
-  "verdict": "ok",
-  "reason": "원형 궤도로 적중 +15% 추정×사거리 +20%(+7%)×쿨감 1.081=+33%×0.46=+15"
+  "gap": -5,
+  "verdict": "weak",
+  "reason": "원형 궤도 적중 +15%×사거리 +20%(+7%)×쿨감 1.061=+30.6%×0.32"
  },
  {
   "id": "boomerangMagnet",
   "name": "부메랑 자석",
   "tier": "silver",
-  "power": 6,
+  "power": 5,
   "target": 10,
-  "gap": -4,
+  "gap": -5,
   "verdict": "weak",
-  "reason": "경험치 회수 편의 ≈경험치 +8% 추정×0.5(+4), 쿨감 5%(5.3%×0.46=+2.4)"
+  "reason": "경험치 회수 편의 ≈경험치 +7% 추정×0.5(+3.5), 쿨감 5%(+1.3)"
  },
  {
   "id": "boomerangCatch",
   "name": "부메랑 회수 가속",
   "tier": "silver",
-  "power": 6,
+  "power": 3,
   "target": 10,
-  "gap": -4,
+  "gap": -7,
   "verdict": "weak",
-  "reason": "마중 성공 50% 가정×남은 쿨 1.6초의 30%(−0.48초, 부메랑 +24%)=+12%×0.46=+5.5"
+  "reason": "마중 성공 50%×남은 쿨 2.1초의 30%(−0.63초→주기 3.9→3.27초 +19.3%)×0.5×0.32"
  },
  {
   "id": "boomerangSplit",
   "name": "부메랑 분열",
   "tier": "silver",
-  "power": 12,
+  "power": 7,
   "target": 10,
-  "gap": 2,
-  "verdict": "ok",
-  "reason": "투척당 첫 적중 약 2명×파편 2개×적중 50%×atk 55%=1.1atk/2.4초=0.46atk/s(+9.3), 쿨감 5%(+2.4)"
+  "gap": -3,
+  "verdict": "weak",
+  "reason": "투척당 2명×파편 2개×적중 50%×55%=1.1atk/3.75초=0.29atk/s(+5.9), 쿨감 5%(+1.3)"
  },
  {
   "id": "crossStar",
@@ -107,7 +107,7 @@
   "target": 10,
   "gap": 1,
   "verdict": "ok",
-  "reason": "추가 선 2줄×atk 50%=1atk/기본 3.7atk(선 1.1+출혈 0.75 ×2)=+27%, 겹침 감안 +22%×쿨감 1.053=+28.5%×0.39=+11"
+  "reason": "추가 선 2줄×50%=1.0atk/기본 3.3atk=+30%, 겹침 감안 +25%×쿨감 1.053=+31.6%×0.34"
  },
  {
   "id": "needleScatter",
@@ -183,11 +183,11 @@
   "id": "boomerangSwarm",
   "name": "부메랑 떼",
   "tier": "prismatic",
-  "power": 35,
+  "power": 29,
   "target": 25,
-  "gap": 10,
-  "verdict": "strong",
-  "reason": "2026-12-11 조정(3개, 60° 간격): 3개×0.65=1.95배, 넓게 벌어져 겹침 적음 실효 약 1.65배×쿨감 1.08=+78%×0.46. 옆 부메랑이 적을 덜 만나면 30 안팎"
+  "gap": 4,
+  "verdict": "ok",
+  "reason": "2026-12-12 조정(3개, 60° 간격, 피해 -30%, 4차 부메랑 비중 0.32): 3개×0.70=2.10배, 겹침 감안 실효 1.78배×쿨감 1.083(주기 3.9→3.6초)=+92.5%×0.32"
  },
  {
   "id": "meteorSlam",

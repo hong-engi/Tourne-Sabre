@@ -196,7 +196,6 @@ import magnetPullSlamUrl from './assets/pixel/enemies/850-magnet-pull-slam.png';
 import skeletonBoneRingUrl from './assets/pixel/enemies/1019-skeleton-bone-ring-redraw2.png';
 import skeletonWalkUrl from './assets/pixel/enemies/880-skeleton-walk-side.png';
 import broodWalkUrl from './assets/pixel/enemies/1020-brood-crawl-redraw.png';
-import chargerWalkUrl from './assets/pixel/enemies/1021-charger-walk-redraw.png';
 import crabWalkUrl from './assets/pixel/enemies/1022-crab-walk-redraw.png';
 import sculptorPillarPushUrl from './assets/pixel/enemies/852-sculptor-pillar-push.png';
 import saplingVineShotUrl from './assets/pixel/enemies/853-sapling-vine-shot.png';
@@ -409,7 +408,6 @@ export const enemySheetArt={
   skeletonBoneRing: {url:skeletonBoneRingUrl,frames:6,duration:960,mode:'once'},
   skeletonWalk: {url:skeletonWalkUrl,frames:6,duration:720,mode:'loop',sideways:true},
   broodWalk: {url:broodWalkUrl,frames:6,duration:720,mode:'loop'},
-  chargerWalk: {url:chargerWalkUrl,frames:6,duration:720,mode:'loop'},
   crabWalk: {url:crabWalkUrl,frames:6,duration:720,mode:'loop'},
   sculptorPillarPush: {url:sculptorPillarPushUrl,frames:6,duration:960,mode:'once',sideways:true},
   saplingVineShot: {url:saplingVineShotUrl,frames:4,duration:640,mode:'once',sideways:true},

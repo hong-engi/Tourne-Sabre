@@ -23,3 +23,27 @@
 
 ### 3. 확인 질문
 - 수정·보강할 부분이나 선택지가 있는 설계 지점을 짚어 사용자 확인을 받은 뒤 구현에 들어간다.
+
+---
+
+## 시너지 태그·단계 효과 일괄 점검 절차 (인계 통합)
+
+### 진행 현황 (2026-12-09 기준)
+- **태그 정리 + `offerWeights` 조정 완료**: 전체 17종 완료([SYNERGY_TAG_REVIEW.md](SYNERGY_TAG_REVIEW.md) 참고). 기준: 보스 진입 증강 `8 / 16 / 25 / 35개`(Lv. 9/16/24/33), 필요 개수 `2/4/6/9`(소환사는 `2/4/7/10`), 4번째 보스 진입 시 최종 단계 도달률 ≈50% 목표.
+- **2단계(모든 대상에 단계 효과 적용 확인) 남은 작업**: `소환사`·`지배자`·`불굴`·`폭파광` 4종만 완료. **나머지 13종(`crit`, `swordResonance`, `spinManiac`, `speedDemon`, `titan`, `pyromancer`, `chronomancer`, `immortal`, `gambler`, `toy`, `anomaly`, `cartoon`, `stacking`)은 2단계 점검이 아직 안 됨.**
+
+### 시너지 1종당 점검 순서
+1. **태그 점검**: `frontend/src/synergies.js` `SYNERGY_TAGS.<id>` 기준으로 주효과가 맞는지 확인(애매한 카드는 묶어서 사용자 질문).
+2. **단계 효과 적용 확인**: `grep -rn "synergy\.<id>\|synergy?\.<id>" backend/src/game frontend/src --include='*.js'`로 빠진 카드를 찾아 적용하고, 의미 없는 조합만 제외 사유 보고.
+3. **모의 추첨 검증**:
+   ```bash
+   TARGETS=crit,anomaly node tools/synergy-sim/run.js pick
+   node tools/synergy-sim/report.js
+   ```
+   (`target35`로 전체 시너지 측정 → `report.js out/target35.jsonl`)
+4. **반영·기록**: 결과는 [SYNERGY_TAG_REVIEW.md](SYNERGY_TAG_REVIEW.md)에 시너지별 절로 남기고, 프런트엔드 빌드를 확인한다.
+
+### 코드 주의사항
+- **단계값 = 도달한 필요 개수**: `modifiers()`의 `synergy.<id>`는 `0/2/4/6/9` 값이고 전투 코드는 `>=6`, `>=9`처럼 숫자 비교를 쓴다. 필요 개수를 내리면 grep으로 비교식을 함께 고친다.
+- `weightForCount(count, tiers, weights)`는 최종 단계 도달 후 1배로 떨어지며 1 미만은 적용되지 않는다.
+- `frontend/src` CommonJS 모듈에는 배열 구조 분해, 전개(`...`), `for...of` 금지. `synergies.js`·`gameRules.js`는 공유 핫 파일이므로 한 번에 하나씩 수정한다.

@@ -15,8 +15,8 @@
     "parts": 17,
     "by_animation_status": {
       "basic_sheet": 15,
-      "multi_sheets": 9,
-      "partial_sheets": 26,
+      "partial_sheets": 27,
+      "multi_sheets": 8,
       "procedural_only": 4,
       "static_only": 1
     }
@@ -92,7 +92,7 @@
       "name": "돌격수",
       "tier": "regular",
       "summary": "화살표 예고 후 가속·감속 돌진",
-      "animation_status": "multi_sheets",
+      "animation_status": "partial_sheets",
       "sheets": {
         "charger": {
           "asset": "frontend/src/assets/pixel/enemies/137-charger-sprite-animation.png",
@@ -114,20 +114,6 @@
             "앞다리가 다시 접지하고 등판이 기본 높이로 돌아갑니다."
           ]
         },
-        "chargerWalk": {
-          "asset": "frontend/src/assets/pixel/enemies/1021-charger-walk-redraw.png",
-          "frames": 6,
-          "duration_ms": 720,
-          "mode": "loop",
-          "sheet_size": [
-            312,
-            68
-          ],
-          "frame_size": [
-            52,
-            68
-          ]
-        },
         "chargerChargeDash": {
           "asset": "frontend/src/assets/pixel/enemies/822-charger-charge-dash.png",
           "frames": 6,
@@ -147,13 +133,13 @@
       "animations": [
         {
           "action": "charge_dash",
-          "trigger": "돌진 준비·가속 돌격·제동 (windup 180ms~ / charge / recover ~280ms)",
+          "trigger": "돌진 준비·가속 돌격·제동 (windup/charge/recover, 3/4 측면)",
           "sheet": "chargerChargeDash",
           "mode": "once",
           "steps": [
             {
               "frame": 1,
-              "ms": 420
+              "ms": 600
             },
             {
               "frame": 2,
@@ -170,35 +156,18 @@
           ]
         },
         {
-          "action": "walk",
-          "trigger": "이동 중 (isWalking, 속도·체구 비례 보폭)",
-          "sheet": "chargerWalk",
-          "mode": "loop",
-          "sequence": [
-            0,
-            1,
-            2,
-            3,
-            4,
-            5
-          ],
-          "frame_ms": 216,
-          "cycle_ms": 1296,
-          "note": "6프레임 속도 비례 순환"
-        },
-        {
-          "action": "windup_crouch",
-          "trigger": "돌진 준비 시작 (windup <180ms)",
-          "sheet": "chargerWalk",
+          "action": "walk_temp",
+          "trigger": "이동 중 (3/4 측면 걷기 1122 제작 전 임시 자세)",
+          "sheet": "chargerChargeDash",
           "mode": "hold",
-          "frame": 2
+          "frame": 1
         },
         {
           "action": "idle",
-          "trigger": "정지 대기·복귀",
-          "sheet": "chargerWalk",
+          "trigger": "정지 대기·복귀 (3/4 측면)",
+          "sheet": "chargerChargeDash",
           "mode": "hold",
-          "frame": 3
+          "frame": 1
         }
       ],
       "code_motion": [

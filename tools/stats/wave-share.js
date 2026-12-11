@@ -6,7 +6,7 @@ const fs=require('fs'),path=require('path');
 const args=process.argv.slice(2),opt=(k,d)=>{const i=args.indexOf('--'+k);return i>=0?args[i+1]:d;};
 const SEED=Number(opt('seed',41077)),BUILDS=Number(opt('builds',80)),SECS=Number(opt('secs',30));
 const POLICY=opt('policy','acquire');
-// Boss kills before the 2nd/3rd/4th boss (docs/SYNERGY_THRESHOLD_HANDOFF.md): each adds one boss offer pick.
+// Boss kills before the 2nd/3rd/4th boss (docs/PVE_ROADMAP.md): each adds one boss offer pick.
 const BOSS_LEVELS=opt('boss-levels','9,16,24').split(',').map(Number);
 const POINTS=opt('points','9:8,16:16,24:25,33:35,18:19,26:30').split(',').map(s=>{const [lv,n]=s.split(':').map(Number);return {lv,n};});
 const lcg=seed=>()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/2**32);

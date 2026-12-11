@@ -5,11 +5,11 @@
     "frontend/src/effectArt.js"
   ],
   "summary": {
-    "total": 457,
+    "total": 459,
     "connected": 426,
     "by_asset_type": {
       "effect": 250,
-      "icon": 190,
+      "icon": 192,
       "weapon": 14,
       "projectile": 3
     }
@@ -13467,7 +13467,7 @@
       "name": "스킬 아이콘 · 역회전 베기 (새로 그리기)",
       "asset_type": "icon",
       "priority": "A",
-      "status": "미제작",
+      "status": "적용·검증 완료",
       "connected": false,
       "runtime_key": null,
       "asset": null,
@@ -13496,7 +13496,7 @@
       "name": "스킬 아이콘 · 거대 검 (새로 그리기)",
       "asset_type": "icon",
       "priority": "A",
-      "status": "미제작",
+      "status": "적용·검증 완료",
       "connected": false,
       "runtime_key": null,
       "asset": null,
@@ -13525,7 +13525,7 @@
       "name": "스킬 아이콘 · 회전 가속 (새로 그리기)",
       "asset_type": "icon",
       "priority": "A",
-      "status": "미제작",
+      "status": "적용·검증 완료",
       "connected": false,
       "runtime_key": null,
       "asset": null,
@@ -13554,7 +13554,7 @@
       "name": "스킬 아이콘 · 찌르기 (새로 그리기)",
       "asset_type": "icon",
       "priority": "A",
-      "status": "미제작",
+      "status": "적용·검증 완료",
       "connected": false,
       "runtime_key": null,
       "asset": null,
@@ -13583,7 +13583,7 @@
       "name": "스킬 아이콘 · 쌍검 (새로 그리기)",
       "asset_type": "icon",
       "priority": "A",
-      "status": "미제작",
+      "status": "적용·검증 완료",
       "connected": false,
       "runtime_key": null,
       "asset": null,
@@ -13612,7 +13612,7 @@
       "name": "스킬 아이콘 · 검 포탑 (새로 그리기)",
       "asset_type": "icon",
       "priority": "A",
-      "status": "미제작",
+      "status": "적용·검증 완료",
       "connected": false,
       "runtime_key": null,
       "asset": null,
@@ -13641,7 +13641,7 @@
       "name": "스킬 아이콘 · 부메랑 (새로 그리기)",
       "asset_type": "icon",
       "priority": "A",
-      "status": "원본 수령",
+      "status": "적용·검증 완료",
       "connected": false,
       "runtime_key": null,
       "asset": null,
@@ -13670,7 +13670,7 @@
       "name": "스킬 아이콘 · 내려찍기 (새로 그리기)",
       "asset_type": "icon",
       "priority": "A",
-      "status": "미제작",
+      "status": "적용·검증 완료",
       "connected": false,
       "runtime_key": null,
       "asset": null,
@@ -13699,7 +13699,7 @@
       "name": "스킬 아이콘 · 십자참 (새로 그리기)",
       "asset_type": "icon",
       "priority": "A",
-      "status": "원본 수령",
+      "status": "적용·검증 완료",
       "connected": false,
       "runtime_key": null,
       "asset": null,
@@ -13728,7 +13728,7 @@
       "name": "스킬 아이콘 · 바늘비 (새로 그리기)",
       "asset_type": "icon",
       "priority": "A",
-      "status": "미제작",
+      "status": "적용·검증 완료",
       "connected": false,
       "runtime_key": null,
       "asset": null,
@@ -13757,7 +13757,7 @@
       "name": "스킬 아이콘 · 발도 (새로 그리기)",
       "asset_type": "icon",
       "priority": "A",
-      "status": "미제작",
+      "status": "적용·검증 완료",
       "connected": false,
       "runtime_key": null,
       "asset": null,
@@ -13786,7 +13786,7 @@
       "name": "스킬 아이콘 · 톱날 투척 (새로 그리기)",
       "asset_type": "icon",
       "priority": "A",
-      "status": "미제작",
+      "status": "적용·검증 완료",
       "connected": false,
       "runtime_key": null,
       "asset": null,
@@ -13815,7 +13815,7 @@
       "name": "스킬 아이콘 · 받아치기 (새로 그리기)",
       "asset_type": "icon",
       "priority": "A",
-      "status": "미제작",
+      "status": "적용·검증 완료",
       "connected": false,
       "runtime_key": null,
       "asset": null,
@@ -13844,7 +13844,7 @@
       "name": "스킬 아이콘 · 검벽 (새로 그리기)",
       "asset_type": "icon",
       "priority": "A",
-      "status": "미제작",
+      "status": "적용·검증 완료",
       "connected": false,
       "runtime_key": null,
       "asset": null,
@@ -13873,7 +13873,7 @@
       "name": "주문 아이콘 · 돌진 베기 (새로 그리기)",
       "asset_type": "icon",
       "priority": "A",
-      "status": "미제작",
+      "status": "적용·검증 완료",
       "connected": false,
       "runtime_key": null,
       "asset": null,
@@ -13902,7 +13902,7 @@
       "name": "주문 아이콘 · 유체화 (새로 그리기)",
       "asset_type": "icon",
       "priority": "A",
-      "status": "미제작",
+      "status": "적용·검증 완료",
       "connected": false,
       "runtime_key": null,
       "asset": null,
@@ -13931,7 +13931,7 @@
       "name": "주문 아이콘 · 회복 (새로 그리기)",
       "asset_type": "icon",
       "priority": "A",
-      "status": "미제작",
+      "status": "적용·검증 완료",
       "connected": false,
       "runtime_key": null,
       "asset": null,
@@ -14101,6 +14101,64 @@
       "sources": [
         "frontend/src/SkillIcon.js · ICONS.bloodFuel",
         "frontend/src/assets/pixel/skills/blood-fuel.png"
+      ]
+    },
+    {
+      "id": "1123-stigma-b1-atk",
+      "name": "성흔 로고 · 예리한 칼날 (고해상도 시범)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "원본 수령",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        64,
+        64
+      ],
+      "frames_description": [
+        "힘 성운 '예리한 칼날' 성흔 로고 1장. 어두운 흑갈색·호박색 대장간 불씨 픽셀 배경 위에 황금빛(#ffd43b)으로 날카롭게 빛나는 검날과 참격 섬광을 중앙에 배치. 원형 테두리는 그리지 않고 배경을 48×48 끝까지 채움."
+      ],
+      "sources": [
+        "frontend/src/metaTree.js · b1_atk",
+        "frontend/src/metaArt.js · META_NODE_ICONS.b1_atk"
+      ]
+    },
+    {
+      "id": "1124-stigma-b2-crit-chance",
+      "name": "성흔 로고 · 급소 포착 (고해상도 시범)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "원본 수령",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        48,
+        48
+      ],
+      "sheet_size": [
+        48,
+        48
+      ],
+      "frames_description": [
+        "기교 성운 '급소 포착' 성흔 로고 1장. 어두운 심해 청록색 속도선·별빛 파편 픽셀 배경 위에 에메랄드 민트(#3ef0ad) 빛 십자 균열 표적과 이를 꿰뚫는 단검 섬광을 중앙에 배치. 원형 테두리는 그리지 않고 배경을 48×48 끝까지 채움."
+      ],
+      "sources": [
+        "frontend/src/metaTree.js · b2_crit_chance",
+        "frontend/src/metaArt.js · META_NODE_ICONS.b2_crit_chance"
       ]
     }
   ]

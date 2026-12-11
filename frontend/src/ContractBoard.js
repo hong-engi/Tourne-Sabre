@@ -83,6 +83,9 @@ function hexVars(id) {
 function boardLines(active, unlocked) {
   const lines = [];
   const n = SOCKETS.length;
+  const spokeDelay = unlocked ? 180 : 640;
+  const spokeDur = unlocked ? 240 : 220;
+  const hexDelay = unlocked ? 480 : 720;
   for (let i = 0; i < n; i++) {
     const s = SOCKETS[i];
     const on = active.indexOf(s.id) >= 0;
@@ -91,7 +94,7 @@ function boardLines(active, unlocked) {
       color: on ? styleOf(s.id).color : '#22303c',
       dash: on ? undefined : [1, 2],
       alpha: on ? 0.8 : 1,
-      delay: 200, dur: 500,
+      delay: spokeDelay, dur: spokeDur,
     });
   }
   // 서약한 인장끼리는 한 칸 건너 이어져(두 삼각형), 여섯을 모두 맺으면 육망성이 된다.
@@ -103,24 +106,28 @@ function boardLines(active, unlocked) {
       color: both ? '#fde68a' : '#1a2530',
       thick: both,
       dash: both ? undefined : [1, 3],
-      delay: 600 + i * 90, dur: 420,
+      delay: hexDelay, dur: 360,
     });
   }
   if (!unlocked) return lines.map(l => Object.assign({}, l, { color: '#1a2530', thick: false, dash: [1, 3], alpha: 1 }));
   return lines;
 }
 
-const BOARD_RINGS = [
-  { cx: CENTER[0], cy: CENTER[1], r: 92, color: '#3a3320', dash: [2, 2], delay: 0, dur: 500 },
-  { cx: CENTER[0], cy: CENTER[1], r: SOCKET_R, color: '#243440', delay: 80, dur: 700 },
-  { cx: CENTER[0], cy: CENTER[1], r: 266, color: '#16232c', dash: [2, 2], delay: 160, dur: 800 },
-  { cx: CENTER[0], cy: CENTER[1], r: 286, color: '#101a21', dash: [1, 3], delay: 240, dur: 800 },
-];
+function boardRings(unlocked) {
+  const outerDelay = unlocked ? 380 : 640;
+  return [
+    { cx: CENTER[0], cy: CENTER[1], r: 92, color: '#3a3320', dash: [2, 2], delay: 0, dur: 420 },
+    { cx: CENTER[0], cy: CENTER[1], r: SOCKET_R, color: '#243440', delay: outerDelay, dur: 420 },
+    { cx: CENTER[0], cy: CENTER[1], r: 266, color: '#16232c', dash: [2, 2], delay: outerDelay, dur: 420 },
+    { cx: CENTER[0], cy: CENTER[1], r: 286, color: '#101a21', dash: [1, 3], delay: outerDelay, dur: 420 },
+  ];
+}
 
 export default function ContractBoard({ metaState, unlocked }) {
   const active = metaState.activeContracts;
   const [focusId, setFocusId] = useState(null);
   const [hoverId, setHoverId] = useState(null);
+  const [rattle, setRattle] = useState({ seq: 0, x: CENTER[0], y: CENTER[1] });
 
   let bonusPct = 0;
   let maxPct = 0;
@@ -139,6 +146,14 @@ export default function ContractBoard({ metaState, unlocked }) {
     if (!unlocked) return;
     setFocusId(id);
     toggleContract(id);
+  };
+
+  const triggerSealRattle = e => {
+    if (unlocked) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = rect.width ? ((e.clientX - rect.left) / rect.width) * STAGE_SIZE : CENTER[0];
+    const y = rect.height ? ((e.clientY - rect.top) / rect.height) * STAGE_SIZE : CENTER[1];
+    setRattle(prev => ({ seq: prev.seq + 1, x, y }));
   };
 
   return (
@@ -201,8 +216,8 @@ export default function ContractBoard({ metaState, unlocked }) {
       <div className="contract-stage-wrap">
         <PixelNightSky poleV={0.5} aurora />
         <PixelCornerFrame />
-        <div className="contract-stage">
-          <PixelLinks rings={BOARD_RINGS} lines={boardLines(active, unlocked)} viewW={STAGE_SIZE} viewH={STAGE_SIZE} />
+        <div className="contract-stage" onClick={!unlocked ? triggerSealRattle : undefined}>
+          <PixelLinks rings={boardRings(unlocked)} lines={boardLines(active, unlocked)} viewW={STAGE_SIZE} viewH={STAGE_SIZE} />
           <PixelRuneCircle state={!unlocked ? 'sealed' : complete ? 'complete' : 'open'} socketAngles={SOCKETS.map(s => s.a)} />
 
           <div className="contract-core" style={coreStyle}>
@@ -227,7 +242,7 @@ export default function ContractBoard({ metaState, unlocked }) {
               <div
                 key={s.id}
                 className={`contract-socket-anchor${on ? ' is-on' : ''}${shownId === c.id ? ' is-focus' : ''}${below ? ' label-below' : ' label-above'}`}
-                style={Object.assign({ left: `${s.x / (STAGE_SIZE / 100)}%`, top: `${s.y / (STAGE_SIZE / 100)}%`, '--reveal-delay': `${300 + i * 110}ms` }, hexVars(c.id))}
+                style={Object.assign({ left: `${s.x / (STAGE_SIZE / 100)}%`, top: `${s.y / (STAGE_SIZE / 100)}%`, '--reveal-delay': unlocked ? '420ms' : '680ms' }, hexVars(c.id))}
               >
                 <button
                   type="button"
@@ -248,10 +263,14 @@ export default function ContractBoard({ metaState, unlocked }) {
               </div>
             );
           })}
-          {!unlocked && <PixelSealChains center={CENTER} sockets={SOCKETS} />}
+          {!unlocked && <PixelSealChains center={CENTER} sockets={SOCKETS} rattle={rattle} />}
           {!unlocked && (
             <div className="contract-core contract-core-overlay" style={coreStyle}>
-              <span className="contract-core-sealed"><PixelLock size={40} /></span>
+              <span className="contract-core-sealed">
+                <span key={rattle.seq} className={rattle.seq ? 'contract-lock-rattle' : undefined}>
+                  <PixelLock size={40} />
+                </span>
+              </span>
               <div className="contract-seal-banner">
                 <span className="contract-seal-banner-title">봉인됨</span>
                 <span className="contract-seal-banner-sub">변칙의 성운에서 해금</span>

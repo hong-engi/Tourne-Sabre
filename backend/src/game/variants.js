@@ -458,8 +458,6 @@ const methods={
       a.vx=a.vy=0;
     }
     for (const z of this.tamedDamageQueue) {z.at+=ms;z.until+=ms;}
-    for (const e of this.enemies) if (e.tamedBurnUntil) {e.tamedBurnUntil+=ms;e.tamedBurnAt+=ms;}
-    for (const z of this.renderZones) if (z.skill==='anomalyTamer') {z.born+=ms;z.armAt+=ms;z.until+=ms;}
   },
   clearTamedVariants(){
     this.tamedVariants=[];this.tamedDamageQueue=[];

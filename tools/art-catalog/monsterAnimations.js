@@ -44,7 +44,7 @@ const MONSTER_EXTRA_SHEETS = {
   // Regular monsters
   vanguard: ['vanguardCharge', 'vanguardFanShot'],
   stalker: ['stalkerWalk'],
-  charger: ['chargerWalk', 'chargerChargeDash'],
+  charger: ['chargerChargeDash'],
   bomber: ['bomberFuseSwell'],
   spitter: ['spitterShotFire'],
   splitter: ['splitterCrystalHop'],
@@ -111,15 +111,14 @@ const MONSTER_ANIMATIONS = {
     holdAnim('idle', '정지 대기', 'spinner', 1),
   ],
   charger: [
-    timelineAnim('charge_dash', '돌진 준비·가속 돌격·제동 (windup 180ms~ / charge / recover ~280ms)', 'chargerChargeDash', 'once', [
-      { frame: 1, ms: 420 },
+    timelineAnim('charge_dash', '돌진 준비·가속 돌격·제동 (windup/charge/recover, 3/4 측면)', 'chargerChargeDash', 'once', [
+      { frame: 1, ms: 600 },
       { frame: 2, ms: 120 },
       { frame: 3, ms: 380 },
       { frame: 4, ms: 280 },
     ]),
-    loopAnim('walk', '이동 중 (isWalking, 속도·체구 비례 보폭)', 'chargerWalk', LOOP_6_SEQ, 216, '6프레임 속도 비례 순환'),
-    holdAnim('windup_crouch', '돌진 준비 시작 (windup <180ms)', 'chargerWalk', 2),
-    holdAnim('idle', '정지 대기·복귀', 'chargerWalk', 3),
+    holdAnim('walk_temp', '이동 중 (3/4 측면 걷기 1122 제작 전 임시 자세)', 'chargerChargeDash', 1),
+    holdAnim('idle', '정지 대기·복귀 (3/4 측면)', 'chargerChargeDash', 1),
   ],
   stalker: [
     loopAnim('walk', '이동 중 (isWalking)', 'stalkerWalk', LOOP_6_SEQ, 120, '6프레임 720ms 순환'),
