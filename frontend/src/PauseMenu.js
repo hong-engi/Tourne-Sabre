@@ -1,6 +1,9 @@
 import React, {useEffect, useRef, useState} from 'react';
-import {OwnedAugments} from './AugmentPicker';
+import {OwnedAugments, descriptionWithCurrent} from './AugmentPicker';
 import {AugmentIcon} from './augmentIcon';
+import SkillIcon from './SkillIcon';
+import SkillStars from './SkillStars';
+import DescriptionText, {DescIcon} from './DescriptionText';
 import {LowSpecToggle, SpellAutoToggle, TouchMoveSelector} from './SettingsMenu';
 import {isMemoShortcut} from './PauseMemo';
 const rules = require('./gameRules');
@@ -16,7 +19,77 @@ function QuitControl({onQuit}) {
   </span>;
 }
 
-export default function PauseMenu({onResume, onQuit, onOpenMemo, memoOpen, modeBadge, augments = [], originBlessings = [], augmentProgress, lostAugments, pendingAugments, onChooseAugment, lowSpec, onLowSpecChange, lowSpecRecommended, onDismissLowSpecRecommendation, spellAuto, onSpellAutoChange, touchMode, touchMoveMode, onTouchMoveModeChange, children}) {
+const PAUSE_TABS = [['augments', '증강'], ['stats', '능력치'], ['skills', '스킬'], ['settings', '설정']];
+const signedPercent = v => `${v >= 0 ? '+' : ''}${Math.round(v * 100)}%`;
+const finite = (v, fallback) => Number.isFinite(v) ? v : fallback;
+
+// 일시정지 능력치 탭: 증강이 없을 때와 비교한 현재 능력치. 배율은 변화량만 보여 준다.
+export function pauseStatLines(owned, level, difficulty) {
+  const mod = rules.modifiers(owned);
+  const now = rules.stats(level, owned, difficulty), base = rules.stats(level, [], difficulty);
+  const scaled = (icon, label, value, lowerBetter = false) => ({icon, label, value: signedPercent(finite(value, 1) - 1), change: finite(value, 1) - 1, lowerBetter});
+  const crit = Math.min(1, finite(mod.critChance, 0) + finite(mod.allCritChance, 0));
+  return [
+    {icon: 'atk', label: '공격력', value: String(Math.round(now.damage * 10) / 10), base: String(Math.round(base.damage * 10) / 10), change: now.damage / base.damage - 1},
+    {icon: 'hp', label: '최대 체력', value: String(now.hpmax), base: String(base.hpmax), change: now.hpmax / base.hpmax - 1},
+    scaled('sword', '검 피해', mod.damageScale),
+    scaled('spin', '회전 속도', mod.spin),
+    scaled('len', '검 길이', mod.length),
+    scaled('sword', '검 굵기', mod.width),
+    {icon: 'sword', label: '추가 검', value: `${mod.extraBlades || 0}자루`, change: mod.extraBlades || 0},
+    {icon: 'swordCrit', label: '검 치명타 확률', value: `${Math.round(crit * 100)}%`, change: crit},
+    {icon: 'critDmg', label: '치명타 피해', value: `${Math.round(finite(mod.critDamage, 2) * 100)}%`, base: '200%', change: finite(mod.critDamage, 2) / 2 - 1},
+    scaled('cd', '스킬 재사용 대기시간', mod.hasteCooldown, true),
+    scaled('cd', '주문 재사용 대기시간', mod.spellCooldown, true),
+    scaled('speed', '이동 속도', mod.movement),
+    scaled('def', '받는 피해', mod.damageTaken, true),
+    scaled('hp', '회복량', mod.healScale),
+    scaled('range', '경험치 획득', mod.xpScale),
+  ];
+}
+
+function StatsTab({augments, level, difficulty}) {
+  const lines = pauseStatLines(augments, level, difficulty);
+  return <div className="pause-tab-body">
+    <p className="pause-stat-level">Lv. {level}</p>
+    <ul className="pause-stat-list">{lines.map(line => {
+      const changed = Math.abs(line.change) > 0.0005;
+      const good = line.lowerBetter ? line.change < 0 : line.change > 0;
+      return <li key={line.label} className={changed ? (good ? 'pause-stat-up' : 'pause-stat-down') : 'pause-stat-same'}>
+        <span className="pause-stat-label"><DescIcon id={line.icon}/>{line.label}</span>
+        <span className="pause-stat-value">{line.value}{line.base && changed && <small> (기본 {line.base})</small>}</span>
+      </li>;
+    })}</ul>
+  </div>;
+}
+
+function SkillsTab({skills, augments, augmentProgress, skillUpgradeMax}) {
+  if (!skills.length) return <div className="pause-tab-body"><p className="pause-empty">아직 배운 스킬이 없습니다.</p></div>;
+  return <div className="pause-tab-body"><ul className="pause-skill-list">{skills.map(spec => {
+    const used = rules.skillUpgrades(augments, spec.id);
+    const upgrades = augments.filter((id, i) => augments.indexOf(id) === i)
+      .map(id => rules.AUGMENTS.find(a => a.id === id))
+      .filter(a => a && rules.upgradeTargets(a).includes(spec.id));
+    const isSpell = rules.SPELLS.some(s => s.id === spec.id);
+    const book = [...rules.SKILLS, ...rules.SPELLS].find(s => s.id === spec.id);
+    const description = spec.description || (book && book.description) || '';
+    return <li key={spec.code || spec.id} className="pause-skill">
+      <div className="pause-skill-head">
+        <span className="pause-skill-icon" aria-hidden="true"><SkillIcon id={spec.icon || spec.id} code={spec.code}/></span>
+        <strong>{spec.name}</strong>
+        <span className="pause-skill-kind">{isSpell ? `주문${spec.key ? ` · ${spec.key}` : ''}` : '스킬'}</span>
+        {spec.cooldown > 0 && <span className="pause-skill-num">재사용 {Math.round(spec.cooldown / 100) / 10}초</span>}
+        {spec.maxCharges > 1 && <span className="pause-skill-num">충전 {spec.maxCharges}회</span>}
+        <span className="pause-skill-upgrades">강화 {used}/{skillUpgradeMax}{used > 0 && <SkillStars used={used} max={skillUpgradeMax}/>}</span>
+      </div>
+      {description && <p className="pause-skill-desc"><DescriptionText text={description}/></p>}
+      {upgrades.length > 0 && <ul className="pause-skill-augments">{upgrades.map(a =>
+        <li key={a.id}><AugmentIcon id={a.id} name={a.name} tier={a.tier}/><strong>{a.name}</strong> <DescriptionText text={descriptionWithCurrent(a, rules.rank(augments, a.id), augmentProgress)}/></li>)}</ul>}
+    </li>;
+  })}</ul></div>;
+}
+
+export default function PauseMenu({onResume, onQuit, onOpenMemo, memoOpen, modeBadge, augments = [], originBlessings = [], augmentProgress, lostAugments, pendingAugments, onChooseAugment, skills = [], level = 1, difficulty, skillUpgradeMax = rules.SKILL_UPGRADE_MAX, lowSpec, onLowSpecChange, lowSpecRecommended, onDismissLowSpecRecommendation, spellAuto, onSpellAutoChange, touchMode, touchMoveMode, onTouchMoveModeChange, children}) {
   const resumeRef = useRef(null);
   const openMemoRef = useRef(onOpenMemo);
   openMemoRef.current = onOpenMemo;
@@ -37,6 +110,7 @@ export default function PauseMenu({onResume, onQuit, onOpenMemo, memoOpen, modeB
     return () => window.removeEventListener('keydown', onKey, true);
   }, [onResume, memoOpen, touchMode]);
 
+  const [tab, setTab] = useState('augments');
   const canChoose = pendingAugments > 0 && onChooseAugment;
   return <div className="augment-overlay pause-memo-overlay pause-menu-overlay" role="dialog" aria-modal="true" aria-label="일시정지">
     <div className="augment-panel pause-memo pause-menu">
@@ -44,22 +118,33 @@ export default function PauseMenu({onResume, onQuit, onOpenMemo, memoOpen, modeB
         <h2>일시정지</h2>
         {modeBadge}
       </div>
-      <LowSpecToggle enabled={lowSpec} onChange={onLowSpecChange} recommended={lowSpecRecommended} onDismissRecommendation={onDismissLowSpecRecommendation}/>
-      <SpellAutoToggle enabled={spellAuto} onChange={onSpellAutoChange}/>
-      {touchMode && <TouchMoveSelector mode={touchMoveMode} onChange={onTouchMoveModeChange}/>}
       {children}
-      {originBlessings.length > 0 && <div className="pause-memo-augments pause-origin-blessings">
-        <h3>기원의 별</h3>
-        <ul>{originBlessings.map(id => {
-          const b = rules.ORIGIN_BLESSINGS[id];
-          return b && <li key={id}><AugmentIcon id={id} name={b.name} tier={b.tier}/><strong>{b.name}</strong> {b.description}</li>;
-        })}</ul>
-      </div>}
-      {(augments.length > 0 || canChoose) && <div className="pause-memo-augments">
-        <h3>내 증강</h3>
-        <OwnedAugments owned={augments} augmentProgress={augmentProgress} lostAugments={lostAugments}/>
-        {canChoose && <button type="button" className="mode-switch-btn" onClick={onChooseAugment}>증강 선택 ({pendingAugments}회)</button>}
-      </div>}
+      <div className="pause-tabs" role="tablist" aria-label="일시정지 보기">
+        {PAUSE_TABS.map(([id, label]) => <button key={id} type="button" role="tab" id={`pause-tab-${id}`} aria-selected={tab === id} aria-controls="pause-tab-panel"
+          className={`pause-tab${tab === id ? ' pause-tab-active' : ''}`} onClick={() => setTab(id)}>{label}</button>)}
+      </div>
+      <div id="pause-tab-panel" className="pause-tab-panel" role="tabpanel" aria-labelledby={`pause-tab-${tab}`}>
+        {tab === 'augments' && <div className="pause-tab-body">
+          {originBlessings.length > 0 && <div className="pause-memo-augments pause-origin-blessings">
+            <h3>기원의 별</h3>
+            <ul>{originBlessings.map(id => {
+              const b = rules.ORIGIN_BLESSINGS[id];
+              return b && <li key={id}><AugmentIcon id={id} name={b.name} tier={b.tier}/><strong>{b.name}</strong> {b.description}</li>;
+            })}</ul>
+          </div>}
+          <div className="pause-memo-augments">
+            {augments.length > 0 ? <OwnedAugments owned={augments} augmentProgress={augmentProgress} lostAugments={lostAugments}/> : <p className="pause-empty">아직 고른 증강이 없습니다.</p>}
+            {canChoose && <button type="button" className="mode-switch-btn" onClick={onChooseAugment}>증강 선택 ({pendingAugments}회)</button>}
+          </div>
+        </div>}
+        {tab === 'stats' && <StatsTab augments={augments} level={level} difficulty={difficulty}/>}
+        {tab === 'skills' && <SkillsTab skills={skills} augments={augments} augmentProgress={augmentProgress} skillUpgradeMax={skillUpgradeMax}/>}
+        {tab === 'settings' && <div className="pause-tab-body pause-settings">
+          <LowSpecToggle enabled={lowSpec} onChange={onLowSpecChange} recommended={lowSpecRecommended} onDismissRecommendation={onDismissLowSpecRecommendation}/>
+          <SpellAutoToggle enabled={spellAuto} onChange={onSpellAutoChange}/>
+          {touchMode && <TouchMoveSelector mode={touchMoveMode} onChange={onTouchMoveModeChange}/>}
+        </div>}
+      </div>
       <div className="pause-memo-actions">
         <QuitControl onQuit={onQuit}/>
         <button ref={resumeRef} type="button" className="mode-switch-btn pause-memo-resume" onClick={onResume}>계속하기 (Esc)</button>

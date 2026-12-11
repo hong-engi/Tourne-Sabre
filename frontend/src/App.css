@@ -1031,3 +1031,35 @@ h1 em { font-weight: 400; color: #bdd2a7; }
 .review-head { justify-content: flex-start; gap: 14px; }
 .review-head h2 { margin: 0; }
 .review-error { color: #ffb4a8; }
+
+/* 일시정지 탭: 증강 · 능력치 · 스킬 · 설정 */
+.pause-menu { max-width: 720px; width: min(720px, 94vw); }
+.pause-tabs { display: flex; gap: 4px; margin-top: 12px; border-bottom: 1px solid #78978355; }
+.pause-tab { flex: 1; padding: 7px 8px; font: 13px/1.2 var(--font-pixel, monospace); color: #a9bdb0; background: #0b171d88; border: 1px solid #78978355; border-bottom: 0; cursor: pointer; }
+.pause-tab:hover { color: #ede7d3; }
+.pause-tab-active { color: #fff3c4; background: #2b3a20; border-color: #c9b46a; }
+.pause-tab-panel { max-height: min(56vh, 520px); overflow-y: auto; padding: 4px 2px 2px; }
+.pause-tab-body > .pause-memo-augments:first-child { margin-top: 8px; }
+.pause-empty { margin: 12px 4px; font: 12px system-ui, sans-serif; color: #a9bdb0; }
+.pause-settings { display: grid; gap: 6px; padding-top: 8px; }
+.pause-stat-level { margin: 10px 4px 6px; font: 13px var(--font-pixel, monospace); color: #fff3c4; }
+.pause-stat-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 4px 12px; margin: 0; padding: 0; list-style: none; }
+.pause-stat-list li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 5px 8px; background: #0b171d88; border: 1px solid #78978333; font: 12px system-ui, sans-serif; color: #c7d8cb; }
+.pause-stat-label { display: inline-flex; align-items: center; gap: 6px; }
+.pause-stat-value { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pause-stat-value small { color: #a9bdb0; }
+.pause-stat-up .pause-stat-value { color: #9fe0a0; }
+.pause-stat-down .pause-stat-value { color: #f0a08a; }
+.pause-stat-same { opacity: .7; }
+.pause-skill-list { display: grid; gap: 8px; margin: 8px 0 0; padding: 0; list-style: none; }
+.pause-skill { padding: 8px 10px; background: #0b171d88; border: 1px solid #78978355; }
+.pause-skill-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font: 13px system-ui, sans-serif; color: #ede7d3; }
+.pause-skill-icon { display: inline-flex; width: 28px; height: 28px; }
+.pause-skill-icon > * { width: 100%; height: 100%; }
+.pause-skill-kind, .pause-skill-num { font-size: 11px; color: #a9bdb0; }
+.pause-skill-upgrades { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: #fff3c4; }
+.pause-skill-upgrades .skill-stars { position: static; }
+.pause-skill-desc { margin: 6px 0 0; font: 11px/1.5 var(--font-pixel-sm, system-ui); color: #c7d8cb; }
+.pause-skill-augments { display: grid; gap: 4px; margin: 6px 0 0; padding: 6px 0 0; list-style: none; border-top: 1px dashed #78978355; font: 11px/1.5 var(--font-pixel-sm, system-ui); color: #c7d8cb; }
+.pause-skill-augments li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.pause-skill-augments strong { color: #ede7d3; }

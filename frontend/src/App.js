@@ -900,6 +900,7 @@ export default function App({dpsPractice = false}) {
           !hud.dps && DIFFICULTY_LABELS[hud.difficulty] &&
           <span className="mode-badge" data-difficulty={hud.difficulty}>{DIFFICULTY_LABELS[hud.difficulty]} 모드</span>}
         augmentProgress={hud.augmentProgress} lostAugments={hud.lostAugments} pendingAugments={pending} onChooseAugment={openPauseAugments}
+        skills={hud.skills||[]} level={hud.lv||1} difficulty={hud.difficulty} skillUpgradeMax={hud.skillUpgradeMax||undefined}
         lowSpec={lowSpec} onLowSpecChange={setLowSpec} lowSpecRecommended={Boolean(hud.slowFrames && !lowSpec && !dismissed.includes('lowSpec'))}
         onDismissLowSpecRecommendation={() => dismissRecommendation('lowSpec')}
         spellAuto={spellAuto} onSpellAutoChange={setSpellAuto} touchMode={touchMode} touchMoveMode={touchMoveMode} onTouchMoveModeChange={setTouchMoveMode}>

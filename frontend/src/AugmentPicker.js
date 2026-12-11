@@ -143,7 +143,7 @@ function currentResult(a,count,augmentProgress){
   const max=stackMax(a);
   return max>1?stackedResult(a,Math.min(count,max)):'';
 }
-function descriptionWithCurrent(a,count,augmentProgress){
+export function descriptionWithCurrent(a,count,augmentProgress){
   const result=currentResult(a,count,augmentProgress);
   return result?`${a.description} (현재 ${result})`:a.description;
 }
@@ -367,6 +367,16 @@ export function AugmentCard({augment,acquisition,owned,counts,augmentProgress,lo
           {renderSkillMark(id,showPips)}
         </React.Fragment>;
       })}</span>
+    </span>}
+    {augment.needsAll?.length>0&&<span className="augment-card-fusion" aria-label={`융합: ${augment.needsAll.map(id=>AUGMENTS.find(a=>a.id===id)?.name||id).join(' + ')}`}>
+      <span className="augment-card-fusion-label" aria-hidden="true">융합</span>
+      {augment.needsAll.map((id,index)=>{
+        const part=AUGMENTS.find(a=>a.id===id);
+        return <React.Fragment key={id}>
+          {index>0&&<span className="augment-skill-combo-times" aria-hidden="true">+</span>}
+          <span className="augment-card-fusion-part" aria-hidden="true">{part&&<AugmentIcon id={part.id} name={part.name} tier={part.tier} className="augment-card-fusion-icon"/>}{part?part.name:id}</span>
+        </React.Fragment>;
+      })}
     </span>}
     {triggers.length>0&&<span className="augment-card-triggers">
       {triggers.map(t=><span key={t.synergy.id} className="augment-synergy-trigger" style={{'--synergy-color':t.synergy.color}}><SynergyIcon id={t.synergy.id} className="augment-trigger-icon"/>{t.synergy.name} {t.tier}세트!</span>)}
