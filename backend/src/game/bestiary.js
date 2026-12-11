@@ -110,6 +110,7 @@ const ELITES=['duelist','warden','alchemist','bladedancer','smith','scrapper','g
 const BOSSES=['swordsaint','forge','rootcrown','gatekeeper','maestro','stormray','crab','centipede'];
 const THEME_ELITES={swordsaint:['duelist','bladedancer','sabreSentinel','clockJudge'],forge:['smith','scrapper','slagWarden','ventKeeper','valveKnight','scrapCaptain'],rootcrown:['gardener','bogroot','rootBinder','sporeShepherd'],gatekeeper:['warden','gateMarshal'],maestro:['alchemist','echoDrummer'],stormray:['galeHunter','windCaller'],crab:['mortarHermit','rubbleGuard'],centipede:['railRavager','plateStriker']};
 const PVE_STARTERS=['stalker','charger','spitter'];
+const PVE_MIN_POOL=PVE_STARTERS.length;
 const PVE_THEME_INTROS={
   swordsaint:[['spinner'],['lancer','pendulum'],['sickler'],['clockhand']],
   forge:[['bomber','bellows'],['roller'],['salamander'],['balloon']],
@@ -130,7 +131,10 @@ function pveNormalPool(boss,level){
   const introductions=PVE_THEME_INTROS[boss].slice(0,stage).flat();
   // Leave room for leeches and, when splitters appear, their mites.
   const poolSize=introductions.includes('splitter')?3:4;
-  return introductions.slice(-poolSize);
+  // Until a theme has brought enough of its own types, starters fill the rest
+  // so a threat never runs on a single species.
+  if (introductions.length>=PVE_MIN_POOL) return introductions.slice(-poolSize);
+  return PVE_STARTERS.slice(0,PVE_MIN_POOL-introductions.length).concat(introductions);
 }
 // Chapter 0 (threat 1-3): vanguard miniboss at 3. Chapter 1+ (threat 4+):
 // elite pack at stage 3 (6, 11, 16...) and boss at stage 5 (8, 13, 18...).
@@ -3007,4 +3011,4 @@ function onPartKilled(A,parent,part,now,credit){
     }
   }
 }
-module.exports={THEME_TUNING,themeOf,BANNER_SPAWN_WEIGHT,BANNER_MAX_ALIVE,SPECS,AI,DASHERS,SHOOTERS,TIME_FIELDS,reacted,ELITES,BOSSES,THEME_ELITES,PVE_STARTERS,pveNormalPool,encounterFor,onSpawn,onDamage,onLethal,onPartKilled,followParent,recordPath,resetRailPath,stopRailRunIfInterrupted,angleDiff,saintSword,tryMaskSwap};
+module.exports={THEME_TUNING,themeOf,BANNER_SPAWN_WEIGHT,BANNER_MAX_ALIVE,SPECS,AI,DASHERS,SHOOTERS,TIME_FIELDS,reacted,ELITES,BOSSES,THEME_ELITES,PVE_STARTERS,PVE_MIN_POOL,pveNormalPool,encounterFor,onSpawn,onDamage,onLethal,onPartKilled,followParent,recordPath,resetRailPath,stopRailRunIfInterrupted,angleDiff,saintSword,tryMaskSwap};
