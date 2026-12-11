@@ -965,7 +965,8 @@ function isActiveFrostTrail(h,elapsed){
 function isActiveFireTrail(h,elapsed){
   return h.trail&&h.harmful&&h.kind==='circle'&&!!FIRE_TRAIL_PALETTES[h.style]&&h.armIn<=elapsed&&!isActiveFrostTrail(h,elapsed);
 }
-const FROST_CELL=4;
+// 다른 장판(4px)보다 두 배 촘촘하게 쪼개 냉기 자국의 결을 곱게 보인다.
+const FROST_CELL=2;
 const FROST_TIERS=[
   {max:.33,color:'rgba(224,247,255,.9)'},
   {max:.55,color:'rgba(115,199,242,.75)'},

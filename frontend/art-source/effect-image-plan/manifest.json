@@ -67286,5 +67286,421 @@
       "status": "게임 연결 완료 · 빌드 확인",
       "source": "sources/903-vanguard-fan-shot.png"
     }
+  },
+  {
+    "id": "904-duelist-walk-redraw",
+    "name": "거울 결투가 · 걷기 루프 (재제작)",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 720,
+    "sheet_size": [
+      144,
+      128
+    ],
+    "source_request_size": [
+      1152,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js · duelistWalk",
+      "frontend/src/enemyMotion.js · duelistWalk"
+    ],
+    "frames_description": [
+      "접지: 왼발이 앞으로 3px 나와 바닥을 딛고 오른발은 뒤로 3px. 몸통이 가장 낮음(기준선). 오른팔이 앞으로, 왼팔이 뒤로.",
+      "통과: 오른발이 왼발 옆을 지나며 들림(오른발 바닥이 2px 뜸). 몸통이 2px 올라감. 팔은 몸 옆으로 모임.",
+      "앞으로 뻗음: 오른발이 앞으로 2px 나가며 착지 직전. 몸통 1px 올라간 상태. 왼팔이 앞으로 오기 시작.",
+      "접지: 오른발이 앞으로 3px 나와 바닥을 딛고 왼발은 뒤로 3px. 몸통이 가장 낮음. 왼팔이 앞으로, 오른팔이 뒤로. 1번의 좌우 거울 자세.",
+      "통과: 왼발이 오른발 옆을 지나며 들림(왼발 바닥이 2px 뜸). 몸통이 2px 올라감. 2번의 좌우 거울 자세.",
+      "앞으로 뻗음: 왼발이 앞으로 2px 나가며 착지 직전. 몸통 1px 올라간 상태. 1번으로 자연스럽게 이어짐."
+    ],
+    "redraw_of": "724-duelist-walk-8f",
+    "reason": "애니메이션 점검(2026-12-11): 8프레임이 거의 같은 그림이라 다리가 움직이지 않고 몸이 미끄러지듯 보였습니다(연속 프레임 차이 0.08). 노이즈를 지운 단순화 실루엣과 깨끗한 스타일 기준을 첨부하고, 프레임마다 발·몸통 위치를 수치로 지정해 6프레임으로 요청합니다.",
+    "attachments": [
+      {
+        "path": "attachments/flat-duelist-walk-8x.png",
+        "label": "실루엣·색 계열 기준",
+        "description": "기존 시트 0번 프레임을 색 7개로 단순화해 8배 확대한 그림입니다. 전체 실루엣, 장비 위치, 색 계열, 키만 따릅니다. 이 그림의 뭉친 얼룩 모양은 따라 하지 말고 아래 [디자인] 설명대로 면을 정리합니다."
+      },
+      {
+        "path": "attachments/style-clean-vanguard-walk-f0.png",
+        "label": "픽셀 스타일 기준 (다른 캐릭터)",
+        "description": "같은 게임의 선봉 돌격장 걷기 첫 프레임입니다. 캐릭터는 다르며 픽셀 밀도, 외곽선 굵기, 큰 면에 2~3단 명암만 쓰는 깔끔함의 기준으로만 씁니다."
+      }
+    ],
+    "prompt": "prompts/904-duelist-walk-redraw.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "905-gardener-walk-redraw",
+    "name": "가시덩굴 정원사 · 걷기 루프 (재제작)",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      48,
+      60
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 720,
+    "sheet_size": [
+      144,
+      120
+    ],
+    "source_request_size": [
+      1152,
+      960
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js · gardenerWalk",
+      "frontend/src/enemyMotion.js · gardenerWalk"
+    ],
+    "frames_description": [
+      "접지: 왼발이 앞으로 3px 나와 바닥을 딛고 오른발은 뒤로 3px. 몸통이 가장 낮음(기준선). 오른팔이 앞으로, 왼팔이 뒤로.",
+      "통과: 오른발이 왼발 옆을 지나며 들림(오른발 바닥이 2px 뜸). 몸통이 2px 올라감. 팔은 몸 옆으로 모임.",
+      "앞으로 뻗음: 오른발이 앞으로 2px 나가며 착지 직전. 몸통 1px 올라간 상태. 왼팔이 앞으로 오기 시작.",
+      "접지: 오른발이 앞으로 3px 나와 바닥을 딛고 왼발은 뒤로 3px. 몸통이 가장 낮음. 왼팔이 앞으로, 오른팔이 뒤로. 1번의 좌우 거울 자세.",
+      "통과: 왼발이 오른발 옆을 지나며 들림(왼발 바닥이 2px 뜸). 몸통이 2px 올라감. 2번의 좌우 거울 자세.",
+      "앞으로 뻗음: 왼발이 앞으로 2px 나가며 착지 직전. 몸통 1px 올라간 상태. 1번으로 자연스럽게 이어짐."
+    ],
+    "redraw_of": "771-gardener-walk",
+    "reason": "애니메이션 점검(2026-12-11): 6프레임이 거의 같은 그림이라 걷는 동안 다리가 움직이지 않았습니다(연속 프레임 차이 0.13). 노이즈를 지운 단순화 실루엣과 깨끗한 스타일 기준을 첨부하고, 프레임마다 발·몸통 위치를 수치로 지정해 6프레임으로 요청합니다.",
+    "attachments": [
+      {
+        "path": "attachments/flat-gardener-walk-8x.png",
+        "label": "실루엣·색 계열 기준",
+        "description": "기존 시트 0번 프레임을 색 7개로 단순화해 8배 확대한 그림입니다. 전체 실루엣, 장비 위치, 색 계열, 키만 따릅니다. 이 그림의 뭉친 얼룩 모양은 따라 하지 말고 아래 [디자인] 설명대로 면을 정리합니다."
+      },
+      {
+        "path": "attachments/style-clean-vanguard-walk-f0.png",
+        "label": "픽셀 스타일 기준 (다른 캐릭터)",
+        "description": "같은 게임의 선봉 돌격장 걷기 첫 프레임입니다. 캐릭터는 다르며 픽셀 밀도, 외곽선 굵기, 큰 면에 2~3단 명암만 쓰는 깔끔함의 기준으로만 씁니다."
+      }
+    ],
+    "prompt": "prompts/905-gardener-walk-redraw.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "906-clock-judge-walk-redraw",
+    "name": "시계탑 대심판관 · 정면 걷기 루프 (재제작)",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      80,
+      80
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 720,
+    "sheet_size": [
+      240,
+      160
+    ],
+    "source_request_size": [
+      1920,
+      1280
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js · clockJudgeWalk",
+      "frontend/src/enemyMotion.js · clockJudgeWalk"
+    ],
+    "frames_description": [
+      "접지: 왼발이 앞으로 3px 나와 바닥을 딛고 오른발은 뒤로 3px. 몸통이 가장 낮음(기준선). 오른팔이 앞으로, 왼팔이 뒤로.",
+      "통과: 오른발이 왼발 옆을 지나며 들림(오른발 바닥이 2px 뜸). 몸통이 2px 올라감. 팔은 몸 옆으로 모임.",
+      "앞으로 뻗음: 오른발이 앞으로 2px 나가며 착지 직전. 몸통 1px 올라간 상태. 왼팔이 앞으로 오기 시작.",
+      "접지: 오른발이 앞으로 3px 나와 바닥을 딛고 왼발은 뒤로 3px. 몸통이 가장 낮음. 왼팔이 앞으로, 오른팔이 뒤로. 1번의 좌우 거울 자세.",
+      "통과: 왼발이 오른발 옆을 지나며 들림(왼발 바닥이 2px 뜸). 몸통이 2px 올라감. 2번의 좌우 거울 자세.",
+      "앞으로 뻗음: 왼발이 앞으로 2px 나가며 착지 직전. 몸통 1px 올라간 상태. 1번으로 자연스럽게 이어짐."
+    ],
+    "redraw_of": "725-clock-judge-walk",
+    "reason": "애니메이션 점검(2026-12-11): 6프레임의 차이가 거의 없어 큰 몸이 제자리에서 미끄러지듯 보였습니다(연속 프레임 차이 0.17). 노이즈를 지운 단순화 실루엣과 깨끗한 스타일 기준을 첨부하고, 프레임마다 발·몸통 위치를 수치로 지정해 6프레임으로 요청합니다.",
+    "attachments": [
+      {
+        "path": "attachments/flat-clock-judge-walk-8x.png",
+        "label": "실루엣·색 계열 기준",
+        "description": "기존 시트 0번 프레임을 색 7개로 단순화해 8배 확대한 그림입니다. 전체 실루엣, 장비 위치, 색 계열, 키만 따릅니다. 이 그림의 뭉친 얼룩 모양은 따라 하지 말고 아래 [디자인] 설명대로 면을 정리합니다."
+      },
+      {
+        "path": "attachments/style-clean-vanguard-walk-f0.png",
+        "label": "픽셀 스타일 기준 (다른 캐릭터)",
+        "description": "같은 게임의 선봉 돌격장 걷기 첫 프레임입니다. 캐릭터는 다르며 픽셀 밀도, 외곽선 굵기, 큰 면에 2~3단 명암만 쓰는 깔끔함의 기준으로만 씁니다."
+      }
+    ],
+    "prompt": "prompts/906-clock-judge-walk-redraw.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "907-echo-drummer-walk-redraw",
+    "name": "메아리 북지기 · 걷기 루프 (재제작)",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 720,
+    "sheet_size": [
+      144,
+      128
+    ],
+    "source_request_size": [
+      1152,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js · echoDrummerWalk",
+      "frontend/src/enemyMotion.js · echoDrummerWalk"
+    ],
+    "frames_description": [
+      "접지: 왼발이 앞으로 3px 나와 바닥을 딛고 오른발은 뒤로 3px. 몸통이 가장 낮음(기준선). 오른팔이 앞으로, 왼팔이 뒤로.",
+      "통과: 오른발이 왼발 옆을 지나며 들림(오른발 바닥이 2px 뜸). 몸통이 2px 올라감. 팔은 몸 옆으로 모임.",
+      "앞으로 뻗음: 오른발이 앞으로 2px 나가며 착지 직전. 몸통 1px 올라간 상태. 왼팔이 앞으로 오기 시작.",
+      "접지: 오른발이 앞으로 3px 나와 바닥을 딛고 왼발은 뒤로 3px. 몸통이 가장 낮음. 왼팔이 앞으로, 오른팔이 뒤로. 1번의 좌우 거울 자세.",
+      "통과: 왼발이 오른발 옆을 지나며 들림(왼발 바닥이 2px 뜸). 몸통이 2px 올라감. 2번의 좌우 거울 자세.",
+      "앞으로 뻗음: 왼발이 앞으로 2px 나가며 착지 직전. 몸통 1px 올라간 상태. 1번으로 자연스럽게 이어짐."
+    ],
+    "redraw_of": "794-echo-drummer-walk",
+    "reason": "애니메이션 점검(2026-12-11): 팔만 조금 움직이고 발과 몸은 그대로여서 걷는 느낌이 없었습니다. 노이즈를 지운 단순화 실루엣과 깨끗한 스타일 기준을 첨부하고, 프레임마다 발·몸통 위치를 수치로 지정해 6프레임으로 요청합니다.",
+    "attachments": [
+      {
+        "path": "attachments/flat-echo-drummer-walk-8x.png",
+        "label": "실루엣·색 계열 기준",
+        "description": "기존 시트 0번 프레임을 색 7개로 단순화해 8배 확대한 그림입니다. 전체 실루엣, 장비 위치, 색 계열, 키만 따릅니다. 이 그림의 뭉친 얼룩 모양은 따라 하지 말고 아래 [디자인] 설명대로 면을 정리합니다."
+      },
+      {
+        "path": "attachments/style-clean-vanguard-walk-f0.png",
+        "label": "픽셀 스타일 기준 (다른 캐릭터)",
+        "description": "같은 게임의 선봉 돌격장 걷기 첫 프레임입니다. 캐릭터는 다르며 픽셀 밀도, 외곽선 굵기, 큰 면에 2~3단 명암만 쓰는 깔끔함의 기준으로만 씁니다."
+      }
+    ],
+    "prompt": "prompts/907-echo-drummer-walk-redraw.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "908-valve-knight-walk-redraw",
+    "name": "증기 밸브 기사 · 걷기 루프 (재제작)",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 720,
+    "sheet_size": [
+      192,
+      160
+    ],
+    "source_request_size": [
+      1536,
+      1280
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js · valveKnightWalk",
+      "frontend/src/enemyMotion.js · valveKnightWalk"
+    ],
+    "frames_description": [
+      "접지: 왼발이 앞으로 3px 나와 바닥을 딛고 오른발은 뒤로 3px. 몸통이 가장 낮음(기준선). 오른팔이 앞으로, 왼팔이 뒤로.",
+      "통과: 오른발이 왼발 옆을 지나며 들림(오른발 바닥이 2px 뜸). 몸통이 2px 올라감. 팔은 몸 옆으로 모임.",
+      "앞으로 뻗음: 오른발이 앞으로 2px 나가며 착지 직전. 몸통 1px 올라간 상태. 왼팔이 앞으로 오기 시작.",
+      "접지: 오른발이 앞으로 3px 나와 바닥을 딛고 왼발은 뒤로 3px. 몸통이 가장 낮음. 왼팔이 앞으로, 오른팔이 뒤로. 1번의 좌우 거울 자세.",
+      "통과: 왼발이 오른발 옆을 지나며 들림(왼발 바닥이 2px 뜸). 몸통이 2px 올라감. 2번의 좌우 거울 자세.",
+      "앞으로 뻗음: 왼발이 앞으로 2px 나가며 착지 직전. 몸통 1px 올라간 상태. 1번으로 자연스럽게 이어짐."
+    ],
+    "redraw_of": "773-valve-knight-walk",
+    "reason": "애니메이션 점검(2026-12-11): 프레임마다 몸의 좌우 위치와 크기가 달라 걸을 때 몸이 흔들리며 튀었습니다. 노이즈를 지운 단순화 실루엣과 깨끗한 스타일 기준을 첨부하고, 프레임마다 발·몸통 위치를 수치로 지정해 6프레임으로 요청합니다.",
+    "attachments": [
+      {
+        "path": "attachments/flat-valve-knight-walk-8x.png",
+        "label": "실루엣·색 계열 기준",
+        "description": "기존 시트 0번 프레임을 색 7개로 단순화해 8배 확대한 그림입니다. 전체 실루엣, 장비 위치, 색 계열, 키만 따릅니다. 이 그림의 뭉친 얼룩 모양은 따라 하지 말고 아래 [디자인] 설명대로 면을 정리합니다."
+      },
+      {
+        "path": "attachments/style-clean-vanguard-walk-f0.png",
+        "label": "픽셀 스타일 기준 (다른 캐릭터)",
+        "description": "같은 게임의 선봉 돌격장 걷기 첫 프레임입니다. 캐릭터는 다르며 픽셀 밀도, 외곽선 굵기, 큰 면에 2~3단 명암만 쓰는 깔끔함의 기준으로만 씁니다."
+      }
+    ],
+    "prompt": "prompts/908-valve-knight-walk-redraw.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "909-sculptor-walk-redraw",
+    "name": "진흙 조각가 · 걷기 루프 (재제작)",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      56,
+      52
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 720,
+    "sheet_size": [
+      168,
+      104
+    ],
+    "source_request_size": [
+      1344,
+      832
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js · sculptorWalk",
+      "frontend/src/enemyMotion.js · sculptorWalk"
+    ],
+    "frames_description": [
+      "접지: 왼발이 앞으로 3px 나와 바닥을 딛고 오른발은 뒤로 3px. 몸통이 가장 낮음(기준선). 오른팔이 앞으로, 왼팔이 뒤로.",
+      "통과: 오른발이 왼발 옆을 지나며 들림(오른발 바닥이 2px 뜸). 몸통이 2px 올라감. 팔은 몸 옆으로 모임.",
+      "앞으로 뻗음: 오른발이 앞으로 2px 나가며 착지 직전. 몸통 1px 올라간 상태. 왼팔이 앞으로 오기 시작.",
+      "접지: 오른발이 앞으로 3px 나와 바닥을 딛고 왼발은 뒤로 3px. 몸통이 가장 낮음. 왼팔이 앞으로, 오른팔이 뒤로. 1번의 좌우 거울 자세.",
+      "통과: 왼발이 오른발 옆을 지나며 들림(왼발 바닥이 2px 뜸). 몸통이 2px 올라감. 2번의 좌우 거울 자세.",
+      "앞으로 뻗음: 왼발이 앞으로 2px 나가며 착지 직전. 몸통 1px 올라간 상태. 1번으로 자연스럽게 이어짐."
+    ],
+    "redraw_of": "620-sculptor-walk",
+    "reason": "애니메이션 점검(2026-12-11): 거의 같은 2프레임만 번갈아 보여 걷는 동작이 거의 없었습니다. 노이즈를 지운 단순화 실루엣과 깨끗한 스타일 기준을 첨부하고, 프레임마다 발·몸통 위치를 수치로 지정해 6프레임으로 요청합니다.",
+    "attachments": [
+      {
+        "path": "attachments/flat-sculptor-walk-8x.png",
+        "label": "실루엣·색 계열 기준",
+        "description": "기존 시트 0번 프레임을 색 7개로 단순화해 8배 확대한 그림입니다. 전체 실루엣, 장비 위치, 색 계열, 키만 따릅니다. 이 그림의 뭉친 얼룩 모양은 따라 하지 말고 아래 [디자인] 설명대로 면을 정리합니다."
+      },
+      {
+        "path": "attachments/style-clean-vanguard-walk-f0.png",
+        "label": "픽셀 스타일 기준 (다른 캐릭터)",
+        "description": "같은 게임의 선봉 돌격장 걷기 첫 프레임입니다. 캐릭터는 다르며 픽셀 밀도, 외곽선 굵기, 큰 면에 2~3단 명암만 쓰는 깔끔함의 기준으로만 씁니다."
+      }
+    ],
+    "prompt": "prompts/909-sculptor-walk-redraw.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "910-mortar-hermit-walk-redraw",
+    "name": "박격포 소라 · 기어가기 루프 (재제작)",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 600,
+    "sheet_size": [
+      144,
+      128
+    ],
+    "source_request_size": [
+      1152,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js · mortarHermitWalk",
+      "frontend/src/enemyMotion.js · mortarHermitWalk"
+    ],
+    "frames_description": [
+      "접지: 왼쪽 다리 묶음이 앞으로 2px, 오른쪽 다리 묶음이 뒤로 2px 벌어져 바닥을 딛음. 껍데기와 포신이 가장 낮음(기준선).",
+      "모음: 다리들이 몸 아래로 모이며 왼쪽 다리 끝이 1px 들림. 껍데기 1px 올라감.",
+      "엇갈림: 다리 끝이 몸 아래에서 서로 엇갈림. 껍데기 1px 올라간 상태, 포신 끝이 1px 뒤로 젖혀짐.",
+      "접지: 오른쪽 다리 묶음이 앞으로 2px, 왼쪽 다리 묶음이 뒤로 2px. 껍데기 가장 낮음. 1번의 좌우 거울 자세.",
+      "모음: 다리들이 모이며 오른쪽 다리 끝이 1px 들림. 껍데기 1px 올라감. 2번의 좌우 거울 자세.",
+      "엇갈림: 다리 끝이 다시 엇갈림. 껍데기 1px 올라간 상태, 포신이 제자리로 돌아오며 1번으로 이어짐."
+    ],
+    "redraw_of": "614-mortar-hermit-walk",
+    "reason": "애니메이션 점검(2026-12-11): 거의 같은 2프레임만 번갈아 보여 다리가 움직이지 않았습니다. 노이즈를 지운 단순화 실루엣과 깨끗한 스타일 기준을 첨부하고, 프레임마다 발·몸통 위치를 수치로 지정해 6프레임으로 요청합니다.",
+    "attachments": [
+      {
+        "path": "attachments/flat-mortar-hermit-walk-8x.png",
+        "label": "실루엣·색 계열 기준",
+        "description": "기존 시트 0번 프레임을 색 7개로 단순화해 8배 확대한 그림입니다. 전체 실루엣, 장비 위치, 색 계열, 키만 따릅니다. 이 그림의 뭉친 얼룩 모양은 따라 하지 말고 아래 [디자인] 설명대로 면을 정리합니다."
+      },
+      {
+        "path": "attachments/style-clean-vanguard-walk-f0.png",
+        "label": "픽셀 스타일 기준 (다른 캐릭터)",
+        "description": "같은 게임의 선봉 돌격장 걷기 첫 프레임입니다. 캐릭터는 다르며 픽셀 밀도, 외곽선 굵기, 큰 면에 2~3단 명암만 쓰는 깔끔함의 기준으로만 씁니다."
+      }
+    ],
+    "prompt": "prompts/910-mortar-hermit-walk-redraw.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "911-spore-shepherd-walk",
+    "name": "포자 목자 · 걷기 루프 (새 시트)",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 720,
+    "sheet_size": [
+      144,
+      128
+    ],
+    "source_request_size": [
+      1152,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js · sporeShepherd",
+      "frontend/src/enemyMotion.js · sporeShepherd"
+    ],
+    "frames_description": [
+      "접지: 왼발이 앞으로 3px 나와 바닥을 딛고 오른발은 뒤로 3px. 몸통이 가장 낮음(기준선). 오른팔이 앞으로, 왼팔이 뒤로.",
+      "통과: 오른발이 왼발 옆을 지나며 들림(오른발 바닥이 2px 뜸). 몸통이 2px 올라감. 팔은 몸 옆으로 모임.",
+      "앞으로 뻗음: 오른발이 앞으로 2px 나가며 착지 직전. 몸통 1px 올라간 상태. 왼팔이 앞으로 오기 시작.",
+      "접지: 오른발이 앞으로 3px 나와 바닥을 딛고 왼발은 뒤로 3px. 몸통이 가장 낮음. 왼팔이 앞으로, 오른팔이 뒤로. 1번의 좌우 거울 자세.",
+      "통과: 왼발이 오른발 옆을 지나며 들림(왼발 바닥이 2px 뜸). 몸통이 2px 올라감. 2번의 좌우 거울 자세.",
+      "앞으로 뻗음: 왼발이 앞으로 2px 나가며 착지 직전. 몸통 1px 올라간 상태. 1번으로 자연스럽게 이어짐."
+    ],
+    "redraw_of": "189-elite-spore-shepherd-sprite-animation",
+    "reason": "애니메이션 점검(2026-12-11): 걷기 전용 시트가 없어 서로 다르게 그려진 대기·준비·공격 3프레임을 번갈아 보여 걸을 때 그림이 바뀌듯 튀었고 점 노이즈도 많았습니다. 노이즈를 지운 단순화 실루엣과 깨끗한 스타일 기준을 첨부하고, 프레임마다 발·몸통 위치를 수치로 지정해 6프레임으로 요청합니다.",
+    "attachments": [
+      {
+        "path": "attachments/flat-spore-shepherd-walk-8x.png",
+        "label": "실루엣·색 계열 기준",
+        "description": "기존 시트 0번 프레임을 색 7개로 단순화해 8배 확대한 그림입니다. 전체 실루엣, 장비 위치, 색 계열, 키만 따릅니다. 이 그림의 뭉친 얼룩 모양은 따라 하지 말고 아래 [디자인] 설명대로 면을 정리합니다."
+      },
+      {
+        "path": "attachments/style-clean-vanguard-walk-f0.png",
+        "label": "픽셀 스타일 기준 (다른 캐릭터)",
+        "description": "같은 게임의 선봉 돌격장 걷기 첫 프레임입니다. 캐릭터는 다르며 픽셀 밀도, 외곽선 굵기, 큰 면에 2~3단 명암만 쓰는 깔끔함의 기준으로만 씁니다."
+      }
+    ],
+    "prompt": "prompts/911-spore-shepherd-walk.txt",
+    "status": "미제작"
   }
 ]

@@ -142,7 +142,8 @@ function sheetKey(e,art,now){
       break;
     case 'centipede':
       if(ph==='run'||ph==='railTurn'||ph==='coil'||ph==='dash')return 'centipedeRailCoil';
-      if((ph==='windup'||acted)&&(e.pattern%2)===1)return 'centipedeGlassSpit';
+      // pattern 3(레일 돌진)도 홀수라 글라스 침 시트가 뜨던 것을 막는다. 예고 중에는 실제로 침을 준비했는지로 고른다.
+      if(ph==='windup'?e.glassShot:(acted&&e.pattern===1))return 'centipedeGlassSpit';
       break;
     case 'bladedancer':
       if(e.unarmed)return 'bladedancerUnarmed';
@@ -184,7 +185,9 @@ function sheetKey(e,art,now){
       if(ph==='windup')return 'smithHammerSlam';
       break;
     case 'bogroot':
-      if(ph==='windup'||rec)return e.pattern===0?'bogrootBogSpread':'bogrootRootPath';
+      // 서버가 공격 순간 pattern을 뒤집으므로 회복 중에는 방금 쓴(반대쪽) 기술을 보인다.
+      if(ph==='windup')return e.pattern===0?'bogrootBogSpread':'bogrootRootPath';
+      if(rec)return e.pattern===0?'bogrootRootPath':'bogrootBogSpread';
       break;
     case 'slagWarden':
       if(ph==='windup'||rec)return 'slagWardenCannonBurst';
