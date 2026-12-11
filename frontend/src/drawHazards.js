@@ -966,16 +966,24 @@ function isActiveFireTrail(h,elapsed){
 // 다른 장판(4px)보다 두 배 촘촘하게 쪼개 냉기 자국의 결을 곱게 보인다.
 const FROST_CELL=2;
 const FROST_TIERS=[
-  {max:.33,color:'rgba(224,247,255,.9)'},
-  {max:.55,color:'rgba(115,199,242,.75)'},
-  {max:9,color:'rgba(71,148,217,.65)'},
+  {max:3,color:'rgba(224,247,255,.9)'},
+  {max:9,color:'rgba(115,199,242,.75)'},
+  {max:1e9,color:'rgba(71,148,217,.65)'},
 ];
 function frostNoise(gx,gy){
   let n=(Math.imul(gx,374761393)+Math.imul(gy,668265263))|0;
   n=Math.imul(n^(n>>>13),1274126177);
   return ((n^(n>>>16))>>>0)/4294967296;
 }
-// 월드 픽셀 격자에 중심 1·외곽 0 브러시를 Max로 모은다.
+// 칸마다 따로 튀는 잡점 대신 4칸 간격 값을 부드럽게 이어 가장자리가 덩어리째 굽이치게 한다.
+function frostSmooth(gx,gy){
+  const x=gx/4,y=gy/4,x0=Math.floor(x),y0=Math.floor(y);
+  let fx=x-x0,fy=y-y0;fx=fx*fx*(3-2*fx);fy=fy*fy*(3-2*fy);
+  const a=frostNoise(x0,y0),b=frostNoise(x0+1,y0),c=frostNoise(x0,y0+1),d=frostNoise(x0+1,y0+1);
+  return (a+(b-a)*fx)+((c+(d-c)*fx)-(a+(b-a)*fx))*fy;
+}
+const FROST_EDGE_WAVE=7;
+// 월드 픽셀 격자에 "가장자리에서 안쪽으로 몇 px인지"를 Max로 모은다. 반지름과 상관없이 테두리 폭이 같다.
 // 칸마다 한 번만 칠하므로 장판이 겹쳐도 투명도가 쌓이지 않고, 이동해도 무늬는 월드에 고정된다.
 function stampTrailCircle(mask,h,elapsed,cell,fadeMs){
   const r=h.r,fade=Math.min(1,(h.left-elapsed)/fadeMs);
@@ -985,14 +993,14 @@ function stampTrailCircle(mask,h,elapsed,cell,fadeMs){
     const dy=(gy+.5)*cell-h.y;
     for(let gx=g0x;gx<=g1x;gx++){
       const dx=(gx+.5)*cell-h.x;
-      const v=(1-Math.sqrt(dx*dx+dy*dy)/r)*fade;
+      const v=(r-Math.sqrt(dx*dx+dy*dy))*fade;
       if(v<=0)continue;
       const key=gx*65536+gy;
       if(v>(mask.get(key)||0))mask.set(key,v);
     }
   }
 }
-// 띠 모양: 가운데 줄 1, 양옆 가장자리 0. 끝은 띠 폭의 절반만큼 둥글게 줄어든다.
+// 띠 모양: 양옆 가장자리에서 안쪽으로 몇 px인지. 끝은 띠 폭의 절반만큼 둥글게 줄어든다.
 function stampTrailLine(mask,h,elapsed,cell,fadeMs){
   const fade=Math.min(1,(h.left-elapsed)/fadeMs),half=h.width/2;
   const ux=Math.cos(h.angle||0),uy=Math.sin(h.angle||0),ex=h.x+ux*h.length,ey=h.y+uy*h.length;
@@ -1003,7 +1011,7 @@ function stampTrailLine(mask,h,elapsed,cell,fadeMs){
       const px=(gx+.5)*cell-h.x,py=(gy+.5)*cell-h.y;
       const t=Math.max(0,Math.min(h.length,px*ux+py*uy));
       const d=Math.hypot(px-ux*t,py-uy*t);
-      const v=(1-d/half)*fade;
+      const v=(half-d)*fade;
       if(v<=0)continue;
       const key=gx*65536+gy;
       if(v>(mask.get(key)||0))mask.set(key,v);
@@ -1022,14 +1030,30 @@ function drawFrostTrail(ctx,hazards,size,viewX,viewY,elapsed){
     else stampTrailCircle(mask,h,elapsed,FROST_CELL,700);
   }
   if(!mask)return;
-  const paths=FROST_TIERS.map(()=>null);
+  const keep=new Map();
   mask.forEach((v,key)=>{
     const gy=((key%65536)+65536+32768)%65536-32768,gx=(key-gy)/65536;
-    const frost=v-frostNoise(gx,gy)*.35;
-    if(frost<.25)return;
-    const t=frost<FROST_TIERS[0].max?0:frost<FROST_TIERS[1].max?1:2;
+    const frost=v-frostSmooth(gx,gy)*FROST_EDGE_WAVE;
+    if(frost>0)keep.set(key,frost);
+  });
+  // 이웃 칸이 하나뿐인 외톨이 칸은 지워 테두리에 1px 잡점이 남지 않게 한다.
+  const tiers=new Map();
+  keep.forEach((frost,key)=>{
+    const near=(keep.has(key+65536)?1:0)+(keep.has(key-65536)?1:0)+(keep.has(key+1)?1:0)+(keep.has(key-1)?1:0);
+    if(near<2)return;
+    const gy=((key%65536)+65536+32768)%65536-32768,gx=(key-gy)/65536;
+    // 안쪽에는 큰 얼음 결만 한 단 밝게 둔다.
+    tiers.set(key,frost<FROST_TIERS[0].max?0:frost<FROST_TIERS[1].max||frostSmooth((gx+101)/2,(gy+37)/2)>.74?1:2);
+  });
+  // 같은 단이 가로로 이어진 칸은 사각형 하나로 묶어 그리는 수를 줄인다.
+  const paths=FROST_TIERS.map(()=>null);
+  tiers.forEach((t,key)=>{
+    if(tiers.get(key-65536)===t)return;
+    let run=1;
+    while(tiers.get(key+run*65536)===t)run++;
+    const gy=((key%65536)+65536+32768)%65536-32768,gx=(key-gy)/65536;
     const path=paths[t]||(paths[t]=new Path2D());
-    path.rect(Math.round(viewX+gx*FROST_CELL),Math.round(viewY+gy*FROST_CELL),FROST_CELL,FROST_CELL);
+    path.rect(Math.round(viewX+gx*FROST_CELL),Math.round(viewY+gy*FROST_CELL),FROST_CELL*run,FROST_CELL);
   });
   ctx.save();
   for(let i=0;i<paths.length;i++){
