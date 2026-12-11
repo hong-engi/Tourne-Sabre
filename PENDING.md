@@ -40,17 +40,8 @@ Duet 클라우드 작업이 크레딧 소진으로 멈춤. 아래는 끝나지 �
 고철 굴림꾼 자국(용암 균열), 중력장(고해상 링+흐린 나선), 위협도3 보스 다시 그리기 1058~1060 등록. 맥에서 생성 필요.
 규칙: 큰 이펙트는 고해상도 유지. 새 이펙트는 기존 시트 재사용 또는 WebUI 등록.
 
-## 8. 도감 몬스터 툴팁
-59건 문구 수정 main에 푸시(빌드 안 함). 사용자가 "코드 고치기" 선택한 버그 9개, 미착수:
-- 뿌리 속박(root:true) 적용 안 됨 (gardener, bogroot, sapling, rootBinder, rootcrown)
-- 대장간(smith) 불꽃 쳐내기 불가 → 쳐낼 수 있게
-- 봉화 전령 신호 중 속도 10배 (설명은 느려짐)
-- 대심판관 고리 빈틈이 플레이어 쪽을 향함 (필드 중앙 기준이어야)
-- 뿌리 왕관 매듭이 피해 감소 안 줌
-- 성문 원수 성문이 플레이어 반대로 넘어짐
-- 폭풍 새끼새 windBrood 버프 무효
-- 증기 밸브 기사 수치 하드코딩(설정값 미사용)
-- 장창 들고 있는 창 접촉 피해 안 들어감
+## 8. 도감 몬스터 툴팁 — 몬스터는 끝남
+문구 59곳(6950ff9)과 버그 8곳 코드(368fcae) main에 반영. 자세한 상태와 다음 할 일은 아래 "도감 몬스터 툴팁 전수조사 현재 상태".
 
 ## 9. 스프라이트 생성 (맥: scripts/gemini-batch.sh --account 1,2,3 --only <ids>)
 원본 없는 것 112장: 971–1018, 1019–1057, 1058–1060, 1100–1121(스킬·주문 아이콘).
@@ -360,6 +351,13 @@ AGENTS.md: no automated tests / server / browser checks unless user asks; fronte
 - 장창 들고 있는 창 피해: 버그 아님으로 판단해 손대지 않음(창이 windup 때만 그려져서, 고치면 보이지 않는 창에 맞음). heldDamage 설정은 죽은 값.
 - 남음: frontend-build·테스트 안 돌림(클라우드에 node_modules 없음). 배포 안 함. patch 파일 없음.
 - 1번 증강 확인 중 발견: 생명의 뿌리 maxHpPerCast는 gameRules에만 있고 백엔드에서 최대 체력에 쓰이지 않음(구현 필요).
+
+- 다음에 이어서 할 일(순서대로):
+  1. 맥에서 `node scripts/run-logged.js frontend-build`로 빌드 확인(이 작업은 빌드 안 돌림).
+  2. 도감에서 확인: 정원사·늪지 뿌리괴·뿌리 왕관 뿌리 길에 맞으면 잠깐 묶이는지, 대장장이 불똥을 검으로 쳐낼 수 있는지, 전령이 나팔 불 때 느려지는지, 성문 원수 성문이 플레이어 쪽으로 쓰러지는지.
+  3. 사용자가 원하면 도감 툴팁 전수조사를 스킬·주문·증강 쪽으로 넓힌다(사용자: "우선은 몬스터"). 방법: 도감 텍스트(frontend/src/skillBook.js, gameRules.js)를 백엔드 코드와 대조, docs/DESCRIPTION_STYLE.md 문체, `node tools/desc-audit/audit.js --summary`로 점검.
+  4. 생명의 뿌리 최대 체력 증가 구현 여부는 1번 증강 밸런스와 함께 처리.
+- 몬스터 도감 문구 위치: frontend/src/enemyNames.js (ENEMY_SUMMARY, BOSS_PATTERNS, VARIANTS). 정답은 backend/src/game/bestiary.js·bossElites.js·lateBossCombat.js·variants.js.
 
 ## 증강 밸런스 현재 상태 (2026-12-11)
 자세한 기록: `tools/augment-audit/NERF_DRAFT.md`의 "적용 기록", 인계: `tools/augment-audit/AUGMENT_HANDOFF.md`.
