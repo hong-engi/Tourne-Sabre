@@ -594,6 +594,9 @@ const AUGMENT_HIT_SHEETS={
   triBladeFormation:['triBladeHit',72],
   colossusDescent:['colossusContact',76],
   hammerThrow:['hammerImpact',70],
+  contactCounterBlade:['art416',72],
+  delayStamp:['art410',84],
+  exhaustResonanceBreak:['art381',92],
 };
 function feedback(ctx,camera,width,height,time,reduced,slamPalette){
   drawState.effects=drawState.effects.filter(fx=>time-fx.born<(fx.type==='levelUp'?LEVEL_UP_DURATION:1000));
@@ -640,6 +643,8 @@ function drawFeedback(ctx,camera,width,height,time,reduced,slamPalette){
       critical:['criticalHit',60,200],crit:['bombExplosion',240,380],burn:['localFlame',36,300],blink:['blinkRift',72,360],
       highRollerJackpot:['art494',100,650]};
     const art=fxArt[fx.type];
+    // 성광의 창: 빛의 검이 위에서 꽂힌다. 칸 64×96, 칼끝이 (35.5,74)라 끝이 적 중심에 오도록 올려 그린다.
+    if(fx.type==='smite'&&fx.aug==='healBeamSmite'&&elapsed<320)paintProcessedEffect(ctx,'heavenSmite',x,y-26*1.3,64*1.3,elapsed,{height:96*1.3,left:320-elapsed,reduced});
     if(art&&elapsed<art[2]){
       paintProcessedEffect(ctx,art[0],x,y+(art[3]||0),art[1],elapsed,{left:art[2]-elapsed,reduced});
     }
@@ -662,7 +667,8 @@ function drawFeedback(ctx,camera,width,height,time,reduced,slamPalette){
     const hitArt=(fx.type==='impact'||fx.type==='kill')&&AUGMENT_HIT_SHEETS[fx.aug];
     if(hitArt&&elapsed<effectArt[hitArt[0]].duration){
       const contact=fx.aug==='colossusDescent'&&Number.isFinite(fx.fromX)&&Number.isFinite(fx.fromY);
-      const angle=contact?Math.atan2(fx.y-fx.fromY,fx.x-fx.fromX):0;
+      // 충돌 반사 검의 세 번 베기는 칼자국이 겹치지 않도록 매번 다른 각도로 긋는다.
+      const angle=contact?Math.atan2(fx.y-fx.fromY,fx.x-fx.fromX):fx.aug==='contactCounterBlade'?fx.seed:0;
       const offset=contact?hitArt[1]*.16:0;
       paintProcessedEffect(ctx,hitArt[0],x+Math.cos(angle)*offset,y+Math.sin(angle)*offset,hitArt[1],elapsed,{angle,reduced});
     }
@@ -716,10 +722,14 @@ function drawFeedback(ctx,camera,width,height,time,reduced,slamPalette){
       const burstArt={devourerStar:'art412',escape:'art413',timeStop:'art422',selfDestruct:'art424'}[fx.type];
       if(burstArt)paintProcessedEffect(ctx,burstArt,x,y,fx.r*2,elapsed,{reduced});
     }
+    // 망령 군주: 나에게서 적에게 망령 검(영혼 불꽃)이 날아간다.
+    if((fx.type==='impact'||fx.type==='kill')&&fx.aug==='ghostPhantomLord'&&elapsed<240){
+      drawAugmentTransfer(ctx,'art397',fx,x,y,camera,width,height,elapsed,reduced);
+    }
     if(fx.type==='lightning'&&fx.aug==='soulBond'&&elapsed<260){
       drawAugmentTransfer(ctx,'art425',fx,x,y,camera,width,height,elapsed,reduced);
     }
-    if((fx.type==='impact'||fx.type==='kill')&&['wallPinStun','wallImpact'].includes(fx.aug)&&elapsed<320){
+    if((fx.type==='impact'||fx.type==='kill')&&['wallPinStun','wallImpact','wallBang'].includes(fx.aug)&&elapsed<320){
       const angle=Math.abs(fx.x)>Math.abs(fx.y)?(fx.x>0?Math.PI:0):(fx.y>0?-Math.PI/2:Math.PI/2);
       paintProcessedEffect(ctx,'art418',x,y,80,elapsed,{angle,reduced});
     }

@@ -487,7 +487,7 @@ const methods=({QWER,SPELL_IDS,H,near,wardOn})=>({
       if (now<(sk.ghostUntil||0)&&this.icd(sk,'phantomLordBlades',V.ghostPhantomLord.everyMs,now)) {
         const v=V.ghostPhantomLord,targets=this.enemies.filter(e=>!(e.spawnUntil>now)&&!(e.invulnUntil>now)&&e.hp>0&&Math.hypot(e.x-player.x,e.y-player.y)<=v.range+e.r).sort((a,b)=>Math.hypot(a.x-player.x,a.y-player.y)-Math.hypot(b.x-player.x,b.y-player.y)).slice(0,v.targets);
         const dmg=Math.max(1,Math.round(this.skillBase(player,mod,sk,now)*v.power));
-        for (const e of targets) {this.damageEnemy(e,dmg,id,{flags:{aug:'ghostPhantomLord'}},now);e.stunUntil=Math.max(e.stunUntil||0,now+v.stunMs);}
+        for (const e of targets) {this.damageEnemy(e,dmg,id,{flags:{aug:'ghostPhantomLord',fromX:player.x,fromY:player.y}},now);e.stunUntil=Math.max(e.stunUntil||0,now+v.stunMs);}
       }
       if (now>=(sk.ghostUntil||0)&&this.icd(sk,'phantomPassive',V.ghostPhantomLord.passiveIcdMs,now)) sk.ghostUntil=now+V.ghostPhantomLord.passiveMs;
     }
@@ -564,7 +564,7 @@ const methods=({QWER,SPELL_IDS,H,near,wardOn})=>({
       if (sk.hot.skill==='heal'&&own.healBeamSmite) {
         const v=V.healBeamSmite,targets=this.enemies.filter(e=>!(e.spawnUntil>now)&&!(e.invulnUntil>now)&&e.hp>0&&Math.hypot(e.x-player.x,e.y-player.y)<=v.range+e.r).sort((a,b)=>Math.hypot(a.x-player.x,a.y-player.y)-Math.hypot(b.x-player.x,b.y-player.y)).slice(0,v.targets);
         const dmg=Math.max(1,Math.round(this.skillBase(player,mod,sk,now)*v.power));
-        for (const e of targets) {this.damageEnemy(e,dmg,id,{flags:{aug:'healBeamSmite'}},now);e.stunUntil=Math.max(e.stunUntil||0,now+v.stunMs);}
+        for (const e of targets) {this.damageEnemy(e,dmg,id,{flags:{aug:'healBeamSmite',smite:true}},now);e.stunUntil=Math.max(e.stunUntil||0,now+v.stunMs);}
       }
     }
     for (const z of this.zones) if (z.sanctum&&z.owner===id&&now<z.until&&near(z,player)<z.r&&now>=(z.healAt||0)) {z.healAt=now+1000;heal+=Math.round(z.sanctum.heal*h*mod.healScale);}
