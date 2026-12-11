@@ -19,13 +19,10 @@
    - 은: accelCritSpin 고속 급소, twinCritSync, igniteCinderRefund, healKillRefund, exhaustShatterCd, bloodFuelOverfill, bloodFuelSiphonCd
    - 금: giantCritWave, giantVitality, igniteScorchCrit, igniteFlameWave, igniteCauterize, ghostPhaseDodge, ghostPhantomClone, ghostSlipstream, healRadiantNova, healCritBlessing, healOverhealFury, crossGravitySnap, decoyBladeSpin, decoyCritBait, bloodFuelCritFrenzy, bloodFuelExtendKill, bloodFuelCrimsonWave, bloodFuelVampOrb, comboReverseParry, comboGhostBlink
    - 초월: decoyMatryoshka
-2. **발도 기본 설명의 “준비하는 동안 피해를 50% 방어”**: 기본 스킬엔 그런 감소가 없고 iaidoFocus 증강(`skillDefense.js`)에만 있다. 설명을 지울지, 기본 효과로 넣을지.
-3. **카지노 로열 황금 타임 “모든 공격이 치명타”**: `batch29.js`에서 치명타 표시만 켜고 피해 배율은 곱하지 않는다(저주받은 주사위 20은 배율을 곱한다). 배율을 넣을지, 문구를 바꿀지.
-4. **문체 규칙상 허용이지만 어색한 곳**
-   - `{speed=}` 앞에 무엇이 빨라지는지 없는 36곳(M-SUBJ). DESCRIPTION_STYLE 예시가 `{speed=+20%} 빨라집니다`라서 그대로 뒀다. 주어를 항상 쓰게 규칙을 바꿀지.
-   - 값 없는 아이콘이 단어 자리에 쓰인 97곳(I-NOUN, 예: “✦가 적중하면”, “❤ 50% 이하”). 규칙상 명사 자리는 허용이다.
-   - 재사용 대기시간 표기가 문장 속 `⏱5% 감소`와 줄 끝 `⏱-5%` 두 가지. 둘 다 규칙에 있다.
-   - 성흔 노드는 수치를 아이콘 대신 `{text=}`로 쓴다.
+2. **발도 기본 설명의 “준비하는 동안 피해를 50% 방어”**: 다시 확인하니 기본 스킬에도 구현돼 있었다(`skillBook.js` tuneIaido의 guard 50%). 대신 '정신 집중'이 같은 창에 75%를 두 번 적용해 약 94%를 막고 있어서 한 번만 적용하게 고쳤다.
+3. **카지노 로열 황금 타임 “모든 공격이 치명타”**: 치명타 표시만 되고 배율이 없던 것을 사용자 결정대로 코드에서 치명타 배율을 곱하게 고쳤다.
+4. **아이콘과 부호 (사용자 결정, DESCRIPTION_STYLE에 반영)**: 아이콘이 능력치 낱말을 대신한다. 값 없는 아이콘 97곳은 그대로 맞다. `이동 속도가 {speed=…}`처럼 겹친 낱말 12곳을 지웠다. 빨라지는 수치의 + 부호를 빼고, 합연산은 `{speed=15%}`, 따로 곱하는 버프는 `{speed=1.15배}`로 바꿨다(39곳, 합·곱은 코드에서 하나씩 확인). 고속 급소는 효과가 아직 없어 합연산 표기로 두었으니 구현할 때 맞춘다.
+   - 같은 겹침이 다른 아이콘에도 있다: `재사용 대기시간이 {cd=…}` 121곳, `피해 {damage=…}` 61곳, `치명타 확률 {crit=…}` 22곳. 회전 속도(`검이 {spin=+15%} 빨리 돕니다`)도 + 부호가 있다. 아직 손대지 않았다.
 5. **수치 불일치 의심(부분 확인)**: 무한 제재소(sawMillCore) 크기·지속·위력 미구현, overCrit 15%가 검 외 피해에도 적용, 운석 내려찍기 “3배” vs 약 3.4배, b3_magnet_jackpot “+25%” vs 랭크당 +35px, b3_lucky_reroll이 행운에 비례, b3_synergy_focus가 선택지 2개에서도 발동. 하위 탐색 결과라 고치기 전에 한 번 더 확인할 것.
 
 ## 손대지 않은 것

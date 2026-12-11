@@ -147,7 +147,7 @@ const SYNERGIES = [
       {
         count: 2,
         title: '가속 본능',
-        description: '{speed=+15%} 빨라집니다.',
+        description: '{speed=15%} 빨라집니다.',
         vals: {movement: 0.15},
       },
       {
@@ -300,7 +300,7 @@ const SYNERGIES = [
       {
         count: 9,
         title: '시간 지배',
-        description: '시간 왜곡 중에는 적과 적 투사체가 {slow=55%} 느려지고, 나는 {speed=+30%} 빨라지며 검이 {spin=+30%} 빨리 돕니다. 돌입하는 순간 모든 스킬의 남은 {cd}이 절반으로 줄어듭니다.',
+        description: '시간 왜곡 중에는 적과 적 투사체가 {slow=55%} 느려지고, 나는 {speed=1.3배} 빨라지며 검이 {spin=+30%} 빨리 돕니다. 돌입하는 순간 모든 스킬의 남은 {cd}이 절반으로 줄어듭니다.',
         vals: {enemySlow: 0.45, selfMoveBonus: 0.3, selfSpinBonus: 0.3, enterRefund: 0.5},
       },
     ],
@@ -451,7 +451,7 @@ const SYNERGIES = [
       {
         count: 2,
         title: '태엽 감기',
-        description: '{speed=+10%} 빨라지고 검이 {spin=+10%} 빨리 돕니다.',
+        description: '{speed=10%} 빨라지고 검이 {spin=+10%} 빨리 돕니다.',
         vals: {movement: 0.1, spin: 0.1},
       },
       {

@@ -301,6 +301,7 @@ exports.install = function(EnemyArena) {
       if (own.casinoRoyale && sk.casino && sk.casino.until > now) {
         const v = V.casinoRoyale;
         if (sk.casino.rule === 'gold') {
+          if (!info.flags?.crit) amount = Math.round(amount * this.critMultiplier(e, this.combatState(credit, attacker.lv || 1), mod, (mod.critChance || 0) + (mod.allCritChance || 0), now));
           info = { ...info, critRolled: true, flags: { ...info.flags, crit: true } };
           if (now >= (e.casinoGoldAt || 0)) {
             e.casinoGoldAt = now + v.goldEnemyIcdMs;

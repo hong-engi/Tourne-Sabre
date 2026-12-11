@@ -2,9 +2,9 @@
 
 자동 생성 파일이다. `node tools/desc-audit/audit.js --impl`로 다시 만든다. 요약과 판단은 [DESCRIPTION_AUDIT.md](DESCRIPTION_AUDIT.md)에 있다.
 
-점검 1127개, 제외 119개(은퇴했거나 선행 스킬이 게임에 없어 나오지 않는 증강). 코드: I-NOUN 97, M-SUBJ 36, L-BROKEN 1, IMPL 28.
+점검 1127개, 제외 119개(은퇴했거나 선행 스킬이 게임에 없어 나오지 않는 증강). 코드: I-NOUN 97, L-BROKEN 1, IMPL 28.
 
-코드 뜻: IMPL 동작 없음 · L 툴팁 링크 · M 수치 아이콘·마크업 · I-NOUN 값 없는 아이콘이 낱말 자리 · M-SUBJ 이동 속도 주어 없음 · P 문장 규칙. 빈칸은 문제 없음.
+코드 뜻: IMPL 동작 없음 · L 툴팁 링크 · M 수치 아이콘·마크업 · I-NOUN 값 없는 아이콘이 낱말 자리 · M-WORD 아이콘과 같은 낱말 중복 · P 문장 규칙. 빈칸은 문제 없음.
 
 | 종류 | id | 이름 | 결과 |
 |---|---|---|---|
@@ -23,14 +23,14 @@
 | 스킬 | `parryStance` | 받아치기 |  |
 | 스킬 | `swordWall` | 검벽 |  |
 | 주문 | `blink` | 돌진 베기 |  |
-| 주문 | `ghost` | 유체화 | M-SUBJ 무엇이 빨라지는지 없이 이동 속도 아이콘만 있음 "…6초 동안 {speed=1.3배}" |
+| 주문 | `ghost` | 유체화 |  |
 | 주문 | `heal` | 회복 |  |
 | 주문 | `ignite` | 점화 |  |
 | 주문 | `exhaust` | 탈진 |  |
 | 주문 | `bladeVeil` | 검막 |  |
 | 주문 | `decoy` | 인형 소환 |  |
 | 주문 | `bloodFuel` | 피의 연료 | I-NOUN 값 없는 아이콘이 '체력' 낱말을 대신함 |
-| 증강 | `lightWrist` | 가벼운 손목 | M-SUBJ 무엇이 빨라지는지 없이 이동 속도 아이콘만 있음 "…{speed=+10%}" · I-NOUN 값 없는 아이콘이 '이동 속도' 낱말을 대신함 · M-SUBJ 무엇이 빨라지는지 없이 이동 속도 아이콘만 있음 "… 늘어난 {speed}" |
+| 증강 | `lightWrist` | 가벼운 손목 | I-NOUN 값 없는 아이콘이 '이동 속도' 낱말을 대신함 |
 | 증강 | `heavySwing` | 묵직한 한 방 |  |
 | 증강 | `ironOrbit` | 철벽 궤도 |  |
 | 증강 | `closeCombat` | 초근접 전투 |  |
@@ -52,7 +52,7 @@
 | 증강 | `reach` | 긴 창끝 |  |
 | 증강 | `pierce` | 예리한 일격 |  |
 | 증강 | `runner` | 질주 칼날 |  |
-| 증강 | `fleet` | 가벼운 발 | M-SUBJ 무엇이 빨라지는지 없이 이동 속도 아이콘만 있음 "…{speed=+13%}" |
+| 증강 | `fleet` | 가벼운 발 |  |
 | 증강 | `armor` | 단단한 피부 |  |
 | 증강 | `harvest` | 수확의 칼날 |  |
 | 증강 | `longThrow` | 먼 비행 |  |
@@ -64,8 +64,8 @@
 | 증강 | `tip` | 칼끝 일격 |  |
 | 증강 | `vampire` | 피의 수확 |  |
 | 증강 | `doubleEdge` | 쌍날검 |  |
-| 증강 | `pursuit` | 추격 찌르기 | M-SUBJ 무엇이 빨라지는지 없이 이동 속도 아이콘만 있음 "… {text=3초 동안} {speed=1.5배}" |
-| 증강 | `pursuitDash` | 추격 돌진 | M-SUBJ 무엇이 빨라지는지 없이 이동 속도 아이콘만 있음 "… {text=3초 동안} {speed=1.5배}" |
+| 증강 | `pursuit` | 추격 찌르기 |  |
+| 증강 | `pursuitDash` | 추격 돌진 |  |
 | 증강 | `execute` | 처형 |  |
 | 증강 | `riposte` | 반격 |  |
 | 증강 | `spoils` | 전리품 |  |
@@ -122,7 +122,7 @@
 | 증강 | `vampLord` | 흡혈 군주 | I-NOUN 값 없는 아이콘이 '체력' 낱말을 대신함 · I-NOUN 값 없는 아이콘이 '체력' 낱말을 대신함 · I-NOUN 값 없는 아이콘이 '보호막' 낱말을 대신함 |
 | 증강 | `gravity` | 중력장 |  |
 | 증강 | `relentless` | 무자비한 추격 |  |
-| 증강 | `hardShell` | 단단한 껍질 | I-NOUN 값 없는 아이콘이 '보호막' 낱말을 대신함 · I-NOUN 값 없는 아이콘이 '보호막' 낱말을 대신함 · M-SUBJ 무엇이 빨라지는지 없이 이동 속도 아이콘만 있음 "…나 사라지면} 1초 동안 {speed=+50%}" |
+| 증강 | `hardShell` | 단단한 껍질 | I-NOUN 값 없는 아이콘이 '보호막' 낱말을 대신함 · I-NOUN 값 없는 아이콘이 '보호막' 낱말을 대신함 |
 | 증강 | `shardMail` | 파편 갑주 | I-NOUN 값 없는 아이콘이 '보호막' 낱말을 대신함 |
 | 증강 | `manaLoop` | 마력 순환 |  |
 | 증강 | `doubleCast` | 이중 시전 |  |
@@ -201,7 +201,7 @@
 | 증강 | `nearMiss` | 전투 회피 |  |
 | 증강 | `collisionRebound` | 충돌 반발 |  |
 | 증강 | `ghostStep` | 유령 발걸음 |  |
-| 증강 | `sharpTurn` | 급선회 | M-SUBJ 무엇이 빨라지는지 없이 이동 속도 아이콘만 있음 "…4초 동안 {speed=+50%}" |
+| 증강 | `sharpTurn` | 급선회 |  |
 | 증강 | `miniShield` | 미니 방패 |  |
 | 증강 | `shotBurst` | 투사체 폭발 |  |
 | 증강 | `skillAmp` | 마력 증폭 |  |
@@ -261,7 +261,7 @@
 | 증강 | `cloneMastery` | 분신술 극의 |  |
 | 증강 | `bossSummonTicket` | 보스 소환권 |  |
 | 증강 | `giantEvolution` | 거인화 3단 변신 |  |
-| 증강 | `antBody` | 개미 군단화 | M-SUBJ 무엇이 빨라지는지 없이 이동 속도 아이콘만 있음 "…기가 1/3}로 줄어들고 {speed=+25%}" · I-NOUN 값 없는 아이콘이 '검 길이' 낱말을 대신함 |
+| 증강 | `antBody` | 개미 군단화 | I-NOUN 값 없는 아이콘이 '검 길이' 낱말을 대신함 |
 | 증강 | `allyConvert` | 적 아군화 |  |
 | 증강 | `miniBossFriend` | 보스 친구 |  |
 | 증강 | `pacifistCounter` | 무결의 역습 |  |
@@ -318,7 +318,7 @@
 | 증강 | `timeLoop` | 타임 루프 |  |
 | 증강 | `accelZone` | 가속 구역 | I-NOUN 값 없는 아이콘이 '재사용 대기시간' 낱말을 대신함 |
 | 증강 | `spaceSlash` | 공간 절단 |  |
-| 증강 | `speedSwitch` | 배속 스위치 | M-SUBJ 무엇이 빨라지는지 없이 이동 속도 아이콘만 있음 "…시 움직이면} 2초 동안 {speed=+25%}" |
+| 증강 | `speedSwitch` | 배속 스위치 |  |
 | 증강 | `borrowedPower` | 미래에서 빌린 힘 |  |
 | 증강 | `critLotto` | 치명타 로또 |  |
 | 증강 | `deathAuction` | 죽음의 경매 |  |
@@ -398,7 +398,7 @@
 | 증강 | `bossStagger` | 보스 무력화 |  |
 | 증강 | `bewildered` | 어리둥절 |  |
 | 증강 | `mineDefuser` | 지뢰 해체반 |  |
-| 증강 | `enrageReversal` | 광폭화 역전 | I-NOUN 값 없는 아이콘이 '체력' 낱말을 대신함 · M-SUBJ 무엇이 빨라지는지 없이 이동 속도 아이콘만 있음 "…6배}로 늘고 {speed=1.2배}" |
+| 증강 | `enrageReversal` | 광폭화 역전 | I-NOUN 값 없는 아이콘이 '체력' 낱말을 대신함 |
 | 증강 | `overloadReact` | 과부하 |  |
 | 증강 | `meltReact` | 융해 |  |
 | 증강 | `superconductReact` | 초전도 |  |
@@ -430,7 +430,7 @@
 | 증강 | `phoenixFeather` | 불사조의 깃털 |  |
 | 증강 | `delayedPain` | 고통 지연 |  |
 | 증강 | `riskyGamble` | 위험한 도박 |  |
-| 증강 | `hitAccel` | 피격 가속 | M-SUBJ 무엇이 빨라지는지 없이 이동 속도 아이콘만 있음 "…해를 받으면 2초 동안} {speed=+15%}" |
+| 증강 | `hitAccel` | 피격 가속 |  |
 | 증강 | `vitalSplit` | 피를 나눈 검 |  |
 | 증강 | `shieldDump` | 보호막 몰빵 | I-NOUN 값 없는 아이콘이 '체력' 낱말을 대신함 · I-NOUN 값 없는 아이콘이 '보호막' 낱말을 대신함 |
 | 증강 | `skillEchoMark` | 스킬 궤적 저장 |  |
@@ -449,8 +449,8 @@
 | 증강 | `catSpirit` | 고양이 소환 |  |
 | 증강 | `endlessTrail` | 무한 궤적 |  |
 | 증강 | `chaosBlade` | 혼돈의 검 | I-NOUN 값 없는 아이콘이 '치명타' 낱말을 대신함 |
-| 증강 | `energyDrink` | 에너지 드링크 | M-SUBJ 무엇이 빨라지는지 없이 이동 속도 아이콘만 있음 "…캔을 주우면 5초 동안} {speed=+25%}" |
-| 증강 | `bluffGuard` | 허세 방어 | M-SUBJ 무엇이 빨라지는지 없이 이동 속도 아이콘만 있음 "…5초 동안 {speed=+10%}" |
+| 증강 | `energyDrink` | 에너지 드링크 |  |
+| 증강 | `bluffGuard` | 허세 방어 |  |
 | 증강 | `scratchTicket` | 즉석 복권 |  |
 | 증강 | `doubleOrNothing` | 더블 오어 낫싱 |  |
 | 증강 | `slotMachine` | 슬롯머신 |  |
@@ -519,10 +519,10 @@
 | 증강 | `hammerThrow` | 해머 던지기 |  |
 | 증강 | `yoyoEnemy` | 요요 |  |
 | 증강 | `giantSwing` | 거인의 휘두름 |  |
-| 증강 | `twinSwiftStep` | 쌍검 보법 | M-SUBJ 무엇이 빨라지는지 없이 이동 속도 아이콘만 있음 "…'쌍검'을 켠 동안 {speed=+18%}" |
-| 증강 | `igniteQuickSpark` | 화염 질주 | M-SUBJ 무엇이 빨라지는지 없이 이동 속도 아이콘만 있음 "…'점화'가 켜진 동안 {speed=+15%}" |
-| 증강 | `ghostPhaseSpin` | 영체 가속 | M-SUBJ 무엇이 빨라지는지 없이 이동 속도 아이콘만 있음 "…체화가 끝나도 2초 동안 {speed=+20%}" |
-| 증강 | `bloodFuelRush` | 혈기 질주 | M-SUBJ 무엇이 빨라지는지 없이 이동 속도 아이콘만 있음 "…피의 연료'가 켜진 동안 {speed=+20%}" |
+| 증강 | `twinSwiftStep` | 쌍검 보법 |  |
+| 증강 | `igniteQuickSpark` | 화염 질주 |  |
+| 증강 | `ghostPhaseSpin` | 영체 가속 |  |
+| 증강 | `bloodFuelRush` | 혈기 질주 |  |
 | 증강 | `exhaustFragile` | 허약한 틈 |  |
 | 증강 | `igniteLongFlame` | 긴 불꽃 |  |
 | 증강 | `turretWideBlade` | 장검 포탑 |  |
@@ -533,13 +533,13 @@
 | 증강 | `twinCrossGuard` | 교차 방어 |  |
 | 증강 | `ghostWispBarrier` | 유령 장막 |  |
 | 증강 | `healCrisisBoost` | 위기 처방 |  |
-| 증강 | `exhaustSiphonSpeed` | 기력 탈취 | M-SUBJ 무엇이 빨라지는지 없이 이동 속도 아이콘만 있음 "…탈진'을 쓰면 4초 동안 {speed=+20%}" |
+| 증강 | `exhaustSiphonSpeed` | 기력 탈취 |  |
 | 증강 | `giantCrushSlow` | 짓누르는 검압 |  |
 | 증강 | `slamBastion` | 대지 보호막 |  |
 | 증강 | `igniteAshGuard` | 잿빛 보호막 |  |
 | 증강 | `turretWard` | 수호 포탑 |  |
 | 증강 | `healCleansingPulse` | 정화의 파동 |  |
-| 증강 | `reverseMomentum` | 역풍 탄력 | M-SUBJ 무엇이 빨라지는지 없이 이동 속도 아이콘만 있음 "…베기'를 쓰면 2초 동안 {speed=+20%}" |
+| 증강 | `reverseMomentum` | 역풍 탄력 |  |
 | 증강 | `twinLongEdge` | 긴 쌍날 |  |
 | 증강 | `exhaustWideWave` | 넓어지는 탈진 |  |
 | 증강 | `exhaustDullShots` | 무뎌진 탄환 |  |
@@ -587,7 +587,7 @@
 | 증강 | `twinBladeParry` | 쌍검 탄막 베기 |  |
 | 증강 | `twinResonanceWave` | 쌍검 공명진 |  |
 | 증강 | `slamShatterWave` | 지진 쇄도 |  |
-| 증강 | `igniteFireTrail` | 불길의 궤적 | M-SUBJ 무엇이 빨라지는지 없이 이동 속도 아이콘만 있음 "…'점화'가 켜진 동안 {speed=+20%}" |
+| 증강 | `igniteFireTrail` | 불길의 궤적 |  |
 | 증강 | `ignitePyreExecute` | 화장터 |  |
 | 증강 | `ghostSpectralBlades` | 영혼 검진 |  |
 | 증강 | `ghostHauntMark` | 빙의 표식 |  |
@@ -603,7 +603,7 @@
 | 증강 | `exhaustResonanceBreak` | 무력 공명 |  |
 | 증강 | `igniteSolarBlade` | 태양의 검 |  |
 | 증강 | `igniteSupernova` | 초신성 연소 |  |
-| 증강 | `ghostPhantomLord` | 망령 군주 | M-SUBJ 무엇이 빨라지는지 없이 이동 속도 아이콘만 있음 "…{text=무적이 되고} {speed=+40%}" |
+| 증강 | `ghostPhantomLord` | 망령 군주 |  |
 | 증강 | `healImmortalDawn` | 불멸의 여명 |  |
 | 증강 | `healEternalSpring` | 영원한 생명의 샘 |  |
 | 증강 | `exhaustTimeFreeze` | 정지된 세계 |  |
@@ -631,7 +631,7 @@
 | 증강 | `xE02` | 급정거 |  |
 | 증강 | `xR01` | 엇박 쌍검 |  |
 | 증강 | `xR03` | 중심 타격 |  |
-| 증강 | `xD02` | 긴 보폭 | M-SUBJ 무엇이 빨라지는지 없이 이동 속도 아이콘만 있음 "…t='유체화'하는 동안} {speed=+40%}" |
+| 증강 | `xD02` | 긴 보폭 |  |
 | 증강 | `xD03` | 정밀 벼락 |  |
 | 증강 | `xD04` | 가짜의 최후 |  |
 | 증강 | `xF03` | 탈진 고리 |  |
@@ -664,7 +664,7 @@
 | 증강 | `iaidoBlink` | 발도 순간이동 |  |
 | 증강 | `sawTwin` | 톱날 다중 투척 |  |
 | 증강 | `wallBank` | 검벽 반사 강화 |  |
-| 증강 | `wallChase` | 검벽 추격 | M-SUBJ 무엇이 빨라지는지 없이 이동 속도 아이콘만 있음 "… 방향으로} 기본 속도의 {speed=0.35배}" |
+| 증강 | `wallChase` | 검벽 추격 |  |
 | 증강 | `parryDash` | 받아치기 이동 |  |
 | 증강 | `turretLegion` | 무한 포탑 군단 |  |
 | 증강 | `boomerangSwarm` | 부메랑 떼 |  |
@@ -674,7 +674,7 @@
 | 증강 | `highwayDash` | 고속도로 돌진 |  |
 | 증강 | `sawMayhem` | 톱날 대소동 |  |
 | 증강 | `blinkPinball` | 돌격 핀볼 |  |
-| 증강 | `ghostRampage` | 유체화 영혼폭주 | M-SUBJ 무엇이 빨라지는지 없이 이동 속도 아이콘만 있음 "…'유체화' 동안 {speed=1.75배}" |
+| 증강 | `ghostRampage` | 유체화 영혼폭주 |  |
 | 증강 | `judgmentSmite` | 심판의 벼락 |  |
 | 증강 | `endlessFreeze` | 무한 동결 |  |
 | 증강 | `bloodFuelOverdrive` | 피의 연료 폭주 |  |
@@ -747,12 +747,12 @@
 | 증강 | `iaidoCounter` | 반격 발도 |  |
 | 증강 | `iaidoChain` | 일섬 연계 |  |
 | 증강 | `iaidoTimeSlow` | 멈춘 시간 |  |
-| 증강 | `iaidoQuickDraw` | 쾌속 발도 | M-SUBJ 무엇이 빨라지는지 없이 이동 속도 아이콘만 있음 "… 발도 직후 2초 동안 {speed=+25%}" |
+| 증강 | `iaidoQuickDraw` | 쾌속 발도 |  |
 | 증강 | `needleFrostTip` | 서리 바늘 |  |
 | 증강 | `crossWideCut` | 넓은 검흔 |  |
 | 증강 | `parryRecovery` | 방어의 숨결 |  |
 | 증강 | `decoyIronStuffing` | 단단한 솜 |  |
-| 증강 | `decoySwiftEscape` | 도주용 인형 | M-SUBJ 무엇이 빨라지는지 없이 이동 속도 아이콘만 있음 "…5초 동안 {speed=+25%}" |
+| 증강 | `decoySwiftEscape` | 도주용 인형 |  |
 | 증강 | `bloodFuelThickSkin` | 응고된 피 |  |
 | 증강 | `bloodFuelFreshStart` | 첫 수혈 |  |
 | 증강 | `veilMendFinish` | 검막 회생 |  |
@@ -795,7 +795,7 @@
 | 증강 | `sawBleed` | 톱니 출혈 |  |
 | 증강 | `sawPierce` | 관통 회전톱 |  |
 | 증강 | `sawNest` | 톱날 둥지 |  |
-| 증강 | `parryStride` | 받아치기 발걸음 | M-SUBJ 무엇이 빨라지는지 없이 이동 속도 아이콘만 있음 "… {text=1초 동안} {speed=+30%}" |
+| 증강 | `parryStride` | 받아치기 발걸음 |  |
 | 증강 | `ironStance` | 철벽 자세 |  |
 | 증강 | `parryShotReflect` | 투사체 반사 |  |
 | 증강 | `parryExtend` | 이어지는 막기 |  |
@@ -951,11 +951,11 @@
 | 증강 | `execCircle` | 집행 원 |  |
 | 증강 | `timeGarden` | 시간 정원 | I-NOUN 값 없는 아이콘이 '재사용 대기시간' 낱말을 대신함 |
 | 증강 | `kingsMarch` | 검왕의 행진 |  |
-| 증강 | `warBanner` | 전투 깃발 | M-SUBJ 무엇이 빨라지는지 없이 이동 속도 아이콘만 있음 "…mage=+18%} 늘고 {speed=1.2배}" |
+| 증강 | `warBanner` | 전투 깃발 |  |
 | 증강 | `emberBloom` | 잿불 꽃 |  |
 | 증강 | `lifeAnchor` | 생명의 닻 |  |
 | 증강 | `oath` | 불굴의 맹세 |  |
-| 증강 | `secondDawn` | 두 번째 새벽 | M-SUBJ 무엇이 빨라지는지 없이 이동 속도 아이콘만 있음 "… 4초 동안 {speed=1.2배}" |
+| 증강 | `secondDawn` | 두 번째 새벽 |  |
 | 증강 | `rainbowKing` | 일곱 빛의 검왕 |  |
 | 증강 | `timeSplitter` | 시간을 가르는 자 |  |
 | 증강 | `endlessDance` | 끝나지 않는 검무 |  |
@@ -966,8 +966,8 @@
 | 증강 | `chaosConcert` | 혼돈의 합주 |  |
 | 증강 | `skillSlots6` | 여섯 갈래 검술 |  |
 | 증강 | `skillSlots8` | 여덟 갈래 검술 |  |
-| 증강 | `phaseError` | 위상 오차 | M-SUBJ 무엇이 빨라지는지 없이 이동 속도 아이콘만 있음 "…피에 성공하면 2초 동안 {speed=+25%}" |
-| 증강 | `glitchStep` | 글리치 스텝 | M-SUBJ 무엇이 빨라지는지 없이 이동 속도 아이콘만 있음 "…5초 동안 {speed=+20%}" |
+| 증강 | `phaseError` | 위상 오차 |  |
+| 증강 | `glitchStep` | 글리치 스텝 |  |
 | 증강 | `codeEcho` | 잔상 오류 |  |
 | 증강 | `glitchClone` | 오류 복제 |  |
 | 증강 | `frameSkip` | 프레임 스킵 |  |
@@ -1002,7 +1002,7 @@
 | 시너지 | `spinManiac@4` | 회전광 4 |  |
 | 시너지 | `spinManiac@6` | 회전광 6 |  |
 | 시너지 | `spinManiac@9` | 회전광 9 |  |
-| 시너지 | `speedDemon@2` | 폭주족 2 | M-SUBJ 무엇이 빨라지는지 없이 이동 속도 아이콘만 있음 "…{speed=+15%}" |
+| 시너지 | `speedDemon@2` | 폭주족 2 |  |
 | 시너지 | `speedDemon@4` | 폭주족 4 |  |
 | 시너지 | `speedDemon@6` | 폭주족 6 |  |
 | 시너지 | `speedDemon@9` | 폭주족 9 |  |
@@ -1021,7 +1021,7 @@
 | 시너지 | `chronomancer@2` | 시간술사 2 |  |
 | 시너지 | `chronomancer@4` | 시간술사 4 |  |
 | 시너지 | `chronomancer@6` | 시간술사 6 |  |
-| 시너지 | `chronomancer@9` | 시간술사 9 | M-SUBJ 무엇이 빨라지는지 없이 이동 속도 아이콘만 있음 "… 나는 {speed=+30%}" · I-NOUN 값 없는 아이콘이 '재사용 대기시간' 낱말을 대신함 |
+| 시너지 | `chronomancer@9` | 시간술사 9 | I-NOUN 값 없는 아이콘이 '재사용 대기시간' 낱말을 대신함 |
 | 시너지 | `dominator@2` | 지배자 2 |  |
 | 시너지 | `dominator@4` | 지배자 4 |  |
 | 시너지 | `dominator@6` | 지배자 6 |  |
@@ -1038,7 +1038,7 @@
 | 시너지 | `gambler@4` | 도박사 4 |  |
 | 시너지 | `gambler@6` | 도박사 6 |  |
 | 시너지 | `gambler@9` | 도박사 9 |  |
-| 시너지 | `toy@2` | 장난감 2 | M-SUBJ 무엇이 빨라지는지 없이 이동 속도 아이콘만 있음 "…{speed=+10%}" |
+| 시너지 | `toy@2` | 장난감 2 |  |
 | 시너지 | `toy@4` | 장난감 4 |  |
 | 시너지 | `toy@6` | 장난감 6 |  |
 | 시너지 | `toy@9` | 장난감 9 | I-NOUN 값 없는 아이콘이 '재사용 대기시간' 낱말을 대신함 |
@@ -1090,7 +1090,7 @@
 | 성흔 | `unlock_boss_late` | 폭풍과 철갑 |  |
 | 성흔 | `b1_last_stand` | 최후의 보루 | I-NOUN 값 없는 아이콘이 '치명타' 낱말을 대신함 |
 | 성흔 | `unlock_transcendent_power` | 거신과 불굴의 초월 |  |
-| 성흔 | `b2_speed` | 경쾌한 보법 | M-SUBJ 무엇이 빨라지는지 없이 이동 속도 아이콘만 있음 "…{speed=+2.5%}" |
+| 성흔 | `b2_speed` | 경쾌한 보법 |  |
 | 성흔 | `b2_spin` | 가속 손목 |  |
 | 성흔 | `b2_haste` | 신속 순환 |  |
 | 성흔 | `unlock_slot_spell2` | 두 번째 주문 칸 |  |

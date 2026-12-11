@@ -81,12 +81,12 @@ function check(e) {
       if (lineCd && !/^-/.test(val) && /%$/.test(val)) add('M-SIGN', `줄 끝 재사용 대기시간 감소에 '-'가 없음 ${tok}`);
       if (midCd && /^-/.test(val)) add('M-SIGN', `'재사용 대기시간이' 뒤 감소 수치에 '-' ${tok}`);
       if (['slow', 'guard', 'damage_minus', 'shield', 'atk'].includes(id) && signed) add('M-SIGN', `부호 없이 쓰는 토큰에 부호 ${tok}`);
-      if (['crit', 'swordCrit', 'critDmg', 'spin', 'speed', 'len', 'sword', 'damage', 'def'].includes(id) && /%$/.test(val) && !signed && !/~/.test(val) && !/(이|가) $/.test(before.slice(-2)) && /^\s*(늘어|높아|빨라|길어|느려|커|줄어|낮아|짧아)/.test(after)) add('M-SIGN', `증감 수치에 부호가 없음 ${tok}`);
+      if (['crit', 'swordCrit', 'critDmg', 'spin', 'len', 'sword', 'damage', 'def'].includes(id) && /%$/.test(val) && !signed && !/~/.test(val) && !/(이|가) $/.test(before.slice(-2)) && /^\s*(늘어|높아|빨라|길어|느려|커|줄어|낮아|짧아)/.test(after)) add('M-SIGN', `증감 수치에 부호가 없음 ${tok}`);
       if (/^\+.*배$/.test(val)) add('M-SIGN', `배율에 + 부호 ${tok}`);
     }
     if (id === 'speed') {
-      const clause = before.split(/[.,\n]/).pop();
-      if (!/이동/.test(clause.slice(-12))) add('M-SUBJ', `무엇이 빨라지는지 없이 이동 속도 아이콘만 있음 "…${clause.slice(-14)}${tok}"`);
+      if (/이동 속도[가는]? $/.test(before.slice(-8))) add('M-WORD', `아이콘이 이미 '이동 속도'인데 낱말을 또 씀 ${tok}`);
+      if (/^\+/.test(val) && /^\s*빨라/.test(after)) add('M-SIGN', `빨라지는 수치에 + 부호(빼고 쓰거나 곱연산이면 배로) ${tok}`);
     }
   }
   for (const line of d.split('\n')) {
@@ -150,7 +150,7 @@ const live = rows.filter(x => !x.dead);
 if (args.includes('--summary')) {
   console.log(`전체 ${rows.length}, 점검 ${live.length}, 제외(은퇴·선행 스킬 없음) ${rows.length - live.length}`);
   console.log(counts);
-  for (const x of live) if (x.issues.some(i => !/^(I-NOUN|M-SUBJ)/.test(i))) console.log(x.kind, x.id, x.name, '|', x.issues.filter(i => !/^(I-NOUN|M-SUBJ)/.test(i)).join(' / '));
+  for (const x of live) if (x.issues.some(i => !/^(I-NOUN)/.test(i))) console.log(x.kind, x.id, x.name, '|', x.issues.filter(i => !/^(I-NOUN)/.test(i)).join(' / '));
   process.exit(0);
 }
 const esc = s => String(s).replace(/\|/g, '\\|').replace(/\n/g, ' ');
@@ -161,7 +161,7 @@ const md = [
   '',
   `점검 ${live.length}개, 제외 ${rows.length - live.length}개(은퇴했거나 선행 스킬이 게임에 없어 나오지 않는 증강). 코드: ${Object.entries(counts).map(([k, v]) => `${k} ${v}`).join(', ')}.`,
   '',
-  '코드 뜻: IMPL 동작 없음 · L 툴팁 링크 · M 수치 아이콘·마크업 · I-NOUN 값 없는 아이콘이 낱말 자리 · M-SUBJ 이동 속도 주어 없음 · P 문장 규칙. 빈칸은 문제 없음.',
+  '코드 뜻: IMPL 동작 없음 · L 툴팁 링크 · M 수치 아이콘·마크업 · I-NOUN 값 없는 아이콘이 낱말 자리 · M-WORD 아이콘과 같은 낱말 중복 · P 문장 규칙. 빈칸은 문제 없음.',
   '',
   '| 종류 | id | 이름 | 결과 |',
   '|---|---|---|---|',
