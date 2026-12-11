@@ -1,0 +1,202 @@
+[
+ {
+  "id": "bombCourier",
+  "name": "폭탄 배달부",
+  "tier": "prismatic",
+  "power": 15,
+  "target": 25,
+  "gap": -10,
+  "verdict": "weak",
+  "reason": "5초마다 공200%×약2.5명=초당 공1.0(1공/초≈17%), 추적·이동 손실 0.9"
+ },
+ {
+  "id": "scarecrowParty",
+  "name": "허수아비 파티",
+  "tier": "prismatic",
+  "power": 11,
+  "target": 25,
+  "gap": -14,
+  "verdict": "weak",
+  "reason": "스킬 쓸 때 1.5초 유인(가동 약50%) 받는 피해 -15%(×0.6=9), 몰이 이득 +2, 추정"
+ },
+ {
+  "id": "hornetNest",
+  "name": "벌집 건드리기",
+  "tier": "transcendent",
+  "power": 14,
+  "target": 50,
+  "gap": -36,
+  "verdict": "weak",
+  "reason": "벌떼 8틱×공50%×1.5명=공6/5초=초당 1.2, 피격 가동률 70%→0.84×17"
+ },
+ {
+  "id": "giantCactus",
+  "name": "거대 선인장",
+  "tier": "prismatic",
+  "power": 8,
+  "target": 25,
+  "gap": -17,
+  "verdict": "weak",
+  "reason": "선인장 접촉 적마다 2초에 공1.2(75%+출혈45%), 접촉 가동 약40%→초당 0.24(+4), 밀치기 +4 추정"
+ },
+ {
+  "id": "wispEscort",
+  "name": "도깨비불 호위",
+  "tier": "prismatic",
+  "power": 15,
+  "target": 25,
+  "gap": -10,
+  "verdict": "weak",
+  "reason": "재생 2초당 1개×(공125%+화상45%)=초당 0.85×17, 초기 5개 비축은 미미"
+ },
+ {
+  "id": "dragonBreath",
+  "name": "드래곤 브레스",
+  "tier": "prismatic",
+  "power": 21,
+  "target": 25,
+  "gap": -4,
+  "verdict": "weak",
+  "reason": "4초마다 공200%×부채꼴 약2.5명=초당 1.25×17, 방향 빗나감 포함"
+ },
+ {
+  "id": "magicalGirl",
+  "name": "마법소녀 변신",
+  "tier": "prismatic",
+  "power": 6,
+  "target": 25,
+  "gap": -19,
+  "verdict": "weak",
+  "reason": "60초마다 하트 공9(초당 0.15=+2.5), 저체력 5초 무적 생존 +4 추정"
+ },
+ {
+  "id": "iceSlide",
+  "name": "투명 미끄럼틀",
+  "tier": "prismatic",
+  "power": 12,
+  "target": 25,
+  "gap": -13,
+  "verdict": "weak",
+  "reason": "추격 적 4초당 1초 기절(약25%) 받는 피해 -15%(×0.6=9), 딜 보조 +3, 추정"
+ },
+ {
+  "id": "ufoAbduct",
+  "name": "UFO 납치",
+  "tier": "gold",
+  "power": 15,
+  "target": 15,
+  "gap": 0,
+  "verdict": "ok",
+  "reason": "15초마다 일반 적 3마리 즉사=초당 0.2킬, 처치 속도 약 +15% 추정"
+ },
+ {
+  "id": "anvilDrop",
+  "name": "모루 낙하",
+  "tier": "prismatic",
+  "power": 10,
+  "target": 25,
+  "gap": -15,
+  "verdict": "weak",
+  "reason": "기절·속박 발생 초당 약0.2회 가정×공200%×1.5명=초당 0.6×17, 기절원 없으면 0"
+ },
+ {
+  "id": "snowmanRoll",
+  "name": "눈사람 만들기",
+  "tier": "gold",
+  "power": 10,
+  "target": 15,
+  "gap": -5,
+  "verdict": "weak",
+  "reason": "빙결·둔화 가동 50%, 5초마다 굴러 공100%×약6타=초당 1.2×0.5=0.6×17"
+ },
+ {
+  "id": "wormMarch",
+  "name": "지렁이 대행진",
+  "tier": "prismatic",
+  "power": 14,
+  "target": 25,
+  "gap": -11,
+  "verdict": "weak",
+  "reason": "3초마다 공125%×약2명(추격 적이 지나간 자리)=초당 0.83×17"
+ },
+ {
+  "id": "treasureMap",
+  "name": "해적의 보물지도",
+  "tier": "gold",
+  "power": 14,
+  "target": 15,
+  "gap": -1,
+  "verdict": "ok",
+  "reason": "30초마다 레벨 15% 경험치(경험치 약+22%×0.5=11), 회복 +3, 이동 손실 감안"
+ },
+ {
+  "id": "critJackpot",
+  "name": "크리티컬 잭팟",
+  "tier": "prismatic",
+  "power": 29,
+  "target": 25,
+  "gap": 4,
+  "verdict": "ok",
+  "reason": "치명 +25%p(+25), 잭팟 치명의 5%×(5배-2배)=+3.75%(+4), 결정 미미"
+ },
+ {
+  "id": "diceSword",
+  "name": "주사위 검술",
+  "tier": "transcendent",
+  "power": 32,
+  "target": 50,
+  "gap": -18,
+  "verdict": "weak",
+  "reason": "평균 3.5자루×공33%=검 1.16자루, 크기 0.8·궤도 보정 0.8→+92%×0.35"
+ },
+ {
+  "id": "allIn",
+  "name": "올인",
+  "tier": "transcendent",
+  "power": 40,
+  "target": 50,
+  "gap": -10,
+  "verdict": "ok",
+  "reason": "보호막 유지 가동 약90%×피해 +50%=+45, 체력 10%·위험 -5"
+ },
+ {
+  "id": "xpGamble",
+  "name": "경험치 도박",
+  "tier": "silver",
+  "power": 12,
+  "target": 10,
+  "gap": 2,
+  "verdict": "ok",
+  "reason": "기대값 0.5×2+0.5×0.5=1.25배→경험치 +25%×0.5"
+ },
+ {
+  "id": "allOrNothing",
+  "name": "100% 또는 0%",
+  "tier": "transcendent",
+  "power": 13,
+  "target": 50,
+  "gap": -37,
+  "verdict": "weak",
+  "reason": "검 기대값 0.5×2.75+0.5×0=1.375배→검 +37.5%×0.35"
+ },
+ {
+  "id": "damagePiggyBank",
+  "name": "피해량 저금통",
+  "tier": "prismatic",
+  "power": 27,
+  "target": 25,
+  "gap": 2,
+  "verdict": "ok",
+  "reason": "피해 15% 적립→반경260 광역(유효 약2명, 과잉 제외)=+30%, 공800%/10초 상한이 후반에 걸려 -3"
+ },
+ {
+  "id": "randomAugmentTrial",
+  "name": "무작위 증강 체험",
+  "tier": "prismatic",
+  "power": 12,
+  "target": 25,
+  "gap": -13,
+  "verdict": "weak",
+  "reason": "20초 중 5초=가동 25%×초월 50=12.5, 무작위·연계 없음"
+ }
+]

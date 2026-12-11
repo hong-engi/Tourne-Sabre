@@ -1,5 +1,33 @@
 [
  {
+  "id": "bloodFuelBloodBoil",
+  "name": "끓어오르는 피",
+  "tier": "prismatic",
+  "requires": "bloodFuel",
+  "vals": {
+   "markMs": 4000,
+   "maxMarks": 15,
+   "power": 1.5,
+   "radius": 150,
+   "stunMs": 800,
+   "cooldownCut": 0.1
+  },
+  "text": "'피의 연료'가 켜진 동안 직접 피해를 준 적에게 4초 동안 혈액 표식을 남깁니다(최대 15명). [text 피의 연료가 끝나거나 표식이 남은 적이 죽으면] 표식이 터져 주변에 [atk 150%] 피해를 주고 0.8초 동안 기절시킵니다(폭발로는 연쇄되지 않음).\n[cd -10%]"
+ },
+ {
+  "id": "veilOrbitBlades",
+  "name": "호위 검막",
+  "tier": "prismatic",
+  "requires": "bladeVeil",
+  "vals": {
+   "extraBlades": 3,
+   "power": 0.55,
+   "extraMs": 1500,
+   "cooldownCut": 0.1
+  },
+  "text": "'검막'의 지속시간이 1.5초 늘어납니다. 검막이 유지되는 동안 [text 작은 검 3자루가 내 주위를 함께 돌며] 각각 [atk 55%] 피해를 줍니다.\n[cd -10%]"
+ },
+ {
   "id": "veilAutoAegis",
   "name": "자동 검막",
   "tier": "prismatic",
@@ -256,32 +284,5 @@
    "cooldownCut": 0.075
   },
   "text": "'부메랑'이 [text 최대 거리에 닿는 지점에 1초 동안 소용돌이가 남아] 0.2초마다 [atk 25%] 피해를 줍니다.\n[cd -7.5%]"
- },
- {
-  "id": "parryWhiffWave",
-  "name": "받아치기 충격파",
-  "tier": "silver",
-  "requires": "parryStance",
-  "vals": {
-   "power": 0.8,
-   "radius": 200,
-   "perBlock": 0.2,
-   "maxBonus": 1,
-   "cooldownCut": 0.05
-  },
-  "text": "'받아치기'가 끝나면 주변에 [atk 80%] 피해를 줍니다. 추가로 [text 막은 공격마다 충격파 피해가 20% 늘어납니다](최대 +100%).\n[cd -5%]"
- },
- {
-  "id": "headwindReflect",
-  "name": "역풍 반사",
-  "tier": "silver",
-  "requires": "reverse",
-  "vals": {
-   "power": 0.75,
-   "speed": 1.3,
-   "flightMs": 1800,
-   "cooldownCut": 0.05
-  },
-  "text": "'역회전 베기'가 [text 도는 동안 검에 닿은 적 투사체를 되돌려 보내] [atk 75%] 피해를 줍니다.\n[cd -5%]"
  }
 ]

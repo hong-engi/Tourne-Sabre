@@ -1,0 +1,202 @@
+[
+ {
+  "id": "rainbowPrismBlade",
+  "name": "무지개 프리즘 검",
+  "tier": "prismatic",
+  "power": 13,
+  "target": 25,
+  "gap": -12,
+  "verdict": "weak",
+  "reason": "적마다 1.5초에 색 효과 1회: 확정 치명(+공1)·도트 공0.3·감전 공0.25 등 평균 히트당 +약30%→검×0.35=10.5, 둔화·밀치기·회복 +2.5"
+ },
+ {
+  "id": "shadowCloneBlade",
+  "name": "그림자 분신 검",
+  "tier": "gold",
+  "power": 7,
+  "target": 15,
+  "gap": -8,
+  "verdict": "weak",
+  "reason": "스킬 2개로 평균 분신 약1개×공25% 검, 고정 위치 0.8→검 +20%×0.35"
+ },
+ {
+  "id": "rearGuardWings",
+  "name": "후방 방어 날개",
+  "tier": "silver",
+  "power": 4,
+  "target": 10,
+  "gap": -6,
+  "verdict": "weak",
+  "reason": "이동 중(70%) 뒤쪽 적 약1.5명×공30%/1.2초=초당 0.26×17"
+ },
+ {
+  "id": "angleLockSpin",
+  "name": "회전 각도 고정",
+  "tier": "gold",
+  "power": 2,
+  "target": 15,
+  "gap": -13,
+  "verdict": "weak",
+  "reason": "멈춘 동안 회전 손실을 최대 3바퀴만 몰아서 회복, 순이득 거의 없음, 추정"
+ },
+ {
+  "id": "moonBlade",
+  "name": "달의 검",
+  "tier": "prismatic",
+  "power": 12,
+  "target": 25,
+  "gap": -13,
+  "verdict": "weak",
+  "reason": "8초마다 2초 공30%×8틱×유효 3명=초당 0.9, 그동안 검 회전 손실 -0.2→0.7×17"
+ },
+ {
+  "id": "shotAbsorbBlade",
+  "name": "투사체 흡수 검",
+  "tier": "silver",
+  "power": 2,
+  "target": 10,
+  "gap": -8,
+  "verdict": "weak",
+  "reason": "투사체 처리 가동 일부, 평균 길이 +5%→검 +4%×0.35"
+ },
+ {
+  "id": "trinityBlades",
+  "name": "삼위일체 검",
+  "tier": "prismatic",
+  "power": 19,
+  "target": 25,
+  "gap": -6,
+  "verdict": "weak",
+  "reason": "5초마다 큰 삼각형 안 약5명×공100%=초당 1.0(+17), 1초 기절 +2 추정"
+ },
+ {
+  "id": "constellationLink",
+  "name": "별자리 연결",
+  "tier": "prismatic",
+  "power": 15,
+  "target": 25,
+  "gap": -10,
+  "verdict": "weak",
+  "reason": "검 사이 선 접촉 적 약2명×공20%/0.4초=초당 1.0×17, 겹침 손실 0.9"
+ },
+ {
+  "id": "suicideSatellite",
+  "name": "자폭 위성",
+  "tier": "gold",
+  "power": 9,
+  "target": 15,
+  "gap": -6,
+  "verdict": "weak",
+  "reason": "8초마다 공200%×2.5명=초당 0.63(+11), 추가 검 1자루 50% 부재 -3, 최강 적 추적 보스 +1"
+ },
+ {
+  "id": "shieldSatellite",
+  "name": "방패 위성",
+  "tier": "gold",
+  "power": 4,
+  "target": 15,
+  "gap": -11,
+  "verdict": "weak",
+  "reason": "추가 검 1자루 딜 손실 -5, 0.8초마다 투사체 차단 받는 피해 약-15%×0.6=+9, 추정"
+ },
+ {
+  "id": "accelSatellite",
+  "name": "가속 위성",
+  "tier": "prismatic",
+  "power": 10,
+  "target": 25,
+  "gap": -15,
+  "verdict": "weak",
+  "reason": "반대 회전 검 겹침 가동 약75%×회전 +30%→다검 검 +22%×0.45"
+ },
+ {
+  "id": "reverseEdgeBlade",
+  "name": "역날 검",
+  "tier": "silver",
+  "power": 5,
+  "target": 10,
+  "gap": -5,
+  "verdict": "weak",
+  "reason": "안쪽 적중 약45%: 0.45×1.5+0.55×0.85=1.14배→검 +14%×0.35"
+ },
+ {
+  "id": "reverseOrbit",
+  "name": "반전 궤도",
+  "tier": "silver",
+  "power": 5,
+  "target": 10,
+  "gap": -5,
+  "verdict": "weak",
+  "reason": "3초마다 공30%×반경170 약3명=초당 0.3×17"
+ },
+ {
+  "id": "infiniteThrust",
+  "name": "사거리 무한 찌르기",
+  "tier": "prismatic",
+  "power": 13,
+  "target": 25,
+  "gap": -12,
+  "verdict": "weak",
+  "reason": "6초마다 직선 공150%×관통 약3명=초당 0.75×17"
+ },
+ {
+  "id": "bloodSword",
+  "name": "혈검",
+  "tier": "silver",
+  "power": 8,
+  "target": 10,
+  "gap": -2,
+  "verdict": "ok",
+  "reason": "피격 뒤 한 바퀴 가동 약50%: 길이 +25%(검 +20%)·출혈 히트당 +공0.26→검 +23%×0.35"
+ },
+ {
+  "id": "contactCounterBlade",
+  "name": "충돌 반사 검",
+  "tier": "silver",
+  "power": 4,
+  "target": 10,
+  "gap": -6,
+  "verdict": "weak",
+  "reason": "충돌 2초마다 공25%×3=0.75, 가동 60%→초당 0.22×17"
+ },
+ {
+  "id": "windupClockBlade",
+  "name": "기계식 태엽 검",
+  "tier": "silver",
+  "power": 4,
+  "target": 10,
+  "gap": -6,
+  "verdict": "weak",
+  "reason": "15초당 5초×+50%-3초×30%=+1.6초분=회전 +10.7%×0.35"
+ },
+ {
+  "id": "magneticSword",
+  "name": "자성 검",
+  "tier": "gold",
+  "power": 6,
+  "target": 15,
+  "gap": -9,
+  "verdict": "weak",
+  "reason": "맞은 적이 일반 적 2명 끌어당겨 검·광역 적중 증가 약+6%, 추정"
+ },
+ {
+  "id": "sonicSword",
+  "name": "음향 검",
+  "tier": "silver",
+  "power": 3,
+  "target": 10,
+  "gap": -7,
+  "verdict": "weak",
+  "reason": "5바퀴(10초)마다 공50%×약4명=초당 0.2×17"
+ },
+ {
+  "id": "spinBoomerang",
+  "name": "회전 부메랑",
+  "tier": "gold",
+  "power": 8,
+  "target": 15,
+  "gap": -7,
+  "verdict": "weak",
+  "reason": "4바퀴(8초)마다 왕복 공75%×2×약2.5명=초당 0.47×17"
+ }
+]

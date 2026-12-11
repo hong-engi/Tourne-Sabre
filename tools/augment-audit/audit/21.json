@@ -1,0 +1,202 @@
+[
+ {
+  "id": "hitAccel",
+  "name": "피격 가속",
+  "tier": "silver",
+  "power": 4,
+  "target": 10,
+  "gap": -6,
+  "verdict": "weak",
+  "reason": "피격 뒤 2초 가동률 30% 추정: 회전 15%×0.35(+5.3)+이속 15%×0.5(+7.5)=12.8×0.3=+4"
+ },
+ {
+  "id": "vitalSplit",
+  "name": "피를 나눈 검",
+  "tier": "prismatic",
+  "power": 32,
+  "target": 25,
+  "gap": 7,
+  "verdict": "strong",
+  "reason": "검 +2자루(겹침 감안 검 피해 +150%)×0.35=+52, 출혈 1/3×40%=검 +13%×0.35(+5), 최대 체력 -50%×0.5=-25"
+ },
+ {
+  "id": "shieldDump",
+  "name": "보호막 몰빵",
+  "tier": "transcendent",
+  "power": 20,
+  "target": 50,
+  "gap": -30,
+  "verdict": "weak",
+  "reason": "최대 체력 -50%(-25), 5초마다 25% 보호막 재충전≈체력 +25%(+12)·받는 피해 약 -55%×0.6(+33) 추정"
+ },
+ {
+  "id": "skillEchoMark",
+  "name": "스킬 궤적 저장",
+  "tier": "prismatic",
+  "power": 13,
+  "target": 25,
+  "gap": -12,
+  "verdict": "weak",
+  "reason": "공격 스킬 전부 30% 반복: 0.55×30%=16.5, 5초 뒤 같은 자리라 적중 80% 추정→+13"
+ },
+ {
+  "id": "spellSwapper",
+  "name": "실시간 교체",
+  "tier": "gold",
+  "power": 3,
+  "target": 15,
+  "gap": -12,
+  "verdict": "weak",
+  "reason": "30초마다 무료 주문 1회: 주문 0.10×(쿨 12초/30초=0.4)=4, 무작위라 쓸모 70%→+3"
+ },
+ {
+  "id": "bossTransform",
+  "name": "보스 변신",
+  "tier": "prismatic",
+  "power": 37,
+  "target": 25,
+  "gap": 12,
+  "verdict": "strong",
+  "reason": "가동률 8/20=0.4: 피해 +75%×0.4=+30, 검 길이 2배(검 적중 +50%)×0.35×0.4=+7"
+ },
+ {
+  "id": "ringMiniGame",
+  "name": "미니 게임",
+  "tier": "prismatic",
+  "power": 9,
+  "target": 25,
+  "gap": -16,
+  "verdict": "weak",
+  "reason": "25초마다 전 스킬·주문 남은 쿨 초기화(평균 0.5회 추가 시전, 25초당 2.5회 대비 +20%)×0.65×성공 70%=+9"
+ },
+ {
+  "id": "enemyShrinker",
+  "name": "적 축소기",
+  "tier": "prismatic",
+  "power": 14,
+  "target": 25,
+  "gap": -11,
+  "verdict": "weak",
+  "reason": "받는 피해 +5%/초(최대 25%), 일반 적 수명 짧아 평균 +12%, 축소 적 충돌 처치 +2 추정"
+ },
+ {
+  "id": "buffRoulette",
+  "name": "랜덤 버프 룰렛",
+  "tier": "prismatic",
+  "power": 10,
+  "target": 25,
+  "gap": -15,
+  "verdict": "weak",
+  "reason": "효과별 가동률 12.5%: 피해 25%(+3.1)+회전 25%×0.35(+1.1)+이속 25%×0.5(+1.6)+무적 2.5/40초(6%)×0.6 이상(+4)"
+ },
+ {
+  "id": "miniMe",
+  "name": "미니 나",
+  "tier": "prismatic",
+  "power": 10,
+  "target": 25,
+  "gap": -15,
+  "verdict": "weak",
+  "reason": "분신 검 40% 피해, 크기 0.4로 적중 60% 추정: 0.35×0.4×0.6=+8.4, 상시 추가 판정 보정 +10"
+ },
+ {
+  "id": "invertedControls",
+  "name": "거꾸로 조작",
+  "tier": "transcendent",
+  "power": 120,
+  "target": 50,
+  "gap": 70,
+  "verdict": "strong",
+  "reason": "피해 2배(+100)×쿨감 30%(+43%×0.65=+28)=2.56배, 조작 반전 손실 ×0.85 추정→+118"
+ },
+ {
+  "id": "bloodLottery",
+  "name": "피의 복권",
+  "tier": "silver",
+  "power": 9,
+  "target": 10,
+  "gap": -1,
+  "verdict": "ok",
+  "reason": "처치 1.5/초×1.5%=44초마다: 무적 3초(7%)×0.6(+4), 체력 50% 회복(+3), 경험치(+2) 추정"
+ },
+ {
+  "id": "skillCopier",
+  "name": "스킬 복사기",
+  "tier": "gold",
+  "power": 8,
+  "target": 15,
+  "gap": -7,
+  "verdict": "weak",
+  "reason": "15초마다 마지막 스킬 50% 1회: 스킬 0.30×(0.5/1.5회)=+10, 반대편 위치 적중 80%→+8"
+ },
+ {
+  "id": "fateCoin",
+  "name": "운명의 동전",
+  "tier": "gold",
+  "power": 8,
+  "target": 15,
+  "gap": -7,
+  "verdict": "weak",
+  "reason": "앞면 50%×5/10초=25% 가동률×피해 25%=+6.3, 뒷면 보호막 10%(+2)"
+ },
+ {
+  "id": "goblinClub",
+  "name": "도깨비 방망이",
+  "tier": "gold",
+  "power": 5,
+  "target": 15,
+  "gap": -10,
+  "verdict": "weak",
+  "reason": "밀치기 2배·기절 0.3초(적마다 2초) 방어 효과 추정 +7, 검 범위 밖으로 밀려 적중 손실 -2"
+ },
+ {
+  "id": "shadowLegion",
+  "name": "그림자 군단",
+  "tier": "gold",
+  "power": 8,
+  "target": 15,
+  "gap": -7,
+  "verdict": "weak",
+  "reason": "정예 처치 평균 3마리: 3×5초×40%×2.5명=15atk/30초=0.5atk/s÷5atk/s(전체 가정)=+10, 고정 위치 80%→+8"
+ },
+ {
+  "id": "catSpirit",
+  "name": "고양이 소환",
+  "tier": "silver",
+  "power": 7,
+  "target": 10,
+  "gap": -3,
+  "verdict": "weak",
+  "reason": "3초마다 (30%+출혈 22.5%)×2명=1.05atk→0.35atk/s÷5atk/s(전체 가정)=+7"
+ },
+ {
+  "id": "endlessTrail",
+  "name": "무한 궤적",
+  "tier": "prismatic",
+  "power": 14,
+  "target": 25,
+  "gap": -11,
+  "verdict": "weak",
+  "reason": "잔상에 닿는 적 초당 2.5명×28%=0.7atk/s÷5atk/s(전체 가정)=+14"
+ },
+ {
+  "id": "chaosBlade",
+  "name": "혼돈의 검",
+  "tier": "prismatic",
+  "power": 11,
+  "target": 25,
+  "gap": -14,
+  "verdict": "weak",
+  "reason": "가동률 0.6×4개 평균(길이 +10.5, 50% 검 +17.5, 회전 +12.3, 검 확정 치명 +35)/4=18.8→+11"
+ },
+ {
+  "id": "energyDrink",
+  "name": "에너지 드링크",
+  "tier": "silver",
+  "power": 4,
+  "target": 10,
+  "gap": -6,
+  "verdict": "weak",
+  "reason": "20초마다 5초, 줍기 80%→가동률 20%: 회전 25%×0.35(+8.8)+이속 25%×0.5(+12.5)=21×0.2=+4"
+ }
+]

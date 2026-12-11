@@ -1,5 +1,38 @@
 [
  {
+  "id": "comboCrossNeedle",
+  "name": "교차 바늘 사출",
+  "tier": "silver",
+  "requires": [
+   "crossScar",
+   "needleRain"
+  ],
+  "vals": {
+   "count": 4,
+   "power": 0.25,
+   "len": 300,
+   "width": 36
+  },
+  "text": "십자참의 [text 교차점에서 사방으로 바늘 4개가 뿜어져 나가] 각각 [atk 25%] 피해를 줍니다."
+ },
+ {
+  "id": "crossNeedleBurst",
+  "name": "바늘 교차",
+  "tier": "prismatic",
+  "requires": [
+   "crossScar",
+   "needleRain"
+  ],
+  "vals": {
+   "count": 4,
+   "power": 0.6,
+   "len": 340,
+   "width": 44,
+   "cooldownCut": 0.1
+  },
+  "text": "'십자참' [text 교차점에서 작은 검 4개가 날아가] 각각 [atk 60%] 피해를 줍니다. '바늘비' 증강의 피해·길이 보너스도 받으며, 십자참의 재사용 대기시간이 [cd 10%] 감소합니다."
+ },
+ {
   "id": "comboBlinkSlam",
   "name": "돌격 강하",
   "tier": "gold",
@@ -246,28 +279,5 @@
    "intervalMs": 1000
   },
   "text": "1초 안에 [text 서로 다른 적 5명을 베면] 대기시간이 가장 많이 남은 스킬의 남은 시간이 [cd 0.5초] 줄어듭니다(1초마다)."
- },
- {
-  "id": "shards",
-  "name": "반짝이는 파편",
-  "tier": "gold",
-  "requires": null,
-  "vals": {
-   "targets": 2,
-   "power": 0.4,
-   "range": 320
-  },
-  "text": "적 투사체가 검이나 '검벽'에 닿으면 [text 가까운 적 2명에게] [atk 40%] 피해를 줍니다(투사체당 한 번). 파편이 생겨도 투사체는 계속 날아갑니다."
- },
- {
-  "id": "echoArt",
-  "name": "메아리 검술",
-  "tier": "prismatic",
-  "requires": null,
-  "vals": {
-   "intervalMs": 8000,
-   "power": 0.23
-  },
-  "text": "8초마다, [text 다음에 쓰는 공격 스킬이 0.6초 뒤] 같은 자리에서 23% 위력으로 한 번 더 터집니다."
  }
 ]

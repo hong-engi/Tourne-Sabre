@@ -1,0 +1,202 @@
+[
+ {
+  "id": "comboMaster",
+  "name": "콤보 마스터",
+  "tier": "gold",
+  "power": 8,
+  "target": 15,
+  "gap": -7,
+  "verdict": "weak",
+  "reason": "검·스킬·주문 동시 적중 가동 40%, 2초마다 110%×3명→0.66타/초÷8.6=+8"
+ },
+ {
+  "id": "exposeWeakness",
+  "name": "약점 노출",
+  "tier": "silver",
+  "power": 4,
+  "target": 10,
+  "gap": -6,
+  "verdict": "weak",
+  "reason": "첫 피해 후 3초 +7.5%, 일반 적 피해 약 60%가 창 안→+4.5"
+ },
+ {
+  "id": "critChainBlast",
+  "name": "연쇄 치명 폭발",
+  "tier": "gold",
+  "power": 16,
+  "target": 15,
+  "gap": 1,
+  "verdict": "ok",
+  "reason": "전체 치명 +15%p=+15, 치명 처치 폭발 20%×약1.2회×2명=+1"
+ },
+ {
+  "id": "quantumStrike",
+  "name": "양자 타격",
+  "tier": "transcendent",
+  "power": 16,
+  "target": 50,
+  "gap": -34,
+  "verdict": "weak",
+  "reason": "검 적중 63%×2=+26%×(검+스킬 검 0.45)=+12, 적중 효과 2회 발동 +4"
+ },
+ {
+  "id": "soulFlame",
+  "name": "영혼의 불꽃",
+  "tier": "gold",
+  "power": 8,
+  "target": 15,
+  "gap": -7,
+  "verdict": "weak",
+  "reason": "처치 초당 1회 가정 (45%+화상60%)=1.05타, 과잉피해 0.6→0.63타/초÷8.6=+7~8"
+ },
+ {
+  "id": "killChain",
+  "name": "처치 연쇄 반응",
+  "tier": "prismatic",
+  "power": 12,
+  "target": 25,
+  "gap": -13,
+  "verdict": "weak",
+  "reason": "1초 3처치 가동 30%, 1.5초마다 150%×5명, 과잉피해 0.6→0.9타/초÷8.6=+10, 정리력 +2"
+ },
+ {
+  "id": "battleHunger",
+  "name": "전투의 굶주림",
+  "tier": "silver",
+  "power": 1,
+  "target": 10,
+  "gap": -9,
+  "verdict": "weak",
+  "reason": "웨이브에선 거의 발동 안 함, 보스전 3초마다 1타 +25%→+1"
+ },
+ {
+  "id": "elitePredator",
+  "name": "정예 포식자",
+  "tier": "gold",
+  "power": 6,
+  "target": 15,
+  "gap": -9,
+  "verdict": "weak",
+  "reason": "정예 약 40초마다 스킬 쿨 초기화(남은 쿨 평균 4초)→쿨감 약10%(+11%×0.55=+6), 회복 소폭"
+ },
+ {
+  "id": "bossLoot",
+  "name": "보스 전리품",
+  "tier": "gold",
+  "power": 5,
+  "target": 15,
+  "gap": -10,
+  "verdict": "weak",
+  "reason": "보스당 경험치 240·회복 20%, 판 경험치 약 +10% 가정→×0.5=+5(추정)"
+ },
+ {
+  "id": "isolation",
+  "name": "고립 유도",
+  "tier": "silver",
+  "power": 9,
+  "target": 10,
+  "gap": -1,
+  "verdict": "ok",
+  "reason": "보스 피해 평균 +22%(소환 보스 누적·비소환 +30%)×0.4=+9"
+ },
+ {
+  "id": "corpseFrost",
+  "name": "시체 빙결",
+  "tier": "silver",
+  "power": 3,
+  "target": 10,
+  "gap": -7,
+  "verdict": "weak",
+  "reason": "처치 자리 둔화 장판, 받는 피해 -5% 추정×0.6=+3"
+ },
+ {
+  "id": "preyMark",
+  "name": "사냥감 표식",
+  "tier": "gold",
+  "power": 6,
+  "target": 15,
+  "gap": -9,
+  "verdict": "weak",
+  "reason": "10초당 처치 약 10명 중 1명 경험치 2배→경험치 +10%×0.5=+5, 회복 +1"
+ },
+ {
+  "id": "chainCollision",
+  "name": "충돌 연쇄",
+  "tier": "gold",
+  "power": 8,
+  "target": 15,
+  "gap": -7,
+  "verdict": "weak",
+  "reason": "밀친 적 충돌 기절 0.5초(1.5초 간격), 받는 피해 -12% 추정×0.6=+7, 공격 편의 +1"
+ },
+ {
+  "id": "emberSpread",
+  "name": "불씨 전이",
+  "tier": "gold",
+  "power": 3,
+  "target": 15,
+  "gap": -12,
+  "verdict": "weak",
+  "reason": "화상 원천 1개 가정(화상 몫 약 8%), 전이 35%×1~2명→+3(원천 없으면 0)"
+ },
+ {
+  "id": "endlessHunt",
+  "name": "끝없는 사냥",
+  "tier": "gold",
+  "power": 5,
+  "target": 15,
+  "gap": -10,
+  "verdict": "weak",
+  "reason": "지속형 스킬 지속 평균 +1초/5초=+20%, 지속형 몫 약 0.27→+5"
+ },
+ {
+  "id": "endlessCombo",
+  "name": "무한 콤보",
+  "tier": "gold",
+  "power": 10,
+  "target": 15,
+  "gap": -5,
+  "verdict": "weak",
+  "reason": "검 초당 3타→약 10초마다 8방향 200%×1명, 과잉피해 0.6→웨이브 +12, 보스전 소폭→+10"
+ },
+ {
+  "id": "stackBlast",
+  "name": "중첩 폭발",
+  "tier": "gold",
+  "power": 4,
+  "target": 15,
+  "gap": -11,
+  "verdict": "weak",
+  "reason": "상태 이상 2종 걸린 적 지속 피해 틱 2배, 지속 피해 몫 10%×가동 50%=+5, 빌드 의존→+4"
+ },
+ {
+  "id": "sustainedFire",
+  "name": "지속 화력",
+  "tier": "silver",
+  "power": 10,
+  "target": 10,
+  "gap": 0,
+  "verdict": "ok",
+  "reason": "보스전 평균 +25%×0.4=+10"
+ },
+ {
+  "id": "chainKnock",
+  "name": "연쇄 넉백",
+  "tier": "prismatic",
+  "power": 15,
+  "target": 25,
+  "gap": -10,
+  "verdict": "weak",
+  "reason": "검 초당 3타 중 충돌 40%×연쇄 1.5명×80%=1.44타/초÷8.6=+17, 과잉피해 감안 +14, 제어 +1"
+ },
+ {
+  "id": "collapse",
+  "name": "중심 붕괴",
+  "tier": "prismatic",
+  "power": 12,
+  "target": 25,
+  "gap": -13,
+  "verdict": "weak",
+  "reason": "웨이브 가동 70%로 약 3.5초마다 100%×4명=1.14타/초÷8.6=+13, 과잉피해 0.7→+9, 모으기 제어 +3"
+ }
+]

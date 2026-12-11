@@ -1,0 +1,202 @@
+[
+ {
+  "id": "counterWindow",
+  "name": "역습의 기회",
+  "tier": "silver",
+  "power": 10,
+  "target": 10,
+  "gap": 0,
+  "verdict": "ok",
+  "reason": "보스 큰 기술 뒤 3초 +100%, 보스전 가동 약 25%→+25%×0.4=+10"
+ },
+ {
+  "id": "overhealShield",
+  "name": "초과 회복 저장",
+  "tier": "gold",
+  "power": 3,
+  "target": 15,
+  "gap": -12,
+  "verdict": "weak",
+  "reason": "가득 찬 체력 회복분 40% 보호막, 평균 약 4% 흡수→받는 피해 -4%×0.6=+2~3(추정)"
+ },
+ {
+  "id": "shieldRetort",
+  "name": "깨진 보호막 반격",
+  "tier": "gold",
+  "power": 2,
+  "target": 15,
+  "gap": -13,
+  "verdict": "weak",
+  "reason": "보호막 원천 필요, 15초마다 약 100%×3명=0.2타/초÷8.6=+2"
+ },
+ {
+  "id": "damageSpread",
+  "name": "피해 분산",
+  "tier": "gold",
+  "power": 3,
+  "target": 15,
+  "gap": -12,
+  "verdict": "weak",
+  "reason": "큰 한 방 분산(총량 같음), 생존 추정 받는 피해 -5%×0.6=+3"
+ },
+ {
+  "id": "bloodShield",
+  "name": "피의 방패",
+  "tier": "silver",
+  "power": 2,
+  "target": 10,
+  "gap": -8,
+  "verdict": "weak",
+  "reason": "체력 50% 이하 18초마다 보호막 7.5%→최대 체력 약 +4%×0.5=+2"
+ },
+ {
+  "id": "guardianAura",
+  "name": "수호의 기운",
+  "tier": "gold",
+  "power": 9,
+  "target": 15,
+  "gap": -6,
+  "verdict": "weak",
+  "reason": "15초마다 공격 1회 무효, 받는 피해 약 -15% 추정×0.6=+9"
+ },
+ {
+  "id": "quickAid",
+  "name": "신속 응급처치",
+  "tier": "gold",
+  "power": 8,
+  "target": 15,
+  "gap": -7,
+  "verdict": "weak",
+  "reason": "피격 후 2초 내 처치 확률 웨이브 80%·보스전 낮음, 피해 약 13% 회복≈받는 피해 -13%×0.6=+8"
+ },
+ {
+  "id": "healReflect",
+  "name": "회복 반사",
+  "tier": "prismatic",
+  "power": 12,
+  "target": 25,
+  "gap": -13,
+  "verdict": "weak",
+  "reason": "회복 약 6초마다 1회 가정, 적당 상한 150%×4명→1타/초÷8.6=+12(회복 빈도 의존, 추정)"
+ },
+ {
+  "id": "nearMiss",
+  "name": "전투 회피",
+  "tier": "silver",
+  "power": 2,
+  "target": 10,
+  "gap": -8,
+  "verdict": "weak",
+  "reason": "투사체 스침 가동 약 15%×이동 +30%=+4.5%×0.5=+2"
+ },
+ {
+  "id": "collisionRebound",
+  "name": "충돌 반발",
+  "tier": "silver",
+  "power": 8,
+  "target": 10,
+  "gap": -2,
+  "verdict": "ok",
+  "reason": "충돌 피해(받는 피해의 약 50%) 30% 방어→-15%×0.6=+9, 밀쳐 사거리 이탈 -1"
+ },
+ {
+  "id": "ghostStep",
+  "name": "유령 발걸음",
+  "tier": "silver",
+  "power": 4,
+  "target": 10,
+  "gap": -6,
+  "verdict": "weak",
+  "reason": "10초 중 1.5초 충돌 무시(가동 15%), 충돌 피해 몫 50%→받는 피해 -7.5%×0.6=+4.5"
+ },
+ {
+  "id": "sharpTurn",
+  "name": "급선회",
+  "tier": "silver",
+  "power": 3,
+  "target": 10,
+  "gap": -7,
+  "verdict": "weak",
+  "reason": "방향 전환 약 3초마다 0.4초 +50%(가동 13%)→이동 +6.5%×0.5=+3"
+ },
+ {
+  "id": "miniShield",
+  "name": "미니 방패",
+  "tier": "silver",
+  "power": 4,
+  "target": 10,
+  "gap": -6,
+  "verdict": "weak",
+  "reason": "투사체 약 절반 막음 가정, 투사체 피해 몫 40%→받는 피해 -8%×0.6=+5, 작은 판정 감안 +4"
+ },
+ {
+  "id": "shotBurst",
+  "name": "투사체 폭발",
+  "tier": "silver",
+  "power": 3,
+  "target": 10,
+  "gap": -7,
+  "verdict": "weak",
+  "reason": "투사체 지우기 초당 약 0.5회 가정×30%×2명=0.3타/초÷8.6=+3"
+ },
+ {
+  "id": "skillAmp",
+  "name": "마력 증폭",
+  "tier": "silver",
+  "power": 4,
+  "target": 10,
+  "gap": -6,
+  "verdict": "weak",
+  "reason": "스킬 시전 절반이 +15%→스킬 +7.5%×0.55=+4"
+ },
+ {
+  "id": "skillEcho",
+  "name": "스킬 반향",
+  "tier": "gold",
+  "power": 5,
+  "target": 15,
+  "gap": -10,
+  "verdict": "weak",
+  "reason": "15%×0.6배 메아리=스킬 +9%×0.55=+5"
+ },
+ {
+  "id": "singleFocus",
+  "name": "단일 스킬 집중",
+  "tier": "prismatic",
+  "power": -14,
+  "target": 25,
+  "gap": -39,
+  "verdict": "weak",
+  "reason": "스킬 2개 기준 1개(0.275) 잃고 남은 스킬 0.275×1.3×쿨감13%(1.15)=0.41→총 -14(스킬 4개면 +7)"
+ },
+ {
+  "id": "energyRelease",
+  "name": "에너지 방출",
+  "tier": "prismatic",
+  "power": 7,
+  "target": 25,
+  "gap": -18,
+  "verdict": "weak",
+  "reason": "스킬 약 3초마다 1회→12초마다 8방향 60%×1.5명=7.2타→0.6타/초÷8.6=+7"
+ },
+ {
+  "id": "savedMana",
+  "name": "저축된 마나",
+  "tier": "silver",
+  "power": 24,
+  "target": 10,
+  "gap": 14,
+  "verdict": "strong",
+  "reason": "18초 중 12초 모든 피해 1.5배, 6초 스킬 잠금(쿨은 돌아 스킬 손실 약 20%)→검·주문 0.45×1.33+스킬 0.55×0.8×1.5=1.26→+26, 지속형 스킬 손해 감안 +24"
+ },
+ {
+  "id": "levelShock",
+  "name": "레벨업 충격파",
+  "tier": "silver",
+  "power": 1,
+  "target": 10,
+  "gap": -9,
+  "verdict": "weak",
+  "reason": "레벨업(약 30~40초마다)마다 3초 기둥 밀치기·기절, 제어 추정 +1"
+ }
+]

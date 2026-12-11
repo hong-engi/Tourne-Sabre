@@ -1,5 +1,29 @@
 [
  {
+  "id": "veilThickLayer",
+  "name": "두꺼운 검막",
+  "tier": "silver",
+  "requires": "bladeVeil",
+  "vals": {
+   "extraMs": 1500,
+   "bonusShield": 0.08,
+   "cooldownCut": 0.05
+  },
+  "text": "'검막'의 [text 지속시간이 1.5초 늘어나고], 검막을 쓰면 [shield 8%]를 추가로 얻습니다. 검막의 재사용 대기시간이 [cd 5%] 감소합니다."
+ },
+ {
+  "id": "veilSwiftOrbit",
+  "name": "경쾌한 검막",
+  "tier": "silver",
+  "requires": "bladeVeil",
+  "vals": {
+   "spin": 0.2,
+   "speed": 0.15,
+   "cooldownCut": 0.05
+  },
+  "text": "'검막'이 유지되는 동안 검이 [spin +20%] 더 빨리 돌고 [speed +15%] 빨라집니다. 검막의 재사용 대기시간이 [cd 5%] 감소합니다."
+ },
+ {
   "id": "veilLongBlade",
   "name": "검막 연장",
   "tier": "silver",
@@ -262,33 +286,5 @@
    "cooldownCut": 0.1
   },
   "text": "피해를 받아 체력이 [text 35% 이하로 떨어지면] 재사용 대기시간과 별개로 '피의 연료'가 4초 동안 자동 발동합니다(25초마다). 피의 연료가 켜진 동안 모든 스킬의 재사용 대기시간 회복 속도가 1.35배가 됩니다.\n[cd -10%]"
- },
- {
-  "id": "bloodFuelBloodBoil",
-  "name": "끓어오르는 피",
-  "tier": "prismatic",
-  "requires": "bloodFuel",
-  "vals": {
-   "markMs": 4000,
-   "maxMarks": 15,
-   "power": 1.5,
-   "radius": 150,
-   "stunMs": 800,
-   "cooldownCut": 0.1
-  },
-  "text": "'피의 연료'가 켜진 동안 직접 피해를 준 적에게 4초 동안 혈액 표식을 남깁니다(최대 15명). [text 피의 연료가 끝나거나 표식이 남은 적이 죽으면] 표식이 터져 주변에 [atk 150%] 피해를 주고 0.8초 동안 기절시킵니다(폭발로는 연쇄되지 않음).\n[cd -10%]"
- },
- {
-  "id": "veilOrbitBlades",
-  "name": "호위 검막",
-  "tier": "prismatic",
-  "requires": "bladeVeil",
-  "vals": {
-   "extraBlades": 3,
-   "power": 0.55,
-   "extraMs": 1500,
-   "cooldownCut": 0.1
-  },
-  "text": "'검막'의 지속시간이 1.5초 늘어납니다. 검막이 유지되는 동안 [text 작은 검 3자루가 내 주위를 함께 돌며] 각각 [atk 55%] 피해를 줍니다.\n[cd -10%]"
  }
 ]

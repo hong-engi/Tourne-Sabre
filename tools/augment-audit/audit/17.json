@@ -1,0 +1,202 @@
+[
+ {
+  "id": "skillRoulette",
+  "name": "스킬 룰렛",
+  "tier": "transcendent",
+  "power": 14,
+  "target": 50,
+  "gap": -36,
+  "verdict": "weak",
+  "reason": "10초마다 무작위 스킬 2개=제 쿨 대비 약60% 시전×스킬당 초당 공0.7→초당 0.84×17, 연계 없음"
+ },
+ {
+  "id": "oneShotDuel",
+  "name": "한 방 승부",
+  "tier": "transcendent",
+  "power": 48,
+  "target": 50,
+  "gap": -2,
+  "verdict": "ok",
+  "reason": "검이 일반 적 즉사: 일반 적 상대 검(0.35×0.75)이 약3배→+52, 체력 15%(방어막 3개) 위험 -5"
+ },
+ {
+  "id": "bossRush",
+  "name": "보스 러시",
+  "tier": "transcendent",
+  "power": 35,
+  "target": 50,
+  "gap": -15,
+  "verdict": "weak",
+  "reason": "골드+ 증강 최대 4회(4×15, 중후반 획득 ×0.7≈42), 일반 적 절반으로 경험치 -15%(-7), 위험 추정"
+ },
+ {
+  "id": "bloodAltar",
+  "name": "피의 제단",
+  "tier": "transcendent",
+  "power": 42,
+  "target": 50,
+  "gap": -8,
+  "verdict": "ok",
+  "reason": "모든 피해 +50, 매초 체력 2% 소모(처치 회복으로 일부 상쇄) 생존 비용 -8 추정"
+ },
+ {
+  "id": "collectorDream",
+  "name": "수집가의 꿈",
+  "tier": "transcendent",
+  "power": 40,
+  "target": 50,
+  "gap": -10,
+  "verdict": "ok",
+  "reason": "최대 20종: 피해 +30 + 회전 30%×0.35(+10.5) + 이동 20%×0.5(+10)=50, 10픽에 채움→평균 0.8"
+ },
+ {
+  "id": "rapierForm",
+  "name": "레이피어 변환",
+  "tier": "silver",
+  "power": 4,
+  "target": 10,
+  "gap": -6,
+  "verdict": "weak",
+  "reason": "길이 +15%(검 피해 약+12%×0.35=+4), 검 치명 +5%p(+1.75), 폭 -30%(-2)"
+ },
+ {
+  "id": "whipBlade",
+  "name": "채찍 검",
+  "tier": "gold",
+  "power": 3,
+  "target": 15,
+  "gap": -12,
+  "verdict": "weak",
+  "reason": "60도 꺾기 가동 약40%: 길이 +20%(검 +16%)·끝 피해 +15%(끝 적중 40%)→검 +8%×0.35"
+ },
+ {
+  "id": "nunchuckSpin",
+  "name": "쌍절곤 회전",
+  "tier": "gold",
+  "power": 9,
+  "target": 15,
+  "gap": -6,
+  "verdict": "weak",
+  "reason": "공20%×2배 속도=검 0.4자루, 크기 0.5로 적중 0.6배→+24%×0.35=8.4"
+ },
+ {
+  "id": "fanSpread",
+  "name": "부채꼴 산개",
+  "tier": "prismatic",
+  "power": 14,
+  "target": 25,
+  "gap": -11,
+  "verdict": "weak",
+  "reason": "추가 검 2~3자루 기준 연속 적중 평균 1.15~1.4배→다검 검 피해 +30%×0.45"
+ },
+ {
+  "id": "shurikenForm",
+  "name": "수리검 화신",
+  "tier": "prismatic",
+  "power": 10,
+  "target": 25,
+  "gap": -15,
+  "verdict": "weak",
+  "reason": "추가 검이 통과당 0.25초 틱(1~2틱×공40%)으로 추가 검 피해 약1.5배, 추가 검 몫 0.15→+7.5, 추정"
+ },
+ {
+  "id": "crossHolyBlades",
+  "name": "십자가 성검",
+  "tier": "prismatic",
+  "power": 21,
+  "target": 25,
+  "gap": -4,
+  "verdict": "weak",
+  "reason": "4자루×공25%=검 1자루, 길이 0.5배로 적중 0.6배→+60%×0.35"
+ },
+ {
+  "id": "pendulumArc",
+  "name": "시계추 진자",
+  "tier": "gold",
+  "power": 13,
+  "target": 15,
+  "gap": -2,
+  "verdict": "ok",
+  "reason": "앞 180도를 1.25배로 왕복=앞쪽 적 적중 2.5배, 뒤쪽 0→순 약+40%×0.35"
+ },
+ {
+  "id": "spiralDrill",
+  "name": "나선 드릴",
+  "tier": "transcendent",
+  "power": 8,
+  "target": 50,
+  "gap": -42,
+  "verdict": "weak",
+  "reason": "직진 가동 40%: 접촉 적 초당 공1.2(보스 단일 대상 2.4배), 무리 상대는 회전과 비슷→추정"
+ },
+ {
+  "id": "elasticHinge",
+  "name": "변칙 공명",
+  "tier": "gold",
+  "power": 6,
+  "target": 15,
+  "gap": -9,
+  "verdict": "weak",
+  "reason": "변칙 개체(일반 적 25%) 접촉 가동 약50%×회전 +35%×0.35"
+ },
+ {
+  "id": "scissorCut",
+  "name": "가위질",
+  "tier": "prismatic",
+  "power": 20,
+  "target": 25,
+  "gap": -5,
+  "verdict": "weak",
+  "reason": "반대 회전 두 검이 0.6초 안에 같은 적 적중 확률 약60%→적마다 초당 +공0.6, 밀쳐냄 손실 50%→다검 검 +45%×0.45"
+ },
+ {
+  "id": "metronomeBlade",
+  "name": "메트로놈",
+  "tier": "gold",
+  "power": 4,
+  "target": 15,
+  "gap": -11,
+  "verdict": "weak",
+  "reason": "평균 회전 같음, 접촉당 55%×2=110%→검 +10%×0.35"
+ },
+ {
+  "id": "magnetTip",
+  "name": "자석 칼끝",
+  "tier": "silver",
+  "power": 6,
+  "target": 10,
+  "gap": -4,
+  "verdict": "weak",
+  "reason": "1.2초마다 투사체 1개 삭제, 받는 피해 약-10%×0.6, 추정"
+ },
+ {
+  "id": "halfGreatsword",
+  "name": "반토막 대검",
+  "tier": "gold",
+  "power": -8,
+  "target": 15,
+  "gap": -23,
+  "verdict": "weak",
+  "reason": "길이 0.5배로 적중 약0.5배×피해 1.5배=검 -25%×0.35=-9, 밀치기 2배로 짧은 사거리 이탈, 방어 이득 +1"
+ },
+ {
+  "id": "antennaBlade",
+  "name": "확장식 안테나 검",
+  "tier": "silver",
+  "power": 3,
+  "target": 10,
+  "gap": -7,
+  "verdict": "weak",
+  "reason": "전투 중 최대 +15% 가동 약80%→길이 +12%(검 약+10%)×0.35"
+ },
+ {
+  "id": "glassSword",
+  "name": "유리 검",
+  "tier": "prismatic",
+  "power": 17,
+  "target": 25,
+  "gap": -8,
+  "verdict": "weak",
+  "reason": "검 +40%, 25초마다 깨짐(검 1초 손실 -4%, 복귀 +30%×2초 +2.4%)→검 +38%×0.35=13, 폭발 공150%×4명/25초=초당 0.24(+4)"
+ }
+]

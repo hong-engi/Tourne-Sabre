@@ -1,0 +1,202 @@
+[
+ {
+  "id": "lightspeedSlash",
+  "name": "빛의 속도로 베기",
+  "tier": "prismatic",
+  "power": 15,
+  "target": 25,
+  "gap": -10,
+  "verdict": "weak",
+  "reason": "6초마다 공30%×5타×반경185 약3.5명=공5.25/6초=초당 0.88×17"
+ },
+ {
+  "id": "bladeResonance",
+  "name": "검의 공명",
+  "tier": "prismatic",
+  "power": 12,
+  "target": 25,
+  "gap": -13,
+  "verdict": "weak",
+  "reason": "다검 간격이 0.6초 안일 때 교전 적 2명×초당 0.4회×공75%×2.5명, 겹침·과잉 0.5, 간격 맞는 빌드 60%→초당 0.7×17"
+ },
+ {
+  "id": "legendarySword",
+  "name": "전설의 검",
+  "tier": "transcendent",
+  "power": 45,
+  "target": 50,
+  "gap": -5,
+  "verdict": "ok",
+  "reason": "길이 2배(적중 약1.8배)×검 1.5배=검 +170%×0.35=60, 250처치 뒤 발동 가동 약75%"
+ },
+ {
+  "id": "bladeEdgeConvert",
+  "name": "응축된 칼날",
+  "tier": "prismatic",
+  "power": 4,
+  "target": 25,
+  "gap": -21,
+  "verdict": "weak",
+  "reason": "길이 보너스 합 약+40%를 검 피해 +40%로(길이 환산 +32% 대비 +8%)→×0.35=3, 사거리 손실 상쇄 추정 +1"
+ },
+ {
+  "id": "shotTreason",
+  "name": "투사체 배신",
+  "tier": "silver",
+  "power": 5,
+  "target": 10,
+  "gap": -5,
+  "verdict": "weak",
+  "reason": "투사체 15% 전환: 받는 피해 약-6%(×0.6=3.6), 반격 피해 초당 약0.075×17=+1"
+ },
+ {
+  "id": "bossStagger",
+  "name": "보스 무력화",
+  "tier": "gold",
+  "power": 8,
+  "target": 15,
+  "gap": -7,
+  "verdict": "weak",
+  "reason": "보스에 상태 이상 잦아 8초마다 2초 받는 피해 +40%(+10%), 무력화 생존 +10 추정→보스 전용×0.4"
+ },
+ {
+  "id": "bewildered",
+  "name": "어리둥절",
+  "tier": "silver",
+  "power": 4,
+  "target": 10,
+  "gap": -6,
+  "verdict": "weak",
+  "reason": "이동 기술 쓸 때 출발지 주변 일반 적 1초 속박, 생존 보조 추정 +4"
+ },
+ {
+  "id": "mineDefuser",
+  "name": "지뢰 해체반",
+  "tier": "silver",
+  "power": 6,
+  "target": 10,
+  "gap": -4,
+  "verdict": "weak",
+  "reason": "적 원형 장판 5초당 1개 처리 가정, 지뢰 70% 발동×공75%×1.5명=초당 0.16(+3), 장판 제거 생존 +3 추정"
+ },
+ {
+  "id": "enrageReversal",
+  "name": "광폭화 역전",
+  "tier": "gold",
+  "power": 14,
+  "target": 15,
+  "gap": -1,
+  "verdict": "ok",
+  "reason": "보스 시간 절반(체력 50%↓)에 피해 +60%(+30), 이속 +20%×0.5×0.5(+5)→보스 전용×0.4"
+ },
+ {
+  "id": "overloadReact",
+  "name": "과부하",
+  "tier": "gold",
+  "power": 14,
+  "target": 15,
+  "gap": -1,
+  "verdict": "ok",
+  "reason": "불·번개 보유 가정, 적마다 1.5초 상한 초당 약0.6회×공60%×2.5명=초당 0.9×17, 밀치기 포함"
+ },
+ {
+  "id": "meltReact",
+  "name": "융해",
+  "tier": "gold",
+  "power": 15,
+  "target": 15,
+  "gap": 0,
+  "verdict": "ok",
+  "reason": "둔화+화상 동시 가동 40%, 교전 적 3명×초당 0.5회×0.4×공75%×2.5명=초당 1.1, 겹침 0.8→×17"
+ },
+ {
+  "id": "superconductReact",
+  "name": "초전도",
+  "tier": "gold",
+  "power": 6,
+  "target": 15,
+  "gap": -9,
+  "verdict": "weak",
+  "reason": "둔화 적에 번개 시 3초간 받는 피해 +12.5%, 피해의 약50%에 적용→+6"
+ },
+ {
+  "id": "triElementBlast",
+  "name": "삼원소 대폭발",
+  "tier": "prismatic",
+  "power": 12,
+  "target": 25,
+  "gap": -13,
+  "verdict": "weak",
+  "reason": "화상·출혈·둔화 동시 가동 약50%, 초당 0.3회×공200%×3명×0.8=초당 1.4×0.5×17"
+ },
+ {
+  "id": "staticCharge",
+  "name": "정전기 축적",
+  "tier": "gold",
+  "power": 3,
+  "target": 15,
+  "gap": -12,
+  "verdict": "weak",
+  "reason": "이동 약 10초에 1700 가정, 공60%×3명=공1.8/10초=초당 0.18×17"
+ },
+ {
+  "id": "currentLink",
+  "name": "전류 고리",
+  "tier": "silver",
+  "power": 10,
+  "target": 10,
+  "gap": 0,
+  "verdict": "ok",
+  "reason": "번개 맞은 적 쌍 2개 가동 50%, 2쌍×선 접촉 2명(양끝 포함)×공20%/0.5초=초당 1.6×가동 0.5=0.8, 연결 부족 감안 0.6×17"
+ },
+ {
+  "id": "absoluteZero",
+  "name": "절대 영도",
+  "tier": "prismatic",
+  "power": 11,
+  "target": 25,
+  "gap": -14,
+  "verdict": "weak",
+  "reason": "둔화 적 7초마다 2초 빙결: 제어 생존 +8 추정, 빙결 중 받는 피해 +15%(대상 몫 감안 +3)"
+ },
+ {
+  "id": "powerZone",
+  "name": "파워 존",
+  "tier": "silver",
+  "power": 6,
+  "target": 10,
+  "gap": -4,
+  "verdict": "weak",
+  "reason": "20초 중 8초(40%)×장판 위 유지 60%=가동 24%×피해 +25%"
+ },
+ {
+  "id": "explosiveBarrel",
+  "name": "자폭 배럴",
+  "tier": "gold",
+  "power": 6,
+  "target": 15,
+  "gap": -9,
+  "verdict": "weak",
+  "reason": "15초마다 통 1개 터뜨림, 공150%×반경190 약3.5명=초당 0.35×17"
+ },
+ {
+  "id": "jumpPad",
+  "name": "점프대",
+  "tier": "silver",
+  "power": 3,
+  "target": 10,
+  "gap": -7,
+  "verdict": "weak",
+  "reason": "20초마다 착지 공50%×2.5명(+1), 도약 회피·이동 +2 추정"
+ },
+ {
+  "id": "invulnBell",
+  "name": "무적의 종",
+  "tier": "gold",
+  "power": 8,
+  "target": 15,
+  "gap": -7,
+  "verdict": "weak",
+  "reason": "30초마다 2초 무적(받는 피해 약-10%×0.6=6), 반경260 1초 기절 +2 추정"
+ }
+]

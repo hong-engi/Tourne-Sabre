@@ -1,0 +1,202 @@
+[
+ {
+  "id": "persistentAim",
+  "name": "끈질긴 노림수",
+  "tier": "silver",
+  "power": 5,
+  "target": 10,
+  "gap": -5,
+  "verdict": "weak",
+  "reason": "모의 계산 검 치명 확률 평균 13%→검 +13%×0.35=+4.6"
+ },
+ {
+  "id": "risingFervor",
+  "name": "기세 축적",
+  "tier": "gold",
+  "power": 22,
+  "target": 15,
+  "gap": 7,
+  "verdict": "strong",
+  "reason": "평균 기세 10중첩(피격 손실 감안)=+10, 약 12초마다 150%×4명=6atk→0.5atk/s÷5(전체 가정)=+10, 결정 +2"
+ },
+ {
+  "id": "guardianSpirit",
+  "name": "수호령",
+  "tier": "prismatic",
+  "power": 15,
+  "target": 25,
+  "gap": -10,
+  "verdict": "weak",
+  "reason": "60초마다 죽음 방지+무적 1초≈최대 체력 +30%×0.5 추정"
+ },
+ {
+  "id": "skillChainBurst",
+  "name": "스킬 연쇄 폭발",
+  "tier": "prismatic",
+  "power": 8,
+  "target": 25,
+  "gap": -17,
+  "verdict": "weak",
+  "reason": "서로 다른 4스킬마다 1회 1.75배: 스킬 시전의 1/4×75%=+19%×0.55=+10, 스킬 4개 갖추기 전 무효 ×0.8"
+ },
+ {
+  "id": "reverseChainReset",
+  "name": "역순 연쇄 초기화",
+  "tier": "prismatic",
+  "power": 11,
+  "target": 25,
+  "gap": -14,
+  "verdict": "weak",
+  "reason": "4스킬마다 1회 쿨 초기화≈스킬 시전 +25%×0.55=+14, 스킬 4개 필요 ×0.8"
+ },
+ {
+  "id": "eraOfTurret",
+  "name": "포탑의 시대",
+  "tier": "prismatic",
+  "power": 13,
+  "target": 25,
+  "gap": -12,
+  "verdict": "weak",
+  "reason": "15초마다 7초 동안 11.7회×43%×2명=10atk→0.67atk/s÷5(전체 가정)=+13"
+ },
+ {
+  "id": "eraOfBoomerang",
+  "name": "부메랑의 시대",
+  "tier": "silver",
+  "power": 6,
+  "target": 10,
+  "gap": -4,
+  "verdict": "weak",
+  "reason": "5초마다 40%×왕복 4명=1.6atk→0.32atk/s÷5(전체 가정)=+6, 이동 방향 발사"
+ },
+ {
+  "id": "eraOfSmite",
+  "name": "벼락의 시대",
+  "tier": "prismatic",
+  "power": 17,
+  "target": 25,
+  "gap": -8,
+  "verdict": "weak",
+  "reason": "검이 서로 다른 적 5명 맞히기 약 3초마다: 150%+50%×2=2.5atk→0.83atk/s÷5(전체 가정)=+17"
+ },
+ {
+  "id": "eraOfWall",
+  "name": "검벽의 시대",
+  "tier": "gold",
+  "power": 4,
+  "target": 15,
+  "gap": -11,
+  "verdict": "weak",
+  "reason": "10초마다 23%×3명=0.7atk→+1.4, 밀치기 방어 추정 +3"
+ },
+ {
+  "id": "eraOfIaido",
+  "name": "발도의 시대",
+  "tier": "silver",
+  "power": 13,
+  "target": 10,
+  "gap": 3,
+  "verdict": "strong",
+  "reason": "5초마다 125% 직선 베기×2.5명=3.1atk→0.63atk/s÷5(전체 가정)=+13"
+ },
+ {
+  "id": "eraOfSaw",
+  "name": "톱날의 시대",
+  "tier": "prismatic",
+  "power": 17,
+  "target": 25,
+  "gap": -8,
+  "verdict": "weak",
+  "reason": "10초 중 6초, 톱날 2개 접촉 1.5명×25%/0.3초=1.25atk/s×0.6=0.75atk/s÷5(전체 가정)=+15, 상시 범위 보정 +17"
+ },
+ {
+  "id": "eraOfCross",
+  "name": "십자 검흔의 시대",
+  "tier": "gold",
+  "power": 12,
+  "target": 15,
+  "gap": -3,
+  "verdict": "weak",
+  "reason": "치명 확률 10% 가정×적중 6회/s=0.6회/s×(25%×2줄×2명=1atk)=0.6atk/s÷5(전체 가정)=+12, 치명 없으면 0"
+ },
+ {
+  "id": "perfectFinale",
+  "name": "완벽한 피날레",
+  "tier": "gold",
+  "power": 10,
+  "target": 15,
+  "gap": -5,
+  "verdict": "weak",
+  "reason": "보스 20% 이하에서 즉사≈보스 피해 +25%×0.4(보스 전용)=+10"
+ },
+ {
+  "id": "unlimitedBladeWorks",
+  "name": "무한의 검제",
+  "tier": "transcendent",
+  "power": 15,
+  "target": 50,
+  "gap": -35,
+  "verdict": "weak",
+  "reason": "15초마다 4초간 33발×30%×1.5명(관통 추정)=15atk→1atk/s÷5(전체 가정)=+20, 빗나감 25% 감안 +15"
+ },
+ {
+  "id": "oneStrikeKill",
+  "name": "일격 필살",
+  "tier": "prismatic",
+  "power": 6,
+  "target": 25,
+  "gap": -19,
+  "verdict": "weak",
+  "reason": "10초마다 일반 적 즉사(남은 체력 약 3atk) 또는 정예·보스 +250%→0.3atk/s÷5(전체 가정)=+6"
+ },
+ {
+  "id": "billiardKnockback",
+  "name": "부딪히는 몸",
+  "tier": "gold",
+  "power": 14,
+  "target": 15,
+  "gap": -1,
+  "verdict": "ok",
+  "reason": "중량 밀치기 충돌 40%: 초당 0.7회×50%×1.6명=0.56atk/s÷5(전체 가정)=+11, 기절 0.5초 추정 +3"
+ },
+ {
+  "id": "bladeSlide",
+  "name": "칼날 미끄럼",
+  "tier": "prismatic",
+  "power": 17,
+  "target": 25,
+  "gap": -8,
+  "verdict": "weak",
+  "reason": "안쪽 절반 적중 약 45%×1.1배 추가 베기=검 +50%×0.35=+17(적마다 1.2초 제한은 거의 안 걸림)"
+ },
+ {
+  "id": "uncooledBlood",
+  "name": "식지 않는 피",
+  "tier": "silver",
+  "power": 4,
+  "target": 10,
+  "gap": -6,
+  "verdict": "weak",
+  "reason": "피의 갈증 5중첩 가동률 약 40%×검 +10%×0.35(+1.4), 중첩 천천히 감소로 회전 유지 +2.5 추정"
+ },
+ {
+  "id": "overflowingCup",
+  "name": "넘치는 잔",
+  "tier": "gold",
+  "power": 3,
+  "target": 15,
+  "gap": -12,
+  "verdict": "weak",
+  "reason": "보호막 최대 가동률 50%×넘친 흡혈(피해의 1%)×150%×4명=피해 +3%"
+ },
+ {
+  "id": "electrified",
+  "name": "대전",
+  "tier": "gold",
+  "power": 25,
+  "target": 15,
+  "gap": 10,
+  "verdict": "strong",
+  "reason": "번개 발동 0.9회/s×3명→대전 적 약 5명, 0.5초마다 선에 닿는 적 약 4명×20%=1.6atk/s÷5(전체 가정)=+32, 겹침 감안 +25"
+ }
+]

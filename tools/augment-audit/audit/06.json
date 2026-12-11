@@ -1,0 +1,202 @@
+[
+ {
+  "id": "ellipseSlash",
+  "name": "타원 베기",
+  "tier": "silver",
+  "power": 2,
+  "target": 10,
+  "gap": -8,
+  "verdict": "weak",
+  "reason": "좌우 +25%/앞뒤 -15% 길이 평균 약 +6%(길이≈검 피해 1:1 추정)×0.35=+2"
+ },
+ {
+  "id": "halfSwing",
+  "name": "반바퀴 강타",
+  "tier": "silver",
+  "power": 3,
+  "target": 10,
+  "gap": -7,
+  "verdict": "weak",
+  "reason": "반 바퀴마다 1회 +15%, 검 적중 약 2/3 강화 가정→검 +9%×0.35=+3"
+ },
+ {
+  "id": "gearShift",
+  "name": "기어 변속",
+  "tier": "gold",
+  "power": 7,
+  "target": 15,
+  "gap": -8,
+  "verdict": "weak",
+  "reason": "회전 +20%·검 피해 +20% 각 가동률 50%→검 +20%×0.35=+7"
+ },
+ {
+  "id": "twinOrbit",
+  "name": "쌍궤도",
+  "tier": "gold",
+  "power": 6,
+  "target": 15,
+  "gap": -9,
+  "verdict": "weak",
+  "reason": "3바퀴 중 1바퀴 길이1.3×피해1.15=+50%→검 +16.5%×0.35=+6"
+ },
+ {
+  "id": "accelPedal",
+  "name": "가속 페달",
+  "tier": "silver",
+  "power": 4,
+  "target": 10,
+  "gap": -6,
+  "verdict": "weak",
+  "reason": "피격 간격 약 8초 가정 평균 회전 +12%×0.35=+4"
+ },
+ {
+  "id": "frictionHeat",
+  "name": "마찰열",
+  "tier": "silver",
+  "power": 10,
+  "target": 10,
+  "gap": 0,
+  "verdict": "ok",
+  "reason": "검 초당 3타 가정, 10타마다 (60%+화상50%)×2.5명=275%→검 +27%×0.35=+10"
+ },
+ {
+  "id": "straightLunge",
+  "name": "직선 궤적",
+  "tier": "gold",
+  "power": 2,
+  "target": 15,
+  "gap": -13,
+  "verdict": "weak",
+  "reason": "4초마다 1타 ×1.5, 검 초당 3타 가정→검 +4%(+사거리 소폭)×0.35=+2"
+ },
+ {
+  "id": "allRoundSlash",
+  "name": "사방 베기",
+  "tier": "silver",
+  "power": 4,
+  "target": 10,
+  "gap": -6,
+  "verdict": "weak",
+  "reason": "6초마다 추가 1바퀴, 회전 약 1초 가정→검 +12%×0.35=+4"
+ },
+ {
+  "id": "crescentOrbit",
+  "name": "초승달 궤도",
+  "tier": "silver",
+  "power": 5,
+  "target": 10,
+  "gap": -5,
+  "verdict": "weak",
+  "reason": "앞 반원 길이+10%(평균+5%)·뒤 반원 회전+20%(회전율+9%)→검 +14%×0.35=+5"
+ },
+ {
+  "id": "refluxBlade",
+  "name": "역류하는 칼날",
+  "tier": "gold",
+  "power": 7,
+  "target": 15,
+  "gap": -8,
+  "verdict": "weak",
+  "reason": "8타마다 반 바퀴 추가 베기(약 1.5타)→검 +19%×0.35=+7"
+ },
+ {
+  "id": "voidSlash",
+  "name": "궤도 검기",
+  "tier": "silver",
+  "power": 5,
+  "target": 10,
+  "gap": -5,
+  "verdict": "weak",
+  "reason": "4바퀴(약4초)마다 75%×2.5명=1.9타→검 +16%×0.35=+5"
+ },
+ {
+  "id": "shortBlade",
+  "name": "단검 변환",
+  "tier": "silver",
+  "power": -3,
+  "target": 10,
+  "gap": -13,
+  "verdict": "weak",
+  "reason": "길이 0.75×회전 1.2=0.9→검 -10%×0.35=-3"
+ },
+ {
+  "id": "sharpTip",
+  "name": "예리한 팁",
+  "tier": "silver",
+  "power": 3,
+  "target": 10,
+  "gap": -7,
+  "verdict": "weak",
+  "reason": "칼끝 적 3초마다 0.3초 기절, 받는 피해 -5% 추정×0.6=+3"
+ },
+ {
+  "id": "tipBlast",
+  "name": "끝부분 폭발",
+  "tier": "silver",
+  "power": 4,
+  "target": 10,
+  "gap": -6,
+  "verdict": "weak",
+  "reason": "칼끝 처치 초당 0.5회 가정×40%×2명=0.4타/초→검 +13%×0.35, 과잉피해 감안 +4"
+ },
+ {
+  "id": "handleStrike",
+  "name": "손잡이 타격",
+  "tier": "silver",
+  "power": 2,
+  "target": 10,
+  "gap": -8,
+  "verdict": "weak",
+  "reason": "안쪽 30% 적중 약 20%×10%=검 +2%(+0.7), 밀치기 추정 +1"
+ },
+ {
+  "id": "mirrorSatellite",
+  "name": "거울 위성",
+  "tier": "gold",
+  "power": 8,
+  "target": 15,
+  "gap": -7,
+  "verdict": "weak",
+  "reason": "모든 검 잔상 20%→검 +20%×0.35=+7, 스킬 검에도 붙어 +1"
+ },
+ {
+  "id": "guardSword",
+  "name": "고정형 수호검",
+  "tier": "gold",
+  "power": 8,
+  "target": 15,
+  "gap": -7,
+  "verdict": "weak",
+  "reason": "앞쪽 1~2명 초당 30%=0.45타/초→검 +15%×0.35=+5, 막기 방어 추정 +3"
+ },
+ {
+  "id": "flexBlade",
+  "name": "유연한 검신",
+  "tier": "prismatic",
+  "power": 11,
+  "target": 25,
+  "gap": -14,
+  "verdict": "weak",
+  "reason": "다른 적 있을 확률 80%×35%=검 +28%, 스킬 검 포함 0.4 적용→+11"
+ },
+ {
+  "id": "endlessScabbard",
+  "name": "무한 검집",
+  "tier": "gold",
+  "power": 16,
+  "target": 15,
+  "gap": 1,
+  "verdict": "ok",
+  "reason": "10초 중 4초 검 1자루 추가(가동 40%)→검 +40%×0.35=+14, 탈진·혼란 추정 +2"
+ },
+ {
+  "id": "bladeExtend",
+  "name": "칼날 연장술",
+  "tier": "silver",
+  "power": 5,
+  "target": 10,
+  "gap": -5,
+  "verdict": "weak",
+  "reason": "처치 연속 시 평균 길이 +18%, 웨이브 가동 0.8→검 +14%×0.35=+5"
+ }
+]

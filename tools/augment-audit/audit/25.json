@@ -1,0 +1,202 @@
+[
+ {
+  "id": "sereneYard",
+  "name": "고요한 뜰",
+  "tier": "prismatic",
+  "power": 10,
+  "target": 25,
+  "gap": -15,
+  "verdict": "weak",
+  "reason": "시간 정원·수호 성역을 10초마다 함께 발밑에 전개: 두 장판 가동률 약 +40%씩, 방어·제어 이득 추정 +10"
+ },
+ {
+  "id": "reflectOrbs",
+  "name": "반사 구슬",
+  "tier": "prismatic",
+  "power": 5,
+  "target": 25,
+  "gap": -20,
+  "verdict": "weak",
+  "reason": "구슬 반사 피해 +20%(0.3atk/s×0.2=+1.2), 반사 뒤 구슬 유지로 구슬 피해·막기 증가 +1.5, 방어 +2 추정"
+ },
+ {
+  "id": "executionerEye",
+  "name": "처형인의 눈",
+  "tier": "prismatic",
+  "power": 9,
+  "target": 25,
+  "gap": -16,
+  "verdict": "weak",
+  "reason": "처형 기준 20→25%: 검 처치 효율 +6.7%×0.6×0.75(+3), 표식 처형 0.3회/s×적 체력 25%(1atk)=0.3atk/s÷5(전체 가정)=+6"
+ },
+ {
+  "id": "kingOfBrink",
+  "name": "벼랑의 왕",
+  "tier": "transcendent",
+  "power": 30,
+  "target": 50,
+  "gap": -20,
+  "verdict": "weak",
+  "reason": "체력 30% 이하 가동 30%×검 +25%×0.35(+2.6), 30초마다 죽음 방지≈체력 +40%×0.5(+20), 저체력 유지로 광전사·경계 가동 증가 +8 추정"
+ },
+ {
+  "id": "thunderLedger",
+  "name": "뇌전 장부",
+  "tier": "transcendent",
+  "power": 28,
+  "target": 50,
+  "gap": -22,
+  "verdict": "weak",
+  "reason": "번개 적중 2.7회/s도 폭풍의 계산에 계산: 발동 0.3→0.57회/s, +0.27×5명×75%=1atk/s, 표식 적 직격 번개 1.2회/s×30%=0.36atk/s→1.36÷5(전체 가정)=+27"
+ },
+ {
+  "id": "colossusDescent",
+  "name": "거신 강림",
+  "tier": "prismatic",
+  "power": 24,
+  "target": 25,
+  "gap": -1,
+  "verdict": "ok",
+  "reason": "몸 접촉 적 초당 1.5명×75%=1.1atk/s÷5(전체 가정)=+22, 밀려나지 않음·밀쳐내기 방어 +2"
+ },
+ {
+  "id": "hammerThrow",
+  "name": "해머 던지기",
+  "tier": "prismatic",
+  "power": 21,
+  "target": 25,
+  "gap": -4,
+  "verdict": "weak",
+  "reason": "7초마다 회전 2초간 약 6회×70%=4.2atk, 던지기 충돌 0.8×2명×150%=2.4atk→0.94atk/s÷5(전체 가정)=+19, 기절 +2"
+ },
+ {
+  "id": "yoyoEnemy",
+  "name": "요요",
+  "tier": "prismatic",
+  "power": 20,
+  "target": 25,
+  "gap": -5,
+  "verdict": "weak",
+  "reason": "7초마다 3.6초 왕복 약 8회 충돌×80%=6.4atk→0.91atk/s÷5(전체 가정)=+18, 밀쳐내기 제어 +2"
+ },
+ {
+  "id": "giantSwing",
+  "name": "거인의 휘두름",
+  "tier": "silver",
+  "power": 12,
+  "target": 10,
+  "gap": 2,
+  "verdict": "ok",
+  "reason": "거대 검 가동 35% 가정: 회전 20%×(스킬 0.29+기본 검 0.35×0.35)=+8.2, 이속 12%×0.5×0.35(+2.1), 쿨 5%(5.3%×0.29=+1.5)"
+ },
+ {
+  "id": "twinSwiftStep",
+  "name": "쌍검 보법",
+  "tier": "silver",
+  "power": 9,
+  "target": 10,
+  "gap": -1,
+  "verdict": "ok",
+  "reason": "쌍검 가동 35% 가정: 이속 18%×0.5×0.35(+3.2), 회전 15%×(0.19+0.12)=+4.7, 쿨 5%(5.3%×0.19=+1)"
+ },
+ {
+  "id": "igniteQuickSpark",
+  "name": "화염 질주",
+  "tier": "silver",
+  "power": 6,
+  "target": 10,
+  "gap": -4,
+  "verdict": "weak",
+  "reason": "점화 7/20초=0.35: 이속 15%×0.5×0.35(+2.6), 회전 15%×(주문 0.10+검 0.12)=+3.3, 쿨 5%(×0.10=+0.5)"
+ },
+ {
+  "id": "ghostPhaseSpin",
+  "name": "영체 가속",
+  "tier": "silver",
+  "power": 4,
+  "target": 10,
+  "gap": -6,
+  "verdict": "weak",
+  "reason": "유체화 6/20초=0.3: 회전 25%×0.35×0.3(+2.6), 끝난 뒤 이속 20% 2초/20초×0.5(+1), 쿨 5%(+0.5)"
+ },
+ {
+  "id": "bloodFuelRush",
+  "name": "혈기 질주",
+  "tier": "silver",
+  "power": 6,
+  "target": 10,
+  "gap": -4,
+  "verdict": "weak",
+  "reason": "피의 연료 6/24초=0.25: 이속 20%×0.5×0.25(+2.5), 회전 20%×검 0.35×0.25×1.5배(+2.6), 쿨 5%(+0.5)"
+ },
+ {
+  "id": "exhaustFragile",
+  "name": "허약한 틈",
+  "tier": "silver",
+  "power": 4,
+  "target": 10,
+  "gap": -6,
+  "verdict": "weak",
+  "reason": "탈진 6/20초=0.3×범위 안 적 80%×받는 피해 +15%(+3.6), 쿨 5%(+0.5)"
+ },
+ {
+  "id": "igniteLongFlame",
+  "name": "긴 불꽃",
+  "tier": "silver",
+  "power": 4,
+  "target": 10,
+  "gap": -6,
+  "verdict": "weak",
+  "reason": "점화 중 길이 +20%(검 +10%×0.35×0.35=+1.2), 화상 +2초(재적중으로 겹쳐 점화 +25%×0.10=+2.5), 쿨 5%(+0.5)"
+ },
+ {
+  "id": "turretWideBlade",
+  "name": "장검 포탑",
+  "tier": "silver",
+  "power": 11,
+  "target": 10,
+  "gap": 1,
+  "verdict": "ok",
+  "reason": "포탑 검 길이 +25%(적중 +12.5%)×회전 1.2배=+35%×0.28(+9.8), 쿨 5%(5.3%×0.28=+1.5)"
+ },
+ {
+  "id": "ghostBreath",
+  "name": "유령의 숨결",
+  "tier": "silver",
+  "power": 6,
+  "target": 10,
+  "gap": -4,
+  "verdict": "weak",
+  "reason": "유체화 6→7.5초(가치 10 추정×25%=+2.5), 유체화 중 방어 15%×0.375×0.6(+3.4), 쿨 5%(+0.5)"
+ },
+ {
+  "id": "healInstantBurst",
+  "name": "긴급 치유",
+  "tier": "silver",
+  "power": 5,
+  "target": 10,
+  "gap": -5,
+  "verdict": "weak",
+  "reason": "회복 25초마다 즉시 +6%(회복 1%당 0.5로 +3), 회복 중 방어 10%×0.2×0.6(+1.2), 쿨 5%(+0.5)"
+ },
+ {
+  "id": "healDurationExtend",
+  "name": "이어지는 온기",
+  "tier": "silver",
+  "power": 6,
+  "target": 10,
+  "gap": -4,
+  "verdict": "weak",
+  "reason": "회복 +2초=+8%(+4), 회복 중 회전 15%×0.35×7/25초(+1.5), 쿨 5%(+0.5)"
+ },
+ {
+  "id": "healVitalEdge",
+  "name": "활력의 검",
+  "tier": "silver",
+  "power": 3,
+  "target": 10,
+  "gap": -7,
+  "verdict": "weak",
+  "reason": "회복 5/25초=0.2: 길이 +20%·검 +15%=검 +26%×0.35×0.2(+1.9), 쿨 5%(+0.5)"
+ }
+]

@@ -1,0 +1,202 @@
+[
+ {
+  "id": "deathDomino",
+  "name": "죽음의 도미노",
+  "tier": "prismatic",
+  "power": 12,
+  "target": 25,
+  "gap": -13,
+  "verdict": "weak",
+  "reason": "처치 시 1.5초마다 최저 체력 일반 적 즉사: 0.67명/초×남은 체력 약2atk=1.3atk/s≈+16, 웨이브 전용 ×0.75"
+ },
+ {
+  "id": "heavenSmite",
+  "name": "천벌",
+  "tier": "transcendent",
+  "power": 15,
+  "target": 50,
+  "gap": -35,
+  "verdict": "weak",
+  "reason": "3초마다 최대체력 최고 적 12%: 정예(약30atk 가정) 3.6atk/3초≈+14×정예 존재 60%=+9, 보스 4atk/3초≈+16×0.4=+6"
+ },
+ {
+  "id": "doomRoulette",
+  "name": "파멸의 룰렛",
+  "tier": "transcendent",
+  "power": 30,
+  "target": 50,
+  "gap": -20,
+  "verdict": "weak",
+  "reason": "5초마다 화면 적 약15명×평균127%이나 체력(약3atk) 넘는 몫 버려 실효 약1atk씩→3atk/s≈+36, 보스엔 미미 → ×0.83"
+ },
+ {
+  "id": "painEcho",
+  "name": "고통의 메아리",
+  "tier": "transcendent",
+  "power": 25,
+  "target": 50,
+  "gap": -25,
+  "verdict": "weak",
+  "reason": "피해 15%×3회=+45% 지연 피해, 웨이브는 1~3초 뒤 적이 죽어 40%만 들어감(+18×0.75), 보스 +45×0.25"
+ },
+ {
+  "id": "bossPunch",
+  "name": "보스 원펀맨",
+  "tier": "gold",
+  "power": 3,
+  "target": 15,
+  "gap": -12,
+  "verdict": "weak",
+  "reason": "보스전마다 한 번 최대 50×40%=20atk, 보스전 피해(약300atk)의 +6%×0.4≈+2.5"
+ },
+ {
+  "id": "bloodStorm",
+  "name": "피의 폭풍",
+  "tier": "prismatic",
+  "power": 15,
+  "target": 25,
+  "gap": -10,
+  "verdict": "weak",
+  "reason": "출혈 보유 가정(출혈 비중 약0.10): 주변 3명 전파로 출혈 약+150%, 출혈 피해+25% →(1.5+0.25)×0.10≈+17, 출혈 없으면 0 → 15"
+ },
+ {
+  "id": "cooldownDecor",
+  "name": "졸음 쿨타임",
+  "tier": "transcendent",
+  "power": 25,
+  "target": 50,
+  "gap": -25,
+  "verdict": "weak",
+  "reason": "재사용 30% 감소=+43%×(스킬0.55+주문0.10)=+28, 시전당 1% 5초 수면(약2.5% 시간 손실) -3"
+ },
+ {
+  "id": "volleyCast",
+  "name": "일제 사격",
+  "tier": "transcendent",
+  "power": 8,
+  "target": 50,
+  "gap": -42,
+  "verdict": "weak",
+  "reason": "스킬이 자동으로 쿨마다 나가면 시전 횟수는 거의 그대로, 함께 나간 스킬(약50%) 피해 +25%×0.55=+7, 사거리 무시 +1"
+ },
+ {
+  "id": "cloneMastery",
+  "name": "분신술 극의",
+  "tier": "transcendent",
+  "power": 17,
+  "target": 50,
+  "gap": -33,
+  "verdict": "weak",
+  "reason": "돌진 베기 장착 가정(비중 표 없음): 시전마다 분신4×3초×35%×약2타/초=8.4atk, 쿨 약6초→1.4atk/s≈+17"
+ },
+ {
+  "id": "bossSummonTicket",
+  "name": "보스 소환권",
+  "tier": "transcendent",
+  "power": 40,
+  "target": 50,
+  "gap": -10,
+  "verdict": "ok",
+  "reason": "보스 처치 시 자수정 이상 선택 2회≈자수정 2장(25×2), 중반 획득이라 70% 반영=35, 경험치 +5, 보스 위험 상쇄"
+ },
+ {
+  "id": "giantEvolution",
+  "name": "거인화 3단 변신",
+  "tier": "transcendent",
+  "power": 29,
+  "target": 50,
+  "gap": -21,
+  "verdict": "weak",
+  "reason": "레벨마다 피해+2.5%·크기+4%, 평균 10중첩 가정: 피해 +25, 검 길이 +40%로 적중 +20%×0.35=+7, 몸 커져 피격 -3"
+ },
+ {
+  "id": "antBody",
+  "name": "개미 군단화",
+  "tier": "transcendent",
+  "power": 30,
+  "target": 50,
+  "gap": -20,
+  "verdict": "weak",
+  "reason": "몸 1/3로 피격 크게 감소(받는 피해 -30%×0.6=+18, 추정), 이동 +25%×0.5=+12"
+ },
+ {
+  "id": "allyConvert",
+  "name": "적 아군화",
+  "tier": "gold",
+  "power": 14,
+  "target": 15,
+  "gap": -1,
+  "verdict": "ok",
+  "reason": "처치 15%로 인형(최대3, 거의 상시 3개) 0.9초마다 30%×약1.5명→1.5atk/s≈+18, 웨이브 전용 ×0.8"
+ },
+ {
+  "id": "miniBossFriend",
+  "name": "보스 친구",
+  "tier": "prismatic",
+  "power": 12,
+  "target": 25,
+  "gap": -13,
+  "verdict": "weak",
+  "reason": "30초 중 10초: 공격 약1.25초마다 평균120%×약3명≈2.9atk/s, 가동률 1/3→0.96atk/s≈+12"
+ },
+ {
+  "id": "pacifistCounter",
+  "name": "무결의 역습",
+  "tier": "prismatic",
+  "power": 20,
+  "target": 25,
+  "gap": -5,
+  "verdict": "weak",
+  "reason": "무피격 이동 5초 가동률 60%: 10초마다 약15명×250%(실효 2atk)=30atk→1.8atk/s≈+22, 보스 구간 낮음 ×0.9"
+ },
+ {
+  "id": "bodyBashKing",
+  "name": "몸통 박치기 왕",
+  "tier": "transcendent",
+  "power": 26,
+  "target": 50,
+  "gap": -24,
+  "verdict": "weak",
+  "reason": "고속 이동(가동률60%) 중 접촉 피해 차단: 받는 피해 약-30%×0.6=+18(추정), 충돌 75%·약1회/초×60%≈+5, 밀쳐내기 +3(추정)"
+ },
+ {
+  "id": "magnetMan",
+  "name": "자석 인간",
+  "tier": "transcendent",
+  "power": 20,
+  "target": 50,
+  "gap": -30,
+  "verdict": "weak",
+  "reason": "반경 130 투사체 최대 4개 포획: 투사체 피해 대부분 막음 -25%×0.6=+15(추정), 약0.7개/초×75%≈0.5atk/s=+6 → 실효 +20"
+ },
+ {
+  "id": "glassCannonApex",
+  "name": "유리 대포의 극치",
+  "tier": "transcendent",
+  "power": 75,
+  "target": 50,
+  "gap": 25,
+  "verdict": "strong",
+  "reason": "모든 피해 2배=+100, 최대 체력 -75%×0.5=-37, 3초마다 1회 막는 방어막 +12(추정)"
+ },
+ {
+  "id": "selfDestruct",
+  "name": "자폭 버튼",
+  "tier": "prismatic",
+  "power": 3,
+  "target": 25,
+  "gap": -22,
+  "verdict": "weak",
+  "reason": "체력 20% 이하+주문 조건 드묾(약2분에 1회): 15명×3atk=45atk/120초≈0.37atk/s=+4.5, 체력 1 남는 위험 -1.5"
+ },
+ {
+  "id": "augmentCopier",
+  "name": "증강 복사기",
+  "tier": "gold",
+  "power": 12,
+  "target": 15,
+  "gap": -3,
+  "verdict": "weak",
+  "reason": "중첩 가능 증강은 대개 실버(10)~골드(15), 없으면 골드 1장(15) → 평균 약12"
+ }
+]

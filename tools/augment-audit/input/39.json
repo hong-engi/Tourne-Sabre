@@ -215,6 +215,29 @@
   "text": "'검벽'의 [text 지속시간이 1.5초 늘어나고] 벽에 닿은 적에게 주는 피해가 [damage +35%] 늘어납니다. 검벽의 재사용 대기시간이 [cd 5%] 감소합니다."
  },
  {
+  "id": "wallAbsorb",
+  "name": "검벽 흡수",
+  "tier": "silver",
+  "requires": "swordWall",
+  "vals": {
+   "refundMs": 500,
+   "maxRefundMs": 4000,
+   "cooldownCut": 0.05
+  },
+  "text": "'검벽'이 [text 적 투사체를 막을 때마다] 검벽의 남은 재사용 대기시간이 [text 0.5초 줄어듭니다(검벽 한 번에 최대 4초)].\n[cd -5%]"
+ },
+ {
+  "id": "wallHold",
+  "name": "버티는 성벽",
+  "tier": "silver",
+  "requires": "swordWall",
+  "vals": {
+   "extraMs": 3000,
+   "cooldownCut": 0.05
+  },
+  "text": "'검벽'의 [text 지속시간이 3초 늘어납니다].\n[cd -5%]"
+ },
+ {
   "id": "sawRapidTeeth",
   "name": "고속 톱니",
   "tier": "silver",
@@ -224,29 +247,5 @@
    "cooldownCut": 0.05
   },
   "text": "'톱날 투척'의 [text 타격 간격이 25% 짧아져] 같은 시간 동안 더 자주 벱니다. 톱날 투척의 재사용 대기시간이 [cd 5%] 감소합니다."
- },
- {
-  "id": "veilThickLayer",
-  "name": "두꺼운 검막",
-  "tier": "silver",
-  "requires": "bladeVeil",
-  "vals": {
-   "extraMs": 1500,
-   "bonusShield": 0.08,
-   "cooldownCut": 0.05
-  },
-  "text": "'검막'의 [text 지속시간이 1.5초 늘어나고], 검막을 쓰면 [shield 8%]를 추가로 얻습니다. 검막의 재사용 대기시간이 [cd 5%] 감소합니다."
- },
- {
-  "id": "veilSwiftOrbit",
-  "name": "경쾌한 검막",
-  "tier": "silver",
-  "requires": "bladeVeil",
-  "vals": {
-   "spin": 0.2,
-   "speed": 0.15,
-   "cooldownCut": 0.05
-  },
-  "text": "'검막'이 유지되는 동안 검이 [spin +20%] 더 빨리 돌고 [speed +15%] 빨라집니다. 검막의 재사용 대기시간이 [cd 5%] 감소합니다."
  }
 ]

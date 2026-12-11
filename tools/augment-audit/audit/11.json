@@ -1,0 +1,202 @@
+[
+ {
+  "id": "skillCopy",
+  "name": "스킬 복사",
+  "tier": "prismatic",
+  "power": 9,
+  "target": 25,
+  "gap": -16,
+  "verdict": "weak",
+  "reason": "주문 때 직전 스킬 35% 재발동: 35%×스킬 비중0.30×주문/스킬 시전 비율0.8≈+8, 강한 스킬 고르면 +1"
+ },
+ {
+  "id": "bladeFall",
+  "name": "칼날 비",
+  "tier": "transcendent",
+  "power": 14,
+  "target": 50,
+  "gap": -36,
+  "verdict": "weak",
+  "reason": "0.5초마다 atk40%×약1.3명=초당 1.0atk≈+12(가정: 전체≈8atk/s, 1atk/s≈+12%), 근거리 우선 +2"
+ },
+ {
+  "id": "soulBond",
+  "name": "영혼 결속",
+  "tier": "prismatic",
+  "power": 22,
+  "target": 25,
+  "gap": -3,
+  "verdict": "ok",
+  "reason": "모든 피해 +50%를 연결 대상 1명에게: 일반 적은 금방 죽고 2초마다 재연결이라 가동률 약45%→+22(보스전은 상시)"
+ },
+ {
+  "id": "allSwords",
+  "name": "모두가 나의 검",
+  "tier": "transcendent",
+  "power": 24,
+  "target": 50,
+  "gap": -26,
+  "verdict": "weak",
+  "reason": "처치 약2/초×4초→평균 7자루(웨이브), 자루당 20%×회전 적중≈0.35atk/s→2.4atk/s≈+29, 보스 구간 처치 적어 ×0.8"
+ },
+ {
+  "id": "screenSword",
+  "name": "화면 끝까지 검",
+  "tier": "transcendent",
+  "power": -2,
+  "target": 50,
+  "gap": -52,
+  "verdict": "weak",
+  "reason": "검 길이3배로 적중 대상 약3배×회전0.5×피해0.75=검 1.13배(+4), 스킬 피해 0.75배(-16, 길이 비례 스킬 +4 상쇄), 거리 유지 안전 +6(추정)"
+ },
+ {
+  "id": "fanBlade",
+  "name": "선풍기",
+  "tier": "transcendent",
+  "power": 35,
+  "target": 50,
+  "gap": -15,
+  "verdict": "weak",
+  "reason": "회전2.5배×짧아진 길이로 적중 약0.75배=검 1.88배→+88%×0.35=+31, 회전 연동 효과 +4"
+ },
+ {
+  "id": "splitClones",
+  "name": "무한 분열 검",
+  "tier": "transcendent",
+  "power": 11,
+  "target": 50,
+  "gap": -39,
+  "verdict": "weak",
+  "reason": "검 적중마다 15% 복제 검이 1초간 약1.5회 적중=검 피해 +22%, 스킬 검 포함 비중0.5→+11"
+ },
+ {
+  "id": "reverseTwin",
+  "name": "역방향 쌍둥이",
+  "tier": "transcendent",
+  "power": 38,
+  "target": 50,
+  "gap": -12,
+  "verdict": "weak",
+  "reason": "역회전 검3×25%=검 +75%×0.35=+26, 교차 추가 50%를 적마다 0.6~1초 간격 가동률70%→검 +35%×0.35=+12"
+ },
+ {
+  "id": "rubberBlade",
+  "name": "고무줄 검",
+  "tier": "transcendent",
+  "power": 15,
+  "target": 50,
+  "gap": -35,
+  "verdict": "weak",
+  "reason": "이동 중 궤도 평균1.8배·피해1.25배로 검 약1.6배(+21), 이동 가동률 약60%·안쪽 빈틈 감안→+15"
+ },
+ {
+  "id": "bladeWalk",
+  "name": "검의 산책",
+  "tier": "prismatic",
+  "power": 13,
+  "target": 25,
+  "gap": -12,
+  "verdict": "weak",
+  "reason": "12초 중 5초 동안 검 1.5배×밀집 지역 1.3배≈검 +100%×5/12=+42%×0.35=+15, 몸 주변 무방비 -2"
+ },
+ {
+  "id": "bladeShards",
+  "name": "칼날의 비",
+  "tier": "transcendent",
+  "power": 17,
+  "target": 50,
+  "gap": -33,
+  "verdict": "weak",
+  "reason": "0.2초마다 4방향 10%, 볼리당 약2.5명 적중→초당1.25atk≈+15, 사거리 280 광역 +2"
+ },
+ {
+  "id": "planetSystem",
+  "name": "공전 행성계",
+  "tier": "transcendent",
+  "power": 18,
+  "target": 50,
+  "gap": -32,
+  "verdict": "weak",
+  "reason": "작은 검 3×20%+6×7.5%=검 1.05자루분이나 크기 작아 적중 약0.5배→검 +50%×0.35=+18"
+ },
+ {
+  "id": "eraserSword",
+  "name": "지우개 검",
+  "tier": "transcendent",
+  "power": 15,
+  "target": 50,
+  "gap": -35,
+  "verdict": "weak",
+  "reason": "투사체·장판 제거로 받는 피해 약-20%×0.6=+12(추정), 검 피해 +15~45% 평균+10%×0.35=+3"
+ },
+ {
+  "id": "mirrorGiant",
+  "name": "거울 세계의 검",
+  "tier": "prismatic",
+  "power": 26,
+  "target": 25,
+  "gap": 1,
+  "verdict": "ok",
+  "reason": "회전마다 2.4배 길이 반대편 일격 atk100%×약2.5명≈검 +75%(회전당 검≈3.4atk 가정)×0.35=+26"
+ },
+ {
+  "id": "reflexSplit",
+  "name": "반사 신경 1000%",
+  "tier": "transcendent",
+  "power": 12,
+  "target": 50,
+  "gap": -38,
+  "verdict": "weak",
+  "reason": "검이 투사체를 약0.5개/초 쳐냄×3갈래×75%×적중70%≈0.8atk/s→+10, 투사체 막기 +2(추정)"
+ },
+ {
+  "id": "blackHoleTip",
+  "name": "블랙홀 칼끝",
+  "tier": "transcendent",
+  "power": 22,
+  "target": 50,
+  "gap": -28,
+  "verdict": "weak",
+  "reason": "칼끝 처치 시 4초마다 2초 블랙홀 8틱×30%=적당2.4atk, 약5명·과잉피해50%→1.5atk/s≈+18, 끌어모으기 +4(추정)"
+ },
+ {
+  "id": "lightTrail",
+  "name": "빛의 궤적",
+  "tier": "transcendent",
+  "power": 30,
+  "target": 50,
+  "gap": -20,
+  "verdict": "weak",
+  "reason": "검 궤적 위 적에게 초당 75%: 궤도 안 적은 검 적중(초당≈0.8) 대비 약+70%→검×0.35=+25, 이동 뒤 궤적 범위 +5"
+ },
+ {
+  "id": "superCrit",
+  "name": "슈퍼 치명타",
+  "tier": "transcendent",
+  "power": 11,
+  "target": 50,
+  "gap": -39,
+  "verdict": "weak",
+  "reason": "치명 시 20%로 치명 피해 2배(2→4배): 피해 +0.4×치명 확률, 일반 빌드 치명 20% 가정→+8, 치명 발동 효과 2배 +3"
+ },
+ {
+  "id": "nukeChain",
+  "name": "핵폭발 연쇄",
+  "tier": "transcendent",
+  "power": 30,
+  "target": 50,
+  "gap": -20,
+  "verdict": "weak",
+  "reason": "처치마다 atk100% 폭발 약2명, 처치 약2/초→4atk/s이나 과잉피해 약50%→+24(웨이브), 연쇄 +6, 보스 구간 낮음 반영"
+ },
+ {
+  "id": "damageCompound",
+  "name": "피해량 복리",
+  "tier": "transcendent",
+  "power": 36,
+  "target": 50,
+  "gap": -14,
+  "verdict": "weak",
+  "reason": "같은 적 1초 내 재적중마다 1.075배: 웨이브 적은 2~3타에 죽어 평균+10%(×0.75=+8), 보스·정예는 1.75배까지 평균+70%×0.4=+28"
+ }
+]

@@ -1,0 +1,202 @@
+[
+ {
+  "id": "gravityTarget",
+  "name": "끌어당길 자리",
+  "tier": "silver",
+  "power": 6,
+  "target": 10,
+  "gap": -4,
+  "verdict": "weak",
+  "reason": "중력 우물(기본 가치 골드 약 15 추정)을 최근 스킬 적중 위치에 생성해 효율 약 +40%→+6 추정"
+ },
+ {
+  "id": "bannerRun",
+  "name": "깃발 들고 달리기",
+  "tier": "silver",
+  "power": 3,
+  "target": 10,
+  "gap": -7,
+  "verdict": "weak",
+  "reason": "전투 깃발 범위 이탈 시 1회 따라옴: 깃발 가동률 약 +15%×깃발 가치 15 추정=+2~3"
+ },
+ {
+  "id": "sanctuaryFence",
+  "name": "성역의 울타리",
+  "tier": "silver",
+  "power": 8,
+  "target": 10,
+  "gap": -2,
+  "verdict": "ok",
+  "reason": "성역 가동률 40% 추정×진입 적 초당 3명×30%=0.36atk/s÷5(전체 가정)=+7, 밀쳐내기 방어 +3, 검 범위 밖 밀림 -2"
+ },
+ {
+  "id": "underUmbrella",
+  "name": "우산 아래",
+  "tier": "silver",
+  "power": 5,
+  "target": 10,
+  "gap": -5,
+  "verdict": "weak",
+  "reason": "비 안 가동률 40%: 회전 10%×0.35×0.4(+1.4), 투사체 소거 받는 피해 약 -6%×0.6(+3.6) 추정"
+ },
+ {
+  "id": "execPreview",
+  "name": "처형 예고",
+  "tier": "silver",
+  "power": 3,
+  "target": 10,
+  "gap": -7,
+  "verdict": "weak",
+  "reason": "집행 원 약 5초마다, 밀거나 끌어 넣은 적 약 1명×75%=0.15atk/s÷5(전체 가정)=+3, 1.4초 지연 손실 감안"
+ },
+ {
+  "id": "doomReserve",
+  "name": "파국 예약",
+  "tier": "gold",
+  "power": 9,
+  "target": 15,
+  "gap": -6,
+  "verdict": "weak",
+  "reason": "정예·보스 있는 시간 60%×8초마다 200%×3명=3.6atk/8초=0.45atk/s÷5(전체 가정)=+9"
+ },
+ {
+  "id": "titanSteps",
+  "name": "거인의 발걸음",
+  "tier": "prismatic",
+  "power": 20,
+  "target": 25,
+  "gap": -5,
+  "verdict": "weak",
+  "reason": "이동 가동률 70%×0.75초마다 33%×3.5명=1.08atk/s÷5(전체 가정)=+22, 밀쳐내기로 검 적중 손실 -2"
+ },
+ {
+  "id": "aimedParry",
+  "name": "조준 반사",
+  "tier": "gold",
+  "power": 8,
+  "target": 15,
+  "gap": -7,
+  "verdict": "weak",
+  "reason": "반사 0.4회/s: 적중률 40%→100%·관통 1.8배로 75% 반사 0.12→0.54atk/s, +0.42÷5(전체 가정)=+8"
+ },
+ {
+  "id": "tipBindGravity",
+  "name": "검 끝 포박",
+  "tier": "prismatic",
+  "power": 8,
+  "target": 25,
+  "gap": -17,
+  "verdict": "weak",
+  "reason": "중력장 반경 320 안 적 대부분: 검 +15%×0.35=+5, 칼끝 증강 보유 시(30% 가정) 칼끝 판정 확대 +10×0.3=+3"
+ },
+ {
+  "id": "bladeCorridor",
+  "name": "검의 회랑",
+  "tier": "transcendent",
+  "power": 24,
+  "target": 50,
+  "gap": -26,
+  "verdict": "weak",
+  "reason": "검 3~4자루 기준: 피해 +12~16%, 회전 +12~16%×0.35(+5), 4자루 이상 1/3 가동 길이 1.6배(검 +30%×0.35×0.33=+3.5)"
+ },
+ {
+  "id": "frozenGarden",
+  "name": "멈춘 정원",
+  "tier": "transcendent",
+  "power": 18,
+  "target": 50,
+  "gap": -32,
+  "verdict": "weak",
+  "reason": "정원 가동 약 36%: 닫힐 때 살아남은 적에게 받은 피해 50% 재적용(생존 40%)≈+6, 보스 +4, 80% 둔화 제어 추정 +8"
+ },
+ {
+  "id": "criticalMass",
+  "name": "임계 질량",
+  "tier": "transcendent",
+  "power": 25,
+  "target": 50,
+  "gap": -25,
+  "verdict": "weak",
+  "reason": "폭발 처치 분기율 0.5 가정: 3~6단계 추가 폭발 처치당 0.47회×50%×3명=0.7atk×1.5처치/s=1.06atk/s÷5(전체 가정)=+21, 반경 증가 +4"
+ },
+ {
+  "id": "silentStorm",
+  "name": "고요한 폭풍",
+  "tier": "gold",
+  "power": 7,
+  "target": 15,
+  "gap": -8,
+  "verdict": "weak",
+  "reason": "이동 중 팽이·질주 효과 1.5초 유지(+5), 유지 중 검 +15%×가동률 50%×0.35(+2.6)"
+ },
+ {
+  "id": "tipMastery",
+  "name": "칼끝의 극의",
+  "tier": "gold",
+  "power": 4,
+  "target": 15,
+  "gap": -11,
+  "verdict": "weak",
+  "reason": "칼끝 판정 20%→30% 가정: 칼끝 적중 +12%p×(1.5배+치명 15%)=검 +8%×0.35(+2.7), 칼끝 치명 추가 베기 0.05atk/s(+1)"
+ },
+ {
+  "id": "devourShield",
+  "name": "포식",
+  "tier": "gold",
+  "power": 5,
+  "target": 15,
+  "gap": -10,
+  "verdict": "weak",
+  "reason": "보호막 가동 70%×검 +10%×0.35(+2.5), 보호막 상한 +10%×충전 60%×0.5(+3)"
+ },
+ {
+  "id": "thermalShock",
+  "name": "온도차",
+  "tier": "gold",
+  "power": 16,
+  "target": 15,
+  "gap": 1,
+  "verdict": "ok",
+  "reason": "화상+둔화 전환 약 0.35회/s×75%×3명=0.79atk/s÷5(전체 가정)=+16"
+ },
+ {
+  "id": "counterRhythm",
+  "name": "맞받는 박자",
+  "tier": "gold",
+  "power": 5,
+  "target": 15,
+  "gap": -10,
+  "verdict": "weak",
+  "reason": "반격 쿨 5→4초: 1초 검 1.5배 빈도 +25%(검 +2.5%), 회전 1.25배 1초/4초(검 +6%)=검 +8.5%×0.35(+3), 방어 +2"
+ },
+ {
+  "id": "harvestFestival",
+  "name": "수확제",
+  "tier": "gold",
+  "power": 12,
+  "target": 15,
+  "gap": -3,
+  "verdict": "weak",
+  "reason": "검으로 줍는 결정 약 1개/s×20%×3명=0.6atk/s÷5(전체 가정)=+12"
+ },
+ {
+  "id": "cannonCorpse",
+  "name": "포탄 시체",
+  "tier": "prismatic",
+  "power": 24,
+  "target": 25,
+  "gap": -1,
+  "verdict": "ok",
+  "reason": "시체 폭발을 대체: 비행 40%+충돌 폭발 125%×3명(기존 100%×2.5명 대비 +1.25)=+1.65atk×검 처치 0.8/s=1.3atk/s÷5(전체 가정)=+26, 비충돌 손실 -2"
+ },
+ {
+  "id": "triBladeFormation",
+  "name": "삼각 검진",
+  "tier": "prismatic",
+  "power": 32,
+  "target": 25,
+  "gap": 7,
+  "verdict": "strong",
+  "reason": "쌍날검 30%·0.65크기→65%·같은 크기: 검 +47%×0.35=+16, 세 검 적중 추가 75%(사거리 적 2.5명×60%÷1.5초=0.75atk/s÷5)=+15"
+ }
+]

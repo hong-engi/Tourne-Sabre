@@ -1,5 +1,33 @@
 [
  {
+  "id": "kingsMarch",
+  "name": "검왕의 행진",
+  "tier": "prismatic",
+  "requires": null,
+  "vals": {
+   "intervalMs": 18000,
+   "durationMs": 7000,
+   "count": 5,
+   "radius": 230,
+   "power": 0.33
+  },
+  "text": "18초마다 7초 동안 [text 작은 검 5개가 내 주위를 넓게 돌며], 닿은 적에게 [atk 33%] 피해를 줍니다."
+ },
+ {
+  "id": "warBanner",
+  "name": "전투 깃발",
+  "tier": "gold",
+  "requires": null,
+  "vals": {
+   "intervalMs": 12000,
+   "radius": 340,
+   "durationMs": 7000,
+   "damage": 0.18,
+   "speed": 1.2
+  },
+  "text": "12초마다 발밑에 7초 동안 [text 전투 깃발이 꽂히며], [range] [text 안에서는 주는 피해가] [damage +18%] 늘고 [speed 1.2배] 빨라집니다."
+ },
+ {
   "id": "emberBloom",
   "name": "잿불 꽃",
   "tier": "prismatic",
@@ -264,19 +292,5 @@
    "slowMs": 1200
   },
   "text": "7초마다 2.5초 동안 [text 글리치 잔상이 나타나] 0.5초마다 주변 적에게 순간이동하며 [atk 55%] 피해를 주고 1.2초 동안 [slow 25%] 느리게 합니다."
- },
- {
-  "id": "frameSkip",
-  "name": "프레임 스킵",
-  "tier": "gold",
-  "requires": null,
-  "vals": {
-   "dodge": 1,
-   "intervalMs": 15000,
-   "power": 0.9,
-   "radius": 190,
-   "push": 650
-  },
-  "text": "15초마다 다음 받는 피해를 [text 반드시 회피]하고, 주변 적에게 [atk 90%] 피해를 주며 밀쳐냅니다."
  }
 ]

@@ -1,0 +1,202 @@
+[
+ {
+  "id": "thornBastion",
+  "name": "가시 성채",
+  "tier": "prismatic",
+  "power": 10,
+  "target": 25,
+  "gap": -15,
+  "verdict": "weak",
+  "reason": "가시 갑옷 대비 증분: 방어 80→90%(접촉 50%: +3), 반사 +75%(+4), 큰 밀치기 +3 추정"
+ },
+ {
+  "id": "lightning",
+  "name": "연쇄 번개",
+  "tier": "prismatic",
+  "power": 9,
+  "target": 25,
+  "gap": -16,
+  "verdict": "weak",
+  "reason": "적중 6회/초×15%×3명×atk 30%=0.81 atk/초, 전체 8.6 가정 +9.4"
+ },
+ {
+  "id": "stormLord",
+  "name": "뇌신",
+  "tier": "prismatic",
+  "power": 17,
+  "target": 25,
+  "gap": -8,
+  "verdict": "weak",
+  "reason": "1.5초마다 3명×atk 75%=1.5 atk/초, 전체 8.6 가정 +17"
+ },
+ {
+  "id": "perpetual",
+  "name": "영구 기관",
+  "tier": "prismatic",
+  "power": 10,
+  "target": 25,
+  "gap": -15,
+  "verdict": "weak",
+  "reason": "쿨감 15%→+17.6%×0.55=+9.7"
+ },
+ {
+  "id": "titanForm",
+  "name": "거인화",
+  "tier": "prismatic",
+  "power": 69,
+  "target": 25,
+  "gap": 44,
+  "verdict": "strong",
+  "reason": "검 1.5배 길이×1.5배 피해=검 +125%(×0.35=+44), 나머지 +50%(×0.65=+32.5), 이속 −15%(×0.5=−7.5)"
+ },
+ {
+  "id": "chainReaction",
+  "name": "연쇄 폭발",
+  "tier": "prismatic",
+  "power": 28,
+  "target": 25,
+  "gap": 3,
+  "verdict": "ok",
+  "reason": "시체 폭발(+22)에 폭발 처치 2차 폭발 atk 50% +6 추정"
+ },
+ {
+  "id": "stormMath",
+  "name": "폭풍의 계산",
+  "tier": "prismatic",
+  "power": 11,
+  "target": 25,
+  "gap": -14,
+  "verdict": "weak",
+  "reason": "검 10타마다 평균 4명×atk 75%=3 atk, 초당 3타→0.9 atk/초(전체 8.6 가정 +10.5)"
+ },
+ {
+  "id": "brink",
+  "name": "삶과 죽음의 경계",
+  "tier": "prismatic",
+  "power": 7,
+  "target": 25,
+  "gap": -18,
+  "verdict": "weak",
+  "reason": "체력 30%↓ 가동 10% 가정: 피해 +2.5, 방어 40%→4%(×0.6=+2.4), 흡혈 +2"
+ },
+ {
+  "id": "guardians",
+  "name": "수호 검진",
+  "tier": "prismatic",
+  "power": 25,
+  "target": 25,
+  "gap": 0,
+  "verdict": "ok",
+  "reason": "짧은 검 2자루 각 주 검의 35% 적중 추정=검 +70%(×0.35=+24.5)"
+ },
+ {
+  "id": "vampLord",
+  "name": "흡혈 군주",
+  "tier": "prismatic",
+  "power": 12,
+  "target": 25,
+  "gap": -13,
+  "verdict": "weak",
+  "reason": "피해 1% 흡혈 받는 피해 15% 감소 상당(×0.6=+9), 넘친 회복 보호막 +3 추정"
+ },
+ {
+  "id": "gravity",
+  "name": "중력장",
+  "tier": "prismatic",
+  "power": 28,
+  "target": 25,
+  "gap": 3,
+  "verdict": "ok",
+  "reason": "반경 320 주변 약 5명×atk 40%/초=2 atk/초(전체 8.6 가정 +23), 둔화 40% +5 추정"
+ },
+ {
+  "id": "relentless",
+  "name": "무자비한 추격",
+  "tier": "gold",
+  "power": 10,
+  "target": 15,
+  "gap": -5,
+  "verdict": "weak",
+  "reason": "검 피해 중 만피 적 몫 40%, 초과 피해 감안 확정 치명 실효 +25%(×0.35=+8.8), 둔화 +1"
+ },
+ {
+  "id": "hardShell",
+  "name": "단단한 껍질",
+  "tier": "gold",
+  "power": 3,
+  "target": 15,
+  "gap": -12,
+  "verdict": "weak",
+  "reason": "보호막 증강 있어야 작동, 밀림 방지·이속 순간 +3 추정"
+ },
+ {
+  "id": "shardMail",
+  "name": "파편 갑주",
+  "tier": "silver",
+  "power": 3,
+  "target": 10,
+  "gap": -7,
+  "verdict": "weak",
+  "reason": "보호막 증강 있어야 작동, 깨질 때 밀치기·기절 +3 추정"
+ },
+ {
+  "id": "manaLoop",
+  "name": "마력 순환",
+  "tier": "silver",
+  "power": 5,
+  "target": 10,
+  "gap": -5,
+  "verdict": "weak",
+  "reason": "주문 대기 6초 가정, 0.5초/6초=쿨 회복 +8.3%×0.55=+4.6"
+ },
+ {
+  "id": "doubleCast",
+  "name": "이중 시전",
+  "tier": "prismatic",
+  "power": 24,
+  "target": 25,
+  "gap": -1,
+  "verdict": "ok",
+  "reason": "30% 초기화→시전 1/0.7=+43%×0.55=+23.6"
+ },
+ {
+  "id": "warLord",
+  "name": "전장의 지배자",
+  "tier": "gold",
+  "power": 10,
+  "target": 15,
+  "gap": -5,
+  "verdict": "weak",
+  "reason": "레벨업 평균 30초 가정, 5초 쿨 회복 2배=+16.7%×0.55=+9.2, 밀치기 +1"
+ },
+ {
+  "id": "quickStart",
+  "name": "급발진",
+  "tier": "gold",
+  "power": 3,
+  "target": 15,
+  "gap": -12,
+  "verdict": "weak",
+  "reason": "스킬 0.25회/초×1바퀴(1초 가정)=가동 25%, 회전 +7.5%(×0.35=+2.6)"
+ },
+ {
+  "id": "recoilSpin",
+  "name": "반동 회전",
+  "tier": "gold",
+  "power": 6,
+  "target": 15,
+  "gap": -9,
+  "verdict": "weak",
+  "reason": "밀칠 때마다 1.5초에 1초 가동(67%) 회전 +13%(×0.35=+4.7), 방향 전환 +1 추정"
+ },
+ {
+  "id": "offsetOrbit",
+  "name": "편심 궤도",
+  "tier": "silver",
+  "power": 3,
+  "target": 10,
+  "gap": -7,
+  "verdict": "weak",
+  "reason": "앞 +20%/뒤 −10%, 앞쪽 적이 많아 실효 길이 +7% 추정(×0.35=+2.5)"
+ }
+]

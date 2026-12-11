@@ -1,5 +1,34 @@
 [
  {
+  "id": "comboReverseNeedle",
+  "name": "역풍 바늘 회오리",
+  "tier": "gold",
+  "requires": [
+   "reverse",
+   "needleRain"
+  ],
+  "vals": {
+   "count": 6,
+   "power": 0.55,
+   "len": 340,
+   "width": 32
+  },
+  "text": "'역회전 베기'를 쓰면 사방으로 [text 바늘 6개가 함께 뿜어져 나가] 각각 [atk 55%] 피해를 줍니다. 이 바늘은 '바늘비' 증강의 피해 보너스를 받습니다."
+ },
+ {
+  "id": "comboReverseParry",
+  "name": "반격 역회전",
+  "tier": "gold",
+  "requires": [
+   "reverse",
+   "parryStance"
+  ],
+  "vals": {
+   "powerScale": 0.8
+  },
+  "text": "'받아치기'가 발동하면 재사용 대기시간과 별개로 '역회전 베기'가 즉시 자동 발동합니다. 이 역회전 베기는 [damage 0.8배] 피해를 주며 역회전 베기 증강이 모두 적용됩니다."
+ },
+ {
   "id": "comboAccelTwin",
   "name": "쌍검 가속",
   "tier": "gold",
@@ -277,38 +306,5 @@
    "stunMs": 1500
   },
   "text": "돌진 베기를 쓰면 [text 돌진 경로 전체를 발도로 베어] [atk 120%] 피해를 주고 1.5초 동안 기절시킵니다."
- },
- {
-  "id": "comboCrossNeedle",
-  "name": "교차 바늘 사출",
-  "tier": "silver",
-  "requires": [
-   "crossScar",
-   "needleRain"
-  ],
-  "vals": {
-   "count": 4,
-   "power": 0.25,
-   "len": 300,
-   "width": 36
-  },
-  "text": "십자참의 [text 교차점에서 사방으로 바늘 4개가 뿜어져 나가] 각각 [atk 25%] 피해를 줍니다."
- },
- {
-  "id": "crossNeedleBurst",
-  "name": "바늘 교차",
-  "tier": "prismatic",
-  "requires": [
-   "crossScar",
-   "needleRain"
-  ],
-  "vals": {
-   "count": 4,
-   "power": 0.6,
-   "len": 340,
-   "width": 44,
-   "cooldownCut": 0.1
-  },
-  "text": "'십자참' [text 교차점에서 작은 검 4개가 날아가] 각각 [atk 60%] 피해를 줍니다. '바늘비' 증강의 피해·길이 보너스도 받으며, 십자참의 재사용 대기시간이 [cd 10%] 감소합니다."
  }
 ]

@@ -1,0 +1,202 @@
+[
+ {
+  "id": "bluffGuard",
+  "name": "허세 방어",
+  "tier": "silver",
+  "power": 14,
+  "target": 10,
+  "gap": 4,
+  "verdict": "strong",
+  "reason": "20% 피해 무시=받는 피해 -20%×0.6(+12), 보호막 6%·실패 시 이속 10% 1.5초(+2)"
+ },
+ {
+  "id": "scratchTicket",
+  "name": "즉석 복권",
+  "tier": "silver",
+  "power": 9,
+  "target": 10,
+  "gap": -1,
+  "verdict": "ok",
+  "reason": "스킬 시전 0.22회/s: 돌 0.7×0.3+충격파 0.25×0.55×3명=0.62atk, 당첨 5%×스킬 1회분×2(13.5atk)=1.35atk→0.44atk/s÷5=+9"
+ },
+ {
+  "id": "doubleOrNothing",
+  "name": "더블 오어 낫싱",
+  "tier": "gold",
+  "power": 7,
+  "target": 15,
+  "gap": -8,
+  "verdict": "weak",
+  "reason": "연승 분포(0:50% 패배 0.72배, 1:25%, 2:12.5%, 3·4:6.25%) 검 배율 기대 1.19→검 +19%×0.35=+7"
+ },
+ {
+  "id": "slotMachine",
+  "name": "슬롯머신",
+  "tier": "prismatic",
+  "power": 6,
+  "target": 25,
+  "gap": -19,
+  "verdict": "weak",
+  "reason": "스킬 3회(약 13.6초)마다: 검 2·3개, 번개 2·3개, 하트 기대값 합 전체 피해 0.73초분→+5.4%, 기절·회복 보정 +6"
+ },
+ {
+  "id": "goldenCoinFlip",
+  "name": "황금 양면 동전",
+  "tier": "prismatic",
+  "power": 24,
+  "target": 25,
+  "gap": -1,
+  "verdict": "ok",
+  "reason": "가동률 0.625: 앞면(+모서리) 55%×(피해 35%·회전 20%×0.35=+44)=+15, 뒷면 방어 20%×0.6(+4)·보호막(+3), 모서리 쿨 2초(+2)"
+ },
+ {
+  "id": "cursedDice",
+  "name": "저주받은 20면체",
+  "tier": "prismatic",
+  "power": 32,
+  "target": 25,
+  "gap": 7,
+  "verdict": "strong",
+  "reason": "상시: 1 5%×-25, 2~10 45%×(길이+2.6·이속+5), 11~19 45%×1.25×1.1(+37.5), 20 5%×확정 치명 2배×1.75(+250)→피해 +29, 이속 +2, 무적 +1"
+ },
+ {
+  "id": "highRoller",
+  "name": "하이 롤러",
+  "tier": "prismatic",
+  "power": 28,
+  "target": 25,
+  "gap": 3,
+  "verdict": "ok",
+  "reason": "경험치 기대 1.33배(+33×0.5=+16.5), 승리 버프 가동률 90%×(회전 15%×0.35+이속 15%×0.5=12.8)=+11.5; vals의 잭팟 폭발은 코드에 없어 제외"
+ },
+ {
+  "id": "wildCardSpell",
+  "name": "조커 주문",
+  "tier": "prismatic",
+  "power": 18,
+  "target": 25,
+  "gap": -7,
+  "verdict": "weak",
+  "reason": "주문 1.7개 가정, 시전마다: 추가 주문 0.4×0.10×0.7(+2.8), 스킬 남은 쿨 감소 0.35×3.6초(스킬 +10.5%×0.55=+5.8), 폭발 0.25×4.8atk(+2)=10.6×1.7"
+ },
+ {
+  "id": "casinoRoyale",
+  "name": "카지노 로얄",
+  "tier": "transcendent",
+  "power": 44,
+  "target": 50,
+  "gap": -6,
+  "verdict": "ok",
+  "reason": "가동률 5/7=0.71×4효과 평균: 확정 치명(+100), 검 +2·회전 1.6배(+105)-받는 피해 1.2배(-12), 처형 30%(+30), 파산(+20)=62→+44"
+ },
+ {
+  "id": "jackpotOverdrive",
+  "name": "잭팟 폭주",
+  "tier": "transcendent",
+  "power": 70,
+  "target": 50,
+  "gap": 20,
+  "verdict": "strong",
+  "reason": "초당 적중 6회: 평시 1초마다 35% 발동, 피버(8초마다 3초) 2.5회→0.5회/s×(3.5배 +2atk+폭발 1.2×4명)=6.8atk=3.4atk/s÷5=+68, 쿨 환급 +4"
+ },
+ {
+  "id": "mysteryTicket",
+  "name": "미지의 복권",
+  "tier": "silver",
+  "power": 10,
+  "target": 10,
+  "gap": 0,
+  "verdict": "ok",
+  "reason": "무작위 증강: 실버 0.45×10+골드 0.45×15+자수정 0.1×25=13.75×무작위 적합도 0.75=+10"
+ },
+ {
+  "id": "luckyReroll",
+  "name": "행운의 리롤",
+  "tier": "silver",
+  "power": 5,
+  "target": 10,
+  "gap": -5,
+  "verdict": "weak",
+  "reason": "리롤 약 8회×10%×등급 상승 이득 약 +7=+5.6 추정(리롤 횟수에 좌우)"
+ },
+ {
+  "id": "augmentReforge",
+  "name": "증강 재련",
+  "tier": "gold",
+  "power": 7,
+  "target": 15,
+  "gap": -8,
+  "verdict": "weak",
+  "reason": "2개 변환, 무작위 상위 증강(목표×0.75)-기존 가치: 실버→골드 +1, 골드→자수정 +4, 자수정→초월 +12, 평균 +3.5×2"
+ },
+ {
+  "id": "blackMarketBundle",
+  "name": "암시장 꾸러미",
+  "tier": "gold",
+  "power": 25,
+  "target": 15,
+  "gap": 10,
+  "verdict": "strong",
+  "reason": "실버 3개(20% 골드): (0.8×10+0.2×15)=11×무작위 0.75=8.25×3"
+ },
+ {
+  "id": "prismaticPouch",
+  "name": "보랏빛 주머니",
+  "tier": "gold",
+  "power": 19,
+  "target": 15,
+  "gap": 4,
+  "verdict": "strong",
+  "reason": "무작위 자수정 25×무작위 적합도 0.75=+19"
+ },
+ {
+  "id": "silverAlchemy",
+  "name": "은빛 연금술",
+  "tier": "prismatic",
+  "power": 6,
+  "target": 25,
+  "gap": -19,
+  "verdict": "weak",
+  "reason": "보유 실버 약 4개 각각 실버 10→무작위 골드 15×0.75=+1.25, 시너지 손실 감안 +6"
+ },
+ {
+  "id": "gamblerChoice",
+  "name": "도박사의 선택지",
+  "tier": "prismatic",
+  "power": 8,
+  "target": 25,
+  "gap": -17,
+  "verdict": "weak",
+  "reason": "남은 선택 약 15회, 미지의 카드 기대값(실버 9.4·골드 13.5·자수정 22.5)이 최선 선택보다 낮아 선택지 추가 이득 회당 약 +0.5"
+ },
+ {
+  "id": "goldenSack",
+  "name": "황금 보따리",
+  "tier": "prismatic",
+  "power": 34,
+  "target": 25,
+  "gap": 9,
+  "verdict": "strong",
+  "reason": "무작위 골드 3개: 15×0.75×3=+34"
+ },
+ {
+  "id": "forbiddenBox",
+  "name": "금지된 상자",
+  "tier": "prismatic",
+  "power": 38,
+  "target": 25,
+  "gap": 13,
+  "verdict": "strong",
+  "reason": "무작위 초월 50×0.75=+38(약점 있는 초월 무작위)"
+ },
+ {
+  "id": "tableFlip",
+  "name": "판 뒤집기",
+  "tier": "transcendent",
+  "power": 22,
+  "target": 50,
+  "gap": -28,
+  "verdict": "weak",
+  "reason": "보유 10~14개의 절반(5~7개) 한 등급 상승, 개당 평균 +3.5(초월→초월은 -12), 빌드 시너지 손실 감안 +22"
+ }
+]

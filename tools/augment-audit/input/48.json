@@ -1,0 +1,16 @@
+[
+ {
+  "id": "frameSkip",
+  "name": "프레임 스킵",
+  "tier": "gold",
+  "requires": null,
+  "vals": {
+   "dodge": 1,
+   "intervalMs": 15000,
+   "power": 0.9,
+   "radius": 190,
+   "push": 650
+  },
+  "text": "15초마다 다음 받는 피해를 [text 반드시 회피]하고, 주변 적에게 [atk 90%] 피해를 주며 밀쳐냅니다."
+ }
+]

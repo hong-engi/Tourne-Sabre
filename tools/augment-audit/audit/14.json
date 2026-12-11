@@ -1,0 +1,202 @@
+[
+ {
+  "id": "snowballSword",
+  "name": "눈덩이 검",
+  "tier": "prismatic",
+  "power": 6,
+  "target": 25,
+  "gap": -19,
+  "verdict": "weak",
+  "reason": "검 처치마다 길이+4%(최대+50%)이나 피격 시 초기화, 평균 +20% 가정→적중 +15%×0.35=+5, 길이 비례 스킬 +1"
+ },
+ {
+  "id": "clockHands",
+  "name": "시계바늘",
+  "tier": "transcendent",
+  "power": 20,
+  "target": 50,
+  "gap": -30,
+  "verdict": "weak",
+  "reason": "회전마다 12방향 검기 30%: 방향 사이 빈틈으로 420 안 적의 약35%(약5명)만 맞음→회전당 1.5atk≈+18, 근접 적 다중 적중 +2"
+ },
+ {
+  "id": "bladeCloneBug",
+  "name": "칼날 복제 버그",
+  "tier": "prismatic",
+  "power": 11,
+  "target": 25,
+  "gap": -14,
+  "verdict": "weak",
+  "reason": "쳐내거나 지운 투사체(약0.7개/초)→3초 작은 검, 평균 2자루×30%×약1.5명≈0.9atk/s≈+11"
+ },
+ {
+  "id": "enemyInfighting",
+  "name": "적 내분",
+  "tier": "gold",
+  "power": 13,
+  "target": 15,
+  "gap": -2,
+  "verdict": "ok",
+  "reason": "10초마다 최대 6명 4초 혼란, 0.5초마다 30% 서로 타격 실효 60%→0.86atk/s≈+10, 혼란 중 공격 안 함 +3(추정)"
+ },
+ {
+  "id": "aoeAbsorb",
+  "name": "광역 흡수",
+  "tier": "gold",
+  "power": 17,
+  "target": 15,
+  "gap": 2,
+  "verdict": "ok",
+  "reason": "4초마다 적 광역 1회 막기: 받는 피해 약-15%×0.6=+9(추정), 저장 폭발 200%×약3명을 약8초마다=0.75atk/s≈+8"
+ },
+ {
+  "id": "shotBetrayal",
+  "name": "투사체 아군화",
+  "tier": "gold",
+  "power": 15,
+  "target": 15,
+  "gap": 0,
+  "verdict": "ok",
+  "reason": "1초마다 가장 가까운 투사체 1개 반사(투사체 있는 시간 70%): 0.5atk/s≈+6, 투사체 제거로 받는 피해 -15%×0.6=+9(추정)"
+ },
+ {
+  "id": "gravityToy",
+  "name": "중력 장난감",
+  "tier": "gold",
+  "power": 3,
+  "target": 15,
+  "gap": -12,
+  "verdict": "weak",
+  "reason": "8초 중 2초 무작위 방향 미끄러짐: 다가오는 적·투사체를 밀 때도 당길 때도 있어 제어 이득 작음(추정)"
+ },
+ {
+  "id": "miniBoss",
+  "name": "보스 미니화",
+  "tier": "prismatic",
+  "power": 8,
+  "target": 25,
+  "gap": -17,
+  "verdict": "weak",
+  "reason": "보스 체력 -25%=보스 피해 +33%×0.4=+13, 작고 1.3배 빨라 맞히기·피하기 어려움 -5(추정)"
+ },
+ {
+  "id": "monsterPacman",
+  "name": "몬스터 팩맨",
+  "tier": "gold",
+  "power": 5,
+  "target": 15,
+  "gap": -10,
+  "verdict": "weak",
+  "reason": "체력 15% 이하 일반 적만 몸통 즉사(남은 체력 작아 딜 이득 작음 +1), 접촉 피해 회피 +2, 1% 회복 +2"
+ },
+ {
+  "id": "knockbackBilliards",
+  "name": "무한 넉백 당구",
+  "tier": "transcendent",
+  "power": 12,
+  "target": 50,
+  "gap": -38,
+  "verdict": "weak",
+  "reason": "밀려난 적이 벽에 튕겨 충돌 75%: 충돌 약0.5회/초×2명≈0.75atk/s≈+9, 밀쳐내기 제어 +3(추정)"
+ },
+ {
+  "id": "godParry",
+  "name": "패링의 신",
+  "tier": "transcendent",
+  "power": 37,
+  "target": 50,
+  "gap": -13,
+  "verdict": "weak",
+  "reason": "공격 준비 중인 적 검 적중(약0.6회/초)×250%=1.5atk/s≈+18, 공격 끊기·3초 기절로 받는 피해 -20%×0.6=+12, 기절 +4, 보스 8초마다 +3"
+ },
+ {
+  "id": "gemcutter",
+  "name": "보석 세공사",
+  "tier": "gold",
+  "power": 14,
+  "target": 15,
+  "gap": -1,
+  "verdict": "ok",
+  "reason": "경험치 결정 약2개/초×3%=약17초마다 전 쿨 초기화→평균 반 쿨 절약으로 시전 +18%×0.65=+12, 보석 경험치 +3, 보스 구간 ×0.85"
+ },
+ {
+  "id": "bossOnePlusOne",
+  "name": "보스 1+1",
+  "tier": "prismatic",
+  "power": 14,
+  "target": 25,
+  "gap": -11,
+  "verdict": "weak",
+  "reason": "다음 보스전 한 번 보상 2배(보스 보상 약25), 중반 획득 70% 반영=+17, 보스 둘 동시 위험 -3"
+ },
+ {
+  "id": "discoBall",
+  "name": "디스코 볼",
+  "tier": "transcendent",
+  "power": 21,
+  "target": 50,
+  "gap": -29,
+  "verdict": "weak",
+  "reason": "2초마다 8방향 레이저 50%×약5명=1.25atk/s≈+15, 맞은 적 1초 기절 +6(추정)"
+ },
+ {
+  "id": "catPunch",
+  "name": "고양이 펀치",
+  "tier": "prismatic",
+  "power": 25,
+  "target": 25,
+  "gap": 0,
+  "verdict": "ok",
+  "reason": "검 약3타/초→5타마다 앞발 150%×약2.5명=2.25atk/s≈+27, 일반 적 멀리 날려 검 적중 감소 -5, 안전 +3"
+ },
+ {
+  "id": "meteorStep",
+  "name": "메테오 스텝",
+  "tier": "transcendent",
+  "power": 11,
+  "target": 50,
+  "gap": -39,
+  "verdict": "weak",
+  "reason": "이동 약130px/초(이동 60%)→430px마다 약3.3초에 1번, 뒤쪽 추격 적 약2.5명×125%≈0.95atk/s≈+11"
+ },
+ {
+  "id": "fearGaze",
+  "name": "공포의 눈빛",
+  "tier": "transcendent",
+  "power": 8,
+  "target": 50,
+  "gap": -42,
+  "verdict": "weak",
+  "reason": "앞쪽 적 2초 도주·받는 피해 +25%(적 약30% 대상)=+7, 도망가 검 적중 감소 -5, 접근 차단 +6(추정)"
+ },
+ {
+  "id": "giantBoulder",
+  "name": "거대 돌덩이 소환",
+  "tier": "prismatic",
+  "power": 11,
+  "target": 25,
+  "gap": -14,
+  "verdict": "weak",
+  "reason": "12초마다 맵 가로지르는 돌 250%×약4명=10atk→0.83atk/s≈+10, 밀쳐내기 +2, 내가 맞는 위험 -1"
+ },
+ {
+  "id": "copyPaste",
+  "name": "복사 붙여넣기",
+  "tier": "transcendent",
+  "power": 36,
+  "target": 50,
+  "gap": -14,
+  "verdict": "weak",
+  "reason": "처치 약2/초라 영혼 5마리 상시: 5×35%/0.7초×약1.5명=3.75atk/s≈+45, 웨이브 전용 ×0.8"
+ },
+ {
+  "id": "goldSupremacy",
+  "name": "황금 만능주의",
+  "tier": "transcendent",
+  "power": 15,
+  "target": 50,
+  "gap": -35,
+  "verdict": "weak",
+  "reason": "바닥 결정 평균 30개 가정→피해 +15%, 쌓아 두면 레벨업이 늦어지는 손해와 맞바꿈"
+ }
+]
