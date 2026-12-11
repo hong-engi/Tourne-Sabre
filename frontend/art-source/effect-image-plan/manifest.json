@@ -72359,5 +72359,907 @@
     ],
     "prompt": "prompts/958-armor-gilded-knight-hurt.txt",
     "status": "미제작"
+  },
+  {
+    "id": "1100-reverse-icon",
+    "name": "스킬 아이콘 · 역회전 베기 (새로 그리기)",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      40,
+      40
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      40,
+      40
+    ],
+    "source_request_size": [
+      40,
+      40
+    ],
+    "source_scale": 1,
+    "sources": [
+      "frontend/src/SkillIcon.js · ICONS.reverse",
+      "frontend/src/assets/pixel/skills/reverse.png"
+    ],
+    "reason": "스킬·주문 아이콘 전체 다시 그리기(2026-12-11, 사용자 요청): 기존 reverse.png는 큰 원본을 줄여 격자를 복원하는 과정에서 형태가 찌그러졌습니다. 처음부터 40×40 픽셀 격자로 다시 생성하고, 기존 아이콘은 아이디어와 색감의 예시로만 씁니다. 40px 표시에서 skillIconOutline.js가 색칠된 부분을 34×34에 맞추고 1px 외곽선과 2px 여백을 두므로, 같은 배치로 그려 배율 변환 없이 1:1로 보이게 합니다.",
+    "frames_description": [
+      "스킬 '역회전 베기' 아이콘 1장. 짧은 검 한 자루를 위아래에서 감싸는, 서로 반대 방향으로 도는 두 개의 굵은 휘어진 화살표. 검이 반대로 한 바퀴 휘둘러진다는 뜻. 색감: 산호빛 빨강 화살표, 은백색 칼날."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/orig-skill-reverse-8x.png",
+        "label": "예시 그림 (기존 아이콘)",
+        "description": "지금 게임의 스킬 '역회전 베기' 아이콘(reverse.png, 39×39px)을 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 원본은 큰 그림을 줄이는 변환 과정에서 형태가 찌그러지고 뭉개졌습니다. 무엇을 그린 아이콘인지(아이디어)와 색감만 참고하고, 모양·윤곽선·비율·구도·자세·잡점은 따라 그리지 않습니다."
+      }
+    ],
+    "prompt": "prompts/1100-reverse-icon.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1101-giant-icon",
+    "name": "스킬 아이콘 · 거대 검 (새로 그리기)",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      40,
+      40
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      40,
+      40
+    ],
+    "source_request_size": [
+      40,
+      40
+    ],
+    "source_scale": 1,
+    "sources": [
+      "frontend/src/SkillIcon.js · ICONS.giant",
+      "frontend/src/assets/pixel/skills/giant.png"
+    ],
+    "reason": "스킬·주문 아이콘 전체 다시 그리기(2026-12-11, 사용자 요청): 기존 giant.png는 큰 원본을 줄여 격자를 복원하는 과정에서 형태가 찌그러졌습니다. 처음부터 40×40 픽셀 격자로 다시 생성하고, 기존 아이콘은 아이디어와 색감의 예시로만 씁니다. 40px 표시에서 skillIconOutline.js가 색칠된 부분을 34×34에 맞추고 1px 외곽선과 2px 여백을 두므로, 같은 배치로 그려 배율 변환 없이 1:1로 보이게 합니다.",
+    "frames_description": [
+      "스킬 '거대 검' 아이콘 1장. 대각선으로 놓인 폭 넓은 큰 검 한 자루와, 검 양옆에서 바깥쪽으로 뻗는 확장 화살표 두 개. 검이 커지고 길어진다는 뜻. 색감: 은회색 칼날, 금빛 손잡이·가드·화살표."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/orig-skill-giant-8x.png",
+        "label": "예시 그림 (기존 아이콘)",
+        "description": "지금 게임의 스킬 '거대 검' 아이콘(giant.png, 43×43px)을 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 원본은 큰 그림을 줄이는 변환 과정에서 형태가 찌그러지고 뭉개졌습니다. 무엇을 그린 아이콘인지(아이디어)와 색감만 참고하고, 모양·윤곽선·비율·구도·자세·잡점은 따라 그리지 않습니다."
+      }
+    ],
+    "prompt": "prompts/1101-giant-icon.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1102-accel-icon",
+    "name": "스킬 아이콘 · 회전 가속 (새로 그리기)",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      40,
+      40
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      40,
+      40
+    ],
+    "source_request_size": [
+      40,
+      40
+    ],
+    "source_scale": 1,
+    "sources": [
+      "frontend/src/SkillIcon.js · ICONS.accel",
+      "frontend/src/assets/pixel/skills/accel.png"
+    ],
+    "reason": "스킬·주문 아이콘 전체 다시 그리기(2026-12-11, 사용자 요청): 기존 accel.png는 큰 원본을 줄여 격자를 복원하는 과정에서 형태가 찌그러졌습니다. 처음부터 40×40 픽셀 격자로 다시 생성하고, 기존 아이콘은 아이디어와 색감의 예시로만 씁니다. 40px 표시에서 skillIconOutline.js가 색칠된 부분을 34×34에 맞추고 1px 외곽선과 2px 여백을 두므로, 같은 배치로 그려 배율 변환 없이 1:1로 보이게 합니다.",
+    "frames_description": [
+      "스킬 '회전 가속' 아이콘 1장. 대각선 검 한 자루를 시계 방향으로 둥글게 감싸는 바람 초승달 궤적 두 줄과 짧은 속도선. 검이 빨리 돈다는 뜻. 색감: 시안·청록 궤적, 은백색 칼날."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/orig-skill-accel-8x.png",
+        "label": "예시 그림 (기존 아이콘)",
+        "description": "지금 게임의 스킬 '회전 가속' 아이콘(accel.png, 39×39px)을 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 원본은 큰 그림을 줄이는 변환 과정에서 형태가 찌그러지고 뭉개졌습니다. 무엇을 그린 아이콘인지(아이디어)와 색감만 참고하고, 모양·윤곽선·비율·구도·자세·잡점은 따라 그리지 않습니다."
+      }
+    ],
+    "prompt": "prompts/1102-accel-icon.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1103-thrust-icon",
+    "name": "스킬 아이콘 · 찌르기 (새로 그리기)",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      40,
+      40
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      40,
+      40
+    ],
+    "source_request_size": [
+      40,
+      40
+    ],
+    "source_scale": 1,
+    "sources": [
+      "frontend/src/SkillIcon.js · ICONS.thrust",
+      "frontend/src/assets/pixel/skills/thrust.png"
+    ],
+    "reason": "스킬·주문 아이콘 전체 다시 그리기(2026-12-11, 사용자 요청): 기존 thrust.png는 큰 원본을 줄여 격자를 복원하는 과정에서 형태가 찌그러졌습니다. 처음부터 40×40 픽셀 격자로 다시 생성하고, 기존 아이콘은 아이디어와 색감의 예시로만 씁니다. 40px 표시에서 skillIconOutline.js가 색칠된 부분을 34×34에 맞추고 1px 외곽선과 2px 여백을 두므로, 같은 배치로 그려 배율 변환 없이 1:1로 보이게 합니다.",
+    "frames_description": [
+      "스킬 '찌르기' 아이콘 1장. 오른쪽 위를 향해 곧게 찌르는 폭 넓은 대각선 검, 손잡이 뒤로 뻗는 곧은 잔상 줄기, 칼끝의 충격 별. 색감: 보라·바이올렛 잔상과 충격 별, 은백색 칼날, 크림색 가드."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/orig-skill-thrust-8x.png",
+        "label": "예시 그림 (기존 아이콘)",
+        "description": "지금 게임의 스킬 '찌르기' 아이콘(thrust.png, 46×46px)을 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 원본은 큰 그림을 줄이는 변환 과정에서 형태가 찌그러지고 뭉개졌습니다. 무엇을 그린 아이콘인지(아이디어)와 색감만 참고하고, 모양·윤곽선·비율·구도·자세·잡점은 따라 그리지 않습니다."
+      }
+    ],
+    "prompt": "prompts/1103-thrust-icon.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1104-twin-blade-icon",
+    "name": "스킬 아이콘 · 쌍검 (새로 그리기)",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      40,
+      40
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      40,
+      40
+    ],
+    "source_request_size": [
+      40,
+      40
+    ],
+    "source_scale": 1,
+    "sources": [
+      "frontend/src/SkillIcon.js · ICONS.twinBlade",
+      "frontend/src/assets/pixel/skills/twin-blade.png"
+    ],
+    "reason": "스킬·주문 아이콘 전체 다시 그리기(2026-12-11, 사용자 요청): 기존 twin-blade.png는 큰 원본을 줄여 격자를 복원하는 과정에서 형태가 찌그러졌습니다. 처음부터 40×40 픽셀 격자로 다시 생성하고, 기존 아이콘은 아이디어와 색감의 예시로만 씁니다. 40px 표시에서 skillIconOutline.js가 색칠된 부분을 34×34에 맞추고 1px 외곽선과 2px 여백을 두므로, 같은 배치로 그려 배율 변환 없이 1:1로 보이게 합니다.",
+    "frames_description": [
+      "스킬 '쌍검' 아이콘 1장. X자로 교차한 폭 넓은 검 두 자루, 작은 금빛 가드, 교차점의 장미색 포인트. 검이 하나 더 생긴다는 뜻. 색감: 강철 은색 칼날, 장미색 손잡이·포인트, 금빛 가드."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/orig-skill-twin-blade-8x.png",
+        "label": "예시 그림 (기존 아이콘)",
+        "description": "지금 게임의 스킬 '쌍검' 아이콘(twin-blade.png, 40×40px)을 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 원본은 큰 그림을 줄이는 변환 과정에서 형태가 찌그러지고 뭉개졌습니다. 무엇을 그린 아이콘인지(아이디어)와 색감만 참고하고, 모양·윤곽선·비율·구도·자세·잡점은 따라 그리지 않습니다."
+      }
+    ],
+    "prompt": "prompts/1104-twin-blade-icon.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1105-turret-icon",
+    "name": "스킬 아이콘 · 검 포탑 (새로 그리기)",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      40,
+      40
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      40,
+      40
+    ],
+    "source_request_size": [
+      40,
+      40
+    ],
+    "source_scale": 1,
+    "sources": [
+      "frontend/src/SkillIcon.js · ICONS.turret",
+      "frontend/src/assets/pixel/skills/turret.png"
+    ],
+    "reason": "스킬·주문 아이콘 전체 다시 그리기(2026-12-11, 사용자 요청): 기존 turret.png는 큰 원본을 줄여 격자를 복원하는 과정에서 형태가 찌그러졌습니다. 처음부터 40×40 픽셀 격자로 다시 생성하고, 기존 아이콘은 아이디어와 색감의 예시로만 씁니다. 40px 표시에서 skillIconOutline.js가 색칠된 부분을 34×34에 맞추고 1px 외곽선과 2px 여백을 두므로, 같은 배치로 그려 배율 변환 없이 1:1로 보이게 합니다.",
+    "frames_description": [
+      "스킬 '검 포탑' 아이콘 1장. 돌 받침대 위에 똑바로 꽂혀 선 검 한 자루와, 검 양옆의 짧은 회전 궤적. 검을 휘두르는 포탑을 세운다는 뜻. 색감: 민트색 궤적, 슬레이트 회색 돌 받침, 은색 칼날, 황동 가드."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/orig-skill-turret-8x.png",
+        "label": "예시 그림 (기존 아이콘)",
+        "description": "지금 게임의 스킬 '검 포탑' 아이콘(turret.png, 43×43px)을 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 원본은 큰 그림을 줄이는 변환 과정에서 형태가 찌그러지고 뭉개졌습니다. 무엇을 그린 아이콘인지(아이디어)와 색감만 참고하고, 모양·윤곽선·비율·구도·자세·잡점은 따라 그리지 않습니다."
+      }
+    ],
+    "prompt": "prompts/1105-turret-icon.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1106-boomerang-icon",
+    "name": "스킬 아이콘 · 부메랑 (새로 그리기)",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      40,
+      40
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      40,
+      40
+    ],
+    "source_request_size": [
+      40,
+      40
+    ],
+    "source_scale": 1,
+    "sources": [
+      "frontend/src/SkillIcon.js · ICONS.boomerang",
+      "frontend/src/assets/pixel/skills/boomerang.png"
+    ],
+    "reason": "스킬·주문 아이콘 전체 다시 그리기(2026-12-11, 사용자 요청): 기존 boomerang.png는 큰 원본을 줄여 격자를 복원하는 과정에서 형태가 찌그러졌습니다. 처음부터 40×40 픽셀 격자로 다시 생성하고, 기존 아이콘은 아이디어와 색감의 예시로만 씁니다. 40px 표시에서 skillIconOutline.js가 색칠된 부분을 34×34에 맞추고 1px 외곽선과 2px 여백을 두므로, 같은 배치로 그려 배율 변환 없이 1:1로 보이게 합니다.",
+    "frames_description": [
+      "스킬 '부메랑' 아이콘 1장. 초승달처럼 휘어진 투척용 칼날 하나와, 그 아래에서 되돌아오는 굵은 휘어진 화살표. 던진 검이 돌아온다는 뜻. 색감: 파랑 손잡이·화살표, 은백색 날, 금빛 포인트."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/orig-skill-boomerang-8x.png",
+        "label": "예시 그림 (기존 아이콘)",
+        "description": "지금 게임의 스킬 '부메랑' 아이콘(boomerang.png, 40×40px)을 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 원본은 큰 그림을 줄이는 변환 과정에서 형태가 찌그러지고 뭉개졌습니다. 무엇을 그린 아이콘인지(아이디어)와 색감만 참고하고, 모양·윤곽선·비율·구도·자세·잡점은 따라 그리지 않습니다."
+      }
+    ],
+    "prompt": "prompts/1106-boomerang-icon.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1107-slam-icon",
+    "name": "스킬 아이콘 · 내려찍기 (새로 그리기)",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      40,
+      40
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      40,
+      40
+    ],
+    "source_request_size": [
+      40,
+      40
+    ],
+    "source_scale": 1,
+    "sources": [
+      "frontend/src/SkillIcon.js · ICONS.slam",
+      "frontend/src/assets/pixel/skills/slam.png"
+    ],
+    "reason": "스킬·주문 아이콘 전체 다시 그리기(2026-12-11, 사용자 요청): 기존 slam.png는 큰 원본을 줄여 격자를 복원하는 과정에서 형태가 찌그러졌습니다. 처음부터 40×40 픽셀 격자로 다시 생성하고, 기존 아이콘은 아이디어와 색감의 예시로만 씁니다. 40px 표시에서 skillIconOutline.js가 색칠된 부분을 34×34에 맞추고 1px 외곽선과 2px 여백을 두므로, 같은 배치로 그려 배율 변환 없이 1:1로 보이게 합니다.",
+    "frames_description": [
+      "스킬 '내려찍기' 아이콘 1장. 칼끝이 아래로 꽂히는 검 한 자루와, 꽂힌 땅에서 터지는 별 모양 충격과 양옆으로 갈라지는 땅 균열. 색감: 주황·호박색 충격, 갈색 균열, 은색 칼날, 금빛 가드."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/orig-skill-slam-8x.png",
+        "label": "예시 그림 (기존 아이콘)",
+        "description": "지금 게임의 스킬 '내려찍기' 아이콘(slam.png, 45×45px)을 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 원본은 큰 그림을 줄이는 변환 과정에서 형태가 찌그러지고 뭉개졌습니다. 무엇을 그린 아이콘인지(아이디어)와 색감만 참고하고, 모양·윤곽선·비율·구도·자세·잡점은 따라 그리지 않습니다."
+      }
+    ],
+    "prompt": "prompts/1107-slam-icon.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1108-cross-scar-icon",
+    "name": "스킬 아이콘 · 십자참 (새로 그리기)",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      40,
+      40
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      40,
+      40
+    ],
+    "source_request_size": [
+      40,
+      40
+    ],
+    "source_scale": 1,
+    "sources": [
+      "frontend/src/SkillIcon.js · ICONS.crossScar",
+      "frontend/src/assets/pixel/skills/cross-scar.png"
+    ],
+    "reason": "스킬·주문 아이콘 전체 다시 그리기(2026-12-11, 사용자 요청): 기존 cross-scar.png는 큰 원본을 줄여 격자를 복원하는 과정에서 형태가 찌그러졌습니다. 처음부터 40×40 픽셀 격자로 다시 생성하고, 기존 아이콘은 아이디어와 색감의 예시로만 씁니다. 40px 표시에서 skillIconOutline.js가 색칠된 부분을 34×34에 맞추고 1px 외곽선과 2px 여백을 두므로, 같은 배치로 그려 배율 변환 없이 1:1로 보이게 합니다.",
+    "frames_description": [
+      "스킬 '십자참' 아이콘 1장. X자로 그어진 두 줄의 빛나는 베기 자국. 교차점이 하얗게 가장 밝고, 주변에 작은 핏방울 조각이 튐. 색감: 진홍·밝은 빨강 베기 자국, 흰 교차점."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/orig-skill-cross-scar-8x.png",
+        "label": "예시 그림 (기존 아이콘)",
+        "description": "지금 게임의 스킬 '십자참' 아이콘(cross-scar.png, 41×41px)을 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 원본은 큰 그림을 줄이는 변환 과정에서 형태가 찌그러지고 뭉개졌습니다. 무엇을 그린 아이콘인지(아이디어)와 색감만 참고하고, 모양·윤곽선·비율·구도·자세·잡점은 따라 그리지 않습니다."
+      }
+    ],
+    "prompt": "prompts/1108-cross-scar-icon.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1109-needle-rain-icon",
+    "name": "스킬 아이콘 · 바늘비 (새로 그리기)",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      40,
+      40
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      40,
+      40
+    ],
+    "source_request_size": [
+      40,
+      40
+    ],
+    "source_scale": 1,
+    "sources": [
+      "frontend/src/SkillIcon.js · ICONS.needleRain",
+      "frontend/src/assets/pixel/skills/needle-rain.png"
+    ],
+    "reason": "스킬·주문 아이콘 전체 다시 그리기(2026-12-11, 사용자 요청): 기존 needle-rain.png는 큰 원본을 줄여 격자를 복원하는 과정에서 형태가 찌그러졌습니다. 처음부터 40×40 픽셀 격자로 다시 생성하고, 기존 아이콘은 아이디어와 색감의 예시로만 씁니다. 40px 표시에서 skillIconOutline.js가 색칠된 부분을 34×34에 맞추고 1px 외곽선과 2px 여백을 두므로, 같은 배치로 그려 배율 변환 없이 1:1로 보이게 합니다.",
+    "frames_description": [
+      "스킬 '바늘비' 아이콘 1장. 같은 대각선 방향으로 나란히 날아가는 작은 검(바늘) 다섯 개, 각 검 뒤의 짧은 꼬리. 색감: 은백색 칼날, 파랑 꼬리."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/orig-skill-needle-rain-8x.png",
+        "label": "예시 그림 (기존 아이콘)",
+        "description": "지금 게임의 스킬 '바늘비' 아이콘(needle-rain.png, 39×39px)을 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 원본은 큰 그림을 줄이는 변환 과정에서 형태가 찌그러지고 뭉개졌습니다. 무엇을 그린 아이콘인지(아이디어)와 색감만 참고하고, 모양·윤곽선·비율·구도·자세·잡점은 따라 그리지 않습니다."
+      }
+    ],
+    "prompt": "prompts/1109-needle-rain-icon.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1110-iaido-icon",
+    "name": "스킬 아이콘 · 발도 (새로 그리기)",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      40,
+      40
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      40,
+      40
+    ],
+    "source_request_size": [
+      40,
+      40
+    ],
+    "source_scale": 1,
+    "sources": [
+      "frontend/src/SkillIcon.js · ICONS.iaido",
+      "frontend/src/assets/pixel/skills/iaido.png"
+    ],
+    "reason": "스킬·주문 아이콘 전체 다시 그리기(2026-12-11, 사용자 요청): 기존 iaido.png는 큰 원본을 줄여 격자를 복원하는 과정에서 형태가 찌그러졌습니다. 처음부터 40×40 픽셀 격자로 다시 생성하고, 기존 아이콘은 아이디어와 색감의 예시로만 씁니다. 40px 표시에서 skillIconOutline.js가 색칠된 부분을 34×34에 맞추고 1px 외곽선과 2px 여백을 두므로, 같은 배치로 그려 배율 변환 없이 1:1로 보이게 합니다.",
+    "frames_description": [
+      "스킬 '발도' 아이콘 1장. 수평으로 놓인 칼집에서 반쯤 뽑혀 나오는 곧은 칼. 뽑히는 틈에서 붉은 빛이 번쩍임. 색감: 진홍 칼집, 금빛 손잡이 장식, 은색 칼날."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/orig-skill-iaido-8x.png",
+        "label": "예시 그림 (기존 아이콘)",
+        "description": "지금 게임의 스킬 '발도' 아이콘(iaido.png, 46×46px)을 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 원본은 큰 그림을 줄이는 변환 과정에서 형태가 찌그러지고 뭉개졌습니다. 무엇을 그린 아이콘인지(아이디어)와 색감만 참고하고, 모양·윤곽선·비율·구도·자세·잡점은 따라 그리지 않습니다."
+      }
+    ],
+    "prompt": "prompts/1110-iaido-icon.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1111-saw-throw-icon",
+    "name": "스킬 아이콘 · 톱날 투척 (새로 그리기)",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      40,
+      40
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      40,
+      40
+    ],
+    "source_request_size": [
+      40,
+      40
+    ],
+    "source_scale": 1,
+    "sources": [
+      "frontend/src/SkillIcon.js · ICONS.sawThrow",
+      "frontend/src/assets/pixel/skills/saw-throw.png"
+    ],
+    "reason": "스킬·주문 아이콘 전체 다시 그리기(2026-12-11, 사용자 요청): 기존 saw-throw.png는 큰 원본을 줄여 격자를 복원하는 과정에서 형태가 찌그러졌습니다. 처음부터 40×40 픽셀 격자로 다시 생성하고, 기존 아이콘은 아이디어와 색감의 예시로만 씁니다. 40px 표시에서 skillIconOutline.js가 색칠된 부분을 34×34에 맞추고 1px 외곽선과 2px 여백을 두므로, 같은 배치로 그려 배율 변환 없이 1:1로 보이게 합니다.",
+    "frames_description": [
+      "스킬 '톱날 투척' 아이콘 1장. 가운데 둥근 고리가 있는 원형 톱날 하나와, 톱날 바깥을 도는 회전 궤적. 색감: 은회색 톱날, 주황 고리와 궤적."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/orig-skill-saw-throw-8x.png",
+        "label": "예시 그림 (기존 아이콘)",
+        "description": "지금 게임의 스킬 '톱날 투척' 아이콘(saw-throw.png, 38×38px)을 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 원본은 큰 그림을 줄이는 변환 과정에서 형태가 찌그러지고 뭉개졌습니다. 무엇을 그린 아이콘인지(아이디어)와 색감만 참고하고, 모양·윤곽선·비율·구도·자세·잡점은 따라 그리지 않습니다."
+      }
+    ],
+    "prompt": "prompts/1111-saw-throw-icon.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1112-parry-stance-icon",
+    "name": "스킬 아이콘 · 받아치기 (새로 그리기)",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      40,
+      40
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      40,
+      40
+    ],
+    "source_request_size": [
+      40,
+      40
+    ],
+    "source_scale": 1,
+    "sources": [
+      "frontend/src/SkillIcon.js · ICONS.parryStance",
+      "frontend/src/assets/pixel/skills/parry-stance.png"
+    ],
+    "reason": "스킬·주문 아이콘 전체 다시 그리기(2026-12-11, 사용자 요청): 기존 parry-stance.png는 큰 원본을 줄여 격자를 복원하는 과정에서 형태가 찌그러졌습니다. 처음부터 40×40 픽셀 격자로 다시 생성하고, 기존 아이콘은 아이디어와 색감의 예시로만 씁니다. 40px 표시에서 skillIconOutline.js가 색칠된 부분을 34×34에 맞추고 1px 외곽선과 2px 여백을 두므로, 같은 배치로 그려 배율 변환 없이 1:1로 보이게 합니다.",
+    "frames_description": [
+      "스킬 '받아치기' 아이콘 1장. 세로로 곧게 세운 검 한 자루와, 칼날 옆에서 튀는 불꽃 섬광, 되받아치는 짧은 휘어진 화살표. 색감: 은백색 칼날, 금빛 가드, 노랑 불꽃."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/orig-skill-parry-stance-8x.png",
+        "label": "예시 그림 (기존 아이콘)",
+        "description": "지금 게임의 스킬 '받아치기' 아이콘(parry-stance.png, 42×42px)을 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 원본은 큰 그림을 줄이는 변환 과정에서 형태가 찌그러지고 뭉개졌습니다. 무엇을 그린 아이콘인지(아이디어)와 색감만 참고하고, 모양·윤곽선·비율·구도·자세·잡점은 따라 그리지 않습니다."
+      }
+    ],
+    "prompt": "prompts/1112-parry-stance-icon.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1113-sword-wall-icon",
+    "name": "스킬 아이콘 · 검벽 (새로 그리기)",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      40,
+      40
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      40,
+      40
+    ],
+    "source_request_size": [
+      40,
+      40
+    ],
+    "source_scale": 1,
+    "sources": [
+      "frontend/src/SkillIcon.js · ICONS.swordWall",
+      "frontend/src/assets/pixel/skills/sword-wall.png"
+    ],
+    "reason": "스킬·주문 아이콘 전체 다시 그리기(2026-12-11, 사용자 요청): 기존 sword-wall.png는 큰 원본을 줄여 격자를 복원하는 과정에서 형태가 찌그러졌습니다. 처음부터 40×40 픽셀 격자로 다시 생성하고, 기존 아이콘은 아이디어와 색감의 예시로만 씁니다. 40px 표시에서 skillIconOutline.js가 색칠된 부분을 34×34에 맞추고 1px 외곽선과 2px 여백을 두므로, 같은 배치로 그려 배율 변환 없이 1:1로 보이게 합니다.",
+    "frames_description": [
+      "스킬 '검벽' 아이콘 1장. 칼끝을 아래로 하고 나란히 세로로 꽂혀 벽처럼 선 검 세 자루. 색감: 은회색 칼날, 금빛 손잡이·가드."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/orig-skill-sword-wall-8x.png",
+        "label": "예시 그림 (기존 아이콘)",
+        "description": "지금 게임의 스킬 '검벽' 아이콘(sword-wall.png, 39×39px)을 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 원본은 큰 그림을 줄이는 변환 과정에서 형태가 찌그러지고 뭉개졌습니다. 무엇을 그린 아이콘인지(아이디어)와 색감만 참고하고, 모양·윤곽선·비율·구도·자세·잡점은 따라 그리지 않습니다."
+      }
+    ],
+    "prompt": "prompts/1113-sword-wall-icon.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1114-blink-icon",
+    "name": "주문 아이콘 · 돌진 베기 (새로 그리기)",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      40,
+      40
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      40,
+      40
+    ],
+    "source_request_size": [
+      40,
+      40
+    ],
+    "source_scale": 1,
+    "sources": [
+      "frontend/src/SkillIcon.js · ICONS.blink",
+      "frontend/src/assets/pixel/skills/dash.png"
+    ],
+    "reason": "스킬·주문 아이콘 전체 다시 그리기(2026-12-11, 사용자 요청): 기존 dash.png는 큰 원본을 줄여 격자를 복원하는 과정에서 형태가 찌그러졌습니다. 처음부터 40×40 픽셀 격자로 다시 생성하고, 기존 아이콘은 아이디어와 색감의 예시로만 씁니다. 40px 표시에서 skillIconOutline.js가 색칠된 부분을 34×34에 맞추고 1px 외곽선과 2px 여백을 두므로, 같은 배치로 그려 배율 변환 없이 1:1로 보이게 합니다.",
+    "frames_description": [
+      "주문 '돌진 베기' 아이콘 1장. 오른쪽으로 빠르게 돌진하며 베는 검 한 자루, 검 뒤로 뻗는 불꽃 같은 속도선과 검 아래의 초승달 베기 궤적. 색감: 주황·빨강 속도선과 궤적, 은백색 칼날, 주황 손잡이."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/orig-skill-dash-8x.png",
+        "label": "예시 그림 (기존 아이콘)",
+        "description": "지금 게임의 주문 '돌진 베기' 아이콘(dash.png, 44×44px)을 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 지금 게임에서 이 주문은 돌진 아이콘(dash.png)을 같이 쓰고 있어, 그 그림을 예시로 붙입니다. 이 원본은 큰 그림을 줄이는 변환 과정에서 형태가 찌그러지고 뭉개졌습니다. 무엇을 그린 아이콘인지(아이디어)와 색감만 참고하고, 모양·윤곽선·비율·구도·자세·잡점은 따라 그리지 않습니다."
+      }
+    ],
+    "prompt": "prompts/1114-blink-icon.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1115-ghost-icon",
+    "name": "주문 아이콘 · 유체화 (새로 그리기)",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      40,
+      40
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      40,
+      40
+    ],
+    "source_request_size": [
+      40,
+      40
+    ],
+    "source_scale": 1,
+    "sources": [
+      "frontend/src/SkillIcon.js · ICONS.ghost",
+      "frontend/src/assets/pixel/skills/ghost.png"
+    ],
+    "reason": "스킬·주문 아이콘 전체 다시 그리기(2026-12-11, 사용자 요청): 기존 ghost.png는 큰 원본을 줄여 격자를 복원하는 과정에서 형태가 찌그러졌습니다. 처음부터 40×40 픽셀 격자로 다시 생성하고, 기존 아이콘은 아이디어와 색감의 예시로만 씁니다. 40px 표시에서 skillIconOutline.js가 색칠된 부분을 34×34에 맞추고 1px 외곽선과 2px 여백을 두므로, 같은 배치로 그려 배율 변환 없이 1:1로 보이게 합니다.",
+    "frames_description": [
+      "주문 '유체화' 아이콘 1장. 두건을 쓴 유령. 어두운 얼굴 안에 두 눈만 보이고, 몸 아래가 뒤로 흩날리는 꼬리가 되며 작은 입자가 흩어짐. 적을 통과한다는 뜻. 색감: 얼음 파랑·하늘색, 남색 얼굴."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/orig-skill-ghost-8x.png",
+        "label": "예시 그림 (기존 아이콘)",
+        "description": "지금 게임의 주문 '유체화' 아이콘(ghost.png, 38×38px)을 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 원본은 큰 그림을 줄이는 변환 과정에서 형태가 찌그러지고 뭉개졌습니다. 무엇을 그린 아이콘인지(아이디어)와 색감만 참고하고, 모양·윤곽선·비율·구도·자세·잡점은 따라 그리지 않습니다."
+      }
+    ],
+    "prompt": "prompts/1115-ghost-icon.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1116-heal-icon",
+    "name": "주문 아이콘 · 회복 (새로 그리기)",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      40,
+      40
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      40,
+      40
+    ],
+    "source_request_size": [
+      40,
+      40
+    ],
+    "source_scale": 1,
+    "sources": [
+      "frontend/src/SkillIcon.js · ICONS.heal",
+      "frontend/src/assets/pixel/skills/heal.png"
+    ],
+    "reason": "스킬·주문 아이콘 전체 다시 그리기(2026-12-11, 사용자 요청): 기존 heal.png는 큰 원본을 줄여 격자를 복원하는 과정에서 형태가 찌그러졌습니다. 처음부터 40×40 픽셀 격자로 다시 생성하고, 기존 아이콘은 아이디어와 색감의 예시로만 씁니다. 40px 표시에서 skillIconOutline.js가 색칠된 부분을 34×34에 맞추고 1px 외곽선과 2px 여백을 두므로, 같은 배치로 그려 배율 변환 없이 1:1로 보이게 합니다.",
+    "frames_description": [
+      "주문 '회복' 아이콘 1장. 통통한 하트 한가운데의 굵은 십자, 하트 바깥의 작은 반짝임 두어 개. 색감: 에메랄드 초록 하트, 크림색 십자, 민트 반짝임."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/orig-skill-heal-8x.png",
+        "label": "예시 그림 (기존 아이콘)",
+        "description": "지금 게임의 주문 '회복' 아이콘(heal.png, 44×44px)을 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 원본은 큰 그림을 줄이는 변환 과정에서 형태가 찌그러지고 뭉개졌습니다. 무엇을 그린 아이콘인지(아이디어)와 색감만 참고하고, 모양·윤곽선·비율·구도·자세·잡점은 따라 그리지 않습니다."
+      }
+    ],
+    "prompt": "prompts/1116-heal-icon.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1117-ignite-icon",
+    "name": "주문 아이콘 · 점화 (새로 그리기)",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      40,
+      40
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      40,
+      40
+    ],
+    "source_request_size": [
+      40,
+      40
+    ],
+    "source_scale": 1,
+    "sources": [
+      "frontend/src/SkillIcon.js · ICONS.ignite",
+      "frontend/src/assets/pixel/skills/ignite.png"
+    ],
+    "reason": "스킬·주문 아이콘 전체 다시 그리기(2026-12-11, 사용자 요청): 기존 ignite.png는 큰 원본을 줄여 격자를 복원하는 과정에서 형태가 찌그러졌습니다. 처음부터 40×40 픽셀 격자로 다시 생성하고, 기존 아이콘은 아이디어와 색감의 예시로만 씁니다. 40px 표시에서 skillIconOutline.js가 색칠된 부분을 34×34에 맞추고 1px 외곽선과 2px 여백을 두므로, 같은 배치로 그려 배율 변환 없이 1:1로 보이게 합니다.",
+    "frames_description": [
+      "주문 '점화' 아이콘 1장. 대각선으로 놓인 검 한 자루와 칼날을 따라 타오르는 큰 불꽃. 색감: 주황·진홍·노랑 불꽃, 크림색 칼날."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/orig-skill-ignite-8x.png",
+        "label": "예시 그림 (기존 아이콘)",
+        "description": "지금 게임의 주문 '점화' 아이콘(ignite.png, 43×43px)을 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 원본은 큰 그림을 줄이는 변환 과정에서 형태가 찌그러지고 뭉개졌습니다. 무엇을 그린 아이콘인지(아이디어)와 색감만 참고하고, 모양·윤곽선·비율·구도·자세·잡점은 따라 그리지 않습니다."
+      }
+    ],
+    "prompt": "prompts/1117-ignite-icon.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1118-exhaust-icon",
+    "name": "주문 아이콘 · 탈진 (새로 그리기)",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      40,
+      40
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      40,
+      40
+    ],
+    "source_request_size": [
+      40,
+      40
+    ],
+    "source_scale": 1,
+    "sources": [
+      "frontend/src/SkillIcon.js · ICONS.exhaust",
+      "frontend/src/assets/pixel/skills/exhaust.png"
+    ],
+    "reason": "스킬·주문 아이콘 전체 다시 그리기(2026-12-11, 사용자 요청): 기존 exhaust.png는 큰 원본을 줄여 격자를 복원하는 과정에서 형태가 찌그러졌습니다. 처음부터 40×40 픽셀 격자로 다시 생성하고, 기존 아이콘은 아이디어와 색감의 예시로만 씁니다. 40px 표시에서 skillIconOutline.js가 색칠된 부분을 34×34에 맞추고 1px 외곽선과 2px 여백을 두므로, 같은 배치로 그려 배율 변환 없이 1:1로 보이게 합니다.",
+    "frames_description": [
+      "주문 '탈진' 아이콘 1장. 무거운 장화 한 짝과 그 위로 아래를 향하는 겹쳐진 꺾쇠 화살표 두 개. 적이 느려지고 약해진다는 뜻. 색감: 라벤더·짙은 보라."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/orig-skill-exhaust-8x.png",
+        "label": "예시 그림 (기존 아이콘)",
+        "description": "지금 게임의 주문 '탈진' 아이콘(exhaust.png, 39×39px)을 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 원본은 큰 그림을 줄이는 변환 과정에서 형태가 찌그러지고 뭉개졌습니다. 무엇을 그린 아이콘인지(아이디어)와 색감만 참고하고, 모양·윤곽선·비율·구도·자세·잡점은 따라 그리지 않습니다."
+      }
+    ],
+    "prompt": "prompts/1118-exhaust-icon.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1119-blade-veil-icon",
+    "name": "주문 아이콘 · 검막 (새로 그리기)",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      40,
+      40
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      40,
+      40
+    ],
+    "source_request_size": [
+      40,
+      40
+    ],
+    "source_scale": 1,
+    "sources": [
+      "frontend/src/SkillIcon.js · ICONS.bladeVeil",
+      "frontend/src/assets/pixel/skills/blade-veil.png"
+    ],
+    "reason": "스킬·주문 아이콘 전체 다시 그리기(2026-12-11, 사용자 요청): 기존 blade-veil.png는 큰 원본을 줄여 격자를 복원하는 과정에서 형태가 찌그러졌습니다. 처음부터 40×40 픽셀 격자로 다시 생성하고, 기존 아이콘은 아이디어와 색감의 예시로만 씁니다. 40px 표시에서 skillIconOutline.js가 색칠된 부분을 34×34에 맞추고 1px 외곽선과 2px 여백을 두므로, 같은 배치로 그려 배율 변환 없이 1:1로 보이게 합니다.",
+    "frames_description": [
+      "주문 '검막' 아이콘 1장. 작은 검들이 둥글게 이어 붙은 고리와, 고리 안쪽을 도는 푸른 보호막 궤적, 한가운데의 빛나는 별. 몸을 감싸는 보호막이라는 뜻. 색감: 은색 검 고리, 하늘색 빛, 금빛 포인트."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/orig-skill-blade-veil-8x.png",
+        "label": "예시 그림 (기존 아이콘)",
+        "description": "지금 게임의 주문 '검막' 아이콘(blade-veil.png, 38×38px)을 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 원본은 큰 그림을 줄이는 변환 과정에서 형태가 찌그러지고 뭉개졌습니다. 무엇을 그린 아이콘인지(아이디어)와 색감만 참고하고, 모양·윤곽선·비율·구도·자세·잡점은 따라 그리지 않습니다."
+      }
+    ],
+    "prompt": "prompts/1119-blade-veil-icon.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1120-decoy-icon",
+    "name": "주문 아이콘 · 인형 소환 (새로 그리기)",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      40,
+      40
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      40,
+      40
+    ],
+    "source_request_size": [
+      40,
+      40
+    ],
+    "source_scale": 1,
+    "sources": [
+      "frontend/src/SkillIcon.js · ICONS.decoy",
+      "frontend/src/assets/pixel/skills/decoy.png"
+    ],
+    "reason": "스킬·주문 아이콘 전체 다시 그리기(2026-12-11, 사용자 요청): 기존 decoy.png는 큰 원본을 줄여 격자를 복원하는 과정에서 형태가 찌그러졌습니다. 처음부터 40×40 픽셀 격자로 다시 생성하고, 기존 아이콘은 아이디어와 색감의 예시로만 씁니다. 40px 표시에서 skillIconOutline.js가 색칠된 부분을 34×34에 맞추고 1px 외곽선과 2px 여백을 두므로, 같은 배치로 그려 배율 변환 없이 1:1로 보이게 합니다.",
+    "frames_description": [
+      "주문 '인형 소환' 아이콘 1장. 투구를 쓴 허수아비 인형. 가슴에 과녁 표식, 짚단 몸과 팔, 아래의 나무 기둥. 적이 대신 공격하는 미끼라는 뜻. 색감: 짚 노랑·금색 몸, 회색 투구, 빨간 과녁, 갈색 기둥."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/orig-skill-decoy-8x.png",
+        "label": "예시 그림 (기존 아이콘)",
+        "description": "지금 게임의 주문 '인형 소환' 아이콘(decoy.png, 44×44px)을 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 원본은 큰 그림을 줄이는 변환 과정에서 형태가 찌그러지고 뭉개졌습니다. 무엇을 그린 아이콘인지(아이디어)와 색감만 참고하고, 모양·윤곽선·비율·구도·자세·잡점은 따라 그리지 않습니다."
+      }
+    ],
+    "prompt": "prompts/1120-decoy-icon.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1121-blood-fuel-icon",
+    "name": "주문 아이콘 · 피의 연료 (새로 그리기)",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      40,
+      40
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      40,
+      40
+    ],
+    "source_request_size": [
+      40,
+      40
+    ],
+    "source_scale": 1,
+    "sources": [
+      "frontend/src/SkillIcon.js · ICONS.bloodFuel",
+      "frontend/src/assets/pixel/skills/blood-fuel.png"
+    ],
+    "reason": "스킬·주문 아이콘 전체 다시 그리기(2026-12-11, 사용자 요청): 기존 blood-fuel.png는 큰 원본을 줄여 격자를 복원하는 과정에서 형태가 찌그러졌습니다. 처음부터 40×40 픽셀 격자로 다시 생성하고, 기존 아이콘은 아이디어와 색감의 예시로만 씁니다. 40px 표시에서 skillIconOutline.js가 색칠된 부분을 34×34에 맞추고 1px 외곽선과 2px 여백을 두므로, 같은 배치로 그려 배율 변환 없이 1:1로 보이게 합니다.",
+    "frames_description": [
+      "주문 '피의 연료' 아이콘 1장. 커다란 핏방울 모양 안에서 타오르는 불꽃. 피를 연료로 힘을 얻는다는 뜻. 색감: 진홍 핏방울, 주황·노랑 불꽃."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/orig-skill-blood-fuel-8x.png",
+        "label": "예시 그림 (기존 아이콘)",
+        "description": "지금 게임의 주문 '피의 연료' 아이콘(blood-fuel.png, 32×32px)을 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 원본은 큰 그림을 줄이는 변환 과정에서 형태가 찌그러지고 뭉개졌습니다. 무엇을 그린 아이콘인지(아이디어)와 색감만 참고하고, 모양·윤곽선·비율·구도·자세·잡점은 따라 그리지 않습니다."
+      }
+    ],
+    "prompt": "prompts/1121-blood-fuel-icon.txt",
+    "status": "미제작"
   }
 ]
