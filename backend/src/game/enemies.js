@@ -866,6 +866,7 @@ require('./batch32').install(EnemyArena,SERVER_ONLY);
 require('./batch33').install(EnemyArena,SERVER_ONLY);
 require('./batch34').install(EnemyArena,SERVER_ONLY);
 require('./batchAnomaly').install(EnemyArena);
+require('./skinTraits').install(EnemyArena);
 // Balance constants the tests compare against, so a retune never breaks them.
 const TUNING = {PVP_BOSS_EVERY_MS, REGULAR_DAMAGE, STALKER_MAX_SPEED, BOMB_RADIUS, BOMB_DAMAGE, BOMB_KNOCKBACK, SPIT_DAMAGE, SPIT_CHARGED_DAMAGE, SPIT_SPEED, SPIT_FAST_SPEED, SPIT_AIM_MS, BOSS_RING_R, LEASH_TO, LEASH_SPREAD, LEASH_MIN};
 module.exports = {EnemyArena, SERVER_ONLY, swordHits, REWIND_MS, TYPES, threatScale, spawnPlan, BLADE_POWER, TUNING, DASH_PHASES};

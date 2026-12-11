@@ -4,6 +4,7 @@ const {PLAYER_BASE,AUGMENT_VALS:V,modifiers,lostSkillOf,LEARN_PREFIX,validSkills
 const {castBook,castClassic,recallTurret,detonateTurret,leapToTurret,aimNearest,startDash,bookWeapon,bookBlades,nearestEnemy,nearestGap,enemyById,liveEnemies,liveWalls}=require('./skillCasts');
 const {mainWeaponType,playerWeaponFrame,sabreHeightForBladeScale}=require('./playerWeaponGeometry');
 const {CROSS_SCAR_SWING}=require('./skillBook');
+const {SKIN_TRAIT_VALS,astralPhase}=require('./skinTraits');
 // Skills have no keys: they are learned from 스킬 카드 and always auto-cast,
 // addressed as `skill:<id>`. D/F are the base spell keys. Extra slots use S, then A.
 // The KeyQ..KeyR codes remain only as a by-index alias for the Lab.
@@ -1283,7 +1284,9 @@ export function updateWeapon(player,now,dt,serverTime=Date.now(),skillZones) {
   const sumSize=(syn.summoner>=4?(mod.summonSizeScale||1.25):1)*(sumFrenzy?1.5:1);
   const sumSpeed=(syn.summoner>=6?(mod.summonSpeedScale||1.25):1)*(sumFrenzy?1.5:1);
   const topBoost=1+s.topCharge*V.top.bonus;
-  const spinBoost=topBoost*(1+V.bloodlust.spin*s.bloodlust.length)*book.spin*(1+aug.spin)*(1+buffSpin)*srSpin*srOver*spinOver*chronoSpin;
+  const astral=player.skinTrait?.skin==='skin_astral_eclipse'?astralPhase(serverTime):null;
+  const astralSpin=astral?.spin?1+SKIN_TRAIT_VALS.skin_astral_eclipse.spin:1;
+  const spinBoost=topBoost*(1+V.bloodlust.spin*s.bloodlust.length)*book.spin*(1+aug.spin)*(1+buffSpin)*srSpin*srOver*spinOver*chronoSpin*astralSpin;
   if (mod.own.stepOffBlade) {
     const v=V.stepOffBlade;
     if (s.stepIdle&&speed>=v.stillSpeed&&now>=(s.stepOffAt||0)) {s.stepOffUntil=now+v.durationMs;s.stepOffAt=now+v.intervalMs;}
@@ -1300,6 +1303,7 @@ export function updateWeapon(player,now,dt,serverTime=Date.now(),skillZones) {
   const edgeOnly=mod.own.bladeEdgeConvert;
   const additiveLength=1+mod.lengthFlat+runnerBonus+bloodiedLength+passageLength+(ignite&&mod.own.igniteLongFlame?V.igniteLongFlame.length:0)+(heal&&mod.own.healVitalEdge?V.healVitalEdge.length:0)+(bloodFuel&&mod.own.bloodFuelBleedEdge?V.bloodFuelBleedEdge.length:0)+(giant&&mod.own.giantProjectileCleave?V.giantProjectileCleave.length:0)+(fast&&mod.own.accelCentrifugalReach?V.accelCentrifugalReach.length:0)+(ghost&&mod.own.ghostSpectralBlades?V.ghostSpectralBlades.length:0)+(ignite&&mod.own.igniteSolarBlade?(V.igniteSolarBlade.lengthScale-1):0)+(bloodFuel&&mod.own.bloodFuelPerpetualEngine?(V.bloodFuelPerpetualEngine.lengthScale-1):0)+(mod.own.exhaustCurseDomain&&now<(s.exhaustDomainUntil||0)?(V.exhaustCurseDomain.lengthScale-1):0)+(mod.own.veilCitadelStorm&&now<(s.spellUntil.bladeVeil||0)?(V.veilCitadelStorm.lengthScale-1):0);
   let length=edgeOnly?book.length*Math.min(1,aug.length):additiveLength*mod.lengthScale*book.length*aug.length;
+  if (astral?.eclipse) length*=1+SKIN_TRAIT_VALS.skin_astral_eclipse.length;
   const primed=mod.firstBeat&&(now>=(s.firstBeatReadyAt||0)||now<(s.firstBeatUntil||0));
   if (primed&&!edgeOnly) length*=mod.own.holdBreath?V.holdBreath.length:V.firstBeat.length;
   const padBig=!!mod.own.giantPad&&(s.book?.giantPadUntil||0)>now,bossForm=!!mod.own.bossTransform&&(s.book?.bossFormUntil||0)>now;

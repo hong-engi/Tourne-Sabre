@@ -19,6 +19,7 @@ const skillZoneFx=require('./skillZoneFx');
 const {mainWeaponType,playerWeaponType,playerWeaponFrame,sabreSlices,preparePlayerWeapon}=require('./playerWeaponGeometry');
 const {drawDefenseFx}=require('./defenseFx');
 const {drawShieldBubble}=require('./shieldFx');
+const {paintBellGauge,drawSkinBody}=require('./skinTraitFx');
 const {modifiers,AUGMENT_VALS,SPELLS,prismBoomerangColors}=require('./gameRules');
 const {CROSS_SCAR_SWING}=require('./skillBook');
 
@@ -327,6 +328,7 @@ function blade(ctx,p,time,reduced,paintOverride,currentOverride,own=false,zones)
     ctx.restore();
   }
   if(p.combatState?.tipGlow)paintTip(ctx,angle,radius,drawn.sw_w,height,reduced,paint,type);
+  if(own&&type==='sabre'&&!lift&&p.skinTrait?.skin===SWORDSAINT_SKIN)paintBellGauge(ctx,p,angle,radius,drawn.sw_w,height,reduced,paint,type,time);
 }
 function paintTip(ctx,angle,radius,w,h,reduced,paint=paintSabre,type='sabre'){
   const {tip,hilt}=playerWeaponFrame(type,w,h),glow=reduced?0:12;
@@ -823,6 +825,7 @@ function actor(ctx, p, own, x, y, time, reduced, {debuffs=p.debuffs, debuffNow, 
   const shieldEnd=p.shieldEndsAt??p.shieldUntil;
   const shieldNow=shieldEnd===undefined||shieldEnd>time?p.shield||0:0;
   drawActorProtection(ctx,p,own,time,reduced,{invulnLeft,shieldEnd,shieldNow});
+  if(own&&!stealthed&&p.skinTrait)drawSkinBody(ctx,p,-height/2+4,time,reduced);
   // Ignite's glow and rising embers are scoped to each current blade; trails stay sharp.
   if(own&&!stealthed){dashArc(ctx,p);extraBlades(ctx,p,time,reduced);}
   if(stealthed){

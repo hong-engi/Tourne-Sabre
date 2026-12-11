@@ -327,6 +327,7 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
   map.sync(me,now);
   map.attackEnemies(me,result=>{
     if(result.originEscapeUntil)me.originEscapeUntil=result.originEscapeUntil;
+    me.skinTrait=result.skinTrait||null;
     if(result.augmentProgress)me.augmentProgress=result.augmentProgress;
     me.overdriveRefund=result.overdriveRefund||0;
     result.hits.forEach(hitEffect);

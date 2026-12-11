@@ -138,6 +138,7 @@ const methods=({H,near,wardMs,wardOn,crossedWall})=>({
         this.reward(id).hits.push({id:`windWard-${++this.sequence}`,x:p.x,y:p.y,damage:0,deflect:true});
         continue;
       }
+      if (p.equippedSkin&&amount>0&&this.skinIncoming(p,id,state,amount,now)) continue;
       if (own.barrierReflector&&amount>0&&now<(p.reflectUntil||0)&&p.shieldUntil>now&&(p.shield||0)>0) {
         this.reflectBarrier(p,id,sk,mod,ev,amount,now);
         this.onResolveBlock(id,sk,mod,now);

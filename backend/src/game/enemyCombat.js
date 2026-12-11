@@ -272,6 +272,7 @@ function install(EnemyArena, ctx) {
       const burst=info.flags?.aug==='delayStamp',spread=info.flags?.aug==='overkill'||burst;
       if (!spread&&attacker?.fieldWardUntil>now) amount=Math.round(amount*1.3);
       if (mod&&!burst) amount=this.batch24Damage(e,this.batch22Damage(e,this.batch21Damage(e,this.batch18Damage(e,this.batch17Damage(e,amount,mod,now),attacker,mod,now),attacker,mod,now,info,credit),mod,now),credit,mod,now);
+      if (attacker&&attacker.equippedSkin&&!burst) amount=this.skinDamage(e,amount,attacker,credit,info,now);
       if (e.exposeUntil>now&&!spread) amount=Math.round(amount*(1+V.exposeWeakness.damage));
       if (mod&&!spread) {
         const state=this.attackState.get(credit);
@@ -1242,6 +1243,7 @@ function install(EnemyArena, ctx) {
         }
         if (landed&&caster&&skill.whirl&&!skill.thrust&&!skill.dash&&e.hp>0) {this.batch21Confuse(e,mod,now);this.batch30Whirl(e,player,id,mod,ownerState,skill,now);}
         if (landed) this.bladeHooks(e,blade,main,id,mod,ownerState,base,now,{pose,dx:dx/distance,dy:dy/distance});
+        if (landed&&sword&&player.equippedSkin) this.skinSwordLanded(player,id,ownerState,hitTarget,base,crit,now);
         if (landed&&caster&&main&&mod.own.rpsSword&&skill.rps===0) {
           this.addCombatEffect(e,'rpsHammerImpact',now,280,{r:Math.max(34,e.r)});
         }
@@ -1587,7 +1589,7 @@ function install(EnemyArena, ctx) {
       return {hits:result.hits,kills,xp:result.xp,thrustKills:result.thrustKills,bossKill:!!result.bossKill,shieldGained:mod.spoils ? Math.round(kills*V.spoils.shield*(player.hpmax||100)) : 0,
         heal,healFeedback,augmentProgress:augmentProgress(this,player,mod,this.sk(state),now),
         shield:extra.shield,shieldMs:extra.shieldMs,shieldAdd:extra.shieldAdd,hpCost:extra.hpCost,refunds:extra.refunds,cooldownSync:extra.cooldownSync,flags:extra.flags,marks:result.marks||[],wallPassageMs:result.wallPassageMs,
-        originEscapeUntil:result.originEscapeUntil,
+        originEscapeUntil:result.originEscapeUntil,skinTrait:this.skinTraitState(player,state,now),
         dashInvulnerableUntil:state.sk&&state.sk.dashInvulnerableUntil||0,overdriveRefund:state.sk&&state.sk.overdrive&&state.sk.overdrive.until>now?state.sk.overdrive.spent:0,turrets:turretResults,mini:extra.mini,ward:extra.ward,...(orbs?{orbs:orbs.up.slice()}:{})};
     },
     // 지우개 검: a blade touching an enemy shot, ground hazard, stake or egg wipes one of them.
