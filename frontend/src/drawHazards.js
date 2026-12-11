@@ -154,46 +154,44 @@ function drawGaleWind(ctx,h,reduced){
   }
   ctx.restore();
 }
+// Maestro pulses: rings of the pixel sound-wave crescent (resonance-ripple-animation, 4 frames of 36x50) travel outward
+// from the centre; a thin pixel edge marks the hit circle in place of the old gradient disk and canvas arcs.
 function drawResonanceRipple(ctx,h,reduced){
+  const key='resonanceRippleAnimation';
+  if(!sprites[key]?.complete||!sprites[key].naturalWidth)return false;
   const age=Math.max(0,-h.armIn),life=Math.max(1,age+h.left),t=Math.min(1,age/life);
   const fade=Math.min(1,h.left/140)*Math.min(1,.5+age/80);
+  const frame=reduced?1:Math.floor(age/75)%4;
   ctx.save();ctx.globalAlpha=fade;
-  const g=ctx.createRadialGradient(0,0,h.r*.1,0,0,h.r);
-  g.addColorStop(0,'rgba(255,226,160,.38)');g.addColorStop(.7,'rgba(255,190,110,.2)');g.addColorStop(1,'rgba(255,170,90,.08)');
-  circle(ctx,0,0,h.r,g,'rgba(255,238,190,.95)',2.6);
-  for(let j=0;j<3;j++){
-    const f=reduced?(j+1)/3:(t*1.5+j/3)%1;
-    ctx.strokeStyle=`rgba(255,244,210,${(.85*(1-f)).toFixed(2)})`;ctx.lineWidth=3-f*1.6;
-    ctx.beginPath();ctx.arc(0,0,h.r*(.22+.74*f),0,TAU);ctx.stroke();
-  }
-  ctx.fillStyle='rgba(255,246,214,.9)';
-  for(let i=0;i<12;i++){
-    const a=i*TAU/12+(reduced?0:t*.6);
-    ctx.beginPath();ctx.arc(Math.cos(a)*h.r,Math.sin(a)*h.r,i%3?2:3.2,0,TAU);ctx.fill();
+  ctx.strokeStyle='rgba(255,226,170,.8)';ctx.lineWidth=2;
+  ctx.beginPath();ctx.arc(0,0,h.r,0,TAU);ctx.stroke();
+  const count=8;
+  for(let j=0;j<2;j++){
+    const f=reduced?.5+j*.3:(t*1.5+j/2)%1,d=h.r*(.25+.65*f),height=Math.max(20,TAU*d/count*.9);
+    for(let i=0;i<count;i++){
+      const a=i*TAU/count+j*Math.PI/count;
+      paintEffectArt(ctx,key,Math.cos(a)*d,Math.sin(a)*d,height*36/50,a,1-f*.6,frame,4,height);
+    }
   }
   ctx.restore();
+  return true;
 }
+// The maestro's rest march: five staff lines span the band, so the outer two are its edges, and the notes are the
+// maestro's pixel note (353, 24x24) instead of canvas ellipses. No filled or outlined rectangle.
 function drawRhythmStaff(ctx,h,reduced){
   const age=Math.max(0,-h.armIn),life=Math.max(1,age+h.left),t=Math.min(1,age/life);
-  const fade=Math.min(1,h.left/160)*Math.min(1,.5+age/70),gap=h.width/6.5;
+  const fade=Math.min(1,h.left/160)*Math.min(1,.5+age/70),gap=h.width/4;
   ctx.save();ctx.globalAlpha=fade;ctx.rotate(h.angle||0);
-  ctx.fillStyle='rgba(34,22,44,.62)';ctx.fillRect(0,-h.width/2,h.length,h.width);
-  ctx.strokeStyle='rgba(240,205,120,.85)';ctx.lineWidth=1.6;ctx.strokeRect(0,-h.width/2,h.length,h.width);
-  ctx.strokeStyle='rgba(255,236,190,.8)';ctx.lineWidth=1.3;
-  for(let i=-2;i<=2;i++){ctx.beginPath();ctx.moveTo(0,i*gap);ctx.lineTo(h.length,i*gap);ctx.stroke();}
-  const notes=Math.max(2,Math.floor(h.length/(h.width*.9)));
-  ctx.fillStyle='#fff0c8';ctx.strokeStyle='#fff0c8';ctx.lineWidth=1.6;
-  for(let k=0;k<notes;k++){
-    const x=(k+.6)*h.length/notes,row=((k*3)%5)-2,y=row*gap/2*1;
-    ctx.beginPath();ctx.ellipse(x,y,gap*.62,gap*.46,-.35,0,TAU);ctx.fill();
-    const up=row>0;
-    ctx.beginPath();ctx.moveTo(x+(up?-gap*.58:gap*.58),y);ctx.lineTo(x+(up?-gap*.58:gap*.58),y+(up?gap*2.6:-gap*2.6));ctx.stroke();
+  ctx.strokeStyle='rgba(255,236,190,.85)';ctx.lineWidth=2;
+  for(let i=-2;i<=2;i++){
+    const y=Math.round(i*gap);
+    ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(h.length,y);ctx.stroke();
   }
-  if(!reduced){
-    const sx=h.length*t,sw=h.width*.45;
-    const g=ctx.createLinearGradient(sx-sw,0,sx+sw,0);
-    g.addColorStop(0,'rgba(255,240,200,0)');g.addColorStop(.5,'rgba(255,240,200,.7)');g.addColorStop(1,'rgba(255,240,200,0)');
-    ctx.fillStyle=g;ctx.fillRect(Math.max(0,sx-sw),-h.width/2,Math.min(h.length,sx+sw)-Math.max(0,sx-sw),h.width);
+  const notes=Math.max(2,Math.floor(h.length/(h.width*.9))),size=Math.max(16,h.width*.8);
+  for(let k=0;k<notes;k++){
+    const x=(k+.5)*h.length/notes,row=((k*3)%5)-2;
+    const lift=reduced?0:Math.max(0,1-Math.abs(t*h.length-x)/(h.width*.6))*gap*.5;
+    paintProcessedEffect(ctx,'musicNote',x,row*gap*.4-lift,size,0);
   }
   ctx.restore();
 }
@@ -381,7 +379,7 @@ function drawHazardArt(ctx,h,reduced){
   if(h.art==='sabrePlant'){drawSabrePlant(ctx,h,reduced);return true;}
   if(h.art==='sabrePlanted'){drawSabrePlanted(ctx,h,reduced);return true;}
   if(h.art==='galeWind'){drawGaleWind(ctx,h,reduced);return true;}
-  if(h.art==='resonanceRipple'&&h.kind==='circle'){drawResonanceRipple(ctx,h,reduced);return true;}
+  if(h.art==='resonanceRipple'&&h.kind==='circle'&&drawResonanceRipple(ctx,h,reduced))return true;
   if(h.art==='rhythmBar'&&h.kind==='line'){drawRhythmStaff(ctx,h,reduced);return true;}
   if(h.art==='thornBurst'){drawThornBurst(ctx,h,reduced);return true;}
   if(h.art==='pendulumScar'&&h.kind==='ring'&&drawSlashScar(ctx,h,reduced))return true;
@@ -469,24 +467,18 @@ function drawHazardAccents(ctx,h,radius,reduced){
   ctx.restore();
 }
 
+// The gatekeeper's chain uses the warden's pixel chain link (32x16 art) along the band; the band itself is the chain, with no
+// rectangle behind it. Links overlap a little so the chain reads unbroken while it ripples.
 function drawGateChain(ctx,h,time,reduced){
-  const len=h.length,step=15,count=Math.max(2,Math.round(len/step)),gap=len/count;
-  const pulse=reduced?.5:.5+.5*Math.sin(time/90);
+  const len=h.length,count=Math.max(2,Math.round(len/26)),gap=len/count;
+  const fade=Math.min(1,(h.left??220)/220);
   ctx.save();ctx.rotate(h.angle||0);
-  ctx.fillStyle=`rgba(255,150,100,${.07+.05*pulse})`;ctx.fillRect(0,-h.width/2,len,h.width);
-  ctx.lineCap='round';
-  for(let i=0;i<=count;i++){
-    const u=i*gap,env=Math.sin(Math.PI*i/count),v=reduced?0:Math.sin(i*.8-time/120)*3*env;
-    const flat=i%2===0;
-    ctx.save();ctx.translate(u,v);
-    ctx.beginPath();ctx.ellipse(0,0,flat?gap*.78:gap*.42,flat?5.5:6.5,0,0,TAU);
-    ctx.lineWidth=4.5;ctx.strokeStyle='#2b2f38';ctx.stroke();
-    ctx.lineWidth=2.4;ctx.strokeStyle=flat?'#aeb6c4':'#8a93a3';ctx.stroke();
-    ctx.lineWidth=.9;ctx.strokeStyle=`rgba(255,${200+pulse*40|0},160,${.55+.35*pulse})`;
-    ctx.beginPath();ctx.ellipse(0,-1,flat?gap*.6:gap*.3,3.2,0,Math.PI*1.1,Math.PI*1.9);ctx.stroke();
-    ctx.restore();
+  for(let i=0;i<count;i++){
+    const u=(i+.5)*gap,env=Math.sin(Math.PI*(i+.5)/count),v=reduced?0:Math.sin(i*.8-time/120)*Math.min(6,h.width*.3)*env;
+    if(!paintProcessedEffect(ctx,'wardenChain',u,v,gap*1.2,0,{alpha:fade,height:Math.max(h.width,gap*.6)})){ctx.restore();return false;}
   }
   ctx.restore();
+  return true;
 }
 // Finished sheets drawn straight into the hit area. `peak` is the opaque extent at the fullest frame (diameter, band height or cone mouth),
 // `lead` the peak frame that is reached within the first 80 ms, `hold` and `holdN` the looping middle of open/hold/close sheets,
