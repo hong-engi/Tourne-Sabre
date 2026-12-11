@@ -42,7 +42,13 @@ import {dotHealthBands} from './debuffFx';
 const {offerCount,xpForLevel}=require('./gameRules');
 const {compileMeta,isDifficultyUnlocked}=require('./metaTree');
 const {getWallet, getMetaState, subscribeMeta} = require('./metaStore');
-function formatRunShards(run) { return run && run.runShards > 0 ? ` | 결정 +${run.runShards}` : ''; }
+const RUN_CURRENCY_LABELS = [['shards', '결정'], ['seals', '인장'], ['essences', '정수']];
+function formatRunShards(run) {
+  const wallet = run && run.runWallet;
+  if (!wallet) return '';
+  const parts = RUN_CURRENCY_LABELS.filter(([key]) => wallet[key] > 0).map(([key, label]) => `${label} +${wallet[key]}`);
+  return parts.length ? ` | ${parts.join(' · ')}` : '';
+}
 const LOW_SPEC_KEY = 'tourne-sabre-low-spec-mode';
 const CURRENCY_DISPLAY_MS = 1500;
 const COMBAT_CURRENCIES = [

@@ -448,6 +448,8 @@ class MapState {
     this.playerList=this.playerList.filter(p=>p._id!==player.id);
     const payload={id:player.id,reason};
     if(player.dps)return this.emitWithAck('player:kill',payload);
+    // 일반 판도 응답을 받아 결과 화면에 얻은 재화를 표시한다.
+    if(this.hasLiveSocket())return this.emitWithAck('player:kill',payload).catch(()=>null);
     if(this.socket)this.socket.emit('player:kill',payload);
     return Promise.resolve();
   }

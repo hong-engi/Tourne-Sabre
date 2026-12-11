@@ -417,6 +417,10 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
         removal.then(result => {
           if (result) scene.result.dps = result;
         }).catch(() => {}).finally(() => { scene.resultReady = true; });
+      } else {
+        removal.then(res => {
+          if (res && res.runWallet) scene.result.runWallet = res.runWallet;
+        }).catch(() => {});
       }
       onStatus(null, socket.connected, socket.error);
     };
