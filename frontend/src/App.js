@@ -31,6 +31,7 @@ import './App.css';
 import './pixel-ui.css';
 import './augment-picker.css';
 import {takeSavedRun} from './updates';
+import {cardRevealFrames, cardCollapseFrames, POPUP_OPEN_EASING, POPUP_CLOSE_EASING} from './popupMotion';
 import {readPersonalBest} from './personalBest';
 import AccountPanel, {AccountSettingsRow, useAccount} from './AccountPanel';
 import sabreSprite from './assets/pixel/sabre.png';
@@ -40,6 +41,8 @@ import VersionHistory from './VersionHistory';
 import PixelCloseIcon from './PixelCloseIcon';
 import {dotHealthBands} from './debuffFx';
 import {ENEMY_NAMES} from './enemyNames';
+import './popup-motion.css';
+import useBlankTapEscape from './useBlankTapEscape';
 const {offerCount,xpForLevel}=require('./gameRules');
 const {compileMeta,isDifficultyUnlocked}=require('./metaTree');
 const {getWallet, getMetaState, subscribeMeta} = require('./metaStore');
@@ -346,10 +349,6 @@ export default function App({dpsPractice = false}) {
       setClosingLobbyModal(false);
       return;
     }
-    const dx = (toRect.left + toRect.width / 2) - (fromRect.left + fromRect.width / 2);
-    const dy = (toRect.top + toRect.height / 2) - (fromRect.top + fromRect.height / 2);
-    const sx = toRect.width / fromRect.width;
-    const sy = toRect.height / fromRect.height;
     setActiveLobbyModal(null);
     setClosingLobbyModal(true);
     const finish = () => {
@@ -359,10 +358,7 @@ export default function App({dpsPractice = false}) {
       setRenderedLobbyModal(null);
       setClosingLobbyModal(false);
     };
-    const animation = panel.animate([
-      { transform: 'translate(0px, 0px) scale(1, 1)', opacity: 1 },
-      { transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`, opacity: 0.2 },
-    ], { duration: 240, easing: 'cubic-bezier(0.32, 0, 0.2, 1)', fill: 'forwards' });
+    const animation = panel.animate(cardCollapseFrames(fromRect, toRect), { duration: 240, easing: POPUP_CLOSE_EASING, fill: 'forwards' });
     const timer = setTimeout(finish, 280);
     lobbyModalCloseRef.current = { animation, timer };
     animation.onfinish = finish;
@@ -416,10 +412,8 @@ export default function App({dpsPractice = false}) {
           { transform: 'scale(0.975)', opacity: 0.45 },
           { transform: 'scale(1)', opacity: 1 },
         ], { duration: 180, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' })
-      : panel.animate([
-          { transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`, opacity: origin.kind === 'lobby' ? 0.65 : 0.8 },
-          { transform: 'translate(0px, 0px) scale(1, 1)', opacity: 1 },
-        ], { duration: origin.kind === 'lobby' ? 280 : 230, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+      : panel.animate(cardRevealFrames(fromRect, toRect, origin.kind === 'lobby' ? 0.65 : 0.8),
+        { duration: origin.kind === 'lobby' ? 280 : 230, easing: POPUP_OPEN_EASING });
     return () => animation.cancel();
   }, [renderedLobbyModal, closingLobbyModal]);
 
@@ -465,10 +459,6 @@ export default function App({dpsPractice = false}) {
       setExchangeClosing(false);
       return;
     }
-    const dx = (toRect.left + toRect.width / 2) - (fromRect.left + fromRect.width / 2);
-    const dy = (toRect.top + toRect.height / 2) - (fromRect.top + fromRect.height / 2);
-    const sx = toRect.width / fromRect.width;
-    const sy = toRect.height / fromRect.height;
     setExchangeOpen(false);
     setExchangeClosing(true);
     const finish = () => {
@@ -478,10 +468,7 @@ export default function App({dpsPractice = false}) {
       setExchangeRendered(false);
       setExchangeClosing(false);
     };
-    const animation = panel.animate([
-      { transform: 'translate(0px, 0px) scale(1, 1)', opacity: 1 },
-      { transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`, opacity: 0.2 },
-    ], { duration: 240, easing: 'cubic-bezier(0.32, 0, 0.2, 1)', fill: 'forwards' });
+    const animation = panel.animate(cardCollapseFrames(fromRect, toRect), { duration: 240, easing: POPUP_CLOSE_EASING, fill: 'forwards' });
     const timer = setTimeout(finish, 280);
     exchangeCloseRef.current = { animation, timer };
     animation.onfinish = finish;
@@ -501,14 +488,7 @@ export default function App({dpsPractice = false}) {
       ], { duration: 240, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
       return () => fallback.cancel();
     }
-    const dx = (fromRect.left + fromRect.width / 2) - (toRect.left + toRect.width / 2);
-    const dy = (fromRect.top + fromRect.height / 2) - (toRect.top + toRect.height / 2);
-    const sx = fromRect.width / toRect.width;
-    const sy = fromRect.height / toRect.height;
-    const animation = panel.animate([
-      { transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`, opacity: 0.65 },
-      { transform: 'translate(0px, 0px) scale(1, 1)', opacity: 1 },
-    ], { duration: 280, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+    const animation = panel.animate(cardRevealFrames(fromRect, toRect), { duration: 280, easing: POPUP_OPEN_EASING });
     return () => animation.cancel();
   }, [exchangeRendered, exchangeClosing]);
 
@@ -791,6 +771,8 @@ export default function App({dpsPractice = false}) {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [active, dpsPractice, entering, settingsOpen, activeLobbyModal, exchangeOpen, reviewOpen, memo, watchingLobbyBattle]);
+
+  useBlankTapEscape({active, watchingLobbyBattle, settingsOpen, activeLobbyModal, exchangeOpen, reviewOpen, memo});
 
   useLayoutEffect(() => {
     if (watchingLobbyBattle) return;

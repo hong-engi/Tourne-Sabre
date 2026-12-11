@@ -1,0 +1,39 @@
+/* 팝업 여닫기 동작. 기획은 docs/POPUP_MOTION.md.
+   내용물은 크기를 바꾸지 않고, 잘라 보이는 영역(clip-path)과 위치(translate)만 움직인다. */
+@media (prefers-reduced-motion: no-preference) {
+  /* 가운데서 펼치기: 260ms, 가운데 76%x88% 상자에서 전체로 펼쳐지며 8px 올라온다. */
+  .pause-menu-overlay > .augment-panel,
+  .review-overlay > .augment-panel,
+  .grant-notice > .augment-panel,
+  .augment-overlay-picking .augment-panel,
+  .augment-owned-sheet,
+  .skill-picker,
+  .tutorial-complete {
+    animation: popup-unfold 260ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  /* 살짝 뜨기: 160ms, 4px 올라오며 나타난다. */
+  .augment-skill-dialog,
+  .difficulty-info-modal,
+  .exchange-picker-popup,
+  .meta-reset-confirm {
+    animation: popup-rise 160ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  /* 배경은 200ms 동안 어두워진다. */
+  .pause-menu-overlay,
+  .review-overlay,
+  .grant-notice,
+  .skill-picker-overlay,
+  .difficulty-info-backdrop {
+    animation: popup-backdrop-in 200ms ease-out backwards;
+  }
+}
+@keyframes popup-unfold {
+  from { clip-path: inset(12% 6% 12% 6%); translate: 0 8px; opacity: 0.4; }
+  to { clip-path: inset(-16px -16px -16px -16px); translate: 0 0; opacity: 1; }
+}
+@keyframes popup-rise {
+  from { translate: 0 4px; opacity: 0; }
+}
+@keyframes popup-backdrop-in {
+  from { background-color: transparent; }
+}

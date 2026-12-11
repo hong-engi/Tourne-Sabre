@@ -491,6 +491,18 @@ function getAncestorEdges(targetId) {
   return edges;
 }
 
+// 별자리 펼치기: 심장에서 먼 별일수록 늦게 날아오고, 선은 앞쪽 별이 닿은 뒤 다음 별까지 이어 그린다.
+const UNFOLD_MAX_DELAY = 450;
+const UNFOLD_SPREAD = 750;
+function unfoldDelayAt(x, y) {
+  const heart = NODE_POS.core_sword_heart;
+  return Math.round(Math.min(1, Math.hypot(x - heart[0], y - heart[1]) / UNFOLD_SPREAD) * UNFOLD_MAX_DELAY);
+}
+function withUnfoldTiming(line) {
+  const delay = unfoldDelayAt(line.x1, line.y1) + 300;
+  return { ...line, delay, dur: Math.max(180, unfoldDelayAt(line.x2, line.y2) + 420 - delay) };
+}
+
 function metaTreeLines(metaState, wallet) {
   const lines = [];
   const heartLit = (metaState.ranks.core_sword_heart || 0) > 0 && metaState.disabledUnlocks.indexOf('core_sword_heart') < 0;
@@ -518,7 +530,7 @@ function metaTreeLines(metaState, wallet) {
     else lines.push({ ...base, color: LOCKED_LINE_COLOR, dash: LOCKED_LINE_DASH, alpha: crossBranch ? 0.55 : 1 });
   };
   META_NODES.forEach(node => (node.requires || []).forEach(reqId => addLink(reqId, node)));
-  return lines;
+  return lines.map(withUnfoldTiming);
 }
 
 const META_VIEW_LABELS = { tree: '성흔', contracts: '계약', skins: '스킨' };
@@ -571,8 +583,9 @@ export default function MetaTreeModal({ onClose, view = 'tree', embedded = false
   const tab = view;
   const [selectedId, setSelectedId] = useState(null);
   const [portrait, setPortrait] = useState(matchPortrait);
-  const [popoverAbove, setPopoverAbove] = useState(false);
+  const [infoDockTop, setInfoDockTop] = useState(false);
   const popoverRef = useRef(null);
+  const constellationWrapRef = useRef(null);
   const lastTapRef = useRef({ id: null, t: 0 });
   const [confirmReset, setConfirmReset] = useState(false);
   const [actionPending, setActionPending] = useState(false);
@@ -1000,37 +1013,30 @@ export default function MetaTreeModal({ onClose, view = 'tree', embedded = false
   const heartReady = allNodesMaxed(metaState);
   const selNode = selectedId ? NODE_MAP[selectedId] : null;
   const selPos = selNode ? NODE_POS[selNode.id] : null;
-  const popoverGap = selNode?.requiresAllMax ? 44 : 28;
-  const selView = selPos ? viewPoint(selPos, portrait) : null;
+  const heartView = viewPoint(NODE_POS.core_sword_heart, portrait);
   const selRank = selNode ? (metaState.ranks[selNode.id] || 0) : 0;
   const selCost = selNode ? nextCostOf(selNode.id, metaState.ranks) : null;
   const selMissingReqs = selNode ? (selNode.requires || []).filter(rid => !(metaState.ranks[rid] > 0)) : [];
   const selActive = selNode ? (selRank > 0 && (!selNode.toggleableInLobby || metaState.disabledUnlocks.indexOf(selNode.id) < 0)) : false;
 
+  // 설명 창은 별 위에 뜨지 않고 창 아래(또는 위)에 붙는다. 고른 별이 화면 아래쪽이면 위로 옮겨 그 별을 가리지 않는다.
   useLayoutEffect(() => {
-    const popover = popoverRef.current;
-    if (!popover || !selPos) return undefined;
-
-    const stage = popover.parentElement;
-    const wrap = stage.parentElement;
-    const updatePosition = () => {
-      const roomAbove = stage.clientHeight * viewPoint(selPos, portrait)[1] - wrap.scrollTop;
-      const roomBelow = wrap.clientHeight - roomAbove;
-      const requiredHeight = popover.offsetHeight + popoverGap + 2;
-      setPopoverAbove(roomBelow < requiredHeight && roomAbove > roomBelow);
+    const wrap = constellationWrapRef.current;
+    if (!wrap || !selPos) return undefined;
+    const stage = wrap.firstElementChild;
+    const update = () => {
+      const y = stage.clientHeight * viewPoint(selPos, portrait)[1] - wrap.scrollTop;
+      setInfoDockTop(y > wrap.clientHeight * 0.55);
     };
-
-    updatePosition();
-    const observer = new ResizeObserver(updatePosition);
+    update();
+    const observer = new ResizeObserver(update);
     observer.observe(wrap);
-    observer.observe(stage);
-    observer.observe(popover);
-    wrap.addEventListener('scroll', updatePosition);
+    wrap.addEventListener('scroll', update);
     return () => {
       observer.disconnect();
-      wrap.removeEventListener('scroll', updatePosition);
+      wrap.removeEventListener('scroll', update);
     };
-  }, [tab, selPos, popoverGap, portrait]);
+  }, [tab, selPos, portrait]);
 
   const modal = (
     <section className={`meta-tree-modal${tab === 'skins' ? ' is-skins' : ''}`} role="dialog" aria-modal="true" aria-label={META_VIEW_LABELS[tab]} onClick={e => e.stopPropagation()}>
@@ -1038,7 +1044,7 @@ export default function MetaTreeModal({ onClose, view = 'tree', embedded = false
           <PixelCloseIcon />
         </button>
         {tab === 'tree' && (
-          <div className="meta-constellation-wrap">
+          <div className="meta-constellation-wrap" ref={constellationWrapRef}>
             <div
               className={`meta-constellation-stage${portrait ? ' is-portrait' : ''}`}
               onClick={() => setSelectedId(null)}
@@ -1092,6 +1098,9 @@ export default function MetaTreeModal({ onClose, view = 'tree', embedded = false
                   ? { left: pct(vp[0]), top: pct(vp[1]), '--b-owned': palette.owned, '--b-available': palette.available }
                   : { left: pct(vp[0]), top: pct(vp[1]) };
                 if (respecDelay != null) anchorStyle['--respec-delay'] = `${respecDelay}ms`;
+                anchorStyle['--unfold-x'] = pct(heartView[0]);
+                anchorStyle['--unfold-y'] = pct(heartView[1]);
+                anchorStyle['--unfold-delay'] = `${unfoldDelayAt(pos[0], pos[1])}ms`;
                 return (
                   <div
                     key={node.id}
@@ -1128,53 +1137,48 @@ export default function MetaTreeModal({ onClose, view = 'tree', embedded = false
                   </div>
                 );
               })}
-
-              {selNode && selPos && (
-                <div
-                  key={selNode.id}
-                  ref={popoverRef}
-                  className={`meta-node-popover ${selActive ? 'is-active ' : ''}${popoverAbove ? 'is-above' : 'is-below'}`}
-                  style={{
-                    '--meta-popover-anchor': pct(selView[0]),
-                    top: `calc(${pct(selView[1])} + ${popoverAbove ? -popoverGap : popoverGap}px)`,
-                  }}
-                  onClick={e => e.stopPropagation()}
-                >
-                  <div className="meta-inspector-head">
-                    <span className="meta-inspector-title">
-                      <span className="meta-inspector-name">{selNode.name}</span>
-                      {selNode.maxRank > 1 && (
-                        <UpgradeGems
-                          key={selNode.id}
-                          className="meta-inspector-gems"
-                          filled={selRank}
-                          total={selNode.maxRank}
-                          animateLatest={rankFill?.id === selNode.id && rankFill.rank === selRank}
-                        />
-                      )}
-                    </span>
-                    <CostTag cost={selCost} wallet={wallet} shake={costShake} />
-                  </div>
-                  {selNode.requiresAllMax && !heartReady && selRank === 0 ? (
-                    <p className="meta-inspector-desc">{heart.have} / {heart.total}</p>
-                  ) : (
-                    <p className="meta-inspector-desc"><DescriptionText text={selNode.description} /></p>
-                  )}
-                  {selMissingReqs.length > 0 && (
-                    <p className="meta-inspector-req">
-                      선행 필요: {selMissingReqs.map(id => (NODE_MAP[id] ? NODE_MAP[id].name : id)).join(', ')}
-                    </p>
-                  )}
-                  {selNode.toggleableInLobby && selRank > 0 && (
-                    <div className="meta-inspector-actions">
-                      <button type="button" className="meta-px-btn" disabled={actionPending} onClick={() => saveTreeAction(() => toggleMetaUnlock(selNode.id), '성흔 설정을 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.')}>
-                        {selActive ? '사용 중' : '꺼짐'}
-                      </button>
-                    </div>
-                  )}
-                </div>
-              )}
             </div>
+          </div>
+        )}
+        {tab === 'tree' && selNode && selPos && (
+          <div
+            key={selNode.id}
+            ref={popoverRef}
+            className={`meta-node-popover ${selActive ? 'is-active ' : ''}${infoDockTop ? 'is-top' : 'is-bottom'}`}
+            onClick={e => e.stopPropagation()}
+          >
+            <div className="meta-inspector-head">
+              <span className="meta-inspector-title">
+                <span className="meta-inspector-name">{selNode.name}</span>
+                {selNode.maxRank > 1 && (
+                  <UpgradeGems
+                    key={selNode.id}
+                    className="meta-inspector-gems"
+                    filled={selRank}
+                    total={selNode.maxRank}
+                    animateLatest={rankFill?.id === selNode.id && rankFill.rank === selRank}
+                  />
+                )}
+              </span>
+              <CostTag cost={selCost} wallet={wallet} shake={costShake} />
+            </div>
+            {selNode.requiresAllMax && !heartReady && selRank === 0 ? (
+              <p className="meta-inspector-desc">{heart.have} / {heart.total}</p>
+            ) : (
+              <p className="meta-inspector-desc"><DescriptionText text={selNode.description} /></p>
+            )}
+            {selMissingReqs.length > 0 && (
+              <p className="meta-inspector-req">
+                선행 필요: {selMissingReqs.map(id => (NODE_MAP[id] ? NODE_MAP[id].name : id)).join(', ')}
+              </p>
+            )}
+            {selNode.toggleableInLobby && selRank > 0 && (
+              <div className="meta-inspector-actions">
+                <button type="button" className="meta-px-btn" disabled={actionPending} onClick={() => saveTreeAction(() => toggleMetaUnlock(selNode.id), '성흔 설정을 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.')}>
+                  {selActive ? '사용 중' : '꺼짐'}
+                </button>
+              </div>
+            )}
           </div>
         )}
         {tutorialStep && <MetaTreeTutorial step={tutorialStep} onNext={tutorial.next} />}

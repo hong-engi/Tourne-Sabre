@@ -39,6 +39,7 @@
 | [PixelConstellation.js](PixelConstellation.js) | 250 | 성흔·계약판 픽셀 연결선 캔버스(PixelLinks, 입장 시 선 이어 그리기)와 픽셀 원형·육각 노드(PixelDisc, PixelHex) | `PixelLinks` `PixelHex` `PixelDisc` |
 | [PixelNightSky.js](PixelNightSky.js) | 311 | 성흔 창 배경 픽셀 밤하늘 캔버스(세 성운·은하수·깜빡이는 별·유성·하늘 회전·성운 흐름) | `PixelNightSky` `pole` `rng` `hash` `valueNoise` `cloud` `milkyWay` `auroraColor` `paintAurora` `nebulaeFor` `paintSky` `makeStars` … |
 | [PlayerLab.js](PlayerLab.js) | 202 | Lab 플레이어 탭: 플레이어 능력치·장비 시험 | `PlayerLab` `PlayerStatEditor` |
+| [popupMotion.js](popupMotion.js) | 30 | 로비 창·교환소를 카드에서 펼치고 접는 clip-path 프레임(내용물 크기 유지) | `cardRevealFrames` `cardCollapseFrames` |
 | [ReviewModal.js](ReviewModal.js) | 110 | 로비 리뷰 작성 모달(분류·본문·코인 지급) | `ReviewModal` `runSummary` |
 | [RevivePrompt.js](RevivePrompt.js) | 42 | 쓰러졌을 때 코인 부활 선택 창 | `RevivePrompt` |
 | [Scoreboard.js](Scoreboard.js) | 108 | 로비 점수판(보드별 최고 기록 표시) | `PixelLeaderboard` `formatDuration` `Scoreboard` |
@@ -51,6 +52,7 @@
 | [SkinParticles.js](SkinParticles.js) | 224 | 로비 스킨 캐러셀 무대의 앰비언트 픽셀 파티클 캔버스(먼지·꽃잎·별·프리즘·불씨) | `rand` `spawn` `SkinParticles` |
 | [ThreatHud.js](ThreatHud.js) | 120 | 위협도 HUD와 보스 등장 카운트다운 표시 | `ThreatHud` |
 | [TouchControls.js](TouchControls.js) | 384 | 모바일 가상 조이스틱·터치 스킬 패드 | `TOUCH_MOVE_KEY` `loadTouchMoveMode` `useDetectedTouch` `computeJoystickVector` `TouchJoystick` `TouchFollow` `sortByAutoCast` `TouchControls` |
+| [useBlankTapEscape.js](useBlankTapEscape.js) | 25 | 버튼·창이 아닌 빈 곳을 누르면 Esc로 처리하는 훅 | `useBlankTapEscape` |
 | [VersionHistory.js](VersionHistory.js) | 29 | 로비 우하단의 버전 번호와 제작자 표기를 포함한 버전 기록 대화상자 | `VersionHistory` |
 | [accountReset.js](accountReset.js) | 39 | 계정 초기화: 서버 진행 삭제 요청과 로컬 진행 키 제거 | `resetAccountProgress` `clearLocalProgress` |
 | [achievements.js](achievements.js) | 2342 | 업적 56종·칭호 14종·배지 7종 정의와 판정·수령·병합(공유 모듈) | `ACHIEVEMENT_CATEGORIES` `ACHIEVEMENT_TIERS` `ACHIEVEMENTS` `ACHIEVEMENT_MAP` `ACHIEVEMENT_TITLES` `ACHIEVEMENT_TITLE_MAP` `ACHIEVEMENT_BADGES` `ACHIEVEMENT_BADGE_MAP` `emptyAchievementState` `normalizeAchievementState` `migrateLegacyFirstKills` `applyRunCountersToLifetime` … |

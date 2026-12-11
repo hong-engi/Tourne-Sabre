@@ -294,11 +294,10 @@
 .meta-node-anchor.is-max .meta-node-meta { color: var(--b-color); }
 
 .meta-node-popover {
-  --meta-popover-half: 132px;
   position: absolute;
-  z-index: 20;
-  left: clamp(min(50%, var(--meta-popover-half) + 4px), var(--meta-popover-anchor), max(50%, 100% - var(--meta-popover-half) - 4px));
-  width: min(calc(2 * var(--meta-popover-half)), 100% - 8px);
+  z-index: 25;
+  left: 50%;
+  width: min(460px, calc(100% - 24px));
   padding: 10px 12px;
   background: #09131a;
   border: 6px solid transparent;
@@ -312,8 +311,10 @@
   border-image-source: url('./assets/pixel/meta/node-frame-active.png');
 }
 
-.meta-node-popover.is-above { transform: translate(-50%, -100%); }
-.meta-node-popover.is-below { transform: translateX(-50%); }
+.meta-node-popover { transform: translateX(-50%); }
+/* 별 위에 뜨지 않고 창 아래(재화 줄 위)나 위(닫기 버튼 아래)에 붙는다. */
+.meta-node-popover.is-bottom { bottom: 64px; }
+.meta-node-popover.is-top { top: 52px; }
 
 .meta-inspector-head {
   display: flex;
@@ -979,7 +980,7 @@
 }
 
 .meta-branch-header-title { font-size: 15px; letter-spacing: 0; }
-  .meta-node-popover { --meta-popover-half: 110px; padding: 8px 10px; }
+  .meta-node-popover { padding: 8px 10px; }
   .meta-bottom-overlay { gap: 6px; padding: 8px 10px; }
 }
 @media (max-width: 560px), (max-height: 420px) {
@@ -1177,19 +1178,17 @@
 }
 
 /* 8. 팝오버 픽셀 스텝 전개 & 재화 부족 흔들림 */
-.meta-node-popover.is-below {
-  animation: meta-popover-in-below 160ms steps(3, end);
+.meta-node-popover.is-bottom {
+  animation: meta-popover-in-bottom 160ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-.meta-node-popover.is-above {
-  animation: meta-popover-in-above 160ms steps(3, end);
+.meta-node-popover.is-top {
+  animation: meta-popover-in-top 160ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-@keyframes meta-popover-in-below {
-  0% { opacity: 0; transform: translate(-50%, -6px) scaleY(0.85); }
-  100% { opacity: 1; transform: translateX(-50%) scaleY(1); }
+@keyframes meta-popover-in-bottom {
+  from { opacity: 0; transform: translate(-50%, 4px); }
 }
-@keyframes meta-popover-in-above {
-  0% { opacity: 0; transform: translate(-50%, calc(-100% + 6px)) scaleY(0.85); }
-  100% { opacity: 1; transform: translate(-50%, -100%) scaleY(1); }
+@keyframes meta-popover-in-top {
+  from { opacity: 0; transform: translate(-50%, -4px); }
 }
 
 .meta-cost-part.is-short.is-shaking {
@@ -1231,11 +1230,29 @@
   .meta-heart.is-absorbing .meta-heart-star,
   .meta-branch-header.is-celebrating::after,
   .meta-branch-header.is-celebrating .meta-branch-emblem,
-  .meta-node-popover.is-below,
-  .meta-node-popover.is-above,
+  .meta-node-popover.is-bottom,
+  .meta-node-popover.is-top,
   .meta-cost-part.is-short.is-shaking,
   .shard-counter-item.is-up,
   .shard-counter-item.is-down {
     animation: none;
   }
+}
+
+/* 9. 별자리 펼치기: 심장이 먼저 뜨고 별들이 심장에서 제자리로 날아간다. 이름표는 그 뒤에 나타난다. */
+@media (prefers-reduced-motion: no-preference) {
+  .meta-constellation-stage .meta-node-anchor {
+    animation: meta-node-unfold 520ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: var(--unfold-delay, 0ms);
+  }
+  .meta-constellation-stage .meta-branch-header {
+    animation: meta-branch-unfold 300ms ease-out 450ms backwards;
+  }
+}
+@keyframes meta-node-unfold {
+  from { left: var(--unfold-x); top: var(--unfold-y); opacity: 0; scale: 0.35; }
+  30% { opacity: 1; }
+}
+@keyframes meta-branch-unfold {
+  from { opacity: 0; }
 }

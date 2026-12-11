@@ -1080,3 +1080,9 @@ h1 em { font-weight: 400; color: #bdd2a7; }
 .pause-skill-augments { display: grid; gap: 4px; margin: 6px 0 0; padding: 6px 0 0; list-style: none; border-top: 1px dashed #78978355; font: 11px/1.5 var(--font-pixel-sm, system-ui); color: #c7d8cb; }
 .pause-skill-augments li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 .pause-skill-augments strong { color: #ede7d3; }
+
+/* 설정을 열면 아래 메뉴 줄을 모두 숨긴다. 설정은 뒤로 버튼, Esc, 빈 곳 누르기로 닫는다. */
+.lobby-columns:has(> .lobby-card-settings) > .lobby-dock-row,
+.lobby-columns:has(> .lobby-card-settings) > .lobby-side-dock { display: none; }
+/* 버전 표시는 아무 창도 열리지 않은 로비 첫 화면에만 보인다. */
+.game-shell:has(.lobby-card-settings, .lobby-card-morphed, .lobby-card-returning, .lobby-modal-shell, .exchange-backdrop, .review-overlay) .lobby-credits { display: none; }
