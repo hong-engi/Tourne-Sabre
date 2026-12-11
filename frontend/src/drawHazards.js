@@ -965,43 +965,50 @@ function isActiveFireTrail(h,elapsed){
 }
 // 다른 장판(4px)보다 두 배 촘촘하게 쪼개 냉기 자국의 결을 곱게 보인다.
 const FROST_CELL=2;
-// 흰 테두리 → 옅은 하늘색 안쪽 띠 → 바닥이 비치는 흰 서리 → 각진 얼음 금.
+// 흰 테두리 → 하늘색 안쪽 띠 → 옅은 하늘빛 얼음 바탕, 그 위에 흰 서리 결과 비스듬한 얼음 광택 줄, 드문 반짝임.
 const FROST_TIERS=[
-  {max:2.5,color:'rgba(246,252,255,.95)'},
-  {max:7,color:'rgba(178,226,247,.72)'},
-  {max:1e9,color:'rgba(216,243,255,.6)'},
-  {color:'rgba(255,255,255,.88)'},
+  {color:'rgba(248,253,255,.96)'},
+  {color:'rgba(150,208,238,.85)'},
+  {color:'rgba(204,236,251,.88)'},
+  {color:'rgba(255,255,255,.95)'},
 ];
 function frostNoise(gx,gy){
   let n=(Math.imul(gx,374761393)+Math.imul(gy,668265263))|0;
   n=Math.imul(n^(n>>>13),1274126177);
   return ((n^(n>>>16))>>>0)/4294967296;
 }
+// 얼음 광택: 40칸 구역마다 절반쯤, 긴 획과 짧은 획이 나란한 비스듬한 빛줄 한 쌍.
+// 획은 늘 정해진 길이로 온전하게 그려 한두 칸짜리 조각이 남지 않는다.
+// 빛줄 한가운데가 가장자리에서 22px 안쪽이 아니면 띠에 잘려 보이므로 그리지 않는다.
+function frostSheen(gx,gy,field){
+  const bx=Math.floor(gx/40),by=Math.floor(gy/40);
+  if(frostNoise(bx*5+1,by*3-2)<.5)return false;
+  const cx=bx*40+12+Math.floor(frostNoise(bx-9,by+4)*16),cy=by*40+12+Math.floor(frostNoise(bx+6,by-8)*16);
+  const u=gx-cx,w=gy-cy,across=u+w,along=u-w;
+  if(across<0||across>7||along<-14||along>14||field(cx,cy)<22)return false;
+  return (across>=0&&across<=2&&along>=-14&&along<=14)||(across>=6&&across<=7&&along>=-2&&along<=10);
+}
+// 24칸 구역마다 많아야 하나, 작은 십자 반짝임. 구역 안 어디든 놓여 줄지어 보이지 않는다.
+function frostGlint(gx,gy,field){
+  const bx=Math.floor(gx/24),by=Math.floor(gy/24);
+  if(frostNoise(bx+7,by-3)<.62)return false;
+  const cx=bx*24+2+Math.floor(frostNoise(bx+3,by+3)*20),cy=by*24+2+Math.floor(frostNoise(bx-3,by+5)*20);
+  const dx=Math.abs(gx-cx),dy=Math.abs(gy-cy);
+  if(!((dx===0&&dy<=1)||(dy===0&&dx<=1))||field(cx,cy)<10)return false;
+  for(let oy=-3;oy<=3;oy++)for(let ox=-3;ox<=3;ox++)if(frostSheen(cx+ox,cy+oy,field))return false;
+  return true;
+}
 // 칸마다 따로 튀는 잡점 대신 4칸 간격 값을 부드럽게 이어 가장자리가 덩어리째 굽이치게 한다.
-// 12칸 구역마다 얼음 결정 금 하나: 긴 금 한 줄과 가운데에서 비스듬히 갈라지는 짧은 가지 하나.
-const FROST_DIRS=[[1,0],[0,1],[.7071,.7071],[.7071,-.7071]];
-function onFrostSegment(dx,dy,dir,len){
-  const along=dx*dir[0]+dy*dir[1];
-  return Math.abs(dx*dir[1]-dy*dir[0])<.55&&along>-len&&along<len;
-}
-function frostCrack(gx,gy){
-  const bx=Math.floor(gx/12),by=Math.floor(gy/12);
-  if(frostNoise(bx+7,by-3)<.45)return false;
-  const k=Math.floor(frostNoise(bx-5,by+9)*4);
-  const cx=bx*12+3+frostNoise(bx+3,by+3)*6,cy=by*12+3+frostNoise(bx-3,by+5)*6;
-  const dx=gx+.5-cx,dy=gy+.5-cy;
-  if(onFrostSegment(dx,dy,FROST_DIRS[k],2.5+frostNoise(bx+11,by)*2))return true;
-  const b=FROST_DIRS[(k+(frostNoise(bx,by+13)<.5?2:3))%4],side=frostNoise(bx+17,by)<.5?-1:1;
-  return onFrostSegment(dx-b[0]*1.6*side,dy-b[1]*1.6*side,b,1.6);
-}
 function frostSmooth(gx,gy){
   const x=gx/4,y=gy/4,x0=Math.floor(x),y0=Math.floor(y);
   let fx=x-x0,fy=y-y0;fx=fx*fx*(3-2*fx);fy=fy*fy*(3-2*fy);
   const a=frostNoise(x0,y0),b=frostNoise(x0+1,y0),c=frostNoise(x0,y0+1),d=frostNoise(x0+1,y0+1);
   return (a+(b-a)*fx)+((c+(d-c)*fx)-(a+(b-a)*fx))*fy;
 }
-const FROST_EDGE_WAVE=7;
-// 월드 픽셀 격자에 "가장자리에서 안쪽으로 몇 px인지"를 Max로 모은다. 반지름과 상관없이 테두리 폭이 같다.
+const FROST_EDGE_WAVE=3;
+// 바깥 한 칸은 흰 테두리, 그 안쪽 칸들은 하늘색 띠.
+const FROST_RIM_CELLS=3;
+// 불 자국: 월드 격자에 "가운데 1, 가장자리 0"인 값을 Max로 모은다.
 // 칸마다 한 번만 칠하므로 장판이 겹쳐도 투명도가 쌓이지 않고, 이동해도 무늬는 월드에 고정된다.
 function stampTrailCircle(mask,h,elapsed,cell,fadeMs){
   const r=h.r,fade=Math.min(1,(h.left-elapsed)/fadeMs);
@@ -1011,67 +1018,105 @@ function stampTrailCircle(mask,h,elapsed,cell,fadeMs){
     const dy=(gy+.5)*cell-h.y;
     for(let gx=g0x;gx<=g1x;gx++){
       const dx=(gx+.5)*cell-h.x;
-      const v=(r-Math.sqrt(dx*dx+dy*dy))*fade;
+      const v=(1-Math.sqrt(dx*dx+dy*dy)/r)*fade;
       if(v<=0)continue;
       const key=gx*65536+gy;
       if(v>(mask.get(key)||0))mask.set(key,v);
     }
   }
 }
-// 띠 모양: 양옆 가장자리에서 안쪽으로 몇 px인지. 끝은 띠 폭의 절반만큼 둥글게 줄어든다.
-function stampTrailLine(mask,h,elapsed,cell,fadeMs){
-  const fade=Math.min(1,(h.left-elapsed)/fadeMs),half=h.width/2;
-  const ux=Math.cos(h.angle||0),uy=Math.sin(h.angle||0),ex=h.x+ux*h.length,ey=h.y+uy*h.length;
-  const g0x=Math.floor((Math.min(h.x,ex)-half)/cell),g1x=Math.floor((Math.max(h.x,ex)+half)/cell);
-  const g0y=Math.floor((Math.min(h.y,ey)-half)/cell),g1y=Math.floor((Math.max(h.y,ey)+half)/cell);
-  for(let gy=g0y;gy<=g1y;gy++){
-    for(let gx=g0x;gx<=g1x;gx++){
-      const px=(gx+.5)*cell-h.x,py=(gy+.5)*cell-h.y;
-      const t=Math.max(0,Math.min(h.length,px*ux+py*uy));
-      const d=Math.hypot(px-ux*t,py-uy*t);
-      const v=(half-d)*fade;
-      if(v<=0)continue;
-      const key=gx*65536+gy;
-      if(v>(mask.get(key)||0))mask.set(key,v);
+// 냉기 자국은 화면에 보이는 범위만 덮는 격자 배열에 "가장자리에서 안쪽으로 몇 px인지"를 모은다.
+// 반지름과 상관없이 테두리 폭이 같고, 겹친 자국은 부드러운 합집합으로 이어 줄지어 찍은 원 사이의 잘록한 목을 채운다.
+const FROST_JOIN=16,FROST_EMPTY=-1e9;
+function frostStampCell(grid,i,v){
+  const old=grid.depth[i];
+  if(old===FROST_EMPTY){grid.depth[i]=v;return;}
+  const k=Math.max(FROST_JOIN-Math.abs(old-v),0)/FROST_JOIN;
+  grid.depth[i]=Math.max(old,v)+k*k*FROST_JOIN/4;
+}
+// 원은 가운데에서, 띠는 중심선에서 떨어진 거리로 깊이를 잰다. 띠 끝은 폭의 절반만큼 둥글다.
+function frostStamp(grid,h,elapsed){
+  const cell=FROST_CELL,fade=Math.min(1,(h.left-elapsed)/700),line=h.kind==='line';
+  const half=line?h.width/2:h.r,ux=Math.cos(h.angle||0),uy=Math.sin(h.angle||0),len=line?h.length:0;
+  const pad=half+FROST_JOIN*1.5,ex=h.x+ux*len,ey=h.y+uy*len;
+  const c0=Math.max(grid.gx0,Math.floor((Math.min(h.x,ex)-pad)/cell)),c1=Math.min(grid.gx0+grid.w-1,Math.floor((Math.max(h.x,ex)+pad)/cell));
+  const r0=Math.max(grid.gy0,Math.floor((Math.min(h.y,ey)-pad)/cell)),r1=Math.min(grid.gy0+grid.h-1,Math.floor((Math.max(h.y,ey)+pad)/cell));
+  for(let gy=r0;gy<=r1;gy++){
+    const py=(gy+.5)*cell-h.y,row=(gy-grid.gy0)*grid.w-grid.gx0;
+    for(let gx=c0;gx<=c1;gx++){
+      const px=(gx+.5)*cell-h.x,t=line?Math.max(0,Math.min(len,px*ux+py*uy)):0;
+      const v=(half-Math.hypot(px-ux*t,py-uy*t))*fade;
+      // 다른 자국과 이어 붙는 띠까지 남기려고 바깥으로 이음 폭의 1.5배까지 찍는다.
+      if(v>-FROST_JOIN*1.5)frostStampCell(grid,row+gx,v);
     }
   }
 }
-// 모은 값에서 노이즈를 빼 임계값으로 자른다.
+// 모은 깊이에서 노이즈를 빼 자르고, 다듬은 모양의 바깥에서 몇 칸 안쪽인지로 테두리·띠·바탕을 나눈다.
 function drawFrostTrail(ctx,hazards,size,viewX,viewY,elapsed){
-  let mask;
+  const cell=FROST_CELL,margin=FROST_JOIN+cell*2,list=[];
+  let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
   for(const h of hazards){
     if(!isActiveFrostTrail(h,elapsed)||h.showIn>elapsed||h.left<elapsed)continue;
-    const r=h.kind==='line'?h.length+h.width:h.r,x=viewX+h.x,y=viewY+h.y;
-    if(x+r<0||x-r>size.width||y+r<0||y-r>size.height)continue;
-    if(!mask)mask=new Map();
-    if(h.kind==='line')stampTrailLine(mask,h,elapsed,FROST_CELL,700);
-    else stampTrailCircle(mask,h,elapsed,FROST_CELL,700);
+    const line=h.kind==='line',half=line?h.width/2:h.r,ex=h.x+(line?Math.cos(h.angle||0)*h.length:0),ey=h.y+(line?Math.sin(h.angle||0)*h.length:0);
+    x0=Math.min(x0,h.x-half,ex-half);x1=Math.max(x1,h.x+half,ex+half);
+    y0=Math.min(y0,h.y-half,ey-half);y1=Math.max(y1,h.y+half,ey+half);
+    list.push(h);
   }
-  if(!mask)return;
-  const keep=new Map();
-  mask.forEach((v,key)=>{
-    const gy=((key%65536)+65536+32768)%65536-32768,gx=(key-gy)/65536;
-    const frost=v-frostSmooth(gx,gy)*FROST_EDGE_WAVE;
-    if(frost>0)keep.set(key,frost);
-  });
-  // 이웃 칸이 하나뿐인 외톨이 칸은 지워 테두리에 1px 잡점이 남지 않게 한다.
-  const tiers=new Map();
-  keep.forEach((frost,key)=>{
-    const near=(keep.has(key+65536)?1:0)+(keep.has(key-65536)?1:0)+(keep.has(key+1)?1:0)+(keep.has(key-1)?1:0);
-    if(near<2)return;
-    const gy=((key%65536)+65536+32768)%65536-32768,gx=(key-gy)/65536;
-    tiers.set(key,frost<FROST_TIERS[0].max?0:frost<FROST_TIERS[1].max?1:frostCrack(gx,gy)?3:2);
-  });
+  if(!list.length)return;
+  x0=Math.max(x0,-viewX)-margin;x1=Math.min(x1,size.width-viewX)+margin;
+  y0=Math.max(y0,-viewY)-margin;y1=Math.min(y1,size.height-viewY)+margin;
+  if(x0>=x1||y0>=y1)return;
+  const gx0=Math.floor(x0/cell),gy0=Math.floor(y0/cell),w=Math.floor(x1/cell)-gx0+1,hh=Math.floor(y1/cell)-gy0+1,n=w*hh;
+  const grid={gx0,gy0,w,h:hh,depth:new Float32Array(n).fill(FROST_EMPTY)};
+  for(const h of list)frostStamp(grid,h,elapsed);
+  const depth=grid.depth,keep=new Uint8Array(n);
+  for(let y=0;y<hh;y++)for(let x=0;x<w;x++){
+    const i=y*w+x;
+    if(depth[i]===FROST_EMPTY)continue;
+    depth[i]-=frostSmooth((gx0+x)/3+90,(gy0+y)/3-40)*FROST_EDGE_WAVE;
+    if(depth[i]>0)keep[i]=1;
+  }
+  // 3×3 이웃 가운데 다섯 칸 이상이 찬 칸만 남겨 한 칸짜리 돌기와 패임을 없앤다. 격자 맨 바깥 줄은 비워 둔다.
+  const edge=new Uint8Array(n);
+  for(let y=1;y<hh-1;y++)for(let x=1;x<w-1;x++){
+    const i=y*w+x;
+    if(!keep[i])continue;
+    const c=keep[i-w-1]+keep[i-w]+keep[i-w+1]+keep[i-1]+keep[i]+keep[i+1]+keep[i+w-1]+keep[i+w]+keep[i+w+1];
+    if(c>=5)edge[i]=255;
+  }
+  // 바깥에서 몇 칸 안쪽인지: 한 겹씩 벗기며 이웃 여덟 칸에 바로 앞 겹이 있으면 그 다음 겹이다.
+  for(let r=1;r<=FROST_RIM_CELLS;r++){
+    for(let y=1;y<hh-1;y++)for(let x=1;x<w-1;x++){
+      const i=y*w+x;
+      if(edge[i]!==255)continue;
+      const p=r-1;
+      if(edge[i-w-1]===p||edge[i-w]===p||edge[i-w+1]===p||edge[i-1]===p||edge[i+1]===p||edge[i+w-1]===p||edge[i+w]===p||edge[i+w+1]===p)edge[i]=r;
+    }
+  }
+  const depthAt=(gx,gy)=>{
+    const x=gx-gx0,y=gy-gy0;
+    return x<0||y<0||x>=w||y>=hh?0:depth[y*w+x];
+  };
+  const tiers=new Int8Array(n).fill(-1);
+  for(let y=1;y<hh-1;y++)for(let x=1;x<w-1;x++){
+    const i=y*w+x,e=edge[i];
+    if(e)tiers[i]=e===1?0:e<=FROST_RIM_CELLS?1:frostGlint(gx0+x,gy0+y,depthAt)||frostSheen(gx0+x,gy0+y,depthAt)?3:2;
+  }
   // 같은 단이 가로로 이어진 칸은 사각형 하나로 묶어 그리는 수를 줄인다.
   const paths=FROST_TIERS.map(()=>null);
-  tiers.forEach((t,key)=>{
-    if(tiers.get(key-65536)===t)return;
-    let run=1;
-    while(tiers.get(key+run*65536)===t)run++;
-    const gy=((key%65536)+65536+32768)%65536-32768,gx=(key-gy)/65536;
-    const path=paths[t]||(paths[t]=new Path2D());
-    path.rect(Math.round(viewX+gx*FROST_CELL),Math.round(viewY+gy*FROST_CELL),FROST_CELL*run,FROST_CELL);
-  });
+  for(let y=1;y<hh-1;y++){
+    let x=1;
+    while(x<w-1){
+      const t=tiers[y*w+x];
+      let run=1;
+      while(x+run<w-1&&tiers[y*w+x+run]===t)run++;
+      if(t>=0){
+        const path=paths[t]||(paths[t]=new Path2D());
+        path.rect(Math.round(viewX+(gx0+x)*cell),Math.round(viewY+(gy0+y)*cell),cell*run,cell);
+      }
+      x+=run;
+    }
+  }
   ctx.save();
   for(let i=0;i<paths.length;i++){
     if(!paths[i])continue;
