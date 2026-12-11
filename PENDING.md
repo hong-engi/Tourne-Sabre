@@ -34,7 +34,11 @@ Duet 클라우드 작업이 크레딧 소진으로 멈춤. 아래는 끝나지 �
 86087c8 (쿨 3→1.5초, 1.5→1.7배) main에 있음, 미배포. 관련 증강(정밀 찌르기 등) 같이 조정할지 미정.
 
 ## 4. 이름 ArcBlade로 바꾸고 배포
-743e40b 반영. 사용자: "걍 모두 바꿔서 배포해". 남은 것: localStorage 키는 이전값 읽어서 옮기기(세이브 보존), Render 서비스·DB 이름은 유지. 그 뒤 배포 안 됨.
+끝남(main에 있음, 미배포):
+- 743e40b: 로비 제목 ARCBLADE, 탭·manifest 이름, DPS 로그 파일 이름, README·docs·AGENTS.md·에이전트/스킬 설명을 ArcBlade로.
+- eddcee0 (v0.8.6): localStorage 키·이벤트 이름·패키지 이름 tourne-sabre → arcblade. `frontend/src/storageMigration.js`가 index.js 첫 import로 돌며 옛 `tourne-sabre*` 키를 `arcblade*`로 옮김(세이브 보존). VERSION_HISTORY를 `## v0.8.6`으로 정리하고 version:sync 완료. 그 뒤 main에 올라온 커밋의 버전 줄은 `## 미출시`에 따로 쌓임.
+- 일부러 안 바꾼 것: Render 서비스·주소(tourne-sabre-sg.onrender.com), render.yaml 서비스 이름, Atlas DB tourne_sabre, GitHub 저장소 이름, 맥 경로 ~/git/Tourne-Sabre, 로컬 도구 id(.agents hooks·sidecar, TOURNE_SIM_* 환경변수). 바꾸려면 Render·GitHub 설정 변경과 데이터 이전이 필요해 사용자 결정 필요.
+남은 것: 배포만. 클라우드엔 Chrome이 없어 deploy.js의 로비 점검이 실패하고, Chrome 설치는 막힘. release 직접 푸시는 DEPLOY.md가 금지. → 맥에서 `cd ~/git/Tourne-Sabre && git pull && node scripts/deploy.js` (배포 전 `## 미출시`에 줄이 있으면 DEPLOY.md 체크리스트 2~4단계로 버전 먼저 정리). 배포 후 로비 제목이 ARCBLADE로 보이는지, 옛 세이브(코인·성흔·닉네임)가 남아 있는지 확인.
 
 ## 5. UI
 - 성흔(운명의 성운) 원/선: 픽셀 그림 버리고 그냥 원/선을 그리기로 결정. 미완료.
@@ -57,7 +61,7 @@ Duet 클라우드 작업이 크레딧 소진으로 멈춤. 아래는 끝나지 �
 맥에서 고친 프롬프트(1025~1046 "첨부 3" 문구)가 커밋 안 됐으면 커밋.
 
 ## 10. 배포
-위 반영 후 frontend-build → push main → (사용자 "배포" 시) git push origin main:release → node scripts/deploy.js --verify (맥).
+위 반영 후 frontend-build → push main → (사용자 "배포" 시) 맥에서 node scripts/deploy.js (release 직접 푸시 금지, DEPLOY.md 체크리스트) → node scripts/deploy.js --verify.
 
 ---
 # 부록: 작업별 원본 노트 (각 스레드가 남긴 그대로)
