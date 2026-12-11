@@ -65516,7 +65516,24 @@
       }
     ],
     "prompt": "prompts/862-valve-knight-steam-burst.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/862-valve-knight-steam-burst.png",
+      "preview": "previews/862-valve-knight-steam-burst.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        576,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/862-valve-knight-steam-burst.png"
+    }
   },
   {
     "id": "863-lava-puddle-pool",
@@ -66176,7 +66193,24 @@
       }
     ],
     "prompt": "prompts/880-skeleton-walk-side.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/880-skeleton-walk-side.png",
+      "preview": "previews/880-skeleton-walk-side.gif",
+      "frame_size": [
+        52,
+        48
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        312,
+        48
+      ],
+      "status": "가공 완료",
+      "source": "sources/880-skeleton-walk-side.png"
+    }
   },
   {
     "id": "881-skeleton-bone-ring-redraw",
@@ -66228,7 +66262,24 @@
       }
     ],
     "prompt": "prompts/881-skeleton-bone-ring-redraw.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/881-skeleton-bone-ring-redraw.png",
+      "preview": "previews/881-skeleton-bone-ring-redraw.gif",
+      "frame_size": [
+        52,
+        48
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        312,
+        48
+      ],
+      "status": "가공 완료",
+      "source": "sources/881-skeleton-bone-ring-redraw.png"
+    }
   },
   {
     "id": "882-brood-crawl",
@@ -66280,7 +66331,24 @@
       }
     ],
     "prompt": "prompts/882-brood-crawl.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/882-brood-crawl.png",
+      "preview": "previews/882-brood-crawl.gif",
+      "frame_size": [
+        36,
+        56
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        216,
+        56
+      ],
+      "status": "가공 완료",
+      "source": "sources/882-brood-crawl.png"
+    }
   },
   {
     "id": "883-charger-walk",
@@ -66332,7 +66400,24 @@
       }
     ],
     "prompt": "prompts/883-charger-walk.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/883-charger-walk.png",
+      "preview": "previews/883-charger-walk.gif",
+      "frame_size": [
+        52,
+        68
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        312,
+        68
+      ],
+      "status": "가공 완료",
+      "source": "sources/883-charger-walk.png"
+    }
   },
   {
     "id": "884-crab-walk",
@@ -66384,7 +66469,24 @@
       }
     ],
     "prompt": "prompts/884-crab-walk.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/884-crab-walk.png",
+      "preview": "previews/884-crab-walk.gif",
+      "frame_size": [
+        96,
+        104
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        576,
+        104
+      ],
+      "status": "가공 완료",
+      "source": "sources/884-crab-walk.png"
+    }
   },
   {
     "id": "885-rootcrown-idle",
@@ -66434,7 +66536,24 @@
       }
     ],
     "prompt": "prompts/885-rootcrown-idle.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/885-rootcrown-idle.png",
+      "preview": "previews/885-rootcrown-idle.gif",
+      "frame_size": [
+        96,
+        104
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        104
+      ],
+      "status": "가공 완료",
+      "source": "sources/885-rootcrown-idle.png"
+    }
   },
   {
     "id": "886-lantern-open-pulse-redraw",
@@ -66486,7 +66605,24 @@
       }
     ],
     "prompt": "prompts/886-lantern-open-pulse-redraw.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/886-lantern-open-pulse-redraw.png",
+      "preview": "previews/886-lantern-open-pulse-redraw.gif",
+      "frame_size": [
+        44,
+        56
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        264,
+        56
+      ],
+      "status": "가공 완료",
+      "source": "sources/886-lantern-open-pulse-redraw.png"
+    }
   },
   {
     "id": "890-shroom-teleport-mist-redraw",
@@ -66536,7 +66672,24 @@
       }
     ],
     "prompt": "prompts/890-shroom-teleport-mist-redraw.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/890-shroom-teleport-mist-redraw.png",
+      "preview": "previews/890-shroom-teleport-mist-redraw.gif",
+      "frame_size": [
+        48,
+        48
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        192,
+        48
+      ],
+      "status": "가공 완료",
+      "source": "sources/890-shroom-teleport-mist-redraw.png"
+    }
   },
   {
     "id": "891-forge-cooling-exhaust-redraw",
@@ -66591,7 +66744,24 @@
       }
     ],
     "prompt": "prompts/891-forge-cooling-exhaust-redraw.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/891-forge-cooling-exhaust-redraw.png",
+      "preview": "previews/891-forge-cooling-exhaust-redraw.gif",
+      "frame_size": [
+        48,
+        48
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        192,
+        48
+      ],
+      "status": "가공 완료",
+      "source": "sources/891-forge-cooling-exhaust-redraw.png"
+    }
   },
   {
     "id": "892-crab-cannon-muzzle-redraw",
@@ -66640,7 +66810,24 @@
       }
     ],
     "prompt": "prompts/892-crab-cannon-muzzle-redraw.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/892-crab-cannon-muzzle-redraw.png",
+      "preview": "previews/892-crab-cannon-muzzle-redraw.gif",
+      "frame_size": [
+        56,
+        36
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        224,
+        36
+      ],
+      "status": "가공 완료",
+      "source": "sources/892-crab-cannon-muzzle-redraw.png"
+    }
   },
   {
     "id": "893-swordsaint-wave-trail-redraw",
@@ -66685,7 +66872,24 @@
       }
     ],
     "prompt": "prompts/893-swordsaint-wave-trail-redraw.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/893-swordsaint-wave-trail-redraw.png",
+      "preview": "previews/893-swordsaint-wave-trail-redraw.gif",
+      "frame_size": [
+        64,
+        32
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        256,
+        32
+      ],
+      "status": "가공 완료",
+      "source": "sources/893-swordsaint-wave-trail-redraw.png"
+    }
   },
   {
     "id": "894-slag-warden-walk-redraw",
@@ -67689,7 +67893,24 @@
       }
     ],
     "prompt": "prompts/959-slag-warden-walk-redraw2.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/959-slag-warden-walk-redraw2.png",
+      "preview": "previews/959-slag-warden-walk-redraw2.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/959-slag-warden-walk-redraw2.png"
+    }
   },
   {
     "id": "960-vent-keeper-walk-redraw2",
@@ -67737,7 +67958,24 @@
       }
     ],
     "prompt": "prompts/960-vent-keeper-walk-redraw2.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/960-vent-keeper-walk-redraw2.png",
+      "preview": "previews/960-vent-keeper-walk-redraw2.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/960-vent-keeper-walk-redraw2.png"
+    }
   },
   {
     "id": "961-root-binder-walk-redraw2",
@@ -67785,7 +68023,24 @@
       }
     ],
     "prompt": "prompts/961-root-binder-walk-redraw2.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/961-root-binder-walk-redraw2.png",
+      "preview": "previews/961-root-binder-walk-redraw2.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/961-root-binder-walk-redraw2.png"
+    }
   },
   {
     "id": "962-rubble-guard-walk-redraw2",
@@ -67833,7 +68088,24 @@
       }
     ],
     "prompt": "prompts/962-rubble-guard-walk-redraw2.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/962-rubble-guard-walk-redraw2.png",
+      "preview": "previews/962-rubble-guard-walk-redraw2.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/962-rubble-guard-walk-redraw2.png"
+    }
   },
   {
     "id": "963-gale-hunter-glide-redraw2",
@@ -67876,7 +68148,24 @@
       }
     ],
     "prompt": "prompts/963-gale-hunter-glide-redraw2.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/963-gale-hunter-glide-redraw2.png",
+      "preview": "previews/963-gale-hunter-glide-redraw2.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 3,
+      "columns": 3,
+      "rows": 1,
+      "sheet_size": [
+        144,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/963-gale-hunter-glide-redraw2.png"
+    }
   },
   {
     "id": "964-plate-striker-idle-redraw2",
@@ -67919,7 +68208,24 @@
       }
     ],
     "prompt": "prompts/964-plate-striker-idle-redraw2.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/964-plate-striker-idle-redraw2.png",
+      "preview": "previews/964-plate-striker-idle-redraw2.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 3,
+      "columns": 3,
+      "rows": 1,
+      "sheet_size": [
+        144,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/964-plate-striker-idle-redraw2.png"
+    }
   },
   {
     "id": "965-gate-marshal-idle-redraw2",
@@ -67962,7 +68268,24 @@
       }
     ],
     "prompt": "prompts/965-gate-marshal-idle-redraw2.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/965-gate-marshal-idle-redraw2.png",
+      "preview": "previews/965-gate-marshal-idle-redraw2.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 3,
+      "columns": 3,
+      "rows": 1,
+      "sheet_size": [
+        144,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/965-gate-marshal-idle-redraw2.png"
+    }
   },
   {
     "id": "966-duelist-walk-redraw2",
@@ -68009,7 +68332,24 @@
       }
     ],
     "prompt": "prompts/966-duelist-walk-redraw2.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/966-duelist-walk-redraw2.png",
+      "preview": "previews/966-duelist-walk-redraw2.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/966-duelist-walk-redraw2.png"
+    }
   },
   {
     "id": "967-gardener-walk-redraw2",
@@ -68056,7 +68396,24 @@
       }
     ],
     "prompt": "prompts/967-gardener-walk-redraw2.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/967-gardener-walk-redraw2.png",
+      "preview": "previews/967-gardener-walk-redraw2.gif",
+      "frame_size": [
+        48,
+        60
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        60
+      ],
+      "status": "가공 완료",
+      "source": "sources/967-gardener-walk-redraw2.png"
+    }
   },
   {
     "id": "968-clock-judge-walk-redraw2",
@@ -68103,7 +68460,24 @@
       }
     ],
     "prompt": "prompts/968-clock-judge-walk-redraw2.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/968-clock-judge-walk-redraw2.png",
+      "preview": "previews/968-clock-judge-walk-redraw2.gif",
+      "frame_size": [
+        80,
+        80
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        480,
+        80
+      ],
+      "status": "가공 완료",
+      "source": "sources/968-clock-judge-walk-redraw2.png"
+    }
   },
   {
     "id": "969-echo-drummer-walk-redraw2",
@@ -68150,7 +68524,24 @@
       }
     ],
     "prompt": "prompts/969-echo-drummer-walk-redraw2.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/969-echo-drummer-walk-redraw2.png",
+      "preview": "previews/969-echo-drummer-walk-redraw2.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/969-echo-drummer-walk-redraw2.png"
+    }
   },
   {
     "id": "970-valve-knight-walk-redraw2",
@@ -68197,7 +68588,24 @@
       }
     ],
     "prompt": "prompts/970-valve-knight-walk-redraw2.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/970-valve-knight-walk-redraw2.png",
+      "preview": "previews/970-valve-knight-walk-redraw2.gif",
+      "frame_size": [
+        64,
+        80
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        80
+      ],
+      "status": "가공 완료",
+      "source": "sources/970-valve-knight-walk-redraw2.png"
+    }
   },
   {
     "id": "971-lantern-clean",
@@ -70371,7 +70779,24 @@
       }
     ],
     "prompt": "prompts/920-field-treasure-cart.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/920-field-treasure-cart.png",
+      "preview": "previews/920-field-treasure-cart.gif",
+      "frame_size": [
+        64,
+        48
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        256,
+        48
+      ],
+      "status": "가공 완료",
+      "source": "sources/920-field-treasure-cart.png"
+    }
   },
   {
     "id": "921-field-rift-crack",
@@ -70415,7 +70840,24 @@
       }
     ],
     "prompt": "prompts/921-field-rift-crack.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/921-field-rift-crack.png",
+      "preview": "previews/921-field-rift-crack.gif",
+      "frame_size": [
+        64,
+        32
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        256,
+        32
+      ],
+      "status": "가공 완료",
+      "source": "sources/921-field-rift-crack.png"
+    }
   },
   {
     "id": "922-field-blood-altar",
@@ -70464,7 +70906,24 @@
       }
     ],
     "prompt": "prompts/922-field-blood-altar.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/922-field-blood-altar.png",
+      "preview": "previews/922-field-blood-altar.gif",
+      "frame_size": [
+        48,
+        48
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        192,
+        48
+      ],
+      "status": "가공 완료",
+      "source": "sources/922-field-blood-altar.png"
+    }
   },
   {
     "id": "923-field-ward-doll",
@@ -70513,7 +70972,24 @@
       }
     ],
     "prompt": "prompts/923-field-ward-doll.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/923-field-ward-doll.png",
+      "preview": "previews/923-field-ward-doll.gif",
+      "frame_size": [
+        40,
+        48
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        160,
+        48
+      ],
+      "status": "가공 완료",
+      "source": "sources/923-field-ward-doll.png"
+    }
   },
   {
     "id": "924-armor-crimson-knight",
@@ -70549,17 +71025,34 @@
     "attachments": [
       {
         "path": "attachments/ref-knight-base-8x.png",
-        "label": "기본 기사 정지 (원본 그대로)",
-        "description": "지금 게임의 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 자세와 셀 배치를 이대로 맞춥니다."
+        "label": "기본 기사 정지 시트, 원본 그대로",
+        "description": "지금 게임의 청록색 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 셀 배치, 프레임 수, 각 프레임의 자세, 발 위치, 몸 크기와 실루엣을 이 그림과 똑같이 맞춥니다."
       },
       {
         "path": "attachments/ref-knight-swordsaint-8x.png",
-        "label": "종루 갑옷 정지 (원본 그대로)",
-        "description": "같은 시트를 종루 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 색과 장식만 바꾸는 방식의 예시입니다."
+        "label": "종루 갑옷 정지 시트, 원본 그대로",
+        "description": "같은 시트를 종루의 흑철 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 같은 자세를 유지한 채 갑옷의 색과 장식만 바꾸는 방식을 이 예시처럼 따릅니다. 흑철과 금 장식 자체는 가져오지 않습니다."
       }
     ],
     "prompt": "prompts/924-armor-crimson-knight.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/924-armor-crimson-knight.png",
+      "preview": "previews/924-armor-crimson-knight.gif",
+      "frame_size": [
+        32,
+        42
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        32,
+        42
+      ],
+      "status": "가공 완료",
+      "source": "sources/924-armor-crimson-knight.png"
+    }
   },
   {
     "id": "925-armor-crimson-knight-walk",
@@ -70600,17 +71093,34 @@
     "attachments": [
       {
         "path": "attachments/ref-knight-walk-base-8x.png",
-        "label": "기본 기사 이동 (원본 그대로)",
-        "description": "지금 게임의 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 자세와 셀 배치를 이대로 맞춥니다."
+        "label": "기본 기사 이동 시트, 원본 그대로",
+        "description": "지금 게임의 청록색 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 셀 배치, 프레임 수, 각 프레임의 자세, 발 위치, 몸 크기와 실루엣을 이 그림과 똑같이 맞춥니다."
       },
       {
         "path": "attachments/ref-knight-walk-swordsaint-8x.png",
-        "label": "종루 갑옷 이동 (원본 그대로)",
-        "description": "같은 시트를 종루 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 색과 장식만 바꾸는 방식의 예시입니다."
+        "label": "종루 갑옷 이동 시트, 원본 그대로",
+        "description": "같은 시트를 종루의 흑철 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 같은 자세를 유지한 채 갑옷의 색과 장식만 바꾸는 방식을 이 예시처럼 따릅니다. 흑철과 금 장식 자체는 가져오지 않습니다."
       }
     ],
     "prompt": "prompts/925-armor-crimson-knight-walk.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/925-armor-crimson-knight-walk.png",
+      "preview": "previews/925-armor-crimson-knight-walk.gif",
+      "frame_size": [
+        32,
+        42
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        192,
+        42
+      ],
+      "status": "가공 완료",
+      "source": "sources/925-armor-crimson-knight-walk.png"
+    }
   },
   {
     "id": "926-armor-crimson-knight-directions",
@@ -70659,17 +71169,34 @@
     "attachments": [
       {
         "path": "attachments/ref-knight-directions-base-8x.png",
-        "label": "기본 기사 뒷모습과 옆모습 (원본 그대로)",
-        "description": "지금 게임의 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 자세와 셀 배치를 이대로 맞춥니다."
+        "label": "기본 기사 뒷모습과 옆모습 시트, 원본 그대로",
+        "description": "지금 게임의 청록색 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 셀 배치, 프레임 수, 각 프레임의 자세, 발 위치, 몸 크기와 실루엣을 이 그림과 똑같이 맞춥니다."
       },
       {
         "path": "attachments/ref-knight-directions-swordsaint-8x.png",
-        "label": "종루 갑옷 뒷모습과 옆모습 (원본 그대로)",
-        "description": "같은 시트를 종루 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 색과 장식만 바꾸는 방식의 예시입니다."
+        "label": "종루 갑옷 뒷모습과 옆모습 시트, 원본 그대로",
+        "description": "같은 시트를 종루의 흑철 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 같은 자세를 유지한 채 갑옷의 색과 장식만 바꾸는 방식을 이 예시처럼 따릅니다. 흑철과 금 장식 자체는 가져오지 않습니다."
       }
     ],
     "prompt": "prompts/926-armor-crimson-knight-directions.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/926-armor-crimson-knight-directions.png",
+      "preview": "previews/926-armor-crimson-knight-directions.gif",
+      "frame_size": [
+        32,
+        42
+      ],
+      "frames": 14,
+      "columns": 14,
+      "rows": 1,
+      "sheet_size": [
+        448,
+        42
+      ],
+      "status": "가공 완료",
+      "source": "sources/926-armor-crimson-knight-directions.png"
+    }
   },
   {
     "id": "927-armor-crimson-knight-thrust",
@@ -70713,17 +71240,34 @@
     "attachments": [
       {
         "path": "attachments/ref-knight-thrust-base-8x.png",
-        "label": "기본 기사 공용 시전 자세 (원본 그대로)",
-        "description": "지금 게임의 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 자세와 셀 배치를 이대로 맞춥니다."
+        "label": "기본 기사 공용 시전 자세 시트, 원본 그대로",
+        "description": "지금 게임의 청록색 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 셀 배치, 프레임 수, 각 프레임의 자세, 발 위치, 몸 크기와 실루엣을 이 그림과 똑같이 맞춥니다."
       },
       {
         "path": "attachments/ref-knight-thrust-swordsaint-8x.png",
-        "label": "종루 갑옷 공용 시전 자세 (원본 그대로)",
-        "description": "같은 시트를 종루 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 색과 장식만 바꾸는 방식의 예시입니다."
+        "label": "종루 갑옷 공용 시전 자세 시트, 원본 그대로",
+        "description": "같은 시트를 종루의 흑철 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 같은 자세를 유지한 채 갑옷의 색과 장식만 바꾸는 방식을 이 예시처럼 따릅니다. 흑철과 금 장식 자체는 가져오지 않습니다."
       }
     ],
     "prompt": "prompts/927-armor-crimson-knight-thrust.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/927-armor-crimson-knight-thrust.png",
+      "preview": "previews/927-armor-crimson-knight-thrust.gif",
+      "frame_size": [
+        32,
+        42
+      ],
+      "frames": 9,
+      "columns": 9,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        42
+      ],
+      "status": "가공 완료",
+      "source": "sources/927-armor-crimson-knight-thrust.png"
+    }
   },
   {
     "id": "928-armor-crimson-knight-fall",
@@ -70767,17 +71311,34 @@
     "attachments": [
       {
         "path": "attachments/ref-knight-fall-base-8x.png",
-        "label": "기본 기사 쓰러짐 (원본 그대로)",
-        "description": "지금 게임의 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 자세와 셀 배치를 이대로 맞춥니다."
+        "label": "기본 기사 쓰러짐 시트, 원본 그대로",
+        "description": "지금 게임의 청록색 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 셀 배치, 프레임 수, 각 프레임의 자세, 발 위치, 몸 크기와 실루엣을 이 그림과 똑같이 맞춥니다."
       },
       {
         "path": "attachments/ref-knight-fall-swordsaint-8x.png",
-        "label": "종루 갑옷 쓰러짐 (원본 그대로)",
-        "description": "같은 시트를 종루 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 색과 장식만 바꾸는 방식의 예시입니다."
+        "label": "종루 갑옷 쓰러짐 시트, 원본 그대로",
+        "description": "같은 시트를 종루의 흑철 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 같은 자세를 유지한 채 갑옷의 색과 장식만 바꾸는 방식을 이 예시처럼 따릅니다. 흑철과 금 장식 자체는 가져오지 않습니다."
       }
     ],
     "prompt": "prompts/928-armor-crimson-knight-fall.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/928-armor-crimson-knight-fall.png",
+      "preview": "previews/928-armor-crimson-knight-fall.gif",
+      "frame_size": [
+        32,
+        42
+      ],
+      "frames": 9,
+      "columns": 9,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        42
+      ],
+      "status": "가공 완료",
+      "source": "sources/928-armor-crimson-knight-fall.png"
+    }
   },
   {
     "id": "929-armor-crimson-knight-dash",
@@ -70821,17 +71382,34 @@
     "attachments": [
       {
         "path": "attachments/ref-knight-dash-base-8x.png",
-        "label": "기본 기사 돌진 (원본 그대로)",
-        "description": "지금 게임의 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 자세와 셀 배치를 이대로 맞춥니다."
+        "label": "기본 기사 돌진 시트, 원본 그대로",
+        "description": "지금 게임의 청록색 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 셀 배치, 프레임 수, 각 프레임의 자세, 발 위치, 몸 크기와 실루엣을 이 그림과 똑같이 맞춥니다."
       },
       {
         "path": "attachments/ref-knight-dash-swordsaint-8x.png",
-        "label": "종루 갑옷 돌진 (원본 그대로)",
-        "description": "같은 시트를 종루 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 색과 장식만 바꾸는 방식의 예시입니다."
+        "label": "종루 갑옷 돌진 시트, 원본 그대로",
+        "description": "같은 시트를 종루의 흑철 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 같은 자세를 유지한 채 갑옷의 색과 장식만 바꾸는 방식을 이 예시처럼 따릅니다. 흑철과 금 장식 자체는 가져오지 않습니다."
       }
     ],
     "prompt": "prompts/929-armor-crimson-knight-dash.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/929-armor-crimson-knight-dash.png",
+      "preview": "previews/929-armor-crimson-knight-dash.gif",
+      "frame_size": [
+        32,
+        42
+      ],
+      "frames": 9,
+      "columns": 9,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        42
+      ],
+      "status": "가공 완료",
+      "source": "sources/929-armor-crimson-knight-dash.png"
+    }
   },
   {
     "id": "930-armor-crimson-knight-hurt",
@@ -70872,17 +71450,34 @@
     "attachments": [
       {
         "path": "attachments/ref-knight-hurt-base-8x.png",
-        "label": "기본 기사 피격 (원본 그대로)",
-        "description": "지금 게임의 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 자세와 셀 배치를 이대로 맞춥니다."
+        "label": "기본 기사 피격 시트, 원본 그대로",
+        "description": "지금 게임의 청록색 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 셀 배치, 프레임 수, 각 프레임의 자세, 발 위치, 몸 크기와 실루엣을 이 그림과 똑같이 맞춥니다."
       },
       {
         "path": "attachments/ref-knight-hurt-swordsaint-8x.png",
-        "label": "종루 갑옷 피격 (원본 그대로)",
-        "description": "같은 시트를 종루 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 색과 장식만 바꾸는 방식의 예시입니다."
+        "label": "종루 갑옷 피격 시트, 원본 그대로",
+        "description": "같은 시트를 종루의 흑철 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 같은 자세를 유지한 채 갑옷의 색과 장식만 바꾸는 방식을 이 예시처럼 따릅니다. 흑철과 금 장식 자체는 가져오지 않습니다."
       }
     ],
     "prompt": "prompts/930-armor-crimson-knight-hurt.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/930-armor-crimson-knight-hurt.png",
+      "preview": "previews/930-armor-crimson-knight-hurt.gif",
+      "frame_size": [
+        32,
+        42
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        192,
+        42
+      ],
+      "status": "가공 완료",
+      "source": "sources/930-armor-crimson-knight-hurt.png"
+    }
   },
   {
     "id": "931-armor-astral-knight",
@@ -70918,17 +71513,34 @@
     "attachments": [
       {
         "path": "attachments/ref-knight-base-8x.png",
-        "label": "기본 기사 정지 (원본 그대로)",
-        "description": "지금 게임의 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 자세와 셀 배치를 이대로 맞춥니다."
+        "label": "기본 기사 정지 시트, 원본 그대로",
+        "description": "지금 게임의 청록색 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 셀 배치, 프레임 수, 각 프레임의 자세, 발 위치, 몸 크기와 실루엣을 이 그림과 똑같이 맞춥니다."
       },
       {
         "path": "attachments/ref-knight-swordsaint-8x.png",
-        "label": "종루 갑옷 정지 (원본 그대로)",
-        "description": "같은 시트를 종루 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 색과 장식만 바꾸는 방식의 예시입니다."
+        "label": "종루 갑옷 정지 시트, 원본 그대로",
+        "description": "같은 시트를 종루의 흑철 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 같은 자세를 유지한 채 갑옷의 색과 장식만 바꾸는 방식을 이 예시처럼 따릅니다. 흑철과 금 장식 자체는 가져오지 않습니다."
       }
     ],
     "prompt": "prompts/931-armor-astral-knight.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/931-armor-astral-knight.png",
+      "preview": "previews/931-armor-astral-knight.gif",
+      "frame_size": [
+        32,
+        42
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        32,
+        42
+      ],
+      "status": "가공 완료",
+      "source": "sources/931-armor-astral-knight.png"
+    }
   },
   {
     "id": "932-armor-astral-knight-walk",
@@ -70969,17 +71581,34 @@
     "attachments": [
       {
         "path": "attachments/ref-knight-walk-base-8x.png",
-        "label": "기본 기사 이동 (원본 그대로)",
-        "description": "지금 게임의 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 자세와 셀 배치를 이대로 맞춥니다."
+        "label": "기본 기사 이동 시트, 원본 그대로",
+        "description": "지금 게임의 청록색 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 셀 배치, 프레임 수, 각 프레임의 자세, 발 위치, 몸 크기와 실루엣을 이 그림과 똑같이 맞춥니다."
       },
       {
         "path": "attachments/ref-knight-walk-swordsaint-8x.png",
-        "label": "종루 갑옷 이동 (원본 그대로)",
-        "description": "같은 시트를 종루 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 색과 장식만 바꾸는 방식의 예시입니다."
+        "label": "종루 갑옷 이동 시트, 원본 그대로",
+        "description": "같은 시트를 종루의 흑철 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 같은 자세를 유지한 채 갑옷의 색과 장식만 바꾸는 방식을 이 예시처럼 따릅니다. 흑철과 금 장식 자체는 가져오지 않습니다."
       }
     ],
     "prompt": "prompts/932-armor-astral-knight-walk.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/932-armor-astral-knight-walk.png",
+      "preview": "previews/932-armor-astral-knight-walk.gif",
+      "frame_size": [
+        32,
+        42
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        192,
+        42
+      ],
+      "status": "가공 완료",
+      "source": "sources/932-armor-astral-knight-walk.png"
+    }
   },
   {
     "id": "933-armor-astral-knight-directions",
@@ -71028,17 +71657,34 @@
     "attachments": [
       {
         "path": "attachments/ref-knight-directions-base-8x.png",
-        "label": "기본 기사 뒷모습과 옆모습 (원본 그대로)",
-        "description": "지금 게임의 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 자세와 셀 배치를 이대로 맞춥니다."
+        "label": "기본 기사 뒷모습과 옆모습 시트, 원본 그대로",
+        "description": "지금 게임의 청록색 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 셀 배치, 프레임 수, 각 프레임의 자세, 발 위치, 몸 크기와 실루엣을 이 그림과 똑같이 맞춥니다."
       },
       {
         "path": "attachments/ref-knight-directions-swordsaint-8x.png",
-        "label": "종루 갑옷 뒷모습과 옆모습 (원본 그대로)",
-        "description": "같은 시트를 종루 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 색과 장식만 바꾸는 방식의 예시입니다."
+        "label": "종루 갑옷 뒷모습과 옆모습 시트, 원본 그대로",
+        "description": "같은 시트를 종루의 흑철 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 같은 자세를 유지한 채 갑옷의 색과 장식만 바꾸는 방식을 이 예시처럼 따릅니다. 흑철과 금 장식 자체는 가져오지 않습니다."
       }
     ],
     "prompt": "prompts/933-armor-astral-knight-directions.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/933-armor-astral-knight-directions.png",
+      "preview": "previews/933-armor-astral-knight-directions.gif",
+      "frame_size": [
+        32,
+        42
+      ],
+      "frames": 14,
+      "columns": 14,
+      "rows": 1,
+      "sheet_size": [
+        448,
+        42
+      ],
+      "status": "가공 완료",
+      "source": "sources/933-armor-astral-knight-directions.png"
+    }
   },
   {
     "id": "934-armor-astral-knight-thrust",
@@ -71082,17 +71728,34 @@
     "attachments": [
       {
         "path": "attachments/ref-knight-thrust-base-8x.png",
-        "label": "기본 기사 공용 시전 자세 (원본 그대로)",
-        "description": "지금 게임의 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 자세와 셀 배치를 이대로 맞춥니다."
+        "label": "기본 기사 공용 시전 자세 시트, 원본 그대로",
+        "description": "지금 게임의 청록색 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 셀 배치, 프레임 수, 각 프레임의 자세, 발 위치, 몸 크기와 실루엣을 이 그림과 똑같이 맞춥니다."
       },
       {
         "path": "attachments/ref-knight-thrust-swordsaint-8x.png",
-        "label": "종루 갑옷 공용 시전 자세 (원본 그대로)",
-        "description": "같은 시트를 종루 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 색과 장식만 바꾸는 방식의 예시입니다."
+        "label": "종루 갑옷 공용 시전 자세 시트, 원본 그대로",
+        "description": "같은 시트를 종루의 흑철 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 같은 자세를 유지한 채 갑옷의 색과 장식만 바꾸는 방식을 이 예시처럼 따릅니다. 흑철과 금 장식 자체는 가져오지 않습니다."
       }
     ],
     "prompt": "prompts/934-armor-astral-knight-thrust.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/934-armor-astral-knight-thrust.png",
+      "preview": "previews/934-armor-astral-knight-thrust.gif",
+      "frame_size": [
+        32,
+        42
+      ],
+      "frames": 9,
+      "columns": 9,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        42
+      ],
+      "status": "가공 완료",
+      "source": "sources/934-armor-astral-knight-thrust.png"
+    }
   },
   {
     "id": "935-armor-astral-knight-fall",
@@ -71136,17 +71799,34 @@
     "attachments": [
       {
         "path": "attachments/ref-knight-fall-base-8x.png",
-        "label": "기본 기사 쓰러짐 (원본 그대로)",
-        "description": "지금 게임의 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 자세와 셀 배치를 이대로 맞춥니다."
+        "label": "기본 기사 쓰러짐 시트, 원본 그대로",
+        "description": "지금 게임의 청록색 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 셀 배치, 프레임 수, 각 프레임의 자세, 발 위치, 몸 크기와 실루엣을 이 그림과 똑같이 맞춥니다."
       },
       {
         "path": "attachments/ref-knight-fall-swordsaint-8x.png",
-        "label": "종루 갑옷 쓰러짐 (원본 그대로)",
-        "description": "같은 시트를 종루 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 색과 장식만 바꾸는 방식의 예시입니다."
+        "label": "종루 갑옷 쓰러짐 시트, 원본 그대로",
+        "description": "같은 시트를 종루의 흑철 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 같은 자세를 유지한 채 갑옷의 색과 장식만 바꾸는 방식을 이 예시처럼 따릅니다. 흑철과 금 장식 자체는 가져오지 않습니다."
       }
     ],
     "prompt": "prompts/935-armor-astral-knight-fall.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/935-armor-astral-knight-fall.png",
+      "preview": "previews/935-armor-astral-knight-fall.gif",
+      "frame_size": [
+        32,
+        42
+      ],
+      "frames": 9,
+      "columns": 9,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        42
+      ],
+      "status": "가공 완료",
+      "source": "sources/935-armor-astral-knight-fall.png"
+    }
   },
   {
     "id": "936-armor-astral-knight-dash",
@@ -71190,17 +71870,34 @@
     "attachments": [
       {
         "path": "attachments/ref-knight-dash-base-8x.png",
-        "label": "기본 기사 돌진 (원본 그대로)",
-        "description": "지금 게임의 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 자세와 셀 배치를 이대로 맞춥니다."
+        "label": "기본 기사 돌진 시트, 원본 그대로",
+        "description": "지금 게임의 청록색 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 셀 배치, 프레임 수, 각 프레임의 자세, 발 위치, 몸 크기와 실루엣을 이 그림과 똑같이 맞춥니다."
       },
       {
         "path": "attachments/ref-knight-dash-swordsaint-8x.png",
-        "label": "종루 갑옷 돌진 (원본 그대로)",
-        "description": "같은 시트를 종루 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 색과 장식만 바꾸는 방식의 예시입니다."
+        "label": "종루 갑옷 돌진 시트, 원본 그대로",
+        "description": "같은 시트를 종루의 흑철 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 같은 자세를 유지한 채 갑옷의 색과 장식만 바꾸는 방식을 이 예시처럼 따릅니다. 흑철과 금 장식 자체는 가져오지 않습니다."
       }
     ],
     "prompt": "prompts/936-armor-astral-knight-dash.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/936-armor-astral-knight-dash.png",
+      "preview": "previews/936-armor-astral-knight-dash.gif",
+      "frame_size": [
+        32,
+        42
+      ],
+      "frames": 9,
+      "columns": 9,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        42
+      ],
+      "status": "가공 완료",
+      "source": "sources/936-armor-astral-knight-dash.png"
+    }
   },
   {
     "id": "937-armor-astral-knight-hurt",
@@ -71241,17 +71938,34 @@
     "attachments": [
       {
         "path": "attachments/ref-knight-hurt-base-8x.png",
-        "label": "기본 기사 피격 (원본 그대로)",
-        "description": "지금 게임의 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 자세와 셀 배치를 이대로 맞춥니다."
+        "label": "기본 기사 피격 시트, 원본 그대로",
+        "description": "지금 게임의 청록색 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 셀 배치, 프레임 수, 각 프레임의 자세, 발 위치, 몸 크기와 실루엣을 이 그림과 똑같이 맞춥니다."
       },
       {
         "path": "attachments/ref-knight-hurt-swordsaint-8x.png",
-        "label": "종루 갑옷 피격 (원본 그대로)",
-        "description": "같은 시트를 종루 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 색과 장식만 바꾸는 방식의 예시입니다."
+        "label": "종루 갑옷 피격 시트, 원본 그대로",
+        "description": "같은 시트를 종루의 흑철 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 같은 자세를 유지한 채 갑옷의 색과 장식만 바꾸는 방식을 이 예시처럼 따릅니다. 흑철과 금 장식 자체는 가져오지 않습니다."
       }
     ],
     "prompt": "prompts/937-armor-astral-knight-hurt.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/937-armor-astral-knight-hurt.png",
+      "preview": "previews/937-armor-astral-knight-hurt.gif",
+      "frame_size": [
+        32,
+        42
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        192,
+        42
+      ],
+      "status": "가공 완료",
+      "source": "sources/937-armor-astral-knight-hurt.png"
+    }
   },
   {
     "id": "938-armor-prism-knight",
@@ -71287,17 +72001,34 @@
     "attachments": [
       {
         "path": "attachments/ref-knight-base-8x.png",
-        "label": "기본 기사 정지 (원본 그대로)",
-        "description": "지금 게임의 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 자세와 셀 배치를 이대로 맞춥니다."
+        "label": "기본 기사 정지 시트, 원본 그대로",
+        "description": "지금 게임의 청록색 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 셀 배치, 프레임 수, 각 프레임의 자세, 발 위치, 몸 크기와 실루엣을 이 그림과 똑같이 맞춥니다."
       },
       {
         "path": "attachments/ref-knight-swordsaint-8x.png",
-        "label": "종루 갑옷 정지 (원본 그대로)",
-        "description": "같은 시트를 종루 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 색과 장식만 바꾸는 방식의 예시입니다."
+        "label": "종루 갑옷 정지 시트, 원본 그대로",
+        "description": "같은 시트를 종루의 흑철 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 같은 자세를 유지한 채 갑옷의 색과 장식만 바꾸는 방식을 이 예시처럼 따릅니다. 흑철과 금 장식 자체는 가져오지 않습니다."
       }
     ],
     "prompt": "prompts/938-armor-prism-knight.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/938-armor-prism-knight.png",
+      "preview": "previews/938-armor-prism-knight.gif",
+      "frame_size": [
+        32,
+        42
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        32,
+        42
+      ],
+      "status": "가공 완료",
+      "source": "sources/938-armor-prism-knight.png"
+    }
   },
   {
     "id": "939-armor-prism-knight-walk",
@@ -71338,17 +72069,34 @@
     "attachments": [
       {
         "path": "attachments/ref-knight-walk-base-8x.png",
-        "label": "기본 기사 이동 (원본 그대로)",
-        "description": "지금 게임의 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 자세와 셀 배치를 이대로 맞춥니다."
+        "label": "기본 기사 이동 시트, 원본 그대로",
+        "description": "지금 게임의 청록색 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 셀 배치, 프레임 수, 각 프레임의 자세, 발 위치, 몸 크기와 실루엣을 이 그림과 똑같이 맞춥니다."
       },
       {
         "path": "attachments/ref-knight-walk-swordsaint-8x.png",
-        "label": "종루 갑옷 이동 (원본 그대로)",
-        "description": "같은 시트를 종루 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 색과 장식만 바꾸는 방식의 예시입니다."
+        "label": "종루 갑옷 이동 시트, 원본 그대로",
+        "description": "같은 시트를 종루의 흑철 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 같은 자세를 유지한 채 갑옷의 색과 장식만 바꾸는 방식을 이 예시처럼 따릅니다. 흑철과 금 장식 자체는 가져오지 않습니다."
       }
     ],
     "prompt": "prompts/939-armor-prism-knight-walk.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/939-armor-prism-knight-walk.png",
+      "preview": "previews/939-armor-prism-knight-walk.gif",
+      "frame_size": [
+        32,
+        42
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        192,
+        42
+      ],
+      "status": "가공 완료",
+      "source": "sources/939-armor-prism-knight-walk.png"
+    }
   },
   {
     "id": "940-armor-prism-knight-directions",
@@ -71397,17 +72145,34 @@
     "attachments": [
       {
         "path": "attachments/ref-knight-directions-base-8x.png",
-        "label": "기본 기사 뒷모습과 옆모습 (원본 그대로)",
-        "description": "지금 게임의 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 자세와 셀 배치를 이대로 맞춥니다."
+        "label": "기본 기사 뒷모습과 옆모습 시트, 원본 그대로",
+        "description": "지금 게임의 청록색 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 셀 배치, 프레임 수, 각 프레임의 자세, 발 위치, 몸 크기와 실루엣을 이 그림과 똑같이 맞춥니다."
       },
       {
         "path": "attachments/ref-knight-directions-swordsaint-8x.png",
-        "label": "종루 갑옷 뒷모습과 옆모습 (원본 그대로)",
-        "description": "같은 시트를 종루 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 색과 장식만 바꾸는 방식의 예시입니다."
+        "label": "종루 갑옷 뒷모습과 옆모습 시트, 원본 그대로",
+        "description": "같은 시트를 종루의 흑철 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 같은 자세를 유지한 채 갑옷의 색과 장식만 바꾸는 방식을 이 예시처럼 따릅니다. 흑철과 금 장식 자체는 가져오지 않습니다."
       }
     ],
     "prompt": "prompts/940-armor-prism-knight-directions.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/940-armor-prism-knight-directions.png",
+      "preview": "previews/940-armor-prism-knight-directions.gif",
+      "frame_size": [
+        32,
+        42
+      ],
+      "frames": 14,
+      "columns": 14,
+      "rows": 1,
+      "sheet_size": [
+        448,
+        42
+      ],
+      "status": "가공 완료",
+      "source": "sources/940-armor-prism-knight-directions.png"
+    }
   },
   {
     "id": "941-armor-prism-knight-thrust",
@@ -71451,17 +72216,34 @@
     "attachments": [
       {
         "path": "attachments/ref-knight-thrust-base-8x.png",
-        "label": "기본 기사 공용 시전 자세 (원본 그대로)",
-        "description": "지금 게임의 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 자세와 셀 배치를 이대로 맞춥니다."
+        "label": "기본 기사 공용 시전 자세 시트, 원본 그대로",
+        "description": "지금 게임의 청록색 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 셀 배치, 프레임 수, 각 프레임의 자세, 발 위치, 몸 크기와 실루엣을 이 그림과 똑같이 맞춥니다."
       },
       {
         "path": "attachments/ref-knight-thrust-swordsaint-8x.png",
-        "label": "종루 갑옷 공용 시전 자세 (원본 그대로)",
-        "description": "같은 시트를 종루 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 색과 장식만 바꾸는 방식의 예시입니다."
+        "label": "종루 갑옷 공용 시전 자세 시트, 원본 그대로",
+        "description": "같은 시트를 종루의 흑철 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 같은 자세를 유지한 채 갑옷의 색과 장식만 바꾸는 방식을 이 예시처럼 따릅니다. 흑철과 금 장식 자체는 가져오지 않습니다."
       }
     ],
     "prompt": "prompts/941-armor-prism-knight-thrust.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/941-armor-prism-knight-thrust.png",
+      "preview": "previews/941-armor-prism-knight-thrust.gif",
+      "frame_size": [
+        32,
+        42
+      ],
+      "frames": 9,
+      "columns": 9,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        42
+      ],
+      "status": "가공 완료",
+      "source": "sources/941-armor-prism-knight-thrust.png"
+    }
   },
   {
     "id": "942-armor-prism-knight-fall",
@@ -71505,17 +72287,34 @@
     "attachments": [
       {
         "path": "attachments/ref-knight-fall-base-8x.png",
-        "label": "기본 기사 쓰러짐 (원본 그대로)",
-        "description": "지금 게임의 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 자세와 셀 배치를 이대로 맞춥니다."
+        "label": "기본 기사 쓰러짐 시트, 원본 그대로",
+        "description": "지금 게임의 청록색 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 셀 배치, 프레임 수, 각 프레임의 자세, 발 위치, 몸 크기와 실루엣을 이 그림과 똑같이 맞춥니다."
       },
       {
         "path": "attachments/ref-knight-fall-swordsaint-8x.png",
-        "label": "종루 갑옷 쓰러짐 (원본 그대로)",
-        "description": "같은 시트를 종루 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 색과 장식만 바꾸는 방식의 예시입니다."
+        "label": "종루 갑옷 쓰러짐 시트, 원본 그대로",
+        "description": "같은 시트를 종루의 흑철 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 같은 자세를 유지한 채 갑옷의 색과 장식만 바꾸는 방식을 이 예시처럼 따릅니다. 흑철과 금 장식 자체는 가져오지 않습니다."
       }
     ],
     "prompt": "prompts/942-armor-prism-knight-fall.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/942-armor-prism-knight-fall.png",
+      "preview": "previews/942-armor-prism-knight-fall.gif",
+      "frame_size": [
+        32,
+        42
+      ],
+      "frames": 9,
+      "columns": 9,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        42
+      ],
+      "status": "가공 완료",
+      "source": "sources/942-armor-prism-knight-fall.png"
+    }
   },
   {
     "id": "943-armor-prism-knight-dash",
@@ -71559,17 +72358,34 @@
     "attachments": [
       {
         "path": "attachments/ref-knight-dash-base-8x.png",
-        "label": "기본 기사 돌진 (원본 그대로)",
-        "description": "지금 게임의 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 자세와 셀 배치를 이대로 맞춥니다."
+        "label": "기본 기사 돌진 시트, 원본 그대로",
+        "description": "지금 게임의 청록색 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 셀 배치, 프레임 수, 각 프레임의 자세, 발 위치, 몸 크기와 실루엣을 이 그림과 똑같이 맞춥니다."
       },
       {
         "path": "attachments/ref-knight-dash-swordsaint-8x.png",
-        "label": "종루 갑옷 돌진 (원본 그대로)",
-        "description": "같은 시트를 종루 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 색과 장식만 바꾸는 방식의 예시입니다."
+        "label": "종루 갑옷 돌진 시트, 원본 그대로",
+        "description": "같은 시트를 종루의 흑철 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 같은 자세를 유지한 채 갑옷의 색과 장식만 바꾸는 방식을 이 예시처럼 따릅니다. 흑철과 금 장식 자체는 가져오지 않습니다."
       }
     ],
     "prompt": "prompts/943-armor-prism-knight-dash.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/943-armor-prism-knight-dash.png",
+      "preview": "previews/943-armor-prism-knight-dash.gif",
+      "frame_size": [
+        32,
+        42
+      ],
+      "frames": 9,
+      "columns": 9,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        42
+      ],
+      "status": "가공 완료",
+      "source": "sources/943-armor-prism-knight-dash.png"
+    }
   },
   {
     "id": "944-armor-prism-knight-hurt",
@@ -71610,17 +72426,34 @@
     "attachments": [
       {
         "path": "attachments/ref-knight-hurt-base-8x.png",
-        "label": "기본 기사 피격 (원본 그대로)",
-        "description": "지금 게임의 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 자세와 셀 배치를 이대로 맞춥니다."
+        "label": "기본 기사 피격 시트, 원본 그대로",
+        "description": "지금 게임의 청록색 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 셀 배치, 프레임 수, 각 프레임의 자세, 발 위치, 몸 크기와 실루엣을 이 그림과 똑같이 맞춥니다."
       },
       {
         "path": "attachments/ref-knight-hurt-swordsaint-8x.png",
-        "label": "종루 갑옷 피격 (원본 그대로)",
-        "description": "같은 시트를 종루 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 색과 장식만 바꾸는 방식의 예시입니다."
+        "label": "종루 갑옷 피격 시트, 원본 그대로",
+        "description": "같은 시트를 종루의 흑철 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 같은 자세를 유지한 채 갑옷의 색과 장식만 바꾸는 방식을 이 예시처럼 따릅니다. 흑철과 금 장식 자체는 가져오지 않습니다."
       }
     ],
     "prompt": "prompts/944-armor-prism-knight-hurt.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/944-armor-prism-knight-hurt.png",
+      "preview": "previews/944-armor-prism-knight-hurt.gif",
+      "frame_size": [
+        32,
+        42
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        192,
+        42
+      ],
+      "status": "가공 완료",
+      "source": "sources/944-armor-prism-knight-hurt.png"
+    }
   },
   {
     "id": "945-armor-hellfire-knight",
@@ -71656,17 +72489,34 @@
     "attachments": [
       {
         "path": "attachments/ref-knight-base-8x.png",
-        "label": "기본 기사 정지 (원본 그대로)",
-        "description": "지금 게임의 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 자세와 셀 배치를 이대로 맞춥니다."
+        "label": "기본 기사 정지 시트, 원본 그대로",
+        "description": "지금 게임의 청록색 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 셀 배치, 프레임 수, 각 프레임의 자세, 발 위치, 몸 크기와 실루엣을 이 그림과 똑같이 맞춥니다."
       },
       {
         "path": "attachments/ref-knight-swordsaint-8x.png",
-        "label": "종루 갑옷 정지 (원본 그대로)",
-        "description": "같은 시트를 종루 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 색과 장식만 바꾸는 방식의 예시입니다."
+        "label": "종루 갑옷 정지 시트, 원본 그대로",
+        "description": "같은 시트를 종루의 흑철 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 같은 자세를 유지한 채 갑옷의 색과 장식만 바꾸는 방식을 이 예시처럼 따릅니다. 흑철과 금 장식 자체는 가져오지 않습니다."
       }
     ],
     "prompt": "prompts/945-armor-hellfire-knight.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/945-armor-hellfire-knight.png",
+      "preview": "previews/945-armor-hellfire-knight.gif",
+      "frame_size": [
+        32,
+        42
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        32,
+        42
+      ],
+      "status": "가공 완료",
+      "source": "sources/945-armor-hellfire-knight.png"
+    }
   },
   {
     "id": "946-armor-hellfire-knight-walk",
@@ -71707,17 +72557,34 @@
     "attachments": [
       {
         "path": "attachments/ref-knight-walk-base-8x.png",
-        "label": "기본 기사 이동 (원본 그대로)",
-        "description": "지금 게임의 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 자세와 셀 배치를 이대로 맞춥니다."
+        "label": "기본 기사 이동 시트, 원본 그대로",
+        "description": "지금 게임의 청록색 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 셀 배치, 프레임 수, 각 프레임의 자세, 발 위치, 몸 크기와 실루엣을 이 그림과 똑같이 맞춥니다."
       },
       {
         "path": "attachments/ref-knight-walk-swordsaint-8x.png",
-        "label": "종루 갑옷 이동 (원본 그대로)",
-        "description": "같은 시트를 종루 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 색과 장식만 바꾸는 방식의 예시입니다."
+        "label": "종루 갑옷 이동 시트, 원본 그대로",
+        "description": "같은 시트를 종루의 흑철 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 같은 자세를 유지한 채 갑옷의 색과 장식만 바꾸는 방식을 이 예시처럼 따릅니다. 흑철과 금 장식 자체는 가져오지 않습니다."
       }
     ],
     "prompt": "prompts/946-armor-hellfire-knight-walk.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/946-armor-hellfire-knight-walk.png",
+      "preview": "previews/946-armor-hellfire-knight-walk.gif",
+      "frame_size": [
+        32,
+        42
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        192,
+        42
+      ],
+      "status": "가공 완료",
+      "source": "sources/946-armor-hellfire-knight-walk.png"
+    }
   },
   {
     "id": "947-armor-hellfire-knight-directions",
@@ -71766,17 +72633,34 @@
     "attachments": [
       {
         "path": "attachments/ref-knight-directions-base-8x.png",
-        "label": "기본 기사 뒷모습과 옆모습 (원본 그대로)",
-        "description": "지금 게임의 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 자세와 셀 배치를 이대로 맞춥니다."
+        "label": "기본 기사 뒷모습과 옆모습 시트, 원본 그대로",
+        "description": "지금 게임의 청록색 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 셀 배치, 프레임 수, 각 프레임의 자세, 발 위치, 몸 크기와 실루엣을 이 그림과 똑같이 맞춥니다."
       },
       {
         "path": "attachments/ref-knight-directions-swordsaint-8x.png",
-        "label": "종루 갑옷 뒷모습과 옆모습 (원본 그대로)",
-        "description": "같은 시트를 종루 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 색과 장식만 바꾸는 방식의 예시입니다."
+        "label": "종루 갑옷 뒷모습과 옆모습 시트, 원본 그대로",
+        "description": "같은 시트를 종루의 흑철 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 같은 자세를 유지한 채 갑옷의 색과 장식만 바꾸는 방식을 이 예시처럼 따릅니다. 흑철과 금 장식 자체는 가져오지 않습니다."
       }
     ],
     "prompt": "prompts/947-armor-hellfire-knight-directions.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/947-armor-hellfire-knight-directions.png",
+      "preview": "previews/947-armor-hellfire-knight-directions.gif",
+      "frame_size": [
+        32,
+        42
+      ],
+      "frames": 14,
+      "columns": 14,
+      "rows": 1,
+      "sheet_size": [
+        448,
+        42
+      ],
+      "status": "가공 완료",
+      "source": "sources/947-armor-hellfire-knight-directions.png"
+    }
   },
   {
     "id": "948-armor-hellfire-knight-thrust",
@@ -71820,17 +72704,34 @@
     "attachments": [
       {
         "path": "attachments/ref-knight-thrust-base-8x.png",
-        "label": "기본 기사 공용 시전 자세 (원본 그대로)",
-        "description": "지금 게임의 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 자세와 셀 배치를 이대로 맞춥니다."
+        "label": "기본 기사 공용 시전 자세 시트, 원본 그대로",
+        "description": "지금 게임의 청록색 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 셀 배치, 프레임 수, 각 프레임의 자세, 발 위치, 몸 크기와 실루엣을 이 그림과 똑같이 맞춥니다."
       },
       {
         "path": "attachments/ref-knight-thrust-swordsaint-8x.png",
-        "label": "종루 갑옷 공용 시전 자세 (원본 그대로)",
-        "description": "같은 시트를 종루 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 색과 장식만 바꾸는 방식의 예시입니다."
+        "label": "종루 갑옷 공용 시전 자세 시트, 원본 그대로",
+        "description": "같은 시트를 종루의 흑철 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 같은 자세를 유지한 채 갑옷의 색과 장식만 바꾸는 방식을 이 예시처럼 따릅니다. 흑철과 금 장식 자체는 가져오지 않습니다."
       }
     ],
     "prompt": "prompts/948-armor-hellfire-knight-thrust.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/948-armor-hellfire-knight-thrust.png",
+      "preview": "previews/948-armor-hellfire-knight-thrust.gif",
+      "frame_size": [
+        32,
+        42
+      ],
+      "frames": 9,
+      "columns": 9,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        42
+      ],
+      "status": "가공 완료",
+      "source": "sources/948-armor-hellfire-knight-thrust.png"
+    }
   },
   {
     "id": "949-armor-hellfire-knight-fall",
@@ -71874,17 +72775,34 @@
     "attachments": [
       {
         "path": "attachments/ref-knight-fall-base-8x.png",
-        "label": "기본 기사 쓰러짐 (원본 그대로)",
-        "description": "지금 게임의 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 자세와 셀 배치를 이대로 맞춥니다."
+        "label": "기본 기사 쓰러짐 시트, 원본 그대로",
+        "description": "지금 게임의 청록색 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 셀 배치, 프레임 수, 각 프레임의 자세, 발 위치, 몸 크기와 실루엣을 이 그림과 똑같이 맞춥니다."
       },
       {
         "path": "attachments/ref-knight-fall-swordsaint-8x.png",
-        "label": "종루 갑옷 쓰러짐 (원본 그대로)",
-        "description": "같은 시트를 종루 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 색과 장식만 바꾸는 방식의 예시입니다."
+        "label": "종루 갑옷 쓰러짐 시트, 원본 그대로",
+        "description": "같은 시트를 종루의 흑철 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 같은 자세를 유지한 채 갑옷의 색과 장식만 바꾸는 방식을 이 예시처럼 따릅니다. 흑철과 금 장식 자체는 가져오지 않습니다."
       }
     ],
     "prompt": "prompts/949-armor-hellfire-knight-fall.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/949-armor-hellfire-knight-fall.png",
+      "preview": "previews/949-armor-hellfire-knight-fall.gif",
+      "frame_size": [
+        32,
+        42
+      ],
+      "frames": 9,
+      "columns": 9,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        42
+      ],
+      "status": "가공 완료",
+      "source": "sources/949-armor-hellfire-knight-fall.png"
+    }
   },
   {
     "id": "950-armor-hellfire-knight-dash",
@@ -71928,17 +72846,34 @@
     "attachments": [
       {
         "path": "attachments/ref-knight-dash-base-8x.png",
-        "label": "기본 기사 돌진 (원본 그대로)",
-        "description": "지금 게임의 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 자세와 셀 배치를 이대로 맞춥니다."
+        "label": "기본 기사 돌진 시트, 원본 그대로",
+        "description": "지금 게임의 청록색 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 셀 배치, 프레임 수, 각 프레임의 자세, 발 위치, 몸 크기와 실루엣을 이 그림과 똑같이 맞춥니다."
       },
       {
         "path": "attachments/ref-knight-dash-swordsaint-8x.png",
-        "label": "종루 갑옷 돌진 (원본 그대로)",
-        "description": "같은 시트를 종루 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 색과 장식만 바꾸는 방식의 예시입니다."
+        "label": "종루 갑옷 돌진 시트, 원본 그대로",
+        "description": "같은 시트를 종루의 흑철 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 같은 자세를 유지한 채 갑옷의 색과 장식만 바꾸는 방식을 이 예시처럼 따릅니다. 흑철과 금 장식 자체는 가져오지 않습니다."
       }
     ],
     "prompt": "prompts/950-armor-hellfire-knight-dash.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/950-armor-hellfire-knight-dash.png",
+      "preview": "previews/950-armor-hellfire-knight-dash.gif",
+      "frame_size": [
+        32,
+        42
+      ],
+      "frames": 9,
+      "columns": 9,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        42
+      ],
+      "status": "가공 완료",
+      "source": "sources/950-armor-hellfire-knight-dash.png"
+    }
   },
   {
     "id": "951-armor-hellfire-knight-hurt",
@@ -71979,17 +72914,34 @@
     "attachments": [
       {
         "path": "attachments/ref-knight-hurt-base-8x.png",
-        "label": "기본 기사 피격 (원본 그대로)",
-        "description": "지금 게임의 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 자세와 셀 배치를 이대로 맞춥니다."
+        "label": "기본 기사 피격 시트, 원본 그대로",
+        "description": "지금 게임의 청록색 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 셀 배치, 프레임 수, 각 프레임의 자세, 발 위치, 몸 크기와 실루엣을 이 그림과 똑같이 맞춥니다."
       },
       {
         "path": "attachments/ref-knight-hurt-swordsaint-8x.png",
-        "label": "종루 갑옷 피격 (원본 그대로)",
-        "description": "같은 시트를 종루 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 색과 장식만 바꾸는 방식의 예시입니다."
+        "label": "종루 갑옷 피격 시트, 원본 그대로",
+        "description": "같은 시트를 종루의 흑철 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 같은 자세를 유지한 채 갑옷의 색과 장식만 바꾸는 방식을 이 예시처럼 따릅니다. 흑철과 금 장식 자체는 가져오지 않습니다."
       }
     ],
     "prompt": "prompts/951-armor-hellfire-knight-hurt.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/951-armor-hellfire-knight-hurt.png",
+      "preview": "previews/951-armor-hellfire-knight-hurt.gif",
+      "frame_size": [
+        32,
+        42
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        192,
+        42
+      ],
+      "status": "가공 완료",
+      "source": "sources/951-armor-hellfire-knight-hurt.png"
+    }
   },
   {
     "id": "952-armor-gilded-knight",
@@ -72025,17 +72977,34 @@
     "attachments": [
       {
         "path": "attachments/ref-knight-base-8x.png",
-        "label": "기본 기사 정지 (원본 그대로)",
-        "description": "지금 게임의 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 자세와 셀 배치를 이대로 맞춥니다."
+        "label": "기본 기사 정지 시트, 원본 그대로",
+        "description": "지금 게임의 청록색 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 셀 배치, 프레임 수, 각 프레임의 자세, 발 위치, 몸 크기와 실루엣을 이 그림과 똑같이 맞춥니다."
       },
       {
         "path": "attachments/ref-knight-swordsaint-8x.png",
-        "label": "종루 갑옷 정지 (원본 그대로)",
-        "description": "같은 시트를 종루 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 색과 장식만 바꾸는 방식의 예시입니다."
+        "label": "종루 갑옷 정지 시트, 원본 그대로",
+        "description": "같은 시트를 종루의 흑철 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 같은 자세를 유지한 채 갑옷의 색과 장식만 바꾸는 방식을 이 예시처럼 따릅니다. 흑철과 금 장식 자체는 가져오지 않습니다."
       }
     ],
     "prompt": "prompts/952-armor-gilded-knight.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/952-armor-gilded-knight.png",
+      "preview": "previews/952-armor-gilded-knight.gif",
+      "frame_size": [
+        32,
+        42
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        32,
+        42
+      ],
+      "status": "가공 완료",
+      "source": "sources/952-armor-gilded-knight.png"
+    }
   },
   {
     "id": "953-armor-gilded-knight-walk",
@@ -72076,17 +73045,34 @@
     "attachments": [
       {
         "path": "attachments/ref-knight-walk-base-8x.png",
-        "label": "기본 기사 이동 (원본 그대로)",
-        "description": "지금 게임의 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 자세와 셀 배치를 이대로 맞춥니다."
+        "label": "기본 기사 이동 시트, 원본 그대로",
+        "description": "지금 게임의 청록색 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 셀 배치, 프레임 수, 각 프레임의 자세, 발 위치, 몸 크기와 실루엣을 이 그림과 똑같이 맞춥니다."
       },
       {
         "path": "attachments/ref-knight-walk-swordsaint-8x.png",
-        "label": "종루 갑옷 이동 (원본 그대로)",
-        "description": "같은 시트를 종루 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 색과 장식만 바꾸는 방식의 예시입니다."
+        "label": "종루 갑옷 이동 시트, 원본 그대로",
+        "description": "같은 시트를 종루의 흑철 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 같은 자세를 유지한 채 갑옷의 색과 장식만 바꾸는 방식을 이 예시처럼 따릅니다. 흑철과 금 장식 자체는 가져오지 않습니다."
       }
     ],
     "prompt": "prompts/953-armor-gilded-knight-walk.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/953-armor-gilded-knight-walk.png",
+      "preview": "previews/953-armor-gilded-knight-walk.gif",
+      "frame_size": [
+        32,
+        42
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        192,
+        42
+      ],
+      "status": "가공 완료",
+      "source": "sources/953-armor-gilded-knight-walk.png"
+    }
   },
   {
     "id": "954-armor-gilded-knight-directions",
@@ -72135,17 +73121,34 @@
     "attachments": [
       {
         "path": "attachments/ref-knight-directions-base-8x.png",
-        "label": "기본 기사 뒷모습과 옆모습 (원본 그대로)",
-        "description": "지금 게임의 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 자세와 셀 배치를 이대로 맞춥니다."
+        "label": "기본 기사 뒷모습과 옆모습 시트, 원본 그대로",
+        "description": "지금 게임의 청록색 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 셀 배치, 프레임 수, 각 프레임의 자세, 발 위치, 몸 크기와 실루엣을 이 그림과 똑같이 맞춥니다."
       },
       {
         "path": "attachments/ref-knight-directions-swordsaint-8x.png",
-        "label": "종루 갑옷 뒷모습과 옆모습 (원본 그대로)",
-        "description": "같은 시트를 종루 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 색과 장식만 바꾸는 방식의 예시입니다."
+        "label": "종루 갑옷 뒷모습과 옆모습 시트, 원본 그대로",
+        "description": "같은 시트를 종루의 흑철 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 같은 자세를 유지한 채 갑옷의 색과 장식만 바꾸는 방식을 이 예시처럼 따릅니다. 흑철과 금 장식 자체는 가져오지 않습니다."
       }
     ],
     "prompt": "prompts/954-armor-gilded-knight-directions.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/954-armor-gilded-knight-directions.png",
+      "preview": "previews/954-armor-gilded-knight-directions.gif",
+      "frame_size": [
+        32,
+        42
+      ],
+      "frames": 14,
+      "columns": 14,
+      "rows": 1,
+      "sheet_size": [
+        448,
+        42
+      ],
+      "status": "가공 완료",
+      "source": "sources/954-armor-gilded-knight-directions.png"
+    }
   },
   {
     "id": "955-armor-gilded-knight-thrust",
@@ -72189,17 +73192,34 @@
     "attachments": [
       {
         "path": "attachments/ref-knight-thrust-base-8x.png",
-        "label": "기본 기사 공용 시전 자세 (원본 그대로)",
-        "description": "지금 게임의 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 자세와 셀 배치를 이대로 맞춥니다."
+        "label": "기본 기사 공용 시전 자세 시트, 원본 그대로",
+        "description": "지금 게임의 청록색 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 셀 배치, 프레임 수, 각 프레임의 자세, 발 위치, 몸 크기와 실루엣을 이 그림과 똑같이 맞춥니다."
       },
       {
         "path": "attachments/ref-knight-thrust-swordsaint-8x.png",
-        "label": "종루 갑옷 공용 시전 자세 (원본 그대로)",
-        "description": "같은 시트를 종루 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 색과 장식만 바꾸는 방식의 예시입니다."
+        "label": "종루 갑옷 공용 시전 자세 시트, 원본 그대로",
+        "description": "같은 시트를 종루의 흑철 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 같은 자세를 유지한 채 갑옷의 색과 장식만 바꾸는 방식을 이 예시처럼 따릅니다. 흑철과 금 장식 자체는 가져오지 않습니다."
       }
     ],
     "prompt": "prompts/955-armor-gilded-knight-thrust.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/955-armor-gilded-knight-thrust.png",
+      "preview": "previews/955-armor-gilded-knight-thrust.gif",
+      "frame_size": [
+        32,
+        42
+      ],
+      "frames": 9,
+      "columns": 9,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        42
+      ],
+      "status": "가공 완료",
+      "source": "sources/955-armor-gilded-knight-thrust.png"
+    }
   },
   {
     "id": "956-armor-gilded-knight-fall",
@@ -72243,17 +73263,34 @@
     "attachments": [
       {
         "path": "attachments/ref-knight-fall-base-8x.png",
-        "label": "기본 기사 쓰러짐 (원본 그대로)",
-        "description": "지금 게임의 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 자세와 셀 배치를 이대로 맞춥니다."
+        "label": "기본 기사 쓰러짐 시트, 원본 그대로",
+        "description": "지금 게임의 청록색 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 셀 배치, 프레임 수, 각 프레임의 자세, 발 위치, 몸 크기와 실루엣을 이 그림과 똑같이 맞춥니다."
       },
       {
         "path": "attachments/ref-knight-fall-swordsaint-8x.png",
-        "label": "종루 갑옷 쓰러짐 (원본 그대로)",
-        "description": "같은 시트를 종루 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 색과 장식만 바꾸는 방식의 예시입니다."
+        "label": "종루 갑옷 쓰러짐 시트, 원본 그대로",
+        "description": "같은 시트를 종루의 흑철 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 같은 자세를 유지한 채 갑옷의 색과 장식만 바꾸는 방식을 이 예시처럼 따릅니다. 흑철과 금 장식 자체는 가져오지 않습니다."
       }
     ],
     "prompt": "prompts/956-armor-gilded-knight-fall.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/956-armor-gilded-knight-fall.png",
+      "preview": "previews/956-armor-gilded-knight-fall.gif",
+      "frame_size": [
+        32,
+        42
+      ],
+      "frames": 9,
+      "columns": 9,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        42
+      ],
+      "status": "가공 완료",
+      "source": "sources/956-armor-gilded-knight-fall.png"
+    }
   },
   {
     "id": "957-armor-gilded-knight-dash",
@@ -72297,17 +73334,34 @@
     "attachments": [
       {
         "path": "attachments/ref-knight-dash-base-8x.png",
-        "label": "기본 기사 돌진 (원본 그대로)",
-        "description": "지금 게임의 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 자세와 셀 배치를 이대로 맞춥니다."
+        "label": "기본 기사 돌진 시트, 원본 그대로",
+        "description": "지금 게임의 청록색 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 셀 배치, 프레임 수, 각 프레임의 자세, 발 위치, 몸 크기와 실루엣을 이 그림과 똑같이 맞춥니다."
       },
       {
         "path": "attachments/ref-knight-dash-swordsaint-8x.png",
-        "label": "종루 갑옷 돌진 (원본 그대로)",
-        "description": "같은 시트를 종루 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 색과 장식만 바꾸는 방식의 예시입니다."
+        "label": "종루 갑옷 돌진 시트, 원본 그대로",
+        "description": "같은 시트를 종루의 흑철 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 같은 자세를 유지한 채 갑옷의 색과 장식만 바꾸는 방식을 이 예시처럼 따릅니다. 흑철과 금 장식 자체는 가져오지 않습니다."
       }
     ],
     "prompt": "prompts/957-armor-gilded-knight-dash.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/957-armor-gilded-knight-dash.png",
+      "preview": "previews/957-armor-gilded-knight-dash.gif",
+      "frame_size": [
+        32,
+        42
+      ],
+      "frames": 9,
+      "columns": 9,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        42
+      ],
+      "status": "가공 완료",
+      "source": "sources/957-armor-gilded-knight-dash.png"
+    }
   },
   {
     "id": "958-armor-gilded-knight-hurt",
@@ -72348,17 +73402,34 @@
     "attachments": [
       {
         "path": "attachments/ref-knight-hurt-base-8x.png",
-        "label": "기본 기사 피격 (원본 그대로)",
-        "description": "지금 게임의 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 자세와 셀 배치를 이대로 맞춥니다."
+        "label": "기본 기사 피격 시트, 원본 그대로",
+        "description": "지금 게임의 청록색 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 셀 배치, 프레임 수, 각 프레임의 자세, 발 위치, 몸 크기와 실루엣을 이 그림과 똑같이 맞춥니다."
       },
       {
         "path": "attachments/ref-knight-hurt-swordsaint-8x.png",
-        "label": "종루 갑옷 피격 (원본 그대로)",
-        "description": "같은 시트를 종루 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 색과 장식만 바꾸는 방식의 예시입니다."
+        "label": "종루 갑옷 피격 시트, 원본 그대로",
+        "description": "같은 시트를 종루의 흑철 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 같은 자세를 유지한 채 갑옷의 색과 장식만 바꾸는 방식을 이 예시처럼 따릅니다. 흑철과 금 장식 자체는 가져오지 않습니다."
       }
     ],
     "prompt": "prompts/958-armor-gilded-knight-hurt.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/958-armor-gilded-knight-hurt.png",
+      "preview": "previews/958-armor-gilded-knight-hurt.gif",
+      "frame_size": [
+        32,
+        42
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        192,
+        42
+      ],
+      "status": "가공 완료",
+      "source": "sources/958-armor-gilded-knight-hurt.png"
+    }
   },
   {
     "id": "1100-reverse-icon",

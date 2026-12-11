@@ -556,7 +556,7 @@ function drawSheetFx(ctx,h,key,visual,reduced){
   return true;
 }
 function drawBossHazardEffect(ctx,h,tint,reduced,sharedEdge){
-  const key=h.fx,image=sprites[key];
+  const key=h.fx==='valveSteam'&&h.kind==='circle'?'valveSteamBurst':h.fx,image=sprites[key];
   if(!image?.complete||!image.naturalWidth)return false;
   if(SHEET_FX[key])return drawSheetFx(ctx,h,key,false,reduced);
   const age=-h.armIn, angle=h.angle||0, opts={reduced,left:h.left,angle};

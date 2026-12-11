@@ -2840,7 +2840,7 @@
           ]
         },
         "skeletonBoneRing": {
-          "asset": "frontend/src/assets/pixel/enemies/851-skeleton-bone-ring.png",
+          "asset": "frontend/src/assets/pixel/enemies/881-skeleton-bone-ring-redraw.png",
           "frames": 6,
           "duration_ms": 960,
           "mode": "once",
@@ -3350,7 +3350,7 @@
           ]
         },
         "lanternOpenPulse": {
-          "asset": "frontend/src/assets/pixel/enemies/842-lantern-open-pulse.png",
+          "asset": "frontend/src/assets/pixel/enemies/886-lantern-open-pulse-redraw.png",
           "frames": 6,
           "duration_ms": 960,
           "mode": "once",

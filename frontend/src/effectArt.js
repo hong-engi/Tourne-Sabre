@@ -15,7 +15,7 @@ import executionCrossUrl from './assets/pixel/effects/14-execution-cross.png';
 import criticalImpactUrl from './assets/pixel/effects/15-critical-impact.png';
 import criticalHitUrl from './assets/pixel/effects/15-critical-impact-yellow.png';
 import healingMoteUrl from './assets/pixel/effects/16-healing-mote.png';
-import shroomMistUrl from './assets/pixel/effects/17-shroom-teleport-mist.png';
+import shroomMistUrl from './assets/pixel/effects/890-shroom-teleport-mist-redraw.png';
 import poisonBubbleUrl from './assets/pixel/effects/18-poison-bubble.png';
 import bleedDropletUrl from './assets/pixel/effects/19-bleed-droplet-variants.png';
 import guardianOrbUrl from './assets/pixel/effects/20-guardian-orb.png';
@@ -112,13 +112,13 @@ import glassBoomerangUrl from './assets/pixel/weapons/313-teal-glass-boomerang.p
 import glassSwordUrl from './assets/pixel/weapons/314-glass-sword.png';
 import saintReverseUrl from './assets/pixel/effects/315-swordsaint-reverse-slash.png';
 import saintThrustUrl from './assets/pixel/effects/316-swordsaint-giant-thrust.png';
-import saintWaveTrailUrl from './assets/pixel/effects/317-swordsaint-wave-trail.png';
+import saintWaveTrailUrl from './assets/pixel/effects/893-swordsaint-wave-trail-redraw.png';
 import saintSlamImpactUrl from './assets/pixel/effects/318-swordsaint-slam-impact.png';
 import saintSlamWaveUrl from './assets/pixel/effects/319-swordsaint-slam-shockwave.png';
 import clockJudgeShockwaveUrl from './assets/pixel/effects/855-clock-judge-shockwave.png';
 import forgeSteamVentUrl from './assets/pixel/effects/332-forge-steam-vent.png';
 import forgeSlagImpactUrl from './assets/pixel/effects/333-forge-slag-rebound-impact.png';
-import forgeCoolingUrl from './assets/pixel/effects/334-forge-cooling-exhaust.png';
+import forgeCoolingUrl from './assets/pixel/effects/891-forge-cooling-exhaust-redraw.png';
 import rootPathBurstUrl from './assets/pixel/effects/736-rootcrown-path-burst.png';
 import rootKnotRegrowthUrl from './assets/pixel/effects/740-rootcrown-knot-regrowth.png';
 import rootEggHatchUrl from './assets/pixel/effects/741-rootcrown-egg-hatch.png';
@@ -131,7 +131,7 @@ import maestroIntermissionUrl from './assets/pixel/effects/343-maestro-intermiss
 import stormWindCurrentUrl from './assets/pixel/effects/344-stormray-wind-current.png';
 import stormGlideShearUrl from './assets/pixel/effects/345-stormray-glide-shear.png';
 import stormDiveImpactUrl from './assets/pixel/effects/346-stormray-dive-impact.png';
-import crabMuzzleUrl from './assets/pixel/effects/347-crab-cannon-muzzle.png';
+import crabMuzzleUrl from './assets/pixel/effects/892-crab-cannon-muzzle-redraw.png';
 import crabDebrisSlamUrl from './assets/pixel/effects/348-crab-debris-slam.png';
 import crabShellSutureUrl from './assets/pixel/effects/349-crab-shell-suture.png';
 import centipedePlateImpactUrl from './assets/pixel/effects/350-centipede-cross-plate-impact.png';
@@ -348,6 +348,11 @@ import rootcrownBogUrl from './assets/pixel/effects/734-rootcrown-root-bog.png';
 import rootcrownSeedTrapUrl from './assets/pixel/effects/735-rootcrown-seed-trap.png';
 import rootcrownStrandUrl from './assets/pixel/effects/738-rootcrown-root-strand.png';
 import seedShotAnimationUrl from './assets/pixel/effects/742-rootcrown-seed-shot.png';
+import valveSteamBurstUrl from './assets/pixel/effects/862-valve-knight-steam-burst.png';
+import fieldTreasureCartUrl from './assets/pixel/effects/920-field-treasure-cart.png';
+import fieldRiftCrackUrl from './assets/pixel/effects/921-field-rift-crack.png';
+import fieldBloodAltarUrl from './assets/pixel/effects/922-field-blood-altar.png';
+import fieldWardDollUrl from './assets/pixel/effects/923-field-ward-doll.png';
 
 import frozenGardenReleaseUrl from './assets/pixel/effects/518-frozen-garden-release.png';
 import criticalMassBlastUrl from './assets/pixel/effects/519-critical-mass-detonation.png';
@@ -760,4 +765,9 @@ export const effectArt={
   clockJudgeShockwave: {url:clockJudgeShockwaveUrl,frames:5,duration:600,mode:'once'},
   lavaPuddle: {url:lavaPuddleUrl,frames:4,duration:480,mode:'loop'},
   knotstumpRootTether: {url:knotstumpRootTetherUrl,frames:4,duration:640,mode:'loop'},
+  valveSteamBurst: {url:valveSteamBurstUrl,frames:6,cols:3,rows:2,duration:480,mode:'once'},
+  fieldTreasureCart: {url:fieldTreasureCartUrl,frames:4,cols:4,rows:1,duration:480,mode:'loop'},
+  fieldRiftCrack: {url:fieldRiftCrackUrl,frames:4,cols:4,rows:1,duration:0,mode:'variants'},
+  fieldBloodAltar: {url:fieldBloodAltarUrl,frames:4,cols:2,rows:2,duration:900,mode:'loop'},
+  fieldWardDoll: {url:fieldWardDollUrl,frames:4,cols:4,rows:1,duration:0,mode:'variants'},
 };

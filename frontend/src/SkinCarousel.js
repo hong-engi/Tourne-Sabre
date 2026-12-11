@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import './skin-carousel.css';
 import sabreSprite from './assets/pixel/sabre.png';
-import { SWORDSAINT_SKIN, swordsaintKnightArt, swordSkinArt } from './swordSkinArt';
+import { SWORDSAINT_SKIN, armorKnightArt, swordSkinArt } from './swordSkinArt';
 import swordsaintSwordSprite from './assets/pixel/weapons/307-swordsaint-sword.png';
 import knightSprite from './assets/pixel/knight.png';
 import SkinParticles from './SkinParticles';
@@ -70,7 +70,7 @@ const SKIN_SPRITES = {
 
 // 전용 그림이 없는 갑옷은 기본 기사에 색만 입힌 임시 그림이다.
 function ArmorArt({ armor }) {
-  const url = armor.id === 'armor_swordsaint' ? swordsaintKnightArt.knight : knightSprite;
+  const url = armorKnightArt[armor.id]?.knight || knightSprite;
   const style = armor.tint && !armor.art ? { filter: armor.tint } : undefined;
   return <img className="skin-knight-art is-armor" src={url} style={style} alt="" draggable={false} />;
 }

@@ -582,8 +582,8 @@ function knightArtReady(key) {
 // Armour owns the knight's body. Only the swordsaint suit has its own sheet so far;
 // the rest are placeholders that tint the base knight until their art lands.
 function knightBodyKey(key, armorId) {
-  if (armorId !== 'armor_swordsaint') return key;
-  const skinnedKey = `${SWORDSAINT_SKIN}:${key}`;
+  if (!armorId || armorId === 'default') return key;
+  const skinnedKey = `${armorId}:${key}`;
   return knightArtReady(skinnedKey) ? skinnedKey : key;
 }
 function knightArmorTint(armorId) {

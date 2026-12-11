@@ -11,6 +11,46 @@ import swordsaintKnightFallUrl from './assets/pixel/knight-swordsaint/knight-fal
 import swordsaintKnightDashUrl from './assets/pixel/knight-swordsaint/knight-dash.png';
 import swordsaintKnightHurtUrl from './assets/pixel/knight-swordsaint/knight-hurt.png';
 
+import crimsonKnightUrl from './assets/pixel/knight-crimson/knight.png';
+import crimsonKnightWalkUrl from './assets/pixel/knight-crimson/knight-walk.png';
+import crimsonKnightDirectionsUrl from './assets/pixel/knight-crimson/knight-directions.png';
+import crimsonKnightCastUrl from './assets/pixel/knight-crimson/knight-thrust.png';
+import crimsonKnightFallUrl from './assets/pixel/knight-crimson/knight-fall.png';
+import crimsonKnightDashUrl from './assets/pixel/knight-crimson/knight-dash.png';
+import crimsonKnightHurtUrl from './assets/pixel/knight-crimson/knight-hurt.png';
+
+import astralKnightUrl from './assets/pixel/knight-astral/knight.png';
+import astralKnightWalkUrl from './assets/pixel/knight-astral/knight-walk.png';
+import astralKnightDirectionsUrl from './assets/pixel/knight-astral/knight-directions.png';
+import astralKnightCastUrl from './assets/pixel/knight-astral/knight-thrust.png';
+import astralKnightFallUrl from './assets/pixel/knight-astral/knight-fall.png';
+import astralKnightDashUrl from './assets/pixel/knight-astral/knight-dash.png';
+import astralKnightHurtUrl from './assets/pixel/knight-astral/knight-hurt.png';
+
+import prismKnightUrl from './assets/pixel/knight-prism/knight.png';
+import prismKnightWalkUrl from './assets/pixel/knight-prism/knight-walk.png';
+import prismKnightDirectionsUrl from './assets/pixel/knight-prism/knight-directions.png';
+import prismKnightCastUrl from './assets/pixel/knight-prism/knight-thrust.png';
+import prismKnightFallUrl from './assets/pixel/knight-prism/knight-fall.png';
+import prismKnightDashUrl from './assets/pixel/knight-prism/knight-dash.png';
+import prismKnightHurtUrl from './assets/pixel/knight-prism/knight-hurt.png';
+
+import hellfireKnightUrl from './assets/pixel/knight-hellfire/knight.png';
+import hellfireKnightWalkUrl from './assets/pixel/knight-hellfire/knight-walk.png';
+import hellfireKnightDirectionsUrl from './assets/pixel/knight-hellfire/knight-directions.png';
+import hellfireKnightCastUrl from './assets/pixel/knight-hellfire/knight-thrust.png';
+import hellfireKnightFallUrl from './assets/pixel/knight-hellfire/knight-fall.png';
+import hellfireKnightDashUrl from './assets/pixel/knight-hellfire/knight-dash.png';
+import hellfireKnightHurtUrl from './assets/pixel/knight-hellfire/knight-hurt.png';
+
+import gildedKnightUrl from './assets/pixel/knight-gilded/knight.png';
+import gildedKnightWalkUrl from './assets/pixel/knight-gilded/knight-walk.png';
+import gildedKnightDirectionsUrl from './assets/pixel/knight-gilded/knight-directions.png';
+import gildedKnightCastUrl from './assets/pixel/knight-gilded/knight-thrust.png';
+import gildedKnightFallUrl from './assets/pixel/knight-gilded/knight-fall.png';
+import gildedKnightDashUrl from './assets/pixel/knight-gilded/knight-dash.png';
+import gildedKnightHurtUrl from './assets/pixel/knight-gilded/knight-hurt.png';
+
 export const SWORDSAINT_SKIN = 'skin_swordsaint_blade';
 export const swordsaintKnightArt = {
   knight: swordsaintKnightUrl,
@@ -20,6 +60,55 @@ export const swordsaintKnightArt = {
   knightFall: swordsaintKnightFallUrl,
   knightDash: swordsaintKnightDashUrl,
   knightHurt: swordsaintKnightHurtUrl,
+};
+
+export const armorKnightArt = {
+  armor_swordsaint: swordsaintKnightArt,
+  armor_crimson: {
+    knight: crimsonKnightUrl,
+    knightWalk: crimsonKnightWalkUrl,
+    knightDirections: crimsonKnightDirectionsUrl,
+    knightCast: crimsonKnightCastUrl,
+    knightFall: crimsonKnightFallUrl,
+    knightDash: crimsonKnightDashUrl,
+    knightHurt: crimsonKnightHurtUrl,
+  },
+  armor_astral: {
+    knight: astralKnightUrl,
+    knightWalk: astralKnightWalkUrl,
+    knightDirections: astralKnightDirectionsUrl,
+    knightCast: astralKnightCastUrl,
+    knightFall: astralKnightFallUrl,
+    knightDash: astralKnightDashUrl,
+    knightHurt: astralKnightHurtUrl,
+  },
+  armor_prism: {
+    knight: prismKnightUrl,
+    knightWalk: prismKnightWalkUrl,
+    knightDirections: prismKnightDirectionsUrl,
+    knightCast: prismKnightCastUrl,
+    knightFall: prismKnightFallUrl,
+    knightDash: prismKnightDashUrl,
+    knightHurt: prismKnightHurtUrl,
+  },
+  armor_hellfire: {
+    knight: hellfireKnightUrl,
+    knightWalk: hellfireKnightWalkUrl,
+    knightDirections: hellfireKnightDirectionsUrl,
+    knightCast: hellfireKnightCastUrl,
+    knightFall: hellfireKnightFallUrl,
+    knightDash: hellfireKnightDashUrl,
+    knightHurt: hellfireKnightHurtUrl,
+  },
+  armor_gilded: {
+    knight: gildedKnightUrl,
+    knightWalk: gildedKnightWalkUrl,
+    knightDirections: gildedKnightDirectionsUrl,
+    knightCast: gildedKnightCastUrl,
+    knightFall: gildedKnightFallUrl,
+    knightDash: gildedKnightDashUrl,
+    knightHurt: gildedKnightHurtUrl,
+  },
 };
 
 export const swordSkinArt = {

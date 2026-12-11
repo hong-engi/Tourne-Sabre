@@ -855,6 +855,10 @@ const FIELD_EVENT_LABELS={
 // 2px 격자에 맞춘 사각형. 필드 이벤트 오브젝트를 픽셀 느낌으로 그린다.
 function px(ctx,color,x,y,w,h){ctx.fillStyle=color;ctx.fillRect(Math.round(x/2)*2,Math.round(y/2)*2,Math.max(2,Math.round(w/2)*2),Math.max(2,Math.round(h/2)*2));}
 function drawTreasureCart(ctx,x,y,t,hitGlow){
+  if (paintProcessedEffect(ctx,'fieldTreasureCart',x,y-8,72,t,{height:54})) {
+    if (hitGlow>0) {ctx.save();ctx.globalAlpha=hitGlow;circle(ctx,x,y-8,40,'rgba(255,220,90,.35)');ctx.restore();}
+    return;
+  }
   const bob=Math.round(Math.sin(t/90))*2;
   px(ctx,'rgba(0,0,0,.28)',x-30,y+14,60,8);
   // 금화 더미
@@ -880,15 +884,26 @@ function drawRift(ctx,x,y,inner,outer,t){
   ctx.beginPath();ctx.arc(x,y,outer,0,TAU);ctx.arc(x,y,inner,0,TAU,true);
   ctx.fillStyle='rgba(28,8,44,.32)';ctx.fill('evenodd');
   const mid=(inner+outer)/2,count=Math.max(48,Math.round(mid/12));
-  ctx.lineCap='square';
-  for (let i=0;i<count;i++) {
-    const a=i/count*TAU,j=Math.sin(i*12.9898)*.5+.5,k=Math.sin(i*78.233)*.5+.5;
-    const r0=inner+(outer-inner)*(.15+.3*j),r1=inner+(outer-inner)*(.55+.35*k);
-    const bend=(k-.5)*.03;
-    const pulse=.55+.45*Math.sin(t/240+i*1.7);
-    ctx.strokeStyle=`rgba(190,110,255,${.35+.5*pulse})`;ctx.lineWidth=4;
-    ctx.beginPath();ctx.moveTo(x+Math.cos(a)*r0,y+Math.sin(a)*r0);ctx.lineTo(x+Math.cos(a+bend)*r1,y+Math.sin(a+bend)*r1);ctx.stroke();
-    ctx.strokeStyle='#160622';ctx.lineWidth=2;ctx.stroke();
+  const crackCount=Math.max(20,Math.round(mid/28));
+  let drewArt=false;
+  for (let i=0;i<crackCount;i++) {
+    const a=i/crackCount*TAU,j=Math.sin(i*12.9898)*.5+.5;
+    const r=inner+(outer-inner)*(.25+.5*j);
+    const pulse=.65+.35*Math.sin(t/240+i*1.7);
+    if (paintProcessedEffect(ctx,'fieldRiftCrack',x+Math.cos(a)*r,y+Math.sin(a)*r,48,0,{frame:i%4,angle:a+Math.PI/2,alpha:pulse,height:24})) drewArt=true;
+    else break;
+  }
+  if (!drewArt) {
+    ctx.lineCap='square';
+    for (let i=0;i<count;i++) {
+      const a=i/count*TAU,j=Math.sin(i*12.9898)*.5+.5,k=Math.sin(i*78.233)*.5+.5;
+      const r0=inner+(outer-inner)*(.15+.3*j),r1=inner+(outer-inner)*(.55+.35*k);
+      const bend=(k-.5)*.03;
+      const pulse=.55+.45*Math.sin(t/240+i*1.7);
+      ctx.strokeStyle=`rgba(190,110,255,${.35+.5*pulse})`;ctx.lineWidth=4;
+      ctx.beginPath();ctx.moveTo(x+Math.cos(a)*r0,y+Math.sin(a)*r0);ctx.lineTo(x+Math.cos(a+bend)*r1,y+Math.sin(a+bend)*r1);ctx.stroke();
+      ctx.strokeStyle='#160622';ctx.lineWidth=2;ctx.stroke();
+    }
   }
   ctx.strokeStyle='rgba(190,110,255,.45)';ctx.lineWidth=2;
   ctx.beginPath();ctx.arc(x,y,inner,0,TAU);ctx.stroke();
@@ -896,6 +911,10 @@ function drawRift(ctx,x,y,inner,outer,t){
   ctx.restore();
 }
 function drawBloodAltar(ctx,x,y,t,progress){
+  if (paintProcessedEffect(ctx,'fieldBloodAltar',x,y-4,56,t,{height:56})) {
+    if (progress>0) {const h=Math.round(progress*10);px(ctx,'#c2121f',x-2,y-14-h,4,h);}
+    return;
+  }
   const glow=.5+.5*Math.sin(t/200);
   px(ctx,'rgba(0,0,0,.3)',x-24,y+12,48,8);
   px(ctx,'#1d1416',x-22,y-14,44,30);
@@ -906,6 +925,7 @@ function drawBloodAltar(ctx,x,y,t,progress){
   if (progress>0) {const h=Math.round(progress*10);px(ctx,'#c2121f',x-2,y-14-h,4,h);}
 }
 function drawWardDoll(ctx,x,y,t,armed){
+  if (paintProcessedEffect(ctx,'fieldWardDoll',x,y-8,48,0,{frame:armed?(Math.floor(t/240)%2?1:2):0,height:58})) return;
   const sway=armed?Math.round(Math.sin(t/120))*2:0;
   px(ctx,'rgba(0,0,0,.28)',x-14,y+16,28,6);
   px(ctx,'#3a2a14',x-2,y+2,4,16);

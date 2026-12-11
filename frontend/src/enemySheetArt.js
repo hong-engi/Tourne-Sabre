@@ -29,7 +29,7 @@ import snailUrl from './assets/pixel/enemies/163-snail-sprite-animation.png';
 import maskerUrl from './assets/pixel/enemies/164-masker-sprite-animation.png';
 import wardenUrl from './assets/pixel/enemies/165-warden-sprite-animation.png';
 import duelistUrl from './assets/pixel/enemies/166-duelist-sprite-animation.png';
-import duelistWalkUrl from './assets/pixel/enemies/724-duelist-walk-8f.png';
+import duelistWalkUrl from './assets/pixel/enemies/966-duelist-walk-redraw2.png';
 import duelistSlashUrl from './assets/pixel/enemies/721-duelist-slash.png';
 import duelistDashUrl from './assets/pixel/enemies/722-duelist-dash.png';
 import duelistWaveUrl from './assets/pixel/enemies/723-duelist-triple-wave.png';
@@ -39,7 +39,7 @@ import gatekeeperBUrl from './assets/pixel/enemies/169-gatekeeper-b-sprite-anima
 import swordsaintUrl from './assets/pixel/enemies/306-swordsaint-sprite-animation-redraw.png';
 import forgeUrl from './assets/pixel/enemies/171-forge-sprite-animation.png';
 import maestroUrl from './assets/pixel/enemies/172-maestro-sprite-animation.png';
-import rootcrownUrl from './assets/pixel/enemies/173-rootcrown-sprite-animation.png';
+import rootcrownUrl from './assets/pixel/enemies/885-rootcrown-idle.png';
 import stormrayUrl from './assets/pixel/enemies/174-stormray-sprite-animation.png';
 import crabUrl from './assets/pixel/enemies/175-crab-sprite-animation.png';
 import centipedeUrl from './assets/pixel/enemies/176-centipede-sprite-animation.png';
@@ -55,18 +55,18 @@ import saplingUrl from './assets/pixel/enemies/186-elite-sapling-sprite-animatio
 import slagWardenUrl from './assets/pixel/enemies/187-elite-slag-warden-sprite-animation.png';
 import ventKeeperUrl from './assets/pixel/enemies/188-elite-vent-keeper-sprite-animation.png';
 import sporeShepherdUrl from './assets/pixel/enemies/189-elite-spore-shepherd-sprite-animation.png';
-import gateMarshalUrl from './assets/pixel/enemies/190-elite-gate-marshal-sprite-animation.png';
+import gateMarshalUrl from './assets/pixel/enemies/965-gate-marshal-idle-redraw2.png';
 import echoDrummerUrl from './assets/pixel/enemies/191-elite-echo-drummer-sprite-animation.png';
-import galeHunterUrl from './assets/pixel/enemies/192-elite-gale-hunter-sprite-animation.png';
+import galeHunterUrl from './assets/pixel/enemies/963-gale-hunter-glide-redraw2.png';
 import mortarHermitUrl from './assets/pixel/enemies/193-elite-mortar-hermit-sprite-animation.png';
-import plateStrikerUrl from './assets/pixel/enemies/194-elite-plate-striker-sprite-animation.png';
+import plateStrikerUrl from './assets/pixel/enemies/964-plate-striker-idle-redraw2.png';
 import rootcrownExposedUrl from './assets/pixel/enemies/203-rootcrown-exposed-state.png';
 import pendulumUrl from './assets/pixel/enemies/203-pendulum.png';
 import clockhandUrl from './assets/pixel/enemies/204-clockhand.png';
 import pendulumAttackUrl from './assets/pixel/enemies/203-pendulum-attack.png';
 import clockhandAttackUrl from './assets/pixel/enemies/204-clockhand-attack.png';
 import clockJudgeUrl from './assets/pixel/enemies/205-elite-clock-judge.png';
-import clockJudgeWalkUrl from './assets/pixel/enemies/725-clock-judge-walk.png';
+import clockJudgeWalkUrl from './assets/pixel/enemies/968-clock-judge-walk-redraw2.png';
 import clockJudgeWalkSideUrl from './assets/pixel/enemies/858-clock-judge-walk-side.png';
 import clockJudgeThrustUrl from './assets/pixel/enemies/726-clock-judge-thrust.png';
 import clockJudgeShockwaveUrl from './assets/pixel/enemies/727-clock-judge-shockwave.png';
@@ -120,9 +120,9 @@ import bladedancerSpinSlashUrl from './assets/pixel/enemies/767-bladedancer-spin
 import bladedancerBladeThrowUrl from './assets/pixel/enemies/768-bladedancer-blade-throw.png';
 import scrapperWalkUrl from './assets/pixel/enemies/769-scrapper-walk.png';
 import scrapperCannonFireUrl from './assets/pixel/enemies/770-scrapper-cannon-fire.png';
-import gardenerWalkUrl from './assets/pixel/enemies/771-gardener-walk.png';
+import gardenerWalkUrl from './assets/pixel/enemies/967-gardener-walk-redraw2.png';
 import gardenerThornCastUrl from './assets/pixel/enemies/772-gardener-thorn-cast.png';
-import valveKnightWalkUrl from './assets/pixel/enemies/773-valve-knight-walk.png';
+import valveKnightWalkUrl from './assets/pixel/enemies/970-valve-knight-walk-redraw2.png';
 import valveKnightSteamVentUrl from './assets/pixel/enemies/774-valve-knight-steam-vent.png';
 import scrapCaptainWalkUrl from './assets/pixel/enemies/775-scrap-captain-walk.png';
 import scrapCaptainMortarBarrageUrl from './assets/pixel/enemies/776-scrap-captain-mortar-barrage.png';
@@ -137,16 +137,16 @@ import smithHammerSlamUrl from './assets/pixel/enemies/784-smith-hammer-slam.png
 import smithOverheatVentUrl from './assets/pixel/enemies/785-smith-overheat-vent.png';
 import bogrootRootPathUrl from './assets/pixel/enemies/786-bogroot-root-path.png';
 import bogrootBogSpreadUrl from './assets/pixel/enemies/787-bogroot-bog-spread.png';
-import slagWardenWalkUrl from './assets/pixel/enemies/788-slag-warden-walk.png';
+import slagWardenWalkUrl from './assets/pixel/enemies/959-slag-warden-walk-redraw2.png';
 import slagWardenCannonBurstUrl from './assets/pixel/enemies/789-slag-warden-cannon-burst.png';
-import ventKeeperWalkUrl from './assets/pixel/enemies/790-vent-keeper-walk.png';
+import ventKeeperWalkUrl from './assets/pixel/enemies/960-vent-keeper-walk-redraw2.png';
 import ventKeeperRingVentUrl from './assets/pixel/enemies/791-vent-keeper-ring-vent.png';
-import rootBinderWalkUrl from './assets/pixel/enemies/792-root-binder-walk.png';
+import rootBinderWalkUrl from './assets/pixel/enemies/961-root-binder-walk-redraw2.png';
 import rootBinderGridBindUrl from './assets/pixel/enemies/793-root-binder-grid-bind.png';
-import echoDrummerWalkUrl from './assets/pixel/enemies/794-echo-drummer-walk.png';
+import echoDrummerWalkUrl from './assets/pixel/enemies/969-echo-drummer-walk-redraw2.png';
 import echoDrummerDoubleBeatUrl from './assets/pixel/enemies/795-echo-drummer-double-beat.png';
 import galeHunterArcGlideUrl from './assets/pixel/enemies/796-gale-hunter-arc-glide.png';
-import rubbleGuardWalkUrl from './assets/pixel/enemies/799-rubble-guard-walk.png';
+import rubbleGuardWalkUrl from './assets/pixel/enemies/962-rubble-guard-walk-redraw2.png';
 import rubbleGuardBoulderRollUrl from './assets/pixel/enemies/800-rubble-guard-boulder-roll.png';
 import railRavagerLChargeUrl from './assets/pixel/enemies/801-rail-ravager-l-charge.png';
 import plateStrikerAltSlamUrl from './assets/pixel/enemies/802-plate-striker-alt-slam.png';
@@ -186,14 +186,18 @@ import knotstumpRootBurstUrl from './assets/pixel/enemies/835-knotstump-root-bur
 import broodEggLayUrl from './assets/pixel/enemies/836-brood-egg-lay.png';
 import bellRingShockwaveUrl from './assets/pixel/enemies/839-bell-ring-shockwave.png';
 import heraldHornCallUrl from './assets/pixel/enemies/841-herald-horn-call.png';
-import lanternOpenPulseUrl from './assets/pixel/enemies/842-lantern-open-pulse.png';
+import lanternOpenPulseUrl from './assets/pixel/enemies/886-lantern-open-pulse-redraw.png';
 import houndBleedBiteUrl from './assets/pixel/enemies/844-hound-bleed-bite.png';
 import snailFrostSlideUrl from './assets/pixel/enemies/845-snail-frost-slide.png';
 import menderSutureHealUrl from './assets/pixel/enemies/846-mender-suture-heal.png';
 import shotbugShardBlastUrl from './assets/pixel/enemies/847-shotbug-shard-blast.png';
 import chickDiveSwoopUrl from './assets/pixel/enemies/849-chick-dive-swoop.png';
 import magnetPullSlamUrl from './assets/pixel/enemies/850-magnet-pull-slam.png';
-import skeletonBoneRingUrl from './assets/pixel/enemies/851-skeleton-bone-ring.png';
+import skeletonBoneRingUrl from './assets/pixel/enemies/881-skeleton-bone-ring-redraw.png';
+import skeletonWalkUrl from './assets/pixel/enemies/880-skeleton-walk-side.png';
+import broodWalkUrl from './assets/pixel/enemies/882-brood-crawl.png';
+import chargerWalkUrl from './assets/pixel/enemies/883-charger-walk.png';
+import crabWalkUrl from './assets/pixel/enemies/884-crab-walk.png';
 import sculptorPillarPushUrl from './assets/pixel/enemies/852-sculptor-pillar-push.png';
 import saplingVineShotUrl from './assets/pixel/enemies/853-sapling-vine-shot.png';
 import railCrawlerSegmentUrl from './assets/pixel/enemies/861-rail-crawler-segment.png';
@@ -248,7 +252,7 @@ export const enemySheetArt={
   masker: {url:maskerUrl,frames:3,duration:450,mode:'loop'},
   warden: {url:wardenUrl,frames:3,duration:480,mode:'loop'},
   duelist: {url:duelistUrl,frames:3,duration:390,mode:'loop'},
-  duelistWalk: {url:duelistWalkUrl,frames:8,duration:960,mode:'loop'},
+  duelistWalk: {url:duelistWalkUrl,frames:6,duration:720,mode:'loop'},
   // sideways: drawn facing right and mirrored when the enemy aims left.
   duelistSlash: {url:duelistSlashUrl,frames:6,duration:1300,mode:'once',sideways:true},
   duelistDash: {url:duelistDashUrl,frames:4,duration:1620,mode:'once',sideways:true},
@@ -259,7 +263,7 @@ export const enemySheetArt={
   swordsaint: {url:swordsaintUrl,frames:3,duration:480,mode:'loop'},
   forge: {url:forgeUrl,frames:3,duration:540,mode:'loop'},
   maestro: {url:maestroUrl,frames:3,duration:480,mode:'loop'},
-  rootcrown: {url:rootcrownUrl,frames:3,duration:600,mode:'loop'},
+  rootcrown: {url:rootcrownUrl,frames:4,duration:800,mode:'loop'},
   stormray: {url:stormrayUrl,frames:3,duration:360,mode:'loop'},
   crab: {url:crabUrl,frames:3,duration:450,mode:'loop'},
   centipede: {url:centipedeUrl,frames:3,duration:360,mode:'loop'},
@@ -396,6 +400,10 @@ export const enemySheetArt={
   chickDiveSwoop: {url:chickDiveSwoopUrl,frames:6,duration:960,mode:'once'},
   magnetPullSlam: {url:magnetPullSlamUrl,frames:6,duration:960,mode:'once'},
   skeletonBoneRing: {url:skeletonBoneRingUrl,frames:6,duration:960,mode:'once'},
+  skeletonWalk: {url:skeletonWalkUrl,frames:6,duration:720,mode:'loop',sideways:true},
+  broodWalk: {url:broodWalkUrl,frames:6,duration:720,mode:'loop'},
+  chargerWalk: {url:chargerWalkUrl,frames:6,duration:720,mode:'loop'},
+  crabWalk: {url:crabWalkUrl,frames:6,duration:720,mode:'loop'},
   sculptorPillarPush: {url:sculptorPillarPushUrl,frames:6,duration:960,mode:'once',sideways:true},
   saplingVineShot: {url:saplingVineShotUrl,frames:4,duration:640,mode:'once',sideways:true},
   railCrawlerSegment: {url:railCrawlerSegmentUrl,frames:4,duration:480,mode:'loop'},

@@ -120,7 +120,7 @@ import {enemySheetArt} from './enemySheetArt';
 import {enemyWeaponArt} from './enemyWeaponArt';
 import {variantIconUrls} from './variantArt';
 import {dotHealthBands,drawDebuffEffects,drawGroundStatus} from './debuffFx';
-import { SWORDSAINT_SKIN, swordsaintKnightArt, swordSkinArt, swordSkinEffects } from './swordSkinArt';
+import { SWORDSAINT_SKIN, armorKnightArt, swordsaintKnightArt, swordSkinArt, swordSkinEffects } from './swordSkinArt';
 import {XP_CLUSTER_ALT, XP_PICKUPS} from './xpPickups';
 import {createEnemySprite,NEW_ENEMY_ART} from './enemyArt';
 import ghostTrailFx from './ghostTrailFx';
@@ -130,6 +130,7 @@ const sprites = {};
 Object.entries({
   ...Object.fromEntries(Object.entries(swordSkinArt).map(([key,art])=>[key,art.url])),
   ...Object.fromEntries(Object.entries(swordsaintKnightArt).map(([key,url])=>[`${SWORDSAINT_SKIN}:${key}`,url])),
+  ...Object.fromEntries(Object.entries(armorKnightArt).flatMap(([armorId,art])=>Object.entries(art).map(([key,url])=>[`${armorId}:${key}`,url]))),
   ...Object.fromEntries(Object.entries(effectArt).map(([key,spec])=>[key,spec.url])),
   ...Object.fromEntries(Object.entries(enemySheetArt).map(([key,spec])=>[`enemy-sheet:${key}`,spec.url])),
   ...Object.fromEntries(Object.entries(enemyWeaponArt).map(([key,spec])=>[`enemy-weapon:${key}`,spec.url])),

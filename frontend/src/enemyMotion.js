@@ -143,6 +143,7 @@ function sheetKey(e,art,now){
     case 'crab':
       if(e.sutureLeft>0)return 'crabShellSuture';
       if(ph==='windup'||rec)return 'crabClawSweep';
+      if(moving)return 'crabWalk';
       break;
     case 'centipede':
       if(ph==='run'||ph==='railTurn'||ph==='coil'||ph==='dash')return 'centipedeRailCoil';
@@ -265,6 +266,7 @@ function sheetKey(e,art,now){
       break;
     case 'charger':
       if(ph==='charge'||ph==='windup'||acted)return 'chargerChargeDash';
+      if(moving)return 'chargerWalk';
       break;
     case 'bomber':
       if(e.fuseLeft>0)return 'bomberFuseSwell';
@@ -305,6 +307,7 @@ function sheetKey(e,art,now){
       break;
     case 'brood':
       if(ph==='windup'||acted)return 'broodEggLay';
+      if(moving)return 'broodWalk';
       break;
     case 'bell':
       if(ph==='windup'||acted)return 'bellRingShockwave';
@@ -335,6 +338,7 @@ function sheetKey(e,art,now){
       break;
     case 'skeleton':
       if(ph==='windup'||acted)return 'skeletonBoneRing';
+      if(moving)return 'skeletonWalk';
       break;
     case 'skeletonCore':
       if(aa>=0&&aa<320)return 'skeletonCollapse';

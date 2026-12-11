@@ -144,15 +144,15 @@ const ARMOR_COST = { shards: 280, seals: 3, essences: 1 };
 const META_ARMORS = [
   { id: 'armor_swordsaint', skin: 'skin_swordsaint_blade', name: '종루의 흑철 갑옷', bundled: true, art: true, cost: { shards: 0, seals: 0, essences: 0 },
     description: '금빛 장식이 들어간 흑철 갑옷입니다. 종루의 검을 얻으면 함께 얻습니다.' },
-  { id: 'armor_crimson', skin: 'skin_crimson_sovereign', name: '심홍 패왕 갑주', art: false, tint: 'sepia(1) saturate(3) hue-rotate(300deg) brightness(.8)', cost: ARMOR_COST,
+  { id: 'armor_crimson', skin: 'skin_crimson_sovereign', name: '심홍 패왕 갑주', art: true, tint: 'sepia(1) saturate(3) hue-rotate(300deg) brightness(.8)', cost: ARMOR_COST,
     description: '진홍 망토와 금빛 왕관 장식이 달린 갑주입니다.' },
-  { id: 'armor_astral', skin: 'skin_astral_eclipse', name: '성운 일식 갑주', art: false, tint: 'sepia(1) saturate(2) hue-rotate(205deg) brightness(.75)', cost: ARMOR_COST,
+  { id: 'armor_astral', skin: 'skin_astral_eclipse', name: '성운 일식 갑주', art: true, tint: 'sepia(1) saturate(2) hue-rotate(205deg) brightness(.75)', cost: ARMOR_COST,
     description: '밤하늘빛 판금에 은빛 초승달 견갑을 두른 갑주입니다.' },
-  { id: 'armor_prism', skin: 'skin_prism_kaleidoscope', name: '만화경 수정 갑주', art: false, tint: 'sepia(1) saturate(2.2) hue-rotate(230deg) brightness(.95)', cost: ARMOR_COST,
+  { id: 'armor_prism', skin: 'skin_prism_kaleidoscope', name: '만화경 수정 갑주', art: true, tint: 'sepia(1) saturate(2.2) hue-rotate(230deg) brightness(.95)', cost: ARMOR_COST,
     description: '보랏빛 수정판을 겹겹이 이어 붙인 갑주입니다.' },
-  { id: 'armor_hellfire', skin: 'skin_hellfire_obsidian', name: '흑요석 업화 갑주', art: false, tint: 'sepia(1) saturate(3) hue-rotate(320deg) brightness(.55)', cost: ARMOR_COST,
+  { id: 'armor_hellfire', skin: 'skin_hellfire_obsidian', name: '흑요석 업화 갑주', art: true, tint: 'sepia(1) saturate(3) hue-rotate(320deg) brightness(.55)', cost: ARMOR_COST,
     description: '흑요석 판 사이로 용암빛 균열이 흐르는 갑주입니다.' },
-  { id: 'armor_gilded', skin: 'skin_gilded_aegis', name: '황금 서약 갑주', art: false, tint: 'sepia(1) saturate(2.4) hue-rotate(5deg) brightness(1.05)', cost: ARMOR_COST,
+  { id: 'armor_gilded', skin: 'skin_gilded_aegis', name: '황금 서약 갑주', art: true, tint: 'sepia(1) saturate(2.4) hue-rotate(5deg) brightness(1.05)', cost: ARMOR_COST,
     description: '흰 판금에 금을 입히고 가슴에 방패 문장을 새긴 갑주입니다.' },
 ];
 const NODE_MAP = Object.create(null);
