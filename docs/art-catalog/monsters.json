@@ -14,11 +14,11 @@
     "regular": 38,
     "parts": 17,
     "by_animation_status": {
-      "partial_sheets": 35,
+      "basic_sheet": 18,
+      "partial_sheets": 28,
       "multi_sheets": 3,
-      "static_only": 1,
-      "basic_sheet": 12,
-      "procedural_only": 4
+      "procedural_only": 5,
+      "static_only": 1
     }
   },
   "characters": [
@@ -27,7 +27,7 @@
       "name": "회전 검사",
       "tier": "regular",
       "summary": "몸 방향 고정, 회전 검의 궤도를 맞추며 접근",
-      "animation_status": "partial_sheets",
+      "animation_status": "basic_sheet",
       "sheets": {
         "spinner": {
           "asset": "frontend/src/assets/pixel/enemies/136-spinner-sprite-animation.png",
@@ -48,40 +48,9 @@
             "양발이 중립 자세로 모입니다.",
             "오른쪽 발을 내딛고 반대쪽 어깨가 조금 내려갑니다."
           ]
-        },
-        "spinnerOrbitSlash": {
-          "asset": "frontend/src/assets/pixel/enemies/821-spinner-orbit-slash.png",
-          "frames": 6,
-          "duration_ms": 900,
-          "mode": "loop",
-          "sheet_size": [
-            240,
-            48
-          ],
-          "frame_size": [
-            40,
-            48
-          ]
         }
       },
       "animations": [
-        {
-          "action": "orbit_slash",
-          "trigger": "회전 검 궤도 가속 (공격/가속 순환)",
-          "sheet": "spinnerOrbitSlash",
-          "mode": "loop",
-          "sequence": [
-            0,
-            1,
-            2,
-            3,
-            4,
-            5
-          ],
-          "frame_ms": 120,
-          "cycle_ms": 720,
-          "note": "6프레임 720ms 순환"
-        },
         {
           "action": "walk",
           "trigger": "이동 중 (isWalking)",
@@ -150,6 +119,7 @@
           "frames": 6,
           "duration_ms": 960,
           "mode": "once",
+          "sideways": true,
           "sheet_size": [
             312,
             68
@@ -257,7 +227,7 @@
       "name": "추적자",
       "tier": "regular",
       "summary": "무리 지어 가속 추격, 피격 시 초기화",
-      "animation_status": "partial_sheets",
+      "animation_status": "basic_sheet",
       "sheets": {
         "stalker": {
           "asset": "frontend/src/assets/pixel/enemies/135-stalker-sprite-animation.png",
@@ -278,40 +248,9 @@
             "양쪽 날개를 수평으로 넓게 폅니다.",
             "양쪽 날개를 아래로 눌러 접습니다."
           ]
-        },
-        "stalkerSprintLunge": {
-          "asset": "frontend/src/assets/pixel/enemies/823-stalker-sprint-lunge.png",
-          "frames": 6,
-          "duration_ms": 900,
-          "mode": "loop",
-          "sheet_size": [
-            432,
-            68
-          ],
-          "frame_size": [
-            72,
-            68
-          ]
         }
       },
       "animations": [
-        {
-          "action": "sprint_lunge",
-          "trigger": "가속 질주·덮치기 (phase=hunt && 속도 > 160)",
-          "sheet": "stalkerSprintLunge",
-          "mode": "loop",
-          "sequence": [
-            0,
-            1,
-            2,
-            3,
-            4,
-            5
-          ],
-          "frame_ms": 120,
-          "cycle_ms": 720,
-          "note": "6프레임 720ms 순환"
-        },
         {
           "action": "sprint",
           "trigger": "phase=hunt && 속도 > 160 (폴백)",
@@ -496,6 +435,7 @@
           "frames": 6,
           "duration_ms": 960,
           "mode": "once",
+          "sideways": true,
           "sheet_size": [
             312,
             52
@@ -723,6 +663,7 @@
           "frames": 4,
           "duration_ms": 640,
           "mode": "once",
+          "sideways": true,
           "sheet_size": [
             160,
             40
@@ -826,6 +767,7 @@
           "frames": 6,
           "duration_ms": 960,
           "mode": "once",
+          "sideways": true,
           "sheet_size": [
             144,
             72
@@ -965,6 +907,7 @@
           "frames": 6,
           "duration_ms": 960,
           "mode": "once",
+          "sideways": true,
           "sheet_size": [
             288,
             56
@@ -1149,60 +1092,51 @@
             {
               "frame": 0,
               "from_ms": 0,
-              "to_ms": 300,
-              "duration_ms": 300
+              "to_ms": 180,
+              "duration_ms": 180
             },
             {
               "frame": 1,
-              "from_ms": 300,
-              "to_ms": 600,
-              "duration_ms": 300
+              "from_ms": 180,
+              "to_ms": 300,
+              "duration_ms": 120
             },
             {
               "frame": 2,
-              "from_ms": 600,
-              "to_ms": 900,
-              "duration_ms": 300
+              "from_ms": 300,
+              "to_ms": 575,
+              "duration_ms": 275
             },
             {
               "frame": 3,
-              "from_ms": 900,
-              "to_ms": 1200,
-              "duration_ms": 300
+              "from_ms": 575,
+              "to_ms": 850,
+              "duration_ms": 275
             },
             {
               "frame": 4,
-              "from_ms": 1200,
-              "to_ms": 1500,
-              "duration_ms": 300
+              "from_ms": 850,
+              "to_ms": 1110,
+              "duration_ms": 260
             },
             {
               "frame": 5,
-              "from_ms": 1500,
+              "from_ms": 1110,
               "to_ms": 1800,
-              "duration_ms": 300
+              "duration_ms": 690
             }
           ]
         },
         {
-          "action": "attack",
-          "trigger": "phase=active (drawVariants 시트 전환 폴백)",
-          "sheet": "pendulumAttack",
-          "mode": "hold",
-          "frame": 0,
-          "note": "1프레임 정적"
-        },
-        {
           "action": "idle",
           "trigger": "기본 상태",
-          "sheet": "pendulum",
+          "sheet": "pendulumAxeSweep",
           "mode": "hold",
-          "frame": 0,
-          "note": "1프레임 정적 + 코드 모션"
+          "frame": 5,
+          "note": "손에 859-pendulum-axe-burning을 겹쳐 그림"
         }
       ],
       "code_motion": [
-        "slammer",
         "shaker"
       ],
       "related_effects": [
@@ -1213,8 +1147,8 @@
           "frames": 1,
           "duration_ms": 0,
           "mode": "static",
-          "status": "게임 연결 완료 · 빌드 확인",
-          "connected": true
+          "status": "859-pendulum-axe-burning으로 교체",
+          "connected": false
         },
         {
           "id": "720-pendulum-scar",
@@ -1225,6 +1159,16 @@
           "mode": "once",
           "status": "게임 연결 완료 · 빌드 확인",
           "connected": true
+        },
+        {
+          "id": "859-pendulum-axe-burning",
+          "name": "진자 파수병 · 불타는 도끼",
+          "asset_type": "weapon",
+          "frames": 4,
+          "duration_ms": 400,
+          "mode": "loop",
+          "status": "게임 연결 완료 · 빌드 확인",
+          "connected": true
         }
       ]
     },
@@ -1232,7 +1176,7 @@
       "id": "clockhand",
       "name": "태엽 시침병",
       "tier": "regular",
-      "summary": "거리를 두고 맴돌다 태엽을 감은 뒤 긴 분침과 반대편 짧은 시침으로 3박자 째깍 절단을 가하고 일직선 검흔을 남긴다",
+      "summary": "거리를 두고 맴돌다 태엽을 감은 뒤 시침을 점점 길고 넓게 세 번 휘두르고, 부메랑처럼 던져 마주 보는 호 모양 검흔 두 개를 남긴다",
       "animation_status": "partial_sheets",
       "sheets": {
         "clockhand": {
@@ -1284,8 +1228,9 @@
         "clockhandTickSlash": {
           "asset": "frontend/src/assets/pixel/enemies/809-clockhand-tick-slash.png",
           "frames": 6,
-          "duration_ms": 960,
+          "duration_ms": 1940,
           "mode": "once",
+          "sideways": true,
           "sheet_size": [
             288,
             64
@@ -1323,40 +1268,59 @@
             {
               "frame": 0,
               "from_ms": 0,
-              "to_ms": 200,
-              "duration_ms": 200
+              "to_ms": 180,
+              "duration_ms": 180
             },
             {
               "frame": 1,
-              "from_ms": 200,
-              "to_ms": 400,
-              "duration_ms": 200
+              "from_ms": 180,
+              "to_ms": 800,
+              "duration_ms": 620
             },
             {
               "frame": 2,
-              "from_ms": 400,
-              "to_ms": 600,
-              "duration_ms": 200
+              "from_ms": 800,
+              "to_ms": 902,
+              "duration_ms": 102
             },
             {
               "frame": 3,
-              "from_ms": 600,
-              "to_ms": 800,
-              "duration_ms": 200
+              "from_ms": 902,
+              "to_ms": 1140,
+              "duration_ms": 238
+            },
+            {
+              "frame": 2,
+              "from_ms": 1140,
+              "to_ms": 1266,
+              "duration_ms": 126
             },
             {
               "frame": 4,
-              "from_ms": 800,
-              "to_ms": 1000,
-              "duration_ms": 200
+              "from_ms": 1266,
+              "to_ms": 1560,
+              "duration_ms": 294
             },
             {
-              "frame": 5,
-              "from_ms": 1000,
-              "to_ms": 1200,
-              "duration_ms": 200
+              "frame": 2,
+              "from_ms": 1560,
+              "to_ms": 1704,
+              "duration_ms": 144
+            },
+            {
+              "frame": 3,
+              "from_ms": 1704,
+              "to_ms": 2040,
+              "duration_ms": 336
+            },
+            {
+              "frame": 4,
+              "from_ms": 2040,
+              "to_ms": 2490,
+              "duration_ms": 450
             }
-          ]
+          ],
+          "note": "휘두르기 3회(340/420/480ms)마다 프레임 2(젖힘)→타격(3·4·3) 재생, 던지기 예고 동안 프레임 4 유지. 광분 시 휘두르기 구간은 0.7배"
         },
         {
           "action": "attack",
@@ -1397,6 +1361,16 @@
           "duration_ms": 640,
           "mode": "loop",
           "status": "게임 적용 완료",
+          "connected": true
+        },
+        {
+          "id": "871-clockhand-carve-flame",
+          "name": "태엽 시침병 · 시침 끝 검흔 새김 불꽃",
+          "asset_type": "effect",
+          "frames": 5,
+          "duration_ms": 300,
+          "mode": "once",
+          "status": "게임 적용 완료(화면 검증 전)",
           "connected": true
         }
       ]
@@ -1445,6 +1419,7 @@
           "frames": 6,
           "duration_ms": 960,
           "mode": "once",
+          "sideways": true,
           "sheet_size": [
             288,
             64
@@ -1594,38 +1569,38 @@
             {
               "frame": 0,
               "from_ms": 0,
-              "to_ms": 160,
-              "duration_ms": 160
+              "to_ms": 400,
+              "duration_ms": 400
             },
             {
               "frame": 1,
-              "from_ms": 160,
-              "to_ms": 320,
+              "from_ms": 400,
+              "to_ms": 560,
               "duration_ms": 160
             },
             {
               "frame": 2,
-              "from_ms": 320,
-              "to_ms": 480,
-              "duration_ms": 160
+              "from_ms": 560,
+              "to_ms": 700,
+              "duration_ms": 140
             },
             {
               "frame": 3,
-              "from_ms": 480,
-              "to_ms": 640,
-              "duration_ms": 160
+              "from_ms": 700,
+              "to_ms": 810,
+              "duration_ms": 110
             },
             {
               "frame": 4,
-              "from_ms": 640,
-              "to_ms": 800,
-              "duration_ms": 160
+              "from_ms": 810,
+              "to_ms": 930,
+              "duration_ms": 120
             },
             {
               "frame": 5,
-              "from_ms": 800,
-              "to_ms": 960,
-              "duration_ms": 160
+              "from_ms": 930,
+              "to_ms": 1100,
+              "duration_ms": 170
             }
           ]
         },
@@ -2341,7 +2316,18 @@
         "slammer",
         "shaker"
       ],
-      "related_effects": []
+      "related_effects": [
+        {
+          "id": "864-knotstump-root-tether",
+          "name": "뿌리목 · 뿌리 연결 줄기",
+          "asset_type": "effect",
+          "frames": 4,
+          "duration_ms": 640,
+          "mode": "loop",
+          "status": "가공 완료",
+          "connected": false
+        }
+      ]
     },
     {
       "id": "brood",
@@ -2471,9 +2457,7 @@
           "cycle_ms": 960
         }
       ],
-      "code_motion": [
-        "slammer"
-      ],
+      "code_motion": [],
       "related_effects": []
     },
     {
@@ -2481,7 +2465,7 @@
       "name": "방패 등딱지",
       "tier": "regular",
       "summary": "전방 120° 완전 방어, 화살표 예고 후 몸통 돌진. 돌진이 끝난 자리에 길을 가로막는 균열 벽(둔화)을 남긴다",
-      "animation_status": "partial_sheets",
+      "animation_status": "basic_sheet",
       "sheets": {
         "shellback": {
           "asset": "frontend/src/assets/pixel/enemies/142-shellback-sprite-animation.png",
@@ -2502,67 +2486,9 @@
             "네 다리를 짧게 모읍니다.",
             "오른쪽 다리와 왼쪽 뒷다리를 더 내밉니다."
           ]
-        },
-        "shellbackShellRam": {
-          "asset": "frontend/src/assets/pixel/enemies/837-shellback-shell-ram.png",
-          "frames": 6,
-          "duration_ms": 960,
-          "mode": "once",
-          "sheet_size": [
-            312,
-            52
-          ],
-          "frame_size": [
-            52,
-            52
-          ]
         }
       },
       "animations": [
-        {
-          "action": "shell_ram",
-          "trigger": "방패 웅크림·몸통 돌진 충격 (windup/active/recover)",
-          "sheet": "shellbackShellRam",
-          "mode": "once",
-          "steps": [
-            {
-              "frame": 0,
-              "from_ms": 0,
-              "to_ms": 167,
-              "duration_ms": 167
-            },
-            {
-              "frame": 1,
-              "from_ms": 167,
-              "to_ms": 334,
-              "duration_ms": 167
-            },
-            {
-              "frame": 2,
-              "from_ms": 334,
-              "to_ms": 501,
-              "duration_ms": 167
-            },
-            {
-              "frame": 3,
-              "from_ms": 501,
-              "to_ms": 668,
-              "duration_ms": 167
-            },
-            {
-              "frame": 4,
-              "from_ms": 668,
-              "to_ms": 835,
-              "duration_ms": 167
-            },
-            {
-              "frame": 5,
-              "from_ms": 835,
-              "to_ms": 1000,
-              "duration_ms": 165
-            }
-          ]
-        },
         {
           "action": "windup_or_recover",
           "trigger": "phase=windup 또는 recover (폴백)",
@@ -2614,7 +2540,7 @@
       "name": "깃발 운반꾼",
       "tier": "regular",
       "summary": "주변 적 이속·공속 버프, 처치 시 깃발 잔류",
-      "animation_status": "partial_sheets",
+      "animation_status": "basic_sheet",
       "sheets": {
         "banner": {
           "asset": "frontend/src/assets/pixel/enemies/150-banner-sprite-animation.png",
@@ -2635,67 +2561,9 @@
             "발과 깃대가 중심에 오고 천이 수평으로 펴집니다.",
             "오른발을 내딛고 깃발 끝이 아래로 살짝 내려갑니다."
           ]
-        },
-        "bannerRallyWave": {
-          "asset": "frontend/src/assets/pixel/enemies/838-banner-rally-wave.png",
-          "frames": 6,
-          "duration_ms": 960,
-          "mode": "once",
-          "sheet_size": [
-            312,
-            72
-          ],
-          "frame_size": [
-            52,
-            72
-          ]
         }
       },
       "animations": [
-        {
-          "action": "rally_wave",
-          "trigger": "깃발 높이 흔들기·버프 고무 (windup/active/recover)",
-          "sheet": "bannerRallyWave",
-          "mode": "once",
-          "steps": [
-            {
-              "frame": 0,
-              "from_ms": 0,
-              "to_ms": 160,
-              "duration_ms": 160
-            },
-            {
-              "frame": 1,
-              "from_ms": 160,
-              "to_ms": 320,
-              "duration_ms": 160
-            },
-            {
-              "frame": 2,
-              "from_ms": 320,
-              "to_ms": 480,
-              "duration_ms": 160
-            },
-            {
-              "frame": 3,
-              "from_ms": 480,
-              "to_ms": 640,
-              "duration_ms": 160
-            },
-            {
-              "frame": 4,
-              "from_ms": 640,
-              "to_ms": 800,
-              "duration_ms": 160
-            },
-            {
-              "frame": 5,
-              "from_ms": 800,
-              "to_ms": 960,
-              "duration_ms": 160
-            }
-          ]
-        },
         {
           "action": "walk",
           "trigger": "이동 중 (isWalking)",
@@ -3106,9 +2974,7 @@
           "frame": 1
         }
       ],
-      "code_motion": [
-        "slammer"
-      ],
+      "code_motion": [],
       "related_effects": [
         {
           "id": "431-skeleton-shockwave",
@@ -3270,7 +3136,6 @@
         }
       ],
       "code_motion": [
-        "slammer",
         "lifter"
       ],
       "related_effects": []
@@ -3280,7 +3145,7 @@
       "name": "가면 미끼꾼",
       "tier": "regular",
       "summary": "무적 분신 둘과 거리를 유지하며 빠른 직선 탄을 발사합니다. 1~8초 사이의 무작위 간격으로 분신과 자리를 바꿉니다. 체력이 절반 미만으로 떨어지면 즉시 바꿔치기하고, 이후 1~4초 사이의 간격으로 반복합니다.",
-      "animation_status": "partial_sheets",
+      "animation_status": "basic_sheet",
       "sheets": {
         "masker": {
           "asset": "frontend/src/assets/pixel/enemies/164-masker-sprite-animation.png",
@@ -3301,67 +3166,9 @@
             "천과 두 발을 중립 위치로 돌립니다.",
             "오른쪽 소매와 반대 발을 한 칸 움직입니다."
           ]
-        },
-        "maskerMaskCast": {
-          "asset": "frontend/src/assets/pixel/enemies/840-masker-mask-cast.png",
-          "frames": 6,
-          "duration_ms": 960,
-          "mode": "once",
-          "sheet_size": [
-            240,
-            56
-          ],
-          "frame_size": [
-            40,
-            56
-          ]
         }
       },
       "animations": [
-        {
-          "action": "mask_cast",
-          "trigger": "가면 직선 탄 발사·자리 바꾸기 (windup/active/recover)",
-          "sheet": "maskerMaskCast",
-          "mode": "once",
-          "steps": [
-            {
-              "frame": 0,
-              "from_ms": 0,
-              "to_ms": 160,
-              "duration_ms": 160
-            },
-            {
-              "frame": 1,
-              "from_ms": 160,
-              "to_ms": 320,
-              "duration_ms": 160
-            },
-            {
-              "frame": 2,
-              "from_ms": 320,
-              "to_ms": 480,
-              "duration_ms": 160
-            },
-            {
-              "frame": 3,
-              "from_ms": 480,
-              "to_ms": 640,
-              "duration_ms": 160
-            },
-            {
-              "frame": 4,
-              "from_ms": 640,
-              "to_ms": 800,
-              "duration_ms": 160
-            },
-            {
-              "frame": 5,
-              "from_ms": 800,
-              "to_ms": 960,
-              "duration_ms": 160
-            }
-          ]
-        },
         {
           "action": "mask_dash",
           "trigger": "maskDashLeft > 0 && !maskDashWarnLeft",
@@ -3434,6 +3241,7 @@
           "frames": 6,
           "duration_ms": 960,
           "mode": "once",
+          "sideways": true,
           "sheet_size": [
             288,
             56
@@ -3658,7 +3466,7 @@
       "name": "도약 벼룩",
       "tier": "regular",
       "summary": "첫 착지점에 돌풍을 남긴 뒤 반동을 타고 플레이어를 향해 2차 추격 도약을 이어간다",
-      "animation_status": "partial_sheets",
+      "animation_status": "basic_sheet",
       "sheets": {
         "flea": {
           "asset": "frontend/src/assets/pixel/enemies/145-flea-sprite-animation.png",
@@ -3679,67 +3487,9 @@
             "관절이 바깥으로 짧게 펴집니다.",
             "뒷다리가 몸통 밑으로 접혀 들어옵니다."
           ]
-        },
-        "fleaDoubleLeap": {
-          "asset": "frontend/src/assets/pixel/enemies/843-flea-double-leap.png",
-          "frames": 6,
-          "duration_ms": 960,
-          "mode": "once",
-          "sheet_size": [
-            360,
-            72
-          ],
-          "frame_size": [
-            60,
-            72
-          ]
         }
       },
       "animations": [
-        {
-          "action": "double_leap",
-          "trigger": "웅크림 도약·착지 반동 2차 도약 (windup/leap/recover)",
-          "sheet": "fleaDoubleLeap",
-          "mode": "once",
-          "steps": [
-            {
-              "frame": 0,
-              "from_ms": 0,
-              "to_ms": 167,
-              "duration_ms": 167
-            },
-            {
-              "frame": 1,
-              "from_ms": 167,
-              "to_ms": 334,
-              "duration_ms": 167
-            },
-            {
-              "frame": 2,
-              "from_ms": 334,
-              "to_ms": 501,
-              "duration_ms": 167
-            },
-            {
-              "frame": 3,
-              "from_ms": 501,
-              "to_ms": 668,
-              "duration_ms": 167
-            },
-            {
-              "frame": 4,
-              "from_ms": 668,
-              "to_ms": 835,
-              "duration_ms": 167
-            },
-            {
-              "frame": 5,
-              "from_ms": 835,
-              "to_ms": 1000,
-              "duration_ms": 165
-            }
-          ]
-        },
         {
           "action": "leap_rise",
           "trigger": "leapArc > 0 (상승 폴백)",
@@ -4100,7 +3850,18 @@
       "code_motion": [
         "shooter"
       ],
-      "related_effects": []
+      "related_effects": [
+        {
+          "id": "860-galewing-wind-gust",
+          "name": "돌풍날개 · 바람 돌풍",
+          "asset_type": "effect",
+          "frames": 6,
+          "duration_ms": 480,
+          "mode": "loop",
+          "status": "가공 완료",
+          "connected": false
+        }
+      ]
     },
     {
       "id": "sculptor",
@@ -4153,6 +3914,7 @@
           "frames": 6,
           "duration_ms": 960,
           "mode": "once",
+          "sideways": true,
           "sheet_size": [
             336,
             52
@@ -4311,6 +4073,7 @@
           "frames": 6,
           "duration_ms": 960,
           "mode": "once",
+          "sideways": true,
           "sheet_size": [
             192,
             56
@@ -4565,6 +4328,7 @@
           "frames": 6,
           "duration_ms": 960,
           "mode": "once",
+          "sideways": true,
           "sheet_size": [
             240,
             52
@@ -4848,7 +4612,7 @@
       "name": "궤도 거머리",
       "tier": "regular",
       "summary": "소환체(XP 0), 선회 후 화살표 돌진",
-      "animation_status": "partial_sheets",
+      "animation_status": "basic_sheet",
       "sheets": {
         "leech": {
           "asset": "frontend/src/assets/pixel/enemies/148-leech-sprite-animation.png",
@@ -4869,67 +4633,9 @@
             "몸이 사선으로 펴지며 꼬리 정점을 오른쪽으로 옮깁니다.",
             "꼬리가 반대쪽으로 짧게 휘었다가 첫 프레임으로 이어집니다."
           ]
-        },
-        "leechOrbitLunge": {
-          "asset": "frontend/src/assets/pixel/enemies/848-leech-orbit-lunge.png",
-          "frames": 6,
-          "duration_ms": 960,
-          "mode": "once",
-          "sheet_size": [
-            192,
-            56
-          ],
-          "frame_size": [
-            32,
-            56
-          ]
         }
       },
       "animations": [
-        {
-          "action": "orbit_lunge",
-          "trigger": "몸 수축 예고·직선 돌진 (windup/lunge/recover)",
-          "sheet": "leechOrbitLunge",
-          "mode": "once",
-          "steps": [
-            {
-              "frame": 0,
-              "from_ms": 0,
-              "to_ms": 150,
-              "duration_ms": 150
-            },
-            {
-              "frame": 1,
-              "from_ms": 150,
-              "to_ms": 300,
-              "duration_ms": 150
-            },
-            {
-              "frame": 2,
-              "from_ms": 300,
-              "to_ms": 450,
-              "duration_ms": 150
-            },
-            {
-              "frame": 3,
-              "from_ms": 450,
-              "to_ms": 600,
-              "duration_ms": 150
-            },
-            {
-              "frame": 4,
-              "from_ms": 600,
-              "to_ms": 750,
-              "duration_ms": 150
-            },
-            {
-              "frame": 5,
-              "from_ms": 750,
-              "to_ms": 900,
-              "duration_ms": 150
-            }
-          ]
-        },
         {
           "action": "windup",
           "trigger": "phase=windup (폴백)",
@@ -5116,33 +4822,9 @@
       "name": "선봉 돌격장",
       "tier": "regular",
       "summary": "챕터 0 미니보스. 직선 예고 강돌진과 5갈래 부채꼴 사격을 번갈아 쓴다",
-      "animation_status": "static_only",
-      "sheets": {
-        "vanguard": {
-          "asset": "frontend/src/assets/pixel/enemies/856-vanguard-body.png",
-          "frames": 1,
-          "duration_ms": 0,
-          "mode": "static",
-          "sheet_size": [
-            48,
-            64
-          ],
-          "frame_size": [
-            48,
-            64
-          ]
-        }
-      },
-      "animations": [
-        {
-          "action": "static",
-          "trigger": "항상 (1프레임 정적 본체)",
-          "sheet": "vanguard",
-          "mode": "hold",
-          "frame": 0,
-          "note": "선봉 돌격장 (미니보스/정예 본체 시트)"
-        }
-      ],
+      "animation_status": "procedural_only",
+      "sheets": {},
+      "animations": [],
       "code_motion": [],
       "related_effects": []
     },
@@ -5521,6 +5203,7 @@
           "frames": 4,
           "duration_ms": 640,
           "mode": "once",
+          "sideways": true,
           "sheet_size": [
             128,
             40
@@ -5919,7 +5602,7 @@
       "name": "꽂힌 사브르",
       "tier": "part",
       "summary": "",
-      "animation_status": "basic_sheet",
+      "animation_status": "static_only",
       "sheets": {
         "sabreBlade": {
           "asset": "frontend/src/assets/pixel/enemies/711-sabre-blade.png",
@@ -5934,38 +5617,9 @@
             32,
             42
           ]
-        },
-        "sabreBladeVibrate": {
-          "asset": "frontend/src/assets/pixel/enemies/818-sabre-blade-vibrate.png",
-          "frames": 4,
-          "duration_ms": 600,
-          "mode": "loop",
-          "sheet_size": [
-            128,
-            42
-          ],
-          "frame_size": [
-            32,
-            42
-          ]
         }
       },
       "animations": [
-        {
-          "action": "vibrate",
-          "trigger": "지면 꽂힘·공명 진동 (상시 순환)",
-          "sheet": "sabreBladeVibrate",
-          "mode": "loop",
-          "sequence": [
-            0,
-            1,
-            2,
-            3
-          ],
-          "frame_ms": 160,
-          "cycle_ms": 640,
-          "note": "4프레임 640ms 순환"
-        },
         {
           "action": "static",
           "trigger": "폴백 (1프레임 정적)",

@@ -42,9 +42,7 @@ function evenSteps(frames, totalMs) {
 
 const MONSTER_EXTRA_SHEETS = {
   // Regular monsters
-  spinner: ['spinnerOrbitSlash'],
   charger: ['chargerChargeDash'],
-  stalker: ['stalkerSprintLunge'],
   bomber: ['bomberFuseSwell'],
   spitter: ['spitterShotFire'],
   splitter: ['splitterCrystalHop'],
@@ -61,15 +59,11 @@ const MONSTER_EXTRA_SHEETS = {
   seeder: ['seederSeedScatter'],
   knotstump: ['knotstumpExposed', 'knotstumpRootBurst'],
   brood: ['broodEggLay'],
-  shellback: ['shellbackShellRam'],
-  banner: ['bannerRallyWave'],
   magnet: ['magnetSlam', 'magnetPullSlam'],
   skeleton: ['skeletonCollapse', 'skeletonBoneRing'],
   bell: ['bellRingShockwave'],
-  masker: ['maskerMaskCast'],
   herald: ['heraldHornCall'],
   lantern: ['lanternOpenPulse'],
-  flea: ['fleaDoubleLeap'],
   hound: ['houndBleedBite'],
   galewing: ['galewingFlyLoop', 'galewingCrosswindSlash'],
   sculptor: ['sculptorWalk', 'sculptorPillarPush'],
@@ -77,14 +71,12 @@ const MONSTER_EXTRA_SHEETS = {
   mender: ['menderSutureHeal'],
   shotbug: ['shotbugShardBlast'],
   railCrawler: ['railCrawlerCrawlLoop', 'railCrawlerRailDashCoil'],
-  leech: ['leechOrbitLunge'],
   chick: ['chickDiveSwoop'],
 
   // Parts / summons
   stake: ['stakePulse'],
   sapling: ['saplingVineShot'],
   rootlet: ['rootletPulse'],
-  sabreBlade: ['sabreBladeVibrate'],
   marshalGate: ['marshalGateSlam'],
   rubbleWall: ['rubbleWallDrop'],
 };
@@ -111,7 +103,6 @@ const PART_IDS = new Set([
 
 const MONSTER_ANIMATIONS = {
   spinner: [
-    loopAnim('orbit_slash', '회전 검 궤도 가속 (공격/가속 순환)', 'spinnerOrbitSlash', LOOP_6_SEQ, 120, '6프레임 720ms 순환'),
     loopAnim('walk', '이동 중 (isWalking)', 'spinner', WALK_SEQ, 140),
     holdAnim('idle', '정지 대기', 'spinner', 1),
   ],
@@ -124,7 +115,6 @@ const MONSTER_ANIMATIONS = {
     holdAnim('idle', '정지 대기', 'charger', 2),
   ],
   stalker: [
-    loopAnim('sprint_lunge', '가속 질주·덮치기 (phase=hunt && 속도 > 160)', 'stalkerSprintLunge', LOOP_6_SEQ, 120, '6프레임 720ms 순환'),
     loopAnim('sprint', 'phase=hunt && 속도 > 160 (폴백)', 'stalker', WALK_SEQ, 80),
     loopAnim('walk_or_idle', '기본 이동·대기', 'stalker', WALK_SEQ, 110),
   ],
@@ -167,13 +157,29 @@ const MONSTER_ANIMATIONS = {
   ],
   pendulum: [
     loopAnim('walk', '이동 중 (isWalking)', 'pendulumWalk', LOOP_6_SEQ, 120, '6프레임 720ms 순환'),
-    timelineAnim('axe_sweep', '도끼 휘두르기 몸동작 (windup/active/recover)', 'pendulumAxeSweep', 'once', evenSteps(6, 1800)),
-    holdAnim('attack', 'phase=active (drawVariants 시트 전환 폴백)', 'pendulumAttack', 0, '1프레임 정적'),
-    holdAnim('idle', '기본 상태', 'pendulum', 0, '1프레임 정적 + 코드 모션'),
+    timelineAnim('axe_sweep', '도끼 휘두르기 몸동작 (windup/active/recover)', 'pendulumAxeSweep', 'once', [
+      { frame: 0, from_ms: 0, to_ms: 180, duration_ms: 180 },
+      { frame: 1, from_ms: 180, to_ms: 300, duration_ms: 120 },
+      { frame: 2, from_ms: 300, to_ms: 575, duration_ms: 275 },
+      { frame: 3, from_ms: 575, to_ms: 850, duration_ms: 275 },
+      { frame: 4, from_ms: 850, to_ms: 1110, duration_ms: 260 },
+      { frame: 5, from_ms: 1110, to_ms: 1800, duration_ms: 690 },
+    ]),
+    holdAnim('idle', '기본 상태', 'pendulumAxeSweep', 5, '손에 859-pendulum-axe-burning을 겹쳐 그림'),
   ],
   clockhand: [
     loopAnim('walk', '태엽 걸음 이동 중 (isWalking)', 'clockhandWalk', LOOP_6_SEQ, 120, '6프레임 720ms 순환'),
-    timelineAnim('tick_slash', '태엽 감기·3박자 째깍 절단 (windup/active/recover)', 'clockhandTickSlash', 'once', evenSteps(6, 1200)),
+    timelineAnim('tick_slash', '태엽 감기·3박자 째깍 절단 (windup/active/recover)', 'clockhandTickSlash', 'once', [
+      { frame: 0, from_ms: 0, to_ms: 180, duration_ms: 180 },
+      { frame: 1, from_ms: 180, to_ms: 800, duration_ms: 620 },
+      { frame: 2, from_ms: 800, to_ms: 902, duration_ms: 102 },
+      { frame: 3, from_ms: 902, to_ms: 1140, duration_ms: 238 },
+      { frame: 2, from_ms: 1140, to_ms: 1266, duration_ms: 126 },
+      { frame: 4, from_ms: 1266, to_ms: 1560, duration_ms: 294 },
+      { frame: 2, from_ms: 1560, to_ms: 1704, duration_ms: 144 },
+      { frame: 3, from_ms: 1704, to_ms: 2040, duration_ms: 336 },
+      { frame: 4, from_ms: 2040, to_ms: 2490, duration_ms: 450 },
+    ], '휘두르기 3회(340/420/480ms)마다 프레임 2(젖힘)→타격(3·4·3) 재생, 던지기 예고 동안 프레임 4 유지. 광분 시 휘두르기 구간은 0.7배'),
     holdAnim('attack', 'phase=active (drawVariants 시트 전환 폴백)', 'clockhandAttack', 0, '1프레임 정적'),
     holdAnim('idle', '기본 상태', 'clockhand', 0, '1프레임 정적 + 코드 모션'),
   ],
@@ -183,7 +189,14 @@ const MONSTER_ANIMATIONS = {
     holdAnim('static', '정지 대기 (1프레임 정적)', 'bellows', 0, '코드 모션(windup 팽창 + 사격 반동) 병행'),
   ],
   roller: [
-    timelineAnim('wheel_launch', '바퀴 가속 굴리기·반동 (windup/active/recover)', 'rollerWheelLaunch', 'once', evenSteps(6, 960)),
+    timelineAnim('wheel_launch', '바퀴 가속 굴리기·반동 (windup/active/recover)', 'rollerWheelLaunch', 'once', [
+      { frame: 0, from_ms: 0, to_ms: 400, duration_ms: 400 },
+      { frame: 1, from_ms: 400, to_ms: 560, duration_ms: 160 },
+      { frame: 2, from_ms: 560, to_ms: 700, duration_ms: 140 },
+      { frame: 3, from_ms: 700, to_ms: 810, duration_ms: 110 },
+      { frame: 4, from_ms: 810, to_ms: 930, duration_ms: 120 },
+      { frame: 5, from_ms: 930, to_ms: 1100, duration_ms: 170 },
+    ]),
     loopAnim('roll', '이동 중 (isWalking)', 'roller', [0, 1, 0, 2], 150),
     holdAnim('idle', '정지 대기', 'roller', 0),
   ],
@@ -231,14 +244,12 @@ const MONSTER_ANIMATIONS = {
     loopAnim('idle', '정지 대기', 'brood', [0, 1], 480),
   ],
   shellback: [
-    timelineAnim('shell_ram', '방패 웅크림·몸통 돌진 충격 (windup/active/recover)', 'shellbackShellRam', 'once', evenSteps(6, 1000)),
     holdAnim('windup_or_recover', 'phase=windup 또는 recover (폴백)', 'shellback', 1),
     loopAnim('spin_active', 'phase=active (폴백)', 'shellback', [0, 2], 70),
     loopAnim('walk', '이동 중 (isWalking)', 'shellback', WALK_SEQ, 120),
     holdAnim('idle', '정지 대기', 'shellback', 1),
   ],
   banner: [
-    timelineAnim('rally_wave', '깃발 높이 흔들기·버프 고무 (windup/active/recover)', 'bannerRallyWave', 'once', evenSteps(6, 960)),
     loopAnim('walk', '이동 중 (isWalking)', 'banner', WALK_SEQ, 150),
     loopAnim('idle', '정지 대기', 'banner', [1, 2], 480),
   ],
@@ -276,7 +287,6 @@ const MONSTER_ANIMATIONS = {
     loopAnim('idle', '정지 대기', 'bell', WALK_SEQ, 260),
   ],
   masker: [
-    timelineAnim('mask_cast', '가면 직선 탄 발사·자리 바꾸기 (windup/active/recover)', 'maskerMaskCast', 'once', evenSteps(6, 960)),
     loopAnim('mask_dash', 'maskDashLeft > 0 && !maskDashWarnLeft', 'masker', [0, 2], 90),
     loopAnim('walk', 'phase=hunt && isWalking', 'masker', WALK_SEQ, 130),
     holdAnim('idle', '정지 대기', 'masker', 1),
@@ -296,7 +306,6 @@ const MONSTER_ANIMATIONS = {
     holdAnim('closed', '기본 닫힘 대기·이동', 'lantern', 0),
   ],
   flea: [
-    timelineAnim('double_leap', '웅크림 도약·착지 반동 2차 도약 (windup/leap/recover)', 'fleaDoubleLeap', 'once', evenSteps(6, 1000)),
     holdAnim('leap_rise', 'leapArc > 0 (상승 폴백)', 'flea', 1),
     holdAnim('leap_fall', 'leapArc > 0 (하강 폴백)', 'flea', 2),
     timelineAnim('windup', 'phase=windup (폴백)', 'flea', 'once', [
@@ -364,7 +373,6 @@ const MONSTER_ANIMATIONS = {
     holdAnim('static', '정지 대기 (1프레임 정적)', 'railCrawler', 0, '코드 모션(coil/shaker/dash dust) 병행'),
   ],
   leech: [
-    timelineAnim('orbit_lunge', '몸 수축 예고·직선 돌진 (windup/lunge/recover)', 'leechOrbitLunge', 'once', evenSteps(6, 900)),
     holdAnim('windup', 'phase=windup (폴백)', 'leech', 0),
     holdAnim('lunge', 'phase=lunge (폴백)', 'leech', 1),
     holdAnim('recover', 'phase=recover (0~200ms, 폴백)', 'leech', 2),
@@ -378,9 +386,7 @@ const MONSTER_ANIMATIONS = {
     holdAnim('lunge', 'phase=lunge (폴백)', 'chick', 1),
     loopAnim('flap', '기본 대기·이동', 'chick', WALK_SEQ, 100),
   ],
-  vanguard: [
-    holdAnim('static', '항상 (1프레임 정적 본체)', 'vanguard', 0, '선봉 돌격장 (미니보스/정예 본체 시트)'),
-  ],
+  vanguard: [],
 
   // ===== PARTS / SUMMONS (17) =====
   egg: [
@@ -441,7 +447,6 @@ const MONSTER_ANIMATIONS = {
     loopAnim('wave', '항상 (깃발 펄럭임)', 'bannerFlag', WALK_SEQ, 160),
   ],
   sabreBlade: [
-    loopAnim('vibrate', '지면 꽂힘·공명 진동 (상시 순환)', 'sabreBladeVibrate', LOOP_4_SEQ, 160, '4프레임 640ms 순환'),
     holdAnim('static', '폴백 (1프레임 정적)', 'sabreBlade', 0),
   ],
   marshalGate: [

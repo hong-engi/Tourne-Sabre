@@ -59,19 +59,11 @@ const CHARACTER_EXTRA_SHEETS = {
   swordsaint: ['swordsaintCastThrust', 'swordsaintFanSlam', 'swordsaintRainbowDash'],
   forge: ['forgeCoreCannon', 'forgeSteamCharge', 'forgeCoreVent'],
   rootcrown: ['rootcrownExposed', 'rootcrownRootCast', 'rootcrownSeedSpawn'],
-  gatekeeper: [
-    'gatekeeperMace',
-    'gatekeeperB',
-    'gatekeeperBMace',
-    'gatekeeperMaceSlam',
-    'gatekeeperShieldRush',
-    'gatekeeperBMaceSlam',
-    'gatekeeperBShieldRush',
-  ],
-  maestro: ['maestroConduct', 'maestroEncore'],
-  stormray: ['stormrayFlyLoop', 'stormrayGlideFeathers', 'stormrayDiveSlam'],
-  crab: ['crabClawSweep', 'crabChargeSlam', 'crabShellSuture'],
-  centipede: ['centipedePlateSlam', 'centipedeGlassSpit', 'centipedeRailCoil'],
+  gatekeeper: ['gatekeeperMace', 'gatekeeperB', 'gatekeeperBMace'],
+  maestro: ['maestroEncore'],
+  stormray: ['stormrayFlyLoop', 'stormrayGlideFeathers'],
+  crab: ['crabClawSweep', 'crabShellSuture'],
+  centipede: ['centipedeGlassSpit', 'centipedeRailCoil'],
 
   // Elites
   duelist: ['duelistWalk', 'duelistSlash', 'duelistDash', 'duelistWave'],
@@ -82,7 +74,7 @@ const CHARACTER_EXTRA_SHEETS = {
   scrapper: ['scrapperWalk', 'scrapperCannonFire'],
   gardener: ['gardenerWalk', 'gardenerThornCast'],
   bogroot: ['bogrootRootPath', 'bogrootBogSpread'],
-  clockJudge: ['clockJudgeWalk', 'clockJudgeThrust', 'clockJudgeShockwave'],
+  clockJudge: ['clockJudgeWalk', 'clockJudgeWalkSide', 'clockJudgeThrust', 'clockJudgeShockwave'],
   valveKnight: ['valveKnightWalk', 'valveKnightSteamVent'],
   scrapCaptain: ['scrapCaptainWalk', 'scrapCaptainMortarBarrage', 'scrapCaptainMaceSmash'],
   sabreSentinel: ['sabreSentinelWalk', 'sabreSentinelBlinkSlash'],
@@ -93,7 +85,6 @@ const CHARACTER_EXTRA_SHEETS = {
   gateMarshal: ['gateMarshalMace', 'gateMarshalGateSummon'],
   echoDrummer: ['echoDrummerWalk', 'echoDrummerDoubleBeat'],
   galeHunter: ['galeHunterArcGlide'],
-  windCaller: ['windCallerWalk', 'windCallerVortexBurst'],
   mortarHermit: ['mortarHermitWalk', 'mortarHermitRicochetFire'],
   rubbleGuard: ['rubbleGuardWalk', 'rubbleGuardBoulderRoll'],
   railRavager: ['railRavagerLCharge'],
@@ -131,10 +122,6 @@ const BOSS_ELITE_ANIMATIONS = {
   ],
 
   gatekeeper: [
-    timelineAnim('mace_slam', '철퇴 내려찍기 (쌍둥이 A)', 'gatekeeperMaceSlam', 'once', evenSteps(6, 1500)),
-    timelineAnim('shield_rush', '방패 돌진·수호 (쌍둥이 A)', 'gatekeeperShieldRush', 'once', evenSteps(4, 1000)),
-    timelineAnim('mace_slam_b', '철퇴 내려찍기 (쌍둥이 B)', 'gatekeeperBMaceSlam', 'once', evenSteps(6, 1500)),
-    timelineAnim('shield_rush_b', '방패 돌진·수호 (쌍둥이 B)', 'gatekeeperBShieldRush', 'once', evenSteps(4, 1000)),
     holdAnim('mace_windup', '비격노·비호위·pattern=0, phase=windup (폴백)', 'gatekeeperMace', 0, '쌍둥이 B는 gatekeeperBMace 사용'),
     holdAnim('mace_recover', '비격노·비호위·pattern=0, phase=recover (bodyActionAt 후 0~260ms, 폴백)', 'gatekeeperMace', 1, '쌍둥이 B는 gatekeeperBMace 사용'),
     loopAnim('walk', 'phase=hunt && 속도 > 8 (drawVariants 폴백)', 'gatekeeper', WALK_SEQ, 140, '쌍둥이 B는 gatekeeperB 사용'),
@@ -142,7 +129,6 @@ const BOSS_ELITE_ANIMATIONS = {
   ],
 
   maestro: [
-    timelineAnim('conduct', '지휘·메아리 북 시전 (windup/active/recover)', 'maestroConduct', 'once', evenSteps(6, 1400)),
     timelineAnim('encore', '막간 환영·음표 사격 (windup/active/recover)', 'maestroEncore', 'once', evenSteps(4, 960)),
     holdAnim('action_impact', 'bodyActionAt 이후 0~260ms (폴백)', 'maestro', 2),
     holdAnim('windup', 'phase=windup (폴백)', 'maestro', 1),
@@ -152,7 +138,6 @@ const BOSS_ELITE_ANIMATIONS = {
   stormray: [
     loopAnim('fly_loop', '비행·이동 중 (isWalking)', 'stormrayFlyLoop', LOOP_6_SEQ, 140, '6프레임 840ms 순환'),
     timelineAnim('glide_feathers', '폭풍 활공·깃칼 사격 (phase=glide/windup)', 'stormrayGlideFeathers', 'once', evenSteps(6, 1400)),
-    timelineAnim('dive_slam', '도약 낙하 내려찍기 (phase=leapUp/dive/recover)', 'stormrayDiveSlam', 'once', evenSteps(6, 1500)),
     holdAnim('glide', 'phase=glide (폴백)', 'stormray', 2),
     timelineAnim('action_burst', 'bodyActionAt 이후 0~300ms (폴백)', 'stormray', 'once', [
       { frame: 0, from_ms: 0, to_ms: 100, duration_ms: 100 },
@@ -166,7 +151,6 @@ const BOSS_ELITE_ANIMATIONS = {
 
   crab: [
     timelineAnim('claw_sweep', '집게 3연속 쓸기 (windup/active/recover)', 'crabClawSweep', 'once', evenSteps(6, 1600)),
-    timelineAnim('charge_slam', '집게 돌진·내려찍기 (phase=charge/recover)', 'crabChargeSlam', 'once', evenSteps(6, 1500)),
     loopAnim('shell_suture', '갑각 봉합 (수리/방어 지속)', 'crabShellSuture', LOOP_4_SEQ, 200, '4프레임 800ms 순환'),
     holdAnim('windup', 'phase=windup (폴백)', 'crab', 1),
     loopAnim('charge', 'phase=charge (폴백)', 'crab', WALK_SEQ, 120),
@@ -175,7 +159,6 @@ const BOSS_ELITE_ANIMATIONS = {
   ],
 
   centipede: [
-    timelineAnim('plate_slam', '강판 교차 내려치기 (windup/active/recover)', 'centipedePlateSlam', 'once', evenSteps(6, 1400)),
     timelineAnim('glass_spit', '유리 산탄 발사 (windup/active/recover)', 'centipedeGlassSpit', 'once', evenSteps(4, 880)),
     timelineAnim('rail_coil', '철로 질주·웅크림 (phase=run/coil)', 'centipedeRailCoil', 'once', evenSteps(4, 1000)),
     holdAnim('run', 'phase=run (폴백)', 'centipede', 2),
@@ -271,7 +254,8 @@ const BOSS_ELITE_ANIMATIONS = {
   ],
 
   clockJudge: [
-    loopAnim('walk', '이동 중 (isWalking, 비공격)', 'clockJudgeWalk', [0, 1, 2, 3, 4, 5], 150, '6프레임 900ms 순환'),
+    loopAnim('walk_side', '옆으로 이동 중 (isWalking, walkHeading.side, 이동 방향으로 반전)', 'clockJudgeWalkSide', [0, 1, 2, 3, 4, 5], 260, '6프레임 1560ms 순환'),
+    loopAnim('walk', '위아래로 이동 중 (isWalking, 비공격)', 'clockJudgeWalk', [0, 1, 2, 3, 4, 5], 260, '6프레임 1560ms 순환'),
     holdAnim('idle', '정지 대기 (비공격)', 'clockJudgeWalk', 2),
     timelineAnim('thrust', '분침 찌르기 (windup: pattern=0, active/recover: pattern=1)', 'clockJudgeThrust', 'once', [
       { frame: 0, phase: 'windup', from_ms: 0, to_ms: 130, duration_ms: 130 },
@@ -384,8 +368,6 @@ const BOSS_ELITE_ANIMATIONS = {
   ],
 
   windCaller: [
-    loopAnim('walk', '부유 이동 중 (isWalking)', 'windCallerWalk', LOOP_6_SEQ, 120, '6프레임 720ms 순환'),
-    timelineAnim('vortex_burst', '소용돌이 호출·깃칼 방사 (windup/active/recover)', 'windCallerVortexBurst', 'once', evenSteps(6, 1200)),
     timelineAnim('cast', 'phase=recover && bodyActionAt 후 0~300ms (폴백)', 'windCaller', 'once', [
       { frame: 1, from_ms: 0, to_ms: 150, duration_ms: 150 },
       { frame: 2, from_ms: 150, to_ms: 300, duration_ms: 150 },

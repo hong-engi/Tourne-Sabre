@@ -5,12 +5,12 @@
     "frontend/src/effectArt.js"
   ],
   "summary": {
-    "total": 100,
-    "connected": 96,
+    "total": 106,
+    "connected": 97,
     "by_asset_type": {
-      "effect": 84,
+      "effect": 89,
       "projectile": 6,
-      "weapon": 10
+      "weapon": 11
     }
   },
   "effects": [
@@ -1971,8 +1971,8 @@
       "name": "진자 처형인 · 휘두르는 도끼",
       "asset_type": "weapon",
       "priority": "B",
-      "status": "게임 연결 완료 · 빌드 확인",
-      "connected": true,
+      "status": "859-pendulum-axe-burning으로 교체",
+      "connected": false,
       "runtime_key": "pendulum",
       "asset": "frontend/src/assets/pixel/weapons/355-pendulum-axe.png",
       "frames": 1,
@@ -3518,6 +3518,229 @@
       ],
       "owners": [
         "clockJudge"
+      ]
+    },
+    {
+      "id": "859-pendulum-axe-burning",
+      "name": "진자 파수병 · 불타는 도끼",
+      "asset_type": "weapon",
+      "priority": "A",
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": true,
+      "runtime_key": "pendulum",
+      "asset": "frontend/src/assets/pixel/weapons/859-pendulum-axe-burning.png",
+      "frames": 4,
+      "mode": "loop",
+      "duration_ms": 400,
+      "frame_ms": 100,
+      "frame_size": [
+        48,
+        112
+      ],
+      "sheet_size": [
+        192,
+        112
+      ],
+      "frames_description": [
+        "불꽃 낮음. 날 끝을 따라 흰 금빛 심이 빛나고, 날 위쪽과 바깥쪽에 짧은 불꽃 혀 세 갈래가 붙어 있음.",
+        "불꽃 오름. 가운데 불꽃 혀가 위로 길어지고 날 안쪽의 주황색 잔불이 날 끝 쪽으로 옮겨 감.",
+        "불꽃 최고. 불꽃이 가장 크게 타올라 끝이 두 갈래로 갈라지고 작은 불티 두세 개가 위로 떨어져 나감.",
+        "불꽃 가라앉음. 긴 혀가 끊겨 짧아지고 아래쪽에서 새 혀가 돋아 1번으로 자연스럽게 이어짐."
+      ],
+      "sources": [
+        "frontend/src/enemyWeaponArt.js · pendulum",
+        "frontend/src/drawHazards.js · drawPendulumAxe",
+        "backend/src/game/bestiary.js · pendulum"
+      ],
+      "owners": [
+        "pendulum"
+      ]
+    },
+    {
+      "id": "860-galewing-wind-gust",
+      "name": "돌풍날개 · 바람 돌풍",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "가공 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 6,
+      "mode": "loop",
+      "duration_ms": 480,
+      "frame_ms": 80,
+      "frame_size": [
+        96,
+        64
+      ],
+      "sheet_size": [
+        576,
+        64
+      ],
+      "frames_description": [
+        "돌풍 발현. 왼쪽에서 짧은 청록·흰빛 바람 띠 두 줄기가 모여 오른쪽으로 뻗기 시작하고, 작은 소용돌이 조각이 생김.",
+        "돌풍 가속. 주 바람 띠가 셀 중앙까지 길어지며 상하로 보조 기류가 갈라지고, 작은 바람 파편이 앞쪽으로 튀어나감.",
+        "돌풍 최고조. 세 갈래의 굵고 날카로운 바람 띠가 오른쪽 끝 가까이까지 시원하게 뻗고, 중앙에 작은 회전 소용돌이 고리가 선명하게 감김.",
+        "돌풍 확산. 앞쪽 바람 끝이 휘어지며 갈라지고, 뒤쪽에서 새 바람 띠가 밀고 들어와 끊김 없는 흐름을 유지함.",
+        "돌풍 유지·후류. 큰 소용돌이가 오른쪽으로 밀려나며 가늘어지고, 왼쪽 발생원에서 다음 주기의 바람 심이 밝아짐.",
+        "돌풍 순환. 오른쪽 끝의 잔여 기류가 작은 공기 점으로 흩어지고, 왼쪽의 새 바람 띠가 1번 프레임 위치로 자연스럽게 이어짐."
+      ],
+      "sources": [
+        "backend/src/game/bestiary.js · galewing",
+        "frontend/src/drawHazards.js · galewing",
+        "ENEMY_NOTES.json · galewing"
+      ],
+      "owners": [
+        "galewing"
+      ]
+    },
+    {
+      "id": "862-valve-knight-steam-burst",
+      "name": "밸브 기사 · 원형 증기 폭발",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 6,
+      "mode": "once",
+      "duration_ms": 480,
+      "frame_ms": 80,
+      "frame_size": [
+        96,
+        96
+      ],
+      "sheet_size": [
+        288,
+        192
+      ],
+      "frames_description": [
+        "압력 분출 시작. 정중앙에서 작은 주황빛 열기 심과 하얀 원형 증기 핵이 360도로 튀어나옴.",
+        "급속 팽창. 둥근 증기 고리가 커지며 사방으로 6~8갈래의 짧은 증기 분출 기둥이 뻗어 나감.",
+        "폭발 최고조. 원형 증기 구름이 셀 안쪽 최대 반경(여백 2px 안쪽)까지 균등하게 부풀어 오르고, 안쪽 고리가 밝은 흰색으로 팽창함.",
+        "외곽 확산. 중심의 열기 심이 사라지고 중앙이 옅어지며, 두꺼운 원형 증기 구름 띠가 바깥쪽에서 뭉게뭉게 피어오름.",
+        "구름 분리. 원형 증기 띠가 둥글게 배치된 여러 개의 작은 흰·회색 증기 뭉치로 갈라지며 흩어짐.",
+        "완전 소멸 직전. 외곽에 작은 회색 증기 조각 몇 점만 둥글게 남아 사라지기 직전 상태."
+      ],
+      "sources": [
+        "backend/src/game/bestiary.js · valveKnight",
+        "frontend/src/drawHazards.js · valveKnight",
+        "ENEMY_NOTES.json · valveKnight"
+      ],
+      "owners": [
+        "valveKnight"
+      ]
+    },
+    {
+      "id": "863-lava-puddle-pool",
+      "name": "공용 · 용암 웅덩이 원형 바닥 이펙트",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "가공 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 4,
+      "mode": "loop",
+      "duration_ms": 480,
+      "frame_ms": 120,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        256,
+        64
+      ],
+      "frames_description": [
+        "기본 끓음. 원형 용암 웅덩이 중앙과 좌측에 밝은 노란 열기 줄기가 흐르고, 작은 용암 거품 하나가 부풀기 시작함.",
+        "거품 팽창. 좌측 거품이 밝은 노란빛으로 크게 부풀고, 우측 아래에서 새 주황빛 균열이 열리며 미세한 불티 한두 점이 뜸.",
+        "거품 터짐. 좌측 거품이 터져 둥근 밝은 파문을 만들고, 중앙의 검은 돌 껍질 사이로 뜨거운 용암 줄기가 번쩍임.",
+        "파문 가라앉음. 터진 파문이 주황빛으로 가라앉고 우측 거품이 작아지며 1번 프레임의 흐름으로 매끄럽게 이어짐."
+      ],
+      "sources": [
+        "backend/src/game/bestiary.js · scrapper",
+        "backend/src/game/bestiary.js · smith",
+        "frontend/src/drawHazards.js · lavaPuddle",
+        "ENEMY_NOTES.json · scrapper"
+      ],
+      "owners": [
+        "scrapper",
+        "smith"
+      ]
+    },
+    {
+      "id": "864-knotstump-root-tether",
+      "name": "뿌리목 · 뿌리 연결 줄기",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "가공 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 4,
+      "mode": "loop",
+      "duration_ms": 640,
+      "frame_ms": 160,
+      "frame_size": [
+        64,
+        24
+      ],
+      "sheet_size": [
+        256,
+        24
+      ],
+      "frames_description": [
+        "기본 꼬임. 굵은 갈색 뿌리 두 가닥이 중앙에서 완만하게 엇갈리고, 이끼와 작은 잎이 차분히 붙어 있음.",
+        "왼쪽 맥동. 왼쪽에서 오른쪽으로 수액이 흐르듯 뿌리 왼쪽 구간이 1px 미세하게 부풀고 초록 이끼 하이라이트가 살짝 이동함.",
+        "중앙 꿈틀. 중앙 꼬임 부위가 위아래로 1px 꿈틀거리며 밝은 연두빛 맥동이 가운데로 옮겨 감.",
+        "오른쪽 맥동·복귀. 맥동이 오른쪽 끝으로 빠져나가며 잔뿌리가 제자리로 돌아와 1번 프레임과 매끄럽게 이어짐."
+      ],
+      "sources": [
+        "backend/src/game/bestiary.js · knotstump",
+        "frontend/src/drawHazards.js · knotstump",
+        "ENEMY_NOTES.json · knotstump"
+      ],
+      "owners": [
+        "knotstump"
+      ]
+    },
+    {
+      "id": "871-clockhand-carve-flame",
+      "name": "태엽 시침병 · 시침 끝 검흔 새김 불꽃",
+      "asset_type": "effect",
+      "priority": "B",
+      "status": "게임 적용 완료(화면 검증 전)",
+      "connected": true,
+      "runtime_key": "clockCarveFlame",
+      "asset": "frontend/src/assets/pixel/effects/871-clockhand-carve-flame.png",
+      "frames": 5,
+      "mode": "once",
+      "duration_ms": 300,
+      "frame_ms": 60,
+      "frame_size": [
+        48,
+        48
+      ],
+      "sheet_size": [
+        240,
+        48
+      ],
+      "frames_description": [
+        "점화. 중앙 기준점에 작고 밝은 금백색 불꽃 머리가 맺히고, 뒤쪽(위)으로 짧은 꼬리가 생김.",
+        "새김 시작. 불꽃 머리가 커지고 꼬리가 위쪽으로 휘어 길어짐. 심은 금색, 바깥은 주황, 가장자리는 검붉은 색.",
+        "새김 최대. 가장 크고 밝은 불꽃. 꼬리가 길게 위로 휘어진 한 가닥 호를 이루고 끝이 뾰족하게 가늘어짐.",
+        "사그라듦 1. 불꽃 머리가 작아지고 꼬리가 짧아지며 금색 심이 줄고 주황·검붉은 색이 늘어남.",
+        "사그라듦 2. 작은 검붉은·주황 잔불 한 덩이만 남고 깔끔하게 꺼짐."
+      ],
+      "sources": [
+        "frontend/src/drawVariants.js · drawClockCarve",
+        "backend/src/game/bestiary.js · clockhand (throwScarArc 108°, spinMs 90)",
+        "backend/src/game/enemyHazardsShots.js · carve"
+      ],
+      "owners": [
+        "clockhand"
       ]
     }
   ]

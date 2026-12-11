@@ -14,8 +14,9 @@
     "bosses": 8,
     "elites": 24,
     "by_animation_status": {
-      "multi_sheets": 25,
-      "partial_sheets": 7
+      "multi_sheets": 22,
+      "partial_sheets": 9,
+      "basic_sheet": 1
     }
   },
   "characters": [
@@ -51,6 +52,7 @@
           "frames": 6,
           "duration_ms": 960,
           "mode": "once",
+          "sideways": true,
           "sheet_size": [
             624,
             72
@@ -79,6 +81,7 @@
           "frames": 4,
           "duration_ms": 640,
           "mode": "once",
+          "sideways": true,
           "sheet_size": [
             416,
             72
@@ -1002,7 +1005,7 @@
       "name": "쌍둥이 수문장",
       "tier": "boss",
       "summary": "가까운 수문장이 방패와 끌림을 맡고, 먼 쪽은 내려찍기와 감옥 말뚝을 쓴다. 첫 사망 때 균열 핵을 부수면 부활을 막을 수 있다.",
-      "animation_status": "multi_sheets",
+      "animation_status": "partial_sheets",
       "sheets": {
         "gatekeeper": {
           "asset": "frontend/src/assets/pixel/enemies/168-gatekeeper-sprite-animation.png",
@@ -1081,217 +1084,9 @@
             "철퇴를 어깨 위로 높이 든 예고 자세(푸른 술, 방패 유지).",
             "철퇴를 바닥에 내리찍은 직후 상체를 숙인 자세."
           ]
-        },
-        "gatekeeperMaceSlam": {
-          "asset": "frontend/src/assets/pixel/enemies/751-gatekeeper-mace-slam.png",
-          "frames": 6,
-          "duration_ms": 960,
-          "mode": "once",
-          "sheet_size": [
-            360,
-            64
-          ],
-          "frame_size": [
-            60,
-            64
-          ]
-        },
-        "gatekeeperShieldRush": {
-          "asset": "frontend/src/assets/pixel/enemies/752-gatekeeper-shield-rush.png",
-          "frames": 4,
-          "duration_ms": 640,
-          "mode": "once",
-          "sheet_size": [
-            240,
-            64
-          ],
-          "frame_size": [
-            60,
-            64
-          ]
-        },
-        "gatekeeperBMaceSlam": {
-          "asset": "frontend/src/assets/pixel/enemies/753-gatekeeper-b-mace-slam.png",
-          "frames": 6,
-          "duration_ms": 960,
-          "mode": "once",
-          "sheet_size": [
-            360,
-            64
-          ],
-          "frame_size": [
-            60,
-            64
-          ]
-        },
-        "gatekeeperBShieldRush": {
-          "asset": "frontend/src/assets/pixel/enemies/754-gatekeeper-b-shield-rush.png",
-          "frames": 4,
-          "duration_ms": 640,
-          "mode": "once",
-          "sheet_size": [
-            240,
-            64
-          ],
-          "frame_size": [
-            60,
-            64
-          ]
         }
       },
       "animations": [
-        {
-          "action": "mace_slam",
-          "trigger": "철퇴 내려찍기 (쌍둥이 A)",
-          "sheet": "gatekeeperMaceSlam",
-          "mode": "once",
-          "steps": [
-            {
-              "frame": 0,
-              "from_ms": 0,
-              "to_ms": 250,
-              "duration_ms": 250
-            },
-            {
-              "frame": 1,
-              "from_ms": 250,
-              "to_ms": 500,
-              "duration_ms": 250
-            },
-            {
-              "frame": 2,
-              "from_ms": 500,
-              "to_ms": 750,
-              "duration_ms": 250
-            },
-            {
-              "frame": 3,
-              "from_ms": 750,
-              "to_ms": 1000,
-              "duration_ms": 250
-            },
-            {
-              "frame": 4,
-              "from_ms": 1000,
-              "to_ms": 1250,
-              "duration_ms": 250
-            },
-            {
-              "frame": 5,
-              "from_ms": 1250,
-              "to_ms": 1500,
-              "duration_ms": 250
-            }
-          ]
-        },
-        {
-          "action": "shield_rush",
-          "trigger": "방패 돌진·수호 (쌍둥이 A)",
-          "sheet": "gatekeeperShieldRush",
-          "mode": "once",
-          "steps": [
-            {
-              "frame": 0,
-              "from_ms": 0,
-              "to_ms": 250,
-              "duration_ms": 250
-            },
-            {
-              "frame": 1,
-              "from_ms": 250,
-              "to_ms": 500,
-              "duration_ms": 250
-            },
-            {
-              "frame": 2,
-              "from_ms": 500,
-              "to_ms": 750,
-              "duration_ms": 250
-            },
-            {
-              "frame": 3,
-              "from_ms": 750,
-              "to_ms": 1000,
-              "duration_ms": 250
-            }
-          ]
-        },
-        {
-          "action": "mace_slam_b",
-          "trigger": "철퇴 내려찍기 (쌍둥이 B)",
-          "sheet": "gatekeeperBMaceSlam",
-          "mode": "once",
-          "steps": [
-            {
-              "frame": 0,
-              "from_ms": 0,
-              "to_ms": 250,
-              "duration_ms": 250
-            },
-            {
-              "frame": 1,
-              "from_ms": 250,
-              "to_ms": 500,
-              "duration_ms": 250
-            },
-            {
-              "frame": 2,
-              "from_ms": 500,
-              "to_ms": 750,
-              "duration_ms": 250
-            },
-            {
-              "frame": 3,
-              "from_ms": 750,
-              "to_ms": 1000,
-              "duration_ms": 250
-            },
-            {
-              "frame": 4,
-              "from_ms": 1000,
-              "to_ms": 1250,
-              "duration_ms": 250
-            },
-            {
-              "frame": 5,
-              "from_ms": 1250,
-              "to_ms": 1500,
-              "duration_ms": 250
-            }
-          ]
-        },
-        {
-          "action": "shield_rush_b",
-          "trigger": "방패 돌진·수호 (쌍둥이 B)",
-          "sheet": "gatekeeperBShieldRush",
-          "mode": "once",
-          "steps": [
-            {
-              "frame": 0,
-              "from_ms": 0,
-              "to_ms": 250,
-              "duration_ms": 250
-            },
-            {
-              "frame": 1,
-              "from_ms": 250,
-              "to_ms": 500,
-              "duration_ms": 250
-            },
-            {
-              "frame": 2,
-              "from_ms": 500,
-              "to_ms": 750,
-              "duration_ms": 250
-            },
-            {
-              "frame": 3,
-              "from_ms": 750,
-              "to_ms": 1000,
-              "duration_ms": 250
-            }
-          ]
-        },
         {
           "action": "mace_windup",
           "trigger": "비격노·비호위·pattern=0, phase=windup (폴백)",
@@ -1413,7 +1208,7 @@
       "name": "잔향 악단장",
       "tier": "boss",
       "summary": "시간차 북과 쉼표 행진 사이에서 안전지대를 찾아라. 환영 중에는 그림자가 있는 본체를 공격하고, 공명종은 확장 고리가 끝나기 전에 부순다.",
-      "animation_status": "multi_sheets",
+      "animation_status": "partial_sheets",
       "sheets": {
         "maestro": {
           "asset": "frontend/src/assets/pixel/enemies/172-maestro-sprite-animation.png",
@@ -1435,20 +1230,6 @@
             "봉이 내려오고 코트 끝이 다시 모입니다."
           ]
         },
-        "maestroConduct": {
-          "asset": "frontend/src/assets/pixel/enemies/755-maestro-conduct.png",
-          "frames": 6,
-          "duration_ms": 960,
-          "mode": "once",
-          "sheet_size": [
-            432,
-            104
-          ],
-          "frame_size": [
-            72,
-            104
-          ]
-        },
         "maestroEncore": {
           "asset": "frontend/src/assets/pixel/enemies/756-maestro-encore.png",
           "frames": 4,
@@ -1465,50 +1246,6 @@
         }
       },
       "animations": [
-        {
-          "action": "conduct",
-          "trigger": "지휘·메아리 북 시전 (windup/active/recover)",
-          "sheet": "maestroConduct",
-          "mode": "once",
-          "steps": [
-            {
-              "frame": 0,
-              "from_ms": 0,
-              "to_ms": 233,
-              "duration_ms": 233
-            },
-            {
-              "frame": 1,
-              "from_ms": 233,
-              "to_ms": 466,
-              "duration_ms": 233
-            },
-            {
-              "frame": 2,
-              "from_ms": 466,
-              "to_ms": 699,
-              "duration_ms": 233
-            },
-            {
-              "frame": 3,
-              "from_ms": 699,
-              "to_ms": 932,
-              "duration_ms": 233
-            },
-            {
-              "frame": 4,
-              "from_ms": 932,
-              "to_ms": 1165,
-              "duration_ms": 233
-            },
-            {
-              "frame": 5,
-              "from_ms": 1165,
-              "to_ms": 1400,
-              "duration_ms": 235
-            }
-          ]
-        },
         {
           "action": "encore",
           "trigger": "막간 환영·음표 사격 (windup/active/recover)",
@@ -1681,20 +1418,6 @@
             104,
             96
           ]
-        },
-        "stormrayDiveSlam": {
-          "asset": "frontend/src/assets/pixel/enemies/759-stormray-dive-slam.png",
-          "frames": 6,
-          "duration_ms": 960,
-          "mode": "once",
-          "sheet_size": [
-            624,
-            96
-          ],
-          "frame_size": [
-            104,
-            96
-          ]
         }
       },
       "animations": [
@@ -1756,50 +1479,6 @@
               "from_ms": 1165,
               "to_ms": 1400,
               "duration_ms": 235
-            }
-          ]
-        },
-        {
-          "action": "dive_slam",
-          "trigger": "도약 낙하 내려찍기 (phase=leapUp/dive/recover)",
-          "sheet": "stormrayDiveSlam",
-          "mode": "once",
-          "steps": [
-            {
-              "frame": 0,
-              "from_ms": 0,
-              "to_ms": 250,
-              "duration_ms": 250
-            },
-            {
-              "frame": 1,
-              "from_ms": 250,
-              "to_ms": 500,
-              "duration_ms": 250
-            },
-            {
-              "frame": 2,
-              "from_ms": 500,
-              "to_ms": 750,
-              "duration_ms": 250
-            },
-            {
-              "frame": 3,
-              "from_ms": 750,
-              "to_ms": 1000,
-              "duration_ms": 250
-            },
-            {
-              "frame": 4,
-              "from_ms": 1000,
-              "to_ms": 1250,
-              "duration_ms": 250
-            },
-            {
-              "frame": 5,
-              "from_ms": 1250,
-              "to_ms": 1500,
-              "duration_ms": 250
             }
           ]
         },
@@ -1994,20 +1673,6 @@
             104
           ]
         },
-        "crabChargeSlam": {
-          "asset": "frontend/src/assets/pixel/enemies/761-crab-charge-slam.png",
-          "frames": 6,
-          "duration_ms": 960,
-          "mode": "once",
-          "sheet_size": [
-            576,
-            104
-          ],
-          "frame_size": [
-            96,
-            104
-          ]
-        },
         "crabShellSuture": {
           "asset": "frontend/src/assets/pixel/enemies/762-crab-shell-suture.png",
           "frames": 4,
@@ -2065,50 +1730,6 @@
               "from_ms": 1335,
               "to_ms": 1600,
               "duration_ms": 265
-            }
-          ]
-        },
-        {
-          "action": "charge_slam",
-          "trigger": "집게 돌진·내려찍기 (phase=charge/recover)",
-          "sheet": "crabChargeSlam",
-          "mode": "once",
-          "steps": [
-            {
-              "frame": 0,
-              "from_ms": 0,
-              "to_ms": 250,
-              "duration_ms": 250
-            },
-            {
-              "frame": 1,
-              "from_ms": 250,
-              "to_ms": 500,
-              "duration_ms": 250
-            },
-            {
-              "frame": 2,
-              "from_ms": 500,
-              "to_ms": 750,
-              "duration_ms": 250
-            },
-            {
-              "frame": 3,
-              "from_ms": 750,
-              "to_ms": 1000,
-              "duration_ms": 250
-            },
-            {
-              "frame": 4,
-              "from_ms": 1000,
-              "to_ms": 1250,
-              "duration_ms": 250
-            },
-            {
-              "frame": 5,
-              "from_ms": 1250,
-              "to_ms": 1500,
-              "duration_ms": 250
             }
           ]
         },
@@ -2272,20 +1893,6 @@
             "안쪽 갈고리가 다시 중앙으로 좁혀집니다."
           ]
         },
-        "centipedePlateSlam": {
-          "asset": "frontend/src/assets/pixel/enemies/763-centipede-plate-slam.png",
-          "frames": 6,
-          "duration_ms": 960,
-          "mode": "once",
-          "sheet_size": [
-            504,
-            104
-          ],
-          "frame_size": [
-            84,
-            104
-          ]
-        },
         "centipedeGlassSpit": {
           "asset": "frontend/src/assets/pixel/enemies/764-centipede-glass-spit.png",
           "frames": 4,
@@ -2316,50 +1923,6 @@
         }
       },
       "animations": [
-        {
-          "action": "plate_slam",
-          "trigger": "강판 교차 내려치기 (windup/active/recover)",
-          "sheet": "centipedePlateSlam",
-          "mode": "once",
-          "steps": [
-            {
-              "frame": 0,
-              "from_ms": 0,
-              "to_ms": 233,
-              "duration_ms": 233
-            },
-            {
-              "frame": 1,
-              "from_ms": 233,
-              "to_ms": 466,
-              "duration_ms": 233
-            },
-            {
-              "frame": 2,
-              "from_ms": 466,
-              "to_ms": 699,
-              "duration_ms": 233
-            },
-            {
-              "frame": 3,
-              "from_ms": 699,
-              "to_ms": 932,
-              "duration_ms": 233
-            },
-            {
-              "frame": 4,
-              "from_ms": 932,
-              "to_ms": 1165,
-              "duration_ms": 233
-            },
-            {
-              "frame": 5,
-              "from_ms": 1165,
-              "to_ms": 1400,
-              "duration_ms": 235
-            }
-          ]
-        },
         {
           "action": "glass_spit",
           "trigger": "유리 산탄 발사 (windup/active/recover)",
@@ -2860,6 +2423,7 @@
           "frames": 6,
           "duration_ms": 960,
           "mode": "once",
+          "sideways": true,
           "sheet_size": [
             336,
             64
@@ -2995,9 +2559,7 @@
           "frame": 1
         }
       ],
-      "code_motion": [
-        "slammer"
-      ],
+      "code_motion": [],
       "related_effects": [
         {
           "id": "429-warden-stake-slam",
@@ -3043,6 +2605,7 @@
           "frames": 6,
           "duration_ms": 960,
           "mode": "once",
+          "sideways": true,
           "sheet_size": [
             360,
             64
@@ -3218,7 +2781,7 @@
       "id": "bladedancer",
       "name": "종루 검무사",
       "tier": "elite",
-      "summary": "원형 예고 후 주위를 한 바퀴 베는 회전 베기와, 던진 뒤 되돌아와 손에 잡히는 검을 번갈아 쓴다. 검이 날아가 있는 동안 받는 피해 130%",
+      "summary": "던진 검이 되돌아와 손에 잡히면 곧바로 회전 베기를 하고, 가까운 상대에게는 고리 모양 예고 후 주위를 한 바퀴 벤다. 검이 날아가 있는 동안 받는 피해 130%",
       "animation_status": "multi_sheets",
       "sheets": {
         "bladedancer": {
@@ -3290,6 +2853,7 @@
           "frames": 6,
           "duration_ms": 960,
           "mode": "once",
+          "sideways": true,
           "sheet_size": [
             288,
             64
@@ -3469,6 +3033,7 @@
           "frames": 6,
           "duration_ms": 960,
           "mode": "once",
+          "sideways": true,
           "sheet_size": [
             336,
             64
@@ -3659,6 +3224,16 @@
           "mode": "once",
           "status": "게임 연결 완료 · 빌드 확인",
           "connected": true
+        },
+        {
+          "id": "863-lava-puddle-pool",
+          "name": "공용 · 용암 웅덩이 원형 바닥 이펙트",
+          "asset_type": "effect",
+          "frames": 4,
+          "duration_ms": 480,
+          "mode": "loop",
+          "status": "가공 완료",
+          "connected": false
         }
       ]
     },
@@ -3706,6 +3281,7 @@
           "frames": 6,
           "duration_ms": 960,
           "mode": "once",
+          "sideways": true,
           "sheet_size": [
             288,
             60
@@ -3800,6 +3376,16 @@
           "mode": "static",
           "status": "게임 연결 완료 · 빌드 확인",
           "connected": true
+        },
+        {
+          "id": "863-lava-puddle-pool",
+          "name": "공용 · 용암 웅덩이 원형 바닥 이펙트",
+          "asset_type": "effect",
+          "frames": 4,
+          "duration_ms": 480,
+          "mode": "loop",
+          "status": "가공 완료",
+          "connected": false
         }
       ]
     },
@@ -4142,7 +3728,7 @@
         "clockJudgeWalk": {
           "asset": "frontend/src/assets/pixel/enemies/725-clock-judge-walk.png",
           "frames": 6,
-          "duration_ms": 900,
+          "duration_ms": 1560,
           "mode": "loop",
           "sheet_size": [
             480,
@@ -4160,6 +3746,30 @@
             "오른발을 앞으로 내디뎌 착지. 몸이 1px 내려감.",
             "오른발에 무게를 싣고 왼발 뒤꿈치가 들림.",
             "왼발이 오른발 옆을 지남. 몸이 가장 높고 1번과 자연스럽게 이어짐."
+          ]
+        },
+        "clockJudgeWalkSide": {
+          "asset": "frontend/src/assets/pixel/enemies/858-clock-judge-walk-side.png",
+          "frames": 6,
+          "duration_ms": 1560,
+          "mode": "loop",
+          "sideways": true,
+          "sheet_size": [
+            480,
+            80
+          ],
+          "frame_size": [
+            80,
+            80
+          ],
+          "manifest_id": "858-clock-judge-walk-side",
+          "frames_description": [
+            "왼발 전진. 왼다리를 오른쪽 앞쪽으로 크게 뻗어 내딛고 오른다리는 뒤로 밀어 보폭이 넓게 벌어짐. 상체가 살짝 앞으로 기울고 대검을 쥔 오른팔이 뒤쪽으로 묵직하게 당겨짐.",
+            "왼발 착지. 앞쪽 왼발이 바닥을 강하게 딛고 무릎이 살짝 굽혀지며 몸 전체가 1~2px 내려감. 뒷쪽 오른발 뒤꿈치가 들리며 대검이 무겁게 아래로 출렁임.",
+            "왼발 통과. 왼다리가 곧게 펴져 체중을 받치며 몸이 가장 높아지고, 오른다리가 무릎을 굽혀 왼다리 옆을 지나 앞으로 넘어옴. 대검은 몸 옆에서 수평에 가깝게 안정됨.",
+            "오른발 전진. 오른다리를 오른쪽 앞쪽으로 크게 뻗어 내딛고 왼다리는 뒤로 길게 뻗어 보폭이 넓게 벌어짐. 대검을 쥔 오른팔이 앞쪽으로 살짝 따라 나오고 빈 왼팔은 뒤로 젖혀짐.",
+            "오른발 착지. 앞쪽 오른발이 바닥을 강하게 딛고 무릎이 살짝 굽혀지며 몸 전체가 1~2px 내려감. 뒷쪽 왼발 뒤꿈치가 들리며 대검 끝이 무겁게 1~2px 흔들림.",
+            "오른발 통과. 오른다리가 곧게 펴져 체중을 받치며 몸이 가장 높아지고, 왼다리가 무릎을 굽혀 오른다리 옆을 지나 앞으로 넘어오며 1번으로 자연스럽게 이어짐."
           ]
         },
         "clockJudgeThrust": {
@@ -4212,8 +3822,25 @@
       },
       "animations": [
         {
+          "action": "walk_side",
+          "trigger": "옆으로 이동 중 (isWalking, walkHeading.side, 이동 방향으로 반전)",
+          "sheet": "clockJudgeWalkSide",
+          "mode": "loop",
+          "sequence": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "frame_ms": 260,
+          "cycle_ms": 1560,
+          "note": "6프레임 1560ms 순환"
+        },
+        {
           "action": "walk",
-          "trigger": "이동 중 (isWalking, 비공격)",
+          "trigger": "위아래로 이동 중 (isWalking, 비공격)",
           "sheet": "clockJudgeWalk",
           "mode": "loop",
           "sequence": [
@@ -4224,9 +3851,9 @@
             4,
             5
           ],
-          "frame_ms": 150,
-          "cycle_ms": 900,
-          "note": "6프레임 900ms 순환"
+          "frame_ms": 260,
+          "cycle_ms": 1560,
+          "note": "6프레임 1560ms 순환"
         },
         {
           "action": "idle",
@@ -4523,6 +4150,16 @@
           "mode": "loop",
           "status": "게임 적용 완료",
           "connected": true
+        },
+        {
+          "id": "862-valve-knight-steam-burst",
+          "name": "밸브 기사 · 원형 증기 폭발",
+          "asset_type": "effect",
+          "frames": 6,
+          "duration_ms": 480,
+          "mode": "once",
+          "status": "미제작",
+          "connected": false
         }
       ]
     },
@@ -4758,6 +4395,7 @@
           "frames": 6,
           "duration_ms": 960,
           "mode": "once",
+          "sideways": true,
           "sheet_size": [
             288,
             64
@@ -4901,6 +4539,7 @@
           "frames": 6,
           "duration_ms": 960,
           "mode": "once",
+          "sideways": true,
           "sheet_size": [
             288,
             64
@@ -5604,6 +5243,7 @@
           "frames": 6,
           "duration_ms": 960,
           "mode": "once",
+          "sideways": true,
           "sheet_size": [
             288,
             64
@@ -5867,9 +5507,7 @@
           "frame": 0
         }
       ],
-      "code_motion": [
-        "slammer"
-      ],
+      "code_motion": [],
       "related_effects": []
     },
     {
@@ -5904,6 +5542,7 @@
           "frames": 6,
           "duration_ms": 960,
           "mode": "once",
+          "sideways": true,
           "sheet_size": [
             288,
             64
@@ -6014,7 +5653,7 @@
       "name": "바람 부름꾼",
       "tier": "elite",
       "summary": "플레이어 등 뒤에 소용돌이를 일으켜 끌어당긴 뒤 폭발 밀침과 접선 방향 깃칼 5발을 방사한다",
-      "animation_status": "multi_sheets",
+      "animation_status": "basic_sheet",
       "sheets": {
         "windCaller": {
           "asset": "frontend/src/assets/pixel/enemies/604-wind-caller-cast.png",
@@ -6035,98 +5674,9 @@
             "양손을 앞으로 밀어내며 로브 자락이 앞으로 휘날림(발사 순간).",
             "손을 내리고 로브 자락이 되돌아옴."
           ]
-        },
-        "windCallerWalk": {
-          "asset": "frontend/src/assets/pixel/enemies/797-wind-caller-walk.png",
-          "frames": 6,
-          "duration_ms": 720,
-          "mode": "loop",
-          "sheet_size": [
-            288,
-            64
-          ],
-          "frame_size": [
-            48,
-            64
-          ]
-        },
-        "windCallerVortexBurst": {
-          "asset": "frontend/src/assets/pixel/enemies/798-wind-caller-vortex-burst.png",
-          "frames": 6,
-          "duration_ms": 960,
-          "mode": "once",
-          "sheet_size": [
-            288,
-            64
-          ],
-          "frame_size": [
-            48,
-            64
-          ]
         }
       },
       "animations": [
-        {
-          "action": "walk",
-          "trigger": "부유 이동 중 (isWalking)",
-          "sheet": "windCallerWalk",
-          "mode": "loop",
-          "sequence": [
-            0,
-            1,
-            2,
-            3,
-            4,
-            5
-          ],
-          "frame_ms": 120,
-          "cycle_ms": 720,
-          "note": "6프레임 720ms 순환"
-        },
-        {
-          "action": "vortex_burst",
-          "trigger": "소용돌이 호출·깃칼 방사 (windup/active/recover)",
-          "sheet": "windCallerVortexBurst",
-          "mode": "once",
-          "steps": [
-            {
-              "frame": 0,
-              "from_ms": 0,
-              "to_ms": 200,
-              "duration_ms": 200
-            },
-            {
-              "frame": 1,
-              "from_ms": 200,
-              "to_ms": 400,
-              "duration_ms": 200
-            },
-            {
-              "frame": 2,
-              "from_ms": 400,
-              "to_ms": 600,
-              "duration_ms": 200
-            },
-            {
-              "frame": 3,
-              "from_ms": 600,
-              "to_ms": 800,
-              "duration_ms": 200
-            },
-            {
-              "frame": 4,
-              "from_ms": 800,
-              "to_ms": 1000,
-              "duration_ms": 200
-            },
-            {
-              "frame": 5,
-              "from_ms": 1000,
-              "to_ms": 1200,
-              "duration_ms": 200
-            }
-          ]
-        },
         {
           "action": "cast",
           "trigger": "phase=recover && bodyActionAt 후 0~300ms (폴백)",
@@ -6223,6 +5773,7 @@
           "frames": 6,
           "duration_ms": 960,
           "mode": "once",
+          "sideways": true,
           "sheet_size": [
             288,
             64
@@ -6305,9 +5856,7 @@
           "frame": 0
         }
       ],
-      "code_motion": [
-        "slammer"
-      ],
+      "code_motion": [],
       "related_effects": [
         {
           "id": "449-mortar-shell-impact",
@@ -6462,7 +6011,6 @@
         }
       ],
       "code_motion": [
-        "slammer",
         "lifter"
       ],
       "related_effects": []
@@ -6499,6 +6047,7 @@
           "frames": 6,
           "duration_ms": 960,
           "mode": "once",
+          "sideways": true,
           "sheet_size": [
             288,
             64

@@ -5,11 +5,11 @@
     "frontend/src/effectArt.js"
   ],
   "summary": {
-    "total": 428,
+    "total": 434,
     "connected": 420,
     "by_asset_type": {
       "effect": 249,
-      "icon": 162,
+      "icon": 168,
       "weapon": 14,
       "projectile": 3
     }
@@ -13254,6 +13254,180 @@
       "sources": [
         "frontend/src/drawSprites.js · drawEliteHealthFrame",
         "frontend/src/drawEnemies.js · drawEnemy"
+      ]
+    },
+    {
+      "id": "865-contract-sigil-twin-boss",
+      "name": "계약 시길 · 쌍둥이 보스",
+      "asset_type": "icon",
+      "priority": "B",
+      "status": "가공 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        48,
+        48
+      ],
+      "sheet_size": [
+        48,
+        48
+      ],
+      "frames_description": [
+        "계약 \"쌍둥이 보스\" 시길 정적 아이콘 1장. 나란히 맞붙은 두 개의 작은 왕관(쌍둥이 왕관). 같은 크기의 진홍빛 왕관 두 개가 좌우로 겹치듯 붙어 하나의 받침대 위에 서 있다."
+      ],
+      "sources": [
+        "frontend/src/metaTree.js · META_CONTRACTS.bossOnePlusOne",
+        "frontend/src/ContractBoard.js · CONTRACT_STYLE / ContractGlyph"
+      ]
+    },
+    {
+      "id": "866-contract-sigil-dual-variant",
+      "name": "계약 시길 · 이중 변칙",
+      "asset_type": "icon",
+      "priority": "B",
+      "status": "가공 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        48,
+        48
+      ],
+      "sheet_size": [
+        48,
+        48
+      ],
+      "frames_description": [
+        "계약 \"이중 변칙\" 시길 정적 아이콘 1장. 서로 살짝 겹친 연보라빛 마름모 결정 두 개. 앞쪽 결정과 뒤쪽 결정이 엇갈려 \"변칙이 겹친다\"는 인상을 준다."
+      ],
+      "sources": [
+        "frontend/src/metaTree.js · META_CONTRACTS.dualVariant",
+        "frontend/src/ContractBoard.js · CONTRACT_STYLE / ContractGlyph"
+      ]
+    },
+    {
+      "id": "867-contract-sigil-overdrive",
+      "name": "계약 시길 · 광폭화",
+      "asset_type": "icon",
+      "priority": "B",
+      "status": "가공 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        48,
+        48
+      ],
+      "sheet_size": [
+        48,
+        48
+      ],
+      "frames_description": [
+        "계약 \"광폭화\" 시길 정적 아이콘 1장. 위에서 아래로 꺾여 내리치는 굵은 번개 한 줄기. 오른쪽 위에서 시작해 지그재그로 왼쪽 아래 끝이 뾰족하게 모인다."
+      ],
+      "sources": [
+        "frontend/src/metaTree.js · META_CONTRACTS.enemyOverdrive",
+        "frontend/src/ContractBoard.js · CONTRACT_STYLE / ContractGlyph"
+      ]
+    },
+    {
+      "id": "868-contract-sigil-steel-armor",
+      "name": "계약 시길 · 강철 갑옷",
+      "asset_type": "icon",
+      "priority": "B",
+      "status": "가공 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        48,
+        48
+      ],
+      "sheet_size": [
+        48,
+        48
+      ],
+      "frames_description": [
+        "계약 \"강철 갑옷\" 시길 정적 아이콘 1장. 정면 대칭의 강철 방패(카이트 실드). 위가 넓고 아래로 뾰족하게 모이며 중앙에 세로 리벳 줄이 있다."
+      ],
+      "sources": [
+        "frontend/src/metaTree.js · META_CONTRACTS.steelArmor",
+        "frontend/src/ContractBoard.js · CONTRACT_STYLE / ContractGlyph"
+      ]
+    },
+    {
+      "id": "869-contract-sigil-swarm-surge",
+      "name": "계약 시길 · 포위 증원",
+      "asset_type": "icon",
+      "priority": "B",
+      "status": "가공 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        48,
+        48
+      ],
+      "sheet_size": [
+        48,
+        48
+      ],
+      "frames_description": [
+        "계약 \"포위 증원\" 시길 정적 아이콘 1장. 삼각형으로 늘어선 세 개의 작은 해골 머리. 위쪽에 하나, 아래 좌우에 하나씩 놓여 포위하듯 모여 있다."
+      ],
+      "sources": [
+        "frontend/src/metaTree.js · META_CONTRACTS.swarmSurge",
+        "frontend/src/ContractBoard.js · CONTRACT_STYLE / ContractGlyph"
+      ]
+    },
+    {
+      "id": "870-contract-sigil-tough-horde",
+      "name": "계약 시길 · 질긴 군세",
+      "asset_type": "icon",
+      "priority": "B",
+      "status": "가공 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        48,
+        48
+      ],
+      "sheet_size": [
+        48,
+        48
+      ],
+      "frames_description": [
+        "계약 \"질긴 군세\" 시길 정적 아이콘 1장. 두툼하게 부푼 심장 하나와 그 둘레를 감은 굵은 실밥 꿰맨 자국. 쉽게 꺼지지 않는 질긴 생명력을 나타낸다."
+      ],
+      "sources": [
+        "frontend/src/metaTree.js · META_CONTRACTS.toughHorde",
+        "frontend/src/ContractBoard.js · CONTRACT_STYLE / ContractGlyph"
       ]
     }
   ]
