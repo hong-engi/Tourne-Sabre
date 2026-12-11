@@ -66686,5 +66686,483 @@
     ],
     "prompt": "prompts/893-swordsaint-wave-trail-redraw.txt",
     "status": "미제작"
+  },
+  {
+    "id": "894-slag-warden-walk-redraw",
+    "name": "슬래그 감시자 · 걷기 루프 (재제작)",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 720,
+    "sheet_size": [
+      144,
+      128
+    ],
+    "source_request_size": [
+      1152,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/bosses-elites.json · slagWarden",
+      "frontend/src/enemySheetArt.js · slagWarden",
+      "frontend/src/enemyMotion.js · slagWarden"
+    ],
+    "frames_description": [
+      "왼발이 앞으로 나가며 방패 쪽 어깨가 살짝 앞으로 기욺.",
+      "양발이 모아지며 중장갑 몸체가 1px 올라가는 통과 자세.",
+      "오른발이 앞으로 나가며 어깨 포 쪽이 1px 앞으로 흔들림.",
+      "오른발이 체중을 받으며 몸이 1px 낮아짐.",
+      "양발이 모아지며 몸이 1px 올라가는 통과 자세.",
+      "왼발을 내디딜 준비를 하며 1번으로 자연스럽게 이어짐."
+    ],
+    "redraw_of": "788-slag-warden-walk",
+    "reason": "프레임 조사: 원본이 디더링 점과 뭉개진 명암 덩어리로 노이즈가 심해 실루엣과 장비가 게임 크기에서 읽히지 않습니다. 같은 디자인·팔레트·동작으로, 큰 면을 2~3단 명암으로 정리한 깨끗한 픽셀로 다시 그립니다.",
+    "attachments": [
+      {
+        "path": "attachments/audit-slag-warden-walk-f0-8x.png",
+        "label": "용광로 방패 포수 걷기 기준",
+        "description": "기존 788 시트 0번 프레임을 8배 확대한 그림입니다. 몸 구조·장비·색 계열·키의 기준으로만 쓰고, 점묘 노이즈와 뭉개진 명암은 따라 하지 마세요."
+      }
+    ],
+    "prompt": "prompts/894-slag-warden-walk-redraw.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "895-vent-keeper-walk-redraw",
+    "name": "증기 수호자 · 걷기 루프 (재제작)",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 720,
+    "sheet_size": [
+      144,
+      128
+    ],
+    "source_request_size": [
+      1152,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/bosses-elites.json · ventKeeper",
+      "frontend/src/enemySheetArt.js · ventKeeper",
+      "frontend/src/enemyMotion.js · ventKeeper"
+    ],
+    "frames_description": [
+      "왼발이 앞으로 나가며 상체가 오른쪽으로 미세하게 기욺.",
+      "양발이 모아지며 중갑 몸체가 1px 올라가는 통과 자세.",
+      "오른발이 앞으로 나가며 상체가 왼쪽으로 미세하게 기욺.",
+      "오른발이 체중을 받으며 몸이 1px 낮아짐.",
+      "양발이 모아지며 몸이 1px 올라가는 통과 자세.",
+      "왼발을 내디딜 준비를 하며 1번으로 자연스럽게 이어짐."
+    ],
+    "redraw_of": "790-vent-keeper-walk",
+    "reason": "프레임 조사: 원본이 디더링 점과 뭉개진 명암 덩어리로 노이즈가 심해 실루엣과 장비가 게임 크기에서 읽히지 않습니다. 같은 디자인·팔레트·동작으로, 큰 면을 2~3단 명암으로 정리한 깨끗한 픽셀로 다시 그립니다.",
+    "attachments": [
+      {
+        "path": "attachments/audit-vent-keeper-walk-f0-8x.png",
+        "label": "배기구 파수꾼 걷기 기준",
+        "description": "기존 790 시트 0번 프레임을 8배 확대한 그림입니다. 몸 구조·장비·색 계열·키의 기준으로만 쓰고, 점묘 노이즈와 뭉개진 명암은 따라 하지 마세요."
+      }
+    ],
+    "prompt": "prompts/895-vent-keeper-walk-redraw.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "896-root-binder-walk-redraw",
+    "name": "뿌리 구속자 · 걷기 루프 (재제작)",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 720,
+    "sheet_size": [
+      144,
+      128
+    ],
+    "source_request_size": [
+      1152,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/bosses-elites.json · rootBinder",
+      "frontend/src/enemySheetArt.js · rootBinder",
+      "frontend/src/enemyMotion.js · rootBinder"
+    ],
+    "frames_description": [
+      "왼쪽 뿌리 다리가 앞으로 나가고 가지관 끝이 오른쪽으로 살짝 기욺.",
+      "하체 뿌리가 모아지며 몸이 1px 올라가는 통과 자세.",
+      "오른쪽 뿌리 다리가 앞으로 나가고 가지관 끝이 왼쪽으로 살짝 기욺.",
+      "오른쪽 뿌리가 체중을 받으며 몸이 1px 낮아짐.",
+      "하체 뿌리가 모아지며 몸이 1px 올라가는 통과 자세.",
+      "왼쪽 뿌리를 내디딜 준비를 하며 1번으로 자연스럽게 이어짐."
+    ],
+    "redraw_of": "792-root-binder-walk",
+    "reason": "프레임 조사: 원본이 디더링 점과 뭉개진 명암 덩어리로 노이즈가 심해 실루엣과 장비가 게임 크기에서 읽히지 않습니다. 같은 디자인·팔레트·동작으로, 큰 면을 2~3단 명암으로 정리한 깨끗한 픽셀로 다시 그립니다.",
+    "attachments": [
+      {
+        "path": "attachments/audit-root-binder-walk-f0-8x.png",
+        "label": "뿌리 결박꾼 걷기 기준",
+        "description": "기존 792 시트 0번 프레임을 8배 확대한 그림입니다. 몸 구조·장비·색 계열·키의 기준으로만 쓰고, 점묘 노이즈와 뭉개진 명암은 따라 하지 마세요."
+      }
+    ],
+    "prompt": "prompts/896-root-binder-walk-redraw.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "897-rubble-guard-walk-redraw",
+    "name": "잔해 수호자 · 걷기 루프 (재제작)",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 720,
+    "sheet_size": [
+      144,
+      128
+    ],
+    "source_request_size": [
+      1152,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/bosses-elites.json · rubbleGuard",
+      "frontend/src/enemySheetArt.js · rubbleGuard",
+      "frontend/src/enemyMotion.js · rubbleGuard"
+    ],
+    "frames_description": [
+      "왼발이 앞으로 나가고 오른 돌 주먹이 앞으로 묵직하게 흔들림.",
+      "양발이 모아지며 석재 몸체가 1px 올라가는 통과 자세.",
+      "오른발이 앞으로 나가고 왼 돌 주먹이 앞으로 흔들림.",
+      "오른발이 체중을 받으며 몸이 1px 낮아지고 어깨가 가라앉음.",
+      "양발이 모아지며 몸이 1px 올라가는 통과 자세.",
+      "왼발을 내디딜 준비를 하며 1번으로 자연스럽게 이어짐."
+    ],
+    "redraw_of": "799-rubble-guard-walk",
+    "reason": "프레임 조사: 원본이 디더링 점과 뭉개진 명암 덩어리로 노이즈가 심해 실루엣과 장비가 게임 크기에서 읽히지 않습니다. 같은 디자인·팔레트·동작으로, 큰 면을 2~3단 명암으로 정리한 깨끗한 픽셀로 다시 그립니다.",
+    "attachments": [
+      {
+        "path": "attachments/audit-rubble-guard-walk-f0-8x.png",
+        "label": "잔해 수호병 걷기 기준",
+        "description": "기존 799 시트 0번 프레임을 8배 확대한 그림입니다. 몸 구조·장비·색 계열·키의 기준으로만 쓰고, 점묘 노이즈와 뭉개진 명암은 따라 하지 마세요."
+      }
+    ],
+    "prompt": "prompts/897-rubble-guard-walk-redraw.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "898-gale-hunter-glide-redraw",
+    "name": "질풍 사냥꾼 · 깃 망토 펼침 (재제작)",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 3,
+    "columns": 3,
+    "rows": 1,
+    "mode": "loop",
+    "duration_ms": 360,
+    "sheet_size": [
+      144,
+      64
+    ],
+    "source_request_size": [
+      1584,
+      704
+    ],
+    "sources": [
+      "backend/src/game/bestiary.js"
+    ],
+    "frames_description": [
+      "양쪽 날개 망토가 몸 쪽으로 접힙니다.",
+      "날개 망토가 좌우로 펼쳐집니다.",
+      "끝이 살짝 아래로 굽으며 기본 폭으로 돌아옵니다."
+    ],
+    "source_scale": 11,
+    "redraw_of": "192-elite-gale-hunter-sprite-animation",
+    "reason": "프레임 조사: 원본이 디더링 점과 뭉개진 명암 덩어리로 노이즈가 심해 실루엣과 장비가 게임 크기에서 읽히지 않습니다. 같은 디자인·팔레트·동작으로, 큰 면을 2~3단 명암으로 정리한 깨끗한 픽셀로 다시 그립니다.",
+    "attachments": [
+      {
+        "path": "attachments/audit-gale-hunter-glide-f0-8x.png",
+        "label": "질풍 사냥꾼 날갯짓 기준",
+        "description": "기존 192 시트 0번 프레임을 8배 확대한 그림입니다. 몸 구조·장비·색 계열·키의 기준으로만 쓰고, 점묘 노이즈와 뭉개진 명암은 따라 하지 마세요."
+      }
+    ],
+    "prompt": "prompts/898-gale-hunter-glide-redraw.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "899-plate-striker-idle-redraw",
+    "name": "강판 타격자 · 철판 들어 올리기 (재제작)",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 3,
+    "columns": 3,
+    "rows": 1,
+    "mode": "loop",
+    "duration_ms": 420,
+    "sheet_size": [
+      144,
+      64
+    ],
+    "source_request_size": [
+      1584,
+      704
+    ],
+    "sources": [
+      "backend/src/game/bestiary.js"
+    ],
+    "frames_description": [
+      "양옆의 철판 망치가 기본 높이에 놓입니다.",
+      "한쪽 팔꿈치가 굽고 철판이 조금 들립니다.",
+      "철판이 기본 위치로 돌아오고 다른 팔은 고정됩니다."
+    ],
+    "source_scale": 11,
+    "redraw_of": "194-elite-plate-striker-sprite-animation",
+    "reason": "프레임 조사: 원본이 디더링 점과 뭉개진 명암 덩어리로 노이즈가 심해 실루엣과 장비가 게임 크기에서 읽히지 않습니다. 같은 디자인·팔레트·동작으로, 큰 면을 2~3단 명암으로 정리한 깨끗한 픽셀로 다시 그립니다.",
+    "attachments": [
+      {
+        "path": "attachments/audit-plate-striker-idle-f0-8x.png",
+        "label": "판갑 강타병 기본 기준",
+        "description": "기존 194 시트 0번 프레임을 8배 확대한 그림입니다. 몸 구조·장비·색 계열·키의 기준으로만 쓰고, 점묘 노이즈와 뭉개진 명암은 따라 하지 마세요."
+      }
+    ],
+    "prompt": "prompts/899-plate-striker-idle-redraw.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "900-gate-marshal-idle-redraw",
+    "name": "성문 원수 · 중갑 발걸음 (재제작)",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 3,
+    "columns": 3,
+    "rows": 1,
+    "mode": "loop",
+    "duration_ms": 480,
+    "sheet_size": [
+      144,
+      64
+    ],
+    "source_request_size": [
+      1584,
+      704
+    ],
+    "sources": [
+      "backend/src/game/bestiary.js"
+    ],
+    "frames_description": [
+      "왼발을 앞에 내고 갑옷 왼쪽 판을 낮춥니다.",
+      "두 발이 모이고 방패 손의 높이는 유지됩니다.",
+      "오른발을 앞에 내고 반대쪽 판이 조금 내려갑니다."
+    ],
+    "source_scale": 11,
+    "redraw_of": "190-elite-gate-marshal-sprite-animation",
+    "reason": "프레임 조사: 원본이 디더링 점과 뭉개진 명암 덩어리로 노이즈가 심해 실루엣과 장비가 게임 크기에서 읽히지 않습니다. 같은 디자인·팔레트·동작으로, 큰 면을 2~3단 명암으로 정리한 깨끗한 픽셀로 다시 그립니다.",
+    "attachments": [
+      {
+        "path": "attachments/audit-gate-marshal-idle-f0-8x.png",
+        "label": "성문 원수 기본 기준",
+        "description": "기존 190 시트 0번 프레임을 8배 확대한 그림입니다. 몸 구조·장비·색 계열·키의 기준으로만 쓰고, 점묘 노이즈와 뭉개진 명암은 따라 하지 마세요."
+      }
+    ],
+    "prompt": "prompts/900-gate-marshal-idle-redraw.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "901-vanguard-walk",
+    "name": "선봉 돌격장 · 정면 묵직한 걷기",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      56,
+      72
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 840,
+    "sheet_size": [
+      168,
+      144
+    ],
+    "source_request_size": [
+      1344,
+      1152
+    ],
+    "source_scale": 8,
+    "sources": [
+      "backend/src/game/bestiary.js · vanguard",
+      "frontend/src/enemyArt.js · vanguard (임시 도트 마스크)",
+      "frontend/src/enemyNames.js · vanguard"
+    ],
+    "redraw_of": "856-vanguard-body",
+    "reason": "위협도 3 미니보스 선봉 돌격장은 아직 임시 도트 마스크로 그려지고, 856 본체는 정면 하향·방패 누락으로 보류됐습니다. 걷기·강돌진·부채꼴 사격 시트를 같은 새 디자인으로 전면 재제작합니다.",
+    "frames_description": [
+      "왼발이 앞으로 나가며 충각 방패가 살짝 왼쪽으로 기욺.",
+      "양발이 모아지며 몸이 1px 올라가는 통과 자세.",
+      "오른발이 앞으로 나가며 방패가 살짝 오른쪽으로 기욺.",
+      "오른발이 체중을 받아 몸이 1px 낮아지고 견갑이 흔들림.",
+      "양발이 모아지며 몸이 1px 올라가는 통과 자세.",
+      "왼발을 내디딜 준비를 하며 1번으로 이어짐."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/audit-vanguard-856-8x.png",
+        "label": "보류된 선봉 돌격장 본체 (색 참고)",
+        "description": "보류된 856 본체를 8배 확대한 그림입니다. 청동·적갈색 갑주의 색과 질감만 참고합니다. 화면 아래를 보는 자세와 방패가 없는 구성은 따르지 마세요."
+      },
+      {
+        "path": "attachments/audit-charger-front-f0-8x.png",
+        "label": "돌격수 정면 (프로토타입 참고)",
+        "description": "같은 챕터의 돌격수입니다. 탑다운 각도, 픽셀 밀도, 외곽선 굵기를 맞추되 선봉 돌격장은 이보다 크고 육중하게 그립니다."
+      }
+    ],
+    "prompt": "prompts/901-vanguard-walk.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "902-vanguard-charge",
+    "name": "선봉 돌격장 · 강돌진 준비와 돌진",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      56,
+      72
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1270,
+    "sheet_size": [
+      168,
+      144
+    ],
+    "source_request_size": [
+      1344,
+      1152
+    ],
+    "source_scale": 8,
+    "sources": [
+      "backend/src/game/bestiary.js · vanguard",
+      "frontend/src/enemyArt.js · vanguard (임시 도트 마스크)",
+      "frontend/src/enemyNames.js · vanguard"
+    ],
+    "redraw_of": "856-vanguard-body",
+    "reason": "위협도 3 미니보스 선봉 돌격장은 아직 임시 도트 마스크로 그려지고, 856 본체는 정면 하향·방패 누락으로 보류됐습니다. 걷기·강돌진·부채꼴 사격 시트를 같은 새 디자인으로 전면 재제작합니다.",
+    "frames_description": [
+      "몸을 낮추고 충각 방패를 앞으로 겨눔. 안광이 밝아짐.",
+      "뒷발로 땅을 긁으며 어깨를 움츠림. 발밑에 작은 흙먼지 2~3px.",
+      "방패 가장자리가 붉게 달아오름(예고 최고조).",
+      "앞으로 튀어 나가는 돌진 자세. 몸이 앞으로 기울고 망토가 뒤로 날림.",
+      "돌진 유지. 다리가 길게 뻗음.",
+      "돌진을 멈추며 상체를 세우는 회복 자세."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/audit-vanguard-856-8x.png",
+        "label": "보류된 선봉 돌격장 본체 (색 참고)",
+        "description": "보류된 856 본체를 8배 확대한 그림입니다. 청동·적갈색 갑주의 색과 질감만 참고합니다. 화면 아래를 보는 자세와 방패가 없는 구성은 따르지 마세요."
+      },
+      {
+        "path": "attachments/audit-charger-front-f0-8x.png",
+        "label": "돌격수 정면 (프로토타입 참고)",
+        "description": "같은 챕터의 돌격수입니다. 탑다운 각도, 픽셀 밀도, 외곽선 굵기를 맞추되 선봉 돌격장은 이보다 크고 육중하게 그립니다."
+      }
+    ],
+    "prompt": "prompts/902-vanguard-charge.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "903-vanguard-fan-shot",
+    "name": "선봉 돌격장 · 5갈래 부채꼴 사격",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      56,
+      72
+    ],
+    "frames": 4,
+    "columns": 4,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 520,
+    "sheet_size": [
+      224,
+      72
+    ],
+    "source_request_size": [
+      1792,
+      576
+    ],
+    "source_scale": 8,
+    "sources": [
+      "backend/src/game/bestiary.js · vanguard",
+      "frontend/src/enemyArt.js · vanguard (임시 도트 마스크)",
+      "frontend/src/enemyNames.js · vanguard"
+    ],
+    "redraw_of": "856-vanguard-body",
+    "reason": "위협도 3 미니보스 선봉 돌격장은 아직 임시 도트 마스크로 그려지고, 856 본체는 정면 하향·방패 누락으로 보류됐습니다. 걷기·강돌진·부채꼴 사격 시트를 같은 새 디자인으로 전면 재제작합니다.",
+    "frames_description": [
+      "방패를 옆으로 젖히고 가슴 장갑의 포구 다섯 개가 드러남.",
+      "포구에 붉은 불씨가 모임.",
+      "다섯 포구에서 동시에 짧은 붉은 섬광(발사 순간). 탄 자체는 그리지 않음.",
+      "반동으로 몸이 1px 뒤로 밀리고 방패를 다시 앞으로 듦."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/audit-vanguard-856-8x.png",
+        "label": "보류된 선봉 돌격장 본체 (색 참고)",
+        "description": "보류된 856 본체를 8배 확대한 그림입니다. 청동·적갈색 갑주의 색과 질감만 참고합니다. 화면 아래를 보는 자세와 방패가 없는 구성은 따르지 마세요."
+      },
+      {
+        "path": "attachments/audit-charger-front-f0-8x.png",
+        "label": "돌격수 정면 (프로토타입 참고)",
+        "description": "같은 챕터의 돌격수입니다. 탑다운 각도, 픽셀 밀도, 외곽선 굵기를 맞추되 선봉 돌격장은 이보다 크고 육중하게 그립니다."
+      }
+    ],
+    "prompt": "prompts/903-vanguard-fan-shot.txt",
+    "status": "미제작"
   }
 ]

@@ -282,8 +282,8 @@ function createEliteAI(helpers){
         lock(e,c);phase(e,'windup',750,now);
         const ax=playerAxis(A,e,c,now),lim=edgeOf(A,165);
         e.vortexX=clamp(c.p.x-Math.cos(ax)*90,-lim,lim);e.vortexY=clamp(c.p.y-Math.sin(ax)*90,-lim,lim);
-        A.addHazard(e,{kind:'circle',x:e.vortexX,y:e.vortexY,r:165,armAt:now+750,until:now+1250,damage:0,effect:'pull',force:360,wind:true,art:'windWisp'});
-        A.addHazard(e,{kind:'circle',x:e.vortexX,y:e.vortexY,r:165,showAt:now+1250,born:now+1250,armAt:now+1250,until:now+1430,damage:dmg(A,e,16,now),effect:'push',force:440,wind:true,blast:true});
+        A.addHazard(e,{kind:'circle',x:e.vortexX,y:e.vortexY,r:165,armAt:now+750,until:now+1250,damage:0,effect:'pull',force:360,wind:true,art:'windWisp',fx:'stormWindCurrent'});
+        A.addHazard(e,{kind:'circle',x:e.vortexX,y:e.vortexY,r:165,showAt:now+1250,born:now+1250,armAt:now+1250,until:now+1430,damage:dmg(A,e,16,now),effect:'push',force:440,wind:true,blast:true,fx:'stormWindCurrent'});
       }
       if(e.phase==='hunt')keepRange(e,c,340,100,.65);else stop(e);
     },

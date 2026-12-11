@@ -240,7 +240,7 @@ const AUGMENTS = [
   {id:'battleHunger',tree:'titan',name:'전투의 굶주림',tier:'silver',vals:{idleMs:3000,damage:.25},description:'{text=3초 동안 적을 처치하지 못하면} {text=다음 적중 1회}의 피해가 {damage=+25%} 늘어납니다. 강화 적중을 쓰면 다음 발동까지 3초를 다시 셉니다.'},
   {id:'elitePredator',tree:'resolve',name:'정예 포식자',tier:'gold',vals:{heal:.075},description:'{text=정예를 처치하면} {hp=+7.5%}를 회복하고 모든 스킬의 남은 {cd}이 {text=초기화됩니다}.'},
   {id:'bossLoot',tree:'resolve',name:'보스 전리품',tier:'gold',vals:{stage1:.75,stage2:.5,stage3:.25,heal:.05,crystals:3,xp:20},description:'보스의 {text=체력이 75%, 50%, 25%에 도달하거나 처치하면} 회복 구슬 1개와 경험치 결정 3개가 떨어집니다. 회복 구슬은 {hp=+5%}를 회복합니다.'},
-  {id:'isolation',tree:'lance',name:'고립 유도',tier:'silver',vals:{damage:.05,solo:.3},description:'{text=보스의 소환물이나 부속을 처치할 때마다} 그 보스에게 주는 피해가 {text=영구히} {damage=+5%} 늘어납니다. {text=소환하지 않는 보스}에게는 주는 피해가 {damage=+30%} 늘어납니다.'},
+  {id:'isolation',tree:'lance',name:'고립 유도',tier:'silver',vals:{damage:.05,max:.3,solo:.3},description:'{text=보스의 소환물이나 부속을 처치할 때마다} 그 보스에게 주는 피해가 {text=영구히} {damage=+5%} 늘어납니다(최대 +30%). {text=소환하지 않는 보스}에게는 주는 피해가 {damage=+30%} 늘어납니다.'},
   {id:'corpseFrost',tree:'storm',name:'시체 빙결',tier:'silver',vals:{durationMs:2000,slow:.6,radius:90,intervalMs:250,slowMs:600},description:'{text=적을 처치할 때마다} 그 자리에 2초 동안 {text=얼음 장판}이 생깁니다. 장판을 밟은 적은 {slow=40%} 느려집니다.'},
   {id:'preyMark',tree:'lance',name:'사냥감 표식',tier:'gold',vals:{intervalMs:10000,range:700,xp:2,heal:.025},description:'10초마다 주변 적 1명에게 표식이 찍힙니다. {text=표식이 찍힌 적을 처치하면} {text=경험치를 2배}로 얻고 {hp=+2.5%}를 회복합니다.'},
   {id:'chainCollision',tree:'storm',name:'충돌 연쇄',tier:'gold',vals:{stunMs:500,intervalMs:1500,minSpeed:60},description:'적을 밀쳐내 {text=다른 적과 부딪히게 하면} {text=두 적 모두 0.5초 동안 기절}합니다. 같은 적에게는 1.5초에 한 번 발동합니다.'},
@@ -257,7 +257,7 @@ const AUGMENTS = [
   {id:'healSiphon',tree:'resolve',name:'치유 방해',tier:'silver',vals:{share:.5,intervalMs:2000,cap:.08,range:900},description:'치유형 적이 아군을 회복시키면 그 회복량의 50%만큼 {hp} 회복. 2초에 최대 {hp=8%}까지 회복합니다.'},
   {id:'stackBlast',tree:'storm',name:'중첩 폭발',tier:'gold',vals:{kinds:2,tickMs:500},description:'{text=서로 다른 상태 이상이 2종류 이상} 걸린 적은 화상과 출혈 같은 {text=지속 피해를 0.5초마다} 받습니다.'},
   {id:'grudge',tree:'resolve',name:'원한',tier:'gold',vals:{hpBelow:.2,durationMs:8000,damage:.3,recentMs:2000},description:'공격을 받아 {hp} {text=20% 이하로 떨어지면} 8초 동안 {text=나를 공격한 적}에게 주는 피해가 {damage=+30%} 늘어납니다.'},
-  {id:'sustainedFire',tree:'lance',name:'지속 화력',tier:'silver',vals:{stepMs:1000,damage:.03,max:.24,resetMs:3500},description:'{text=보스를 계속 맞히면} 주는 피해가 매초 {damage=+3%} 늘어납니다(최대 +24%). {text=3.5초간 보스를 못 맞히면 초기화}됩니다.'},
+  {id:'sustainedFire',tree:'lance',name:'지속 화력',tier:'silver',vals:{stepMs:1000,damage:.04,max:.32,resetMs:3500},description:'{text=보스를 계속 맞히면} 주는 피해가 매초 {damage=+4%} 늘어납니다(최대 +32%). {text=3.5초간 보스를 못 맞히면 초기화}됩니다.'},
   {id:'summonBoost',tree:'storm',name:'소환물 강화',tier:'silver',vals:{power:.075},description:'검 포탑이나 분신이 적을 처치하면 내 처치 효과의 피해와 회복량이 +7.5% 증가합니다.'},
   {id:'chainKnock',tree:'titan',name:'연쇄 넉백',tier:'prismatic',vals:{power:.8,maxChain:4,minSpeed:60,carry:.8},description:'{text=밀려난 적과 부딪힌 적도 같은 방향으로 밀리며} {atk=80%} 피해를 입습니다. 한 번의 연쇄는 {text=최대 4번} 이어지며 적마다 한 번만 맞습니다.'},
   {id:'collapse',tree:'storm',name:'중심 붕괴',tier:'prismatic',vals:{targets:3,windowMs:500,delayMs:1000,power:1,intervalMs:3000,minSpeed:60},description:'{text=적을 3명 이상 한꺼번에 밀쳐내면} 1초 뒤 그 적들이 {text=가운데로 모였다가 터져} 각자 {atk=100%} 피해를 입습니다. 3초에 한 번 발동합니다.'},
@@ -338,7 +338,7 @@ const AUGMENTS = [
   {id:'heavenSmite',tree:'titan',name:'천벌',tier:'transcendent',vals:{intervalMs:3000,hp:.12,bossPower:4,range:900,delayMs:350,radius:60},description:'3초마다 주변에서 최대 {hp}이 {text=가장 높은 적에게 황금 검}이 떨어져 그 적의 최대 {hp=12%}만큼 피해를 줍니다(보스는 {atk=400%}까지).'},
   {id:'doomRoulette',tree:'storm',name:'파멸의 룰렛',tier:'transcendent',vals:{intervalMs:5000,min:.05,max:2.5,range:900,targets:40},description:'5초마다 {text=가까운 적 최대 40명에게 각각} {atk=5~250%} 사이 {text=무작위 피해를 줍니다}.'},
   {id:'painEcho',tree:'resolve',name:'고통의 메아리',tier:'transcendent',vals:{share:.15,delayMs:1000,echoes:3,max:240},description:'적에게 준 피해의 15%가 {text=1초, 2초, 3초 뒤에 각각 다시 들어갑니다}. {text=메아리 피해로는 다시 발동하지 않습니다}.'},
-  {id:'bossPunch',tree:'titan',name:'보스 원펀맨',tier:'gold',vals:{max:50,power:.15},description:'일반 적을 처치할 때마다 {text=힘을 모읍니다}(최대 50회). {text=보스를 처음 맞히면 모은 힘을 모두 써서} 처치한 적 하나당 {atk=15%} 피해를 더 줍니다.'},
+  {id:'bossPunch',tree:'titan',name:'보스 원펀맨',tier:'gold',vals:{max:50,power:.4},description:'일반 적을 처치할 때마다 {text=힘을 모읍니다}(최대 50회). {text=보스를 처음 맞히면 모은 힘을 모두 써서} 처치한 적 하나당 {atk=40%} 피해를 더 줍니다.'},
   {id:'bloodStorm',tree:'titan',name:'피의 폭풍',tier:'prismatic',vals:{targets:3,range:320,intervalMs:1000,bleed:.25},description:'{text=출혈 중인 적을 때리면 주변 적 최대 3명에게 같은 출혈을 옮깁니다}(1초에 한 번). 출혈 피해가 {damage=+25%} 늘어납니다.'},
   {id:'cooldownDecor',tree:'skill',name:'졸음 쿨타임',tier:'transcendent',vals:{cooldownCut:.3,sleepChance:.01,sleepMs:5000,invulnMs:1000},description:'모든 스킬과 주문의 재사용 대기시간이 {cd=30%} 감소합니다. {text=스킬·주문을 쓸 때 1% 확률로 5초 동안 잠들어} 움직이거나 시전할 수 없으며, {text=잠들면 1초 동안 무적이 됩니다}.'},
   {id:'volleyCast',tree:'skill',name:'일제 사격',tier:'transcendent',vals:{damage:.25,intervalMs:2000,maxExtra:4},description:'스킬을 쓰면 사거리와 관계없이 {text=준비된 다른 스킬이 같은 방향으로 최대 4개 함께 나갑니다}. 함께 나간 스킬의 피해가 {damage=+25%} 늘어납니다(2초마다).'},
@@ -496,11 +496,11 @@ const AUGMENTS = [
   {id:'pullStake',tree:'titan',name:'말뚝 뽑기',tier:'silver',vals:{power:1},description:'적이 세운 말뚝, 포탑, 기둥, 공명종을 부수면 그것을 세운 적에게 {atk=100%} 피해를 줍니다.'},
   {id:'enemyClash',tree:'titan',name:'적 충돌 피해',tier:'gold',vals:{durationMs:500,damage:.15,intervalMs:1500,minSpeed:60,slow:.5},description:'{text=밀쳐낸 적이 다른 적과 부딪히면} 둘이 0.5초 동안 붙어서 {slow=50%} 느려지고 받는 피해가 {def=+15%} 늘어납니다(적마다 1.5초).'},
   {id:'trapReversal',tree:'resolve',name:'함정 역이용',tier:'prismatic',vals:{immuneMs:1500,intervalMs:5000,rootMs:1000,enemyCdMs:3000},description:'{text=적의 덫이나 장판을 밟으면 1.5초간 적 장판 피해를 받지 않습니다}(5초마다). 적이 {text=자기편 장판을 밟으면} 1초간 속박됩니다(적마다 3초).'},
-  {id:'bossStagger',tree:'lance',name:'보스 무력화',tier:'gold',vals:{count:5,durationMs:2000,damage:.15,cooldownMs:8000},description:'{text=보스에게 상태 이상을 5번 걸면} 보스가 2초 동안 {text=무력화되고} 받는 피해가 {def=+15%} 늘어납니다(보스마다 8초에 한 번).'},
+  {id:'bossStagger',tree:'lance',name:'보스 무력화',tier:'gold',vals:{count:5,durationMs:2000,damage:.4,cooldownMs:8000},description:'{text=보스에게 상태 이상을 5번 걸면} 보스가 2초 동안 {text=무력화되고} 받는 피해가 {def=+40%} 늘어납니다(보스마다 8초에 한 번).'},
   {id:'bewildered',tree:'resolve',name:'어리둥절',tier:'silver',needsMove:true,vals:{durationMs:1000,radius:240,intervalMs:3000},description:'이동 기술을 쓰면 {text=출발한 자리 주변의 일반 적을 1초 동안 속박합니다}(3초마다).'},
   {id:'chargeBait',tree:'resolve',name:'돌진 유도',tier:'silver',vals:{grazeRadius:75,slideMs:1200,cooldownMs:5000,slideSpeed:380},description:'{text=돌진 중인 적을 아슬아슬하게 피하면} 그 적이 1.2초 동안 멈추지 못하고 미끄러집니다(적마다 5초에 한 번).'},
   {id:'mineDefuser',tree:'resolve',name:'지뢰 해체반',tier:'silver',vals:{power:.75,radius:90,durationMs:8000,intervalMs:500},description:'{text=검으로 적의 공격용 원형 장판을 치면} 지우고 그 자리에 8초 동안 아군 지뢰를 설치합니다. {text=일반·정예 적이 밟으면} 폭발해 주변에 {atk=75%} 피해를 줍니다(기본 0.5초마다 설치).'},
-  {id:'enrageReversal',tree:'titan',name:'광폭화 역전',tier:'gold',vals:{damage:1.2,movement:1.2,hpBelow:.5},description:'보스의 {hp}이 50% 이하이거나 {text=광폭화한 동안} 주는 피해가 {damage=1.2배}로 늘고 {speed=1.2배} 빨라집니다.'},
+  {id:'enrageReversal',tree:'titan',name:'광폭화 역전',tier:'gold',vals:{damage:1.6,movement:1.2,hpBelow:.5},description:'보스의 {hp}이 50% 이하이거나 {text=광폭화한 동안} 주는 피해가 {damage=1.6배}로 늘고 {speed=1.2배} 빨라집니다.'},
   {id:'overloadReact',needsStatus:['burn','lightning'],tree:'storm',name:'과부하',tier:'gold',vals:{power:.6,radius:160,push:700,cooldownMs:1500},description:'{text=불타는 적에게 번개 피해를 주면 폭발이 일어나} 주변 적을 밀쳐내고 {atk=60%} 피해를 줍니다(적마다 1.5초에 한 번).'},
   {id:'meltReact',needsStatus:['slow','burn'],tree:'storm',name:'융해',tier:'gold',vals:{power:.75,radius:150,cooldownMs:2000},description:'{text=얼어붙거나 느려진 적에게 화상 피해를 주면 증기 폭발이 일어나} 주변에 {atk=75%} 피해를 줍니다(적마다 2초에 한 번).'},
   {id:'superconductReact',needsStatus:['slow','lightning'],tree:'storm',name:'초전도',tier:'gold',vals:{durationMs:3000,damage:.125},description:'{text=느려진 적에게 번개 피해를 주면 3초 동안 그 적이 받는 피해가} {def=+12.5%} 늘어납니다.'},
@@ -592,7 +592,7 @@ const AUGMENTS = [
   {id:'eraOfIaido',tree:'lance',name:'발도의 시대',tier:'silver',vals:{intervalMs:5000,power:1.25,len:320,width:95},description:'5초마다 {text=다음 검 적중 시} 맞힌 방향의 {text=직선 범위를 즉시 베어} {atk=125%} 피해를 줍니다.'},
   {id:'eraOfSaw',tree:'storm',name:'톱날의 시대',tier:'prismatic',vals:{intervalMs:10000,durationMs:6000,everyMs:300,power:.25,radius:60,orbit:165,count:2,turnMs:2400},description:'10초마다 {text=내 주위를 크게 도는 톱날 2개}가 6초 동안 생겨 닿은 적에게 0.3초마다 {atk=25%} 피해를 줍니다.'},
   {id:'eraOfCross',tree:'lance',name:'십자 검흔의 시대',tier:'gold',vals:{power:.25,len:190,width:44,intervalMs:500},description:'{crit} {text=발동 시} {text=그 적 자리에 작은 X자 검흔이 그어져} 각 줄이 {atk=25%} 피해를 줍니다(0.5초마다).'},
-  {id:'perfectFinale',tree:'lance',name:'완벽한 피날레',tier:'gold',vals:{hpBelow:.1,hpDamage:.1},description:'{hp} {text=10% 이하인 보스를 검으로 맞히면} 그 보스 최대 {hp=10%} 일섬 피해를 줍니다({text=보스마다 1회}).'},
+  {id:'perfectFinale',tree:'lance',name:'완벽한 피날레',tier:'gold',vals:{hpBelow:.2,hpDamage:.2},description:'{hp} {text=20% 이하인 보스를 검으로 맞히면} 그 보스 최대 {hp=20%} 일섬 피해를 줍니다({text=보스마다 1회}).'},
   {id:'magicBullet',tree:'lance',name:'마법의 탄환',tier:'prismatic',vals:{damage:.1,homing:5,range:520},description:'내 투사체가 가장 가까운 적을 향해 휘어 날아가며 투사체 피해가 {damage=+10%} 늘어납니다.'},
   {id:'eyeOfTyphoon',tree:'storm',name:'태풍의 중심',tier:'prismatic',vals:{windowMs:2000,durationMs:2000,everyMs:300,power:.25,radius:220,pull:110,intervalMs:5000},description:'2초 안에 원을 한 바퀴 그리면 2초 동안 주변에 토네이도가 생겨 적을 끌어당기고 0.3초마다 {atk=25%} 피해를 줍니다(5초마다).'},
   {id:'unlimitedBladeWorks',tree:'lance',name:'무한의 검제',tier:'transcendent',vals:{intervalMs:15000,durationMs:4000,everyMs:120,power:.3,range:680,speed:900,radius:14,spread:180},description:'15초마다 4초 동안 {text=공격할 적의 반대편에서 검이 쏟아져} 0.12초마다 {text=가까운 적에게 날아가} {atk=30%} 피해를 줍니다.'},
@@ -740,7 +740,7 @@ const GAMBLER_HIDDEN_ID = '__gambler_hidden__';
 const LEARN_CARDS = SKILLS.map(s=>({id:LEARN_PREFIX+s.id,learn:s.id,tree:'skill',name:s.name,tier:'silver',description:s.description}));
 // Cards that only made sense with QWER keys or skill charges. Kept for old
 // runs and the Lab, never offered.
-const RETIRED = new Set(['xF02','xD05','snowRaid','markChainLeap','combo5','airFlip','xD01','curveDash','dashPathEcho','crescent','mirror','deadlyReflect','bodyBash','meteorBlade','bodyBlade','bladeStorm','turretBlast','turretSwordMerge','sweepAll','wallBang','giantGem','bloodSpellCast','refluxCyclone','centripetal','vacuumSpin','gravityGod','tipFishing','anchorHook','danceTime','auraFishingLine','rootedTop','boomerangPull','parryTaunt','vortexEye','slamPullRim','cycloneTail','eyeOfTyphoon','twin','dashCharge','lastCharge','wallNet','needleReload','xR02','magnetLeap','bloodiedBlade','oathReturn','oathReflect','healSiphon','healerSteal','cloneSight','decoyBackfire','centipedeCut','segmentCut','shieldBreaker','summonerSilence','pullStake','lifeLink','frostShatter','comboRhythm','anchorBlast','chargeBreaker','chargeSnipe','anchorHook','elementReverse','teleportStrike','bloodCraver','mirrorRoom','critInversion','critBlessing','xpBomb','blinkReturn','blinkCharge','decoySwap','perfectTiming','twinBladeMerge','reverseConfuse','slamInterrupt','reverseRewind','turretTeleport','glance','parryPerfectBeat','comboSawWall','wallShotBoost','emergencyBrake','carvedX','igniteFusion','leapSlam','slamPullRim','vortexEye','beatWalk','afterimage','hookStep','houndDash','parryTaunt','shotConductor','magicBullet','mobileZone','zoneDetonate','slowReverse','summonBoost','hazardReversal','smiteStep','decoyMagnet','smallWin','moveShot','windlessZone','centerShift','adaptiveLength','rearGuard','recycleShot','grudge','preemptiveBump','centrifugal','levelReset','focusArc','boomerangSatellite','fanAfterimage','anchorWeight','enemyClash','chargeBait','trapReversal','hpSwap']);
+const RETIRED = new Set(['wallImpact','xF02','xD05','snowRaid','markChainLeap','combo5','airFlip','xD01','curveDash','dashPathEcho','crescent','mirror','deadlyReflect','bodyBash','meteorBlade','bodyBlade','bladeStorm','turretBlast','turretSwordMerge','sweepAll','wallBang','giantGem','bloodSpellCast','refluxCyclone','centripetal','vacuumSpin','gravityGod','tipFishing','anchorHook','danceTime','auraFishingLine','rootedTop','boomerangPull','parryTaunt','vortexEye','slamPullRim','cycloneTail','eyeOfTyphoon','twin','dashCharge','lastCharge','wallNet','needleReload','xR02','magnetLeap','bloodiedBlade','oathReturn','oathReflect','healSiphon','healerSteal','cloneSight','decoyBackfire','centipedeCut','segmentCut','shieldBreaker','summonerSilence','pullStake','lifeLink','frostShatter','comboRhythm','anchorBlast','chargeBreaker','chargeSnipe','anchorHook','elementReverse','teleportStrike','bloodCraver','mirrorRoom','critInversion','critBlessing','xpBomb','blinkReturn','blinkCharge','decoySwap','perfectTiming','twinBladeMerge','reverseConfuse','slamInterrupt','reverseRewind','turretTeleport','glance','parryPerfectBeat','comboSawWall','wallShotBoost','emergencyBrake','carvedX','igniteFusion','leapSlam','slamPullRim','vortexEye','beatWalk','afterimage','hookStep','houndDash','parryTaunt','shotConductor','magicBullet','mobileZone','zoneDetonate','slowReverse','summonBoost','hazardReversal','smiteStep','decoyMagnet','smallWin','moveShot','windlessZone','centerShift','adaptiveLength','rearGuard','recycleShot','grudge','preemptiveBump','centrifugal','levelReset','focusArc','boomerangSatellite','fanAfterimage','anchorWeight','enemyClash','chargeBait','trapReversal','hpSwap']);
 AUGMENTS.push(
   {id:'skillSlots6',tree:'skill',name:'여섯 갈래 검술',tier:'prismatic',vals:{cap:6},description:'{text=스킬을 최대 6개까지 얻을 수 있습니다}.'},
   {id:'skillSlots8',tree:'skill',name:'여덟 갈래 검술',tier:'transcendent',vals:{cap:8},description:'{text=스킬을 최대 8개까지 얻을 수 있습니다}.'},
@@ -1135,7 +1135,7 @@ function pickSynergyFocusChoices(owned,loadout,meta,random) {
   const groups=[activeSyns,ownedSyns,otherSyns];
   for (let g=0;g<groups.length;g++) {
     const pool=groups[g];
-    while (picks.length<3&&pool.length) {
+    while (picks.length<((meta&&meta.synergyChoiceCount)||3)&&pool.length) {
       picks.push(pool.splice(Math.floor(random()*pool.length),1)[0]);
     }
   }
@@ -1179,8 +1179,8 @@ function rollOffer(owned,random=Math.random,loadout,pity,level=0,boss=false,gold
   let tierSurged=false;
   if (meta&&meta.enabled&&meta.offerSurgeChance>0&&random()<meta.offerSurgeChance) {
     const tierIds=TIERS.map(t=>t.id);
-    const lockTrans=transcendentLocked(meta,owned,loadout);
-    const maxIdx=lockTrans?tierIds.indexOf('prismatic'):tierIds.length-1;
+    // 운명의 가호는 자수정까지만 올린다. 초월은 일반 등급 굴림으로만 나온다.
+    const maxIdx=tierIds.indexOf('prismatic');
     const curIdx=tierIds.indexOf(tier);
     if (curIdx>=0&&curIdx<maxIdx) {tier=tierIds[curIdx+1];tierSurged=true;}
   }
@@ -1261,9 +1261,10 @@ function rerollOffer(owned,offer,index,random=Math.random,loadout,metaArg) {
   const hasLucky=(owned||[]).includes('luckyReroll'),metaUp=meta&&meta.enabled?meta.rerollUpgradeChance||0:0;
   if ((hasLucky||metaUp>0)&&!String(previous).startsWith(LEARN_PREFIX)&&!acquisitions[previous]) {
     const idxTier=tierIds.indexOf(baseTier);
-    const luck=modifiers(owned).luck||0;
+    // 증강 운과 성흔(운명의 가호) 운을 함께 반영한다.
+    const luck=(modifiers(owned).luck||0)+(meta&&meta.enabled?meta.luck||0:0);
     const baseChance=(hasLucky?AUGMENT_VALS.luckyReroll.upgradeChance:0)+metaUp;
-    const chance=Math.min(0.95,baseChance*(1+luck));
+    const chance=Math.min((meta&&meta.enabled&&meta.rerollUpgradeMax)||0.95,baseChance*(1+luck));
     if (idxTier>=0&&idxTier<maxTierIdx&&random()<chance) {
       cardTier=tierIds[idxTier+1];
       upgraded=true;

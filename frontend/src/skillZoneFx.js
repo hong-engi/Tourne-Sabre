@@ -1320,9 +1320,13 @@
     // Frame 0 has 68 painted rows in a 64×96 cell, with its tip at (35.5,74).
     const scale=length/68,width=64*scale,height=96*scale;
     if(warning){
+      // 천벌 판정은 원(z.r)이므로 낙하 전에 실제 피해 범위를 점선 원으로 보여준다.
+      ctx.setLineDash([6,5]);circle(ctx,z.r||60,`rgba(255,221,129,${.08+.12*t.charge})`,'rgba(255,221,129,.85)',2);
+      ctx.setLineDash([]);
       ctx.beginPath();ctx.moveTo(0,-12);ctx.lineTo(12,0);ctx.lineTo(0,12);ctx.lineTo(-12,0);ctx.closePath();
       ctx.strokeStyle='rgba(255,221,129,.85)';ctx.lineWidth=2;ctx.stroke();
     }
+    if(!warning&&age<240)circle(ctx,(z.r||60)*(reduced?1:.6+.4*Math.min(1,age/120)),null,`rgba(255,221,129,${.8*(1-age/240)})`,3);
     if(warning||age<80){
       const lift=warning?length*(reduced?.35:1-t.charge**3):0;
       ctx.save();ctx.globalAlpha*=1-age/80;
