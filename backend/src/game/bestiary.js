@@ -2674,13 +2674,13 @@ const AI={
     if (c.dist<=180) e.hugSince=e.hugSince||now;else e.hugSince=0;
     if (e.hugSince&&now-e.hugSince>=1600&&now>=(e.shockReady||0)) {
       e.shockReady=now+5500;e.hugSince=0;
-      cast(650);
+      cast(650);e.castKind='shock';
       A.addHazard(e,{kind:'circle',x:e.x,y:e.y,r:210,armAt:now+650,until:now+800,damage:dmg(A,e,16,now),effect:'push',force:650,blast:true,art:'rootShockwave',fx:'rootShockwaveAnimation'});
       A.addCombatEffect(e,'rootShockwaveAnimation',now,420,{r:210,delay:650});
     }
     if (now>=(e.nextAttack||0)) {
       e.pattern=((e.pattern??-1)+1)%3;
-      cast(e.pattern===2?650:750);
+      cast(e.pattern===2?650:750);e.castKind=e.pattern===1?'seed':'root';
       e.nextAttack=now+[2150,1950,enraged?3700:2600][e.pattern];
       const baseA=Math.atan2(c.p.y-e.y,c.p.x-e.x);
       if (e.pattern===0) {
@@ -2708,7 +2708,7 @@ const AI={
       const active=A.enemies.filter(o=>o.hp>0&&o.summonerId===e.id&&(o.type==='egg'||o.type==='leech')).length;
       const count=Math.min(2,cap-active);
       e.eggPoints=[];e.eggDropAt=now+500;
-      cast(500);
+      cast(500);e.castKind='egg';
       for (let i=0;i<count;i++) {
         for (let t=0;t<8;t++) {
           const a=A.random()*TAU;

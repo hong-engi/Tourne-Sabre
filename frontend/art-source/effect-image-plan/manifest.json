@@ -68200,6 +68200,2131 @@
     "status": "미제작"
   },
   {
+    "id": "971-lantern-clean",
+    "name": "등불 해파리 · 아래 촉수 물결 (깨끗하게 새로 그리기)",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      44,
+      56
+    ],
+    "frames": 3,
+    "columns": 3,
+    "rows": 1,
+    "mode": "loop",
+    "duration_ms": 480,
+    "sheet_size": [
+      132,
+      56
+    ],
+    "source_request_size": [
+      1056,
+      448
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js · lantern"
+    ],
+    "frames_description": [
+      "왼쪽 촉수 두 줄이 안쪽으로 휩니다.",
+      "촉수가 아래를 향해 부드럽게 펴집니다.",
+      "오른쪽 촉수가 바깥으로 벌어집니다."
+    ],
+    "redraw_of": "147-lantern-sprite-animation",
+    "reason": "애니메이션 점검(2026-12-11): 노이즈 0.17로 점묘 잡점이 보입니다. 동작·프레임 수·크기는 그대로 두고, 기존 시트는 생김새 예시로만 첨부해 깨끗하게 새로 그리도록 요청합니다. 받으면 같은 키(lantern)의 그림만 바꿉니다.",
+    "attachments": [
+      {
+        "path": "attachments/orig-147-lantern-sprite-animation-8x.png",
+        "label": "예시 그림",
+        "description": "기존 147 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
+      }
+    ],
+    "prompt": "prompts/971-lantern-clean.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "972-mender-clean",
+    "name": "봉합 수도사 · 소매와 봉합 손동작 (깨끗하게 새로 그리기)",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      40,
+      56
+    ],
+    "frames": 3,
+    "columns": 3,
+    "rows": 1,
+    "mode": "loop",
+    "duration_ms": 420,
+    "sheet_size": [
+      120,
+      56
+    ],
+    "source_request_size": [
+      960,
+      448
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js · mender"
+    ],
+    "frames_description": [
+      "두 손이 가슴 높이에서 가까워집니다.",
+      "손목을 조금 벌리며 소맷자락이 아래로 펴집니다.",
+      "오른손이 한 칸 내려가고 소매가 원래 자리를 찾습니다."
+    ],
+    "redraw_of": "151-mender-sprite-animation",
+    "reason": "애니메이션 점검(2026-12-11): 노이즈 0.10로 점묘 잡점이 보입니다. 동작·프레임 수·크기는 그대로 두고, 기존 시트는 생김새 예시로만 첨부해 깨끗하게 새로 그리도록 요청합니다. 받으면 같은 키(mender)의 그림만 바꿉니다.",
+    "attachments": [
+      {
+        "path": "attachments/orig-151-mender-sprite-animation-8x.png",
+        "label": "예시 그림",
+        "description": "기존 151 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
+      }
+    ],
+    "prompt": "prompts/972-mender-clean.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "973-salamander-clean",
+    "name": "화로 도롱뇽 · 꼬리 물결 (깨끗하게 새로 그리기)",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      32,
+      56
+    ],
+    "frames": 3,
+    "columns": 3,
+    "rows": 1,
+    "mode": "loop",
+    "duration_ms": 390,
+    "sheet_size": [
+      96,
+      56
+    ],
+    "source_request_size": [
+      768,
+      448
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js · salamander"
+    ],
+    "frames_description": [
+      "꼬리 끝이 몸 왼쪽으로 감깁니다.",
+      "꼬리를 기본 S자 곡선으로 폅니다.",
+      "꼬리 끝을 오른쪽으로 반대로 휩니다."
+    ],
+    "redraw_of": "159-salamander-sprite-animation",
+    "reason": "애니메이션 점검(2026-12-11): 노이즈 0.09로 점묘 잡점이 보입니다. 동작·프레임 수·크기는 그대로 두고, 기존 시트는 생김새 예시로만 첨부해 깨끗하게 새로 그리도록 요청합니다. 받으면 같은 키(salamander)의 그림만 바꿉니다.",
+    "attachments": [
+      {
+        "path": "attachments/orig-159-salamander-sprite-animation-8x.png",
+        "label": "예시 그림",
+        "description": "기존 159 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
+      }
+    ],
+    "prompt": "prompts/973-salamander-clean.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "974-warden-clean",
+    "name": "사슬 간수 · 간수의 걸음과 사슬 여유 (깨끗하게 새로 그리기)",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      56,
+      64
+    ],
+    "frames": 3,
+    "columns": 3,
+    "rows": 1,
+    "mode": "loop",
+    "duration_ms": 480,
+    "sheet_size": [
+      168,
+      64
+    ],
+    "source_request_size": [
+      1344,
+      512
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js · warden"
+    ],
+    "frames_description": [
+      "왼발이 나가며 손에 짧게 감긴 사슬이 아래로 처집니다.",
+      "두 발을 모으고 손목의 고리가 중립으로 돌아옵니다.",
+      "오른발이 나오며 손에 걸린 짧은 고리가 한 칸 들어 올려집니다."
+    ],
+    "redraw_of": "165-warden-sprite-animation",
+    "reason": "애니메이션 점검(2026-12-11): 노이즈 0.11로 점묘 잡점이 보입니다. 동작·프레임 수·크기는 그대로 두고, 기존 시트는 생김새 예시로만 첨부해 깨끗하게 새로 그리도록 요청합니다. 받으면 같은 키(warden)의 그림만 바꿉니다.",
+    "attachments": [
+      {
+        "path": "attachments/orig-165-warden-sprite-animation-8x.png",
+        "label": "예시 그림",
+        "description": "기존 165 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
+      }
+    ],
+    "prompt": "prompts/974-warden-clean.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "975-gatekeeper-clean",
+    "name": "쌍둥이 수문장 A · 수문장 A 보행 (깨끗하게 새로 그리기)",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      60,
+      64
+    ],
+    "frames": 3,
+    "columns": 3,
+    "rows": 1,
+    "mode": "loop",
+    "duration_ms": 480,
+    "sheet_size": [
+      180,
+      64
+    ],
+    "source_request_size": [
+      1440,
+      512
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js · gatekeeper"
+    ],
+    "frames_description": [
+      "붉은 술 아래 한쪽 발을 내딛고 같은 쪽 어깨가 조금 내려갑니다.",
+      "두 발이 가까워지고 방패 위치를 유지합니다.",
+      "반대 발을 내딛으며 방패 팔꿈치만 한 칸 굽힙니다."
+    ],
+    "redraw_of": "168-gatekeeper-sprite-animation",
+    "reason": "애니메이션 점검(2026-12-11): 노이즈 0.10로 점묘 잡점이 보입니다. 동작·프레임 수·크기는 그대로 두고, 기존 시트는 생김새 예시로만 첨부해 깨끗하게 새로 그리도록 요청합니다. 받으면 같은 키(gatekeeper)의 그림만 바꿉니다.",
+    "attachments": [
+      {
+        "path": "attachments/orig-168-gatekeeper-sprite-animation-8x.png",
+        "label": "예시 그림",
+        "description": "기존 168 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
+      }
+    ],
+    "prompt": "prompts/975-gatekeeper-clean.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "976-gatekeeper-b-clean",
+    "name": "쌍둥이 수문장 B · 수문장 B 보행 (깨끗하게 새로 그리기)",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      60,
+      64
+    ],
+    "frames": 3,
+    "columns": 3,
+    "rows": 1,
+    "mode": "loop",
+    "duration_ms": 480,
+    "sheet_size": [
+      180,
+      64
+    ],
+    "source_request_size": [
+      1440,
+      512
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js · gatekeeperB"
+    ],
+    "frames_description": [
+      "푸른 술 아래 한쪽 발을 내딛고 같은 쪽 어깨를 조금 내립니다.",
+      "두 발이 가까워지고 방패 위치를 유지합니다.",
+      "반대 발을 내딛으며 방패 팔꿈치가 한 칸 돌아옵니다."
+    ],
+    "redraw_of": "169-gatekeeper-b-sprite-animation",
+    "reason": "애니메이션 점검(2026-12-11): 노이즈 0.10로 점묘 잡점이 보입니다. 동작·프레임 수·크기는 그대로 두고, 기존 시트는 생김새 예시로만 첨부해 깨끗하게 새로 그리도록 요청합니다. 받으면 같은 키(gatekeeperB)의 그림만 바꿉니다.",
+    "attachments": [
+      {
+        "path": "attachments/orig-169-gatekeeper-b-sprite-animation-8x.png",
+        "label": "예시 그림",
+        "description": "기존 169 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
+      }
+    ],
+    "prompt": "prompts/976-gatekeeper-b-clean.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "977-slag-warden-clean",
+    "name": "슬래그 감시자 · 포 쪽 어깨 반동 (깨끗하게 새로 그리기)",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 3,
+    "columns": 3,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 300,
+    "sheet_size": [
+      144,
+      64
+    ],
+    "source_request_size": [
+      1152,
+      512
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js · slagWarden"
+    ],
+    "frames_description": [
+      "포와 방패를 가만히 들고 있습니다.",
+      "포가 붙은 어깨와 포신만 짧게 뒤로 밀립니다.",
+      "포와 어깨가 원래 위치로 돌아옵니다."
+    ],
+    "redraw_of": "187-elite-slag-warden-sprite-animation",
+    "reason": "애니메이션 점검(2026-12-11): 노이즈 0.14로 점묘 잡점이 보입니다. 동작·프레임 수·크기는 그대로 두고, 기존 시트는 생김새 예시로만 첨부해 깨끗하게 새로 그리도록 요청합니다. 받으면 같은 키(slagWarden)의 그림만 바꿉니다.",
+    "attachments": [
+      {
+        "path": "attachments/orig-187-elite-slag-warden-sprite-animation-8x.png",
+        "label": "예시 그림",
+        "description": "기존 187 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
+      }
+    ],
+    "prompt": "prompts/977-slag-warden-clean.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "978-vent-keeper-clean",
+    "name": "증기 수호자 · 분사구 덮개 열림 (깨끗하게 새로 그리기)",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 3,
+    "columns": 3,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 330,
+    "sheet_size": [
+      144,
+      64
+    ],
+    "source_request_size": [
+      1152,
+      512
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js · ventKeeper"
+    ],
+    "frames_description": [
+      "두 분사구의 금속 덮개를 닫습니다.",
+      "덮개가 밖으로 젖혀지고 내부 어두운 면이 보입니다.",
+      "덮개가 처음 위치로 닫힙니다."
+    ],
+    "redraw_of": "188-elite-vent-keeper-sprite-animation",
+    "reason": "애니메이션 점검(2026-12-11): 노이즈 0.13로 점묘 잡점이 보입니다. 동작·프레임 수·크기는 그대로 두고, 기존 시트는 생김새 예시로만 첨부해 깨끗하게 새로 그리도록 요청합니다. 받으면 같은 키(ventKeeper)의 그림만 바꿉니다.",
+    "attachments": [
+      {
+        "path": "attachments/orig-188-elite-vent-keeper-sprite-animation-8x.png",
+        "label": "예시 그림",
+        "description": "기존 188 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
+      }
+    ],
+    "prompt": "prompts/978-vent-keeper-clean.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "979-spore-shepherd-clean",
+    "name": "포자 목자 · 갓과 포자 지팡이 움직임 (깨끗하게 새로 그리기)",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 3,
+    "columns": 3,
+    "rows": 1,
+    "mode": "loop",
+    "duration_ms": 480,
+    "sheet_size": [
+      144,
+      64
+    ],
+    "source_request_size": [
+      1152,
+      512
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js · sporeShepherd"
+    ],
+    "frames_description": [
+      "버섯 갓이 왼쪽으로 기울고 지팡이 고리가 고정됩니다.",
+      "갓이 제자리로 돌아오고 고리 아래의 포자 주머니가 들립니다.",
+      "주머니가 가라앉고 갓 오른쪽이 살짝 내려갑니다."
+    ],
+    "redraw_of": "189-elite-spore-shepherd-sprite-animation",
+    "reason": "애니메이션 점검(2026-12-11): 노이즈 0.10로 점묘 잡점이 보입니다. 동작·프레임 수·크기는 그대로 두고, 기존 시트는 생김새 예시로만 첨부해 깨끗하게 새로 그리도록 요청합니다. 받으면 같은 키(sporeShepherd)의 그림만 바꿉니다.",
+    "attachments": [
+      {
+        "path": "attachments/orig-189-elite-spore-shepherd-sprite-animation-8x.png",
+        "label": "예시 그림",
+        "description": "기존 189 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
+      }
+    ],
+    "prompt": "prompts/979-spore-shepherd-clean.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "980-echo-drummer-clean",
+    "name": "메아리 북지기 · 북채 타격 (깨끗하게 새로 그리기)",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 3,
+    "columns": 3,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 300,
+    "sheet_size": [
+      144,
+      64
+    ],
+    "source_request_size": [
+      1152,
+      512
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js · echoDrummer"
+    ],
+    "frames_description": [
+      "발을 고정하고 두 북채 중 하나를 듭니다.",
+      "북채가 북 표면을 짧게 내리칩니다.",
+      "북채가 들어 올려진 원래 높이로 돌아옵니다."
+    ],
+    "redraw_of": "191-elite-echo-drummer-sprite-animation",
+    "reason": "애니메이션 점검(2026-12-11): 노이즈 0.10로 점묘 잡점이 보입니다. 동작·프레임 수·크기는 그대로 두고, 기존 시트는 생김새 예시로만 첨부해 깨끗하게 새로 그리도록 요청합니다. 받으면 같은 키(echoDrummer)의 그림만 바꿉니다.",
+    "attachments": [
+      {
+        "path": "attachments/orig-191-elite-echo-drummer-sprite-animation-8x.png",
+        "label": "예시 그림",
+        "description": "기존 191 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
+      }
+    ],
+    "prompt": "prompts/980-echo-drummer-clean.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "981-mortar-hermit-clean",
+    "name": "박격포 소라 · 등껍질 포신 반동 (깨끗하게 새로 그리기)",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 3,
+    "columns": 3,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 270,
+    "sheet_size": [
+      144,
+      64
+    ],
+    "source_request_size": [
+      1152,
+      512
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js · mortarHermit"
+    ],
+    "frames_description": [
+      "등껍질 위 포신이 기본 각도로 놓입니다.",
+      "포신이 껍질 안쪽으로 짧게 밀립니다.",
+      "포신이 원래 길이로 복귀합니다."
+    ],
+    "redraw_of": "193-elite-mortar-hermit-sprite-animation",
+    "reason": "애니메이션 점검(2026-12-11): 노이즈 0.12로 점묘 잡점이 보입니다. 동작·프레임 수·크기는 그대로 두고, 기존 시트는 생김새 예시로만 첨부해 깨끗하게 새로 그리도록 요청합니다. 받으면 같은 키(mortarHermit)의 그림만 바꿉니다.",
+    "attachments": [
+      {
+        "path": "attachments/orig-193-elite-mortar-hermit-sprite-animation-8x.png",
+        "label": "예시 그림",
+        "description": "기존 193 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
+      }
+    ],
+    "prompt": "prompts/981-mortar-hermit-clean.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "982-clockhand-attack-clean",
+    "name": "태엽 시침병 · 공격 자세 (깨끗하게 새로 그리기)",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      48,
+      64
+    ],
+    "source_request_size": [
+      384,
+      512
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js · clockhandAttack"
+    ],
+    "frames_description": [
+      "정지 몸체 한 장. 공격 순간에 쓰는 자세입니다."
+    ],
+    "redraw_of": "204-clockhand-attack",
+    "reason": "애니메이션 점검(2026-12-11): 노이즈 0.17로 점묘 잡점이 보입니다. 동작·프레임 수·크기는 그대로 두고, 기존 시트는 생김새 예시로만 첨부해 깨끗하게 새로 그리도록 요청합니다. 받으면 같은 키(clockhandAttack)의 그림만 바꿉니다.",
+    "attachments": [
+      {
+        "path": "attachments/orig-204-clockhand-attack-8x.png",
+        "label": "예시 그림",
+        "description": "기존 204 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
+      }
+    ],
+    "prompt": "prompts/982-clockhand-attack-clean.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "983-clockhand-clean",
+    "name": "태엽 시침병 (깨끗하게 새로 그리기)",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      48,
+      64
+    ],
+    "source_request_size": [
+      384,
+      512
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js · clockhand"
+    ],
+    "frames_description": [
+      "위에서 본 정적인 몸체 한 장. 이동·흔들림은 코드가 처리합니다."
+    ],
+    "redraw_of": "204-clockhand",
+    "reason": "애니메이션 점검(2026-12-11): 노이즈 0.16로 점묘 잡점이 보입니다. 동작·프레임 수·크기는 그대로 두고, 기존 시트는 생김새 예시로만 첨부해 깨끗하게 새로 그리도록 요청합니다. 받으면 같은 키(clockhand)의 그림만 바꿉니다.",
+    "attachments": [
+      {
+        "path": "attachments/orig-204-clockhand-8x.png",
+        "label": "예시 그림",
+        "description": "기존 204 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
+      }
+    ],
+    "prompt": "prompts/983-clockhand-clean.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "984-clock-judge-clean",
+    "name": "시계탑 대심판관 (깨끗하게 새로 그리기)",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      64,
+      80
+    ],
+    "source_request_size": [
+      512,
+      640
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js · clockJudge"
+    ],
+    "frames_description": [
+      "위에서 본 정적인 몸체 한 장. 이동·흔들림은 코드가 처리합니다."
+    ],
+    "redraw_of": "205-elite-clock-judge",
+    "reason": "애니메이션 점검(2026-12-11): 노이즈 0.12로 점묘 잡점이 보입니다. 동작·프레임 수·크기는 그대로 두고, 기존 시트는 생김새 예시로만 첨부해 깨끗하게 새로 그리도록 요청합니다. 받으면 같은 키(clockJudge)의 그림만 바꿉니다.",
+    "attachments": [
+      {
+        "path": "attachments/orig-205-elite-clock-judge-8x.png",
+        "label": "예시 그림",
+        "description": "기존 205 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
+      }
+    ],
+    "prompt": "prompts/984-clock-judge-clean.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "985-gatekeeper-mace-attack-clean",
+    "name": "쌍둥이 수문장 A · 철퇴 들기와 내려찍기 (깨끗하게 새로 그리기)",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      60,
+      64
+    ],
+    "frames": 2,
+    "columns": 2,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 360,
+    "sheet_size": [
+      120,
+      64
+    ],
+    "source_request_size": [
+      960,
+      512
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js · gatekeeperMace"
+    ],
+    "frames_description": [
+      "철퇴를 오른쪽 어깨 위로 높이 들어 올린 예고 자세. 방패는 몸 앞에 그대로, 두 발은 넓게 버팁니다.",
+      "철퇴를 몸 앞 바닥으로 내리찍은 직후 상체를 숙인 자세. 방패 위치와 붉은 술은 유지합니다."
+    ],
+    "redraw_of": "601-gatekeeper-mace-attack",
+    "reason": "애니메이션 점검(2026-12-11): 노이즈 0.12로 점묘 잡점이 보입니다. 동작·프레임 수·크기는 그대로 두고, 기존 시트는 생김새 예시로만 첨부해 깨끗하게 새로 그리도록 요청합니다. 받으면 같은 키(gatekeeperMace)의 그림만 바꿉니다.",
+    "attachments": [
+      {
+        "path": "attachments/orig-601-gatekeeper-mace-attack-8x.png",
+        "label": "예시 그림",
+        "description": "기존 601 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
+      }
+    ],
+    "prompt": "prompts/985-gatekeeper-mace-attack-clean.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "986-root-binder-idle-and-root-clean",
+    "name": "뿌리 구속자 · 대기 호흡과 뿌리 박기 (깨끗하게 새로 그리기)",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 4,
+    "columns": 4,
+    "rows": 1,
+    "mode": "loop",
+    "duration_ms": 800,
+    "sheet_size": [
+      192,
+      64
+    ],
+    "source_request_size": [
+      1536,
+      512
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js · rootBinder"
+    ],
+    "frames_description": [
+      "원본과 같은 중립 자세.",
+      "가지관 끝이 한 칸 흔들리고 몸통이 1px 가라앉는 호흡 자세(0과 반복).",
+      "몸을 낮추며 양쪽 뿌리 팔을 땅에 박는 자세.",
+      "반동으로 몸이 솟고 뿌리 팔 끝이 땅에서 튀어 오르는 자세."
+    ],
+    "redraw_of": "603-root-binder-idle-and-root",
+    "reason": "애니메이션 점검(2026-12-11): 노이즈 0.10로 점묘 잡점이 보입니다. 동작·프레임 수·크기는 그대로 두고, 기존 시트는 생김새 예시로만 첨부해 깨끗하게 새로 그리도록 요청합니다. 받으면 같은 키(rootBinder)의 그림만 바꿉니다.",
+    "attachments": [
+      {
+        "path": "attachments/orig-603-root-binder-idle-and-root-8x.png",
+        "label": "예시 그림",
+        "description": "기존 603 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
+      }
+    ],
+    "prompt": "prompts/986-root-binder-idle-and-root-clean.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "987-rubble-guard-slam-clean",
+    "name": "잔해 수호자 · 내려치기 (깨끗하게 새로 그리기)",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 3,
+    "columns": 3,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 300,
+    "sheet_size": [
+      144,
+      64
+    ],
+    "source_request_size": [
+      1152,
+      512
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js · rubbleGuard"
+    ],
+    "frames_description": [
+      "양 주먹을 어깨 위로 들어 올린 예고 자세.",
+      "양 주먹으로 바닥을 내려친 자세(몸이 낮아지고 돌 조각이 튐).",
+      "상체를 일으키는 중간 자세."
+    ],
+    "redraw_of": "605-rubble-guard-slam",
+    "reason": "애니메이션 점검(2026-12-11): 노이즈 0.09로 점묘 잡점이 보입니다. 동작·프레임 수·크기는 그대로 두고, 기존 시트는 생김새 예시로만 첨부해 깨끗하게 새로 그리도록 요청합니다. 받으면 같은 키(rubbleGuard)의 그림만 바꿉니다.",
+    "attachments": [
+      {
+        "path": "attachments/orig-605-rubble-guard-slam-8x.png",
+        "label": "예시 그림",
+        "description": "기존 605 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
+      }
+    ],
+    "prompt": "prompts/987-rubble-guard-slam-clean.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "988-skeleton-collapse-clean",
+    "name": "재조립 해골 · 무너짐 (깨끗하게 새로 그리기)",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      52,
+      48
+    ],
+    "frames": 3,
+    "columns": 3,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 300,
+    "sheet_size": [
+      156,
+      48
+    ],
+    "source_request_size": [
+      1248,
+      384
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js · skeletonCollapse"
+    ],
+    "frames_description": [
+      "선 자세에서 무릎이 꺾이고 갈비뼈가 기움.",
+      "뼈가 무너져 내리며 조각이 흩어짐.",
+      "뼈 무더기 가운데 뼈핵이 드러난 모양(skeleton-core와 이어짐)."
+    ],
+    "redraw_of": "609-skeleton-collapse",
+    "reason": "애니메이션 점검(2026-12-11): 노이즈 0.15로 점묘 잡점이 보입니다. 동작·프레임 수·크기는 그대로 두고, 기존 시트는 생김새 예시로만 첨부해 깨끗하게 새로 그리도록 요청합니다. 받으면 같은 키(skeletonCollapse)의 그림만 바꿉니다.",
+    "attachments": [
+      {
+        "path": "attachments/orig-609-skeleton-collapse-8x.png",
+        "label": "예시 그림",
+        "description": "기존 609 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
+      }
+    ],
+    "prompt": "prompts/988-skeleton-collapse-clean.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "989-spore-shepherd-throw-clean",
+    "name": "포자 목자 · 포자 던지기 (깨끗하게 새로 그리기)",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 3,
+    "columns": 3,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 330,
+    "sheet_size": [
+      144,
+      64
+    ],
+    "source_request_size": [
+      1152,
+      512
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js · sporeShepherdThrow"
+    ],
+    "frames_description": [
+      "지팡이를 뒤로 젖혀 포자 주머니를 드는 자세.",
+      "지팡이를 앞으로 내밀며 주머니가 열리고 포자가 튐.",
+      "지팡이를 거두고 갓이 제자리로."
+    ],
+    "redraw_of": "612-spore-shepherd-throw",
+    "reason": "애니메이션 점검(2026-12-11): 노이즈 0.13로 점묘 잡점이 보입니다. 동작·프레임 수·크기는 그대로 두고, 기존 시트는 생김새 예시로만 첨부해 깨끗하게 새로 그리도록 요청합니다. 받으면 같은 키(sporeShepherdThrow)의 그림만 바꿉니다.",
+    "attachments": [
+      {
+        "path": "attachments/orig-612-spore-shepherd-throw-8x.png",
+        "label": "예시 그림",
+        "description": "기존 612 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
+      }
+    ],
+    "prompt": "prompts/989-spore-shepherd-throw-clean.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "990-gate-marshal-mace-clean",
+    "name": "성문 원수 · 철퇴 (깨끗하게 새로 그리기)",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 2,
+    "columns": 2,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 360,
+    "sheet_size": [
+      96,
+      64
+    ],
+    "source_request_size": [
+      768,
+      512
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js · gateMarshalMace"
+    ],
+    "frames_description": [
+      "철퇴를 들어 올린 예고 자세(방패 유지).",
+      "철퇴를 앞으로 내리찍은 직후 자세."
+    ],
+    "redraw_of": "613-gate-marshal-mace",
+    "reason": "애니메이션 점검(2026-12-11): 노이즈 0.12로 점묘 잡점이 보입니다. 동작·프레임 수·크기는 그대로 두고, 기존 시트는 생김새 예시로만 첨부해 깨끗하게 새로 그리도록 요청합니다. 받으면 같은 키(gateMarshalMace)의 그림만 바꿉니다.",
+    "attachments": [
+      {
+        "path": "attachments/orig-613-gate-marshal-mace-8x.png",
+        "label": "예시 그림",
+        "description": "기존 613 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
+      }
+    ],
+    "prompt": "prompts/990-gate-marshal-mace-clean.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "991-bladedancer-unarmed-clean",
+    "name": "종루 검무사 · 맨손 대기 (깨끗하게 새로 그리기)",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      48,
+      64
+    ],
+    "source_request_size": [
+      384,
+      512
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js · bladedancerUnarmed"
+    ],
+    "frames_description": [
+      "원본과 같은 자세에서 두 곡도만 지운 맨손 자세(리본·치마 유지)."
+    ],
+    "redraw_of": "618-bladedancer-unarmed",
+    "reason": "애니메이션 점검(2026-12-11): 노이즈 0.17로 점묘 잡점이 보입니다. 동작·프레임 수·크기는 그대로 두고, 기존 시트는 생김새 예시로만 첨부해 깨끗하게 새로 그리도록 요청합니다. 받으면 같은 키(bladedancerUnarmed)의 그림만 바꿉니다.",
+    "attachments": [
+      {
+        "path": "attachments/orig-618-bladedancer-unarmed-8x.png",
+        "label": "예시 그림",
+        "description": "기존 618 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
+      }
+    ],
+    "prompt": "prompts/991-bladedancer-unarmed-clean.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "992-rubble-wall-clean",
+    "name": "잔해 수호자 · 잔해 벽 부속 (깨끗하게 새로 그리기)",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      48,
+      48
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      48,
+      48
+    ],
+    "source_request_size": [
+      384,
+      384
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js · rubbleWall"
+    ],
+    "frames_description": [
+      "금이 간 석재와 부서진 철편이 엉켜 쌓인 묵직한 잔해 벽 더미."
+    ],
+    "redraw_of": "713-rubble-wall",
+    "reason": "애니메이션 점검(2026-12-11): 노이즈 0.10로 점묘 잡점이 보입니다. 동작·프레임 수·크기는 그대로 두고, 기존 시트는 생김새 예시로만 첨부해 깨끗하게 새로 그리도록 요청합니다. 받으면 같은 키(rubbleWall)의 그림만 바꿉니다.",
+    "attachments": [
+      {
+        "path": "attachments/orig-713-rubble-wall-8x.png",
+        "label": "예시 그림",
+        "description": "기존 713 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
+      }
+    ],
+    "prompt": "prompts/992-rubble-wall-clean.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "993-duelist-slash-clean",
+    "name": "거울 결투가 · 부채꼴 참격 (깨끗하게 새로 그리기)",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1300,
+    "sheet_size": [
+      192,
+      128
+    ],
+    "source_request_size": [
+      1536,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js · duelistSlash"
+    ],
+    "frames_description": [
+      "참격 준비. 무릎을 살짝 굽히고 오른손 주먹을 왼쪽 허리 옆으로 당김.",
+      "준비의 끝. 상체를 왼쪽으로 최대한 비틀고 외투 자락이 몸에 감김. 이 자세로 잠시 멈춤.",
+      "휘두르기 시작. 상체가 정면으로 풀리며 오른팔이 몸 앞을 지남.",
+      "휘두른 직후. 오른팔이 오른쪽으로 끝까지 뻗고 외투가 왼쪽으로 크게 펼쳐짐.",
+      "여세. 팔이 내려오고 외투 자락이 뒤따라 가라앉음.",
+      "회수. 무릎을 펴며 기준 자세로 거의 돌아옴."
+    ],
+    "redraw_of": "721-duelist-slash",
+    "reason": "애니메이션 점검(2026-12-11): 노이즈 0.10로 점묘 잡점이 보입니다. 동작·프레임 수·크기는 그대로 두고, 기존 시트는 생김새 예시로만 첨부해 깨끗하게 새로 그리도록 요청합니다. 받으면 같은 키(duelistSlash)의 그림만 바꿉니다.",
+    "attachments": [
+      {
+        "path": "attachments/orig-721-duelist-slash-8x.png",
+        "label": "예시 그림",
+        "description": "기존 721 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
+      }
+    ],
+    "prompt": "prompts/993-duelist-slash-clean.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "994-duelist-dash-clean",
+    "name": "거울 결투가 · 발도 돌진 (깨끗하게 새로 그리기)",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1620,
+    "sheet_size": [
+      128,
+      128
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js · duelistDash"
+    ],
+    "frames_description": [
+      "돌진 준비. 뒷다리에 무게를 싣고 몸을 낮춘 채 오른쪽을 봄. 이 자세로 잠시 멈춤.",
+      "박차는 순간. 뒷다리가 펴지고 상체가 오른쪽으로 기울며 외투가 들리기 시작함.",
+      "돌진 중. 앞무릎을 깊게 굽힌 긴 런지, 주먹을 앞으로 뻗고 외투가 왼쪽 뒤로 길게 날림.",
+      "제동. 앞발로 버티며 상체를 세우고 외투가 앞으로 쏠림."
+    ],
+    "redraw_of": "722-duelist-dash",
+    "reason": "애니메이션 점검(2026-12-11): 노이즈 0.13로 점묘 잡점이 보입니다. 동작·프레임 수·크기는 그대로 두고, 기존 시트는 생김새 예시로만 첨부해 깨끗하게 새로 그리도록 요청합니다. 받으면 같은 키(duelistDash)의 그림만 바꿉니다.",
+    "attachments": [
+      {
+        "path": "attachments/orig-722-duelist-dash-8x.png",
+        "label": "예시 그림",
+        "description": "기존 722 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
+      }
+    ],
+    "prompt": "prompts/994-duelist-dash-clean.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "995-duelist-triple-wave-clean",
+    "name": "거울 결투가 · 세 갈래 검기 (깨끗하게 새로 그리기)",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1200,
+    "sheet_size": [
+      128,
+      128
+    ],
+    "source_request_size": [
+      1024,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js · duelistWave"
+    ],
+    "frames_description": [
+      "검기 준비. 두 발을 모으고 오른손 주먹을 머리 옆으로 들어 올림.",
+      "준비의 끝. 두 손을 머리 위에서 모으고 가슴을 폄. 이 자세로 잠시 멈춤.",
+      "내려치는 순간. 두 주먹을 몸 앞 아래로 내리고 무릎을 굽히며 외투가 양옆으로 퍼짐.",
+      "회수. 손을 내리고 외투가 가라앉으며 기준 자세로 거의 돌아옴."
+    ],
+    "redraw_of": "723-duelist-triple-wave",
+    "reason": "애니메이션 점검(2026-12-11): 노이즈 0.11로 점묘 잡점이 보입니다. 동작·프레임 수·크기는 그대로 두고, 기존 시트는 생김새 예시로만 첨부해 깨끗하게 새로 그리도록 요청합니다. 받으면 같은 키(duelistWave)의 그림만 바꿉니다.",
+    "attachments": [
+      {
+        "path": "attachments/orig-723-duelist-triple-wave-8x.png",
+        "label": "예시 그림",
+        "description": "기존 723 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
+      }
+    ],
+    "prompt": "prompts/995-duelist-triple-wave-clean.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "996-clock-judge-shockwave-clean",
+    "name": "시계탑 대심판관 · 고리 충격파 (깨끗하게 새로 그리기)",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      80,
+      80
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 2250,
+    "sheet_size": [
+      240,
+      160
+    ],
+    "source_request_size": [
+      1920,
+      1280
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js · clockJudgeShockwave"
+    ],
+    "frames_description": [
+      "준비 시작. 검을 두 손으로 잡고 칼끝을 아래로 돌려 몸 앞에 세움.",
+      "검을 가슴 높이까지 수직으로 들어 올림. 고리 장식이 1px 올라감.",
+      "준비의 끝. 검을 가장 높이 들고 가슴을 폄. 이 자세로 잠시 멈춤.",
+      "내리찍는 순간. 무릎을 깊게 굽히고 두 발 앞 바닥에 검을 꽂음.",
+      "꽂은 검에 몸을 실은 채 멈춤. 어깨가 1px 내려감.",
+      "검을 뽑아 비스듬히 든 기본 자세로 거의 돌아옴."
+    ],
+    "redraw_of": "727-clock-judge-shockwave",
+    "reason": "애니메이션 점검(2026-12-11): 노이즈 0.11로 점묘 잡점이 보입니다. 동작·프레임 수·크기는 그대로 두고, 기존 시트는 생김새 예시로만 첨부해 깨끗하게 새로 그리도록 요청합니다. 받으면 같은 키(clockJudgeShockwave)의 그림만 바꿉니다.",
+    "attachments": [
+      {
+        "path": "attachments/orig-727-clock-judge-shockwave-8x.png",
+        "label": "예시 그림",
+        "description": "기존 727 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
+      }
+    ],
+    "prompt": "prompts/996-clock-judge-shockwave-clean.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "997-bladedancer-walk-clean",
+    "name": "종루 검무사 · 걷기 루프 (깨끗하게 새로 그리기)",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 720,
+    "sheet_size": [
+      144,
+      128
+    ],
+    "source_request_size": [
+      1152,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js · bladedancerWalk"
+    ],
+    "frames_description": [
+      "오른쪽으로 살짝 기울며 외발 축을 중심으로 회전 이동을 시작하고 치마와 리본이 뒤로 흐름.",
+      "양손 쌍검을 수평으로 펼친 채 정면으로 스치며 몸이 1px 올라감.",
+      "왼쪽으로 살짝 기울며 반대 각도로 미끄러지듯 나아가고 치마 끝이 흔들림.",
+      "외발 축에 무게가 실리며 몸이 1px 낮아지고 양팔 쌍검이 대각선으로 비틀림.",
+      "몸을 다시 곧게 세우며 1px 올라가고 머리 리본이 부드럽게 펄럭임.",
+      "오른쪽으로 기울기 직전 자세로 돌아오며 1번으로 자연스럽게 이어짐."
+    ],
+    "redraw_of": "766-bladedancer-walk",
+    "reason": "애니메이션 점검(2026-12-11): 노이즈 0.17로 점묘 잡점이 보입니다. 동작·프레임 수·크기는 그대로 두고, 기존 시트는 생김새 예시로만 첨부해 깨끗하게 새로 그리도록 요청합니다. 받으면 같은 키(bladedancerWalk)의 그림만 바꿉니다.",
+    "attachments": [
+      {
+        "path": "attachments/orig-766-bladedancer-walk-8x.png",
+        "label": "예시 그림",
+        "description": "기존 766 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
+      }
+    ],
+    "prompt": "prompts/997-bladedancer-walk-clean.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "998-bladedancer-spin-slash-clean",
+    "name": "종루 검무사 · 회전 베기 (깨끗하게 새로 그리기)",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1200,
+    "sheet_size": [
+      144,
+      128
+    ],
+    "source_request_size": [
+      1152,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js · bladedancerSpinSlash"
+    ],
+    "frames_description": [
+      "준비. 외발 축을 중심으로 몸을 1px 낮추고 양손 쌍검을 허리 옆으로 바짝 당김.",
+      "회전 시작. 상체를 크게 비틀며 양손 쌍검을 양옆 수평으로 힘껏 뻗어 회전을 시작함.",
+      "후면 회전. 한 바퀴 돌며 등 쪽과 넓게 퍼진 둥근 치마, 휘날리는 머리 리본이 보임.",
+      "전면 마무리 베기. 정면으로 돌아오며 양손 쌍검을 가로로 크게 휘둘러 베어 넘김.",
+      "여세 유지. 외발 축으로 균형을 잡으며 둥근 치마가 넓게 퍼진 채 멈춤.",
+      "복귀. 상체를 세우고 양손 쌍검을 기본 자세로 되돌림."
+    ],
+    "redraw_of": "767-bladedancer-spin-slash",
+    "reason": "애니메이션 점검(2026-12-11): 노이즈 0.15로 점묘 잡점이 보입니다. 동작·프레임 수·크기는 그대로 두고, 기존 시트는 생김새 예시로만 첨부해 깨끗하게 새로 그리도록 요청합니다. 받으면 같은 키(bladedancerSpinSlash)의 그림만 바꿉니다.",
+    "attachments": [
+      {
+        "path": "attachments/orig-767-bladedancer-spin-slash-8x.png",
+        "label": "예시 그림",
+        "description": "기존 767 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
+      }
+    ],
+    "prompt": "prompts/998-bladedancer-spin-slash-clean.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "999-bladedancer-blade-throw-clean",
+    "name": "종루 검무사 · 검 던지기·회수 (깨끗하게 새로 그리기)",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1300,
+    "sheet_size": [
+      144,
+      128
+    ],
+    "source_request_size": [
+      1152,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js · bladedancerBladeThrow"
+    ],
+    "frames_description": [
+      "투척 준비. 양손 쌍검을 어깨 뒤로 크게 젖히며 상체를 비틈.",
+      "투척 직전. 외발 축을 앞으로 기울이며 양손 쌍검을 정면으로 힘껏 휘둘러 던짐.",
+      "투척 직후, 검 없음. 두 빈손을 정면으로 뻗은 채 둥근 치마와 리본이 앞으로 쏠림.",
+      "비무장 경계, 검 없음. 두 빈손으로 균형을 잡으며 외발 축 위에 낮게 자세를 유지함.",
+      "회수 포착. 돌아온 양손 쌍검을 다시 낚아채며 반동으로 1px 물러남.",
+      "복귀. 양손 쌍검을 양옆으로 펼치며 기본 자세로 돌아옴."
+    ],
+    "redraw_of": "768-bladedancer-blade-throw",
+    "reason": "애니메이션 점검(2026-12-11): 노이즈 0.12로 점묘 잡점이 보입니다. 동작·프레임 수·크기는 그대로 두고, 기존 시트는 생김새 예시로만 첨부해 깨끗하게 새로 그리도록 요청합니다. 받으면 같은 키(bladedancerBladeThrow)의 그림만 바꿉니다.",
+    "attachments": [
+      {
+        "path": "attachments/orig-768-bladedancer-blade-throw-8x.png",
+        "label": "예시 그림",
+        "description": "기존 768 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
+      }
+    ],
+    "prompt": "prompts/999-bladedancer-blade-throw-clean.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1000-slag-warden-cannon-burst-clean",
+    "name": "슬래그 감시자 · 슬래그 파편 포격 (깨끗하게 새로 그리기)",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1100,
+    "sheet_size": [
+      144,
+      128
+    ],
+    "source_request_size": [
+      1152,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js · slagWardenCannonBurst"
+    ],
+    "frames_description": [
+      "고정 자세. 두 발을 넓게 버티고 방패를 몸 앞으로 당겨 반동에 대비함.",
+      "장전 예고. 상체를 살짝 숙여 어깨 포를 정면으로 조준하며 포구 안쪽이 밝게 달아오름.",
+      "발사 직전. 어깨 포가 최대로 고정되고 포구에 짧은 주황빛 열기가 모임.",
+      "포격 반동. 발사와 함께 어깨 포와 상체가 뒤로 강하게 밀리고 방패가 버팀.",
+      "반동 감쇠. 뒤로 밀렸던 어깨 포가 제자리로 돌아오며 포구에서 옅은 열기가 남음.",
+      "복귀. 방패와 어깨 포를 원래 높이로 되돌려 기본 자세로 돌아옴."
+    ],
+    "redraw_of": "789-slag-warden-cannon-burst",
+    "reason": "애니메이션 점검(2026-12-11): 노이즈 0.13로 점묘 잡점이 보입니다. 동작·프레임 수·크기는 그대로 두고, 기존 시트는 생김새 예시로만 첨부해 깨끗하게 새로 그리도록 요청합니다. 받으면 같은 키(slagWardenCannonBurst)의 그림만 바꿉니다.",
+    "attachments": [
+      {
+        "path": "attachments/orig-789-slag-warden-cannon-burst-8x.png",
+        "label": "예시 그림",
+        "description": "기존 789 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
+      }
+    ],
+    "prompt": "prompts/1000-slag-warden-cannon-burst-clean.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1001-vent-keeper-ring-vent-clean",
+    "name": "증기 수호자 · 도넛 증기 방출·약점 노출 (깨끗하게 새로 그리기)",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1400,
+    "sheet_size": [
+      144,
+      128
+    ],
+    "source_request_size": [
+      1152,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js · ventKeeperRingVent"
+    ],
+    "frames_description": [
+      "내압 축적. 몸을 1px 낮추고 두 분사구 덮개가 떨리듯 미세하게 벌어짐.",
+      "덮개 개방. 양쪽 분사구 금속 덮개가 바깥으로 활짝 젖혀지며 내부가 드러남.",
+      "증기 분출. 양쪽 분사구 입구에서 짧은 흰 증기가 뿜어지며 상체가 뒤로 젖혀짐.",
+      "약점 노출. 덮개가 활짝 열린 채 증기가 빠져나가고 고개가 숙여진 무방비 자세.",
+      "노출 유지. 내부 핵이 드러난 채 어깨가 힘없이 1px 내려앉아 있음.",
+      "덮개 닫힘. 두 금속 덮개를 다시 닫고 상체를 세워 기본 자세로 돌아옴."
+    ],
+    "redraw_of": "791-vent-keeper-ring-vent",
+    "reason": "애니메이션 점검(2026-12-11): 노이즈 0.14로 점묘 잡점이 보입니다. 동작·프레임 수·크기는 그대로 두고, 기존 시트는 생김새 예시로만 첨부해 깨끗하게 새로 그리도록 요청합니다. 받으면 같은 키(ventKeeperRingVent)의 그림만 바꿉니다.",
+    "attachments": [
+      {
+        "path": "attachments/orig-791-vent-keeper-ring-vent-8x.png",
+        "label": "예시 그림",
+        "description": "기존 791 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
+      }
+    ],
+    "prompt": "prompts/1001-vent-keeper-ring-vent-clean.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1002-root-binder-grid-bind-clean",
+    "name": "뿌리 구속자 · 격자 뿌리 구속 시전 (깨끗하게 새로 그리기)",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1200,
+    "sheet_size": [
+      144,
+      128
+    ],
+    "source_request_size": [
+      1152,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js · rootBinderGridBind"
+    ],
+    "frames_description": [
+      "1차 준비. 양쪽 뿌리 팔을 어깨 높이로 들어 올리며 몸을 일으킴.",
+      "평행 구속. 상체를 낮추며 양쪽 뿌리 팔을 정면 바닥에 나란히 박아 넣음.",
+      "교차 전환. 반동으로 상체를 비틀며 오른 뿌리 팔을 대각선 위로 치켜듦.",
+      "직교 구속. 몸을 반대로 틀어 두 뿌리 팔을 교차하듯 바닥에 강하게 꽂음.",
+      "반동 솟구침. 뿌리 팔을 뽑아 올리며 가지관이 흔들리고 몸이 1px 들림.",
+      "복귀. 양쪽 뿌리 팔을 몸 옆으로 거두며 기본 자세로 돌아옴."
+    ],
+    "redraw_of": "793-root-binder-grid-bind",
+    "reason": "애니메이션 점검(2026-12-11): 노이즈 0.16로 점묘 잡점이 보입니다. 동작·프레임 수·크기는 그대로 두고, 기존 시트는 생김새 예시로만 첨부해 깨끗하게 새로 그리도록 요청합니다. 받으면 같은 키(rootBinderGridBind)의 그림만 바꿉니다.",
+    "attachments": [
+      {
+        "path": "attachments/orig-793-root-binder-grid-bind-8x.png",
+        "label": "예시 그림",
+        "description": "기존 793 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
+      }
+    ],
+    "prompt": "prompts/1002-root-binder-grid-bind-clean.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1003-echo-drummer-double-beat-clean",
+    "name": "메아리 북지기 · 메아리 2연타 북치기 (깨끗하게 새로 그리기)",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1100,
+    "sheet_size": [
+      144,
+      128
+    ],
+    "source_request_size": [
+      1152,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js · echoDrummerDoubleBeat"
+    ],
+    "frames_description": [
+      "1타 예고. 두 발을 단단히 딛고 오른 북채를 머리 위로 높이 들어 올림.",
+      "1타 강타. 오른 북채로 북 중앙을 힘껏 내리치며 상체가 1px 숙여짐.",
+      "2타 예고. 오른 북채가 튀어 오르는 동시에 왼 북채를 높이 치켜듦.",
+      "2타 강타. 왼 북채로 북을 연달아 강하게 내리치며 북이 크게 울림.",
+      "여운 유지. 두 북채를 북 위에서 살짝 벌린 채 울림을 받아냄.",
+      "복귀. 두 북채를 원래 위치로 내리고 상체를 세워 기본 자세로 돌아옴."
+    ],
+    "redraw_of": "795-echo-drummer-double-beat",
+    "reason": "애니메이션 점검(2026-12-11): 노이즈 0.10로 점묘 잡점이 보입니다. 동작·프레임 수·크기는 그대로 두고, 기존 시트는 생김새 예시로만 첨부해 깨끗하게 새로 그리도록 요청합니다. 받으면 같은 키(echoDrummerDoubleBeat)의 그림만 바꿉니다.",
+    "attachments": [
+      {
+        "path": "attachments/orig-795-echo-drummer-double-beat-8x.png",
+        "label": "예시 그림",
+        "description": "기존 795 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
+      }
+    ],
+    "prompt": "prompts/1003-echo-drummer-double-beat-clean.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1004-rubble-guard-boulder-roll-clean",
+    "name": "잔해 수호자 · 잔해 벽 낙하·바위 굴리기 (깨끗하게 새로 그리기)",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1200,
+    "sheet_size": [
+      144,
+      128
+    ],
+    "source_request_size": [
+      1152,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js · rubbleGuardBoulderRoll"
+    ],
+    "frames_description": [
+      "벽 소환 준비. 양 돌 주먹을 어깨 위로 들어 올려 바닥을 울릴 준비를 함.",
+      "지반 강타. 양 주먹으로 바닥을 강하게 내리쳐 상체가 낮게 가라앉음.",
+      "밀어내기 준비. 상체를 낮춘 채 양팔을 가슴 앞으로 당겨 자세를 고쳐 잡음.",
+      "전방 밀치기. 두 발로 땅을 박차며 양 돌 주먹을 정면 앞으로 힘껏 밀어냄.",
+      "여세 유지. 상체가 앞으로 크게 기운 채 밀어낸 팔의 힘을 버팀.",
+      "복귀. 양팔을 거두고 상체를 일으켜 기본 자세로 돌아옴."
+    ],
+    "redraw_of": "800-rubble-guard-boulder-roll",
+    "reason": "애니메이션 점검(2026-12-11): 노이즈 0.12로 점묘 잡점이 보입니다. 동작·프레임 수·크기는 그대로 두고, 기존 시트는 생김새 예시로만 첨부해 깨끗하게 새로 그리도록 요청합니다. 받으면 같은 키(rubbleGuardBoulderRoll)의 그림만 바꿉니다.",
+    "attachments": [
+      {
+        "path": "attachments/orig-800-rubble-guard-boulder-roll-8x.png",
+        "label": "예시 그림",
+        "description": "기존 800 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
+      }
+    ],
+    "prompt": "prompts/1004-rubble-guard-boulder-roll-clean.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1005-rail-ravager-l-charge-clean",
+    "name": "철로 약탈자 · L자 철로 돌진·90도 선회 (깨끗하게 새로 그리기)",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1200,
+    "sheet_size": [
+      144,
+      128
+    ],
+    "source_request_size": [
+      1152,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js · railRavagerLCharge"
+    ],
+    "frames_description": [
+      "돌진 웅크림. 철갑 마디를 바짝 조여 몸체를 1px 낮추고 전면 충각에 힘을 모음.",
+      "1구간 돌진. 전면 충각을 앞으로 낮게 뻗고 철갑 몸체가 직선으로 질주함.",
+      "급제동. 전면 충각을 낮춰 제동하며 몸체가 뒤로 살짝 젖혀진 채 멈춰 섬.",
+      "90도 선회. 몸통을 측면으로 크게 비틀며 충각 방향을 급격히 꺾음.",
+      "2구간 재돌진. 꺾인 방향으로 충각을 낮추고 몸체를 밀어붙이며 재돌진함.",
+      "복귀. 속도를 줄이고 철갑 마디를 펴며 기본 자세로 돌아옴."
+    ],
+    "redraw_of": "801-rail-ravager-l-charge",
+    "reason": "애니메이션 점검(2026-12-11): 노이즈 0.11로 점묘 잡점이 보입니다. 동작·프레임 수·크기는 그대로 두고, 기존 시트는 생김새 예시로만 첨부해 깨끗하게 새로 그리도록 요청합니다. 받으면 같은 키(railRavagerLCharge)의 그림만 바꿉니다.",
+    "attachments": [
+      {
+        "path": "attachments/orig-801-rail-ravager-l-charge-8x.png",
+        "label": "예시 그림",
+        "description": "기존 801 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
+      }
+    ],
+    "prompt": "prompts/1005-rail-ravager-l-charge-clean.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1006-plate-striker-alt-slam-clean",
+    "name": "강판 타격자 · 좌우 교차 강판 강타 (깨끗하게 새로 그리기)",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1200,
+    "sheet_size": [
+      144,
+      128
+    ],
+    "source_request_size": [
+      1152,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js · plateStrikerAltSlam"
+    ],
+    "frames_description": [
+      "우측 예고. 오른 철판 건틀릿 주먹을 어깨 위로 높이 들어 올리고 왼팔로 균형을 잡음.",
+      "우측 강타. 상체를 오른쪽으로 기울이며 오른 철판 건틀릿 주먹을 바닥으로 강하게 내려침.",
+      "좌측 전환. 오른팔을 들어 올리는 동시에 왼 철판 건틀릿 주먹을 머리 위로 치켜듦.",
+      "좌측 강타. 상체를 왼쪽으로 기울이며 왼 철판 건틀릿 주먹을 바닥으로 힘껏 내려침.",
+      "교차 마무리. 양쪽 철판 건틀릿 주먹이 낮게 버틴 채 상체의 반동을 받아냄.",
+      "복귀. 양팔을 나란히 들어 올리며 기본 자세로 돌아옴."
+    ],
+    "redraw_of": "802-plate-striker-alt-slam",
+    "reason": "애니메이션 점검(2026-12-11): 노이즈 0.12로 점묘 잡점이 보입니다. 동작·프레임 수·크기는 그대로 두고, 기존 시트는 생김새 예시로만 첨부해 깨끗하게 새로 그리도록 요청합니다. 받으면 같은 키(plateStrikerAltSlam)의 그림만 바꿉니다.",
+    "attachments": [
+      {
+        "path": "attachments/orig-802-plate-striker-alt-slam-8x.png",
+        "label": "예시 그림",
+        "description": "기존 802 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
+      }
+    ],
+    "prompt": "prompts/1006-plate-striker-alt-slam-clean.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1007-spore-shepherd-poison-line-clean",
+    "name": "포자 목자 · 독 선형 장판 시전 (깨끗하게 새로 그리기)",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1200,
+    "sheet_size": [
+      144,
+      128
+    ],
+    "source_request_size": [
+      1152,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js · sporeShepherdPoisonLine"
+    ],
+    "frames_description": [
+      "포자 응축. 버섯 머리 지팡이를 머리 위로 높이 들어 올리며 몸이 1px 부풂.",
+      "정점 흔듦. 버섯 갓이 뒤로 살짝 젖혀지고 지팡이의 버섯 머리가 높이 들린 예고 자세.",
+      "지팡이 꽂기. 지팡이 끝을 정면 바닥에 힘껏 내려 짚으며 상체가 숙여짐.",
+      "장판 연결. 지팡이를 짚은 채 옆으로 짧게 훑어내며 로브 자락이 흔들림.",
+      "여운 진동. 버섯 갓이 좌우로 살짝 출렁이며 자세가 가라앉음.",
+      "복귀. 지팡이를 들어 올리고 버섯 갓을 바로 세워 기본 자세로 돌아옴."
+    ],
+    "redraw_of": "803-spore-shepherd-poison-line",
+    "reason": "애니메이션 점검(2026-12-11): 노이즈 0.10로 점묘 잡점이 보입니다. 동작·프레임 수·크기는 그대로 두고, 기존 시트는 생김새 예시로만 첨부해 깨끗하게 새로 그리도록 요청합니다. 받으면 같은 키(sporeShepherdPoisonLine)의 그림만 바꿉니다.",
+    "attachments": [
+      {
+        "path": "attachments/orig-803-spore-shepherd-poison-line-8x.png",
+        "label": "예시 그림",
+        "description": "기존 803 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
+      }
+    ],
+    "prompt": "prompts/1007-spore-shepherd-poison-line-clean.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1008-gate-marshal-gate-summon-clean",
+    "name": "성문 원수 · 거대 성문 소환·쓰러뜨리기 (깨끗하게 새로 그리기)",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1300,
+    "sheet_size": [
+      144,
+      128
+    ],
+    "source_request_size": [
+      1152,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js · gateMarshalGateSummon"
+    ],
+    "frames_description": [
+      "소환 준비. 왼손 철퇴를 가슴 앞으로 들어 올리고 오른손 철퇴를 뒤로 젖힘.",
+      "성문 소환. 양손 쌍철퇴를 바닥 쪽으로 강하게 내리찍듯 뻗으며 무릎을 낮춤.",
+      "호령 예고. 오른손 철퇴를 머리 위로 치켜들어 성문을 쓰러뜨릴 신호를 보냄.",
+      "전방 명령. 양손 쌍철퇴를 앞으로 크게 내리휘두르며 상체를 숙임.",
+      "여세 유지. 상체가 앞으로 기운 채 팔을 뻗어 쓰러지는 충격을 지켜봄.",
+      "복귀. 양손 쌍철퇴를 몸 옆으로 거두며 기본 자세로 돌아옴."
+    ],
+    "redraw_of": "804-gate-marshal-gate-summon",
+    "reason": "애니메이션 점검(2026-12-11): 노이즈 0.11로 점묘 잡점이 보입니다. 동작·프레임 수·크기는 그대로 두고, 기존 시트는 생김새 예시로만 첨부해 깨끗하게 새로 그리도록 요청합니다. 받으면 같은 키(gateMarshalGateSummon)의 그림만 바꿉니다.",
+    "attachments": [
+      {
+        "path": "attachments/orig-804-gate-marshal-gate-summon-8x.png",
+        "label": "예시 그림",
+        "description": "기존 804 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
+      }
+    ],
+    "prompt": "prompts/1008-gate-marshal-gate-summon-clean.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1009-mortar-hermit-ricochet-fire-clean",
+    "name": "박격포 소라 · 도탄 연쇄 포격 발사 (깨끗하게 새로 그리기)",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1100,
+    "sheet_size": [
+      144,
+      128
+    ],
+    "source_request_size": [
+      1152,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js · mortarHermitRicochetFire"
+    ],
+    "frames_description": [
+      "다리 고정. 여러 다리를 바닥에 단단히 짚고 등껍질을 낮게 고정함.",
+      "각도 조준. 등껍질을 살짝 뒤로 기울여 위쪽 박격포 포신을 높게 세움.",
+      "장전 압축. 포신이 껍질 안쪽으로 짧게 눌리며 발사 직전의 압력을 모음.",
+      "발사 반동. 강한 반동으로 포신과 등껍질이 뒤로 크게 밀리며 다리가 버팀.",
+      "흔들림 감쇠. 껍질이 앞뒤로 짧게 출렁이며 포신이 원래 길이로 복원됨.",
+      "복귀. 등껍질 각도와 다리를 정리해 기본 자세로 돌아옴."
+    ],
+    "redraw_of": "805-mortar-hermit-ricochet-fire",
+    "reason": "애니메이션 점검(2026-12-11): 노이즈 0.09로 점묘 잡점이 보입니다. 동작·프레임 수·크기는 그대로 두고, 기존 시트는 생김새 예시로만 첨부해 깨끗하게 새로 그리도록 요청합니다. 받으면 같은 키(mortarHermitRicochetFire)의 그림만 바꿉니다.",
+    "attachments": [
+      {
+        "path": "attachments/orig-805-mortar-hermit-ricochet-fire-8x.png",
+        "label": "예시 그림",
+        "description": "기존 805 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
+      }
+    ],
+    "prompt": "prompts/1009-mortar-hermit-ricochet-fire-clean.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1010-rubble-wall-drop-clean",
+    "name": "잔해 벽 · 낙하 안착·균열 진동 (깨끗하게 새로 그리기)",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      48,
+      48
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 680,
+    "sheet_size": [
+      96,
+      96
+    ],
+    "source_request_size": [
+      768,
+      768
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js · rubbleWallDrop"
+    ],
+    "frames_description": [
+      "낙하 직전. 잔해 벽 덩어리가 살짝 뜬 채 아래로 떨어지는 자세.",
+      "지면 충돌. 바닥에 강하게 부딪히며 돌벽이 위아래로 1~2px 납작하게 눌림.",
+      "반동 균열. 충격 반동으로 윗돌 몇 개가 미세하게 들썩이며 균열이 또렷해짐.",
+      "완전 안착. 돌무더기가 제자리에 단단히 가라앉아 기본 벽 형태로 고정됨."
+    ],
+    "redraw_of": "820-rubble-wall-drop",
+    "reason": "애니메이션 점검(2026-12-11): 노이즈 0.11로 점묘 잡점이 보입니다. 동작·프레임 수·크기는 그대로 두고, 기존 시트는 생김새 예시로만 첨부해 깨끗하게 새로 그리도록 요청합니다. 받으면 같은 키(rubbleWallDrop)의 그림만 바꿉니다.",
+    "attachments": [
+      {
+        "path": "attachments/orig-820-rubble-wall-drop-8x.png",
+        "label": "예시 그림",
+        "description": "기존 820 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
+      }
+    ],
+    "prompt": "prompts/1010-rubble-wall-drop-clean.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1011-bell-ring-shockwave-clean",
+    "name": "박자 종지기 · 박자 종 치기·충격파 공명 (깨끗하게 새로 그리기)",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      44,
+      56
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1000,
+    "sheet_size": [
+      132,
+      112
+    ],
+    "source_request_size": [
+      1056,
+      896
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js · bellRingShockwave"
+    ],
+    "frames_description": [
+      "종 기울임. 종 투구와 상체를 왼쪽으로 크게 기울이며 안쪽 종추가 반대쪽으로 당겨짐.",
+      "타종 직전. 상체가 최고 기울기에 도달해 종추가 안쪽 벽을 치기 직전 자세.",
+      "강한 타종. 종 투구와 상체가 정면으로 묵직하게 돌아오며 양팔로 균형을 잡고 종추가 세게 부딪혀 울림.",
+      "공명 진동. 타종 충격으로 종 투구와 로브 어깨가 좌우로 강하게 떨림.",
+      "반대 흔들림. 반동으로 상체와 종 투구가 오른쪽으로 크게 흔들리며 여운이 이어짐.",
+      "복귀. 종 투구와 양팔·종추가 중앙으로 가라앉아 기본 자세로 돌아옴."
+    ],
+    "redraw_of": "839-bell-ring-shockwave",
+    "reason": "애니메이션 점검(2026-12-11): 노이즈 0.10로 점묘 잡점이 보입니다. 동작·프레임 수·크기는 그대로 두고, 기존 시트는 생김새 예시로만 첨부해 깨끗하게 새로 그리도록 요청합니다. 받으면 같은 키(bellRingShockwave)의 그림만 바꿉니다.",
+    "attachments": [
+      {
+        "path": "attachments/orig-839-bell-ring-shockwave-8x.png",
+        "label": "예시 그림",
+        "description": "기존 839 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
+      }
+    ],
+    "prompt": "prompts/1011-bell-ring-shockwave-clean.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1012-stalker-walk-6f",
+    "name": "추적자 · 이동 루프 6프레임 (새로 그리기)",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      72,
+      68
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 720,
+    "sheet_size": [
+      216,
+      136
+    ],
+    "source_request_size": [
+      1728,
+      1088
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js · stalker"
+    ],
+    "frames_description": [
+      "왼쪽 앞 낫다리와 오른쪽 뒷다리가 앞으로 2px 나오고, 반대쪽 다리는 뒤로 2px. 몸통은 기준 높이.",
+      "앞으로 나온 다리가 바닥을 딛고 몸통이 1px 앞으로 끌려옴. 낫다리 끝이 조금 오므라듦.",
+      "다리들이 몸 옆으로 모이는 중간 자세. 몸통이 1px 낮아짐.",
+      "오른쪽 앞 낫다리와 왼쪽 뒷다리가 앞으로 2px 나오고, 반대쪽 다리는 뒤로 2px. 1번의 좌우 거울 자세.",
+      "앞으로 나온 다리가 바닥을 딛고 몸통이 1px 앞으로 끌려옴. 2번의 좌우 거울 자세.",
+      "다리들이 몸 옆으로 모이는 중간 자세. 1번으로 자연스럽게 이어짐."
+    ],
+    "redraw_of": "135-stalker-sprite-animation",
+    "reason": "애니메이션 점검(2026-12-11): 걸을 때 서로 크게 다른 기본 3장(135-stalker-sprite-animation)을 0·1·2·1로 돌려 끊겨 보입니다. 6프레임 이동 루프를 새로 그리고, 받으면 stalkerWalk 키를 만들어 걷는 중에만 씁니다.",
+    "attachments": [
+      {
+        "path": "attachments/orig-135-stalker-sprite-animation-8x.png",
+        "label": "예시 그림",
+        "description": "기존 135 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
+      }
+    ],
+    "prompt": "prompts/1012-stalker-walk-6f.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1013-salamander-walk-6f",
+    "name": "화로 도롱뇽 · 이동 루프 6프레임 (새로 그리기)",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      32,
+      56
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 720,
+    "sheet_size": [
+      96,
+      112
+    ],
+    "source_request_size": [
+      768,
+      896
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js · salamander"
+    ],
+    "frames_description": [
+      "몸통이 왼쪽으로 휜 S자, 왼쪽 앞발과 오른쪽 뒷발이 앞으로 2px. 꼬리 끝은 오른쪽으로.",
+      "몸통이 곧게 펴지는 중간, 네 발이 몸 옆으로 모임. 꼬리가 가운데로.",
+      "몸통이 오른쪽으로 휘기 시작, 오른쪽 앞발이 들림. 꼬리 끝이 왼쪽으로 가기 시작.",
+      "몸통이 오른쪽으로 휜 S자, 오른쪽 앞발과 왼쪽 뒷발이 앞으로 2px. 꼬리 끝은 왼쪽으로. 1번의 좌우 거울.",
+      "몸통이 곧게 펴지는 중간, 네 발이 몸 옆으로 모임. 꼬리가 가운데로.",
+      "몸통이 왼쪽으로 휘기 시작, 왼쪽 앞발이 들림. 1번으로 자연스럽게 이어짐."
+    ],
+    "redraw_of": "159-salamander-sprite-animation",
+    "reason": "애니메이션 점검(2026-12-11): 걸을 때 서로 크게 다른 기본 3장(159-salamander-sprite-animation)을 0·1·2·1로 돌려 끊겨 보입니다. 6프레임 이동 루프를 새로 그리고, 받으면 salamanderWalk 키를 만들어 걷는 중에만 씁니다.",
+    "attachments": [
+      {
+        "path": "attachments/orig-159-salamander-sprite-animation-8x.png",
+        "label": "예시 그림",
+        "description": "기존 159 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
+      }
+    ],
+    "prompt": "prompts/1013-salamander-walk-6f.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1014-snail-walk-6f",
+    "name": "서리 달팽이 · 이동 루프 6프레임 (새로 그리기)",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      32,
+      56
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 720,
+    "sheet_size": [
+      96,
+      112
+    ],
+    "source_request_size": [
+      768,
+      896
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js · snail"
+    ],
+    "frames_description": [
+      "껍데기는 제자리. 몸의 앞부분이 앞으로 2px 늘어나고 더듬이가 앞으로 뻗음.",
+      "몸 앞부분이 바닥에 붙고 가운데가 1px 솟음.",
+      "솟은 부분이 뒤로 옮겨 가며 껍데기가 1px 앞으로 끌려옴.",
+      "몸 뒷부분이 앞으로 당겨져 몸이 가장 짧아짐. 더듬이가 살짝 움츠러듦.",
+      "몸 앞부분이 다시 앞으로 1px 늘어나기 시작.",
+      "1번으로 자연스럽게 이어지는 중간 자세."
+    ],
+    "redraw_of": "163-snail-sprite-animation",
+    "reason": "애니메이션 점검(2026-12-11): 걸을 때 서로 크게 다른 기본 3장(163-snail-sprite-animation)을 0·1·2·1로 돌려 끊겨 보입니다. 6프레임 이동 루프를 새로 그리고, 받으면 snailWalk 키를 만들어 걷는 중에만 씁니다.",
+    "attachments": [
+      {
+        "path": "attachments/orig-163-snail-sprite-animation-8x.png",
+        "label": "예시 그림",
+        "description": "기존 163 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
+      }
+    ],
+    "prompt": "prompts/1014-snail-walk-6f.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1015-masker-walk-6f",
+    "name": "가면 미끼꾼 · 이동 루프 6프레임 (새로 그리기)",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      40,
+      56
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 720,
+    "sheet_size": [
+      120,
+      112
+    ],
+    "source_request_size": [
+      960,
+      896
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js · masker"
+    ],
+    "frames_description": [
+      "접지: 왼발이 앞으로 3px 나와 바닥을 딛고 오른발은 뒤로 3px. 몸통이 가장 낮음(기준선). 오른팔이 앞으로, 왼팔이 뒤로.",
+      "통과: 오른발이 왼발 옆을 지나며 들림(오른발 바닥이 2px 뜸). 몸통이 2px 올라감. 팔은 몸 옆으로 모임.",
+      "앞으로 뻗음: 오른발이 앞으로 2px 나가며 착지 직전. 몸통 1px 올라간 상태. 왼팔이 앞으로 오기 시작.",
+      "접지: 오른발이 앞으로 3px 나와 바닥을 딛고 왼발은 뒤로 3px. 몸통이 가장 낮음. 왼팔이 앞으로, 오른팔이 뒤로. 1번의 좌우 거울 자세.",
+      "통과: 왼발이 오른발 옆을 지나며 들림(왼발 바닥이 2px 뜸). 몸통이 2px 올라감. 2번의 좌우 거울 자세.",
+      "앞으로 뻗음: 왼발이 앞으로 2px 나가며 착지 직전. 몸통 1px 올라간 상태. 1번으로 자연스럽게 이어짐."
+    ],
+    "redraw_of": "164-masker-sprite-animation",
+    "reason": "애니메이션 점검(2026-12-11): 걸을 때 서로 크게 다른 기본 3장(164-masker-sprite-animation)을 0·1·2·1로 돌려 끊겨 보입니다. 6프레임 이동 루프를 새로 그리고, 받으면 maskerWalk 키를 만들어 걷는 중에만 씁니다.",
+    "attachments": [
+      {
+        "path": "attachments/orig-164-masker-sprite-animation-8x.png",
+        "label": "예시 그림",
+        "description": "기존 164 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
+      }
+    ],
+    "prompt": "prompts/1015-masker-walk-6f.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1016-seeder-walk-6f",
+    "name": "가시 씨앗꾼 · 이동 루프 6프레임 (새로 그리기)",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      56,
+      52
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 720,
+    "sheet_size": [
+      168,
+      104
+    ],
+    "source_request_size": [
+      1344,
+      832
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js · seeder"
+    ],
+    "frames_description": [
+      "접지: 왼발이 앞으로 3px 나와 바닥을 딛고 오른발은 뒤로 3px. 몸통이 가장 낮음(기준선). 오른팔이 앞으로, 왼팔이 뒤로.",
+      "통과: 오른발이 왼발 옆을 지나며 들림(오른발 바닥이 2px 뜸). 몸통이 2px 올라감. 팔은 몸 옆으로 모임. 양팔의 씨앗 꼬투리가 걸음에 맞춰 1px 흔들림.",
+      "앞으로 뻗음: 오른발이 앞으로 2px 나가며 착지 직전. 몸통 1px 올라간 상태. 왼팔이 앞으로 오기 시작.",
+      "접지: 오른발이 앞으로 3px 나와 바닥을 딛고 왼발은 뒤로 3px. 몸통이 가장 낮음. 왼팔이 앞으로, 오른팔이 뒤로. 1번의 좌우 거울 자세.",
+      "통과: 왼발이 오른발 옆을 지나며 들림(왼발 바닥이 2px 뜸). 몸통이 2px 올라감. 2번의 좌우 거울 자세. 양팔의 씨앗 꼬투리가 걸음에 맞춰 1px 흔들림.",
+      "앞으로 뻗음: 왼발이 앞으로 2px 나가며 착지 직전. 몸통 1px 올라간 상태. 1번으로 자연스럽게 이어짐."
+    ],
+    "redraw_of": "154-seeder-sprite-animation",
+    "reason": "애니메이션 점검(2026-12-11): 걸을 때 서로 크게 다른 기본 3장(154-seeder-sprite-animation)을 0·1·2·1로 돌려 끊겨 보입니다. 6프레임 이동 루프를 새로 그리고, 받으면 seederWalk 키를 만들어 걷는 중에만 씁니다.",
+    "attachments": [
+      {
+        "path": "attachments/orig-154-seeder-sprite-animation-8x.png",
+        "label": "예시 그림",
+        "description": "기존 154 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
+      }
+    ],
+    "prompt": "prompts/1016-seeder-walk-6f.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1017-mender-walk-6f",
+    "name": "봉합 수도사 · 이동 루프 6프레임 (새로 그리기)",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      40,
+      56
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 720,
+    "sheet_size": [
+      120,
+      112
+    ],
+    "source_request_size": [
+      960,
+      896
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js · mender"
+    ],
+    "frames_description": [
+      "접지: 왼발이 앞으로 3px 나와 바닥을 딛고 오른발은 뒤로 3px. 몸통이 가장 낮음(기준선). 오른팔이 앞으로, 왼팔이 뒤로. 옷자락 끝이 발 반대쪽으로 1px 흔들림.",
+      "통과: 오른발이 왼발 옆을 지나며 들림(오른발 바닥이 2px 뜸). 몸통이 2px 올라감. 팔은 몸 옆으로 모임.",
+      "앞으로 뻗음: 오른발이 앞으로 2px 나가며 착지 직전. 몸통 1px 올라간 상태. 왼팔이 앞으로 오기 시작.",
+      "접지: 오른발이 앞으로 3px 나와 바닥을 딛고 왼발은 뒤로 3px. 몸통이 가장 낮음. 왼팔이 앞으로, 오른팔이 뒤로. 1번의 좌우 거울 자세. 옷자락 끝이 발 반대쪽으로 1px 흔들림.",
+      "통과: 왼발이 오른발 옆을 지나며 들림(왼발 바닥이 2px 뜸). 몸통이 2px 올라감. 2번의 좌우 거울 자세.",
+      "앞으로 뻗음: 왼발이 앞으로 2px 나가며 착지 직전. 몸통 1px 올라간 상태. 1번으로 자연스럽게 이어짐."
+    ],
+    "redraw_of": "151-mender-sprite-animation",
+    "reason": "애니메이션 점검(2026-12-11): 걸을 때 서로 크게 다른 기본 3장(151-mender-sprite-animation)을 0·1·2·1로 돌려 끊겨 보입니다. 6프레임 이동 루프를 새로 그리고, 받으면 menderWalk 키를 만들어 걷는 중에만 씁니다.",
+    "attachments": [
+      {
+        "path": "attachments/orig-151-mender-sprite-animation-8x.png",
+        "label": "예시 그림",
+        "description": "기존 151 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
+      }
+    ],
+    "prompt": "prompts/1017-mender-walk-6f.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1018-smith-spark-fan",
+    "name": "풀무 대장장이 · 불꽃 부채꼴 예고·분사 (새로 그리기)",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      56,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 800,
+    "sheet_size": [
+      168,
+      128
+    ],
+    "source_request_size": [
+      1344,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js · smith"
+    ],
+    "frames_description": [
+      "준비. 망치를 옆으로 내리고 반대 손을 앞으로 내밀며 어깨 풀무가 살짝 부풀기 시작.",
+      "풀무 팽창. 어깨 풀무가 크게 부풀고 상체를 뒤로 1px 젖혀 숨을 모음. 가슴 화로 틈이 밝아짐.",
+      "예고 정점. 내민 손을 부채처럼 펼쳐 정면을 겨누고 풀무가 가장 크게 부푼 채 멈춤.",
+      "분사. 풀무가 납작하게 눌리며 상체가 앞으로 2px 숙여짐. 내민 손바닥 앞이 밝게 달아오름.",
+      "반동. 상체가 뒤로 1px 밀리고 풀무가 쪼그라든 채 떨림.",
+      "복귀. 손을 거두고 망치를 다시 들어 기본 자세로 돌아옴."
+    ],
+    "redraw_of": "184-elite-smith-sprite-animation",
+    "reason": "예고와 동작 불일치 점검(2026-12-11): 불꽃 부채꼴 예고 동안 쓸 몸체 시트가 없어 지금은 기본 시트의 준비 자세를 씁니다. 전용 6프레임 시트를 새로 그리고, 받으면 smithSparkFan 키로 예고(windup, pattern 0) 동안 씁니다.",
+    "attachments": [
+      {
+        "path": "attachments/orig-184-elite-smith-sprite-animation-8x.png",
+        "label": "예시 그림",
+        "description": "기존 184 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
+      }
+    ],
+    "prompt": "prompts/1018-smith-spark-fan.txt",
+    "status": "미제작"
+  },
+  {
     "id": "920-field-treasure-cart",
     "name": "필드 이벤트 · 보물수레 굴러가기",
     "asset_type": "body",

@@ -125,7 +125,11 @@ function sheetKey(e,art,now){
       break;
     case 'rootcrown':
       if(e.armor>1)return 'rootcrownExposed';
-      if(ph==='windup'||ph==='active')return e.pattern===1?'rootcrownSeedSpawn':'rootcrownRootCast';
+      // 포옹 충격파·알 투하는 pattern을 바꾸지 않으므로 서버가 적어 주는 castKind로 고른다.
+      if(ph==='windup'||ph==='active'){
+        const k=e.castKind||(e.pattern===1?'seed':'root');
+        return k==='seed'||k==='egg'?'rootcrownSeedSpawn':'rootcrownRootCast';
+      }
       break;
     case 'gatekeeper':case 'gatekeeperB':
       if(!e.enraged&&e.role!=='guard'&&e.pattern===0&&(ph==='windup'||(ph==='recover'&&aa>=0&&aa<260)))return art+'Mace';
@@ -182,7 +186,8 @@ function sheetKey(e,art,now){
       break;
     case 'smith':
       if(ph==='vent'||ph==='cooled')return 'smithOverheatVent';
-      if(ph==='windup')return 'smithHammerSlam';
+      // 예고 중에는 pattern이 이미 다음 기술로 넘어가 있다: 1이면 방금 망치, 0이면 불꽃 부채꼴(기본 시트의 준비 자세).
+      if(ph==='windup'&&e.pattern===1)return 'smithHammerSlam';
       break;
     case 'bogroot':
       // 서버가 공격 순간 pattern을 뒤집으므로 회복 중에는 방금 쓴(반대쪽) 기술을 보인다.
