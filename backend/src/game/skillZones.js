@@ -653,14 +653,14 @@ const methods=({QWER,def,H,near,isSummonZone,crossedWall})=>({
       const id=String(p._id),state=this.attackState.get(id);if (!state||!state.sk) continue;
       const sk=state.sk,mod=modifiers(p.augments);
       if (mod.own.parryShotReflect) {
-        const s=this.projectiles.find(s=>s.owner==='enemy'&&s.until>now&&Math.hypot(s.x-p.x,s.y-p.y)<=V.parryShotReflect.radius+(s.r||8));
+        const s=this.projectiles.find(s=>s.owner==='enemy'&&!s.unblockable&&s.until>now&&Math.hypot(s.x-p.x,s.y-p.y)<=V.parryShotReflect.radius+(s.r||8));
         if (s) this.batch26AutoParry(p,id,state,sk,mod,now,{sourceId:s.sourceId});
       }
       for (const g of sk.shots) {
         if (now>=g.until||g.left<=0) continue;
         for (const s of this.projectiles) {
           if (g.left<=0||s.owner!=='enemy'||s.until<=now||Math.hypot(s.x-p.x,s.y-p.y)>g.r+(s.r||8)) continue;
-          if (g.skill==='dimShield'&&s.unblockable) continue;
+          if (s.unblockable) continue;
           g.left--;
           if (g.reflect) {
             this.batch26Reflect(s,id,p,sk,mod,now);
@@ -682,7 +682,7 @@ const methods=({QWER,def,H,near,isSummonZone,crossedWall})=>({
       else this.levelAugments(p,id,sk,mod,now);
       // 돌격 dash: enemy shots that touch the player fly back at enemies.
       if (sk.reflectUntil>now) for (const s of this.projectiles) {
-        if (s.owner!=='enemy'||s.until<=now) continue;
+        if (s.owner!=='enemy'||s.until<=now||s.unblockable) continue;
         const reach=(p.r||25)+(s.r||8)+40,gap=Math.hypot(s.x-p.x,s.y-p.y);
         if (gap>reach) {
           if (mod.own.airFlip&&gap<=reach*V.airFlip.width) {this.clearShot(s,id,now);this.reward(id).hits.push({id:s.id,x:s.x,y:s.y,damage:0,deflect:true});}

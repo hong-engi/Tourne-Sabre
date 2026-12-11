@@ -55,6 +55,20 @@ function reset() {
   pveArenas.clear();
 }
 
+// The swing runs on a copy (packet position and poses), so carry back what its
+// hit and kill hooks wrote onto the player: kill-driven stacks, timers and direct heals.
+const KEPT_ON_ATTACK = ['smallWinStacks', 'goldenKills', 'devoured'];
+const KEPT_UNTIL_ON_ATTACK = ['invulnerableUntil', 'sleepUntil'];
+function keepAttackWrites(stored, attacker, hpBefore) {
+  KEPT_ON_ATTACK.forEach(k => { if (attacker[k] !== stored[k]) stored[k] = attacker[k]; });
+  KEPT_UNTIL_ON_ATTACK.forEach(k => {
+    if ((attacker[k] || 0) > (stored[k] || 0)) stored[k] = attacker[k];
+  });
+  if (attacker.hp > hpBefore && stored.hp === hpBefore) {
+    stored.hp = Math.min(hpCap(stored.hpmax, stored.augments), attacker.hp);
+  }
+}
+
 function handleAttack(body, now = Date.now()) {
   const stored = body && playerdb.get(body.id);
   if (!stored || stored.hp <= 0 || stored.mode !== 'pve') throw new Error('Active PvE player not found.');
@@ -70,6 +84,7 @@ function handleAttack(body, now = Date.now()) {
   const result = targetArena.attack(attacker, now);
   const windDemonstrated = attacker.tutorialWindStep > (stored.tutorialWindStep || 0);
   if (windDemonstrated) stored.tutorialWindStep = attacker.tutorialWindStep;
+  keepAttackWrites(stored, attacker, hpBefore);
   playLog.attack(attacker._id, result, now, targetArena.threat(now).level);
   const updated = progression.applyAttackOutcome(attacker._id, result, now);
   if (updated && result.heal > 0) targetArena.healEvent(updated, result.heal, now);

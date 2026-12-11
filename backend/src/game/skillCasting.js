@@ -287,7 +287,7 @@ const methods=({QWER,SPELL_IDS,def,kitFor,H,near,SWORD_LEN,BLADE_OWNER,SK_BLADES
       return;
     }
     if (f.t==='record') {sk.record={until:now+f.ms,taken:0,share:f.share,max:f.max,base:ctx.base};return;}
-    if (f.t==='clearShots') {for (const s of this.projectiles) if (s.owner==='enemy'&&Math.hypot(s.x-ctx.pos.x,s.y-ctx.pos.y)<f.r) this.clearShot(s,ctx.id,now);return;}
+    if (f.t==='clearShots') {for (const s of this.projectiles) if (s.owner==='enemy'&&!s.unblockable&&Math.hypot(s.x-ctx.pos.x,s.y-ctx.pos.y)<f.r) this.clearShot(s,ctx.id,now);return;}
     if (f.t==='decoy') {
       // One decoy per owner; it stays until enemies break it.
       for (const d of this.decoys) if (d.owner===ctx.id&&!d.flag&&!d.mirror) d.until=now;

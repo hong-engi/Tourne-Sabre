@@ -2,7 +2,7 @@ import axios from 'axios';
 import {MotionBuffer} from './motion';
 import {API_ORIGIN} from './apiConfig';
 import {reconcileServerKnocks} from './knockPrediction';
-const {modifiers,stats,hpCap,normalizeDifficulty,learnedSkills,setExtras,offerCount,META}=require('./gameRules');
+const {modifiers,stats,hpCap,normalizeDifficulty,learnedSkills,setExtras,offerCount,META,AUGMENT_VALS}=require('./gameRules');
 const {getMetaState,addCurrencies,recordBossDefeat}=require('./metaStore');
 const {bladeShotType}=require('./enemyWeaponGeometry');
 const api=axios.create({baseURL:`${API_ORIGIN}/map`,timeout:3000});
@@ -311,7 +311,9 @@ class MapState {
     player.devoured=row.devoured||[];player.goldenKills=row.goldenKills||0;
     setExtras(player.augments,{skipped:player.skipped,lost:player.lostAugments,devoured:player.devoured,goldenKills:player.goldenKills,meta:META.compileMeta(player.runMetaState||getMetaState(),!player.tutorial&&!player.dps?.settings?.disableMeta),originBlessings:player.originBlessings||[],originSpecialistSkill:player.originSpecialistSkill||null});
     if(row.difficulty!==undefined||row.hard!==undefined)player.difficulty=normalizeDifficulty(row.difficulty??row.hard);
-    const nextHpmax=stats(player.lv,player.augments,player.difficulty,player.mode==='pvp').hpmax;
+    // 작은 승리 stacks grow max HP on the server; apply them too so HP is not clamped below it.
+    player.smallWinStacks=row.smallWinStacks||0;
+    const nextHpmax=Math.round(stats(player.lv,player.augments,player.difficulty,player.mode==='pvp').hpmax*(1+player.smallWinStacks*AUGMENT_VALS.smallWin.hp));
     // If an in-flight server snapshot predates a local level-up, preserve the
     // level-up HP gain so the UI does not flash a phantom hurt effect.
     const pendingLevelGain=row.hp>0&&row.lv&&row.lv<player.lv?Math.max(0,nextHpmax-(row.hpmax||nextHpmax))+Math.round(nextHpmax*.1)*(player.lv-row.lv):0;

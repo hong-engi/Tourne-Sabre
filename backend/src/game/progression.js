@@ -1,6 +1,7 @@
 const playerdb = require('../db/playerdb');
 const { playLog } = require('./playLog');
 const dpsPractice = require('./dpsPractice');
+const cooldownSync = require('./cooldownSync');
 const rules = require('../../../frontend/src/gameRules');
 const V = rules.AUGMENT_VALS;
 const {TUTORIAL_PICKS,TUTORIAL_PHASES} = playerdb;
@@ -78,6 +79,7 @@ function playerRecord(p, debuffs) {
     lostAugments: p.lostAugments || [],
     devoured: p.devoured || [],
     goldenKills: p.goldenKills || 0,
+    smallWinStacks: p.smallWinStacks || 0,
     runShards: p.runShards || 0,
     runWallet: p.runWallet || { shards: 0, seals: 0, essences: 0 },
     equippedSkin: p.equippedSkin || null,
@@ -765,7 +767,7 @@ function reviveSync(id, now = Date.now()) {
   const p = playerdb.get(id);
   if (!p || p.mode === 'pvp' || p.dps || p.tutorial) throw new Error('이 판에서는 부활할 수 없습니다.');
   if (!(p.hp <= 0)) throw new Error('쓰러진 상태에서만 부활할 수 있습니다.');
-  p.hp = p.hpmax;
+  p.hp = rules.hpCap(p.hpmax, p.augments);
   p.reviveHold = false;
   p.invulnerableUntil = Math.max(p.invulnerableUntil || 0, now + 3000);
   p.poisonUntil = 0;
@@ -790,16 +792,25 @@ function castSpellSync(id, spellId, arena, now = Date.now()) {
   if ((p.sleepUntil || 0) > now) {
     throw new Error('수면 중에는 스킬을 사용할 수 없습니다.');
   }
+  const notReady = () => new Error(`${spell.name} 주문이 아직 준비되지 않았습니다.`);
+  const state = arena && arena.combatState(String(p._id), p.lv || 1), sk = state && arena.sk(state);
+  if (sk) {
+    // Gate on the arena's cooldown timeline: it gets the same per-spell cuts, refunds
+    // and resets as the client, so a spell the client shows as ready is not rejected.
+    const mod = rules.modifiers(p.augments);
+    cooldownSync.applyServerRefunds(state, sk, p, mod, now, rules, V);
+    const cd = cooldownSync.skillCooldownMs(p, mod, spellId, rules, V);
+    if (!arena.noCooldown && cooldownSync.serverCooldownRemaining(state, sk, p, mod, spellId, now, rules, V) > cd * 0.1) throw notReady();
+    sk.castAt[spellId] = now;
+    // Heal restores over 5s: the arena's skill engine ticks it out.
+    arena.castSpell(p, spellId, now);
+    return p;
+  }
   const key = `${id}|${spellId}`;
-  if (now < (spellTimes.get(key) || 0)) throw new Error(`${spell.name} 주문이 아직 준비되지 않았습니다.`);
+  if (now < (spellTimes.get(key) || 0)) throw notReady();
   spellTimes.set(key, now + spell.cooldown * 0.9 * rules.modifiers(p.augments).spellCooldown);
   if (spellTimes.size > 2000) {
     for (const [k, until] of spellTimes) if (until < now) spellTimes.delete(k);
-  }
-  // Heal restores over 5s: the arena's skill engine ticks it out.
-  if (arena) {
-    const refund = arena.castSpell(p, spellId, now);
-    if (refund) spellTimes.set(key, now + Math.max(0, spellTimes.get(key) - now) * (1 - refund));
   }
   return p;
 }
