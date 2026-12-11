@@ -70,7 +70,7 @@ const CHARACTER_EXTRA_SHEETS = {
   warden: ['wardenStakeSlam', 'wardenChainWhip'],
   alchemist: ['alchemistPotionThrow', 'alchemistRingCast'],
   bladedancer: ['bladedancerUnarmed', 'bladedancerWalk', 'bladedancerSpinSlash', 'bladedancerBladeThrow'],
-  smith: ['smithHammerSlam', 'smithOverheatVent'],
+  smith: ['smithHammerSlam', 'smithOverheatVent', 'smithSparkFan'],
   scrapper: ['scrapperWalk', 'scrapperCannonFire'],
   gardener: ['gardenerWalk', 'gardenerThornCast'],
   bogroot: ['bogrootRootPath', 'bogrootBogSpread'],
@@ -224,6 +224,7 @@ const BOSS_ELITE_ANIMATIONS = {
 
   smith: [
     timelineAnim('hammer_slam', '망치 내려찍기 (windup/active/recover)', 'smithHammerSlam', 'once', evenSteps(6, 1100)),
+    timelineAnim('spark_fan', '불꽃 부채꼴 예고·분사 (windup, pattern=0)', 'smithSparkFan', 'once', evenSteps(6, 800)),
     timelineAnim('overheat_vent', '과열 증기 방출·냉각 (phase=vent/cooled)', 'smithOverheatVent', 'once', evenSteps(6, 1400)),
     holdAnim('windup', 'phase=windup (폴백)', 'smith', 1),
     holdAnim('vent_or_cooled', 'phase=vent 또는 cooled (폴백)', 'smith', 0),

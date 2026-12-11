@@ -711,7 +711,7 @@ const THEME_TUNING={
   duelist:{range:400,slashLength:155,slashSpread:115*DEG,slashDamage:16,dashWindup:380,dashLength:400,dashWidth:46,dashSpeed:640,dashDamage:20,waveSpeed:440,waveDamage:16},
   bladedancer:{spinR:135,spinDamage:16,spinCooldownMs:3000,throwCooldownMs:3700,catchWarnMs:400,waveSpeed:480,waveReturnMs:700,waveTurnMs:450,waveDamage:15,waveTaken:1.3},
   // One blade, then two when enraged; the slam fan is per blade.
-  swordsaint:{swordLen:130,swordLenDual:130,swordWidth:50,spinSlow:120*DEG,spinFast:241*DEG,slowMs:3600,fastMs:2800,dashWindup:380,
+  swordsaint:{swordLen:130,swordLenDual:130,swordWidth:50,spinSlow:120*DEG,spinFast:241*DEG,slowMs:2200,fastMs:2000,dashWindup:380,
     thrustLength:360,thrustWidth:46,thrustDamage:28,slamReach:230,slamFan:100*DEG,slamDamage:24,dashThrough:260,dashSpeed:1500,dashDamage:22,dashKnockback:650,
     pursuitRange:380,pursuitCooldown:2000,waveWarnMs:450,waveWarnR:195,
     waveSpeed:460,waveDamage:18},
@@ -2289,7 +2289,7 @@ const AI={
       if (e.saintDashLeft<=0) {
         // Counted from the end of any dash, so it overlaps the recovery.
         e.pursuitReadyAt=now+T.pursuitCooldown;
-        phase(e,'recover',1000*rest,now);
+        phase(e,'recover',700*rest,now);
       } else {
         const step=Math.min(T.dashSpeed*c.dt,e.saintDashLeft),speed=c.dt>0?step/c.dt:0;
         e.vx=e.aimX*speed;e.vy=e.aimY*speed;
@@ -2344,7 +2344,7 @@ const AI={
         for (const side of enraged?[0,Math.PI]:[0]) A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing+side,length:T.thrustLength,width:T.thrustWidth,armAt:now+750,until:now+750,telegraph:true,bar:true});
       }
       else if (e.phase==='windup') {
-        e.thrustStart=now;phase(e,'recover',1100*rest,now);
+        e.thrustStart=now;phase(e,'recover',750*rest,now);
       }
       else if (e.phase==='waveWindup') {
         const {from,turn,fans}=e.waveCast;
@@ -2357,9 +2357,9 @@ const AI={
               ...(center?{recallBlade:true,recallAt:now+600,bladeOffset:side}:{})});
           }
         }
-        e.waveCast=null;e.bladeAway=true;phase(e,'recover',1900,now);
+        e.waveCast=null;e.bladeAway=true;phase(e,'recover',1500,now);
       }
-      else if (e.phase==='slamWindup') phase(e,'recover',1100*rest,now);
+      else if (e.phase==='slamWindup') phase(e,'recover',750*rest,now);
       else {
         const resume=e.saintResumeSpin;
         phase(e,resume?.phase||'slow',resume?.left??T.slowMs*rest,now);
@@ -2369,7 +2369,7 @@ const AI={
     const spinning=['slow','fast','reverseStrike'].includes(e.phase);
     const thrust=e.phase==='windup',thrustRecover=e.phase==='recover'&&e.pattern===1&&!e.saintResumeSpin;
     const sword=saintSword(e.waveCast?e.waveCast.fans.length===2:thrust||thrustRecover?e.thrustDual:enraged);
-    const thrustAge=thrustRecover?now-(e.thrustStart??(e.phaseUntil-1100*rest)):Infinity;
+    const thrustAge=thrustRecover?now-(e.thrustStart??(e.phaseUntil-750*rest)):Infinity;
     const thrustStriking=thrustRecover&&thrustAge<=230;
     let targetR=spinning||e.phase==='reverse'||e.phase==='waveReady'?76:30;
     if(thrust)targetR=30+Math.max(0,1-(e.phaseUntil-now)/750)*45;

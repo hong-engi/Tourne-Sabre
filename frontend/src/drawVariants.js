@@ -216,7 +216,7 @@ const FACED=new Set(['shellback','lancer','crab','centipede','segment','cannon',
 // Sprites not drawn head-up: the screen angle their head points to in the source image.
 // These bodies are drawn from the front or side, with a fixed vertical axis.
 const UPRIGHT_ENEMIES=new Set([
-  'sickler','shroom','lantern','chick','bell','banner','bannerFlag','mender','magnet','seeder',
+  'charger','sickler','shroom','lantern','chick','bell','banner','bannerFlag','mender','magnet','seeder',
   'skeleton','sculptor','herald','balloon','balloonPart','snail','masker','decoy',
   'warden','gatekeeper','duelist','alchemist','pendulum','clockhand','clockJudge','bellows',
   'valveKnight','scrapCaptain','knotstump','rootlet','bladedancer','smith','scrapper','gardener','bogroot','sapling',

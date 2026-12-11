@@ -10,17 +10,35 @@ const WALK=[0,1,2,1];
 const phaseClocks=new Map(); // id -> {phase, at}
 const lastAction=new Map();  // id -> bodyActionAt already seen
 const walking=new Map();     // id -> bool (speed hysteresis)
+const moveState=new Map();   // id -> {x, y, at, speed, step}
 const headings=new Map();    // id -> {side, left} (walking direction hysteresis)
 const lastArc=new Map();     // id -> {arc, rising}
 const travelled=new Map();   // id -> {x, y, d}
 const fxById=new Map();      // id -> [{kind, x, y, angle, born, life, size}]
 let lastPrune=0;
 
+const NON_WALK_PHASES=new Set(['recover','rest','leapRecover','exposed','cooled','vent','venting',
+  'coil','open','core','intermission','bump','rooting','signal','drop','pull']);
 function speedOf(e){return Math.hypot(e.vx||0,e.vy||0);}
-// Starts stepping above 10px/s and stops below 5px/s, so slow strafers do not flicker.
+function walkAllowed(e){
+  const d=e.debuffs;
+  if(d&&(d.stun||d.frozen||d.root||d.stagger))return false;
+  if(e.mending||e.sutureLeft>0||e.fuseLeft>0||e.hatchLeft!=null)return false;
+  if(e.maskDashWarnLeft>0||e.maskDashLeft>0)return false;
+  if(WINDUP_PHASES.has(e.phase)||NON_WALK_PHASES.has(e.phase))return false;
+  if(dashing(e))return false;
+  return true;
+}
+function walkSpeed(e){
+  if(!walkAllowed(e))return 0;
+  const vel=speedOf(e);
+  const s=e.id!=null?moveState.get(e.id):null;
+  return s?Math.min(vel,s.speed):vel;
+}
+// Starts stepping above 14px/s and stops below 7px/s, so slow strafers and blocked bodies do not flicker.
 function isWalking(e){
-  const was=walking.get(e.id)||false,s=speedOf(e);
-  const now=was?s>5:s>10;
+  const was=walking.get(e.id)||false,s=walkSpeed(e);
+  const now=was?s>7:s>14;
   if(now!==was)walking.set(e.id,now);
   return now;
 }
@@ -187,8 +205,8 @@ function sheetKey(e,art,now){
       break;
     case 'smith':
       if(ph==='vent'||ph==='cooled')return 'smithOverheatVent';
-      // 예고 중에는 pattern이 이미 다음 기술로 넘어가 있다: 1이면 방금 망치, 0이면 불꽃 부채꼴(기본 시트의 준비 자세).
-      if(ph==='windup'&&e.pattern===1)return 'smithHammerSlam';
+      // 예고 중에는 pattern이 이미 다음 기술로 넘어가 있다: 1이면 방금 망치, 0이면 불꽃 부채꼴.
+      if(ph==='windup')return e.pattern===1?'smithHammerSlam':'smithSparkFan';
       break;
     case 'bogroot':
       // 서버가 공격 순간 pattern을 뒤집으므로 회복 중에는 방금 쓴(반대쪽) 기술을 보인다.
@@ -251,7 +269,8 @@ function sheetKey(e,art,now){
       return 'galewingFlyLoop';
     case 'railCrawler':
       if(ph==='windup'||ph==='dash'||ph==='coil'||ph==='charge'||acted)return 'railCrawlerRailDashCoil';
-      return 'railCrawlerCrawlLoop';
+      if(moving)return 'railCrawlerCrawlLoop';
+      break;
     case 'segment':
       if(e.parentType==='railCrawler')return 'railCrawlerSegment';
       break;
@@ -265,9 +284,8 @@ function sheetKey(e,art,now){
       if((ph==='windup'||ph==='recover')&&e.pattern===1)return 'vanguardFanShot';
       break;
     case 'charger':
-      if(ph==='charge'||ph==='windup'||acted)return 'chargerChargeDash';
-      if(moving)return 'chargerWalk';
-      break;
+      if(ph==='charge'||(ph==='windup'&&pa>=180)||(ph==='recover'&&pa<280)||acted)return 'chargerChargeDash';
+      return 'chargerWalk';
     case 'bomber':
       if(e.fuseLeft>0)return 'bomberFuseSwell';
       break;
@@ -289,8 +307,15 @@ function sheetKey(e,art,now){
     case 'roller':
       if(ph==='windup'||acted)return 'rollerWheelLaunch';
       break;
+    case 'stalker':
+      if(moving)return 'stalkerWalk';
+      break;
+    case 'masker':
+      if(moving&&ph==='hunt'&&!(e.maskDashLeft>0&&!(e.maskDashWarnLeft>0)))return 'maskerWalk';
+      break;
     case 'salamander':
       if(ph==='windup'||ph==='active'||acted)return 'salamanderFlameBreath';
+      if(moving)return 'salamanderWalk';
       break;
     case 'balloon':
       if(ph==='windup'||acted)return 'balloonBombDrop';
@@ -300,6 +325,7 @@ function sheetKey(e,art,now){
       break;
     case 'seeder':
       if(ph==='windup'||acted)return 'seederSeedScatter';
+      if(moving)return 'seederWalk';
       break;
     case 'knotstump':
       if(e.armor>1)return 'knotstumpExposed';
@@ -323,9 +349,11 @@ function sheetKey(e,art,now){
       break;
     case 'snail':
       if(ph==='windup'||acted)return 'snailFrostSlide';
+      if(moving)return 'snailWalk';
       break;
     case 'mender':
       if(e.mending||ph==='windup'||acted)return 'menderSutureHeal';
+      if(moving)return 'menderWalk';
       break;
     case 'shotbug':
       if(ph==='windup'||acted)return 'shotbugShardBlast';
@@ -370,7 +398,13 @@ function frameFor(e,art,spec,time,now,reduced,offset){
   if(!spec||spec.frames<2)return null;
   const pa=phaseAge(e,now),aa=actionAge(e,now),acted=aa>=0&&aa<550;
   const moving=isWalking(e),ph=e.phase;
-  const walk=ms=>reduced?1:cyc(WALK,ms,time,offset);
+  const moveSeq=(seq,fallbackMs)=>{
+    if(reduced)return seq===WALK?1:seq[0];
+    const s=e.id!=null?moveState.get(e.id):null;
+    if(s)return seq[Math.floor(s.step*seq.length)%seq.length];
+    return cyc(seq,fallbackMs,time,offset);
+  };
+  const walk=ms=>moveSeq(WALK,ms);
   const loop=(seq,ms)=>reduced?seq[0]:cyc(seq,ms,time,offset);
   switch(art){
     case 'gatekeeperMace':case 'gatekeeperBMace':case 'magnetSlam':case 'gateMarshalMace':
@@ -417,7 +451,7 @@ function frameFor(e,art,spec,time,now,reduced,offset){
         return t<400?0:t<560?1:2;
       }
       return onceSheetFrame(e,spec,pa,aa,reduced);
-    case 'duelistWalk':return loop([0,1,2,3,4,5,6,7],spec.duration/spec.frames);
+    case 'duelistWalk':return moving?moveSeq(SEQ6,spec.duration/spec.frames):0;
     case 'duelistSlash':
       if(ph==='windup')return pa<220?0:1;
       return pa<70?2:pa<300?3:pa<470?4:5;
@@ -428,8 +462,8 @@ function frameFor(e,art,spec,time,now,reduced,offset){
     case 'duelistWave':
       if(ph==='windup')return pa<220?0:1;
       return pa<300?2:3;
-    case 'clockJudgeWalk':return moving?loop([0,1,2,3,4,5],spec.duration/spec.frames):2;
-    case 'clockJudgeWalkSide':return loop([0,1,2,3,4,5],spec.duration/spec.frames);
+    case 'clockJudgeWalk':return moving?moveSeq(SEQ6,spec.duration/spec.frames):2;
+    case 'clockJudgeWalkSide':return moving?moveSeq(SEQ6,spec.duration/spec.frames):2;
     case 'clockJudgeThrust':
       if(ph==='windup')return pa<130?0:1;
       // Frames 2-3 have no sword: the giant thrust blade is drawn separately.
@@ -445,14 +479,14 @@ function frameFor(e,art,spec,time,now,reduced,offset){
       return e.bodyWindupUntil>now?1:0;
     case 'railRavager':
       if(ph==='windup')return 1;
-      return moving?loop([0,1,2,1],90):1;
+      return moving?moveSeq([0,1,2,1],90):1;
     case 'splitter':
       if(e.hopProgress>.86)return 2;
       if(e.hopProgress!=null&&e.hopProgress<.33)return 1;
       return 0;
     case 'spinner':return moving?walk(140):1;
     case 'vanguard':
-      return moving&&!reduced?Math.floor((time+(offset||0))/140)%6:0;
+      return moving?moveSeq(SEQ6,140):0;
     case 'vanguardCharge':
       // 0-2 lower the shield and heat it over the 750 ms windup, 3-4 run the dash, 5 straightens up.
       if(ph==='windup')return reduced?2:pa<250?0:pa<500?1:2;
@@ -462,12 +496,19 @@ function frameFor(e,art,spec,time,now,reduced,offset){
       // 0-1 open and load the muzzles over the 650 ms windup, 2 is the volley, 3 the recoil.
       if(ph==='windup')return reduced?1:pa<325?0:1;
       return pa<140?2:3;
+    case 'chargerWalk':
+      if(ph==='windup')return 2;
+      return moving?moveSeq(SEQ6,spec.duration/spec.frames):3;
+    case 'chargerChargeDash':
+      if(ph==='windup')return 1;
+      if(ph==='charge')return reduced?3:pa<120?2:3;
+      if(ph==='recover'||acted)return 4;
+      return 1;
     case 'charger':
       if(ph==='windup')return 0;
       if(ph==='charge')return 1;
-      if(ph==='recover')return 2;
       return 2;
-    case 'stalker':return walk(e.phase==='hunt'&&speedOf(e)>160?80:110);
+    case 'stalker':return moving?walk(speedOf(e)>160?80:110):1;
     case 'bomber':return loop(WALK,ph==='fuse'?Math.max(55,Math.min(140,(e.fuseLeft||900)/7)):120);
     case 'spitter':
       if(acted&&aa<90)return 1;
@@ -493,7 +534,7 @@ function frameFor(e,art,spec,time,now,reduced,offset){
     case 'shroom':
       if(ph==='windup')return pa<150?0:1;
       if(ph==='recover')return pa<220?2:0;
-      return moving?loop([0,2],240):loop([0,2],540);
+      return moving?moveSeq([0,2],240):2;
     case 'lantern':
       if(ph==='open')return pa<120?1:2;
       return 0;
@@ -502,16 +543,16 @@ function frameFor(e,art,spec,time,now,reduced,offset){
       if(ph==='lunge')return 1;
       if(ph==='recover'&&pa<200)return 2;
       if(e.hopProgress!=null&&e.hopProgress<1)return e.hopProgress<.3?1:e.hopProgress<.65?2:0;
-      return loop([0,2],moving?160:260);
+      return moving?moveSeq([0,2],160):0;
     case 'bell':
       if(acted&&aa<200)return 1;
-      if(ph==='windup')return walk(110);
-      return walk(moving?200:260);
-    case 'banner':return moving?loop([0,2],150):loop([1,2],480);
+      if(ph==='windup')return loop(WALK,110);
+      return moving?walk(200):1;
+    case 'banner':return moving?moveSeq([0,2],150):1;
     case 'bannerFlag':return loop(WALK,160);
     case 'mender':
       if(e.mending)return loop([0,0,1,0],200);
-      return moving?loop([1,2,1,0],140):loop([0,1],480);
+      return moving?moveSeq([1,2,1,0],140):0;
     case 'brood':
       if(ph==='windup')return 1;
       if(acted&&aa<240)return 2;
@@ -528,8 +569,8 @@ function frameFor(e,art,spec,time,now,reduced,offset){
     case 'seeder':
       if(ph==='windup')return 1;
       if(acted&&aa<260)return 2;
-      return walk(moving?160:220);
-    case 'roller':return moving?loop([0,1,0,2],150):0;
+      return moving?walk(160):1;
+    case 'roller':return moving?moveSeq([0,1,0,2],150):0;
     case 'shotbug':
       if(ph==='windup')return pa>450?1:0;
       if(ph==='active')return pa<130?1:2;
@@ -543,7 +584,7 @@ function frameFor(e,art,spec,time,now,reduced,offset){
     case 'skeleton':
       if(ph==='windup')return pa<600?1:0;
       if(ph==='active')return 2;
-      return moving?loop([0,2],160):1;
+      return moving?moveSeq([0,2],160):1;
     case 'salamander':
       if(ph==='dash')return 1;
       if(ph==='active')return 2;
@@ -557,8 +598,8 @@ function frameFor(e,art,spec,time,now,reduced,offset){
       if(ph==='signal')return 1;
       if(acted&&aa<260)return 2;
       return 0;
-    case 'balloon':return loop([0,1],200);
-    case 'balloonPart':return walk(270);
+    case 'balloon':return moving?moveSeq([0,1],200):1;
+    case 'balloonPart':return loop(WALK,270);
     case 'snail':
       if(acted&&aa<160)return 0;
       return moving?walk(200):1;
@@ -568,17 +609,17 @@ function frameFor(e,art,spec,time,now,reduced,offset){
     case 'warden':
       if(ph==='windup')return 2;
       if(ph==='active')return 0;
-      return moving&&ph==='hunt'?loop([0,2],260):1;
+      return moving&&ph==='hunt'?moveSeq([0,2],260):1;
     case 'alchemist':
       if(ph==='recover')return 2;
       if(acted&&aa<200)return loop([0,2],120);
       if(ph==='windup')return 0;
-      return moving?walk(140):loop([1,2],420);
+      return moving?walk(140):1;
     case 'smith':
       if(ph==='windup')return 1;
       if(ph==='vent'||ph==='cooled')return 0;
-      return moving?loop([0,2],240):0;
-    case 'sapling':return walk(270);
+      return moving?moveSeq([0,2],240):0;
+    case 'sapling':return loop(WALK,270);
     case 'ventKeeper':
       if(ph==='windup')return loop([0,1],120);
       if(ph==='venting')return 1;
@@ -590,7 +631,7 @@ function frameFor(e,art,spec,time,now,reduced,offset){
     case 'sporeShepherd':
       if(ph==='windup')return 1;
       if(acted&&aa<260)return 2;
-      return walk(200);
+      return moving?walk(200):0;
     case 'gateMarshal':
       if(ph==='windup')return 1;
       return moving&&ph==='hunt'?walk(150):1;
@@ -601,19 +642,19 @@ function frameFor(e,art,spec,time,now,reduced,offset){
       if(ph==='windup')return 0;
       if(ph==='glide')return 1;
       if(ph==='recover'&&pa<350)return 2;
-      return walk(160);
+      return moving?walk(160):2;
     case 'mortarHermit':return acted&&aa<110?1:0;
     case 'plateStriker':
       if(ph==='windup'||ph==='flankTell')return acted&&aa<220?2:1;
       if(acted&&aa<260)return 2;
-      return moving?loop([0,2],240):0;
-    case 'swordsaint':return walk(320);
+      return moving?moveSeq([0,2],240):0;
+    case 'swordsaint':return moving?walk(320):0;
     case 'forge':
       if(acted&&aa<180)return 2;
       if(ph==='windup'||ph==='vent')return 1;
-      if(ph==='charge')return walk(130);
+      if(ph==='charge')return loop(WALK,130);
       if(ph==='bump')return 2;
-      return walk(moving?240:380);
+      return moving?walk(240):0;
     case 'lancer':return ph==='dash'?loop([1,3],80):null;
     case 'crab':
       if(ph==='windup')return 1;
@@ -622,22 +663,22 @@ function frameFor(e,art,spec,time,now,reduced,offset){
       if(ph==='windup')return 0;
       if(acted&&aa<150)return 2;
       if(ph==='recover')return 0;
-      return moving?loop([1,2],340):1;
+      return moving?moveSeq([1,2],340):1;
     case 'rootcrown':return null;
     case 'rootcrownExposed':return loop([0,1],400);
-    case 'knot':return ph==='windup'?1:walk(480);
+    case 'knot':return ph==='windup'?1:loop(WALK,480);
     case 'stormray':
       if(ph==='glide')return 2;
       if(acted&&aa<300)return Math.min(2,Math.floor(aa/100));
-      if(ph==='leapUp')return walk(100);
-      return walk(moving&&ph==='hunt'?140:200);
+      if(ph==='leapUp')return loop(WALK,100);
+      return loop(WALK,moving&&ph==='hunt'?140:200);
     case 'maestro':
       if(acted&&aa<260)return 2;
       if(ph==='windup')return 1;
       return 0;
     case 'resobell':
       if(acted&&aa<220)return 1;
-      return walk(330);
+      return loop(WALK,330);
     case 'centipede':
       if(ph==='run')return 2;
       if(ph==='coil')return loop([0,1],300);
@@ -665,7 +706,13 @@ function frameFor(e,art,spec,time,now,reduced,offset){
     case 'galewing':return null;
     default:
       if(spec.frames>=4){
-        if(spec.mode==='loop')return loop(spec.frames===4?SEQ4:SEQ6,spec.duration/spec.frames);
+        if(spec.mode==='loop'){
+          const seq=spec.frames===4?SEQ4:SEQ6;
+          if(art==='stormrayFlyLoop'||art==='galewingFlyLoop'||art==='stake'||art==='rootlet'){
+            return loop(seq,spec.duration/spec.frames);
+          }
+          return moving?moveSeq(seq,spec.duration/spec.frames):0;
+        }
         if(spec.mode==='once')return onceSheetFrame(e,spec,pa,aa,reduced);
       }
       return null;
@@ -747,6 +794,31 @@ function dust(e,now,angle,size,count,spread){
 
 // Watches phases and release moments; call once per drawn enemy per frame.
 function trackEnemyMotion(e,now,reduced){
+  if(e.id!=null){
+    const vel=speedOf(e);
+    let s=moveState.get(e.id);
+    if(!s){
+      const seed=((Number(String(e.id).split('-').pop())||0)*73%1000)/1000;
+      moveState.set(e.id,{x:e.x||0,y:e.y||0,at:now,speed:vel,step:seed});
+    }else{
+      const dt=now-s.at;
+      if(dt<0||dt>500){
+        s.x=e.x||0;s.y=e.y||0;s.at=now;s.speed=vel;
+      }else if(dt>0){
+        const disp=Math.hypot((e.x||0)-s.x,(e.y||0)-s.y);
+        const dispSpeed=disp>180?vel:disp/(dt/1000);
+        const alpha=Math.min(1,dt/70);
+        s.speed+=(dispSpeed-s.speed)*alpha;
+        s.x=e.x||0;s.y=e.y||0;s.at=now;
+        if(isWalking(e)){
+          const stride=Math.max(42,Math.min(88,26+(e.r||24)*1.15));
+          const eff=walkSpeed(e);
+          const cycleMs=Math.max(450,Math.min(1500,(stride/Math.max(1,eff))*1000));
+          s.step=(s.step+dt/cycleMs)%1;
+        }
+      }
+    }
+  }
   const clock=phaseClocks.get(e.id);
   const entered=!clock||clock.phase!==e.phase;
   if(entered)phaseClocks.set(e.id,{phase:e.phase,at:now,seen:now});else clock.seen=now;
@@ -780,7 +852,7 @@ function trackEnemyMotion(e,now,reduced){
   if(now-lastPrune>4000){
     lastPrune=now;
     for(const [id,c] of phaseClocks)if(now-c.seen>4000){
-      phaseClocks.delete(id);lastAction.delete(id);walking.delete(id);headings.delete(id);lastArc.delete(id);travelled.delete(id);fxById.delete(id);
+      phaseClocks.delete(id);lastAction.delete(id);walking.delete(id);moveState.delete(id);headings.delete(id);lastArc.delete(id);travelled.delete(id);fxById.delete(id);
     }
   }
 }
@@ -824,4 +896,4 @@ function drawEnemyMotionFx(ctx,id,ox,oy,now,layer){
   ctx.restore();
 }
 
-module.exports={sheetKey,frameFor,bodyMotion,applyBodyMotion,trackEnemyMotion,drawEnemyMotionFx,phaseAge,isWalking,walkHeading,WALK};
+module.exports={sheetKey,frameFor,bodyMotion,applyBodyMotion,trackEnemyMotion,drawEnemyMotionFx,phaseAge,walkSpeed,isWalking,walkHeading,WALK};

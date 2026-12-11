@@ -31,7 +31,7 @@ const skillZoneFx=require('./skillZoneFx');
 const {orbitalBladePose}=require('./enemyWeaponGeometry');
 // Sideways correction per frame of 830-roller-wheel-launch.png (36x56 frames), in source pixels.
 const ROLLER_HUB_SHIFT=[0,-1,-2,-2,0,0];
-const {applyBodyMotion,trackEnemyMotion,drawEnemyMotionFx,phaseAge:enemyPhaseAge}=require('./enemyMotion');
+const {applyBodyMotion,trackEnemyMotion,drawEnemyMotionFx,phaseAge:enemyPhaseAge,walkSpeed}=require('./enemyMotion');
 const {chargeTelegraph,AUGMENT_VALS}=require('./gameRules');
 const {bookVisuals}=require('./skillCasts');
 
@@ -949,7 +949,8 @@ function drawEnemyBody(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), 
       // grows with speed, so physics jitter near standstill never makes the head nod.
       // One-frame bodies have no walk cycle, so they step harder and rock a little.
       const still=!(bodyPose?.frames>1);
-      const walk=Math.min(1,Math.max(0,(Math.hypot(e.vx||0,e.vy||0)-(still?4:12))/(still?30:48)));
+      const spd=walkSpeed?walkSpeed(e):Math.hypot(e.vx||0,e.vy||0);
+      const walk=Math.min(1,Math.max(0,(spd-(still?4:12))/(still?30:48)));
       if(walk>0){
         const step=time/(still?170:150)+(e.seed||0);
         ctx.translate(0,-Math.abs(Math.sin(step))*(still?2.6:1.6)*walk);

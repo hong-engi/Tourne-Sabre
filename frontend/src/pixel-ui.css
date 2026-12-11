@@ -164,8 +164,7 @@ h1 em { font-style: normal; }
   justify-content: center; background: #172b33; color: #d0e8af;
   min-height: 44px; padding: 8px 12px; letter-spacing: 0;
 }
-.join-form .tutorial-entry-button:is(:hover, :focus-visible):enabled,
-.settings-option.tutorial-entry-button:is(:hover, :focus-visible):enabled {
+.join-form .tutorial-entry-button:is(:hover, :focus-visible):enabled {
   --frame: #ffe091; --hi: #ffe09155;
   background: #4b3a1c; color: #fff2bd;
   filter: drop-shadow(0 0 6px #ffd45b99);
@@ -987,13 +986,6 @@ h1 em { font-style: normal; }
 .lobby-settings .setting-toggle.setting-on strong { color: #e4ecdd; }
 .lobby-settings .settings-group-minor { gap: 0; }
 .lobby-settings .settings-group-minor > * { min-height: 38px; }
-.lobby-settings .settings-group-minor .tutorial-entry-button {
-  display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 4px 2px; border: 0; cursor: pointer;
-  background: transparent; box-shadow: none; filter: none; color: #c9d9c1; font: 12px var(--font-pixel); text-align: left;
-}
-.lobby-settings .settings-group-minor .tutorial-entry-button:is(:hover, :focus-visible):enabled {
-  background: transparent; box-shadow: none; filter: none; color: #fff2bd;
-}
 .lobby-settings .settings-group-minor .settings-account { padding-top: 0; border-top: 0; gap: 0; }
 .lobby-settings .settings-group-minor .settings-account .settings-row { padding: 4px 2px; min-height: 38px; }
 .lobby-settings .settings-group-minor .settings-option { min-width: 76px; justify-content: center; text-align: center; }

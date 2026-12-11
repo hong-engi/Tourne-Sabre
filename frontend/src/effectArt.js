@@ -112,7 +112,7 @@ import glassBoomerangUrl from './assets/pixel/weapons/313-teal-glass-boomerang.p
 import glassSwordUrl from './assets/pixel/weapons/314-glass-sword.png';
 import saintReverseUrl from './assets/pixel/effects/315-swordsaint-reverse-slash.png';
 import saintThrustUrl from './assets/pixel/effects/316-swordsaint-giant-thrust.png';
-import saintWaveTrailUrl from './assets/pixel/effects/893-swordsaint-wave-trail-redraw.png';
+import saintWaveTrailUrl from './assets/pixel/effects/1024-swordsaint-wave-trail-redraw2.png';
 import saintSlamImpactUrl from './assets/pixel/effects/318-swordsaint-slam-impact.png';
 import saintSlamWaveUrl from './assets/pixel/effects/319-swordsaint-slam-shockwave.png';
 import clockJudgeShockwaveUrl from './assets/pixel/effects/855-clock-judge-shockwave.png';

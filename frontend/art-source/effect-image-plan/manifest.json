@@ -68648,7 +68648,24 @@
       }
     ],
     "prompt": "prompts/971-lantern-clean.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/971-lantern-clean.png",
+      "preview": "previews/971-lantern-clean.gif",
+      "frame_size": [
+        44,
+        56
+      ],
+      "frames": 3,
+      "columns": 3,
+      "rows": 1,
+      "sheet_size": [
+        132,
+        56
+      ],
+      "status": "가공 완료",
+      "source": "sources/971-lantern-clean.png"
+    }
   },
   {
     "id": "972-mender-clean",
@@ -68691,7 +68708,24 @@
       }
     ],
     "prompt": "prompts/972-mender-clean.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/972-mender-clean.png",
+      "preview": "previews/972-mender-clean.gif",
+      "frame_size": [
+        40,
+        56
+      ],
+      "frames": 3,
+      "columns": 3,
+      "rows": 1,
+      "sheet_size": [
+        120,
+        56
+      ],
+      "status": "가공 완료",
+      "source": "sources/972-mender-clean.png"
+    }
   },
   {
     "id": "973-salamander-clean",
@@ -68734,7 +68768,24 @@
       }
     ],
     "prompt": "prompts/973-salamander-clean.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/973-salamander-clean.png",
+      "preview": "previews/973-salamander-clean.gif",
+      "frame_size": [
+        32,
+        56
+      ],
+      "frames": 3,
+      "columns": 3,
+      "rows": 1,
+      "sheet_size": [
+        96,
+        56
+      ],
+      "status": "가공 완료",
+      "source": "sources/973-salamander-clean.png"
+    }
   },
   {
     "id": "974-warden-clean",
@@ -68777,7 +68828,7 @@
       }
     ],
     "prompt": "prompts/974-warden-clean.txt",
-    "status": "미제작"
+    "status": "불합격 · 1062-warden-clean-redraw로 재요청"
   },
   {
     "id": "975-gatekeeper-clean",
@@ -68820,7 +68871,24 @@
       }
     ],
     "prompt": "prompts/975-gatekeeper-clean.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/975-gatekeeper-clean.png",
+      "preview": "previews/975-gatekeeper-clean.gif",
+      "frame_size": [
+        60,
+        64
+      ],
+      "frames": 3,
+      "columns": 3,
+      "rows": 1,
+      "sheet_size": [
+        180,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/975-gatekeeper-clean.png"
+    }
   },
   {
     "id": "976-gatekeeper-b-clean",
@@ -68863,7 +68931,24 @@
       }
     ],
     "prompt": "prompts/976-gatekeeper-b-clean.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/976-gatekeeper-b-clean.png",
+      "preview": "previews/976-gatekeeper-b-clean.gif",
+      "frame_size": [
+        60,
+        64
+      ],
+      "frames": 3,
+      "columns": 3,
+      "rows": 1,
+      "sheet_size": [
+        180,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/976-gatekeeper-b-clean.png"
+    }
   },
   {
     "id": "977-slag-warden-clean",
@@ -68906,7 +68991,24 @@
       }
     ],
     "prompt": "prompts/977-slag-warden-clean.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/977-slag-warden-clean.png",
+      "preview": "previews/977-slag-warden-clean.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 3,
+      "columns": 3,
+      "rows": 1,
+      "sheet_size": [
+        144,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/977-slag-warden-clean.png"
+    }
   },
   {
     "id": "978-vent-keeper-clean",
@@ -68949,7 +69051,24 @@
       }
     ],
     "prompt": "prompts/978-vent-keeper-clean.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/978-vent-keeper-clean.png",
+      "preview": "previews/978-vent-keeper-clean.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 3,
+      "columns": 3,
+      "rows": 1,
+      "sheet_size": [
+        144,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/978-vent-keeper-clean.png"
+    }
   },
   {
     "id": "979-spore-shepherd-clean",
@@ -68992,7 +69111,24 @@
       }
     ],
     "prompt": "prompts/979-spore-shepherd-clean.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/979-spore-shepherd-clean.png",
+      "preview": "previews/979-spore-shepherd-clean.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 3,
+      "columns": 3,
+      "rows": 1,
+      "sheet_size": [
+        144,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/979-spore-shepherd-clean.png"
+    }
   },
   {
     "id": "980-echo-drummer-clean",
@@ -69035,7 +69171,24 @@
       }
     ],
     "prompt": "prompts/980-echo-drummer-clean.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/980-echo-drummer-clean.png",
+      "preview": "previews/980-echo-drummer-clean.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 3,
+      "columns": 3,
+      "rows": 1,
+      "sheet_size": [
+        144,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/980-echo-drummer-clean.png"
+    }
   },
   {
     "id": "981-mortar-hermit-clean",
@@ -69078,7 +69231,24 @@
       }
     ],
     "prompt": "prompts/981-mortar-hermit-clean.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/981-mortar-hermit-clean.png",
+      "preview": "previews/981-mortar-hermit-clean.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 3,
+      "columns": 3,
+      "rows": 1,
+      "sheet_size": [
+        144,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/981-mortar-hermit-clean.png"
+    }
   },
   {
     "id": "982-clockhand-attack-clean",
@@ -69119,7 +69289,24 @@
       }
     ],
     "prompt": "prompts/982-clockhand-attack-clean.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/982-clockhand-attack-clean.png",
+      "preview": "previews/982-clockhand-attack-clean.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        48,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/982-clockhand-attack-clean.png"
+    }
   },
   {
     "id": "983-clockhand-clean",
@@ -69160,7 +69347,24 @@
       }
     ],
     "prompt": "prompts/983-clockhand-clean.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/983-clockhand-clean.png",
+      "preview": "previews/983-clockhand-clean.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        48,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/983-clockhand-clean.png"
+    }
   },
   {
     "id": "984-clock-judge-clean",
@@ -69201,7 +69405,24 @@
       }
     ],
     "prompt": "prompts/984-clock-judge-clean.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/984-clock-judge-clean.png",
+      "preview": "previews/984-clock-judge-clean.gif",
+      "frame_size": [
+        64,
+        80
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        64,
+        80
+      ],
+      "status": "가공 완료",
+      "source": "sources/984-clock-judge-clean.png"
+    }
   },
   {
     "id": "985-gatekeeper-mace-attack-clean",
@@ -69243,7 +69464,24 @@
       }
     ],
     "prompt": "prompts/985-gatekeeper-mace-attack-clean.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/985-gatekeeper-mace-attack-clean.png",
+      "preview": "previews/985-gatekeeper-mace-attack-clean.gif",
+      "frame_size": [
+        60,
+        64
+      ],
+      "frames": 2,
+      "columns": 2,
+      "rows": 1,
+      "sheet_size": [
+        120,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/985-gatekeeper-mace-attack-clean.png"
+    }
   },
   {
     "id": "986-root-binder-idle-and-root-clean",
@@ -69287,7 +69525,24 @@
       }
     ],
     "prompt": "prompts/986-root-binder-idle-and-root-clean.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/986-root-binder-idle-and-root-clean.png",
+      "preview": "previews/986-root-binder-idle-and-root-clean.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        192,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/986-root-binder-idle-and-root-clean.png"
+    }
   },
   {
     "id": "987-rubble-guard-slam-clean",
@@ -69330,7 +69585,24 @@
       }
     ],
     "prompt": "prompts/987-rubble-guard-slam-clean.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/987-rubble-guard-slam-clean.png",
+      "preview": "previews/987-rubble-guard-slam-clean.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 3,
+      "columns": 3,
+      "rows": 1,
+      "sheet_size": [
+        144,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/987-rubble-guard-slam-clean.png"
+    }
   },
   {
     "id": "988-skeleton-collapse-clean",
@@ -69373,7 +69645,24 @@
       }
     ],
     "prompt": "prompts/988-skeleton-collapse-clean.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/988-skeleton-collapse-clean.png",
+      "preview": "previews/988-skeleton-collapse-clean.gif",
+      "frame_size": [
+        52,
+        48
+      ],
+      "frames": 3,
+      "columns": 3,
+      "rows": 1,
+      "sheet_size": [
+        156,
+        48
+      ],
+      "status": "가공 완료",
+      "source": "sources/988-skeleton-collapse-clean.png"
+    }
   },
   {
     "id": "989-spore-shepherd-throw-clean",
@@ -69416,7 +69705,24 @@
       }
     ],
     "prompt": "prompts/989-spore-shepherd-throw-clean.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/989-spore-shepherd-throw-clean.png",
+      "preview": "previews/989-spore-shepherd-throw-clean.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 3,
+      "columns": 3,
+      "rows": 1,
+      "sheet_size": [
+        144,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/989-spore-shepherd-throw-clean.png"
+    }
   },
   {
     "id": "990-gate-marshal-mace-clean",
@@ -69458,7 +69764,24 @@
       }
     ],
     "prompt": "prompts/990-gate-marshal-mace-clean.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/990-gate-marshal-mace-clean.png",
+      "preview": "previews/990-gate-marshal-mace-clean.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 2,
+      "columns": 2,
+      "rows": 1,
+      "sheet_size": [
+        96,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/990-gate-marshal-mace-clean.png"
+    }
   },
   {
     "id": "991-bladedancer-unarmed-clean",
@@ -69499,7 +69822,24 @@
       }
     ],
     "prompt": "prompts/991-bladedancer-unarmed-clean.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/991-bladedancer-unarmed-clean.png",
+      "preview": "previews/991-bladedancer-unarmed-clean.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        48,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/991-bladedancer-unarmed-clean.png"
+    }
   },
   {
     "id": "992-rubble-wall-clean",
@@ -69540,7 +69880,24 @@
       }
     ],
     "prompt": "prompts/992-rubble-wall-clean.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/992-rubble-wall-clean.png",
+      "preview": "previews/992-rubble-wall-clean.gif",
+      "frame_size": [
+        48,
+        48
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        48,
+        48
+      ],
+      "status": "가공 완료",
+      "source": "sources/992-rubble-wall-clean.png"
+    }
   },
   {
     "id": "993-duelist-slash-clean",
@@ -69586,7 +69943,7 @@
       }
     ],
     "prompt": "prompts/993-duelist-slash-clean.txt",
-    "status": "미제작"
+    "status": "불합격 · 1063-duelist-slash-clean-redraw로 재요청"
   },
   {
     "id": "994-duelist-dash-clean",
@@ -69630,7 +69987,24 @@
       }
     ],
     "prompt": "prompts/994-duelist-dash-clean.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/994-duelist-dash-clean.png",
+      "preview": "previews/994-duelist-dash-clean.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        256,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/994-duelist-dash-clean.png"
+    }
   },
   {
     "id": "995-duelist-triple-wave-clean",
@@ -69674,7 +70048,24 @@
       }
     ],
     "prompt": "prompts/995-duelist-triple-wave-clean.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/995-duelist-triple-wave-clean.png",
+      "preview": "previews/995-duelist-triple-wave-clean.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        256,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/995-duelist-triple-wave-clean.png"
+    }
   },
   {
     "id": "996-clock-judge-shockwave-clean",
@@ -69720,7 +70111,24 @@
       }
     ],
     "prompt": "prompts/996-clock-judge-shockwave-clean.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/996-clock-judge-shockwave-clean.png",
+      "preview": "previews/996-clock-judge-shockwave-clean.gif",
+      "frame_size": [
+        80,
+        80
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        480,
+        80
+      ],
+      "status": "가공 완료",
+      "source": "sources/996-clock-judge-shockwave-clean.png"
+    }
   },
   {
     "id": "997-bladedancer-walk-clean",
@@ -69766,7 +70174,24 @@
       }
     ],
     "prompt": "prompts/997-bladedancer-walk-clean.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/997-bladedancer-walk-clean.png",
+      "preview": "previews/997-bladedancer-walk-clean.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/997-bladedancer-walk-clean.png"
+    }
   },
   {
     "id": "998-bladedancer-spin-slash-clean",
@@ -69812,7 +70237,24 @@
       }
     ],
     "prompt": "prompts/998-bladedancer-spin-slash-clean.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/998-bladedancer-spin-slash-clean.png",
+      "preview": "previews/998-bladedancer-spin-slash-clean.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/998-bladedancer-spin-slash-clean.png"
+    }
   },
   {
     "id": "999-bladedancer-blade-throw-clean",
@@ -69858,7 +70300,24 @@
       }
     ],
     "prompt": "prompts/999-bladedancer-blade-throw-clean.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/999-bladedancer-blade-throw-clean.png",
+      "preview": "previews/999-bladedancer-blade-throw-clean.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/999-bladedancer-blade-throw-clean.png"
+    }
   },
   {
     "id": "1000-slag-warden-cannon-burst-clean",
@@ -69904,7 +70363,24 @@
       }
     ],
     "prompt": "prompts/1000-slag-warden-cannon-burst-clean.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/1000-slag-warden-cannon-burst-clean.png",
+      "preview": "previews/1000-slag-warden-cannon-burst-clean.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1000-slag-warden-cannon-burst-clean.png"
+    }
   },
   {
     "id": "1001-vent-keeper-ring-vent-clean",
@@ -69950,7 +70426,24 @@
       }
     ],
     "prompt": "prompts/1001-vent-keeper-ring-vent-clean.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/1001-vent-keeper-ring-vent-clean.png",
+      "preview": "previews/1001-vent-keeper-ring-vent-clean.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1001-vent-keeper-ring-vent-clean.png"
+    }
   },
   {
     "id": "1002-root-binder-grid-bind-clean",
@@ -69996,7 +70489,24 @@
       }
     ],
     "prompt": "prompts/1002-root-binder-grid-bind-clean.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/1002-root-binder-grid-bind-clean.png",
+      "preview": "previews/1002-root-binder-grid-bind-clean.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1002-root-binder-grid-bind-clean.png"
+    }
   },
   {
     "id": "1003-echo-drummer-double-beat-clean",
@@ -70042,7 +70552,24 @@
       }
     ],
     "prompt": "prompts/1003-echo-drummer-double-beat-clean.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/1003-echo-drummer-double-beat-clean.png",
+      "preview": "previews/1003-echo-drummer-double-beat-clean.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1003-echo-drummer-double-beat-clean.png"
+    }
   },
   {
     "id": "1004-rubble-guard-boulder-roll-clean",
@@ -70088,7 +70615,7 @@
       }
     ],
     "prompt": "prompts/1004-rubble-guard-boulder-roll-clean.txt",
-    "status": "미제작"
+    "status": "불합격 · 1064-rubble-guard-boulder-roll-clean-redraw로 재요청"
   },
   {
     "id": "1005-rail-ravager-l-charge-clean",
@@ -70134,7 +70661,24 @@
       }
     ],
     "prompt": "prompts/1005-rail-ravager-l-charge-clean.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/1005-rail-ravager-l-charge-clean.png",
+      "preview": "previews/1005-rail-ravager-l-charge-clean.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1005-rail-ravager-l-charge-clean.png"
+    }
   },
   {
     "id": "1006-plate-striker-alt-slam-clean",
@@ -70180,7 +70724,24 @@
       }
     ],
     "prompt": "prompts/1006-plate-striker-alt-slam-clean.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/1006-plate-striker-alt-slam-clean.png",
+      "preview": "previews/1006-plate-striker-alt-slam-clean.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1006-plate-striker-alt-slam-clean.png"
+    }
   },
   {
     "id": "1007-spore-shepherd-poison-line-clean",
@@ -70226,7 +70787,24 @@
       }
     ],
     "prompt": "prompts/1007-spore-shepherd-poison-line-clean.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/1007-spore-shepherd-poison-line-clean.png",
+      "preview": "previews/1007-spore-shepherd-poison-line-clean.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1007-spore-shepherd-poison-line-clean.png"
+    }
   },
   {
     "id": "1008-gate-marshal-gate-summon-clean",
@@ -70272,7 +70850,24 @@
       }
     ],
     "prompt": "prompts/1008-gate-marshal-gate-summon-clean.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/1008-gate-marshal-gate-summon-clean.png",
+      "preview": "previews/1008-gate-marshal-gate-summon-clean.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1008-gate-marshal-gate-summon-clean.png"
+    }
   },
   {
     "id": "1009-mortar-hermit-ricochet-fire-clean",
@@ -70318,7 +70913,24 @@
       }
     ],
     "prompt": "prompts/1009-mortar-hermit-ricochet-fire-clean.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/1009-mortar-hermit-ricochet-fire-clean.png",
+      "preview": "previews/1009-mortar-hermit-ricochet-fire-clean.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1009-mortar-hermit-ricochet-fire-clean.png"
+    }
   },
   {
     "id": "1010-rubble-wall-drop-clean",
@@ -70362,7 +70974,24 @@
       }
     ],
     "prompt": "prompts/1010-rubble-wall-drop-clean.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/1010-rubble-wall-drop-clean.png",
+      "preview": "previews/1010-rubble-wall-drop-clean.gif",
+      "frame_size": [
+        48,
+        48
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        192,
+        48
+      ],
+      "status": "가공 완료",
+      "source": "sources/1010-rubble-wall-drop-clean.png"
+    }
   },
   {
     "id": "1011-bell-ring-shockwave-clean",
@@ -70408,7 +71037,24 @@
       }
     ],
     "prompt": "prompts/1011-bell-ring-shockwave-clean.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/1011-bell-ring-shockwave-clean.png",
+      "preview": "previews/1011-bell-ring-shockwave-clean.gif",
+      "frame_size": [
+        44,
+        56
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        264,
+        56
+      ],
+      "status": "가공 완료",
+      "source": "sources/1011-bell-ring-shockwave-clean.png"
+    }
   },
   {
     "id": "1012-stalker-walk-6f",
@@ -70454,7 +71100,24 @@
       }
     ],
     "prompt": "prompts/1012-stalker-walk-6f.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/1012-stalker-walk-6f.png",
+      "preview": "previews/1012-stalker-walk-6f.gif",
+      "frame_size": [
+        72,
+        68
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        432,
+        68
+      ],
+      "status": "가공 완료",
+      "source": "sources/1012-stalker-walk-6f.png"
+    }
   },
   {
     "id": "1013-salamander-walk-6f",
@@ -70500,7 +71163,24 @@
       }
     ],
     "prompt": "prompts/1013-salamander-walk-6f.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/1013-salamander-walk-6f.png",
+      "preview": "previews/1013-salamander-walk-6f.gif",
+      "frame_size": [
+        32,
+        56
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        192,
+        56
+      ],
+      "status": "가공 완료",
+      "source": "sources/1013-salamander-walk-6f.png"
+    }
   },
   {
     "id": "1014-snail-walk-6f",
@@ -70546,7 +71226,24 @@
       }
     ],
     "prompt": "prompts/1014-snail-walk-6f.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/1014-snail-walk-6f.png",
+      "preview": "previews/1014-snail-walk-6f.gif",
+      "frame_size": [
+        32,
+        56
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        192,
+        56
+      ],
+      "status": "가공 완료",
+      "source": "sources/1014-snail-walk-6f.png"
+    }
   },
   {
     "id": "1015-masker-walk-6f",
@@ -70592,7 +71289,7 @@
       }
     ],
     "prompt": "prompts/1015-masker-walk-6f.txt",
-    "status": "미제작"
+    "status": "불합격 · 1061-masker-walk-6f-redraw로 재요청"
   },
   {
     "id": "1016-seeder-walk-6f",
@@ -70638,7 +71335,24 @@
       }
     ],
     "prompt": "prompts/1016-seeder-walk-6f.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/1016-seeder-walk-6f.png",
+      "preview": "previews/1016-seeder-walk-6f.gif",
+      "frame_size": [
+        56,
+        52
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        336,
+        52
+      ],
+      "status": "가공 완료",
+      "source": "sources/1016-seeder-walk-6f.png"
+    }
   },
   {
     "id": "1017-mender-walk-6f",
@@ -70684,7 +71398,24 @@
       }
     ],
     "prompt": "prompts/1017-mender-walk-6f.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/1017-mender-walk-6f.png",
+      "preview": "previews/1017-mender-walk-6f.gif",
+      "frame_size": [
+        40,
+        56
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        240,
+        56
+      ],
+      "status": "가공 완료",
+      "source": "sources/1017-mender-walk-6f.png"
+    }
   },
   {
     "id": "1018-smith-spark-fan",
@@ -70730,7 +71461,24 @@
       }
     ],
     "prompt": "prompts/1018-smith-spark-fan.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/1018-smith-spark-fan.png",
+      "preview": "previews/1018-smith-spark-fan.gif",
+      "frame_size": [
+        56,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        336,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1018-smith-spark-fan.png"
+    }
   },
   {
     "id": "920-field-treasure-cart",
@@ -73432,6 +74180,255 @@
     }
   },
   {
+    "id": "1062-warden-clean-redraw",
+    "name": "사슬 간수 · 간수의 걸음과 사슬 여유 (재제작)",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      56,
+      64
+    ],
+    "frames": 3,
+    "columns": 3,
+    "rows": 1,
+    "mode": "loop",
+    "duration_ms": 480,
+    "sheet_size": [
+      168,
+      64
+    ],
+    "source_request_size": [
+      1344,
+      512
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js · warden"
+    ],
+    "frames_description": [
+      "왼발이 나가며 손에 짧게 감긴 사슬이 아래로 처집니다.",
+      "두 발을 모으고 손목의 고리가 중립으로 돌아옵니다.",
+      "오른발이 나오며 손에 걸린 짧은 고리가 한 칸 들어 올려집니다."
+    ],
+    "redraw_of": "974-warden-clean",
+    "reason": "974-warden-clean 생성본(2026-12-11) 검수 불합격: 1·3번 프레임이 오른쪽 옆모습으로 돌아가고 사슬이 긴 채찍처럼 풀려, 정면인 2번 프레임과 시점이 어긋납니다. 세 프레임 모두 화면 아래를 보는 정면 탑다운으로 유지하고, 양손에 감긴 짧은 고리 사슬만 유지한 채 발걸음만 번갈아 움직이게 그립니다.",
+    "attachments": [
+      {
+        "path": "attachments/orig-165-warden-sprite-animation-8x.png",
+        "label": "예시 그림",
+        "description": "기존 165 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
+      }
+    ],
+    "prompt": "prompts/1062-warden-clean-redraw.txt",
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/1062-warden-clean-redraw.png",
+      "preview": "previews/1062-warden-clean-redraw.gif",
+      "frame_size": [
+        56,
+        64
+      ],
+      "frames": 3,
+      "columns": 3,
+      "rows": 1,
+      "sheet_size": [
+        168,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1062-warden-clean-redraw.png"
+    }
+  },
+  {
+    "id": "1063-duelist-slash-clean-redraw",
+    "name": "거울 결투가 · 부채꼴 참격 (재제작)",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1300,
+    "sheet_size": [
+      192,
+      128
+    ],
+    "source_request_size": [
+      1536,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js · duelistSlash"
+    ],
+    "frames_description": [
+      "참격 준비. 무릎을 살짝 굽히고 오른손 주먹을 왼쪽 허리 옆으로 당김.",
+      "준비의 끝. 상체를 왼쪽으로 최대한 비틀고 외투 자락이 몸에 감김. 이 자세로 잠시 멈춤.",
+      "휘두르기 시작. 상체가 정면으로 풀리며 오른팔이 몸 앞을 지남.",
+      "휘두른 직후. 오른팔이 오른쪽으로 끝까지 뻗고 외투가 왼쪽으로 크게 펼쳐짐.",
+      "여세. 팔이 내려오고 외투 자락이 뒤따라 가라앉음.",
+      "회수. 무릎을 펴며 기준 자세로 거의 돌아옴."
+    ],
+    "redraw_of": "993-duelist-slash-clean",
+    "reason": "993-duelist-slash-clean 생성본(2026-12-11) 검수 불합격: 2번(왼쪽 비틀기)과 3번(몸 앞 통과) 자세가 구분되지 않고 3·4번이 거의 같은 팔 뻗기 자세로 겹치며, 6번만 갑자기 정면을 봅니다. 여섯 프레임의 준비-비틀기-몸 앞 통과-끝까지 휘두르기-여세-회수가 뚜렷하게 이어지게 그립니다.",
+    "attachments": [
+      {
+        "path": "attachments/orig-721-duelist-slash-8x.png",
+        "label": "예시 그림",
+        "description": "기존 721 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
+      }
+    ],
+    "prompt": "prompts/1063-duelist-slash-clean-redraw.txt",
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/1063-duelist-slash-clean-redraw.png",
+      "preview": "previews/1063-duelist-slash-clean-redraw.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1063-duelist-slash-clean-redraw.png"
+    }
+  },
+  {
+    "id": "1064-rubble-guard-boulder-roll-clean-redraw",
+    "name": "잔해 수호자 · 잔해 벽 낙하·바위 굴리기 (재제작)",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1200,
+    "sheet_size": [
+      144,
+      128
+    ],
+    "source_request_size": [
+      1152,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js · rubbleGuardBoulderRoll"
+    ],
+    "frames_description": [
+      "벽 소환 준비. 양 돌 주먹을 어깨 위로 들어 올려 바닥을 울릴 준비를 함.",
+      "지반 강타. 양 주먹으로 바닥을 강하게 내리쳐 상체가 낮게 가라앉음.",
+      "밀어내기 준비. 상체를 낮춘 채 양팔을 가슴 앞으로 당겨 자세를 고쳐 잡음.",
+      "전방 밀치기. 두 발로 땅을 박차며 양 돌 주먹을 정면 앞으로 힘껏 밀어냄.",
+      "여세 유지. 상체가 앞으로 크게 기운 채 밀어낸 팔의 힘을 버팀.",
+      "복귀. 양팔을 거두고 상체를 일으켜 기본 자세로 돌아옴."
+    ],
+    "redraw_of": "1004-rubble-guard-boulder-roll-clean",
+    "reason": "1004-rubble-guard-boulder-roll-clean 생성본(2026-12-11) 검수 불합격: 4·5번 프레임에서 갑자기 오른쪽 옆모습으로 90도 돌아가 정면 시트와 어긋납니다. 여섯 프레임 모두 화면 아래 정면을 바라본 채로, 4·5번에서도 양 돌 주먹을 정면 앞쪽으로 힘껏 밀어내는 자세로 그립니다.",
+    "attachments": [
+      {
+        "path": "attachments/orig-800-rubble-guard-boulder-roll-8x.png",
+        "label": "예시 그림",
+        "description": "기존 800 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
+      }
+    ],
+    "prompt": "prompts/1064-rubble-guard-boulder-roll-clean-redraw.txt",
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/1064-rubble-guard-boulder-roll-clean-redraw.png",
+      "preview": "previews/1064-rubble-guard-boulder-roll-clean-redraw.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1064-rubble-guard-boulder-roll-clean-redraw.png"
+    }
+  },
+  {
+    "id": "1061-masker-walk-6f-redraw",
+    "name": "가면 미끼꾼 · 이동 루프 6프레임 (재제작)",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      40,
+      56
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 720,
+    "sheet_size": [
+      120,
+      112
+    ],
+    "source_request_size": [
+      960,
+      896
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js · masker"
+    ],
+    "frames_description": [
+      "접지: 왼발이 앞으로 3px 나와 바닥을 딛고 오른발은 뒤로 3px. 몸통이 가장 낮음(기준선). 오른팔이 앞으로, 왼팔이 뒤로.",
+      "통과: 오른발이 왼발 옆을 지나며 들림(오른발 바닥이 2px 뜸). 몸통이 2px 올라감. 팔은 몸 옆으로 모임.",
+      "앞으로 뻗음: 오른발이 앞으로 2px 나가며 착지 직전. 몸통 1px 올라간 상태. 왼팔이 앞으로 오기 시작.",
+      "접지: 오른발이 앞으로 3px 나와 바닥을 딛고 왼발은 뒤로 3px. 몸통이 가장 낮음. 왼팔이 앞으로, 오른팔이 뒤로. 1번의 좌우 거울 자세.",
+      "통과: 왼발이 오른발 옆을 지나며 들림(왼발 바닥이 2px 뜸). 몸통이 2px 올라감. 2번의 좌우 거울 자세.",
+      "앞으로 뻗음: 왼발이 앞으로 2px 나가며 착지 직전. 몸통 1px 올라간 상태. 1번으로 자연스럽게 이어짐."
+    ],
+    "redraw_of": "1015-masker-walk-6f",
+    "reason": "1015-masker-walk-6f 생성본(2026-12-11) 검수 불합격: 1·3·4·6번이 오른쪽 옆모습으로 꺾이고 2·5번만 정면이라 걸을 때 머리 방향이 튀며, 4번 몸통 명암이 과도하게 어두워집니다. 여섯 프레임 모두 정면 탑다운 시선으로 일관되게 유지하고, 다리와 팔만 번갈아 2~3px 움직이게 그립니다.",
+    "attachments": [
+      {
+        "path": "attachments/orig-164-masker-sprite-animation-8x.png",
+        "label": "예시 그림",
+        "description": "기존 164 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
+      }
+    ],
+    "prompt": "prompts/1061-masker-walk-6f-redraw.txt",
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/1061-masker-walk-6f-redraw.png",
+      "preview": "previews/1061-masker-walk-6f-redraw.gif",
+      "frame_size": [
+        40,
+        56
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        240,
+        56
+      ],
+      "status": "가공 완료",
+      "source": "sources/1061-masker-walk-6f-redraw.png"
+    }
+  },
+  {
     "id": "1100-reverse-icon",
     "name": "스킬 아이콘 · 역회전 베기 (새로 그리기)",
     "asset_type": "icon",
@@ -73716,7 +74713,7 @@
       }
     ],
     "prompt": "prompts/1106-boomerang-icon.txt",
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "1107-slam-icon",
@@ -73798,7 +74795,7 @@
       }
     ],
     "prompt": "prompts/1108-cross-scar-icon.txt",
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "1109-needle-rain-icon",
@@ -74383,7 +75380,24 @@
       }
     ],
     "prompt": "prompts/1019-skeleton-bone-ring-redraw2.txt",
-    "status": "원본 수령"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/1019-skeleton-bone-ring-redraw2.png",
+      "preview": "previews/1019-skeleton-bone-ring-redraw2.gif",
+      "frame_size": [
+        52,
+        48
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        312,
+        48
+      ],
+      "status": "가공 완료",
+      "source": "sources/1019-skeleton-bone-ring-redraw2.png"
+    }
   },
   {
     "id": "1020-brood-crawl-redraw",
@@ -74435,7 +75449,24 @@
       }
     ],
     "prompt": "prompts/1020-brood-crawl-redraw.txt",
-    "status": "원본 수령"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/1020-brood-crawl-redraw.png",
+      "preview": "previews/1020-brood-crawl-redraw.gif",
+      "frame_size": [
+        36,
+        56
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        216,
+        56
+      ],
+      "status": "가공 완료",
+      "source": "sources/1020-brood-crawl-redraw.png"
+    }
   },
   {
     "id": "1021-charger-walk-redraw",
@@ -74487,7 +75518,24 @@
       }
     ],
     "prompt": "prompts/1021-charger-walk-redraw.txt",
-    "status": "원본 수령"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/1021-charger-walk-redraw.png",
+      "preview": "previews/1021-charger-walk-redraw.gif",
+      "frame_size": [
+        52,
+        68
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        312,
+        68
+      ],
+      "status": "가공 완료",
+      "source": "sources/1021-charger-walk-redraw.png"
+    }
   },
   {
     "id": "1022-crab-walk-redraw",
@@ -74539,7 +75587,24 @@
       }
     ],
     "prompt": "prompts/1022-crab-walk-redraw.txt",
-    "status": "원본 수령"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/1022-crab-walk-redraw.png",
+      "preview": "previews/1022-crab-walk-redraw.gif",
+      "frame_size": [
+        96,
+        104
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        576,
+        104
+      ],
+      "status": "가공 완료",
+      "source": "sources/1022-crab-walk-redraw.png"
+    }
   },
   {
     "id": "1023-lantern-open-pulse-redraw2",
@@ -74591,7 +75656,24 @@
       }
     ],
     "prompt": "prompts/1023-lantern-open-pulse-redraw2.txt",
-    "status": "원본 수령"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/1023-lantern-open-pulse-redraw2.png",
+      "preview": "previews/1023-lantern-open-pulse-redraw2.gif",
+      "frame_size": [
+        44,
+        56
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        264,
+        56
+      ],
+      "status": "가공 완료",
+      "source": "sources/1023-lantern-open-pulse-redraw2.png"
+    }
   },
   {
     "id": "1024-swordsaint-wave-trail-redraw2",
@@ -74636,7 +75718,24 @@
       }
     ],
     "prompt": "prompts/1024-swordsaint-wave-trail-redraw2.txt",
-    "status": "원본 수령"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/1024-swordsaint-wave-trail-redraw2.png",
+      "preview": "previews/1024-swordsaint-wave-trail-redraw2.gif",
+      "frame_size": [
+        64,
+        32
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        256,
+        32
+      ],
+      "status": "가공 완료",
+      "source": "sources/1024-swordsaint-wave-trail-redraw2.png"
+    }
   },
   {
     "id": "1025-armor-crimson-knight-thrust-redraw",
@@ -74695,8 +75794,25 @@
       }
     ],
     "prompt": "prompts/1025-armor-crimson-knight-thrust-redraw.txt",
-    "status": "원본 수령",
-    "redraw_of": "927-armor-crimson-knight-thrust"
+    "status": "적용·검증 완료",
+    "redraw_of": "927-armor-crimson-knight-thrust",
+    "processing": {
+      "output": "processed/1025-armor-crimson-knight-thrust-redraw.png",
+      "preview": "previews/1025-armor-crimson-knight-thrust-redraw.gif",
+      "frame_size": [
+        32,
+        42
+      ],
+      "frames": 9,
+      "columns": 9,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        42
+      ],
+      "status": "가공 완료",
+      "source": "sources/1025-armor-crimson-knight-thrust-redraw.png"
+    }
   },
   {
     "id": "1026-armor-crimson-knight-fall-redraw",
@@ -74755,8 +75871,25 @@
       }
     ],
     "prompt": "prompts/1026-armor-crimson-knight-fall-redraw.txt",
-    "status": "원본 수령",
-    "redraw_of": "928-armor-crimson-knight-fall"
+    "status": "적용·검증 완료",
+    "redraw_of": "928-armor-crimson-knight-fall",
+    "processing": {
+      "output": "processed/1026-armor-crimson-knight-fall-redraw.png",
+      "preview": "previews/1026-armor-crimson-knight-fall-redraw.gif",
+      "frame_size": [
+        32,
+        42
+      ],
+      "frames": 9,
+      "columns": 9,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        42
+      ],
+      "status": "가공 완료",
+      "source": "sources/1026-armor-crimson-knight-fall-redraw.png"
+    }
   },
   {
     "id": "1027-armor-crimson-knight-dash-redraw",
@@ -74815,8 +75948,25 @@
       }
     ],
     "prompt": "prompts/1027-armor-crimson-knight-dash-redraw.txt",
-    "status": "원본 수령",
-    "redraw_of": "929-armor-crimson-knight-dash"
+    "status": "적용·검증 완료",
+    "redraw_of": "929-armor-crimson-knight-dash",
+    "processing": {
+      "output": "processed/1027-armor-crimson-knight-dash-redraw.png",
+      "preview": "previews/1027-armor-crimson-knight-dash-redraw.gif",
+      "frame_size": [
+        32,
+        42
+      ],
+      "frames": 9,
+      "columns": 9,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        42
+      ],
+      "status": "가공 완료",
+      "source": "sources/1027-armor-crimson-knight-dash-redraw.png"
+    }
   },
   {
     "id": "1028-armor-crimson-knight-hurt-redraw",
@@ -74872,8 +76022,25 @@
       }
     ],
     "prompt": "prompts/1028-armor-crimson-knight-hurt-redraw.txt",
-    "status": "원본 수령",
-    "redraw_of": "930-armor-crimson-knight-hurt"
+    "status": "적용·검증 완료",
+    "redraw_of": "930-armor-crimson-knight-hurt",
+    "processing": {
+      "output": "processed/1028-armor-crimson-knight-hurt-redraw.png",
+      "preview": "previews/1028-armor-crimson-knight-hurt-redraw.gif",
+      "frame_size": [
+        32,
+        42
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        192,
+        42
+      ],
+      "status": "가공 완료",
+      "source": "sources/1028-armor-crimson-knight-hurt-redraw.png"
+    }
   },
   {
     "id": "1029-armor-astral-knight-redraw",
@@ -74924,8 +76091,25 @@
       }
     ],
     "prompt": "prompts/1029-armor-astral-knight-redraw.txt",
-    "status": "원본 수령",
-    "redraw_of": "931-armor-astral-knight"
+    "status": "적용·검증 완료",
+    "redraw_of": "931-armor-astral-knight",
+    "processing": {
+      "output": "processed/1029-armor-astral-knight-redraw.png",
+      "preview": "previews/1029-armor-astral-knight-redraw.gif",
+      "frame_size": [
+        32,
+        42
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        32,
+        42
+      ],
+      "status": "가공 완료",
+      "source": "sources/1029-armor-astral-knight-redraw.png"
+    }
   },
   {
     "id": "1030-armor-astral-knight-thrust-redraw",
@@ -74984,8 +76168,25 @@
       }
     ],
     "prompt": "prompts/1030-armor-astral-knight-thrust-redraw.txt",
-    "status": "원본 수령",
-    "redraw_of": "934-armor-astral-knight-thrust"
+    "status": "적용·검증 완료",
+    "redraw_of": "934-armor-astral-knight-thrust",
+    "processing": {
+      "output": "processed/1030-armor-astral-knight-thrust-redraw.png",
+      "preview": "previews/1030-armor-astral-knight-thrust-redraw.gif",
+      "frame_size": [
+        32,
+        42
+      ],
+      "frames": 9,
+      "columns": 9,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        42
+      ],
+      "status": "가공 완료",
+      "source": "sources/1030-armor-astral-knight-thrust-redraw.png"
+    }
   },
   {
     "id": "1031-armor-astral-knight-fall-redraw",
@@ -75044,8 +76245,25 @@
       }
     ],
     "prompt": "prompts/1031-armor-astral-knight-fall-redraw.txt",
-    "status": "원본 수령",
-    "redraw_of": "935-armor-astral-knight-fall"
+    "status": "적용·검증 완료",
+    "redraw_of": "935-armor-astral-knight-fall",
+    "processing": {
+      "output": "processed/1031-armor-astral-knight-fall-redraw.png",
+      "preview": "previews/1031-armor-astral-knight-fall-redraw.gif",
+      "frame_size": [
+        32,
+        42
+      ],
+      "frames": 9,
+      "columns": 9,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        42
+      ],
+      "status": "가공 완료",
+      "source": "sources/1031-armor-astral-knight-fall-redraw.png"
+    }
   },
   {
     "id": "1032-armor-astral-knight-dash-redraw",
@@ -75104,8 +76322,25 @@
       }
     ],
     "prompt": "prompts/1032-armor-astral-knight-dash-redraw.txt",
-    "status": "원본 수령",
-    "redraw_of": "936-armor-astral-knight-dash"
+    "status": "적용·검증 완료",
+    "redraw_of": "936-armor-astral-knight-dash",
+    "processing": {
+      "output": "processed/1032-armor-astral-knight-dash-redraw.png",
+      "preview": "previews/1032-armor-astral-knight-dash-redraw.gif",
+      "frame_size": [
+        32,
+        42
+      ],
+      "frames": 9,
+      "columns": 9,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        42
+      ],
+      "status": "가공 완료",
+      "source": "sources/1032-armor-astral-knight-dash-redraw.png"
+    }
   },
   {
     "id": "1033-armor-astral-knight-hurt-redraw",
@@ -75161,8 +76396,25 @@
       }
     ],
     "prompt": "prompts/1033-armor-astral-knight-hurt-redraw.txt",
-    "status": "원본 수령",
-    "redraw_of": "937-armor-astral-knight-hurt"
+    "status": "적용·검증 완료",
+    "redraw_of": "937-armor-astral-knight-hurt",
+    "processing": {
+      "output": "processed/1033-armor-astral-knight-hurt-redraw.png",
+      "preview": "previews/1033-armor-astral-knight-hurt-redraw.gif",
+      "frame_size": [
+        32,
+        42
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        192,
+        42
+      ],
+      "status": "가공 완료",
+      "source": "sources/1033-armor-astral-knight-hurt-redraw.png"
+    }
   },
   {
     "id": "1034-armor-prism-knight-thrust-redraw",
@@ -75221,8 +76473,25 @@
       }
     ],
     "prompt": "prompts/1034-armor-prism-knight-thrust-redraw.txt",
-    "status": "원본 수령",
-    "redraw_of": "941-armor-prism-knight-thrust"
+    "status": "적용·검증 완료",
+    "redraw_of": "941-armor-prism-knight-thrust",
+    "processing": {
+      "output": "processed/1034-armor-prism-knight-thrust-redraw.png",
+      "preview": "previews/1034-armor-prism-knight-thrust-redraw.gif",
+      "frame_size": [
+        32,
+        42
+      ],
+      "frames": 9,
+      "columns": 9,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        42
+      ],
+      "status": "가공 완료",
+      "source": "sources/1034-armor-prism-knight-thrust-redraw.png"
+    }
   },
   {
     "id": "1035-armor-prism-knight-hurt-redraw",
@@ -75278,8 +76547,25 @@
       }
     ],
     "prompt": "prompts/1035-armor-prism-knight-hurt-redraw.txt",
-    "status": "원본 수령",
-    "redraw_of": "944-armor-prism-knight-hurt"
+    "status": "적용·검증 완료",
+    "redraw_of": "944-armor-prism-knight-hurt",
+    "processing": {
+      "output": "processed/1035-armor-prism-knight-hurt-redraw.png",
+      "preview": "previews/1035-armor-prism-knight-hurt-redraw.gif",
+      "frame_size": [
+        32,
+        42
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        192,
+        42
+      ],
+      "status": "가공 완료",
+      "source": "sources/1035-armor-prism-knight-hurt-redraw.png"
+    }
   },
   {
     "id": "1036-armor-hellfire-knight-redraw",
@@ -75330,8 +76616,25 @@
       }
     ],
     "prompt": "prompts/1036-armor-hellfire-knight-redraw.txt",
-    "status": "원본 수령",
-    "redraw_of": "945-armor-hellfire-knight"
+    "status": "적용·검증 완료",
+    "redraw_of": "945-armor-hellfire-knight",
+    "processing": {
+      "output": "processed/1036-armor-hellfire-knight-redraw.png",
+      "preview": "previews/1036-armor-hellfire-knight-redraw.gif",
+      "frame_size": [
+        32,
+        42
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        32,
+        42
+      ],
+      "status": "가공 완료",
+      "source": "sources/1036-armor-hellfire-knight-redraw.png"
+    }
   },
   {
     "id": "1037-armor-hellfire-knight-walk-redraw",
@@ -75387,8 +76690,25 @@
       }
     ],
     "prompt": "prompts/1037-armor-hellfire-knight-walk-redraw.txt",
-    "status": "원본 수령",
-    "redraw_of": "946-armor-hellfire-knight-walk"
+    "status": "적용·검증 완료",
+    "redraw_of": "946-armor-hellfire-knight-walk",
+    "processing": {
+      "output": "processed/1037-armor-hellfire-knight-walk-redraw.png",
+      "preview": "previews/1037-armor-hellfire-knight-walk-redraw.gif",
+      "frame_size": [
+        32,
+        42
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        192,
+        42
+      ],
+      "status": "가공 완료",
+      "source": "sources/1037-armor-hellfire-knight-walk-redraw.png"
+    }
   },
   {
     "id": "1038-armor-hellfire-knight-thrust-redraw",
@@ -75447,8 +76767,25 @@
       }
     ],
     "prompt": "prompts/1038-armor-hellfire-knight-thrust-redraw.txt",
-    "status": "원본 수령",
-    "redraw_of": "948-armor-hellfire-knight-thrust"
+    "status": "적용·검증 완료",
+    "redraw_of": "948-armor-hellfire-knight-thrust",
+    "processing": {
+      "output": "processed/1038-armor-hellfire-knight-thrust-redraw.png",
+      "preview": "previews/1038-armor-hellfire-knight-thrust-redraw.gif",
+      "frame_size": [
+        32,
+        42
+      ],
+      "frames": 9,
+      "columns": 9,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        42
+      ],
+      "status": "가공 완료",
+      "source": "sources/1038-armor-hellfire-knight-thrust-redraw.png"
+    }
   },
   {
     "id": "1039-armor-hellfire-knight-fall-redraw",
@@ -75507,8 +76844,25 @@
       }
     ],
     "prompt": "prompts/1039-armor-hellfire-knight-fall-redraw.txt",
-    "status": "원본 수령",
-    "redraw_of": "949-armor-hellfire-knight-fall"
+    "status": "적용·검증 완료",
+    "redraw_of": "949-armor-hellfire-knight-fall",
+    "processing": {
+      "output": "processed/1039-armor-hellfire-knight-fall-redraw.png",
+      "preview": "previews/1039-armor-hellfire-knight-fall-redraw.gif",
+      "frame_size": [
+        32,
+        42
+      ],
+      "frames": 9,
+      "columns": 9,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        42
+      ],
+      "status": "가공 완료",
+      "source": "sources/1039-armor-hellfire-knight-fall-redraw.png"
+    }
   },
   {
     "id": "1040-armor-hellfire-knight-dash-redraw",
@@ -75567,8 +76921,25 @@
       }
     ],
     "prompt": "prompts/1040-armor-hellfire-knight-dash-redraw.txt",
-    "status": "원본 수령",
-    "redraw_of": "950-armor-hellfire-knight-dash"
+    "status": "적용·검증 완료",
+    "redraw_of": "950-armor-hellfire-knight-dash",
+    "processing": {
+      "output": "processed/1040-armor-hellfire-knight-dash-redraw.png",
+      "preview": "previews/1040-armor-hellfire-knight-dash-redraw.gif",
+      "frame_size": [
+        32,
+        42
+      ],
+      "frames": 9,
+      "columns": 9,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        42
+      ],
+      "status": "가공 완료",
+      "source": "sources/1040-armor-hellfire-knight-dash-redraw.png"
+    }
   },
   {
     "id": "1041-armor-hellfire-knight-hurt-redraw",
@@ -75624,8 +76995,25 @@
       }
     ],
     "prompt": "prompts/1041-armor-hellfire-knight-hurt-redraw.txt",
-    "status": "원본 수령",
-    "redraw_of": "951-armor-hellfire-knight-hurt"
+    "status": "적용·검증 완료",
+    "redraw_of": "951-armor-hellfire-knight-hurt",
+    "processing": {
+      "output": "processed/1041-armor-hellfire-knight-hurt-redraw.png",
+      "preview": "previews/1041-armor-hellfire-knight-hurt-redraw.gif",
+      "frame_size": [
+        32,
+        42
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        192,
+        42
+      ],
+      "status": "가공 완료",
+      "source": "sources/1041-armor-hellfire-knight-hurt-redraw.png"
+    }
   },
   {
     "id": "1042-armor-gilded-knight-redraw",
@@ -75676,8 +77064,25 @@
       }
     ],
     "prompt": "prompts/1042-armor-gilded-knight-redraw.txt",
-    "status": "원본 수령",
-    "redraw_of": "952-armor-gilded-knight"
+    "status": "적용·검증 완료",
+    "redraw_of": "952-armor-gilded-knight",
+    "processing": {
+      "output": "processed/1042-armor-gilded-knight-redraw.png",
+      "preview": "previews/1042-armor-gilded-knight-redraw.gif",
+      "frame_size": [
+        32,
+        42
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        32,
+        42
+      ],
+      "status": "가공 완료",
+      "source": "sources/1042-armor-gilded-knight-redraw.png"
+    }
   },
   {
     "id": "1043-armor-gilded-knight-thrust-redraw",
@@ -75736,8 +77141,25 @@
       }
     ],
     "prompt": "prompts/1043-armor-gilded-knight-thrust-redraw.txt",
-    "status": "원본 수령",
-    "redraw_of": "955-armor-gilded-knight-thrust"
+    "status": "적용·검증 완료",
+    "redraw_of": "955-armor-gilded-knight-thrust",
+    "processing": {
+      "output": "processed/1043-armor-gilded-knight-thrust-redraw.png",
+      "preview": "previews/1043-armor-gilded-knight-thrust-redraw.gif",
+      "frame_size": [
+        32,
+        42
+      ],
+      "frames": 9,
+      "columns": 9,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        42
+      ],
+      "status": "가공 완료",
+      "source": "sources/1043-armor-gilded-knight-thrust-redraw.png"
+    }
   },
   {
     "id": "1044-armor-gilded-knight-fall-redraw",
@@ -75796,8 +77218,25 @@
       }
     ],
     "prompt": "prompts/1044-armor-gilded-knight-fall-redraw.txt",
-    "status": "원본 수령",
-    "redraw_of": "956-armor-gilded-knight-fall"
+    "status": "적용·검증 완료",
+    "redraw_of": "956-armor-gilded-knight-fall",
+    "processing": {
+      "output": "processed/1044-armor-gilded-knight-fall-redraw.png",
+      "preview": "previews/1044-armor-gilded-knight-fall-redraw.gif",
+      "frame_size": [
+        32,
+        42
+      ],
+      "frames": 9,
+      "columns": 9,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        42
+      ],
+      "status": "가공 완료",
+      "source": "sources/1044-armor-gilded-knight-fall-redraw.png"
+    }
   },
   {
     "id": "1045-armor-gilded-knight-dash-redraw",
@@ -75856,8 +77295,25 @@
       }
     ],
     "prompt": "prompts/1045-armor-gilded-knight-dash-redraw.txt",
-    "status": "원본 수령",
-    "redraw_of": "957-armor-gilded-knight-dash"
+    "status": "적용·검증 완료",
+    "redraw_of": "957-armor-gilded-knight-dash",
+    "processing": {
+      "output": "processed/1045-armor-gilded-knight-dash-redraw.png",
+      "preview": "previews/1045-armor-gilded-knight-dash-redraw.gif",
+      "frame_size": [
+        32,
+        42
+      ],
+      "frames": 9,
+      "columns": 9,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        42
+      ],
+      "status": "가공 완료",
+      "source": "sources/1045-armor-gilded-knight-dash-redraw.png"
+    }
   },
   {
     "id": "1046-armor-gilded-knight-hurt-redraw",
@@ -75913,8 +77369,25 @@
       }
     ],
     "prompt": "prompts/1046-armor-gilded-knight-hurt-redraw.txt",
-    "status": "원본 수령",
-    "redraw_of": "958-armor-gilded-knight-hurt"
+    "status": "적용·검증 완료",
+    "redraw_of": "958-armor-gilded-knight-hurt",
+    "processing": {
+      "output": "processed/1046-armor-gilded-knight-hurt-redraw.png",
+      "preview": "previews/1046-armor-gilded-knight-hurt-redraw.gif",
+      "frame_size": [
+        32,
+        42
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        192,
+        42
+      ],
+      "status": "가공 완료",
+      "source": "sources/1046-armor-gilded-knight-hurt-redraw.png"
+    }
   },
   {
     "id": "1047-slag-warden-walk-redraw3",
@@ -75962,7 +77435,24 @@
       }
     ],
     "prompt": "prompts/1047-slag-warden-walk-redraw3.txt",
-    "status": "원본 수령"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/1047-slag-warden-walk-redraw3.png",
+      "preview": "previews/1047-slag-warden-walk-redraw3.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1047-slag-warden-walk-redraw3.png"
+    }
   },
   {
     "id": "1048-vent-keeper-walk-redraw3",
@@ -76010,7 +77500,24 @@
       }
     ],
     "prompt": "prompts/1048-vent-keeper-walk-redraw3.txt",
-    "status": "원본 수령"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/1048-vent-keeper-walk-redraw3.png",
+      "preview": "previews/1048-vent-keeper-walk-redraw3.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1048-vent-keeper-walk-redraw3.png"
+    }
   },
   {
     "id": "1049-root-binder-walk-redraw3",
@@ -76058,7 +77565,24 @@
       }
     ],
     "prompt": "prompts/1049-root-binder-walk-redraw3.txt",
-    "status": "원본 수령"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/1049-root-binder-walk-redraw3.png",
+      "preview": "previews/1049-root-binder-walk-redraw3.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1049-root-binder-walk-redraw3.png"
+    }
   },
   {
     "id": "1050-rubble-guard-walk-redraw3",
@@ -76106,7 +77630,24 @@
       }
     ],
     "prompt": "prompts/1050-rubble-guard-walk-redraw3.txt",
-    "status": "원본 수령"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/1050-rubble-guard-walk-redraw3.png",
+      "preview": "previews/1050-rubble-guard-walk-redraw3.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1050-rubble-guard-walk-redraw3.png"
+    }
   },
   {
     "id": "1051-gale-hunter-glide-redraw3",
@@ -76149,7 +77690,24 @@
       }
     ],
     "prompt": "prompts/1051-gale-hunter-glide-redraw3.txt",
-    "status": "원본 수령"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/1051-gale-hunter-glide-redraw3.png",
+      "preview": "previews/1051-gale-hunter-glide-redraw3.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 3,
+      "columns": 3,
+      "rows": 1,
+      "sheet_size": [
+        144,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1051-gale-hunter-glide-redraw3.png"
+    }
   },
   {
     "id": "1052-plate-striker-idle-redraw3",
@@ -76192,7 +77750,24 @@
       }
     ],
     "prompt": "prompts/1052-plate-striker-idle-redraw3.txt",
-    "status": "원본 수령"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/1052-plate-striker-idle-redraw3.png",
+      "preview": "previews/1052-plate-striker-idle-redraw3.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 3,
+      "columns": 3,
+      "rows": 1,
+      "sheet_size": [
+        144,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1052-plate-striker-idle-redraw3.png"
+    }
   },
   {
     "id": "1053-gate-marshal-idle-redraw3",
@@ -76235,7 +77810,24 @@
       }
     ],
     "prompt": "prompts/1053-gate-marshal-idle-redraw3.txt",
-    "status": "원본 수령"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/1053-gate-marshal-idle-redraw3.png",
+      "preview": "previews/1053-gate-marshal-idle-redraw3.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 3,
+      "columns": 3,
+      "rows": 1,
+      "sheet_size": [
+        144,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1053-gate-marshal-idle-redraw3.png"
+    }
   },
   {
     "id": "1054-duelist-walk-redraw3",
@@ -76282,7 +77874,24 @@
       }
     ],
     "prompt": "prompts/1054-duelist-walk-redraw3.txt",
-    "status": "원본 수령"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/1054-duelist-walk-redraw3.png",
+      "preview": "previews/1054-duelist-walk-redraw3.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1054-duelist-walk-redraw3.png"
+    }
   },
   {
     "id": "1055-gardener-walk-redraw3",
@@ -76329,7 +77938,24 @@
       }
     ],
     "prompt": "prompts/1055-gardener-walk-redraw3.txt",
-    "status": "원본 수령"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/1055-gardener-walk-redraw3.png",
+      "preview": "previews/1055-gardener-walk-redraw3.gif",
+      "frame_size": [
+        48,
+        60
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        60
+      ],
+      "status": "가공 완료",
+      "source": "sources/1055-gardener-walk-redraw3.png"
+    }
   },
   {
     "id": "1056-clock-judge-walk-redraw3",
@@ -76376,7 +78002,24 @@
       }
     ],
     "prompt": "prompts/1056-clock-judge-walk-redraw3.txt",
-    "status": "원본 수령"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/1056-clock-judge-walk-redraw3.png",
+      "preview": "previews/1056-clock-judge-walk-redraw3.gif",
+      "frame_size": [
+        80,
+        80
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        480,
+        80
+      ],
+      "status": "가공 완료",
+      "source": "sources/1056-clock-judge-walk-redraw3.png"
+    }
   },
   {
     "id": "1057-valve-knight-walk-redraw3",
@@ -76423,7 +78066,24 @@
       }
     ],
     "prompt": "prompts/1057-valve-knight-walk-redraw3.txt",
-    "status": "원본 수령"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/1057-valve-knight-walk-redraw3.png",
+      "preview": "previews/1057-valve-knight-walk-redraw3.gif",
+      "frame_size": [
+        64,
+        80
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        80
+      ],
+      "status": "가공 완료",
+      "source": "sources/1057-valve-knight-walk-redraw3.png"
+    }
   },
   {
     "id": "1058-vanguard-walk-redraw",
@@ -76458,7 +78118,7 @@
     "frames_description": "1. 왼발이 앞으로 나가며 기병창 끝이 살짝 앞으로 기욺. 군기가 오른쪽으로 날림.\n2. 양발이 모아지며 몸이 1px 올라가는 통과 자세.\n3. 오른발이 앞으로 나가며 팔 대포를 든 오른팔이 살짝 뒤로 흔들림.\n4. 오른발이 체중을 받아 몸이 1px 낮아지고 견갑과 깃털 장식이 흔들림.\n5. 양발이 모아지며 몸이 1px 올라가는 통과 자세. 군기가 왼쪽으로 날림.\n6. 왼발을 내디딜 준비를 하며 1번으로 이어짐.",
     "attachments": [],
     "prompt": "prompts/1058-vanguard-walk-redraw.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료"
   },
   {
     "id": "1059-vanguard-charge-redraw",
@@ -76493,7 +78153,7 @@
     "frames_description": "1. 기병창을 겨드랑이에 끼워 앞으로 낮게 겨눔. 눈구멍 안광이 밝아짐.\n2. 뒷발로 땅을 차며 몸을 낮춤. 발밑에 작은 흙먼지 2~3px.\n3. 창끝이 붉게 달아오름(예고 최고조).\n4. 창을 앞세워 튀어 나가는 돌진 자세. 몸이 앞으로 기울고 깃털과 군기가 뒤로 길게 날림.\n5. 돌진 유지. 다리가 길게 뻗음.\n6. 돌진을 멈추며 창을 세워 드는 회복 자세.",
     "attachments": [],
     "prompt": "prompts/1059-vanguard-charge-redraw.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료"
   },
   {
     "id": "1060-vanguard-fan-shot-redraw",
@@ -76528,6 +78188,6 @@
     "frames_description": "1. 오른 팔뚝의 팔 대포를 앞으로 들어 올림. 부채꼴로 벌어진 포구 다섯 개가 보임. 기병창은 왼손에 세워 듦.\n2. 다섯 포구에 붉은 불씨가 모임.\n3. 다섯 포구에서 동시에 짧은 붉은 섬광(발사 순간). 탄 자체는 그리지 않음.\n4. 반동으로 오른팔과 몸이 1px 뒤로 밀림.",
     "attachments": [],
     "prompt": "prompts/1060-vanguard-fan-shot-redraw.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료"
   }
 ]

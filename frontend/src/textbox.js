@@ -249,13 +249,16 @@ export function Textbox({onJoin, onEnteringChange, disabled, difficulty: control
       labelFade?.cancel();
     }
   }
-  const settingsTutorialButton = onStart => <button className="settings-option tutorial-entry-button"
-    type="button" disabled={disabled || !!joining} onClick={() => {
-      flushSync(onStart);
-      join('tutorial', entryButton.current);
-    }}>
-    튜토리얼 시작
-  </button>;
+  const settingsTutorialButton = onStart => <div className="settings-row">
+    <span className="settings-label">튜토리얼</span>
+    <button className="settings-option" aria-label="튜토리얼 시작"
+      type="button" disabled={disabled || !!joining} onClick={() => {
+        flushSync(onStart);
+        join('tutorial', entryButton.current);
+      }}>
+      시작
+    </button>
+  </div>;
   if (renderSettings) return renderSettings(firstTutorial ? null : settingsTutorialButton);
   const renderEntryButton = (mode, primary) => {
     const tutorial = mode === 'tutorial';

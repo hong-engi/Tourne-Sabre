@@ -3888,7 +3888,7 @@
       "name": "종루의 검성 · 5갈래 검기 궤적 (재제작 2차)",
       "asset_type": "effect",
       "priority": "A",
-      "status": "원본 수령",
+      "status": "적용·검증 완료",
       "connected": false,
       "runtime_key": null,
       "asset": null,
@@ -3901,8 +3901,8 @@
         32
       ],
       "sheet_size": [
-        128,
-        64
+        256,
+        32
       ],
       "frames_description": [
         "오른쪽에서 굵은 금빛 검기 줄기가 왼쪽으로 길게 뻗음.",
