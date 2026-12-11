@@ -965,12 +965,15 @@ function isActiveFireTrail(h,elapsed){
 }
 // 다른 장판(4px)보다 두 배 촘촘하게 쪼개 냉기 자국의 결을 곱게 보인다.
 const FROST_CELL=2;
-// 흰 테두리 → 하늘색 안쪽 띠 → 옅은 하늘빛 얼음 바탕, 그 위에 흰 서리 결과 비스듬한 얼음 광택 줄, 드문 반짝임.
+// 흰 테두리 → 하늘색 띠는 덮어 칠하고, 그 안쪽 서리와 얼음판은 '스크린'으로 겹쳐 바닥 무늬가 밝은 하늘빛으로 비쳐 보이게 한다.
+// 결정 모서리에서 안쪽으로 뻗는 곧은 결 줄, 큰 얼음판의 광택 빛줄과 반짝임은 흰색으로 덮어 칠한다.
 const FROST_TIERS=[
-  {color:'rgba(248,253,255,.96)'},
-  {color:'rgba(150,208,238,.85)'},
-  {color:'rgba(204,236,251,.88)'},
-  {color:'rgba(255,255,255,.95)'},
+  {color:'rgba(248,253,255,.95)'},
+  {color:'rgba(150,210,240,.85)'},
+  {color:'rgb(140,204,238)',blend:'screen'},
+  {color:'rgb(92,168,218)',blend:'screen'},
+  {color:'rgb(196,232,250)',blend:'screen'},
+  {color:'rgba(255,255,255,.92)'},
 ];
 function frostNoise(gx,gy){
   let n=(Math.imul(gx,374761393)+Math.imul(gy,668265263))|0;
@@ -979,13 +982,14 @@ function frostNoise(gx,gy){
 }
 // 얼음 광택: 40칸 구역마다 절반쯤, 긴 획과 짧은 획이 나란한 비스듬한 빛줄 한 쌍.
 // 획은 늘 정해진 길이로 온전하게 그려 한두 칸짜리 조각이 남지 않는다.
-// 빛줄 한가운데가 가장자리에서 22px 안쪽이 아니면 띠에 잘려 보이므로 그리지 않는다.
+// 빛줄은 가장자리에서 60px 넘게 들어간 큰 얼음판 한가운데에만 두어 테두리 띠나 금과 겹치지 않게 한다.
+const FROST_SHEEN_DEPTH=60;
 function frostSheen(gx,gy,field){
   const bx=Math.floor(gx/40),by=Math.floor(gy/40);
   if(frostNoise(bx*5+1,by*3-2)<.5)return false;
   const cx=bx*40+12+Math.floor(frostNoise(bx-9,by+4)*16),cy=by*40+12+Math.floor(frostNoise(bx+6,by-8)*16);
   const u=gx-cx,w=gy-cy,across=u+w,along=u-w;
-  if(across<0||across>7||along<-14||along>14||field(cx,cy)<22)return false;
+  if(across<0||across>7||along<-14||along>14||field(cx,cy)<FROST_SHEEN_DEPTH)return false;
   return (across>=0&&across<=2&&along>=-14&&along<=14)||(across>=6&&across<=7&&along>=-2&&along<=10);
 }
 // 24칸 구역마다 많아야 하나, 작은 십자 반짝임. 구역 안 어디든 놓여 줄지어 보이지 않는다.
@@ -998,16 +1002,6 @@ function frostGlint(gx,gy,field){
   for(let oy=-3;oy<=3;oy++)for(let ox=-3;ox<=3;ox++)if(frostSheen(cx+ox,cy+oy,field))return false;
   return true;
 }
-// 칸마다 따로 튀는 잡점 대신 4칸 간격 값을 부드럽게 이어 가장자리가 덩어리째 굽이치게 한다.
-function frostSmooth(gx,gy){
-  const x=gx/4,y=gy/4,x0=Math.floor(x),y0=Math.floor(y);
-  let fx=x-x0,fy=y-y0;fx=fx*fx*(3-2*fx);fy=fy*fy*(3-2*fy);
-  const a=frostNoise(x0,y0),b=frostNoise(x0+1,y0),c=frostNoise(x0,y0+1),d=frostNoise(x0+1,y0+1);
-  return (a+(b-a)*fx)+((c+(d-c)*fx)-(a+(b-a)*fx))*fy;
-}
-const FROST_EDGE_WAVE=3;
-// 바깥 한 칸은 흰 테두리, 그 안쪽 칸들은 하늘색 띠.
-const FROST_RIM_CELLS=3;
 // 불 자국: 월드 격자에 "가운데 1, 가장자리 0"인 값을 Max로 모은다.
 // 칸마다 한 번만 칠하므로 장판이 겹쳐도 투명도가 쌓이지 않고, 이동해도 무늬는 월드에 고정된다.
 function stampTrailCircle(mask,h,elapsed,cell,fadeMs){
@@ -1026,38 +1020,116 @@ function stampTrailCircle(mask,h,elapsed,cell,fadeMs){
   }
 }
 // 냉기 자국은 화면에 보이는 범위만 덮는 격자 배열에 "가장자리에서 안쪽으로 몇 px인지"를 모은다.
-// 반지름과 상관없이 테두리 폭이 같고, 겹친 자국은 부드러운 합집합으로 이어 줄지어 찍은 원 사이의 잘록한 목을 채운다.
-const FROST_JOIN=16,FROST_EMPTY=-1e9;
+// 원은 꼭짓점을 흩은 다각형, 띠는 들쭉날쭉한 옆선과 뾰족한 양끝으로 깎아 얼음 결정처럼 각지게 한다.
+// 꼭짓점은 장판 위치로 정해 같은 장판은 매 프레임 같은 모양이다. 겹친 자국은 부드러운 합집합으로 잇는다.
+const FROST_JOIN=6,FROST_EMPTY=-1e9;
 function frostStampCell(grid,i,v){
   const old=grid.depth[i];
   if(old===FROST_EMPTY){grid.depth[i]=v;return;}
   const k=Math.max(FROST_JOIN-Math.abs(old-v),0)/FROST_JOIN;
   grid.depth[i]=Math.max(old,v)+k*k*FROST_JOIN/4;
 }
-// 원은 가운데에서, 띠는 중심선에서 떨어진 거리로 깊이를 잰다. 띠 끝은 폭의 절반만큼 둥글다.
-function frostStamp(grid,h,elapsed){
-  const cell=FROST_CELL,fade=Math.min(1,(h.left-elapsed)/700),line=h.kind==='line';
-  const half=line?h.width/2:h.r,ux=Math.cos(h.angle||0),uy=Math.sin(h.angle||0),len=line?h.length:0;
-  const pad=half+FROST_JOIN*1.5,ex=h.x+ux*len,ey=h.y+uy*len;
+// 세 마디로 번갈아 꺾이며 짧아지는 번개꼴 금.
+function frostCrack(grid,ax,ay,a,len,seed){
+  let bend=seed<.5?-.55:.55;
+  for(let seg=0;seg<3;seg++){
+    const bx=ax+Math.cos(a)*len,by=ay+Math.sin(a)*len;
+    frostMarkLine(grid,ax,ay,bx,by);
+    ax=bx;ay=by;a+=bend;bend=-bend;len*=.7;
+  }
+}
+function frostMarkLine(grid,ax,ay,bx,by){
+  const cell=FROST_CELL,steps=Math.ceil(Math.hypot(bx-ax,by-ay)/(cell*.5));
+  for(let k=0;k<=steps;k++){
+    const x=Math.floor((ax+(bx-ax)*k/steps)/cell)-grid.gx0,y=Math.floor((ay+(by-ay)*k/steps)/cell)-grid.gy0;
+    if(x>=0&&y>=0&&x<grid.w&&y<grid.h)grid.facet[y*grid.w+x]=1;
+  }
+}
+// 원: 둘레 40px마다 꼭짓점 하나(7~18개). 반지름은 0.95~1.08배로 흩어 실제 범위를 고르게 덮는다.
+function frostPolygon(h){
+  const sx=Math.round(h.x),sy=Math.round(h.y),n=Math.max(7,Math.min(18,Math.round(Math.PI*2*h.r/40))),step=Math.PI*2/n;
+  const a0=frostNoise(sx,sy)*step,pts=[];
+  for(let k=0;k<n;k++){
+    const a=a0+(k+(frostNoise(sx+k*31,sy-k*17)-.5)*.35)*step,rr=h.r*(.95+frostNoise(sx-k*13,sy+k*29)*.13);
+    pts.push([h.x+Math.cos(a)*rr,h.y+Math.sin(a)*rr]);
+  }
+  return pts;
+}
+function frostStampCircle(grid,h,fade){
+  const pts=frostPolygon(h),n=pts.length,ex=new Float64Array(n),ey=new Float64Array(n),ec=new Float64Array(n);
+  for(let k=0;k<n;k++){
+    const [ax,ay]=pts[k],[bx,by]=pts[(k+1)%n],len=Math.hypot(bx-ax,by-ay);
+    ex[k]=(by-ay)/len;ey[k]=-(bx-ax)/len;ec[k]=ex[k]*ax+ey[k]*ay;
+  }
+  const shrink=(1-fade)*h.r,pad=h.r*1.1+FROST_JOIN*1.5,cell=FROST_CELL;
+  const c0=Math.max(grid.gx0,Math.floor((h.x-pad)/cell)),c1=Math.min(grid.gx0+grid.w-1,Math.floor((h.x+pad)/cell));
+  const r0=Math.max(grid.gy0,Math.floor((h.y-pad)/cell)),r1=Math.min(grid.gy0+grid.h-1,Math.floor((h.y+pad)/cell));
+  for(let gy=r0;gy<=r1;gy++){
+    const py=(gy+.5)*cell,row=(gy-grid.gy0)*grid.w-grid.gx0;
+    for(let gx=c0;gx<=c1;gx++){
+      const px=(gx+.5)*cell;
+      let v=1e9;
+      for(let k=0;k<n;k++){const d=ec[k]-ex[k]*px-ey[k]*py;if(d<v)v=d;}
+      v-=shrink;
+      if(v>-FROST_JOIN*1.5)frostStampCell(grid,row+gx,v);
+    }
+  }
+  // 큰 얼음판은 꼭짓점 몇 곳에서 가운데 쪽으로 꺾인 금을 긋는다.
+  if(h.r<60||fade<1)return;
+  const sx=Math.round(h.x),sy=Math.round(h.y);
+  let last=-9;
+  pts.forEach(([x,y],k)=>{
+    // 금은 이웃 꼭짓점에 몰리지 않게 두 칸 넘게 띄운다.
+    if(k-last<3||frostNoise(sx+k*11,sy+k*3)<.5)return;
+    last=k;
+    const a=Math.atan2(h.y-y,h.x-x)+(frostNoise(sx-k*5,sy+k*9)-.5)*.4;
+    frostCrack(grid,x+Math.cos(a)*h.r*.05,y+Math.sin(a)*h.r*.05,a,h.r*(.11+frostNoise(sx+k,sy-k)*.05),frostNoise(sx+k*3,sy+k*7));
+  });
+}
+// 띠: 26px마다 옆선 꼭짓점을 폭의 0.88~1.06배로 흩고, 양끝은 폭의 0.7배만큼 뾰족하게 내민다.
+function frostStampLine(grid,h,fade){
+  const half=h.width/2,len=h.length,ux=Math.cos(h.angle||0),uy=Math.sin(h.angle||0),sx=Math.round(h.x),sy=Math.round(h.y);
+  const m=Math.max(1,Math.round(len/26)),top=[],bot=[];
+  for(let j=0;j<=m;j++){
+    top.push(half*(.88+frostNoise(sx+j*23,sy+j*41)*.18));
+    bot.push(half*(.88+frostNoise(sx-j*37,sy+j*19)*.18));
+  }
+  const tip=half*.7,shrink=(1-fade)*half,cell=FROST_CELL,pad=half*1.1+tip+FROST_JOIN*1.5,ex=h.x+ux*len,ey=h.y+uy*len;
   const c0=Math.max(grid.gx0,Math.floor((Math.min(h.x,ex)-pad)/cell)),c1=Math.min(grid.gx0+grid.w-1,Math.floor((Math.max(h.x,ex)+pad)/cell));
   const r0=Math.max(grid.gy0,Math.floor((Math.min(h.y,ey)-pad)/cell)),r1=Math.min(grid.gy0+grid.h-1,Math.floor((Math.max(h.y,ey)+pad)/cell));
   for(let gy=r0;gy<=r1;gy++){
     const py=(gy+.5)*cell-h.y,row=(gy-grid.gy0)*grid.w-grid.gx0;
     for(let gx=c0;gx<=c1;gx++){
-      const px=(gx+.5)*cell-h.x,t=line?Math.max(0,Math.min(len,px*ux+py*uy)):0;
-      const v=(half-Math.hypot(px-ux*t,py-uy*t))*fade;
-      // 다른 자국과 이어 붙는 띠까지 남기려고 바깥으로 이음 폭의 1.5배까지 찍는다.
+      const px=(gx+.5)*cell-h.x,a=px*ux+py*uy,t=-px*uy+py*ux;
+      const f=Math.max(0,Math.min(m,a/len*m)),j=Math.min(m-1,Math.floor(f)),u=f-j;
+      const side=t<0?top[j]+(top[j+1]-top[j])*u:bot[j]+(bot[j+1]-bot[j])*u;
+      // 끝은 옆선과 45도로 만나는 뾰족한 촉: 끝에서 tip만큼 나간 점까지 |t|가 줄어든다.
+      const v=Math.min(side-Math.abs(t),(a+tip)*.7-Math.abs(t)*.7,(len+tip-a)*.7-Math.abs(t)*.7)-shrink;
       if(v>-FROST_JOIN*1.5)frostStampCell(grid,row+gx,v);
     }
   }
+  if(fade<1)return;
+  // 옆선 꼭짓점 몇 곳에서 안쪽으로 비스듬히 꺾인 금. 같은 쪽 이웃 꼭짓점에는 잇달아 긋지 않는다.
+  let lastTop=-9,lastBot=-9;
+  for(let j=1;j<m;j++){
+    const a=len*j/m,dir=frostNoise(sx+j*7,sy-j*5)<.5?-1:1;
+    for(const up of [true,false]){
+      if(j-(up?lastTop:lastBot)<2||frostNoise(sx+j*13+(up?5:0),sy-j*3)<.5)continue;
+      if(up)lastTop=j;else lastBot=j;
+      const t=up?-top[j]:bot[j],x0=h.x+ux*a-uy*t*.85,y0=h.y+uy*a+ux*t*.85;
+      const ang=Math.atan2(uy,ux)+(up?1:-1)*(Math.PI/2-dir*.7);
+      frostCrack(grid,x0,y0,ang,half*(.32+frostNoise(sx-j*3,sy+j*11)*.12),frostNoise(sx+j*17,sy+(up?1:2)));
+    }
+  }
 }
-// 모은 깊이에서 노이즈를 빼 자르고, 다듬은 모양의 바깥에서 몇 칸 안쪽인지로 테두리·띠·바탕을 나눈다.
+// 모은 깊이를 다듬고, 바깥에서 몇 칸 안쪽인지로 테두리·띠·서리·얼음판을 나눈다.
+const FROST_RIM_CELLS=3,FROST_FROST_CELLS=6;
 function drawFrostTrail(ctx,hazards,size,viewX,viewY,elapsed){
-  const cell=FROST_CELL,margin=FROST_JOIN+cell*2,list=[];
+  const cell=FROST_CELL,margin=FROST_JOIN*2+cell*2,list=[];
   let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
   for(const h of hazards){
     if(!isActiveFrostTrail(h,elapsed)||h.showIn>elapsed||h.left<elapsed)continue;
-    const line=h.kind==='line',half=line?h.width/2:h.r,ex=h.x+(line?Math.cos(h.angle||0)*h.length:0),ey=h.y+(line?Math.sin(h.angle||0)*h.length:0);
+    const line=h.kind==='line',half=(line?h.width/2+h.width*.35:h.r)*1.1,ex=h.x+(line?Math.cos(h.angle||0)*h.length:0),ey=h.y+(line?Math.sin(h.angle||0)*h.length:0);
     x0=Math.min(x0,h.x-half,ex-half);x1=Math.max(x1,h.x+half,ex+half);
     y0=Math.min(y0,h.y-half,ey-half);y1=Math.max(y1,h.y+half,ey+half);
     list.push(h);
@@ -1067,15 +1139,14 @@ function drawFrostTrail(ctx,hazards,size,viewX,viewY,elapsed){
   y0=Math.max(y0,-viewY)-margin;y1=Math.min(y1,size.height-viewY)+margin;
   if(x0>=x1||y0>=y1)return;
   const gx0=Math.floor(x0/cell),gy0=Math.floor(y0/cell),w=Math.floor(x1/cell)-gx0+1,hh=Math.floor(y1/cell)-gy0+1,n=w*hh;
-  const grid={gx0,gy0,w,h:hh,depth:new Float32Array(n).fill(FROST_EMPTY)};
-  for(const h of list)frostStamp(grid,h,elapsed);
-  const depth=grid.depth,keep=new Uint8Array(n);
-  for(let y=0;y<hh;y++)for(let x=0;x<w;x++){
-    const i=y*w+x;
-    if(depth[i]===FROST_EMPTY)continue;
-    depth[i]-=frostSmooth((gx0+x)/3+90,(gy0+y)/3-40)*FROST_EDGE_WAVE;
-    if(depth[i]>0)keep[i]=1;
+  const grid={gx0,gy0,w,h:hh,depth:new Float32Array(n).fill(FROST_EMPTY),facet:new Uint8Array(n)};
+  for(const h of list){
+    const fade=Math.min(1,(h.left-elapsed)/700);
+    if(h.kind==='line')frostStampLine(grid,h,fade);
+    else frostStampCircle(grid,h,fade);
   }
+  const depth=grid.depth,keep=new Uint8Array(n);
+  for(let i=0;i<n;i++)if(depth[i]>0)keep[i]=1;
   // 3×3 이웃 가운데 다섯 칸 이상이 찬 칸만 남겨 한 칸짜리 돌기와 패임을 없앤다. 격자 맨 바깥 줄은 비워 둔다.
   const edge=new Uint8Array(n);
   for(let y=1;y<hh-1;y++)for(let x=1;x<w-1;x++){
@@ -1085,11 +1156,11 @@ function drawFrostTrail(ctx,hazards,size,viewX,viewY,elapsed){
     if(c>=5)edge[i]=255;
   }
   // 바깥에서 몇 칸 안쪽인지: 한 겹씩 벗기며 이웃 여덟 칸에 바로 앞 겹이 있으면 그 다음 겹이다.
-  for(let r=1;r<=FROST_RIM_CELLS;r++){
+  for(let r=1;r<=FROST_FROST_CELLS;r++){
+    const p=r-1;
     for(let y=1;y<hh-1;y++)for(let x=1;x<w-1;x++){
       const i=y*w+x;
       if(edge[i]!==255)continue;
-      const p=r-1;
       if(edge[i-w-1]===p||edge[i-w]===p||edge[i-w+1]===p||edge[i-1]===p||edge[i+1]===p||edge[i+w-1]===p||edge[i+w]===p||edge[i+w+1]===p)edge[i]=r;
     }
   }
@@ -1100,7 +1171,12 @@ function drawFrostTrail(ctx,hazards,size,viewX,viewY,elapsed){
   const tiers=new Int8Array(n).fill(-1);
   for(let y=1;y<hh-1;y++)for(let x=1;x<w-1;x++){
     const i=y*w+x,e=edge[i];
-    if(e)tiers[i]=e===1?0:e<=FROST_RIM_CELLS?1:frostGlint(gx0+x,gy0+y,depthAt)||frostSheen(gx0+x,gy0+y,depthAt)?3:2;
+    if(!e)continue;
+    if(e===1)tiers[i]=0;
+    else if(e<=FROST_RIM_CELLS)tiers[i]=1;
+    else if(frostGlint(gx0+x,gy0+y,depthAt)||frostSheen(gx0+x,gy0+y,depthAt))tiers[i]=5;
+    else if(grid.facet[i])tiers[i]=4;
+    else tiers[i]=e<=FROST_FROST_CELLS?2:3;
   }
   // 같은 단이 가로로 이어진 칸은 사각형 하나로 묶어 그리는 수를 줄인다.
   const paths=FROST_TIERS.map(()=>null);
@@ -1120,6 +1196,7 @@ function drawFrostTrail(ctx,hazards,size,viewX,viewY,elapsed){
   ctx.save();
   for(let i=0;i<paths.length;i++){
     if(!paths[i])continue;
+    ctx.globalCompositeOperation=FROST_TIERS[i].blend||'source-over';
     ctx.fillStyle=FROST_TIERS[i].color;
     ctx.fill(paths[i]);
   }
