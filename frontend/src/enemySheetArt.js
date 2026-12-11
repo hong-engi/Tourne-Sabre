@@ -89,12 +89,13 @@ import knotstumpExposedUrl from './assets/pixel/enemies/610-knotstump-exposed.pn
 import magnetSlamUrl from './assets/pixel/enemies/611-magnet-slam.png';
 import sporeShepherdThrowUrl from './assets/pixel/enemies/612-spore-shepherd-throw.png';
 import gateMarshalMaceUrl from './assets/pixel/enemies/613-gate-marshal-mace.png';
-import mortarHermitWalkUrl from './assets/pixel/enemies/614-mortar-hermit-walk.png';
+import mortarHermitWalkUrl from './assets/pixel/enemies/910-mortar-hermit-walk.png';
 import cannonUrl from './assets/pixel/enemies/616-cannon-recoil-redraw.png';
 import railRavagerUrl from './assets/pixel/enemies/617-rail-ravager-crawl.png';
 import bladedancerUnarmedUrl from './assets/pixel/enemies/618-bladedancer-unarmed.png';
 import splitterUrl from './assets/pixel/enemies/619-splitter-crystal-sheet.png';
-import sculptorWalkUrl from './assets/pixel/enemies/620-sculptor-walk.png';
+import sculptorWalkUrl from './assets/pixel/enemies/909-sculptor-walk.png';
+import sporeShepherdWalkUrl from './assets/pixel/enemies/911-spore-shepherd-walk.png';
 import sabreBladeUrl from './assets/pixel/enemies/711-sabre-blade.png';
 import marshalGateUrl from './assets/pixel/enemies/712-marshal-gate.png';
 import rubbleWallUrl from './assets/pixel/enemies/713-rubble-wall.png';
@@ -209,12 +210,13 @@ export const enemySheetArt={
   magnetSlam: {url:magnetSlamUrl,frames:2,duration:300,mode:'once'},
   sporeShepherdThrow: {url:sporeShepherdThrowUrl,frames:3,duration:330,mode:'once'},
   gateMarshalMace: {url:gateMarshalMaceUrl,frames:2,duration:360,mode:'once'},
-  mortarHermitWalk: {url:mortarHermitWalkUrl,frames:2,duration:240,mode:'loop'},
+  mortarHermitWalk: {url:mortarHermitWalkUrl,frames:6,duration:720,mode:'loop'},
   cannon: {url:cannonUrl,frames:4,duration:320,mode:'once'},
   railRavager: {url:railRavagerUrl,frames:3,duration:360,mode:'loop'},
   bladedancerUnarmed: {url:bladedancerUnarmedUrl,frames:1,duration:0,mode:'static'},
   splitter: {url:splitterUrl,frames:3,duration:480,mode:'loop'},
-  sculptorWalk: {url:sculptorWalkUrl,frames:2,duration:240,mode:'loop'},
+  sculptorWalk: {url:sculptorWalkUrl,frames:6,duration:720,mode:'loop'},
+  sporeShepherdWalk: {url:sporeShepherdWalkUrl,frames:6,duration:720,mode:'loop'},
   stalker: {url:stalkerUrl,frames:3,duration:270,mode:'loop'},
   spinner: {url:spinnerUrl,frames:3,duration:420,mode:'loop'},
   charger: {url:chargerUrl,frames:3,duration:360,mode:'loop'},

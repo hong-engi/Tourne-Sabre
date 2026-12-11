@@ -220,6 +220,7 @@ function sheetKey(e,art,now){
       break;
     case 'sporeShepherd':
       if(ph==='drop'||ph==='windTell'||ph==='windup'||(ph==='recover'&&aa>=0&&aa<330))return 'sporeShepherdPoisonLine';
+      if(ph==='hunt'&&moving)return 'sporeShepherdWalk';
       break;
     case 'gateMarshal':
       if(ph==='plant'||ph==='topple'||ph==='windup'||rec)return 'gateMarshalGateSummon';
@@ -385,7 +386,6 @@ function frameFor(e,art,spec,time,now,reduced,offset){
     case 'knotstumpExposed':return loop([0,1],200);
     case 'sporeShepherdThrow':
       return ph==='windup'?0:aa<165?1:2;
-    case 'mortarHermitWalk':case 'sculptorWalk':return loop([0,1],120);
     case 'pendulumAxeSweep':
       if(ph==='windup')return reduced||pa>=180?1:0;
       // The axe passes the middle of its 550ms swing at 275ms.

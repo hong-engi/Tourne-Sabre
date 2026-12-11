@@ -5750,22 +5750,17 @@
           ]
         },
         "mortarHermitWalk": {
-          "asset": "frontend/src/assets/pixel/enemies/614-mortar-hermit-walk.png",
-          "frames": 2,
-          "duration_ms": 240,
+          "asset": "frontend/src/assets/pixel/enemies/910-mortar-hermit-walk.png",
+          "frames": 6,
+          "duration_ms": 720,
           "mode": "loop",
           "sheet_size": [
-            96,
+            288,
             64
           ],
           "frame_size": [
             48,
             64
-          ],
-          "manifest_id": "614-mortar-hermit-walk",
-          "frames_description": [
-            "포신 기본 자세, 왼쪽 다리들이 앞으로.",
-            "포신 기본 자세, 오른쪽 다리들이 앞으로."
           ]
         },
         "mortarHermitRicochetFire": {

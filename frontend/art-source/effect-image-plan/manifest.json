@@ -66733,7 +66733,7 @@
       }
     ],
     "prompt": "prompts/894-slag-warden-walk-redraw.txt",
-    "status": "원본 수령"
+    "status": "불합격 · 930-slag-warden-walk-redraw2로 재요청"
   },
   {
     "id": "895-vent-keeper-walk-redraw",
@@ -66781,7 +66781,7 @@
       }
     ],
     "prompt": "prompts/895-vent-keeper-walk-redraw.txt",
-    "status": "원본 수령"
+    "status": "불합격 · 931-vent-keeper-walk-redraw2로 재요청"
   },
   {
     "id": "896-root-binder-walk-redraw",
@@ -66829,7 +66829,7 @@
       }
     ],
     "prompt": "prompts/896-root-binder-walk-redraw.txt",
-    "status": "원본 수령"
+    "status": "불합격 · 932-root-binder-walk-redraw2로 재요청"
   },
   {
     "id": "897-rubble-guard-walk-redraw",
@@ -66877,7 +66877,7 @@
       }
     ],
     "prompt": "prompts/897-rubble-guard-walk-redraw.txt",
-    "status": "원본 수령"
+    "status": "불합격 · 933-rubble-guard-walk-redraw2로 재요청"
   },
   {
     "id": "898-gale-hunter-glide-redraw",
@@ -66920,7 +66920,7 @@
       }
     ],
     "prompt": "prompts/898-gale-hunter-glide-redraw.txt",
-    "status": "원본 수령"
+    "status": "불합격 · 934-gale-hunter-glide-redraw2로 재요청"
   },
   {
     "id": "899-plate-striker-idle-redraw",
@@ -66963,7 +66963,7 @@
       }
     ],
     "prompt": "prompts/899-plate-striker-idle-redraw.txt",
-    "status": "원본 수령"
+    "status": "불합격 · 935-plate-striker-idle-redraw2로 재요청"
   },
   {
     "id": "900-gate-marshal-idle-redraw",
@@ -67006,7 +67006,7 @@
       }
     ],
     "prompt": "prompts/900-gate-marshal-idle-redraw.txt",
-    "status": "원본 수령"
+    "status": "불합격 · 936-gate-marshal-idle-redraw2로 재요청"
   },
   {
     "id": "901-vanguard-walk",
@@ -67261,7 +67261,7 @@
       }
     ],
     "prompt": "prompts/904-duelist-walk-redraw.txt",
-    "status": "원본 수령"
+    "status": "불합격 · 937-duelist-walk-redraw2로 재요청"
   },
   {
     "id": "905-gardener-walk-redraw",
@@ -67308,7 +67308,7 @@
       }
     ],
     "prompt": "prompts/905-gardener-walk-redraw.txt",
-    "status": "원본 수령"
+    "status": "불합격 · 938-gardener-walk-redraw2로 재요청"
   },
   {
     "id": "906-clock-judge-walk-redraw",
@@ -67355,7 +67355,7 @@
       }
     ],
     "prompt": "prompts/906-clock-judge-walk-redraw.txt",
-    "status": "원본 수령"
+    "status": "불합격 · 939-clock-judge-walk-redraw2로 재요청"
   },
   {
     "id": "907-echo-drummer-walk-redraw",
@@ -67402,7 +67402,7 @@
       }
     ],
     "prompt": "prompts/907-echo-drummer-walk-redraw.txt",
-    "status": "원본 수령"
+    "status": "불합격 · 940-echo-drummer-walk-redraw2로 재요청"
   },
   {
     "id": "908-valve-knight-walk-redraw",
@@ -67449,7 +67449,7 @@
       }
     ],
     "prompt": "prompts/908-valve-knight-walk-redraw.txt",
-    "status": "원본 수령"
+    "status": "불합격 · 941-valve-knight-walk-redraw2로 재요청"
   },
   {
     "id": "909-sculptor-walk-redraw",
@@ -67496,7 +67496,24 @@
       }
     ],
     "prompt": "prompts/909-sculptor-walk-redraw.txt",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/909-sculptor-walk-redraw.png",
+      "preview": "previews/909-sculptor-walk-redraw.gif",
+      "frame_size": [
+        56,
+        52
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        336,
+        52
+      ],
+      "status": "가공 완료",
+      "source": "sources/909-sculptor-walk-redraw.png"
+    }
   },
   {
     "id": "910-mortar-hermit-walk-redraw",
@@ -67543,7 +67560,24 @@
       }
     ],
     "prompt": "prompts/910-mortar-hermit-walk-redraw.txt",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/910-mortar-hermit-walk-redraw.png",
+      "preview": "previews/910-mortar-hermit-walk-redraw.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/910-mortar-hermit-walk-redraw.png"
+    }
   },
   {
     "id": "911-spore-shepherd-walk",
@@ -67590,7 +67624,580 @@
       }
     ],
     "prompt": "prompts/911-spore-shepherd-walk.txt",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/911-spore-shepherd-walk.png",
+      "preview": "previews/911-spore-shepherd-walk.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        288,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/911-spore-shepherd-walk.png"
+    }
+  },
+  {
+    "id": "930-slag-warden-walk-redraw2",
+    "name": "슬래그 감시자 · 걷기 루프 (재제작 2차)",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 720,
+    "sheet_size": [
+      144,
+      128
+    ],
+    "source_request_size": [
+      1152,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/bosses-elites.json · slagWarden",
+      "frontend/src/enemySheetArt.js · slagWarden",
+      "frontend/src/enemyMotion.js · slagWarden"
+    ],
+    "frames_description": [
+      "접지: 왼발이 앞으로 3px 나와 바닥을 딛고 오른발은 뒤로 3px. 몸통이 가장 낮음(기준선). 오른팔이 앞으로, 왼팔이 뒤로.",
+      "통과: 오른발이 왼발 옆을 지나며 들림(오른발 바닥이 2px 뜸). 몸통이 2px 올라감. 팔은 몸 옆으로 모임.",
+      "앞으로 뻗음: 오른발이 앞으로 2px 나가며 착지 직전. 몸통 1px 올라간 상태. 왼팔이 앞으로 오기 시작.",
+      "접지: 오른발이 앞으로 3px 나와 바닥을 딛고 왼발은 뒤로 3px. 몸통이 가장 낮음. 왼팔이 앞으로, 오른팔이 뒤로. 1번의 좌우 거울 자세.",
+      "통과: 왼발이 오른발 옆을 지나며 들림(왼발 바닥이 2px 뜸). 몸통이 2px 올라감. 2번의 좌우 거울 자세.",
+      "앞으로 뻗음: 왼발이 앞으로 2px 나가며 착지 직전. 몸통 1px 올라간 상태. 1번으로 자연스럽게 이어짐."
+    ],
+    "redraw_of": "894-slag-warden-walk-redraw",
+    "reason": "894 생성본(2026-12-11)이 첨부 시트를 그대로 따라 그려 잡점이 남고 동작이 거의 없어 불합격했습니다. 이전 프롬프트가 첨부의 디자인·키·비율을 '그대로 따르고 잡점만 걷어 내라'고 해서 원본 위에 고쳐 그리게 만든 것으로 보입니다. 첨부를 생김새 예시로만 쓰고 새로 그리도록 다시 요청합니다.",
+    "attachments": [
+      {
+        "path": "attachments/orig-788-slag-warden-walk-8x.png",
+        "label": "예시 그림",
+        "description": "기존 788 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
+      }
+    ],
+    "prompt": "prompts/930-slag-warden-walk-redraw2.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "931-vent-keeper-walk-redraw2",
+    "name": "증기 수호자 · 걷기 루프 (재제작 2차)",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 720,
+    "sheet_size": [
+      144,
+      128
+    ],
+    "source_request_size": [
+      1152,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/bosses-elites.json · ventKeeper",
+      "frontend/src/enemySheetArt.js · ventKeeper",
+      "frontend/src/enemyMotion.js · ventKeeper"
+    ],
+    "frames_description": [
+      "접지: 왼발이 앞으로 3px 나와 바닥을 딛고 오른발은 뒤로 3px. 몸통이 가장 낮음(기준선). 오른팔이 앞으로, 왼팔이 뒤로.",
+      "통과: 오른발이 왼발 옆을 지나며 들림(오른발 바닥이 2px 뜸). 몸통이 2px 올라감. 팔은 몸 옆으로 모임.",
+      "앞으로 뻗음: 오른발이 앞으로 2px 나가며 착지 직전. 몸통 1px 올라간 상태. 왼팔이 앞으로 오기 시작.",
+      "접지: 오른발이 앞으로 3px 나와 바닥을 딛고 왼발은 뒤로 3px. 몸통이 가장 낮음. 왼팔이 앞으로, 오른팔이 뒤로. 1번의 좌우 거울 자세.",
+      "통과: 왼발이 오른발 옆을 지나며 들림(왼발 바닥이 2px 뜸). 몸통이 2px 올라감. 2번의 좌우 거울 자세.",
+      "앞으로 뻗음: 왼발이 앞으로 2px 나가며 착지 직전. 몸통 1px 올라간 상태. 1번으로 자연스럽게 이어짐."
+    ],
+    "redraw_of": "895-vent-keeper-walk-redraw",
+    "reason": "895 생성본(2026-12-11)이 첨부 시트를 그대로 따라 그려 잡점이 남고 동작이 거의 없어 불합격했습니다. 이전 프롬프트가 첨부의 디자인·키·비율을 '그대로 따르고 잡점만 걷어 내라'고 해서 원본 위에 고쳐 그리게 만든 것으로 보입니다. 첨부를 생김새 예시로만 쓰고 새로 그리도록 다시 요청합니다.",
+    "attachments": [
+      {
+        "path": "attachments/orig-790-vent-keeper-walk-8x.png",
+        "label": "예시 그림",
+        "description": "기존 790 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
+      }
+    ],
+    "prompt": "prompts/931-vent-keeper-walk-redraw2.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "932-root-binder-walk-redraw2",
+    "name": "뿌리 구속자 · 걷기 루프 (재제작 2차)",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 720,
+    "sheet_size": [
+      144,
+      128
+    ],
+    "source_request_size": [
+      1152,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/bosses-elites.json · rootBinder",
+      "frontend/src/enemySheetArt.js · rootBinder",
+      "frontend/src/enemyMotion.js · rootBinder"
+    ],
+    "frames_description": [
+      "접지: 왼발이 앞으로 3px 나와 바닥을 딛고 오른발은 뒤로 3px. 몸통이 가장 낮음(기준선). 오른팔이 앞으로, 왼팔이 뒤로.",
+      "통과: 오른발이 왼발 옆을 지나며 들림(오른발 바닥이 2px 뜸). 몸통이 2px 올라감. 팔은 몸 옆으로 모임.",
+      "앞으로 뻗음: 오른발이 앞으로 2px 나가며 착지 직전. 몸통 1px 올라간 상태. 왼팔이 앞으로 오기 시작.",
+      "접지: 오른발이 앞으로 3px 나와 바닥을 딛고 왼발은 뒤로 3px. 몸통이 가장 낮음. 왼팔이 앞으로, 오른팔이 뒤로. 1번의 좌우 거울 자세.",
+      "통과: 왼발이 오른발 옆을 지나며 들림(왼발 바닥이 2px 뜸). 몸통이 2px 올라감. 2번의 좌우 거울 자세.",
+      "앞으로 뻗음: 왼발이 앞으로 2px 나가며 착지 직전. 몸통 1px 올라간 상태. 1번으로 자연스럽게 이어짐."
+    ],
+    "redraw_of": "896-root-binder-walk-redraw",
+    "reason": "896 생성본(2026-12-11)이 첨부 시트를 그대로 따라 그려 잡점이 남고 동작이 거의 없어 불합격했습니다. 이전 프롬프트가 첨부의 디자인·키·비율을 '그대로 따르고 잡점만 걷어 내라'고 해서 원본 위에 고쳐 그리게 만든 것으로 보입니다. 첨부를 생김새 예시로만 쓰고 새로 그리도록 다시 요청합니다.",
+    "attachments": [
+      {
+        "path": "attachments/orig-792-root-binder-walk-8x.png",
+        "label": "예시 그림",
+        "description": "기존 792 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
+      }
+    ],
+    "prompt": "prompts/932-root-binder-walk-redraw2.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "933-rubble-guard-walk-redraw2",
+    "name": "잔해 수호자 · 걷기 루프 (재제작 2차)",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 720,
+    "sheet_size": [
+      144,
+      128
+    ],
+    "source_request_size": [
+      1152,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/bosses-elites.json · rubbleGuard",
+      "frontend/src/enemySheetArt.js · rubbleGuard",
+      "frontend/src/enemyMotion.js · rubbleGuard"
+    ],
+    "frames_description": [
+      "접지: 왼발이 앞으로 3px 나와 바닥을 딛고 오른발은 뒤로 3px. 몸통이 가장 낮음(기준선). 오른팔이 앞으로, 왼팔이 뒤로.",
+      "통과: 오른발이 왼발 옆을 지나며 들림(오른발 바닥이 2px 뜸). 몸통이 2px 올라감. 팔은 몸 옆으로 모임.",
+      "앞으로 뻗음: 오른발이 앞으로 2px 나가며 착지 직전. 몸통 1px 올라간 상태. 왼팔이 앞으로 오기 시작.",
+      "접지: 오른발이 앞으로 3px 나와 바닥을 딛고 왼발은 뒤로 3px. 몸통이 가장 낮음. 왼팔이 앞으로, 오른팔이 뒤로. 1번의 좌우 거울 자세.",
+      "통과: 왼발이 오른발 옆을 지나며 들림(왼발 바닥이 2px 뜸). 몸통이 2px 올라감. 2번의 좌우 거울 자세.",
+      "앞으로 뻗음: 왼발이 앞으로 2px 나가며 착지 직전. 몸통 1px 올라간 상태. 1번으로 자연스럽게 이어짐."
+    ],
+    "redraw_of": "897-rubble-guard-walk-redraw",
+    "reason": "897 생성본(2026-12-11)이 첨부 시트를 그대로 따라 그려 잡점이 남고 동작이 거의 없어 불합격했습니다. 이전 프롬프트가 첨부의 디자인·키·비율을 '그대로 따르고 잡점만 걷어 내라'고 해서 원본 위에 고쳐 그리게 만든 것으로 보입니다. 첨부를 생김새 예시로만 쓰고 새로 그리도록 다시 요청합니다.",
+    "attachments": [
+      {
+        "path": "attachments/orig-799-rubble-guard-walk-8x.png",
+        "label": "예시 그림",
+        "description": "기존 799 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
+      }
+    ],
+    "prompt": "prompts/933-rubble-guard-walk-redraw2.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "934-gale-hunter-glide-redraw2",
+    "name": "질풍 사냥꾼 · 깃 망토 펼침 (재제작 2차)",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 3,
+    "columns": 3,
+    "rows": 1,
+    "mode": "loop",
+    "duration_ms": 360,
+    "sheet_size": [
+      144,
+      64
+    ],
+    "source_request_size": [
+      1584,
+      704
+    ],
+    "sources": [
+      "backend/src/game/bestiary.js"
+    ],
+    "frames_description": [
+      "양쪽 날개 망토가 몸 쪽으로 접힙니다.",
+      "날개 망토가 좌우로 펼쳐집니다.",
+      "끝이 살짝 아래로 굽으며 기본 폭으로 돌아옵니다."
+    ],
+    "source_scale": 11,
+    "redraw_of": "898-gale-hunter-glide-redraw",
+    "reason": "898 생성본(2026-12-11)이 첨부 시트를 그대로 따라 그려 잡점이 남고 동작이 거의 없어 불합격했습니다. 이전 프롬프트가 첨부의 디자인·키·비율을 '그대로 따르고 잡점만 걷어 내라'고 해서 원본 위에 고쳐 그리게 만든 것으로 보입니다. 첨부를 생김새 예시로만 쓰고 새로 그리도록 다시 요청합니다.",
+    "attachments": [
+      {
+        "path": "attachments/orig-192-elite-gale-hunter-sprite-animation-8x.png",
+        "label": "예시 그림",
+        "description": "기존 192 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
+      }
+    ],
+    "prompt": "prompts/934-gale-hunter-glide-redraw2.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "935-plate-striker-idle-redraw2",
+    "name": "강판 타격자 · 철판 들어 올리기 (재제작 2차)",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 3,
+    "columns": 3,
+    "rows": 1,
+    "mode": "loop",
+    "duration_ms": 420,
+    "sheet_size": [
+      144,
+      64
+    ],
+    "source_request_size": [
+      1584,
+      704
+    ],
+    "sources": [
+      "backend/src/game/bestiary.js"
+    ],
+    "frames_description": [
+      "양옆의 철판 망치가 기본 높이에 놓입니다.",
+      "한쪽 팔꿈치가 굽고 철판이 조금 들립니다.",
+      "철판이 기본 위치로 돌아오고 다른 팔은 고정됩니다."
+    ],
+    "source_scale": 11,
+    "redraw_of": "899-plate-striker-idle-redraw",
+    "reason": "899 생성본(2026-12-11)이 첨부 시트를 그대로 따라 그려 잡점이 남고 동작이 거의 없어 불합격했습니다. 이전 프롬프트가 첨부의 디자인·키·비율을 '그대로 따르고 잡점만 걷어 내라'고 해서 원본 위에 고쳐 그리게 만든 것으로 보입니다. 첨부를 생김새 예시로만 쓰고 새로 그리도록 다시 요청합니다.",
+    "attachments": [
+      {
+        "path": "attachments/orig-194-elite-plate-striker-sprite-animation-8x.png",
+        "label": "예시 그림",
+        "description": "기존 194 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
+      }
+    ],
+    "prompt": "prompts/935-plate-striker-idle-redraw2.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "936-gate-marshal-idle-redraw2",
+    "name": "성문 원수 · 중갑 발걸음 (재제작 2차)",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 3,
+    "columns": 3,
+    "rows": 1,
+    "mode": "loop",
+    "duration_ms": 480,
+    "sheet_size": [
+      144,
+      64
+    ],
+    "source_request_size": [
+      1584,
+      704
+    ],
+    "sources": [
+      "backend/src/game/bestiary.js"
+    ],
+    "frames_description": [
+      "왼발을 앞에 내고 갑옷 왼쪽 판을 낮춥니다.",
+      "두 발이 모이고 방패 손의 높이는 유지됩니다.",
+      "오른발을 앞에 내고 반대쪽 판이 조금 내려갑니다."
+    ],
+    "source_scale": 11,
+    "redraw_of": "900-gate-marshal-idle-redraw",
+    "reason": "900 생성본(2026-12-11)이 첨부 시트를 그대로 따라 그려 잡점이 남고 동작이 거의 없어 불합격했습니다. 이전 프롬프트가 첨부의 디자인·키·비율을 '그대로 따르고 잡점만 걷어 내라'고 해서 원본 위에 고쳐 그리게 만든 것으로 보입니다. 첨부를 생김새 예시로만 쓰고 새로 그리도록 다시 요청합니다.",
+    "attachments": [
+      {
+        "path": "attachments/orig-190-elite-gate-marshal-sprite-animation-8x.png",
+        "label": "예시 그림",
+        "description": "기존 190 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
+      }
+    ],
+    "prompt": "prompts/936-gate-marshal-idle-redraw2.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "937-duelist-walk-redraw2",
+    "name": "거울 결투가 · 걷기 루프 (재제작 2차)",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 720,
+    "sheet_size": [
+      144,
+      128
+    ],
+    "source_request_size": [
+      1152,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js · duelistWalk",
+      "frontend/src/enemyMotion.js · duelistWalk"
+    ],
+    "frames_description": [
+      "접지: 왼발이 앞으로 3px 나와 바닥을 딛고 오른발은 뒤로 3px. 몸통이 가장 낮음(기준선). 오른팔이 앞으로, 왼팔이 뒤로.",
+      "통과: 오른발이 왼발 옆을 지나며 들림(오른발 바닥이 2px 뜸). 몸통이 2px 올라감. 팔은 몸 옆으로 모임.",
+      "앞으로 뻗음: 오른발이 앞으로 2px 나가며 착지 직전. 몸통 1px 올라간 상태. 왼팔이 앞으로 오기 시작.",
+      "접지: 오른발이 앞으로 3px 나와 바닥을 딛고 왼발은 뒤로 3px. 몸통이 가장 낮음. 왼팔이 앞으로, 오른팔이 뒤로. 1번의 좌우 거울 자세.",
+      "통과: 왼발이 오른발 옆을 지나며 들림(왼발 바닥이 2px 뜸). 몸통이 2px 올라감. 2번의 좌우 거울 자세.",
+      "앞으로 뻗음: 왼발이 앞으로 2px 나가며 착지 직전. 몸통 1px 올라간 상태. 1번으로 자연스럽게 이어짐."
+    ],
+    "redraw_of": "904-duelist-walk-redraw",
+    "reason": "904 생성본(2026-12-11)이 첨부 시트를 그대로 따라 그려 잡점이 남고 동작이 거의 없어 불합격했습니다. 이전 프롬프트가 첨부의 디자인·키·비율을 '그대로 따르고 잡점만 걷어 내라'고 해서 원본 위에 고쳐 그리게 만든 것으로 보입니다. 첨부를 생김새 예시로만 쓰고 새로 그리도록 다시 요청합니다.",
+    "attachments": [
+      {
+        "path": "attachments/orig-724-duelist-walk-8f-8x.png",
+        "label": "예시 그림",
+        "description": "기존 724 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
+      }
+    ],
+    "prompt": "prompts/937-duelist-walk-redraw2.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "938-gardener-walk-redraw2",
+    "name": "가시덩굴 정원사 · 걷기 루프 (재제작 2차)",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      48,
+      60
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 720,
+    "sheet_size": [
+      144,
+      120
+    ],
+    "source_request_size": [
+      1152,
+      960
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js · gardenerWalk",
+      "frontend/src/enemyMotion.js · gardenerWalk"
+    ],
+    "frames_description": [
+      "접지: 왼발이 앞으로 3px 나와 바닥을 딛고 오른발은 뒤로 3px. 몸통이 가장 낮음(기준선). 오른팔이 앞으로, 왼팔이 뒤로.",
+      "통과: 오른발이 왼발 옆을 지나며 들림(오른발 바닥이 2px 뜸). 몸통이 2px 올라감. 팔은 몸 옆으로 모임.",
+      "앞으로 뻗음: 오른발이 앞으로 2px 나가며 착지 직전. 몸통 1px 올라간 상태. 왼팔이 앞으로 오기 시작.",
+      "접지: 오른발이 앞으로 3px 나와 바닥을 딛고 왼발은 뒤로 3px. 몸통이 가장 낮음. 왼팔이 앞으로, 오른팔이 뒤로. 1번의 좌우 거울 자세.",
+      "통과: 왼발이 오른발 옆을 지나며 들림(왼발 바닥이 2px 뜸). 몸통이 2px 올라감. 2번의 좌우 거울 자세.",
+      "앞으로 뻗음: 왼발이 앞으로 2px 나가며 착지 직전. 몸통 1px 올라간 상태. 1번으로 자연스럽게 이어짐."
+    ],
+    "redraw_of": "905-gardener-walk-redraw",
+    "reason": "905 생성본(2026-12-11)이 첨부 시트를 그대로 따라 그려 잡점이 남고 동작이 거의 없어 불합격했습니다. 이전 프롬프트가 첨부의 디자인·키·비율을 '그대로 따르고 잡점만 걷어 내라'고 해서 원본 위에 고쳐 그리게 만든 것으로 보입니다. 첨부를 생김새 예시로만 쓰고 새로 그리도록 다시 요청합니다.",
+    "attachments": [
+      {
+        "path": "attachments/orig-771-gardener-walk-8x.png",
+        "label": "예시 그림",
+        "description": "기존 771 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
+      }
+    ],
+    "prompt": "prompts/938-gardener-walk-redraw2.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "939-clock-judge-walk-redraw2",
+    "name": "시계탑 대심판관 · 정면 걷기 루프 (재제작 2차)",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      80,
+      80
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 720,
+    "sheet_size": [
+      240,
+      160
+    ],
+    "source_request_size": [
+      1920,
+      1280
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js · clockJudgeWalk",
+      "frontend/src/enemyMotion.js · clockJudgeWalk"
+    ],
+    "frames_description": [
+      "접지: 왼발이 앞으로 3px 나와 바닥을 딛고 오른발은 뒤로 3px. 몸통이 가장 낮음(기준선). 오른팔이 앞으로, 왼팔이 뒤로.",
+      "통과: 오른발이 왼발 옆을 지나며 들림(오른발 바닥이 2px 뜸). 몸통이 2px 올라감. 팔은 몸 옆으로 모임.",
+      "앞으로 뻗음: 오른발이 앞으로 2px 나가며 착지 직전. 몸통 1px 올라간 상태. 왼팔이 앞으로 오기 시작.",
+      "접지: 오른발이 앞으로 3px 나와 바닥을 딛고 왼발은 뒤로 3px. 몸통이 가장 낮음. 왼팔이 앞으로, 오른팔이 뒤로. 1번의 좌우 거울 자세.",
+      "통과: 왼발이 오른발 옆을 지나며 들림(왼발 바닥이 2px 뜸). 몸통이 2px 올라감. 2번의 좌우 거울 자세.",
+      "앞으로 뻗음: 왼발이 앞으로 2px 나가며 착지 직전. 몸통 1px 올라간 상태. 1번으로 자연스럽게 이어짐."
+    ],
+    "redraw_of": "906-clock-judge-walk-redraw",
+    "reason": "906 생성본(2026-12-11)이 첨부 시트를 그대로 따라 그려 잡점이 남고 동작이 거의 없어 불합격했습니다. 이전 프롬프트가 첨부의 디자인·키·비율을 '그대로 따르고 잡점만 걷어 내라'고 해서 원본 위에 고쳐 그리게 만든 것으로 보입니다. 첨부를 생김새 예시로만 쓰고 새로 그리도록 다시 요청합니다.",
+    "attachments": [
+      {
+        "path": "attachments/orig-725-clock-judge-walk-8x.png",
+        "label": "예시 그림",
+        "description": "기존 725 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
+      }
+    ],
+    "prompt": "prompts/939-clock-judge-walk-redraw2.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "940-echo-drummer-walk-redraw2",
+    "name": "메아리 북지기 · 걷기 루프 (재제작 2차)",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 720,
+    "sheet_size": [
+      144,
+      128
+    ],
+    "source_request_size": [
+      1152,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js · echoDrummerWalk",
+      "frontend/src/enemyMotion.js · echoDrummerWalk"
+    ],
+    "frames_description": [
+      "접지: 왼발이 앞으로 3px 나와 바닥을 딛고 오른발은 뒤로 3px. 몸통이 가장 낮음(기준선). 오른팔이 앞으로, 왼팔이 뒤로.",
+      "통과: 오른발이 왼발 옆을 지나며 들림(오른발 바닥이 2px 뜸). 몸통이 2px 올라감. 팔은 몸 옆으로 모임.",
+      "앞으로 뻗음: 오른발이 앞으로 2px 나가며 착지 직전. 몸통 1px 올라간 상태. 왼팔이 앞으로 오기 시작.",
+      "접지: 오른발이 앞으로 3px 나와 바닥을 딛고 왼발은 뒤로 3px. 몸통이 가장 낮음. 왼팔이 앞으로, 오른팔이 뒤로. 1번의 좌우 거울 자세.",
+      "통과: 왼발이 오른발 옆을 지나며 들림(왼발 바닥이 2px 뜸). 몸통이 2px 올라감. 2번의 좌우 거울 자세.",
+      "앞으로 뻗음: 왼발이 앞으로 2px 나가며 착지 직전. 몸통 1px 올라간 상태. 1번으로 자연스럽게 이어짐."
+    ],
+    "redraw_of": "907-echo-drummer-walk-redraw",
+    "reason": "907 생성본(2026-12-11)이 첨부 시트를 그대로 따라 그려 잡점이 남고 동작이 거의 없어 불합격했습니다. 이전 프롬프트가 첨부의 디자인·키·비율을 '그대로 따르고 잡점만 걷어 내라'고 해서 원본 위에 고쳐 그리게 만든 것으로 보입니다. 첨부를 생김새 예시로만 쓰고 새로 그리도록 다시 요청합니다.",
+    "attachments": [
+      {
+        "path": "attachments/orig-794-echo-drummer-walk-8x.png",
+        "label": "예시 그림",
+        "description": "기존 794 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
+      }
+    ],
+    "prompt": "prompts/940-echo-drummer-walk-redraw2.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "941-valve-knight-walk-redraw2",
+    "name": "증기 밸브 기사 · 걷기 루프 (재제작 2차)",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 720,
+    "sheet_size": [
+      192,
+      160
+    ],
+    "source_request_size": [
+      1536,
+      1280
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js · valveKnightWalk",
+      "frontend/src/enemyMotion.js · valveKnightWalk"
+    ],
+    "frames_description": [
+      "접지: 왼발이 앞으로 3px 나와 바닥을 딛고 오른발은 뒤로 3px. 몸통이 가장 낮음(기준선). 오른팔이 앞으로, 왼팔이 뒤로.",
+      "통과: 오른발이 왼발 옆을 지나며 들림(오른발 바닥이 2px 뜸). 몸통이 2px 올라감. 팔은 몸 옆으로 모임.",
+      "앞으로 뻗음: 오른발이 앞으로 2px 나가며 착지 직전. 몸통 1px 올라간 상태. 왼팔이 앞으로 오기 시작.",
+      "접지: 오른발이 앞으로 3px 나와 바닥을 딛고 왼발은 뒤로 3px. 몸통이 가장 낮음. 왼팔이 앞으로, 오른팔이 뒤로. 1번의 좌우 거울 자세.",
+      "통과: 왼발이 오른발 옆을 지나며 들림(왼발 바닥이 2px 뜸). 몸통이 2px 올라감. 2번의 좌우 거울 자세.",
+      "앞으로 뻗음: 왼발이 앞으로 2px 나가며 착지 직전. 몸통 1px 올라간 상태. 1번으로 자연스럽게 이어짐."
+    ],
+    "redraw_of": "908-valve-knight-walk-redraw",
+    "reason": "908 생성본(2026-12-11)이 첨부 시트를 그대로 따라 그려 잡점이 남고 동작이 거의 없어 불합격했습니다. 이전 프롬프트가 첨부의 디자인·키·비율을 '그대로 따르고 잡점만 걷어 내라'고 해서 원본 위에 고쳐 그리게 만든 것으로 보입니다. 첨부를 생김새 예시로만 쓰고 새로 그리도록 다시 요청합니다.",
+    "attachments": [
+      {
+        "path": "attachments/orig-773-valve-knight-walk-8x.png",
+        "label": "예시 그림",
+        "description": "기존 773 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
+      }
+    ],
+    "prompt": "prompts/941-valve-knight-walk-redraw2.txt",
+    "status": "미제작"
   },
   {
     "id": "920-field-treasure-cart",

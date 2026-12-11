@@ -3891,22 +3891,17 @@
           ]
         },
         "sculptorWalk": {
-          "asset": "frontend/src/assets/pixel/enemies/620-sculptor-walk.png",
-          "frames": 2,
-          "duration_ms": 240,
+          "asset": "frontend/src/assets/pixel/enemies/909-sculptor-walk.png",
+          "frames": 6,
+          "duration_ms": 720,
           "mode": "loop",
           "sheet_size": [
-            112,
+            336,
             52
           ],
           "frame_size": [
             56,
             52
-          ],
-          "manifest_id": "620-sculptor-walk",
-          "frames_description": [
-            "삽을 든 기본 자세, 왼발 앞.",
-            "삽을 든 기본 자세, 오른발 앞."
           ]
         },
         "sculptorPillarPush": {

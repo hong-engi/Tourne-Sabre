@@ -5,10 +5,10 @@
     "frontend/src/effectArt.js"
   ],
   "summary": {
-    "total": 434,
+    "total": 435,
     "connected": 426,
     "by_asset_type": {
-      "effect": 249,
+      "effect": 250,
       "icon": 168,
       "weapon": 14,
       "projectile": 3
@@ -13428,6 +13428,38 @@
       "sources": [
         "frontend/src/metaTree.js · META_CONTRACTS.toughHorde",
         "frontend/src/ContractBoard.js · CONTRACT_STYLE / ContractGlyph"
+      ]
+    },
+    {
+      "id": "921-field-rift-crack",
+      "name": "필드 이벤트 · 무쌍 러시 균열 조각",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 4,
+      "mode": "variants",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        64,
+        32
+      ],
+      "sheet_size": [
+        256,
+        32
+      ],
+      "frames_description": [
+        "가늘고 곧은 균열. 가지 1개, 돌 조각 2개.",
+        "지그재그로 꺾이는 균열. 가운데가 가장 넓게 벌어짐, 돌 조각 3개.",
+        "가운데서 두 갈래로 갈라졌다가 다시 만나는 균열. 돌 조각 2개.",
+        "짧고 깊게 벌어진 균열. 보라 빛줄기가 가장 밝고, 작은 돌 조각 4개가 튀어 있음."
+      ],
+      "sources": [
+        "frontend/src/drawEffects.js · drawFieldEvent",
+        "backend/src/game/enemySpawning.js · FIELD_FX"
       ]
     }
   ]
