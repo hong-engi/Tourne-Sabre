@@ -147,7 +147,7 @@ export default function PauseMenu({onResume, onQuit, onOpenMemo, memoOpen, modeB
       </div>
       <div className="pause-memo-actions">
         <QuitControl onQuit={onQuit}/>
-        <button ref={resumeRef} type="button" className="mode-switch-btn pause-memo-resume" onClick={onResume}>계속하기 (Esc)</button>
+        <button ref={resumeRef} type="button" className="mode-switch-btn pause-memo-resume" onClick={onResume}>계속하기<span className="pause-key-hint"> (Esc)</span></button>
       </div>
     </div>
   </div>;

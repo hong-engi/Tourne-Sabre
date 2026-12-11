@@ -33,6 +33,7 @@ h1 em { font-weight: 400; color: #bdd2a7; }
 .lobby-rules b { color: #c1d1b1; margin-right: 6px; font-weight: 400; }
 .run-summary { font-size: 12px; color: #ede7d3; margin: 10px 0 12px; padding: 0; background: none; border: 0; }
 .run-summary.run-recap { margin-top: -6px; opacity: .8; }
+.run-recap-line { display: block; }
 .run-score-save { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 12px; margin-bottom: 12px; color: #d0dfca; font: 12px/1.5 var(--font-pixel); }
 .run-score-save .mode-switch-btn { min-height: 36px; padding-inline: 12px; }
 .lobby-card-entering .run-score-save { display: none; }
@@ -508,6 +509,14 @@ h1 em { font-weight: 400; color: #bdd2a7; }
 .touch-ui .pause-menu .pause-quit-confirm { flex-basis: 100%; gap: 12px; }
 .touch-ui .pause-menu .pause-quit-confirm > span { flex-basis: 100%; }
 .touch-ui .pause-menu .pause-memo-actions .mode-switch-btn { padding: 8px 14px; font-size: 12px; }
+.touch-ui .pause-menu .pause-tabs { margin-top: 0; }
+.touch-ui .pause-menu .pause-tab { min-height: 44px; font-size: 14px; }
+.touch-ui .pause-menu .pause-tab-panel { flex: 1 1 auto; min-height: 0; max-height: none; overscroll-behavior: contain; }
+.touch-ui .pause-menu .pause-stat-list li { padding: 8px 10px; font-size: 13px; }
+.touch-ui .pause-menu .pause-skill-head { font-size: 14px; }
+.touch-ui .pause-menu .pause-skill-desc,
+.touch-ui .pause-menu .pause-skill-augments { font: 12px/1.6 var(--font-pixel); }
+.touch-ui .pause-key-hint { display: none; }
 .skill-charge-badge { position: absolute; top: 3px; right: 4px; min-width: 12px; padding: 0 2px; border-radius: 6px; background: #000a; color: #ffe8a3; font: bold 10px/12px monospace; text-align: center; z-index: 2; }
 .skill-charging .skill-timer-track { background: #ffe8a355; height: 3px; }
 .touch-skill-btn.skill-charging .skill-timer-track { height: 3px; }

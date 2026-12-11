@@ -73,6 +73,23 @@ export function runRecap(run) {
   if (top.length) parts.push(`받은 피해: ${top.join(' · ')}`);
   return parts.join(' | ');
 }
+// 판 끝 요약. App 본문의 분기를 줄이려고(rules-of-hooks 경로 수 오탐) 따로 둔다.
+// 쓰러뜨린 적과 받은 피해는 줄을 나눠 좁은 화면에서도 읽기 쉽게 한다.
+function RunResultSummary({run, shown}) {
+  if (!shown || !run) return null;
+  const recap = runRecap(run);
+  return <>
+    <p className="run-summary" role="status">
+      Level {run.lv} | {run.xp}XP
+      {Number.isFinite(run.survivalSeconds) && ` | ${formatClock(run.survivalSeconds)}`}
+      {run.revives > 0 && ` | 부활 ${run.revives}회`}
+      {formatRunShards(run)}
+    </p>
+    {recap && <p className="run-summary run-recap">
+      {recap.split(' | ').map(line => <span key={line} className="run-recap-line">{line}</span>)}
+    </p>}
+  </>;
+}
 const LOW_SPEC_KEY = 'tourne-sabre-low-spec-mode';
 const CURRENCY_DISPLAY_MS = 1500;
 const COMBAT_CURRENCIES = [
@@ -813,13 +830,7 @@ export default function App({dpsPractice = false}) {
         {showResults ? <>{emblem}<h1 id="lobby-title">Reign Ended</h1></> : (
           <h1 id="lobby-title" className="lobby-wordmark" aria-label="TOURNE SABRE">{emblem}<span>TOURNE SABRE</span></h1>
         )}
-        {showResults && <p className="run-summary" role="status">
-          Level {lastRun.lv} | {lastRun.xp}XP
-          {Number.isFinite(lastRun.survivalSeconds) && ` | ${formatClock(lastRun.survivalSeconds)}`}
-          {lastRun.revives > 0 && ` | 부활 ${lastRun.revives}회`}
-          {formatRunShards(lastRun)}
-        </p>}
-        {showResults && runRecap(lastRun) && <p className="run-summary run-recap">{runRecap(lastRun)}</p>}
+        <RunResultSummary run={lastRun} shown={showResults}/>
         {guestScoreDifficulty && account.canSignIn && <div className="run-score-save">
           <span>다른 기기에서도 최고 점수를 확인하세요.</span>
           <button type="button" className="mode-switch-btn" aria-haspopup="dialog"
