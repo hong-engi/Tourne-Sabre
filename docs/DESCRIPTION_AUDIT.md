@@ -15,7 +15,7 @@
 
 ## 사용자 결정이 필요한 것
 
-1. **설명만 있고 효과가 없는 증강 28개** (실제로 뽑힘). 재사용 대기시간 감소만 되거나 아무 동작이 없다. 구현할지, 뽑기에서 뺄지 정해야 한다.
+1. **설명만 있고 효과가 없는 증강 28개** (실제로 뽑힘). 재사용 대기시간 감소만 되거나 아무 동작이 없다. 사용자가 구현하기로 했고, 28개 모두 [EFFECT_HOOKUP_AUDIT.md](EFFECT_HOOKUP_AUDIT.md) 목록에 들어 있어 그 작업에서 구현한다. 뽑기에서 빼지 않는다.
    - 은: accelCritSpin 고속 급소, twinCritSync, igniteCinderRefund, healKillRefund, exhaustShatterCd, bloodFuelOverfill, bloodFuelSiphonCd
    - 금: giantCritWave, giantVitality, igniteScorchCrit, igniteFlameWave, igniteCauterize, ghostPhaseDodge, ghostPhantomClone, ghostSlipstream, healRadiantNova, healCritBlessing, healOverhealFury, crossGravitySnap, decoyBladeSpin, decoyCritBait, bloodFuelCritFrenzy, bloodFuelExtendKill, bloodFuelCrimsonWave, bloodFuelVampOrb, comboReverseParry, comboGhostBlink
    - 초월: decoyMatryoshka
