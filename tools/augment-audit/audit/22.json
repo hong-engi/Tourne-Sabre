@@ -93,11 +93,11 @@
   "id": "jackpotOverdrive",
   "name": "잭팟 폭주",
   "tier": "transcendent",
-  "power": 70,
+  "power": 42,
   "target": 50,
-  "gap": 20,
-  "verdict": "strong",
-  "reason": "초당 적중 6회: 평시 1초마다 35% 발동, 피버(8초마다 3초) 2.5회→0.5회/s×(3.5배 +2atk+폭발 1.2×4명)=6.8atk=3.4atk/s÷5=+68, 쿨 환급 +4"
+  "gap": -8,
+  "verdict": "ok",
+  "reason": "전체 적중 약 3회/초 가정: 평시 잭팟 약 0.17회/s, 피버(약 13초마다) 1회 추가→0.25회/s×(3.5배 +2.5atk+폭발 1.2×4명)=1.8atk/s(+37), 쿨 환급 +5"
  },
  {
   "id": "mysteryTicket",

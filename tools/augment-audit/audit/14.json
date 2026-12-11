@@ -143,11 +143,11 @@
   "id": "catPunch",
   "name": "고양이 펀치",
   "tier": "prismatic",
-  "power": 43,
+  "power": 22,
   "target": 25,
-  "gap": 18,
-  "verdict": "strong",
-  "reason": "검 약3타/초→5타마다 앞발 150%×약2.5명=2.25atk/s×20=+45, 일반 적 멀리 날려 검 적중 감소 -5, 안전 +3"
+  "gap": -3,
+  "verdict": "ok",
+  "reason": "검 약 1.6타/초→5타마다 앞발 150%×약 2.5명=1.2atk/s(+24), 밀쳐냄 −5, 안전 +3"
  },
  {
   "id": "meteorStep",

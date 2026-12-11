@@ -133,11 +133,11 @@
   "id": "mirrorGiant",
   "name": "거울 세계의 검",
   "tier": "prismatic",
-  "power": 45,
+  "power": 25,
   "target": 25,
-  "gap": 20,
-  "verdict": "strong",
-  "reason": "회전(약 1.1초)마다 2.4배 길이 반대편 일격 공 100%×약 2.5명=공 2.3/초(+45)"
+  "gap": 0,
+  "verdict": "ok",
+  "reason": "기본 회전 180°/초라 2초마다 2.4배 길이 반대편 일격 공 100%×약 2.5명=공 1.25/초"
  },
  {
   "id": "reflexSplit",

@@ -173,11 +173,11 @@
   "id": "boomerangSwarm",
   "name": "부메랑 떼",
   "tier": "prismatic",
-  "power": 51,
+  "power": 48,
   "target": 25,
-  "gap": 26,
+  "gap": 23,
   "verdict": "strong",
-  "reason": "5개×피해 0.65=3.25배, 부채꼴 겹침 감안 실효 1.9배×쿨감 1.111=+111%×0.46"
+  "reason": "5개×피해 0.65=3.25배, 겹침 감안 실효 1.9배×쿨감(주기 3.4→3.15초, 1.08)=+105%×0.46"
  },
  {
   "id": "meteorSlam",
