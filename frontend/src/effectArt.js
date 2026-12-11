@@ -80,6 +80,7 @@ import sporeShepherdImpactAnimationUrl from './assets/pixel/effects/113-spore-sh
 import railChargeSparksUrl from './assets/pixel/effects/114-rail-charge-sparks.png';
 import forgeFlameAnimationUrl from './assets/pixel/effects/115-forge-flame-line-animation.png';
 import windWispAnimationUrl from './assets/pixel/effects/116-wind-wisp-animation.png';
+import galeWindGustUrl from './assets/pixel/effects/860-galewing-wind-gust.png';
 import rootStrandAnimationUrl from './assets/pixel/effects/117-root-strand-rise-animation.png';
 import rootBogAnimationUrl from './assets/pixel/effects/118-root-bog-ripple-animation.png';
 import deflectImpactUrl from './assets/pixel/effects/119-deflect-impact-animation.png';
@@ -554,6 +555,7 @@ export const effectArt={
   railChargeSparks: {url:railChargeSparksUrl,frames:4,duration:240,mode:'loop'},
   forgeFlameAnimation: {url:forgeFlameAnimationUrl,frames:4,duration:240,mode:'loop'},
   windWispAnimation: {url:windWispAnimationUrl,frames:4,duration:320,mode:'loop'},
+  galeWindGust: {url:galeWindGustUrl,frames:6,duration:480,mode:'loop'},
   rootStrandAnimation: {url:rootStrandAnimationUrl,frames:4,duration:180,mode:'once'},
   rootBogAnimation: {url:rootBogAnimationUrl,frames:4,duration:720,mode:'loop'},
   deflectImpact: {url:deflectImpactUrl,frames:4,duration:220,mode:'once'},

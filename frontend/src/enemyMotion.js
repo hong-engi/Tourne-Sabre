@@ -421,7 +421,7 @@ function frameFor(e,art,spec,time,now,reduced,offset){
       if(ph==='windup')return 0;
       if(ph==='charge')return 1;
       if(ph==='recover')return 2;
-      return moving?loop([2,0],250):2;
+      return 2;
     case 'stalker':return walk(e.phase==='hunt'&&speedOf(e)>160?80:110);
     case 'bomber':return loop(WALK,ph==='fuse'?Math.max(55,Math.min(140,(e.fuseLeft||900)/7)):120);
     case 'spitter':
@@ -462,7 +462,7 @@ function frameFor(e,art,spec,time,now,reduced,offset){
       if(acted&&aa<200)return 1;
       if(ph==='windup')return walk(110);
       return walk(moving?200:260);
-    case 'banner':return moving?walk(150):loop([1,2],480);
+    case 'banner':return moving?loop([0,2],150):loop([1,2],480);
     case 'bannerFlag':return loop(WALK,160);
     case 'mender':
       if(e.mending)return loop([0,0,1,0],200);
@@ -470,7 +470,7 @@ function frameFor(e,art,spec,time,now,reduced,offset){
     case 'brood':
       if(ph==='windup')return 1;
       if(acted&&aa<240)return 2;
-      return moving?walk(140):loop([0,1],480);
+      return 1;
     case 'egg':{
       if(e.hatchLeft==null)return null;
       return e.hatchLeft>820?0:e.hatchLeft>330?1:2;
@@ -498,7 +498,7 @@ function frameFor(e,art,spec,time,now,reduced,offset){
     case 'skeleton':
       if(ph==='windup')return pa<600?1:0;
       if(ph==='active')return 2;
-      return moving?walk(160):1;
+      return moving?loop([0,2],160):1;
     case 'salamander':
       if(ph==='dash')return 1;
       if(ph==='active')return 2;
@@ -512,7 +512,7 @@ function frameFor(e,art,spec,time,now,reduced,offset){
       if(ph==='signal')return 1;
       if(acted&&aa<260)return 2;
       return 0;
-    case 'balloon':return walk(200);
+    case 'balloon':return loop([0,1],200);
     case 'balloonPart':return walk(270);
     case 'snail':
       if(acted&&aa<160)return 0;
@@ -572,13 +572,12 @@ function frameFor(e,art,spec,time,now,reduced,offset){
     case 'lancer':return ph==='dash'?loop([1,3],80):null;
     case 'crab':
       if(ph==='windup')return 1;
-      if(ph==='charge')return walk(120);
-      return moving?walk(200):1;
+      return 1;
     case 'bogroot':
       if(ph==='windup')return 0;
       if(acted&&aa<150)return 2;
       if(ph==='recover')return 0;
-      return moving?walk(340):1;
+      return moving?loop([1,2],340):1;
     case 'rootcrown':return null;
     case 'rootcrownExposed':return loop([0,1],400);
     case 'knot':return ph==='windup'?1:walk(480);

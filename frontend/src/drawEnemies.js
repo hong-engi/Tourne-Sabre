@@ -803,13 +803,13 @@ function drawEnemyBody(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), 
     const blade=orbitalBladePose(e.type,e,e.sword);
     const swordGhost=variantWeaponPainter('swordsaint',e.variant)||paintSaintSword;
     const swordCurrent=variantWeaponPainter('swordsaint',e.variant,variantSeed(e),time,reduced)||swordGhost;
-    trailed(ctx,e.id,e.angle,blade.radius,blade.width,blade.length,time,reduced,{length:140,alpha:.25},swordGhost,swordCurrent);
+    trailed(ctx,e.id,e.angle,blade.radius,blade.width,blade.length,time,reduced,{length:80,alpha:.22,maxSteps:1},swordGhost,swordCurrent);
     const age=debuffNow-e.saintAttackAt;
     drawSaintSwordEffect(ctx,e,blade,age,reduced,true);
     if(showBladeHitboxes&&!e.sword.harmless)drawOrbitBladeBounds(ctx,blade,0,0);
     if(e.sword.dual){
       const back=orbitalBladePose(e.type,e,e.sword,Math.PI);
-      trailed(ctx,`${e.id}:2`,e.angle+Math.PI,back.radius,back.width,back.length,time,reduced,{length:140,alpha:.25},swordGhost,swordCurrent);
+      trailed(ctx,`${e.id}:2`,e.angle+Math.PI,back.radius,back.width,back.length,time,reduced,{length:80,alpha:.22,maxSteps:1},swordGhost,swordCurrent);
       drawSaintSwordEffect(ctx,e,back,age,reduced,false);
       if(showBladeHitboxes&&!e.sword.harmless)drawOrbitBladeBounds(ctx,back,0,0);
     }

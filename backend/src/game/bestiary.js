@@ -2139,7 +2139,7 @@ const AI={
         }
         keepGround(A,e,'galeCross',1,now);
         A.addHazard(e,{kind:'circle',x:midX,y:midY,r:85,showAt:crossAt,born:crossAt,armAt:crossAt,until:crossAt+T.gustMs,
-          damage:0,effect:'push',force:260,wind:true,groundTag:'galeCross'});
+          damage:0,effect:'push',force:260,wind:true,art:'galeWind',groundTag:'galeCross'});
       }});
     if (e.phase==='hunt') keepRange(e,c,T.keep,90,.8);else stop(e);
   },

@@ -65110,5 +65110,566 @@
       "status": "게임 연결 완료 · 빌드 확인",
       "source": "sources/857-elite-helmet-badge.png"
     }
+  },
+  {
+    "id": "880-skeleton-walk-side",
+    "name": "재조립 해골 · 옆모습 걷기",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      52,
+      48
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 720,
+    "sheet_size": [
+      156,
+      96
+    ],
+    "source_request_size": [
+      1248,
+      768
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js (skeleton)",
+      "frontend/src/enemyMotion.js (skeleton)"
+    ],
+    "redraw_of": "158-skeleton-sprite-animation",
+    "reason": "프레임 조사: 기존 158 기본 시트는 0·2번이 옆모습 보폭, 1번이 정면이라 0-1-2-1 걷기 루프에서 몸이 정면↔옆으로 번갈아 돌아 우스꽝스럽게 걷습니다. 오른쪽을 향한 옆모습 6프레임 걷기 루프를 새로 만들어 이동 방향으로 좌우 반전해 씁니다.",
+    "frames_description": [
+      "왼발 전진. 왼다리 뼈를 앞으로 뻗어 내딛고 오른다리는 뒤로 밀림. 방패를 든 팔이 살짝 뒤로, 곤봉 팔이 앞으로 흔들림.",
+      "왼발 착지. 앞발이 바닥을 딛으며 골반이 1px 내려가고 두개골이 살짝 끄덕임.",
+      "왼발 통과. 왼다리가 곧게 서서 체중을 받치고 오른다리가 무릎을 굽혀 옆을 지나 앞으로 넘어옴. 몸이 가장 높음.",
+      "오른발 전진. 오른다리를 앞으로 뻗고 왼다리는 뒤로 밀림. 팔 흔들림이 1번과 반대.",
+      "오른발 착지. 앞발이 딛으며 골반이 1px 내려가고 갈비뼈가 살짝 흔들림.",
+      "오른발 통과. 오른다리가 곧게 서고 왼다리가 옆을 지나 앞으로 넘어오며 1번으로 자연스럽게 이어짐."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/audit-skeleton-side-f0-8x.png",
+        "label": "재조립 해골 옆모습 기준",
+        "description": "기존 158 시트 0번 프레임을 8배 확대한 그림입니다. 오른쪽을 향한 해골의 두개골·갈비뼈·붉은 허리 천·왼손 둥근 방패·오른손 뼈 곤봉의 모양·색·키(약 40px)의 기준으로 씁니다. 이 자세 하나만 복사하지 말고 보폭이 바뀌는 걷기로 이어 그립니다."
+      },
+      {
+        "path": "attachments/audit-skeleton-front-f1-8x.png",
+        "label": "재조립 해골 정면 자세",
+        "description": "기존 158 시트 1번 정면 프레임입니다. 두개골 크기와 뼈 굵기·색 팔레트만 참고하고, 정면 구도는 쓰지 않습니다."
+      }
+    ],
+    "prompt": "prompts/880-skeleton-walk-side.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "881-skeleton-bone-ring-redraw",
+    "name": "재조립 해골 · 뼈 고리 방출 (재제작)",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      52,
+      48
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 960,
+    "sheet_size": [
+      156,
+      96
+    ],
+    "source_request_size": [
+      1248,
+      768
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js (skeletonBoneRing)",
+      "frontend/src/enemyMotion.js (skeleton)"
+    ],
+    "redraw_of": "851-skeleton-bone-ring",
+    "reason": "프레임 조사: 기존 851은 0·1·4·5번이 두개골 디테일이 뭉개진 다른 디자인이고 2·3번만 원래 해골이라 동작 중 캐릭터가 바뀌어 보입니다. 같은 해골로 6프레임을 다시 그립니다.",
+    "frames_description": [
+      "예비 동작. 정면에서 몸을 웅크리고 곤봉과 방패를 가슴 앞으로 모음.",
+      "힘 모으기. 더 낮게 웅크리며 갈비뼈가 벌어지고 두개골이 아래를 봄.",
+      "방출. 몸을 펴며 양팔을 옆으로 활짝 벌려 곤봉과 방패를 바깥으로 뻗음.",
+      "방출 유지. 팔을 벌린 채 뼈 마디가 1px 흔들리며 다리가 버팀.",
+      "회수. 팔이 반쯤 돌아오고 몸이 1px 내려감.",
+      "복귀. 정면 기본 자세로 돌아와 곤봉과 방패를 몸 옆에 둠."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/audit-skeleton-front-f1-8x.png",
+        "label": "재조립 해골 정면 기준",
+        "description": "기존 158 시트 정면 프레임을 8배 확대한 그림입니다. 두개골·갈비뼈·붉은 허리 천·둥근 방패·뼈 곤봉의 모양·색·키의 기준으로 씁니다."
+      },
+      {
+        "path": "attachments/audit-skeleton-ring-f2-8x.png",
+        "label": "뼈 고리 방출 자세 참고",
+        "description": "기존 851 시트 2번 프레임입니다. 양팔을 벌려 곤봉과 방패를 옆으로 펼친 방출 자세의 기준으로 쓰되, 디자인은 첨부 1과 같은 해골로 통일합니다."
+      }
+    ],
+    "prompt": "prompts/881-skeleton-bone-ring-redraw.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "882-brood-crawl",
+    "name": "알집 운반충 · 탑다운 기어가기",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      36,
+      56
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 720,
+    "sheet_size": [
+      108,
+      112
+    ],
+    "source_request_size": [
+      864,
+      896
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js (brood)",
+      "frontend/src/enemyMotion.js (brood)"
+    ],
+    "redraw_of": "152-brood-sprite-animation",
+    "reason": "프레임 조사: 기존 152 기본 시트는 0번이 왼쪽 옆모습, 1번이 탑다운, 2번이 오른쪽 아래 옆모습이라 이동 루프에서 몸이 사방으로 돌아갑니다. 지금은 1번 고정으로 임시 처리했으며, 알 낳기 시트(836)와 같은 탑다운 시점의 6프레임 기어가기 루프가 필요합니다.",
+    "frames_description": [
+      "왼쪽 다리 묶음이 앞으로, 오른쪽 다리 묶음이 뒤로 뻗음. 더듬이가 살짝 벌어짐.",
+      "다리가 중간으로 모이며 알집이 1px 흔들림.",
+      "오른쪽 다리 묶음이 앞으로, 왼쪽이 뒤로 뻗음. 몸통이 반대쪽으로 1px 기욺.",
+      "다리가 다시 중간으로 모이고 더듬이가 오므라듦.",
+      "1번과 같은 다리 배치이되 알집의 출렁임 방향이 반대.",
+      "다리가 중간으로 모이며 1번으로 자연스럽게 이어짐."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/audit-brood-topdown-f1-8x.png",
+        "label": "알집 운반충 탑다운 기준",
+        "description": "기존 152 시트 1번 탑다운 프레임을 8배 확대한 그림입니다. 더듬이·머리·여러 쌍의 다리·등의 부푼 알집의 모양·색·크기 기준으로 씁니다."
+      },
+      {
+        "path": "attachments/audit-brood-egglay-f0-8x.png",
+        "label": "알 낳기 시트 첫 프레임",
+        "description": "게임에서 쓰는 836 알 낳기 시트 0번 프레임입니다. 같은 탑다운 시점·외곽선·명암 밀도를 맞추는 참고용이며 알 낳는 동작은 복사하지 않습니다."
+      }
+    ],
+    "prompt": "prompts/882-brood-crawl.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "883-charger-walk",
+    "name": "돌격수 · 정면 묵직한 걷기",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      52,
+      68
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 720,
+    "sheet_size": [
+      156,
+      136
+    ],
+    "source_request_size": [
+      1248,
+      1088
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js (charger)",
+      "frontend/src/enemyMotion.js (charger)"
+    ],
+    "redraw_of": "137-charger-sprite-animation",
+    "reason": "프레임 조사: 기존 137 기본 시트는 세 프레임이 각각 웅크린 탑다운·팔 든 정면·서 있는 정면으로 시점과 자세가 달라 이동 루프([2,0])에서 몸이 튀었습니다. 지금은 서 있는 2번으로 고정해 두었고, 돌진 시트(822) 첫 프레임과 같은 정면 디자인의 6프레임 걷기가 필요합니다.",
+    "frames_description": [
+      "왼발을 들어 앞으로 내밀고 오른쪽 어깨가 1px 앞으로 나옴.",
+      "왼발이 쿵 착지하며 몸 전체가 1px 내려가고 뿔이 살짝 숙여짐.",
+      "몸이 다시 올라오며 오른발이 땅에서 떨어지기 시작함.",
+      "오른발을 들어 앞으로 내밀고 왼쪽 어깨가 1px 앞으로 나옴.",
+      "오른발이 쿵 착지하며 몸이 1px 내려감.",
+      "몸이 올라오며 1번으로 자연스럽게 이어짐."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/audit-charger-front-f0-8x.png",
+        "label": "돌격수 정면 기준",
+        "description": "게임에서 쓰는 822 돌진 시트 0번 정면 프레임을 8배 확대한 그림입니다. 굽은 뿔·붉은 갑각·어깨 장갑·굵은 팔다리의 모양·색·키의 기준으로 씁니다."
+      },
+      {
+        "path": "attachments/audit-charger-side-f3-8x.png",
+        "label": "돌격수 돌진 옆모습",
+        "description": "822 돌진 시트 3번 옆모습입니다. 몸통 두께와 다리 근육 표현만 참고하고 옆모습 구도는 쓰지 않습니다."
+      }
+    ],
+    "prompt": "prompts/883-charger-walk.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "884-crab-walk",
+    "name": "이동성채 소라게 · 정면 게걸음",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      96,
+      104
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 720,
+    "sheet_size": [
+      288,
+      208
+    ],
+    "source_request_size": [
+      1152,
+      832
+    ],
+    "source_scale": 4,
+    "sources": [
+      "frontend/src/enemySheetArt.js (crab)",
+      "frontend/src/enemyMotion.js (crab)"
+    ],
+    "redraw_of": "175-crab-sprite-animation",
+    "reason": "프레임 조사: 기존 175 기본 시트는 0번 왼쪽 옆모습, 1번 정면, 2번 오른쪽 3/4 시점이라 걷기·돌진 루프에서 몸이 좌우로 돌았습니다. 지금은 정면 1번으로 고정해 두었고, 집게 휩쓸기 시트(760)와 같은 정면 디자인의 6프레임 다리 움직임 루프가 필요합니다.",
+    "frames_description": [
+      "왼쪽 다리 1·3번째와 오른쪽 2·4번째가 들림. 껍데기가 1px 오른쪽으로 기욺.",
+      "들린 다리가 내려오며 몸이 1px 내려감.",
+      "모든 다리가 바닥을 딛은 중립 자세. 집게가 살짝 벌어짐.",
+      "반대 묶음(왼쪽 2·4, 오른쪽 1·3)이 들림. 껍데기가 1px 왼쪽으로 기욺.",
+      "들린 다리가 내려오며 몸이 1px 내려감.",
+      "중립 자세로 돌아오며 1번으로 이어짐."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/audit-crab-front-f1-4x.png",
+        "label": "이동성채 소라게 정면 기준",
+        "description": "기존 175 시트 1번 정면 프레임을 4배 확대한 그림입니다. 등의 성채 탑·모래색 성벽 껍데기·붉은 집게 두 개·다리 여덟 개의 모양·색·크기 기준으로 씁니다."
+      },
+      {
+        "path": "attachments/audit-crab-sweep-f0-4x.png",
+        "label": "집게 휩쓸기 시트 첫 프레임",
+        "description": "게임에서 쓰는 760 시트 0번 프레임입니다. 같은 정면 디자인의 명암·외곽선 밀도를 맞추는 참고용이며 휩쓸기 동작은 복사하지 않습니다."
+      }
+    ],
+    "prompt": "prompts/884-crab-walk.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "885-rootcrown-idle",
+    "name": "뿌리 왕관 · 대기 숨쉬기 (재제작)",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      96,
+      104
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 800,
+    "sheet_size": [
+      192,
+      208
+    ],
+    "source_request_size": [
+      768,
+      832
+    ],
+    "source_scale": 4,
+    "sources": [
+      "frontend/src/enemySheetArt.js (rootcrown)",
+      "frontend/src/drawVariants.js (rootcrown fallback)"
+    ],
+    "redraw_of": "173-rootcrown-sprite-animation",
+    "reason": "프레임 조사: 기존 173 기본 시트는 0번만 숫양 뿔처럼 말린 뿌리 왕관이고 1·2번은 나뭇가지 왕관이라 준비·공격 프레임으로 넘어갈 때 다른 보스로 바뀌어 보입니다. 공격 시트(749·750)와 같은 말린 뿌리 디자인으로 4프레임 대기·준비 시트를 다시 그립니다.",
+    "frames_description": [
+      "기본 자세. 핵이 평소 밝기.",
+      "몸통이 1px 부풀고 말린 뿔이 살짝 벌어지며 핵이 밝아짐.",
+      "가장 부푼 자세. 핵이 가장 밝고 뿌리 끝이 1px 들썩임.",
+      "몸통이 가라앉으며 1번으로 이어짐."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/audit-rootcrown-horned-f0-4x.png",
+        "label": "뿌리 왕관 기준 디자인",
+        "description": "기존 173 시트 0번 프레임을 4배 확대한 그림입니다. 양쪽으로 말린 뿌리 뿔·금빛 왕관·가운데 금색 핵 문양·사방으로 퍼진 뿌리 다리의 모양·색·크기 기준으로 씁니다."
+      },
+      {
+        "path": "attachments/audit-rootcrown-cast-f1-4x.png",
+        "label": "뿌리 시전 시트 참고",
+        "description": "게임에서 쓰는 749 시트 1번 프레임입니다. 같은 디자인의 명암·외곽선 밀도 참고용이며 시전 자세는 복사하지 않습니다."
+      }
+    ],
+    "prompt": "prompts/885-rootcrown-idle.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "886-lantern-open-pulse-redraw",
+    "name": "등불 해파리 · 열림 맥동 (재제작)",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      44,
+      56
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 960,
+    "sheet_size": [
+      132,
+      112
+    ],
+    "source_request_size": [
+      1056,
+      896
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js (lanternOpenPulse)",
+      "frontend/src/enemyMotion.js (lantern)"
+    ],
+    "redraw_of": "842-lantern-open-pulse",
+    "reason": "프레임 조사: 기존 842는 촉수 없는 굵은 등롱 모양이라 기본 시트(147)의 해파리와 다른 캐릭터처럼 보이고, 큰 픽셀 덩어리로 뭉개져 저화질입니다. 기본 해파리 디자인으로 열림 맥동 6프레임을 다시 그립니다.",
+    "frames_description": [
+      "닫힌 갓. 불씨가 희미하고 촉수가 모여 있음.",
+      "갓이 벌어지기 시작하며 불씨가 밝아짐.",
+      "갓이 활짝 열려 안쪽 불씨가 가장 밝고 촉수가 사방으로 펼쳐짐.",
+      "열린 상태 유지. 촉수 끝이 1px 물결침.",
+      "갓이 반쯤 닫히며 불씨가 어두워짐.",
+      "닫힌 갓으로 돌아옴."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/audit-lantern-base-f0-8x.png",
+        "label": "등불 해파리 닫힘 기준",
+        "description": "기존 147 시트 0번 닫힌 자세를 8배 확대한 그림입니다. 갓·불씨·짧은 촉수의 모양·색·키 기준으로 씁니다."
+      },
+      {
+        "path": "attachments/audit-lantern-base-f1-8x.png",
+        "label": "등불 해파리 열림 자세",
+        "description": "기존 147 시트 1번 열린 자세입니다. 갓이 열리고 긴 촉수가 늘어진 모습의 기준으로 쓰되 색은 더 또렷하게 냅니다."
+      }
+    ],
+    "prompt": "prompts/886-lantern-open-pulse-redraw.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "890-shroom-teleport-mist-redraw",
+    "name": "균열 버섯 · 순간이동 포자 연무 (재제작)",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      48,
+      48
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 320,
+    "sheet_size": [
+      96,
+      96
+    ],
+    "source_request_size": [
+      768,
+      768
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/effectArt.js (shroomMist)",
+      "frontend/src/drawEnemies.js (shroomMist)"
+    ],
+    "redraw_of": "17-shroom-teleport-mist",
+    "reason": "프레임 조사: 기존 17은 보라 점 몇 개와 가는 선이 흩어진 수준이라 순간이동 연무로 읽히지 않습니다. 버섯 갓 색에 맞춘 포자 연무 4프레임을 다시 그립니다.",
+    "frames_description": [
+      "바닥 중앙에서 작은 포자 구름이 솟음.",
+      "구름 덩어리가 셀의 70%까지 부풀며 포자 알갱이가 튐.",
+      "가장 큰 연무. 구름이 셀을 거의 채우고 가장자리가 갈라지기 시작.",
+      "구름이 작은 조각과 포자 알갱이로 흩어지며 사라짐."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/audit-shroom-body-f0-8x.png",
+        "label": "균열 버섯 본체",
+        "description": "게임에서 쓰는 146 균열 버섯 0번 프레임을 8배 확대한 그림입니다. 보라색 갓과 크림색 주름의 색감 기준이며, 버섯 본체는 이펙트에 그리지 않습니다."
+      },
+      {
+        "path": "attachments/audit-shroom-mist-old-8x.png",
+        "label": "기존 연무 (실패 예)",
+        "description": "기존 17 시트 1번 프레임입니다. 점과 가는 선만 흩어져 형태가 안 보이는 실패 예이므로 모양은 따르지 않습니다."
+      }
+    ],
+    "prompt": "prompts/890-shroom-teleport-mist-redraw.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "891-forge-cooling-exhaust-redraw",
+    "name": "용광로 대포 · 냉각기 잔류 배기 (재제작)",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      48,
+      48
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 1200,
+    "sheet_size": [
+      96,
+      96
+    ],
+    "source_request_size": [
+      768,
+      768
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/effectArt.js (forgeCooling)",
+      "frontend/src/drawEnemies.js (forgeCooling)"
+    ],
+    "redraw_of": "334-forge-cooling-exhaust",
+    "reason": "프레임 조사: 기존 334는 회색 큰 사각 픽셀 몇 개로 된 덩어리라 해상도가 다른 소재와 맞지 않고 연기로 보이지 않습니다. 같은 보스의 증기 배출(332) 픽셀 밀도에 맞춰 다시 그립니다.",
+    "frames_description": [
+      "바닥 불티 위로 작은 증기 덩어리 두 개가 솟음.",
+      "증기가 셀 중간까지 올라가며 오른쪽으로 휘어짐.",
+      "위쪽 덩어리가 왼쪽으로 휘며 옅어지고 아래에서 새 덩어리가 솟음.",
+      "위쪽 증기가 흩어지고 아래 덩어리가 1번 위치로 이어짐."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/audit-forge-body-f0-4x.png",
+        "label": "용광로 대포 본체",
+        "description": "게임에서 쓰는 171 용광로 대포 0번 프레임을 4배 확대한 그림입니다. 갈색 철갑·주황 열기 색감 기준이며 본체는 이펙트에 그리지 않습니다."
+      },
+      {
+        "path": "attachments/audit-forge-steam-vent-f2-4x.png",
+        "label": "같은 보스 증기 배출 이펙트",
+        "description": "게임에서 쓰는 332 증기 배출 시트의 한 프레임입니다. 증기 구름의 픽셀 밀도·외곽 처리·색 단계를 이 그림에 맞춥니다."
+      },
+      {
+        "path": "attachments/audit-forge-cooling-old-8x.png",
+        "label": "기존 배기 (실패 예)",
+        "description": "기존 334 시트 1번 프레임입니다. 큰 회색 사각 픽셀 덩어리로 된 실패 예이므로 모양과 해상도는 따르지 않습니다."
+      }
+    ],
+    "prompt": "prompts/891-forge-cooling-exhaust-redraw.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "892-crab-cannon-muzzle-redraw",
+    "name": "이동성채 소라게 · 직선 대포 발사 화염 (재제작)",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      56,
+      36
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 320,
+    "sheet_size": [
+      112,
+      72
+    ],
+    "source_request_size": [
+      896,
+      576
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/effectArt.js (crabMuzzle)"
+    ],
+    "redraw_of": "347-crab-cannon-muzzle",
+    "reason": "프레임 조사: 기존 347은 주황·회색 큰 사각 픽셀 몇 개라 다른 이펙트보다 눈에 띄게 저해상도입니다. 포구 화염과 연기를 같은 픽셀 밀도로 다시 그립니다.",
+    "frames_description": [
+      "포구에서 작은 흰 섬광.",
+      "흰·노랑 심과 주황 불꽃이 오른쪽으로 가장 크게 뻗음.",
+      "불꽃이 줄며 회갈색 연기 덩어리가 오른쪽으로 밀려남.",
+      "연기가 작은 조각으로 흩어지며 사라짐."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/audit-crab-front-f1-4x.png",
+        "label": "이동성채 소라게 본체",
+        "description": "기존 175 시트 정면 프레임입니다. 성채 껍데기의 모래·붉은 색감 기준이며 본체는 이펙트에 그리지 않습니다."
+      },
+      {
+        "path": "attachments/audit-crab-cannon-muzzle-old-8x.png",
+        "label": "기존 발사 화염 (실패 예)",
+        "description": "기존 347 시트 1번 프레임입니다. 큰 사각 픽셀로 된 실패 예이므로 해상도는 따르지 않고, 왼쪽 포구에서 오른쪽으로 뿜는 방향만 참고합니다."
+      }
+    ],
+    "prompt": "prompts/892-crab-cannon-muzzle-redraw.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "893-swordsaint-wave-trail-redraw",
+    "name": "종루의 검성 · 5갈래 검기 궤적 (재제작)",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      64,
+      32
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 320,
+    "sheet_size": [
+      128,
+      64
+    ],
+    "source_request_size": [
+      1024,
+      512
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/effectArt.js (saintWaveTrail)",
+      "frontend/src/drawVariants.js (saintWaveTrail)"
+    ],
+    "redraw_of": "317-swordsaint-wave-trail",
+    "reason": "프레임 조사(헤드리스 화면 확인): 5갈래로 던진 검 뒤에 붙는 기존 317 궤적은 어두운 보라 점이 흩어진 얼룩으로 보여 검기로 읽히지 않습니다. 검 뒤로 길게 남는 검기 궤적을 다시 그립니다.",
+    "frames_description": [
+      "오른쪽에서 굵은 금빛 검기 줄기가 왼쪽으로 길게 뻗음.",
+      "줄기가 위아래로 1px 물결치며 끝이 갈라짐.",
+      "오른쪽에서 새 줄기가 밀고 들어오고 왼쪽 끝은 짧은 조각으로 흩어짐.",
+      "1번 모양으로 이어짐."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/swordsaint-sword-8x.png",
+        "label": "종루의 검성 전용 검",
+        "description": "게임에서 쓰는 307 전용 검입니다. 금빛 날·검은 칼등 색감 기준이며 검 자체는 이펙트에 그리지 않습니다."
+      }
+    ],
+    "prompt": "prompts/893-swordsaint-wave-trail-redraw.txt",
+    "status": "미제작"
   }
 ]

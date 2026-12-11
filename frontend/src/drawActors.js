@@ -66,7 +66,7 @@ function trailed(ctx,key,angle,radius,w,h,time,reduced,style,paint,paintCurrent=
         for(let i=0;i<trail.poses.length&&ghosts<28;i++){
           const pose=trail.poses[i],next=trail.poses[i+1]||{angle,radius,w,h};
           const turn=Math.atan2(Math.sin(next.angle-pose.angle),Math.cos(next.angle-pose.angle));
-          const steps=Math.min(4,Math.max(1,Math.ceil(Math.abs(turn)/.07),Math.ceil(Math.abs(next.radius-pose.radius)/14)));
+          const steps=Math.min(style.maxSteps||4,Math.max(1,Math.ceil(Math.abs(turn)/.07),Math.ceil(Math.abs(next.radius-pose.radius)/14)));
           for(let k=0;k<steps;k++,ghosts++){
             const f=k/steps,age=(time-pose.t)/style.length;
             pixels.save();pixels.rotate(-(pose.angle+turn*f));pixels.globalAlpha*=style.alpha*(1-age)*(1-age);

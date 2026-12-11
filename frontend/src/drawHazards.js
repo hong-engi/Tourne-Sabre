@@ -122,42 +122,31 @@ function drawSaintSlamArt(ctx,h,radius,reduced){
 }
 
 function drawGaleWind(ctx,h,reduced){
+  // 860 gust sprite (96x64, flowing left to right) tiled at its own aspect so its height is the hazard width.
   const age=Math.max(0,-h.armIn),cone=h.kind==='cone';
-  const seed=Math.abs(Math.round(h.x*7+h.y*3))%50;
+  const seed=Math.abs(Math.round(h.x*7+h.y*3))%6;
   ctx.save();ctx.rotate(h.angle||0);
   ctx.globalAlpha=Math.min(1,h.left/260)*Math.min(1,.4+age/110);
-  if(cone){
-    const half=h.spread/2;
-    const g=ctx.createRadialGradient(0,0,h.length*.08,0,0,h.length);
-    g.addColorStop(0,'rgba(225,246,255,.32)');g.addColorStop(1,'rgba(190,225,245,.03)');
-    ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,h.length,-half,half);ctx.closePath();
-    ctx.fillStyle=g;ctx.fill();
-    ctx.strokeStyle='rgba(225,247,255,.5)';ctx.lineWidth=1.5;ctx.stroke();
-  }else{
-    const g=ctx.createLinearGradient(0,0,h.length,0);
-    g.addColorStop(0,'rgba(225,246,255,.26)');g.addColorStop(1,'rgba(190,225,245,.06)');
-    ctx.fillStyle=g;ctx.fillRect(0,-h.width/2,h.length,h.width);
-    ctx.strokeStyle='rgba(225,247,255,.4)';ctx.lineWidth=1.2;ctx.strokeRect(0,-h.width/2,h.length,h.width);
-  }
-  ctx.lineCap='round';
-  const count=cone?16:12;
-  for(let i=0;i<count;i++){
-    const lane=(i+.5)/count*2-1,p=reduced?(i*.37)%1:(age/(cone?620:780)+i*.317+seed*.1)%1;
-    const alpha=Math.sin(Math.PI*p);
-    if(alpha<.05)continue;
-    const reach=(cone?h.length:h.length)*.3,start=(h.length-reach)*p,curl=(i%2?1:-1)*(cone?.07:h.width*.09);
-    ctx.strokeStyle=`rgba(${i%3?'235,250,255':'200,232,248'},${(.8*alpha).toFixed(2)})`;
-    ctx.lineWidth=1.4+(i%3)*.8;
-    ctx.beginPath();
-    if(cone){
-      const a=lane*h.spread/2*.9;
-      ctx.moveTo(Math.cos(a)*start,Math.sin(a)*start);
-      ctx.quadraticCurveTo(Math.cos(a+curl)*(start+reach*.5),Math.sin(a+curl)*(start+reach*.5),Math.cos(a)*(start+reach),Math.sin(a)*(start+reach));
-    }else{
-      const y=lane*h.width/2*.86;
-      ctx.moveTo(start,y);ctx.quadraticCurveTo(start+reach*.5,y+curl,start+reach,y);
+  if(h.kind==='circle'){
+    // Push burst: gusts blowing outward from the centre.
+    for(let i=0;i<6;i++){
+      const a=i*TAU/6+seed*.2;
+      paintProcessedEffect(ctx,'galeWindGust',Math.cos(a)*h.r*.55,Math.sin(a)*h.r*.55,h.r*1.1,age+(seed+i)*80,
+        {reduced,angle:a,height:h.r*.7});
     }
-    ctx.stroke();
+  }else if(cone){
+    const count=Math.max(1,Math.round(h.spread/.42)),step=h.spread/count;
+    const height=Math.max(16,2*Math.sin(step/2)*h.length*.75);
+    for(let i=0;i<count;i++){
+      const a=-h.spread/2+(i+.5)*step;
+      paintProcessedEffect(ctx,'galeWindGust',Math.cos(a)*h.length*.5,Math.sin(a)*h.length*.5,h.length,age+(seed+i)*80,
+        {reduced,angle:a,height});
+    }
+  }else{
+    const count=Math.max(1,Math.round(h.length/(h.width*1.5))),width=h.length/count;
+    for(let i=0;i<count;i++){
+      paintProcessedEffect(ctx,'galeWindGust',(i+.5)*width,0,width,age+(seed+i)*80,{reduced,height:h.width});
+    }
   }
   ctx.restore();
 }
@@ -473,13 +462,27 @@ function drawBossHazardEffect(ctx,h,tint,reduced,sharedEdge){
     }
     ctx.restore();
   }else if(key==='stormWindCurrent'){
-    const count=reduced?4:8, inward=h.effect==='pull', swirl=h.effect==='swirl';
-    for(let i=0;i<count;i++){
-      const direction=i*TAU/count+(swirl&&!reduced?age/450:0);
-      const phase=reduced?.5:(age/550+i*.31)%1;
-      const distance=h.r*(swirl?.28+.5*((i%2)*.6+.2):.18+.68*(inward?1-phase:phase));
-      paintProcessedEffect(ctx,key,Math.cos(direction)*distance,Math.sin(direction)*distance,h.r*.5,age+i*32,
-        {...opts,angle:direction+(inward?Math.PI:swirl?Math.PI/2:0),alpha:.55+.4*Math.sin(phase*Math.PI)});
+    // The 344 current (56x32) is sized to the circle so the wind itself fills the hit area.
+    const inward=h.effect==='pull', swirl=h.effect==='swirl';
+    if(swirl){
+      const rings=reduced?[{d:.62,n:6}]:[{d:.74,n:9},{d:.4,n:5}];
+      rings.forEach((ring,r)=>{
+        const width=TAU*ring.d*h.r/ring.n*1.15;
+        for(let i=0;i<ring.n;i++){
+          const direction=i*TAU/ring.n+(reduced?0:age/(r?380:520))+r*.3;
+          paintProcessedEffect(ctx,key,Math.cos(direction)*h.r*ring.d,Math.sin(direction)*h.r*ring.d,width,age+i*48,
+            {...opts,angle:direction+Math.PI/2,height:width*32/56*1.3});
+        }
+      });
+    }else{
+      const count=reduced?6:12,width=h.r*.62;
+      for(let i=0;i<count;i++){
+        const direction=i*TAU/count+(i%2)*.18;
+        const phase=reduced?.5:(age/650+i*.37)%1;
+        const distance=h.r*(.2+.58*(inward?1-phase:phase));
+        paintProcessedEffect(ctx,key,Math.cos(direction)*distance,Math.sin(direction)*distance,width,age+i*32,
+          {...opts,angle:direction+(inward?Math.PI:0),height:width*32/56*1.3,alpha:.45+.55*Math.sin(phase*Math.PI)});
+      }
     }
   }else if(key==='centipedePlateImpact'&&h.kind==='circle'){
     // The plate art is a horizontal band; cross two of them so the debris
