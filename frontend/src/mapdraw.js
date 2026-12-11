@@ -22,7 +22,7 @@ import {
   actor, drawHoundBlades, drawDetachedBlades, drawPlayerDeath,
   DEATH_ANIM_MS, drawReviveIris,
 } from './drawActors';
-import { drawSkillZones, drawEnemy } from './drawEnemies';
+import { drawSkillZones, drawEnemy, drawEnemyTethers } from './drawEnemies';
 import {
   KILL_ORB_HEIGHT, ORB_ART, ORB_HEIGHT,
   drawAugmentGem, crystal, floor,
@@ -84,9 +84,12 @@ function drawWorld(ctx, me, size, time, reduced, deathElapsed, holdDeathPose, po
     const playerStatusTime=map.playerMotion.stampAt(time)??sNow;
     for(const [id,stamp] of seenShieldBreaks)if(sNow-stamp>=1000)seenShieldBreaks.delete(id);
     showShieldBreak(me.id,me.shieldBreakAt,me.pos,me.r,sNow,time);
-    if (drawState.lastPlayer && drawState.lastPlayer.id === me.id && me.hp < drawState.lastPlayer.hp) addEffect('hurt',{...me.pos,id:me.id},`−${Math.ceil(drawState.lastPlayer.hp-me.hp)}`,time);
+    if (drawState.lastPlayer && drawState.lastPlayer.id === me.id && me.hp < drawState.lastPlayer.hp) {
+      const noImpact = me.impactHurtSeq != null && (me.impactHurtSeq || 0) === (drawState.lastPlayer.impactHurtSeq || 0);
+      addEffect('hurt',{...me.pos,id:me.id,noImpact},`−${Math.ceil(drawState.lastPlayer.hp-me.hp)}`,time);
+    }
     if(drawState.lastPlayer && !drawState.lastPlayer.reviveUsed && me.reviveUsed)addEffect('level',me.pos,'불사');
-    drawState.lastPlayer = {id: me.id, hp: me.hp,reviveUsed:me.reviveUsed};
+    drawState.lastPlayer = {id: me.id, hp: me.hp,reviveUsed:me.reviveUsed,impactHurtSeq:me.impactHurtSeq};
     drawState.absorbAnchor = me.pos;
     map.itemList.forEach(item => {
       const x = width / 2 + item.x - me.pos.x, y = height / 2 + item.y - me.pos.y;
@@ -218,6 +221,7 @@ function drawWorld(ctx, me, size, time, reduced, deathElapsed, holdDeathPose, po
       drawSkillZones(ctx,me,size,time,reduced);
     }
     drawState.lastEnemyList=drawState.renderEnemies;
+    drawEnemyTethers(ctx, drawState.renderEnemies, me, size, time, reduced);
     drawOrder(drawState.renderEnemies).forEach(e => drawEnemy(ctx, e, me, size, time, reduced, enemyStatusTime));
     if(!quietFx)drawSkillZones(ctx,me,size,time,reduced,map.skillZones,me,true);
     for(const shot of map.projectiles?.list||[]){
@@ -492,6 +496,7 @@ export function drawLabScene(ctx,scene,size,time,{at=time,zoom=1,reduced=false,s
     ctx.restore();
   }
   drawState.lastEnemyList=enemies;
+  drawEnemyTethers(ctx,enemies,me,world,time,fxReduced);
   drawOrder(enemies).forEach(e=>drawEnemy(ctx,e,me,world,time,fxReduced,labStatusTime-delay,hero,showBladeHitboxes));
   if(showBladeHitboxes){
     ctx.save();

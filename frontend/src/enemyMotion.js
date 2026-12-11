@@ -10,6 +10,7 @@ const WALK=[0,1,2,1];
 const phaseClocks=new Map(); // id -> {phase, at}
 const lastAction=new Map();  // id -> bodyActionAt already seen
 const walking=new Map();     // id -> bool (speed hysteresis)
+const headings=new Map();    // id -> {side, left} (walking direction hysteresis)
 const lastArc=new Map();     // id -> {arc, rising}
 const travelled=new Map();   // id -> {x, y, d}
 const fxById=new Map();      // id -> [{kind, x, y, angle, born, life, size}]
@@ -22,6 +23,15 @@ function isWalking(e){
   const now=was?s>5:s>10;
   if(now!==was)walking.set(e.id,now);
   return now;
+}
+// Walking direction for bodies with a side-view walk. The margins keep a diagonal or strafing walk from flickering.
+function walkHeading(e){
+  let h=headings.get(e.id);
+  if(!h)headings.set(e.id,h={side:true,left:aimOf(e).x<0});
+  const vx=e.vx||0,ax=Math.abs(vx),ay=Math.abs(e.vy||0);
+  if(ax+ay>5)h.side=ax>ay*(h.side?.5:.8);
+  if(ax>6)h.left=vx<0;
+  return h;
 }
 function cyc(seq,ms,time,offset){return seq[Math.floor((time+(offset||0))/ms)%seq.length];}
 function phaseAge(e,now){
@@ -39,10 +49,18 @@ function ease(t){t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);}
 // Shooters: muzzle flash + body recoil (px) when the shot leaves.
 const SHOOTERS={spitter:3,slagWarden:4,scrapper:6,masker:3,decoy:3,roller:4,bellows:4,windCaller:3,forge:5,
   seeder:2,snail:2,lancer:4,shotbug:3,alchemist:1.5,galewing:2,stormray:3,centipede:3,sickler:3};
-// Heavy hitters: squash on the release moment.
-const SLAMMERS=new Set(['bell','magnet','rubbleGuard','gateMarshal','skeleton','plateStriker','valveKnight',
-  'gatekeeper','smith','knotstump','echoDrummer','clockJudge','pendulum','brood','sculptor','gardener','warden',
-  'mortarHermit','bogroot','rootBinder','sporeShepherd','maestro','crab']);
+// Heavy hitters: squash and ground dust when a blow lands on the ground. Enemies that only sweep, throw, shoot,
+// ring or lay eggs stay out of this list.
+const SLAMMERS=new Set(['magnet','gateMarshal','plateStriker','valveKnight','gatekeeper','smith','knotstump','clockJudge',
+  'sculptor','gardener','bogroot','rootBinder','sporeShepherd','maestro','crab']);
+// Types in the list that also have an attack without a slam.
+function slams(e){
+  // The server flips `pattern` at the strike, so 1 means the judge just thrust.
+  if(e.type==='clockJudge')return e.pattern!==1;
+  // The guarding twin only rushes with its shield; the attacking one slams.
+  if(e.type==='gatekeeper')return e.role!=='guard';
+  return SLAMMERS.has(e.type);
+}
 // Windups that lift the body before the blow lands.
 const LIFTERS=new Set(['rubbleGuard','gateMarshal','scrapCaptain','windCaller','gatekeeper','magnet','bell','valveKnight']);
 // Windups that tremble while charging.
@@ -60,6 +78,8 @@ function dashing(e){
   return e.phase===p;
 }
 
+// Same cut as VARIANTS.frenzy.windup on the server.
+const FRENZY_WINDUP=.7;
 const SEQ4=[0,1,2,3],SEQ6=[0,1,2,3,4,5];
 const WINDUP_PHASES=new Set(['windup','slamWindup','dashWindup','waveWindup','waveReady',
   'guardPull','enrageDashWindup','enrageCrossWindup','echoTell','flankTell','windTell','boulderTell','turnWait']);
@@ -108,25 +128,21 @@ function sheetKey(e,art,now){
       if(ph==='windup'||ph==='active')return e.pattern===1?'rootcrownSeedSpawn':'rootcrownRootCast';
       break;
     case 'gatekeeper':case 'gatekeeperB':
-      if(ph==='guardPull'||ph==='guardCharge'||ph==='guardRush'||ph==='enrageDashWindup'||ph==='enrageDash')return art+'ShieldRush';
-      if(ph==='windup'||ph==='enrageCrossWindup'||rec)return art+'MaceSlam';
+      if(!e.enraged&&e.role!=='guard'&&e.pattern===0&&(ph==='windup'||(ph==='recover'&&aa>=0&&aa<260)))return art+'Mace';
       break;
     case 'maestro':
       if(ph==='intermission'||((ph==='windup'||ph==='active'||rec)&&e.pattern===2))return 'maestroEncore';
-      if(ph==='windup'||rec)return 'maestroConduct';
       break;
     case 'stormray':
-      if(ph==='leapUp'||ph==='leapRecover')return 'stormrayDiveSlam';
       if(ph==='glide'||ph==='windup'||acted)return 'stormrayGlideFeathers';
       return 'stormrayFlyLoop';
     case 'crab':
       if(e.sutureLeft>0)return 'crabShellSuture';
-      if(ph==='charge'||(ph==='windup'&&(e.patternKind==='charge'||e.patternKind==='slam')))return 'crabChargeSlam';
       if(ph==='windup'||rec)return 'crabClawSweep';
       break;
     case 'centipede':
       if(ph==='run'||ph==='railTurn'||ph==='coil'||ph==='dash')return 'centipedeRailCoil';
-      if(ph==='windup'||acted)return (e.pattern%2)===1?'centipedeGlassSpit':'centipedePlateSlam';
+      if((ph==='windup'||acted)&&(e.pattern%2)===1)return 'centipedeGlassSpit';
       break;
     case 'bladedancer':
       if(e.unarmed)return 'bladedancerUnarmed';
@@ -189,10 +205,6 @@ function sheetKey(e,art,now){
     case 'galeHunter':
       if(ph==='windup'||ph==='glide'||(ph==='recover'&&pa<350))return 'galeHunterArcGlide';
       break;
-    case 'windCaller':
-      if(ph==='windup'||ph==='pull'||(ph==='recover'&&aa>=0&&aa<350))return 'windCallerVortexBurst';
-      if(ph==='hunt'&&moving)return 'windCallerWalk';
-      break;
     case 'rubbleGuard':
       if(ph==='wallDrop'||ph==='boulderTell'||ph==='windup'||rec)return 'rubbleGuardBoulderRoll';
       if(ph==='hunt'&&moving)return 'rubbleGuardWalk';
@@ -214,9 +226,8 @@ function sheetKey(e,art,now){
       if(ph==='hunt'&&moving)return 'mortarHermitWalk';
       break;
     case 'pendulum':
-      if(ph==='windup'||ph==='active'||acted)return 'pendulumAxeSweep';
-      if(moving)return 'pendulumWalk';
-      break;
+      // Standing still uses the sweep sheet's last frame, whose open fist holds the axe.
+      return ph==='hunt'&&moving&&!acted?'pendulumWalk':'pendulumAxeSweep';
     case 'clockhand':
       if(ph==='windup'||ph==='active'||acted)return 'clockhandTickSlash';
       if(moving)return 'clockhandWalk';
@@ -231,17 +242,12 @@ function sheetKey(e,art,now){
     case 'railCrawler':
       if(ph==='windup'||ph==='dash'||ph==='coil'||ph==='charge'||acted)return 'railCrawlerRailDashCoil';
       return 'railCrawlerCrawlLoop';
-    case 'stake':return 'stakePulse';
+    case 'stake':return e.pulsing?'stakePulse':null;
     case 'rootlet':return 'rootletPulse';
-    case 'sabreBlade':return 'sabreBladeVibrate';
     case 'marshalGate':return 'marshalGateSlam';
     case 'rubbleWall':return 'rubbleWallDrop';
-    case 'spinner':return 'spinnerOrbitSlash';
     case 'charger':
       if(ph==='charge'||ph==='windup'||acted)return 'chargerChargeDash';
-      break;
-    case 'stalker':
-      if(moving||ph==='lunge')return 'stalkerSprintLunge';
       break;
     case 'bomber':
       if(e.fuseLeft>0)return 'bomberFuseSwell';
@@ -283,26 +289,14 @@ function sheetKey(e,art,now){
     case 'brood':
       if(ph==='windup'||acted)return 'broodEggLay';
       break;
-    case 'shellback':
-      if(ph==='charge'||ph==='windup'||acted)return 'shellbackShellRam';
-      break;
-    case 'banner':
-      if(ph==='windup'||acted)return 'bannerRallyWave';
-      break;
     case 'bell':
       if(ph==='windup'||acted)return 'bellRingShockwave';
-      break;
-    case 'masker':
-      if(e.maskDashWarnLeft>0||e.maskDashLeft>0||ph==='windup'||acted)return 'maskerMaskCast';
       break;
     case 'herald':
       if(ph==='windup'||acted)return 'heraldHornCall';
       break;
     case 'lantern':
       if(ph==='windup'||acted)return 'lanternOpenPulse';
-      break;
-    case 'flea':
-      if(e.leapArc>0||ph==='windup'||acted)return 'fleaDoubleLeap';
       break;
     case 'hound':
       if(ph==='lunge'||ph==='windup'||acted)return 'houndBleedBite';
@@ -315,9 +309,6 @@ function sheetKey(e,art,now){
       break;
     case 'shotbug':
       if(ph==='windup'||acted)return 'shotbugShardBlast';
-      break;
-    case 'leech':
-      if(e.hopProgress>0||ph==='lunge'||ph==='windup'||acted)return 'leechOrbitLunge';
       break;
     case 'chick':
       if(ph==='windup'||ph==='dive'||acted)return 'chickDiveSwoop';
@@ -347,7 +338,7 @@ function sheetKey(e,art,now){
       // The server flips `pattern` at the strike, so windup reads the next attack and the rest the last one.
       if(ph==='windup')return e.pattern===1?'clockJudgeShockwave':'clockJudgeThrust';
       if(ph==='active'||ph==='recover')return e.pattern===1?'clockJudgeThrust':'clockJudgeShockwave';
-      return 'clockJudgeWalk';
+      return moving&&walkHeading(e).side?'clockJudgeWalkSide':'clockJudgeWalk';
     default:break;
   }
   return art;
@@ -384,6 +375,28 @@ function frameFor(e,art,spec,time,now,reduced,offset){
     case 'sporeShepherdThrow':
       return ph==='windup'?0:aa<165?1:2;
     case 'mortarHermitWalk':case 'sculptorWalk':return loop([0,1],120);
+    case 'pendulumAxeSweep':
+      if(ph==='windup')return reduced||pa>=180?1:0;
+      // The axe passes the middle of its 550ms swing at 275ms.
+      if(ph==='active')return reduced||pa>=275?3:2;
+      return ph==='recover'&&pa<260&&!reduced?4:5;
+    case 'clockhandTickSlash':{
+      if(ph!=='active'||reduced)return onceSheetFrame(e,spec,pa,aa,reduced);
+      // The three swings run back to back (THEME_TUNING.clockhand.swingMs); frenzy shortens them like the windup.
+      // Each swing replays the cock-back frame 2, then its strike: 3, 4, 3. Afterwards the arm holds out while the hand is thrown.
+      const rate=e.variant==='frenzy'||e.secondVariant==='frenzy'?FRENZY_WINDUP:1;
+      const t=pa/rate;
+      if(t>=1240)return 4;
+      const k=t<340?0:t<760?1:2,from=k===0?0:k===1?340:760,len=[340,420,480][k];
+      return t-from<len*.3?2:k===1?4:3;
+    }
+    case 'rollerWheelLaunch':
+      // Crouch, rise, then full stretch right as the real wheel leaves the head. Frenzy shortens the windup.
+      if(ph==='windup'&&!reduced){
+        const t=pa/(e.variant==='frenzy'||e.secondVariant==='frenzy'?FRENZY_WINDUP:1);
+        return t<400?0:t<560?1:2;
+      }
+      return onceSheetFrame(e,spec,pa,aa,reduced);
     case 'duelistWalk':return loop([0,1,2,3,4,5,6,7],spec.duration/spec.frames);
     case 'duelistSlash':
       if(ph==='windup')return pa<220?0:1;
@@ -396,6 +409,7 @@ function frameFor(e,art,spec,time,now,reduced,offset){
       if(ph==='windup')return pa<220?0:1;
       return pa<300?2:3;
     case 'clockJudgeWalk':return moving?loop([0,1,2,3,4,5],spec.duration/spec.frames):2;
+    case 'clockJudgeWalkSide':return loop([0,1,2,3,4,5],spec.duration/spec.frames);
     case 'clockJudgeThrust':
       if(ph==='windup')return pa<130?0:1;
       // Frames 2-3 have no sword: the giant thrust blade is drawn separately.
@@ -523,7 +537,7 @@ function frameFor(e,art,spec,time,now,reduced,offset){
     case 'warden':
       if(ph==='windup')return 2;
       if(ph==='active')return 0;
-      return moving&&ph==='hunt'?walk(200):1;
+      return moving&&ph==='hunt'?loop([0,2],260):1;
     case 'alchemist':
       if(ph==='recover')return 2;
       if(acted&&aa<200)return loop([0,2],120);
@@ -627,7 +641,7 @@ function bodyMotion(e,time,now,reduced){
     const k=SHOOTERS[t]*(1-aa/170);
     m.dx-=aim.x*k;m.dy-=aim.y*k;
   }
-  if(aa>=0&&aa<240&&SLAMMERS.has(t)){
+  if(aa>=0&&aa<240&&slams(e)){
     const k=1-aa/240;
     m.sx*=1+.09*k;m.sy*=1-.11*k;m.dy+=3*k;
   }
@@ -714,21 +728,24 @@ function trackEnemyMotion(e,now,reduced){
     lastAction.set(e.id,e.bodyActionAt);
     if(!reduced&&now-e.bodyActionAt<200){
       if(SHOOTERS[e.type]){
-        const aim=aimOf(e),reach=e.r+8;
+        // The roller's wheel leaves from its head, so the flash sits on the wheel's front edge.
+        const aim=aimOf(e),reach=e.type==='roller'?e.r:e.r+8;
         pushFx(e.id,{kind:'flash',x:e.x+aim.x*reach,y:e.y+aim.y*reach,angle:Math.atan2(aim.y,aim.x),born:now,life:150,size:Math.max(10,e.r*.55)});
       }
-      if(SLAMMERS.has(e.type))dust(e,now,0,e.r*.5,8,Math.PI/4);
+      // The judge's slam leaves a black circle at its feet, where the server starts its ring (y+88), instead of dust.
+      if(slams(e)&&e.type==='clockJudge')pushFx(e.id,{kind:'shade',x:e.x,y:e.y+88,born:now,life:460,size:e.r*1.15});
+      else if(slams(e))dust(e,now,0,e.r*.5,8,Math.PI/4);
     }
   }
   if(now-lastPrune>4000){
     lastPrune=now;
     for(const [id,c] of phaseClocks)if(now-c.seen>4000){
-      phaseClocks.delete(id);lastAction.delete(id);walking.delete(id);lastArc.delete(id);travelled.delete(id);fxById.delete(id);
+      phaseClocks.delete(id);lastAction.delete(id);walking.delete(id);headings.delete(id);lastArc.delete(id);travelled.delete(id);fxById.delete(id);
     }
   }
 }
 
-// layer 'ground' draws dust under the body, 'air' draws flashes over it.
+// layer 'ground' draws dust and the judge's black circle under the body, 'air' draws flashes over it.
 function drawEnemyMotionFx(ctx,id,ox,oy,now,layer){
   const list=fxById.get(id);
   if(!list||!list.length)return;
@@ -736,13 +753,19 @@ function drawEnemyMotionFx(ctx,id,ox,oy,now,layer){
   for(let i=list.length-1;i>=0;i--){
     const f=list[i],age=(now-f.born)/f.life;
     if(age>=1||age<0){list.splice(i,1);continue;}
-    if((f.kind==='dust')!==(layer==='ground'))continue;
+    if((f.kind!=='flash')!==(layer==='ground'))continue;
     const x=ox+f.x,y=oy+f.y;
     if(f.kind==='dust'){
       const drift=age*f.size*1.4,r=f.size*(.45+.75*age);
       ctx.globalAlpha=.5*(1-age);
       ctx.fillStyle='#b9a58a';
       ctx.beginPath();ctx.arc(x+Math.cos(f.angle)*drift,y+Math.sin(f.angle)*drift*.6-age*4,r,0,Math.PI*2);ctx.fill();
+    }else if(f.kind==='shade'){
+      const grow=1-Math.pow(1-age,3),r=f.size*(.3+.7*grow);
+      ctx.globalAlpha=1-age*age;
+      ctx.fillStyle='rgba(10,7,14,.7)';
+      ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+      ctx.strokeStyle='#0a070e';ctx.lineWidth=1+5*(1-age);ctx.stroke();
     }else{
       // Enemy shots flash red-orange (docs/EFFECT_DESIGN.md 4).
       const r=f.size*(1+.6*age);
@@ -761,4 +784,4 @@ function drawEnemyMotionFx(ctx,id,ox,oy,now,layer){
   ctx.restore();
 }
 
-module.exports={sheetKey,frameFor,bodyMotion,applyBodyMotion,trackEnemyMotion,drawEnemyMotionFx,phaseAge,isWalking,WALK};
+module.exports={sheetKey,frameFor,bodyMotion,applyBodyMotion,trackEnemyMotion,drawEnemyMotionFx,phaseAge,isWalking,walkHeading,WALK};

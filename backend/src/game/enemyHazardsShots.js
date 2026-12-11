@@ -3,7 +3,7 @@ const V=AUGMENT_VALS;
 const {VARIANTS,attackRange}=require('./variants');
 const geometry=require('../../../frontend/src/hazardGeometry');
 const {firstCircleHit,playerHurtbox,circleTouchesBox,firstCircleBoxHit}=require('../../../frontend/src/arenaGeometry');
-const {bladeHazardType,hazardBladePose,shotBladePose,bladeTouches,bladeTouchesBox}=require('../../../frontend/src/enemyWeaponGeometry');
+const {SWING_SNAP,swingsWeapon,sweepShare,bladeHazardType,hazardBladePose,shotBladePose,bladeTouches,bladeTouchesBox}=require('../../../frontend/src/enemyWeaponGeometry');
 // 광역 흡수 counts a circle hazard as an area burst only when it lands in one beat;
 // lingering fields (poison pools, fire, slow mud) are not absorbable.
 const AOE_BURST_MS=300;
@@ -14,7 +14,7 @@ function hazardBladeSweep(hazard,from,to) {
   const duration=Math.max(1,hazard.until-hazard.armAt);
   const first=(Math.max(hazard.armAt,from)-hazard.armAt)/duration;
   const last=(Math.min(hazard.until,to)-hazard.armAt)/duration;
-  const travel=hazard.length*(hazard.kind==='cone'?hazard.spread:1);
+  const travel=hazard.length*(hazard.kind==='cone'?hazard.spread:1)*(swingsWeapon(hazard)?1+SWING_SNAP:1);
   // A fast sweep can travel farther than the blade is wide in one simulation tick.
   const samples=Math.min(64,Math.ceil((last-first)*travel/10));
   return Array.from({length:samples+1},(_,i)=>hazardBladePose(hazard,samples?first+(last-first)*i/samples:last));
@@ -106,8 +106,10 @@ function install(EnemyArena, ctx) {
       }
       if (h.kind==='cone'&&h.sweep&&now>=h.armAt&&h.until>h.armAt) {
         const f=Math.max(0,Math.min(1,(now-h.armAt)/(h.until-h.armAt)));
-        const a=h.angle-h.spread/2+h.spread*(h.sweepReverse?1-f:f);
-        h={...h,angle:a,spread:34*Math.PI/180};
+        // Covers everything passed since the last tick, so the fast middle of a swing cannot skip over a player.
+        const to=sweepShare(h,f),from=sweepShare(h,Math.min(f,h.sweptFrom??f)),mid=(from+to)/2;
+        const a=h.angle-h.spread/2+h.spread*(h.sweepReverse?1-mid:mid);
+        h={...h,angle:a,spread:34*Math.PI/180+h.spread*(to-from)};
       }
       if (h.kind==='circle'&&h.growMs>0) {
         const r=geometry.circleRadius(h,now-h.armAt);
@@ -122,19 +124,41 @@ function install(EnemyArena, ctx) {
     },
     // A swing with a `scar` cuts the ground only as far as the weapon has travelled.
     // Killing or stunning the wielder stops the swing, and the mark ends there.
+    // `stopWithOwner` swings stop the same way without leaving a mark.
     stepScars(now){
-      for (const h of this.hazards.filter(hazard=>hazard.scar&&hazard.until>0)) {
+      for (const h of this.hazards.filter(hazard=>(hazard.scar||hazard.stopWithOwner)&&hazard.until>0)) {
         const owner=this.byId(h.sourceId);
         if (!owner||owner.hp<=0||owner.stunUntil>now) {h.until=0;continue;}
+        if (!h.scar) continue;
         const progress=Math.min(1,(now-h.armAt)/Math.max(1,h.until-h.armAt));
         if (progress<=0) continue;
         const {lastMs,mark}=h.scar;
         h.scarMark=h.scarMark||this.addHazard(owner,{...mark,x:h.x,y:h.y,angle:h.angle,spread:h.spread,armAt:now,until:now+lastMs});
-        const side=h.sweepReverse?-1:1,arc=h.spread*progress;
+        const side=h.sweepReverse?-1:1,arc=h.spread*sweepShare(h,progress);
         h.scarMark.gapAngle=h.angle+side*(arc-h.spread)/2+Math.PI;
         h.scarMark.gapSize=Math.PI*2-arc;
         h.scarMark.until=now+lastMs;
       }
+    },
+    // At the far end of its throw the clock hand stops, and both tips cut the ground only as far as they have turned.
+    // A stun ends the cut early. A killed owner's hand is dropped in stepProjectiles, so the mark ends there too.
+    carveClockScar(s,now){
+      const left=Math.max(0,Math.min(1,(s.carveAt-now)/s.settleMs));
+      s.vx=s.outVx*left;s.vy=s.outVy*left;
+      if (now<s.carveAt) return;
+      const {lastMs,arc:full,mark}=s.scar,stunned=this.byId(s.sourceId)?.stunUntil>now;
+      const arc=Math.min(full,(now-s.carveAt)/s.spinMs);
+      if (arc>0&&!stunned) {
+        if (!s.scarMark) {
+          // The outer edge is the circle the hand draws, so a giant owner must not scale it again.
+          const mid=shotBladePose(s).length/2-mark.band/2;
+          s.scarMark=this.addHazard({...this.shotSource(s),big:false},{...mark,from:mid,to:mid,x:s.x,y:s.y,armAt:now,until:now+lastMs});
+        }
+        s.scarMark.gapAngle=(arc-full)/2+Math.PI/2;
+        s.scarMark.gapSize=Math.PI-arc;
+        s.scarMark.until=now+lastMs;
+      }
+      if (arc>=full||stunned) {s.returnStart=now;s.outVx=0;s.outVy=0;}
     },
     stepHazards(players,now,dt=0){
       const damage=[];
@@ -143,11 +167,15 @@ function install(EnemyArena, ctx) {
       this.stepScars(now);
       for (const h of this.hazards) {
         if(h.rushPhase&&this.byId(h.sourceId)?.phase!==h.rushPhase){h.until=0;continue;}
-        // A warning that comes out of the body moves with it until it goes off.
-        if(h.followSource&&now<=h.armAt){const src=this.byId(h.sourceId);if(src){h.x=src.x+(h.followOffsetX||0);h.y=src.y+(h.followOffsetY||0);}}
+        // A warning that comes out of the body moves with it until it goes off; followActive keeps it attached during the attack too.
+        if(h.followSource&&(h.followActive||now<=h.armAt)){const src=this.byId(h.sourceId);if(src){h.x=src.x+(h.followOffsetX||0);h.y=src.y+(h.followOffsetY||0);}}
         if (h.bomb && !h._blasted && now >= h.armAt && now <= h.until) {
           h._blasted = true;
           this.blasts.push({id:`b-${++this.sequence}`,x:h.x,y:h.y,r:h.r||56,at:now,kind:h.vfx,art:h.blastArt});
+        }
+        if (h.sweep&&now>=h.armAt) {
+          h.sweptFrom=h.sweptTo||0;
+          h.sweptTo=Math.min(1,(now-h.armAt)/Math.max(1,h.until-h.armAt));
         }
         const weapon=bladeHazardType(h),from=weapon?now-dt*1000:now;
         if (!(h.damage>0||h.statusOnly)||now<h.armAt||from>h.until) continue;
@@ -156,7 +184,7 @@ function install(EnemyArena, ctx) {
         let bladePoses;
         for (const p of players) {
           const id=String(p._id);
-          if (!h.tick&&h.hitIds.includes(id)) continue;
+          if (!h.tick&&h.hitIds.includes(id)||now<h.regripUntil&&h.regripIds.includes(id)) continue;
           if (endPose) {
             const box=playerHurtbox(p.x,p.y,p.r||25);
             if (!circleTouchesBox(h.x,h.y,bladeReach,box)) continue;
@@ -179,13 +207,14 @@ function install(EnemyArena, ctx) {
             continue;
           }
           if (h.hitSlow) this.applySlow(p,h.hitSlow.factor,h.hitSlow.ms,now);
+          const wallKb=h.bounceWall?(()=>{const nx=-Math.sin(h.angle),ny=Math.cos(h.angle),side=Math.sign((p.x-h.x)*nx+(p.y-h.y)*ny)||1;return this.attackKnockback(nx*side,ny*side,620);})():undefined;
           if (h.tick) {
-            damage.push({id,amount:h.damage,source:h.poison?`${h.sourceType}:poison`:`${h.sourceType}:hazard`});
+            damage.push({id,amount:h.damage,source:h.poison?`${h.sourceType}:poison`:`${h.sourceType}:hazard`,...(wallKb?{knockback:wallKb}:{})});
             this.markRevenge(id,h.sourceId,now,h,p);
             continue;
           }
           h.hitIds.push(id);damage.push({id,amount:h.damage,source:`${h.sourceType}:hazard`,aoe:!weapon&&h.kind==='circle'&&h.until-h.armAt<=AOE_BURST_MS?{x:h.x,y:h.y,r:h.r}:undefined,
-            knockback:this.attackKnockback(p.x-h.x,p.y-h.y)});
+            knockback:wallKb||this.attackKnockback(p.x-h.x,p.y-h.y)});
           this.markRevenge(id,h.sourceId,now,h,p);
           if (h.trialOwner) {const owner=this.byId(h.trialOwner);if (owner) owner.trialFailed=true;}
           if (h.bleed) this.applyBleed(id,Math.max(2,Math.round(h.damage*.3)),now);
@@ -194,7 +223,7 @@ function install(EnemyArena, ctx) {
         if (!h.until||!(h.damage>0)) continue;
         for (const ally of tamedTargets) {
           const id=ally._id;
-          if (ally.hp<=0||h.hitIds.includes(id)) continue;
+          if (ally.hp<=0||h.hitIds.includes(id)||now<h.regripUntil&&h.regripIds.includes(id)) continue;
           if (endPose) {
             if ((ally.x-h.x)**2+(ally.y-h.y)**2>(bladeReach+ally.r)**2) continue;
             bladePoses=bladePoses??hazardBladeSweep(h,from,now);
@@ -349,12 +378,14 @@ function install(EnemyArena, ctx) {
     },
     // Lava left where a shot bounces. Optional limits: `lavaBouncesLeft` (only the first bounces leave lava), a gap in
     // time and distance from the shot's previous lava, and a per-source cap on live pools with the same `tag`.
-    bounceLavaAt(s,c,now) {
+    bounceLavaAt(s,c,now,force=false) {
       const L=s.bounceLava,left=s.lavaBouncesLeft;
-      if (left!==undefined) s.lavaBouncesLeft=left-1;
-      if (left!==undefined&&left<=0) return;
-      if (L.debounceMs&&s.lastLavaAt!==undefined&&now-s.lastLavaAt<L.debounceMs) return;
-      if (L.minDist&&s.lastLavaX!==undefined&&Math.hypot(c.x-s.lastLavaX,c.y-s.lastLavaY)<L.minDist) return;
+      if (!force) {
+        if (left!==undefined) s.lavaBouncesLeft=left-1;
+        if (left!==undefined&&left<=0) return;
+        if (L.debounceMs&&s.lastLavaAt!==undefined&&now-s.lastLavaAt<L.debounceMs) return;
+        if (L.minDist&&s.lastLavaX!==undefined&&Math.hypot(c.x-s.lastLavaX,c.y-s.lastLavaY)<L.minDist) return;
+      }
       const src=this.shotSource(s);
       if (L.tag&&L.cap) {
         const own=this.hazards.filter(h=>h.sourceId===src.id&&h.groundTag===L.tag&&h.until>now).sort((a,b)=>a.born-b.born);
@@ -431,18 +462,23 @@ function install(EnemyArena, ctx) {
         s.slow=slow;
         // Ease through zero velocity when the boomerang starts its return, then curve smoothly toward its owner.
         if((s.kind==='sickle'||s.kind==='clockhand')&&s.returnAt&&now>=s.returnAt){
-          s.returnStart=s.returnAt;s.returnAt=0;s.outVx=s.vx;s.outVy=s.vy;s.outSpeed=Math.hypot(s.vx,s.vy)||340;
+          if(s.kind==='sickle')s.returnStart=s.returnAt;
+          s.returnAt=0;s.outVx=s.vx;s.outVy=s.vy;s.outSpeed=Math.hypot(s.vx,s.vy)||340;
         }
-        if(s.kind==='clockhand'&&s.maxScale>1){
+        if(s.kind==='clockhand'){
+          if(!this.byId(s.sourceId)){s.until=0;continue;}
+          let grow=s.maxScale;
           if(s.returnAt){
             const span=Math.max(1,s.returnAt-(s.launchedAt??s.returnAt));
             const p=Math.min(1,Math.max(0,(now-(s.launchedAt??now))/span));
-            s.sizeScale=1+(s.maxScale-1)*p;
+            grow=1+(s.maxScale-1)*p;
           }else if(s.returnStart!=null){
             const p=Math.min(1,Math.max(0,(now-s.returnStart)/(s.outMs||700)));
-            s.sizeScale=s.maxScale-(s.maxScale-1)*p*.85;
+            grow=s.maxScale-(s.maxScale-1)*p;
           }
-          if(s.baseR)s.r=s.baseR*s.sizeScale;
+          s.sizeScale=s.baseScale*grow;
+          s.r=s.baseR*s.sizeScale;
+          if(!s.returnAt&&s.returnStart==null)this.carveClockScar(s,now);
         }
         if(s.returnStart!=null){
           const t=Math.min(1,Math.max(0,(now-s.returnStart)/300)),k=t*t*(3-2*t);
@@ -464,7 +500,6 @@ function install(EnemyArena, ctx) {
           }
           if(k>=0.5&&!s.returning){
             s.returning=true;s.hitIds=[];
-            if(s.scar){this.addHazard(this.shotSource(s),{...s.scar,x:s.x,y:s.y,armAt:now,until:now+(s.scar.lastMs||3200)});s.scar=null;}
           }
           if(s.returning&&src){
             const d=Math.hypot(src.x-s.x,src.y-s.y),step=Math.hypot(s.vx,s.vy)*dt*slow;
@@ -509,7 +544,7 @@ function install(EnemyArena, ctx) {
           const moved=this.advanceShot(s.x,s.y,s.vx,s.vy,s.r,dt*slow,now,wallRule);
           s.x=moved.x;s.y=moved.y;s.vx=moved.vx;s.vy=moved.vy;
           for (const c of moved.contacts) {
-            if (!c.bounced) {s.until=0;break;}
+            if (!c.bounced) {if (s.bounceLava) this.bounceLavaAt(s,c,now,true);s.until=0;break;}
             s.hitIds=[];
             if (wallRule.wheel) {this.wheelStrip(s,now,c);this.startWheelPass(s,c.x,c.y);continue;}
             s.bouncesLeft--;
@@ -541,7 +576,8 @@ function install(EnemyArena, ctx) {
           else s.until=Math.min(s.until,now+800);
         }
         // Pillars and debris stop enemy shots (debris takes damage from blocked cannonballs/shots).
-        if(s.kind==='sickle'||s.kind==='clockhand')s.spinAngle=(now/(s.kind==='clockhand'?65:80))%(Math.PI*2);
+        if(s.kind==='sickle')s.spinAngle=(now/80)%(Math.PI*2);
+        if(s.kind==='clockhand')s.spinAngle=s.spinFrom+(now-s.launchedAt)/s.spinMs;
         const blade=shotBladePose(s);
         const travel=blade&&s.kind!=='sickle'&&s.kind!=='clockhand'?(s.x-prevX)*Math.cos(blade.heading)+(s.y-prevY)*Math.sin(blade.heading):0;
         const prop=s.kind==='cannonball'?'breakwater':s.swattable&&s.kind==='spark'?'iron':s.swattable&&s.kind==='glass'?'cocoon':null;
@@ -565,6 +601,10 @@ function install(EnemyArena, ctx) {
             if (active.length>=maxTraps) active[0].until=0;
           }
           this.addHazard(this.shotSource(s),{...field,x:s.x,y:s.y,armAt:now+arm,until:now+last});
+          s.until=0;continue;
+        }
+        if (s.bounceLava&&s.owner==='enemy'&&s.until>0&&now+50>=s.until) {
+          this.bounceLavaAt(s,{x:s.x,y:s.y},now,true);
           s.until=0;continue;
         }
         if (s.owner==='enemy') {

@@ -579,8 +579,9 @@ function install(EnemyArena, ctx) {
         for (let i=0;i<count;i++) {
           const a=awayA+(i-(count-1)/2)*0.55,cx=Math.cos(a),sy=Math.sin(a);
           const mite=this.spawn(null,'mite',now,{x:e.x+cx*18,y:e.y+sy*18},e.level);
+          mite.spawnAt=0;mite.spawnUntil=0;mite.spawnReadyAt=0;
           mite.xp=miteXp+(i<remainder?1:0);
-          mite.phase='dash';mite.phaseUntil=mite.spawnReadyAt+320;mite.invulnUntil=mite.phaseUntil;mite.aimX=cx;mite.aimY=sy;
+          mite.phase='dash';mite.phaseUntil=now+320;mite.invulnUntil=mite.phaseUntil;mite.aimX=cx;mite.aimY=sy;
         }
       }
       // Augment blasts never start a fresh blast, except chainReaction's one

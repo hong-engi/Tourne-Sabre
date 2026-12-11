@@ -89,7 +89,7 @@ function hazardForces(list,x,y,r,elapsed){
   const box=playerHurtbox(x,y,r||25);
   for (var i=0;i<list.length;i++) {
     var h=list[i];
-    if (!h.effect||h.armIn-late>0||h.left-late<0) continue;
+    if ((!h.effect&&!h.bounceWall)||h.armIn-late>0||h.left-late<0) continue;
     var radius=h.kind==='ring'?ringRadius(h,late-h.armIn,h.left-h.armIn):0;
     if (!hazardTouchesBox(h,box,radius)) continue;
     if (h.effect==='slow') slow=Math.min(slow,h.force||.7);
@@ -108,6 +108,10 @@ function hazardForces(list,x,y,r,elapsed){
       var sx=x-h.x,sy=y-h.y,sd=Math.hypot(sx,sy)||1,sf=h.force||300;
       px+=(-sy-sx*.35)/sd*sf;py+=(sx-sy*.35)/sd*sf;
     } else if (h.effect==='wind') {px+=Math.cos(h.angle)*(h.force||200);py+=Math.sin(h.angle)*(h.force||200);}
+    else if (h.bounceWall&&h.kind==='line') {
+      var bnx=-Math.sin(h.angle),bny=Math.cos(h.angle),bside=Math.sign((x-h.x)*bnx+(y-h.y)*bny)||1,bf=h.force||620;
+      px+=bnx*bside*bf;py+=bny*bside*bf;
+    }
   }
   return {slow:slow,px:px+pushX,py:py+pushY};
 }

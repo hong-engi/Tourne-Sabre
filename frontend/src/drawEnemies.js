@@ -1,3 +1,4 @@
+import {enemyWeaponArt} from './enemyWeaponArt';
 import {effectArt} from './effectArt';
 import {map} from './map';
 import {createEnemySprite} from './enemyArt';
@@ -15,8 +16,8 @@ import {
 import {
   ELEMENT_TINT, WEAPON_VARIANT_GLOW, paintSpinnerSword, paintSaintSword, SPINNER_BLADE,
   drawOrbitBladeBounds, withWeaponVariant, variantWeaponPainter, drawWeaponVariantFx,
-  SPRITE_SIZE, CLOCKHAND_BODY_DROP, enemySpriteExtent, FACED, UPRIGHT_ENEMIES,
-  enemyPose, enemyArtKey, SICKLER_HANDS, enemySheetPose,
+  SPRITE_SIZE, CLOCKHAND_BODY_DROP, PENDULUM_BODY_LIFT, PENDULUM_SHEET_SCALE, enemySpriteExtent, FACED, UPRIGHT_ENEMIES,
+  enemyPose, enemyArtKey, SICKLER_HANDS, enemySheetPose, shouldFlipUpright,
   VARIANT_FILTER, DRUM_COLORS, spitterTint, chargedSpitterFilter, variantSeed,
   drawVariantBack, drawSwiftGhosts, drawSplitHalves, drawSplitSeam, drawVariantFront,
 } from './drawVariants';
@@ -28,6 +29,8 @@ import {
 const {draw:drawReverseAfterimage,silhouette:drawSabreSilhouette}=require('./reverseAfterimage');
 const skillZoneFx=require('./skillZoneFx');
 const {orbitalBladePose}=require('./enemyWeaponGeometry');
+// Sideways correction per frame of 830-roller-wheel-launch.png (36x56 frames), in source pixels.
+const ROLLER_HUB_SHIFT=[0,-1,-2,-2,0,0];
 const {applyBodyMotion,trackEnemyMotion,drawEnemyMotionFx,phaseAge:enemyPhaseAge}=require('./enemyMotion');
 const {chargeTelegraph,AUGMENT_VALS}=require('./gameRules');
 const {bookVisuals}=require('./skillCasts');
@@ -511,6 +514,28 @@ function drawGoldenFadeColumns(ctx,e,x,y,fade,time,reduced){
   }
   ctx.restore();
 }
+// Fist position per frame in the 48x64 cells of the pendulum sheets. The swing itself is drawn with its hazard.
+const PENDULUM_HANDS={
+  'enemy-sheet:pendulumWalk':[[6,35],[8,34],[13,34],[12,34],[8,35],[12,31]],
+  'enemy-sheet:pendulumAxeSweep':[[7,25],[7,25],[7,25],[7,25],[8,31],[7,25]],
+};
+// Drawn before the body so the fist closes over the shaft. `half` is half the drawn height of the body cell.
+function drawPendulumHeldAxe(ctx,e,key,frame,half,time,reduced,now,alpha=1){
+  const hand=PENDULUM_HANDS[key]?.[frame];
+  if(!hand||e.phase==='windup'||e.phase==='active')return;
+  if(e.phase==='recover'&&!reduced)alpha*=Math.min(1,enemyPhaseAge(e,now)/160);
+  if(alpha<=0)return;
+  const {frames,frameMs}=enemyWeaponArt.pendulum,unit=half/32,px=e.r*.029;
+  ctx.save();
+  ctx.globalAlpha*=alpha;
+  ctx.translate((hand[0]-24)*unit,(hand[1]-32)*unit);
+  ctx.rotate(-14*Math.PI/180);ctx.scale(-1,1);
+  // The fist grips row 78 of the 48x112 axe cell, on the shaft at x=20.5.
+  withWeaponVariant(ctx,e.variant,()=>sprite(ctx,'enemy-weapon:pendulum',-20.5*px,-78*px,48*px,112*px,
+    reduced?0:Math.floor(time/frameMs)%frames,frames),false);
+  drawWeaponVariantFx(ctx,e.variant,0,-61*px,31*px,9.6*px,time,reduced,variantSeed(e));
+  ctx.restore();
+}
 function drawEnemyBody(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), hero=null, showBladeHitboxes=false) {
   const e = enemyPose(raw, time);
   const chargeTint=e.type==='spitter'?spitterTint(e,time,reduced):0;
@@ -523,7 +548,7 @@ function drawEnemyBody(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), 
     if(!sprites[art]){const sp=createEnemySprite(art);if(sp)sprites[art]=sp;}
     const {key,frame,frames}=enemySheetPose(e,art,e.spawnAt,true,e.spawnAt)||{key:sprites[art]?art:'enemy'};
     const spinner=e.type==='spinner';
-    const height=spinner?e.r*2+12:enemySpriteExtent(art,e.r)*2;
+    const height=spinner?e.r*2+12:enemySpriteExtent(art,e.r)*2*(PENDULUM_SHEET_SCALE[key]||1);
     const width=spinner?height*.8125:height;
     const bodyX=-width/2-(key==='duelist'?width*.11:0);
     ctx.save();ctx.translate(x,y);
@@ -532,7 +557,8 @@ function drawEnemyBody(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), 
       ctx.rotate((facing??-Math.PI/2)+(e.type==='cannon'?Math.PI/5:Math.PI/2));
     }
     ctx.filter=VARIANT_FILTER[e.variant]||'none';
-    drawSummoningSprite(ctx,e,debuffNow,reduced,key,bodyX,-height/2,width,height,frame,frames);
+    if(art==='pendulum')drawPendulumHeldAxe(ctx,e,key,frame,height/2,time,reduced,debuffNow,Math.max(0,((debuffNow-e.spawnAt)/(e.spawnUntil-e.spawnAt)-.68)/.32));
+    drawSummoningSprite(ctx,e,debuffNow,reduced,key,bodyX,-height/2-(art==='pendulum'&&!PENDULUM_SHEET_SCALE[key]?PENDULUM_BODY_LIFT*height/2:0),width,height,frame,frames);
     ctx.restore();
     return;
   }
@@ -700,26 +726,6 @@ function drawEnemyBody(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), 
       ctx.restore();
     }
   }
-  if((e.type==='knot'||e.type==='rootlet')&&e.parentId){
-    const p=renderEnemyById.get(e.parentId);
-    if(p){
-      const px=size.width/2+p.x-me.pos.x,py=size.height/2+p.y-me.pos.y;
-      const mx=(x+px)/2-(py-y)*.12,my=(y+py)/2+(px-x)*.12;
-      ctx.save();ctx.lineCap='round';
-      ctx.strokeStyle='#3e5235cc';ctx.lineWidth=5;
-      ctx.beginPath();ctx.moveTo(px,py);ctx.quadraticCurveTo(mx,my,x,y);ctx.stroke();
-      ctx.strokeStyle='#88b848aa';ctx.lineWidth=2;
-      ctx.beginPath();ctx.moveTo(px,py);ctx.quadraticCurveTo(mx,my,x,y);ctx.stroke();
-      if(e.type==='knot'&&!reduced&&p.hp<p.hpmax){
-        ctx.fillStyle='#d8f2a0';
-        for(let i=0;i<3;i++){
-          const t=1-((time/900+i/3)%1),u=1-t;
-          ctx.beginPath();ctx.arc(u*u*x+2*u*t*mx+t*t*px,u*u*y+2*u*t*my+t*t*py,3,0,Math.PI*2);ctx.fill();
-        }
-      }
-      ctx.restore();
-    }
-  }
   if(e.type==='shroom'&&e.tpProgress!=null&&e.tpProgress<1&&Number.isFinite(e.tpFromX)&&Number.isFinite(e.tpFromY)){
     const tp=e.tpProgress;
     const ox=size.width/2+e.tpFromX-me.pos.x,oy=size.height/2+e.tpFromY-me.pos.y;
@@ -819,9 +825,8 @@ function drawEnemyBody(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), 
     g.addColorStop(0,'rgba(120,195,255,.04)');g.addColorStop(.75,'rgba(130,200,255,.28)');g.addColorStop(1,'rgba(130,200,255,0)');
     circle(ctx,0,0,e.r+12,g);
   }
-  // The spear stays in hand through the windup (pulled back) until the throw.
-  const spearDraw=e.type!=='lancer'?0:(!e.unarmed||e.phase==='windup')?1:!reduced&&e.phase==='recover'&&Number.isFinite(e.spearReadyAt)
-    ?Math.max(0,Math.min(1,1-(e.spearReadyAt-debuffNow)/LANCER_SPEAR_DRAW_MS)):0;
+  // The spear only emerges during the attack windup (pulled back to throw), staying hidden before attacking.
+  const spearDraw=e.type!=='lancer'||e.phase!=='windup'?0:reduced?1:Math.min(1,enemyPhaseAge(e,debuffNow)/140);
   if(spearDraw>0){
     const pixel=(e.spearReach??LANCER_HELD_REACH)/(62-4);
     ctx.save();ctx.rotate((e.facing||0)+Math.PI/2);
@@ -915,8 +920,6 @@ function drawEnemyBody(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), 
     const facing=e.facing||0;
     const aim=e.bodyWindupUntil>debuffNow||bodyPose.frame>0?e.aimAngle??facing:facing;
     ctx.rotate(aim+Math.PI/5);
-  }else if(e.type==='clockhand'&&(e.phase==='windup'||e.phase==='active')&&Number.isFinite(e.facing)){
-    ctx.rotate(e.facing+Math.PI/2);
   }else if(UPRIGHT_ENEMIES.has(e.type)){
     if(e.type==='balloonPart'){
       if(!reduced)ctx.rotate(Math.sin(time/260+(e.side||1))*.12);
@@ -969,24 +972,32 @@ function drawEnemyBody(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), 
     const dancing=e.type==='bladedancer'&&e.bladeDanceLeft>0
       &&paintProcessedEffect(ctx,'bladedancerDance',0,0,drawn*2,e.bladeDanceAge||0,{left:e.bladeDanceLeft,reduced});
     if(!dancing){
-      const {key,frame,frames,flip}=bodyPose||{key:sprites[art]?art:'enemy'};
-      // The judge's torso sits above the cell centre, and left of it in the one-frame art; shift it onto the hitbox centre.
+      const {key,frame,frames}=bodyPose||{key:sprites[art]?art:'enemy'};
+      const flip=bodyPose?Boolean(bodyPose.flip):shouldFlipUpright(e);
+      // The judge's torso sits above the cell centre, and left of it in the one-frame art and the side walk; shift it onto the hitbox centre.
       const judge=art==='clockJudge',judgeSheet=judge&&frames>1;
+      // The 6-frame clockhand walk/slash sheets fill the 48x64 cell with the torso (55/52px tall, centred)
+      // whereas the 1-frame art puts a 36px torso above the hanging hand; scale and centre them to match.
+      const clockhandSheet=art==='clockhand'&&frames>1;
+      const bodyDrawn=clockhandSheet?drawn*(key==='enemy-sheet:clockhandTickSlash'?36/52:36/55):drawn*(PENDULUM_SHEET_SCALE[key]||1);
+      // Keeps the wheel hub on the aim line in every launch frame.
+      const hubShift=key==='enemy-sheet:rollerWheelLaunch'?ROLLER_HUB_SHIFT[frame]*drawn*2/56:0;
       if(flip){ctx.save();ctx.scale(-1,1);}
-      const bodyX=-drawn-(key==='duelist'?drawn*.22:0)+(judge&&!judgeSheet?drawn*.0875:0),bodyY=-drawn+(judge?drawn*(judgeSheet?.131:.156):0)+(art==='clockhand'?CLOCKHAND_BODY_DROP*drawn:0);
-      if(burning)neonBody(ctx,key,'burn',bodyX,bodyY,drawn*2,drawn*2,time,reduced,frame,frames);
-      if(e.variant==='swift')drawSwiftGhosts(ctx,e,key,bodyX,bodyY,drawn*2,drawn*2,frame,frames,reduced,variantFrame);
-      if(e.variant==='split')drawSplitHalves(ctx,e,key,bodyX,bodyY,drawn*2,drawn*2,frame,frames,time,reduced);
-      sprite(ctx,key,bodyX,bodyY,drawn*2,drawn*2,frame,frames);
+      const bodyX=-bodyDrawn+hubShift-(key==='duelist'?drawn*.22:0)+(judge&&!judgeSheet?drawn*.0875:key==='enemy-sheet:clockJudgeWalkSide'?drawn*.05:0),bodyY=-bodyDrawn+(judge?drawn*(judgeSheet?.131:.156):0)+(art==='clockhand'&&!clockhandSheet?CLOCKHAND_BODY_DROP*drawn:0)-(art==='pendulum'&&!PENDULUM_SHEET_SCALE[key]?PENDULUM_BODY_LIFT*drawn:0);
+      if(art==='pendulum')drawPendulumHeldAxe(ctx,e,key,frame,bodyDrawn,time,reduced,debuffNow);
+      if(burning)neonBody(ctx,key,'burn',bodyX,bodyY,bodyDrawn*2,bodyDrawn*2,time,reduced,frame,frames);
+      if(e.variant==='swift')drawSwiftGhosts(ctx,e,key,bodyX,bodyY,bodyDrawn*2,bodyDrawn*2,frame,frames,reduced,variantFrame);
+      if(e.variant==='split')drawSplitHalves(ctx,e,key,bodyX,bodyY,bodyDrawn*2,bodyDrawn*2,frame,frames,time,reduced);
+      sprite(ctx,key,bodyX,bodyY,bodyDrawn*2,bodyDrawn*2,frame,frames);
       if(e.maskSwap>0){
         ctx.save();
         ctx.filter='none';
         ctx.globalAlpha*=e.maskSwap*.65;
         const shift=reduced?0:drawn*.24*e.maskSwap;
-        spriteSilhouette(ctx,key,bodyX+shift,bodyY,drawn*2,drawn*2,'#c394eb',frame,frames);
+        spriteSilhouette(ctx,key,bodyX+shift,bodyY,bodyDrawn*2,bodyDrawn*2,'#c394eb',frame,frames);
         ctx.restore();
       }
-      if(e.variant==='split')drawSplitSeam(ctx,e,key,bodyX,bodyY,drawn*2,drawn*2,frame,frames,time,reduced);
+      if(e.variant==='split')drawSplitSeam(ctx,e,key,bodyX,bodyY,bodyDrawn*2,bodyDrawn*2,frame,frames,time,reduced);
       if(flip)ctx.restore();
     }
     if((e.type==='leech'||e.type==='chick')&&(e.lunging||e.phase==='lunge')){
@@ -995,10 +1006,13 @@ function drawEnemyBody(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), 
       ctx.restore();
     }
     if(e.type==='sickler'&&!e.unarmed){
+      const sicklerFlip=bodyPose?Boolean(bodyPose.flip):shouldFlipUpright(e);
+      if(sicklerFlip){ctx.save();ctx.scale(-1,1);}
       const hand=SICKLER_HANDS[bodyPose?.frame||0]||SICKLER_HANDS[0],size=drawn*1.05;
       const sx=-drawn*(6/7)+drawn*(12/7)*hand[0]-size*.72,sy=-drawn+drawn*2*hand[1]-size*.86;
       withWeaponVariant(ctx,e.variant,()=>sprite(ctx,'enemy-weapon:sickler',sx,sy,size,size),!reduced);
       drawWeaponVariantFx(ctx,e.variant,sx+size/2,sy+size*.1,sy+size*.9,size*.3,time,reduced,variantSeed(e));
+      if(sicklerFlip)ctx.restore();
     }
   }
   if(e.variant==='rift'){
@@ -1052,6 +1066,43 @@ function drawEnemyBody(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), 
   ctx.restore();
 }
 
+function drawEnemyTethers(ctx, enemies, me, size, time, reduced) {
+  if (!enemies?.length) return;
+  const byId = new Map(enemies.map(e => [e.id, e]));
+  for (const e of enemies) {
+    if ((e.type !== 'knot' && e.type !== 'rootlet') || !e.parentId) continue;
+    const p = byId.get(e.parentId);
+    if (!p) continue;
+    const x = size.width / 2 + e.x - me.pos.x, y = size.height / 2 + e.y - me.pos.y;
+    const px = size.width / 2 + p.x - me.pos.x, py = size.height / 2 + p.y - me.pos.y;
+    const mx = (x + px) / 2 - (py - y) * 0.12, my = (y + py) / 2 + (px - x) * 0.12;
+    ctx.save();
+    ctx.lineCap = 'round';
+    // Dark bark outer silhouette (underneath knotstump body)
+    ctx.strokeStyle = '#24301fcc';
+    ctx.lineWidth = 8;
+    ctx.beginPath(); ctx.moveTo(px, py); ctx.quadraticCurveTo(mx, my, x, y); ctx.stroke();
+    // Woody vine body
+    ctx.strokeStyle = '#4c663acc';
+    ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(px, py); ctx.quadraticCurveTo(mx, my, x, y); ctx.stroke();
+    // Mossy highlight vein
+    ctx.strokeStyle = '#8ec24cbb';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(px, py); ctx.quadraticCurveTo(mx, my, x, y); ctx.stroke();
+    if (e.type === 'knot' && !reduced && p.hp < p.hpmax) {
+      ctx.fillStyle = '#d8f2a0';
+      for (let i = 0; i < 3; i++) {
+        const t = 1 - ((time / 900 + i / 3) % 1), u = 1 - t;
+        ctx.beginPath();
+        ctx.arc(u * u * x + 2 * u * t * mx + t * t * px, u * u * y + 2 * u * t * my + t * t * py, 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+}
+
 export {
-  drawSkillZones, drawEnemy,
+  drawSkillZones, drawEnemy, drawEnemyTethers,
 };

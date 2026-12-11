@@ -82,13 +82,14 @@ export function mergeShots(previous,rows,at,retainMs=0){
     // The server holds shots still while the room is paused (augment choice).
     // Two polls can land in one server tick, so only a position unchanged
     // for 150ms counts as paused.
-    if(old&&row.x===old.sx&&row.y===old.sy){
+    // A clock hand spins in place at the end of its throw, so its angle has to stand still too.
+    if(old&&row.x===old.sx&&row.y===old.sy&&(row.kind!=='clockhand'||row.spinAngle===old.spinAngle)){
       if(old.frozen||at-old.st<150)return old.endedAt?{...old,endedAt:undefined}:old;
       return {...row,sx:row.x,sy:row.y,st:old.st,t:at,frozen:true};
     }
     if(old&&!old.frozen&&old.owner===row.owner&&old.vx===row.vx&&old.vy===row.vy){
       const t=(at-old.t)/1000,drift=Math.hypot(old.x+old.vx*t-row.x,old.y+old.vy*t-row.y);
-      if(drift<40)return {...old,...(row.spinAngle!=null?{spinAngle:row.spinAngle}:{}),sx:row.x,sy:row.y,st:at,endedAt:undefined};
+      if(drift<40)return {...old,...(row.spinAngle!=null?{spinAngle:row.spinAngle}:{}),...(row.kind==='clockhand'?{sizeScale:row.sizeScale,r:row.r,carveT:row.carveT,carveMs:row.carveMs}:{}),sx:row.x,sy:row.y,st:at,endedAt:undefined};
     }
     if(old&&!old.frozen&&old.owner===row.owner){
       const cur=shotAt(old,at);
@@ -326,6 +327,7 @@ class MapState {
     }
     player.originReviveUsed=!!row.originReviveUsed;
     if(row.shieldBreakAt>(player.shieldBreakAt||0))player.shieldBreakAt=row.shieldBreakAt;
+    if(row.impactHurtSeq!=null)player.impactHurtSeq=row.impactHurtSeq;
     player.hpmax=nextHpmax;
     const previousBonus=player.bonusAugments||0;
     player.bonusAugments=Math.max(previousBonus,Number(row.bonusAugments)||0);

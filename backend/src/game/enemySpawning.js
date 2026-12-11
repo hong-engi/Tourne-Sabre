@@ -371,6 +371,7 @@ function install(EnemyArena, ctx) {
     spawnPart(parent,type,at,now){
       const part=this.spawn(null,type,now,at,parent.level);
       part.parentId=parent.id;part.part=true;part.xp=0;part.power=parent.power;
+      if (type==='balloonPart') {part.spawnAt=0;part.spawnUntil=0;part.spawnReadyAt=0;}
       if (this.mode==='pve'&&(parent.tier==='boss'||parent.tier==='elite')) {
         part.hp=part.hpmax=this.bossPartHp(parent,TYPES[type].hp);
       }

@@ -92,7 +92,7 @@ const TUNE_LABELS={
   slashLength:'베기 길이',slashSpreadDeg:'베기 각도°',slashDamage:'베기 피해',
   dashLength:'돌진 길이',dashWidth:'돌진 폭',dashSpeed:'돌진 속도',dashMs:'돌진 ms',dashDamage:'돌진 피해',
   waveSpeed:'검기 속도',waveDamage:'검기 피해',waveReturnMs:'검기 회수 ms',waveTaken:'검기 중 받는 피해×',
-  spinR:'회전 베기 반경',spinDamage:'회전 베기 피해',
+  spinR:'회전 베기 반경',spinDamage:'회전 베기 피해',spinCooldownMs:'회전 베기 쿨타임 ms',throwCooldownMs:'검 던지기 쿨타임 ms',catchWarnMs:'회수 베기 최소 예고 ms',
   dashThrough:'조준 지점 이후 돌진 거리',dashKnockback:'돌진 넉백 속도',
   regrowMs:'풍선 재생성 ms',range:'공격 거리',keep:'유지 거리',turn:'선회 rad/s',windup:'예고 ms',windupMs:'돌진 준비 ms',dashWindup:'돌진 준비 ms',active:'공격 ms',recover:'후딜 ms',recoverMs:'회복 ms',staggerRecoverMs:'경직 회복 ms',unarmedMs:'창 없는 시간 ms',cooldown:'재사용 ms',
   maskDashWarnMs:'분신 돌진 예고 ms',maskDashSpeed:'분신 돌진 속도',maskDashEveryMs:'분신 돌진 주기 ms',
@@ -311,7 +311,7 @@ export default function EnemyLab({devTools=FEEDBACK_ENABLED}={}){
               me.speed.x+=(c.dvx||0)/30;me.speed.y+=(c.dvy||0)/30;
             }
             if(scene.damageTaken>0){
-              addEffect('hurt',{...me.pos,id:me.id},`−${scene.damageTaken}`,at);
+              addEffect('hurt',{...me.pos,id:me.id,noImpact:!!scene.bleedOnly},`−${scene.damageTaken}`,at);
               me.hp-=scene.damageTaken;
               if(me.hp<=0)me.hp=me.hpmax;
             }

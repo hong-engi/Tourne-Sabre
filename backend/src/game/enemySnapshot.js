@@ -13,11 +13,12 @@ const SERVER_ONLY=new Set(['fieldEventId','stuckAt','detourUntil','detourDir','d
   'regrowAt','chainTurn','swapPending','orbTurn','brewing','brewDamage','planted','exposedUntil','exposeUntil','seen','revenge','combo','critHits','breakAt','igniteBurstAt','wallPush','needleHits','lastBy','lastByAt','phSeen','openAt','preemptAt','healRef','shotBurstAt','isolate','bang','bangSkip','lootStage','preyBy','emberGen','collideAt','shooter','summonerId','sparkAt','featherAt','pyroHeat','solarPillarAt','dominatedUntil','domHits','domStunCd',
   'gliding','attach','clawing','runEndX','runEndY','running','invulnUntil','volleyAngle','linkHealAt','dashA','slideVx','slideVy','slideUntil','slideDmg','slideAttack','hitIds','roleCheckAt','maskInit','maskRingA','maskSlot','pendingStake','burstLeft','burstAt','slamStart','participants','dashToX','dashToY','punched','compound','revHit','lightAt','arenaSized','sweptUntil','sweptBy','hookedUntil','thiefAt','sawAt','rpsStunAt','commandMarkUntil','commandMarkBy','titanStunCd','demoStunCd','windKnock','infightUntil','infightBy','infightHitAt','bladeDanceAt','bladeDanceUntil',
   'eggPoints','seedHeading','seedVolleyAt','eggDropAt','stakePoints','slamPoint','roleSwapAt','coreUntil','dashEndAt','guardDisabledUntil','maskDashTargets','maskDashAt','maskDashWarnUntil','maskDashUntil','maskSwapSince','maskSwapRoll','maskSwapLowHp','maskSwapUntil',
-  'decoyExpireAt','bellExpireAt','blastPoints','drumPoints','patternFireAt','dropPoints','sutureReady','frostTrailAt',
+  'decoyExpireAt','bellExpireAt','blastPoints','drumPoints','patternFireAt','catchSpin','catchWarnAt','spinReadyAt','throwReadyAt','dropPoints','sutureReady','frostTrailAt',
   'gravStage','gravAt','gravBlastAt','gravX','gravY',
   'sutureDamage','sutureHits','featherSecondWarnAt','featherIndices','secondNoteAngle','turretWarnAt','enragePattern',
   'forgeAct','forgeCd','forgeLast','beamHazard','beamSecond','beamLocked','lockLeft','chargeLeft','chargeSecond','chargeV','chargeStep','chargeHazard','chargePrevX','chargePrevY','trailLeft','ventHazards','purgeSweep','shotAngle',
-  'scrapWindupAt','isSplit','shotPlans','bankHitId','bankAngle','bankObsId','bankObsAt','splitStreak']);
+  'scrapWindupAt','isSplit','shotPlans','bankHitId','bankAngle','bankObsId','bankObsAt','splitStreak',
+  'bellBeats','houndAccelTime','sabreBlades','pulseUntil']);
 // Two decimals are plenty on screen and halve the size of every float.
 const wire=v=>typeof v==='number'&&!Number.isInteger(v)?Math.round(v*100)/100:v;
 const wireMotion=new WeakMap();
@@ -195,6 +196,7 @@ function install(EnemyArena, ctx) {
       if (e.type==='shroom'&&e.tpAt&&now-e.tpAt<450) {
         row.tpFromX=wire(e.tpFromX);row.tpFromY=wire(e.tpFromY);row.tpProgress=wire((now-e.tpAt)/450);
       }
+      if (e.type==='stake'&&e.pulseUntil>now) row.pulsing=1;
       return row;
     });},
     fieldEventSnapshot(now){
@@ -206,12 +208,12 @@ function install(EnemyArena, ctx) {
     },
     state(now) {
       return {enemies:this.snapshot(now),
-        projectiles:this.projectiles.map(({id,owner,x,y,vx,vy,r,kind,sourceType,sourceId,slow,sizeScale,red,swattable,spinAngle,turnStart,turnAim,turnMs,vfx,aug})=>({id,owner,...(vfx?{vfx}:{}),...(aug==='recycleShot'?{art:aug}:{}),x:wire(x),y:wire(y),vx:wire(vx*(slow||1)),vy:wire(vy*(slow||1)),r,spinAngle,...(turnStart!=null?{turnAim:Math.round(turnAim*1000)/1000,turnT:Math.round(now-turnStart),turnMs}:{}),...(sizeScale?{sizeScale}:{}),...(red?{red:true}:{}),...(owner==='enemy'&&swattable?{swattable:true}:{}),
+        projectiles:this.projectiles.map(({id,owner,x,y,vx,vy,r,kind,sourceType,sourceId,slow,sizeScale,red,swattable,spinAngle,spinMs,turnStart,turnAim,turnMs,vfx,aug,scar,carveAt,returnStart})=>({id,owner,...(vfx?{vfx}:{}),...(aug==='recycleShot'?{art:aug}:{}),x:wire(x),y:wire(y),vx:wire(vx*(slow||1)),vy:wire(vy*(slow||1)),r,spinAngle,...(spinMs?{spinMs:Math.round(spinMs)}:{}),...(turnStart!=null?{turnAim:Math.round(turnAim*1000)/1000,turnT:Math.round(now-turnStart),turnMs}:{}),...(kind==='clockhand'&&scar&&now>=carveAt?{carveT:Math.round(now-carveAt),carveMs:Math.round(returnStart!=null?returnStart-carveAt:scar.arc*spinMs)}:{}),...(sizeScale?{sizeScale}:{}),...(red?{red:true}:{}),...(owner==='enemy'&&swattable?{swattable:true}:{}),
           kind:kind||(sourceType==='spitter:shot'?'spit':undefined),...(kind==='sabreWave'&&sourceType?{sourceType}:{}),...(owner==='player'&&sourceId!=null?{by:String(sourceId)}:{})})),
         // Hazard timing is relative (ms from now) so clients need no clock sync.
-        hazards:this.hazards.map(h=>compactObj({id:h.id,kind:h.kind,x:h.x,y:h.y,r:h.r,angle:h.angle,length:h.length,width:h.width,spread:h.spread,
-          from:h.from,to:h.to,band:h.band,sizeScale:h.sizeScale,gapAngle:h.gapAngle,gapSize:h.gapSize,gapCount:h.gapCount>1?h.gapCount:undefined,showIn:h.showAt>now?Math.round(h.showAt-now):undefined,armIn:Math.round(h.armAt-now),left:Math.round(h.until-now),total:Math.round(h.armAt-h.born),fx:h.fx,vfx:h.vfx,trail:h.trail,
-          harmful:h.damage>0||!!h.statusOnly||!!h.telegraph&&!h.rest,rest:h.rest,bar:!!h.bar,arrow:!!h.arrow,roundEnds:h.roundEnds||undefined,sweep:!!h.sweep,sweepReverse:h.sweepReverse||undefined,redSabre:h.redSabre||undefined,bladeArt:h.bladeArt||(h.redSabre?h.sourceType:undefined),bomb:!!h.bomb,flask:h.flask||undefined,growMs:h.growMs||undefined,blast:!!h.blast,fromX:h.fromX,fromY:h.fromY,effect:h.effect,force:h.force,onePush:h.onePush,art:h.art,order:h.order,style:h.style??(h.fire?'fire':h.poison?'poison':h.frost?'frost':h.wind?'wind':h.trap?'trap':h.echo?'echo':h.chain?'chain':h.marker?'marker':null)})),
+        hazards:this.hazards.map(h=>compactObj({id:h.id,anchorId:h.followActive?h.sourceId:undefined,kind:h.kind,x:h.x,y:h.y,r:h.r,angle:h.angle,length:h.length,width:h.width,spread:h.spread,
+          from:h.from,to:h.to,growFrom:h.growFrom,band:h.band,sizeScale:h.sizeScale,gapAngle:h.gapAngle,gapSize:h.gapSize,gapCount:h.gapCount>1?h.gapCount:undefined,showIn:h.showAt>now?Math.round(h.showAt-now):undefined,armIn:Math.round(h.armAt-now),left:Math.round(h.until-now),total:Math.round(h.armAt-h.born),fx:h.fx,vfx:h.vfx,trail:h.trail,
+          harmful:h.damage>0||!!h.statusOnly||!!h.telegraph&&!h.rest,rest:h.rest,bar:!!h.bar,arrow:!!h.arrow,roundEnds:h.roundEnds||undefined,sweep:!!h.sweep,sweepReverse:h.sweepReverse||undefined,redSabre:h.redSabre||undefined,bladeArt:h.bladeArt||(h.redSabre?h.sourceType:undefined),bomb:!!h.bomb,flask:h.flask||undefined,growMs:h.growMs||undefined,blast:!!h.blast,fromX:h.fromX,fromY:h.fromY,effect:h.effect,force:h.force,onePush:h.onePush,bounceWall:h.bounceWall||undefined,art:h.art,order:h.order,style:h.style??(h.fire?'fire':h.poison?'poison':h.frost?'frost':h.wind?'wind':h.trap?'trap':h.echo?'echo':h.chain?'chain':h.marker?'marker':null)})),
         blasts:this.blasts.map(({id,x,y,r,kind,art})=>compactObj({id,x,y,r,kind,art})),threat:this.threatPreview(now),
         // Player skill areas, drawn in the owner's colours (timing relative).
         tamedVariants:this.tamedVariantRows(now),

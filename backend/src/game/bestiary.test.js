@@ -203,6 +203,14 @@ test('a balloon shield absorbs a hit without also damaging its owner',()=>{
   a.damageEnemy(owner,10,p._id,{},1050);
   assert.equal(owner.hp,owner.hpmax);
   assert.equal(activeParts().length,before-1);
+  assert.equal(owner.invulnUntil,1350);
+  // Popping a balloon grants 0.3s invulnerability so follow-up hits do not chain-pop balloons.
+  a.damageEnemy(owner,10,p._id,{},1349);
+  assert.equal(owner.hp,owner.hpmax);
+  assert.equal(activeParts().length,before-1);
+  a.damageEnemy(owner,10,p._id,{},1350);
+  assert.equal(owner.hp,owner.hpmax);
+  assert.equal(activeParts().length,before-2);
 });
 
 test('a decoy mirrors its owner’s health without taking independent damage',()=>{
@@ -344,19 +352,23 @@ test('a guarded valve knight only takes sword damage from the open side',()=>{
   assert.ok(onDamage(a,knight,10,{nx:-1,ny:0},1000)>0);
 });
 
-test('clockhand swings 60/90/120 alternating fans while turning head and attack, then throws a growing boomerang that leaves a scar before returning',()=>{
+test('clockhand swings 60/90/120 alternating fans while turning head and attack, then throws a growing boomerang that leaves two arc scars before returning',()=>{
   const a=quiet(),p=player(),e=a.spawn(p,'clockhand',1000,{x:150,y:0}),seen=new Map();
   let maxScale=1,sawShot=false,sawScar=false,returned=false;
   const dg=(x,y)=>Math.atan2(Math.sin(x-y),Math.cos(x-y))*180/Math.PI;
-  for (let now=1050;now<=6000;now+=25) {
+  for (let now=1050;now<=9000;now+=25) {
     a.step([p],now);
     for (const h of a.hazards) {
-      if (h.sourceId===e.id&&h.bladeArt==='clockhand') {
-        if (!seen.has(h.id)) seen.set(h.id,{startAngle:h.angle,lastAngle:h.angle,spread:h.spread,sweepReverse:!!h.sweepReverse,warn:h.armAt-now});
-        else seen.get(h.id).lastAngle=h.angle;
-        if (now>=h.armAt&&now<=h.until) assert.ok(Math.abs(dg(h.angle,e.facing))<0.01,'attack rotates with clockhand head');
+      if (h.sourceId===e.id&&h.bladeArt==='clockhand'&&h.damage>0) {
+        if (!seen.has(h.id)) seen.set(h.id,{angle:h.angle,faces:[],spread:h.spread,length:h.length,sweepReverse:!!h.sweepReverse,warn:h.armAt-now});
+        if (now>=h.armAt&&now<=h.until) seen.get(h.id).faces.push(e.facing);
       }
-      if (h.sourceId===e.id&&h.art==='clockScar'&&h.kind==='circle') sawScar=true;
+      if (h.sourceId===e.id&&h.art==='clockScar') {
+        assert.ok(sawShot,'swings leave no scar');
+        assert.equal(h.kind,'ring');
+        assert.equal(h.gapCount,2);
+        sawScar=true;
+      }
     }
     const shot=a.projectiles.find(s=>s.kind==='clockhand'&&s.sourceId===e.id);
     if (shot) {
@@ -370,13 +382,29 @@ test('clockhand swings 60/90/120 alternating fans while turning head and attack,
   const fans=[...seen.values()];
   assert.equal(fans.length,3);
   assert.deepEqual(fans.map(f=>Math.round(f.spread*180/Math.PI)),[60,90,120]);
+  assert.ok(fans[0].length<fans[1].length&&fans[1].length<fans[2].length,'each swing reaches farther');
   assert.deepEqual(fans.map(f=>f.sweepReverse),[false,true,false]);
   assert.ok(fans.every(f=>f.warn>=300));
-  assert.ok(dg(fans[0].lastAngle,fans[0].startAngle)>20,'first swing turns head clockwise');
-  assert.ok(dg(fans[1].lastAngle,fans[1].startAngle)<-20,'second swing turns head counter-clockwise');
-  assert.ok(dg(fans[2].lastAngle,fans[2].startAngle)>20,'third swing turns head clockwise');
+  const edge=(f,side)=>f.angle+(f.sweepReverse?-1:1)*side*f.spread/2;
+  for (let k=1;k<3;k++) assert.ok(Math.abs(dg(edge(fans[k],-1),edge(fans[k-1],1)))<.01,'each swing starts where the last one ended');
+  const turned=fans.map(f=>dg(f.faces[f.faces.length-1],f.faces[0]));
+  assert.ok(turned[0]>10&&turned[1]<-10&&turned[2]>10,'head turns with each swing');
   assert.ok(sawShot,'throws hour hand after 3 swings');
-  assert.ok(maxScale>1.5,'boomerang grows as it flies out');
+  assert.ok(maxScale>1.15,'boomerang grows as it flies out');
   assert.ok(sawScar,'leaves a scar before returning');
   assert.ok(returned,'boomerang returns to clockhand');
+});
+
+test('killing the clockhand while its thrown hand carves leaves the scar unfinished',()=>{
+  const a=quiet(),p=player(),e=a.spawn(p,'clockhand',1000,{x:150,y:0});
+  let now=1050,mark;
+  for (;now<=9000&&!mark;now+=25) {a.step([p],now);mark=a.hazards.find(h=>h.sourceId===e.id&&h.art==='clockScar');}
+  assert.ok(mark,'starts carving');
+  const gap=mark.gapSize;
+  assert.ok(gap>72*Math.PI/180+.1,'arcs are not complete yet');
+  e.hp=0;
+  for (const end=now+400;now<end;now+=25) a.step([p],now);
+  assert.ok(a.hazards.includes(mark),'the cut part stays');
+  assert.equal(mark.gapSize,gap);
+  assert.ok(!a.projectiles.some(s=>s.kind==='clockhand'&&s.until>now),'the thrown hand is gone');
 });

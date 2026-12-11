@@ -30,43 +30,44 @@ function createEliteAI(helpers){
     return len>20?Math.atan2(v.y,v.x):e.facing;
   };
   return {
-    // Sabre sentinel: plants 3 breakable sabre blades around the player, then warps along them in sequence.
+    // Sabre sentinel: plunges 3 sabre blades around the player, then warps along them in sequence picking each up.
     sabreSentinel(A,e,c){
       const now=c.now;
       if(e.phase==='plant'&&now>=e.phaseUntil){
-        const blades=[];
-        for(const pt of e.sabrePts||[]){
-          const b=A.spawnPart(e,'sabreBlade',{x:pt.x,y:pt.y},now);
-          if(b)blades.push(b);
-        }
-        if(blades.length>=2){
+        const pts=e.sabrePts||[];
+        if(pts.length>=2){
           const firstArm=now+650;
-          for(let i=0;i<blades.length-1;i++){
-            const a=blades[i],b=blades[i+1],dx=b.x-a.x,dy=b.y-a.y,arm=firstArm+i*400;
+          phase(e,'slash',650+(pts.length-1)*400+180,now);
+          e.sabreBlades=pts.map(pt=>({
+            x:pt.x,y:pt.y,
+            marker:A.addHazard(e,{kind:'circle',x:pt.x,y:pt.y,r:22,armAt:now,until:e.phaseUntil,damage:0,art:'sabrePlanted'})
+          }));
+          for(let i=0;i<pts.length-1;i++){
+            const a=pts[i],b=pts[i+1],dx=b.x-a.x,dy=b.y-a.y,arm=firstArm+i*400;
             A.addHazard(e,{kind:'line',x:a.x,y:a.y,angle:Math.atan2(dy,dx),length:Math.hypot(dx,dy),width:44,
-              armAt:arm,until:arm+180,damage:dmg(A,e,18,now),sabreBladeIds:[a.id,b.id]});
+              armAt:arm,until:arm+180,damage:dmg(A,e,18,now)});
           }
-          e.sabreIds=blades.map(b=>b.id);
           e.sabreStep=0;e.sabreWarpAt=firstArm;
-          phase(e,'slash',650+(blades.length-1)*400+180,now);
         }else{
-          for(const b of blades){b.hp=0;b.silent=true;}
           phase(e,'recover',850,now);
         }
         return;
       }
       if(e.phase==='slash'){
         if(e.sabreWarpAt&&now>=e.sabreWarpAt){
-          const ids=e.sabreIds||[],idx=e.sabreStep||0;
-          const b1=A.byId(ids[idx]),b2=A.byId(ids[idx+1]);
-          if(b1&&b1.hp>0&&b2&&b2.hp>0){
+          const blades=e.sabreBlades||[],idx=e.sabreStep||0;
+          const b1=blades[idx],b2=blades[idx+1];
+          if(b1&&b2){
             e.x=b2.x;e.y=b2.y;e.warp=(e.warp||0)+1;e.bodyActionAt=now;
+            if(b1.marker)b1.marker.until=now;
+            if(b2.marker)b2.marker.until=now;
           }
           e.sabreStep=idx+1;
-          e.sabreWarpAt=e.sabreStep<ids.length-1?now+400:0;
+          e.sabreWarpAt=e.sabreStep<blades.length-1?now+400:0;
         }
         if(now>=e.phaseUntil){
-          for(const b of A.enemies)if(b.parentId===e.id&&b.type==='sabreBlade'){b.hp=0;b.silent=true;}
+          for(const b of e.sabreBlades||[])if(b.marker)b.marker.until=now;
+          e.sabreBlades=null;
           phase(e,'recover',850,now);
         }
         stop(e);return;
@@ -79,7 +80,7 @@ function createEliteAI(helpers){
           const a=baseA+i*TAU/3,rad=180+A.random()*60;
           const px=clamp(e.lockX+Math.cos(a)*rad,-lim,lim),py=clamp(e.lockY+Math.sin(a)*rad,-lim,lim);
           pts.push({x:px,y:py});
-          A.addHazard(e,{kind:'circle',x:px,y:py,r:36,armAt:now+500,until:now+640,damage:dmg(A,e,10,now)});
+          A.addHazard(e,{kind:'circle',x:px,y:py,r:68,armAt:now+500,until:now+640,damage:dmg(A,e,16,now),art:'sabrePlant'});
         }
         e.sabrePts=pts;
       }

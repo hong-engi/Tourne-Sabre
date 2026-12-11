@@ -3,11 +3,17 @@ const {orientedBoxTouchesBox}=require('./arenaGeometry');
 
 // CommonJS shared with the backend: no array destructuring, spread or for-of,
 // or the production build injects ESM helpers and module.exports throws (blank page).
+// The clockhand's hand: its reach before the first swing and at the end of each of the three swings, then the thrown hand at scale 1. The thrown size and its
+// distance from the body centre (hold) equal the blade drawn in the third swing (reach 270 from body radius 50).
+const CLOCKHAND={start:140,lengths:[180,225,270],width:44,length:262,hold:151};
 const hitRects={};
 Object.keys(bounds).forEach(type=>{
   const {rectangles,handle}=bounds[type];
   hitRects[type]=rectangles.concat(handle||[]);
 });
+
+// The blade dancer's sword, thrown or circling the body. The spin hits only the ring this sword passes through.
+const BLADEDANCER_SWORD_LENGTH=40;
 
 function weaponSpriteWidth(type,width,length) {
   const size=bounds[type].size;
@@ -30,13 +36,34 @@ function bladeHazardType(hazard) {
   return Object.prototype.hasOwnProperty.call(bounds,type)?type:null;
 }
 
+// No weapon swings at a constant speed: it starts slow, whips through the middle at 1.8 times its average speed and
+// slows down again. It keeps 20% at both ends, so a chained swing does not stop dead where it turns back.
+const SWING_SNAP=.8;
+function swingEase(t) {
+  return t-SWING_SNAP*Math.sin(Math.PI*2*t)/(Math.PI*2);
+}
+function swingSpeed(t) {
+  return 1-SWING_SNAP*Math.cos(Math.PI*2*t);
+}
+// Share of the arc a sweeping cone has covered at time share t. The hit check and the drawing both use it.
+// The clockhand's turn before its throw (no sweep, no growFrom) and full circles without a blade keep turning evenly.
+function swingsWeapon(hazard) {
+  return hazard.kind==='cone'&&!!(hazard.growFrom||hazard.redSabre||(hazard.sweep&&hazard.spread<Math.PI*2-.02));
+}
+function sweepShare(hazard,t) {
+  return swingsWeapon(hazard)?swingEase(t):t;
+}
+
+// A cone with `growFrom` swings a blade that grows from that reach to its full length.
 function hazardBladePose(hazard,progress) {
-  const {x,y,angle,length,width,spread,sweepReverse,from}=hazard;
+  progress=sweepShare(hazard,progress);
+  const {x,y,angle,width,spread,sweepReverse,from,growFrom}=hazard;
+  const length=growFrom?growFrom+(hazard.length-growFrom)*progress:hazard.length;
   const type=bladeHazardType(hazard),scale=hazard.sizeScale||1;
   if (hazard.kind==='cone') {
     const heading=angle-spread/2+spread*(sweepReverse?1-progress:progress);
-    let bladeLength=length*.8,tipOffset=0;
-    if (from!=null&&from<length) {
+    let bladeLength=type==='bladedancer'?BLADEDANCER_SWORD_LENGTH*scale:length*.8,tipOffset=0;
+    if (type!=='bladedancer'&&from!=null&&from<length) {
       const art=bounds[type],tipRow=art.rectangles[0][1],endRow=art.rectangles[art.rectangles.length-1][3];
       const rowScale=(length-from)/(endRow-tipRow);
       bladeLength=art.size[1]*rowScale;
@@ -68,9 +95,9 @@ function shotBladePose(shot,spinAngle=shot.spinAngle||0) {
     return {type,x:shot.x,y:shot.y,heading:heading+spinAngle,width:size,length:size,radius:0};
   }
   if (type==='clockhand') {
-    return {type,x:shot.x,y:shot.y,heading:spinAngle,width:24*scale,length:96*scale,radius:0};
+    return {type,x:shot.x,y:shot.y,heading:spinAngle,width:CLOCKHAND.width*scale,length:CLOCKHAND.length*scale,radius:0};
   }
-  return {type,x:shot.x,y:shot.y,heading,width:48*scale,length:124*scale,radius:0};
+  return {type,x:shot.x,y:shot.y,heading,width:48*scale,length:(type==='bladedancer'?BLADEDANCER_SWORD_LENGTH:124)*scale,radius:0};
 }
 
 function bladeTouches(pose,x,y,r,travel=0) {
@@ -128,4 +155,4 @@ function bladeTouchesSword(pose,weapon) {
   return false;
 }
 
-module.exports={weaponSpriteWidth,localBladeRects,orbitalBladePose,bladeHazardType,hazardBladePose,bladeShotType,shotBladePose,bladeTouches,bladeTouchesBox,bladeTouchesSword};
+module.exports={CLOCKHAND,SWING_SNAP,swingEase,swingSpeed,swingsWeapon,sweepShare,BLADEDANCER_SWORD_LENGTH,weaponSpriteWidth,localBladeRects,orbitalBladePose,bladeHazardType,hazardBladePose,bladeShotType,shotBladePose,bladeTouches,bladeTouchesBox,bladeTouchesSword};

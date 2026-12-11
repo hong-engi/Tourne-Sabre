@@ -57,6 +57,7 @@ function playerRecord(p, debuffs) {
     shield: p.shield,
     shieldUntil: p.shieldUntil,
     shieldBreakAt: p.shieldBreakAt,
+    impactHurtSeq: p.impactHurtSeq || 0,
     reviveUsed: p.reviveUsed,
     tutorial: !!p.tutorial,
     tutorialFinished: !!p.tutorialFinished,
@@ -107,7 +108,7 @@ function playerRecord(p, debuffs) {
   };
 }
 
-function damageSync(id, amount, now = Date.now(), brinkUntil = 0) {
+function damageSync(id, amount, now = Date.now(), brinkUntil = 0, source = '') {
   const p = playerdb.get(id);
   // 로비 배경 영웅은 체력이 줄지 않는다.
   if (!p || p.lobby || isStealthed(p, now)) return undefined;
@@ -119,6 +120,9 @@ function damageSync(id, amount, now = Date.now(), brinkUntil = 0) {
     reviveUsed: !!p.reviveUsed,
   };
   Object.assign(p, change);
+  if (p.hp < before.hp && !(source && String(source).endsWith(':bleed'))) {
+    p.impactHurtSeq = (p.impactHurtSeq || 0) + 1;
+  }
   if (change.lastStandTriggeredAt && p.meta && p.meta.enabled) {
     p.metaCritBuffUntil = now + (p.meta.lastStandCritBuffMs || 0);
   }

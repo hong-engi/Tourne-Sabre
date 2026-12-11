@@ -10,7 +10,7 @@ import {
 } from './drawSprites';
 const {effectFrame}=require('./effectAnimation');
 const {weaponSpriteWidth,localBladeRects,shotBladePose}=require('./enemyWeaponGeometry');
-const {frameFor:enemyMotionFrame,sheetKey:enemyMotionSheet}=require('./enemyMotion');
+const {frameFor:enemyMotionFrame,sheetKey:enemyMotionSheet,walkHeading}=require('./enemyMotion');
 
 // Colour of a shot the player sent back (반사): its owner's colour.
 function shotTint(shot,me){
@@ -203,6 +203,11 @@ const SPRITE_SIZE={
 // clockhand art is 48x64 and its body (hand excluded) spans rows 3-39, centred on row 21 instead of 32.
 // Dropping the sprite by 11/32 of its half height puts the body centre on the hitbox centre; the body is centred in x.
 const CLOCKHAND_BODY_DROP=11/32;
+// pendulum art is 48x64 and its body (axe excluded) spans rows 26-61, centred on row 43.5 instead of 32.
+const PENDULUM_BODY_LIFT=11.5/32;
+// The 6-frame pendulum sheets draw the same body larger and centred: 52px tall walking, and a 22px
+// shield sweeping against 17px in the one-frame art. These bring both back to the one-frame body size.
+const PENDULUM_SHEET_SCALE={'enemy-sheet:pendulumWalk':35/52,'enemy-sheet:pendulumAxeSweep':17/22};
 function enemySpriteExtent(art,r){
   const size=SPRITE_SIZE[art];
   return size?r*size[1]/size[0]:r*(SPRITE_SCALE[art]||1);
@@ -257,18 +262,35 @@ function drawPoisonFlaskBurst(ctx,t,r) {
   }
   ctx.restore();
 }
+// Both ends of the clock hand burn while they cut the scar arcs (871-clockhand-carve-flame, tail up for a tip along +x).
+// Frames 0-2 grow over the cut, frames 3-4 die out after it. The hand spins clockwise, so the tail trails behind the tip with no flip.
+const CARVE_FLAME_SIZE=56,CARVE_FADE_MS=140;
+function drawClockCarve(ctx,shot,blade,elapsed,reduced) {
+  if(shot.carveT==null)return;
+  const t=shot.carveT+elapsed,carveMs=Math.max(1,shot.carveMs||0),fade=t-carveMs;
+  if(fade>=CARVE_FADE_MS)return;
+  const frame=reduced?2:fade<0?Math.min(2,Math.floor(t/carveMs*3)):3+Math.min(1,Math.floor(fade/CARVE_FADE_MS*2));
+  // The middle of the 16 px scar band, which ends at the tip.
+  const radius=blade.length/2-8;
+  for(let end=0;end<2;end++){
+    ctx.save();ctx.rotate(blade.heading+end*Math.PI);
+    paintProcessedEffect(ctx,'clockCarveFlame',radius,0,CARVE_FLAME_SIZE,0,{frame});
+    ctx.restore();
+  }
+}
 function drawProjectile(ctx,shot,x,y,time,reduced,halo,tint,{variantTime,showBladeHitboxes}={}) {
   const spinElapsed=shot.st==null||shot.frozen?0:Math.max(0,time-shot.st);
   if(Number.isFinite(shot.turnAim)){
     const t=Math.min(1,((shot.turnT||0)+Math.max(0,time-(shot.st??time)))/(shot.turnMs||450));
     shot={...shot,turnSpin:3*Math.PI*t*t*(3-2*t)};
   }
-  const blade=shotBladePose(shot,(shot.spinAngle||0)+spinElapsed/80);
+  const blade=shotBladePose(shot,(shot.spinAngle||0)+spinElapsed/(shot.spinMs||80));
   const direction=(blade?.heading??Math.atan2(shot.vy||0,shot.vx||0))+Math.PI/2;
   const reach=Math.max((shot.r||8)*5,shot.kind==='spear'?85*(shot.sizeScale||1):0,(blade?.length||0)*1.4)+12;
   paintPixelEffect(ctx,x,y,reach,pixels=>{
     if(shot.vfx&&variantTime!=null)drawShotVariantFx(pixels,shot,0,0,variantTime,reduced);
     paintProjectile(pixels,shot,0,0,time,reduced,halo,tint,blade,direction);
+    if(blade&&shot.kind==='clockhand')drawClockCarve(pixels,shot,blade,spinElapsed,reduced);
   });
   if(blade&&showBladeHitboxes){
     ctx.save();ctx.translate(x,y);ctx.rotate(direction);
@@ -370,10 +392,36 @@ function enemyWalkFrame(e,spec,time,offset,reduced){
   if(reduced||Math.hypot(e.vx||0,e.vy||0)<=ENEMY_WALK_MIN_SPEED)return 0;
   return Math.floor((time+offset)/ENEMY_WALK_FRAME_MS)%spec.frames;
 }
+const NO_FLIP_UPRIGHT=new Set(['balloonPart','bannerFlag','forgeTurret','rootlet','chick']);
+const uprightFaceLeft=new Map();
+function uprightFacingLeft(e){
+  const id=e.id;
+  let left=id!=null?uprightFaceLeft.get(id):undefined;
+  const acting=e.phase&&e.phase!=='hunt';
+  if(acting){
+    if(Number.isFinite(e.aimX)&&Math.abs(e.aimX)>.05)left=e.aimX<0;
+    else if(Math.abs(e.vx||0)>8)left=e.vx<0;
+    else if(Number.isFinite(e.facing))left=Math.cos(e.facing)<0;
+  }else{
+    if(Math.abs(e.vx||0)>6)left=e.vx<0;
+    else if(left===undefined&&Number.isFinite(e.aimX)&&Math.abs(e.aimX)>.05)left=e.aimX<0;
+    else if(left===undefined&&Number.isFinite(e.facing))left=Math.cos(e.facing)<0;
+  }
+  const result=Boolean(left);
+  if(id!=null){
+    if(uprightFaceLeft.size>512)uprightFaceLeft.clear();
+    uprightFaceLeft.set(id,result);
+  }
+  return result;
+}
+function shouldFlipUpright(e){
+  if(!UPRIGHT_ENEMIES.has(e.type)||NO_FLIP_UPRIGHT.has(e.type))return false;
+  if(e.type==='clockhand'&&(e.phase==='windup'||e.phase==='active'))return false;
+  return uprightFacingLeft(e);
+}
 function enemySheetPose(e,art,time,reduced,statusTime){
   let selected=enemyMotionSheet(e,art,statusTime);
   if(art==='rootcrown'&&e.armor>1)selected='rootcrownExposed';
-  if(e.phase==='active'&&(art==='pendulum'||art==='clockhand'))selected=`${art}Attack`;
   let key=`enemy-sheet:${selected}`,spec=enemySheetArt[selected];
   if(selected!==art&&!sprites[key]?.naturalWidth){
     selected=art;key=`enemy-sheet:${art}`;spec=enemySheetArt[art];
@@ -423,7 +471,8 @@ function enemySheetPose(e,art,time,reduced,statusTime){
     frame=enemyWalkFrame(e,spec,time,offset,reduced);
   }
   const pose={key,frame:Math.max(0,Math.min(spec.frames-1,frame)),frames:spec.frames};
-  if(spec.sideways)pose.flip=(Number.isFinite(e.aimX)?e.aimX:Math.cos(e.facing||0))<0;
+  if(spec.followMove)pose.flip=walkHeading(e).left;
+  else if(shouldFlipUpright(e))pose.flip=true;
   return pose;
 }
 // 변칙 개체 (server `variant`): a sprite tint plus particles drawn on the body,
@@ -826,10 +875,10 @@ export {
   HAZARD_TINT, ELEMENT_TINT,
   drawPoisonBubble, drawShotVariantFx, WEAPON_VARIANT_GLOW, SHOT_ELEMENT_PALETTE,
   withProjectilePalette, withWeaponVariant, variantWeaponPainter, drawWeaponVariantFx,
-  SHOT_COLORS, SPRITE_SCALE, SPRITE_SIZE, CLOCKHAND_BODY_DROP, enemySpriteExtent,
+  SHOT_COLORS, SPRITE_SCALE, SPRITE_SIZE, CLOCKHAND_BODY_DROP, PENDULUM_BODY_LIFT, PENDULUM_SHEET_SCALE, enemySpriteExtent,
   FACED, UPRIGHT_ENEMIES, drawOrder, PROJECTILE_ART,
   drawPoisonFlask, drawPoisonFlaskBurst, drawProjectile, paintProjectile,
-  enemyPose, enemyArtKey, SICKLER_HANDS, WALK_STEPS, enemyWalkFrame, enemySheetPose,
+  enemyPose, enemyArtKey, SICKLER_HANDS, WALK_STEPS, enemyWalkFrame, enemySheetPose, shouldFlipUpright,
   VARIANT_FILTER, DRUM_COLORS, spitterTint, chargedSpitterFilter,
   enemyFragmentPalette, spriteFragmentPalette, variantSeed, variantShard,
   drawRiftPortal, drawVariantBack, drawSplitSeam, drawSplitHalves, drawSwiftGhosts,

@@ -461,7 +461,7 @@ function drawHitContacts(ctx,camera,width,height,time,reduced,foreground,player)
   for(const fx of drawState.effects){
     const elapsed=Math.max(0,time-fx.born);
     if(elapsed>=BLADE_CONTACT_MS)continue;
-    if(fx.type==='hurt'||(fx.bladeContact&&(fx.type==='targetHit'||fx.type==='shield'||((fx.type==='impact'||fx.type==='kill')&&fx.damage>0)))){
+    if((fx.type==='hurt'&&!fx.noImpact)||(fx.bladeContact&&(fx.type==='targetHit'||fx.type==='shield'||((fx.type==='impact'||fx.type==='kill')&&fx.damage>0)))){
       drawHitContact(ctx,fx,camera,width,height,elapsed,reduced,foreground,player);
     }
   }

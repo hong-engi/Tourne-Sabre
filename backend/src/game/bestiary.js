@@ -7,6 +7,7 @@ const TAU=Math.PI*2;
 const DEG=Math.PI/180;
 const worldLimit=require('../../../frontend/src/gameRules').worldLimit;
 const {enemyTouchesPlayer,firstCircleHit}=require('../../../frontend/src/arenaGeometry');
+const {CLOCKHAND,BLADEDANCER_SWORD_LENGTH,swingEase}=require('../../../frontend/src/enemyWeaponGeometry');
 const {ELITE_SPECS,createEliteAI}=require('./bossElites');
 const {createLateBossCombat,followLateBossPart,interruptSuture,onLateBossPartKilled}=require('./lateBossCombat');
 // Usable half-width of this arena's square, `pad` units inside the wall.
@@ -21,7 +22,7 @@ const CLOCK_SWINGS=new WeakMap();
 // unlock: first PvP threat level at which a normal type joins the spawn pool.
 const SPECS={
   // Swordsaint
-  lancer:    {r:20,hp:34,speed:55,xp:26,contact:9, unlock:3},
+  lancer:    {r:16,hp:34,speed:55,xp:26,contact:9, unlock:3},
   sickler:   {r:19,hp:32,speed:70,xp:26,contact:8, unlock:4},
   pendulum:  {r:45,hp:36,speed:300,xp:27,contact:10,unlock:3,mass:1.3},
   clockhand: {r:50,hp:50,speed:64,xp:26,contact:9, unlock:4},
@@ -38,7 +39,7 @@ const SPECS={
   // Gatekeeper
   shellback: {r:26,hp:41,speed:85,xp:31,contact:12,unlock:16,mass:1.6},
   banner:    {r:18,hp:26,speed:65,xp:20,contact:6, unlock:17},
-  magnet:    {r:70,hp:64,speed:30,xp:38,contact:14,unlock:18,mass:2.4},
+  magnet:    {r:50,hp:64,speed:30,xp:38,contact:14,unlock:18,mass:2.4},
   skeleton:  {r:40,hp:41,speed:68,xp:30,contact:12,unlock:19},
   // Maestro
   bell:      {r:40,hp:44,speed:30,xp:31,contact:10,unlock:21,mass:2},
@@ -62,7 +63,7 @@ const SPECS={
   warden:    {r:34,hp:180,speed:68,xp:45,contact:16,tier:'elite',mass:3},
   duelist:   {r:32,hp:360,speed:60,xp:48,contact:12,tier:'elite'},
   alchemist: {r:24,hp:110,speed:45,xp:45,contact:10,tier:'elite'},
-  bladedancer:{r:40,hp:330,speed:70,xp:45,contact:10,tier:'elite'},
+  bladedancer:{r:50,hp:330,speed:70,xp:45,contact:10,tier:'elite'},
   smith:     {r:40,hp:140,speed:50,xp:45,contact:12,tier:'elite',mass:2},
   scrapper:  {r:40,hp:135,speed:56,xp:45,contact:10,tier:'elite'},
   gardener:  {r:30,hp:100,speed:45,xp:42,contact:8, tier:'elite'},
@@ -149,7 +150,6 @@ const SHROOM_PATCH={range:460,r:125,lastMs:7000,leadS:.8,scatterMin:40,scatterMa
 // Lingering ground marks per theme, so circling the same loop gets blocked over time.
 const GROUND={
   pendulumScar:{r:145,band:42,lastMs:4200,tick:3,slow:.55,cap:2},
-  clockScar:{r:200,band:28,lastMs:3500,tick:3,cap:1},
   shellWall:{length:220,width:34,arm:450,lastMs:5500,tick:3,slow:.6,cap:2},
   magnetWall:{offset:175,length:260,width:32,lastMs:6000,tick:3,slow:.55,cap:2},
   bellBar:{length:360,width:64,beats:3,warnMs:800,hitMs:450,everyMs:1450,damage:10},
@@ -665,14 +665,14 @@ function pickScrapperSplit(A,e,c,T,shotR,delay,now){
 const THEME_TUNING={
   // Scrap gunner (forge theme): bank shot off pillars/walls and a crossing twin shot; lava only where they bounce.
   scrapper:{keep:340,bankRange:580,splitRange:480,closeRange:250,
-    bankWindup:800,bankRecover:650,bankCooldown:1500,bankSpeed:360,bankR:16,bankMs:2800,bankDamage:18,bankBounces:3,
+    bankWindup:800,bankRecover:650,bankCooldown:1500,bankSpeed:360,bankR:16,bankMs:5500,bankDamage:18,bankBounces:5,
     bankLavaR:46,bankLavaArm:400,bankLavaMs:2800,bankLavaTick:4,
-    splitWindup:850,splitRecover:950,splitCooldown:1700,splitSpeed:330,splitR:13,splitMs:2200,splitDamage:14,splitBounces:2,
+    splitWindup:850,splitRecover:950,splitCooldown:1700,splitSpeed:330,splitR:13,splitMs:4500,splitDamage:14,splitBounces:4,
     splitAngles:[18*DEG,26*DEG,34*DEG],splitDefault:26*DEG,splitLavaR:42,splitLavaArm:400,splitLavaMs:2400,splitLavaTick:4,
     lavaCapSolo:3,lavaCapPack:2,lavaDebounceMs:180,lavaMinDist:50,
     scanRange:650,scanPillars:8,scanSides:[-.7,-.25,.25,.7],wallScan:[-75,-55,-35,35,55,75],hitTol:60,partnerMs:1500,leadS:.45,leadMax:160,
     packGapMs:450},
-  balloon:{regrowMs:3000},
+  balloon:{regrowMs:3000,popInvulnMs:300},
   charger:{windupMs:600,dashLength:286,dashMs:500,recoverMs:1100,staggerRecoverMs:700},
   masker:{windup:450,recover:700,cooldown:1600,maskDashWarnMs:650,maskDashSpeed:450,maskDashEveryMs:5000,
     ringRadius:340,minShotRange:240,shotRange:620,shotSpeed:420,maskSwapMinMs:1000,maskSwapMaxMs:8000,maskSwapLowMaxMs:4000,maskSwapFxMs:520},
@@ -680,8 +680,8 @@ const THEME_TUNING={
   // touching the held spear (not while unarmed) deals heldDamage, at most once per heldCooldownMs per player.
   lancer:{range:500,keep:400,dashLength:400,dashSpeed:620,windup:450,speed:1500,lifeMs:1000,heldLength:123,heldWidth:12,heldDamage:10,heldCooldownMs:700,unarmedMs:1500},
   pendulum:{range:185,turn:3,windup:300,active:550,recover:950,cooldown:900,length:175,spread:240*DEG,damage:15},
-  clockhand:{range:260,keep:175,windup:500,stepMs:350,steps:3,recover:1100,cooldown:1200,longLen:230,spreads:[60*DEG,90*DEG,120*DEG],headTurn:30*DEG,swingMs:180,longDmg:14,
-    throwSpeed:430,throwOutMs:700,throwMaxScale:1.85,throwDmg:15,throwScarR:75,throwScarMs:3200,throwScarDmg:6},
+  clockhand:{range:260,keep:175,windup:800,steps:3,recover:1100,cooldown:1200,spreads:[60*DEG,90*DEG,120*DEG],headShare:.5,swingMs:[340,420,480],regripMs:200,holdTurnMin:90*DEG,lead:100,longDmg:14,
+    throwWarn:450,throwWarnWidth:100,throwSpeed:430,throwOutMs:480,throwSettleMs:150,spinMs:90,throwMaxScale:1.2,throwDmg:15,throwScarBand:16,throwScarArc:108*DEG,throwScarMs:3200,throwScarDmg:6},
   clockJudge:{keep:230,thrustRange:380,thrustWindup:300,thrustLength:600,thrustWidth:50,thrustMs:500,thrustDamage:24,thrustRecover:900,
     ringRange:340,ringWindup:850,ringFrom:28,ringTo:360,ringBand:28,ringGap:60*DEG,ringMs:400,ringDamage:18,ringRecover:1000,cooldown:1300,slowMs:800,slowFactor:.7},
   bellows:{range:380,keep:240,windup:650,active:350,recover:950,cooldown:1400,pullForce:120,
@@ -704,8 +704,8 @@ const THEME_TUNING={
     crossDelay:450,crossLength:300,crossWidth:28,crossDamage:14,crossActive:220,gustMs:1800,recover:850,cooldown:1800},
   railCrawler:{coilMs:1100,coilTaken:1.35,chainRange:320,chainWindup:700,chainSide:60,chainR:36,chainStep:120,chainMs:140,chainDamage:14,chainRecover:800,cooldown:850},
   spinner:{swordLen:80,swordWidth:22,swordOffset:54,spin:155*DEG},
-  duelist:{range:400,slashLength:220,slashSpread:130*DEG,slashDamage:16,dashWindup:550,dashLength:400,dashWidth:46,dashSpeed:640,dashDamage:20,waveSpeed:440,waveDamage:16},
-  bladedancer:{spinR:135,spinDamage:16,waveSpeed:480,waveReturnMs:700,waveTurnMs:450,waveDamage:15,waveTaken:1.3},
+  duelist:{range:400,slashLength:155,slashSpread:115*DEG,slashDamage:16,dashWindup:380,dashLength:400,dashWidth:46,dashSpeed:640,dashDamage:20,waveSpeed:440,waveDamage:16},
+  bladedancer:{spinR:135,spinDamage:16,spinCooldownMs:3000,throwCooldownMs:3700,catchWarnMs:400,waveSpeed:480,waveReturnMs:700,waveTurnMs:450,waveDamage:15,waveTaken:1.3},
   // One blade, then two when enraged; the slam fan is per blade.
   swordsaint:{swordLen:130,swordLenDual:130,swordWidth:50,spinSlow:120*DEG,spinFast:241*DEG,slowMs:3600,fastMs:2800,dashWindup:380,
     thrustLength:360,thrustWidth:46,thrustDamage:28,slamReach:230,slamFan:100*DEG,slamDamage:24,dashThrough:260,dashSpeed:1500,dashDamage:22,dashKnockback:650,
@@ -723,6 +723,8 @@ const DASHERS=new Set(['charger','lancer','leech','chick','hound','salamander','
 const SHOOTERS=new Set(['spitter','lancer','sickler','lantern','seeder','roller','shotbug','snail','masker','decoy','duelist','alchemist','swordsaint','forge','rootcrown','stormray','crab']);
 // Roller wheel radius, matched to the head on the roller's sprite.
 const WHEEL_R=26;
+// Forward distance (in body radii) from the body centre to the head hub in the last windup frame of 830-roller-wheel-launch.
+const ROLLER_HUB=.48;
 const SAINT_WAVE_WINDUP=650;
 // Each root knot's health as a share of the root crown's.
 const KNOT_HP_RATIO=.2;
@@ -789,7 +791,7 @@ const AI={
       A.addHazard(e,{kind:'line',x:e.x-Math.cos(perp)*G.length/2,y:e.y-Math.sin(perp)*G.length/2,angle:perp,length:G.length,width:G.width,
         armAt:now+G.arm,until:now+G.arm+G.lastMs,damage:dmg(A,e,G.tick,now),tick:true,tickMs:450,effect:'slow',force:G.slow,art:'gatekeeperCrack',groundTag:'shellWall',fixedLength:true});
     }
-    e.guarding=e.phase!=='recover';
+    e.guarding=true;
     if (e.phase==='hunt') chase(e,c);
     else if(e.phase==='active'){e.vx=e.aimX*440*c.slow;e.vy=e.aimY*440*c.slow;}
     else stop(e);
@@ -825,7 +827,7 @@ const AI={
       e.targetId=String(c.p._id);
       phase(e,'dash',Math.max(160,distance/T.dashSpeed*1000),now);
     }
-    e.unarmed=e.phase==='dash'||e.phase==='windup'||e.phase==='recover';
+    e.unarmed=true;
     if (e.phase==='hunt') {keepRange(e,c,T.keep,70,.4);aimAt(e,c);}
     else if (e.phase==='dash') {
       const seconds=Math.max(c.dt,(e.phaseUntil-now)/1000);
@@ -1010,14 +1012,18 @@ const AI={
       start:()=>{
         A.addHazard(e,{kind:'ring',x:e.x,y:e.y,from:40,to:540,band:28,gapAngle:A.random()*TAU,gapSize:75*DEG,gapCount:2,
           armAt:c.now+1200,until:c.now+2350,damage:dmg(A,e,15,c.now)});
-        // The echo keeps time where the target stood: a bar across the bell's line that flashes on three beats.
-        const G=GROUND.bellBar,now=c.now,perp=Math.atan2(c.ny,c.nx)+Math.PI/2;
-        for (let i=0;i<G.beats;i++) {
-          const show=now+1200+i*G.everyMs,arm=show+G.warnMs;
-          A.addHazard(e,{kind:'line',x:c.p.x-Math.cos(perp)*G.length/2,y:c.p.y-Math.sin(perp)*G.length/2,angle:perp,length:G.length,width:G.width,
-            showAt:show,born:show,armAt:arm,until:arm+G.hitMs,damage:dmg(A,e,G.damage,now),echo:true,art:'rhythmBar',fixedLength:true});
-        }
+        // The echo keeps time on three beats, spawning each bar at the player's position when that beat arrives.
+        const G=GROUND.bellBar,now=c.now;
+        e.bellBeats=[];
+        for (let i=0;i<G.beats;i++) e.bellBeats.push(now+1200+i*G.everyMs);
       }});
+    const G=GROUND.bellBar,now=c.now;
+    while (e.bellBeats&&e.bellBeats.length&&now>=e.bellBeats[0]) {
+      e.bellBeats.shift();
+      const perp=Math.atan2(c.ny,c.nx)+Math.PI/2,arm=now+G.warnMs;
+      A.addHazard(e,{kind:'line',x:c.p.x-Math.cos(perp)*G.length/2,y:c.p.y-Math.sin(perp)*G.length/2,angle:perp,length:G.length,width:G.width,
+        born:now,armAt:arm,until:arm+G.hitMs,damage:dmg(A,e,G.damage,now),echo:true,art:'rhythmBar',fixedLength:true});
+    }
     if (e.phase==='hunt') chase(e,c,.8);else stop(e);
   },
   // 09 Banner bearer: trails allies; its aura speeds their movement and attacks.
@@ -1155,7 +1161,7 @@ const AI={
       start:()=>{aimAt(e,c);A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:240,width:WHEEL_R*2,armAt:c.now+700,until:c.now+700,damage:0,telegraph:true,arrow:true});},
       strike:()=>{
         const extra=3;
-        const x=e.x+e.aimX*(e.r+WHEEL_R),y=e.y+e.aimY*(e.r+WHEEL_R);
+        const x=e.x+e.aimX*e.r*ROLLER_HUB,y=e.y+e.aimY*e.r*ROLLER_HUB;
         A.addShot(e,{kind:'wheel',x,y,passX:x,passY:y,vx:e.aimX*360,vy:e.aimY*360,r:WHEEL_R,damage:dmg(A,e,15,c.now),
           until:c.now+5600,pauseAt:c.now+700,rollsLeft:extra,pierce:true,unblockable:true,rollDrag:true});
       }});
@@ -1185,6 +1191,7 @@ const AI={
   hound(A,e,c){
     const now=c.now;
     if (e.phase==='lunge') {
+      e.houndAccelTime=0;
       e.vx=e.aimX*720;e.vy=e.aimY*720;
       if (now>=e.phaseUntil) phase(e,'recover',750,now);
       return;
@@ -1197,6 +1204,7 @@ const AI={
       const tx=c.p.x+(vLen>20?v.x/vLen*60:0),ty=c.p.y+(vLen>20?v.y/vLen*60:0);
       const a=Math.atan2(ty-e.y,tx-e.x);
       e.facing=a;e.aimX=Math.cos(a);e.aimY=Math.sin(a);e.targetId=String(c.p._id);
+      e.houndAccelTime=0;
       phase(e,'windup',420,now);
       A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:a,length:210,width:34,armAt:now+420,until:now+660,damage:dmg(A,e,13,now),arrow:true,bleed:true,fx:'houndBite'});
       stop(e);return;
@@ -1205,9 +1213,11 @@ const AI={
       const trail=A.trailPoint?A.trailPoint(String(c.p._id),now-450):null;
       const tx=trail?trail.x:c.p.x,ty=trail?trail.y:c.p.y,dx=tx-e.x,dy=ty-e.y,d=Math.hypot(dx,dy)||1;
       const onScent=trail&&d<30&&now>=(e.trailSlowUntil||0);
-      const spd=c.base*(onScent?1.35:1);
+      e.houndAccelTime=(e.houndAccelTime||0)+(c.dt||0.05);
+      const t=e.houndAccelTime;
+      const spd=c.base*(1+0.35*t+0.22*t*t)*(onScent?1.35:1);
       e.vx=dx/d*spd;e.vy=dy/d*spd;e.facing=Math.atan2(e.vy,e.vx);
-    } else stop(e);
+    } else {e.houndAccelTime=0;stop(e);}
   },
   // 24 Reassembling skeleton: expanding shockwave ring from its center; core is a short finish window.
   skeleton(A,e,c){
@@ -1318,7 +1328,7 @@ const AI={
   herald(A,e,c){
     const now=c.now;
     if (e.phase==='signal') {
-      keepRange(e,c,380,90,.6);e.vx*=.35;e.vy*=.35;
+      keepRange(e,c,360,90,.6);e.vx*=10;e.vy*=10;
       if (now>=e.phaseUntil) {
         e.phase='hunt';e.nextAttack=now+9000;
         const a=Math.atan2(e.y-c.p.y,e.x-c.p.x),x=clamp(c.p.x+Math.cos(a)*520,-edgeOf(A,150),edgeOf(A,150)),y=clamp(c.p.y+Math.sin(a)*520,-edgeOf(A,150),edgeOf(A,150));
@@ -1337,8 +1347,8 @@ const AI={
         reinforcement.xp=0;
       }
     }
-    if (!e.arriveAt&&now>=(e.nextAttack||0)&&c.dist<480) {phase(e,'signal',1600,now);e.bodyActionAt=now;return;}
-    keepRange(e,c,380,90,.6);e.vx*=1.4;e.vy*=1.4;
+    if (!e.arriveAt&&now>=(e.nextAttack||0)&&c.dist<480) {phase(e,'signal',1500,now);e.bodyActionAt=now;return;}
+    keepRange(e,c,360,90,.6);if (e.arriveAt) {e.vx*=10;e.vy*=10;}
   },
   // 28 Balloon porter: starts with 2 balloons, grows 1 every 3s (max 5); hits pop balloons first.
   balloon(A,e,c){
@@ -1351,6 +1361,7 @@ const AI={
       e.regrowAt=now+regrowMs;
       const b=A.spawnPart(e,'balloonPart',{x:e.x,y:e.y-e.r-16},now);
       b.side=list.filter(o=>o.side===-1).length<=list.filter(o=>o.side===1).length?-1:1;
+      followParent(A,b,now,0);
     }
     e.inflate=balloons>=5?0:Math.round(Math.min(1,Math.max(0,1-(e.regrowAt-now)/regrowMs))*100)/100;
     e.speedScale=(e.baseSpeedScale||1)*(balloons?1+.2*balloons:.6);
@@ -1493,6 +1504,8 @@ const AI={
           const other=stakes.length>=2&&A.random()<.6?stakes[Math.floor(A.random()*stakes.length)]:e;
           const s2=other===s1?e:other;
           const dx=s2.x-s1.x,dy=s2.y-s1.y;
+          s1.pulseUntil=now+1750;
+          if (s2&&s2.type==='stake') s2.pulseUntil=now+1750;
           A.addHazard(e,{kind:'line',x:s1.x,y:s1.y,angle:Math.atan2(dy,dx),length:Math.hypot(dx,dy),width:42,armAt:now+750,until:now+1750,damage:dmg(A,e,8,now),tick:true,tickMs:400,chain:true,anchorId:s1.id});
         }
       }});
@@ -1649,7 +1662,7 @@ const AI={
           stake.hp=stake.hpmax=A.bossPartHp(e,240);stake.stakePairId=e.stakePairId;
         }
         const pts=e.stakePoints||[];
-        if (pts.length===2) A.addHazard(e,{kind:'line',x:pts[0].x,y:pts[0].y,angle:Math.atan2(pts[1].y-pts[0].y,pts[1].x-pts[0].x),length:Math.hypot(pts[1].x-pts[0].x,pts[1].y-pts[0].y),width:16,armAt:now,until:now+12000,damage:dmg(A,e,16,now),tick:true,tickMs:1000,hitSlow:{ms:1000,factor:.4},art:'gatekeeperChain'});
+        if (pts.length===2) A.addHazard(e,{kind:'line',x:pts[0].x,y:pts[0].y,angle:Math.atan2(pts[1].y-pts[0].y,pts[1].x-pts[0].x),length:Math.hypot(pts[1].x-pts[0].x,pts[1].y-pts[0].y),width:16,armAt:now,until:now+12000,damage:dmg(A,e,16,now),tick:true,tickMs:600,bounceWall:true,hitSlow:{ms:1000,factor:.4},art:'gatekeeperChain'});
         phase(e,'recover',650,now);
       }
       return;
@@ -1740,28 +1753,62 @@ const AI={
     if (e.phase==='hunt') keepRange(e,c,300,90,.6);else stop(e);
   },
 
-  // Bell-tower blade dancer (swordsaint theme): a ring telegraph then a full
-  // spinning sweep, and a crescent wave that flies out and comes back. While the
-  // wave is out the dancer is unarmed and takes 130% damage (the saint's blade recall).
+  // Bell-tower blade dancer (swordsaint theme): a thrown blade that flies out and
+  // comes back, always followed by a spin the moment it is caught, and a separate
+  // close-range spin on its own cooldown. While the blade is out the dancer is
+  // unarmed and takes 130% damage (the saint's blade recall).
   bladedancer(A,e,c){
     const T=THEME_TUNING.bladedancer,now=c.now;
-    const waveOut=A.projectiles.some(s=>s.sourceId===e.id&&s.kind==='sabreWave'&&s.owner==='enemy'&&s.until>now);
-    e.unarmed=waveOut;e.armor=waveOut?T.waveTaken:1;
-    cycle(A,e,c,{windup:550,recover:700,cooldown:900,ready:()=>c.dist<(e.pattern?420:200),
+    const wave=A.projectiles.find(s=>s.sourceId===e.id&&s.kind==='sabreWave'&&s.owner==='enemy'&&s.until>now);
+    const jitter=ms=>ms*(1+A.random()*(A.cooldownJitter??COOLDOWN_JITTER));
+    const halfBlade=BLADEDANCER_SWORD_LENGTH/2;
+    const spinOuter=()=>clamp(c.dist,halfBlade,T.spinR)+halfBlade;
+    const spinArea=(length=spinOuter())=>({kind:'cone',x:e.x,y:e.y,angle:e.facing,from:length-BLADEDANCER_SWORD_LENGTH,length,spread:TAU,followSource:true,followActive:true});
+    const spin=(armAt,length)=>A.addHazard(e,{...spinArea(length),armAt,until:armAt+300,damage:dmg(A,e,T.spinDamage,now),sweep:true,redSabre:true});
+    const dance=()=>{e.bladeDanceAt=now;e.bladeDanceUntil=now+300;};
+    e.unarmed=!!wave;e.armor=wave?T.waveTaken:1;
+    // The warning shows while the blade flies home, so the spin starts on the catch with no windup.
+    // It leaves the close spin's cooldown alone.
+    if (e.catchSpin&&(!wave||wave.homeward)) {
+      let warning=A.hazards.find(h=>h.sourceId===e.id&&h.catchWarning&&h.until>0);
+      if (!warning) {
+        e.catchWarnAt=now;
+        e.catchSpinR=spinOuter();
+        warning=A.addHazard(e,{...spinArea(e.catchSpinR),armAt:now+T.catchWarnMs,until:now+T.catchWarnMs,damage:0,telegraph:true,catchWarning:true});
+      }
+      const homeMs=wave?Math.hypot(wave.x-e.x,wave.y-e.y)/Math.max(1,Math.hypot(wave.vx,wave.vy))*1000:0;
+      const spinAt=Math.max(now+homeMs,e.catchWarnAt+T.catchWarnMs);
+      if (!wave&&now>=spinAt) {warning.until=0;e.catchSpin=false;spin(now,e.catchSpinR);dance();}
+      else {warning.armAt=Math.max(spinAt,now+50);warning.until=warning.armAt;}
+    }
+    const busy=!!wave||e.catchSpin||e.bladeDanceUntil>now,spinReady=now>=(e.spinReadyAt||0);
+    cycle(A,e,c,{windup:550,recover:700,
+      ready:()=>{
+        if (busy) return false;
+        if (spinReady&&c.dist<T.spinR+20) {e.pattern=0;return true;}
+        if (now>=(e.throwReadyAt||0)&&c.dist<420) {e.pattern=1;return true;}
+        return false;
+      },
       start:()=>{
         aimAt(e,c);
-        if (!e.pattern) {
-          A.addHazard(e,{kind:'cone',x:e.x,y:e.y,angle:e.facing,length:T.spinR,spread:TAU,armAt:now+550,until:now+850,damage:dmg(A,e,T.spinDamage,now),sweep:true,redSabre:true});
-        } else A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:330,width:30,armAt:now+550,until:now+550,damage:0,telegraph:true,bar:true});
+        if (!e.pattern) spin(now+550);
+        else A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:330,width:30,armAt:now+550,until:now+550,damage:0,telegraph:true,bar:true});
       },
       strike:()=>{
-        if (!e.pattern) {e.bladeDanceAt=now;e.bladeDanceUntil=now+300;}
-        if (e.pattern) A.addShot(e,{kind:'sabreWave',x:e.x+e.aimX*(e.r+14),y:e.y+e.aimY*(e.r+14),vx:e.aimX*T.waveSpeed,vy:e.aimY*T.waveSpeed,r:13,
+        if (!e.pattern) {
+          dance();
+          e.spinReadyAt=now+jitter(T.spinCooldownMs);
+          // Leave a gap after a spin before the next throw.
+          e.throwReadyAt=Math.max(e.throwReadyAt||0,now+1600);
+          return;
+        }
+        A.addShot(e,{kind:'sabreWave',x:e.x+e.aimX*(e.r+14),y:e.y+e.aimY*(e.r+14),vx:e.aimX*T.waveSpeed,vy:e.aimY*T.waveSpeed,r:13,
           damage:dmg(A,e,T.waveDamage,now),until:now+6000,returnAt:now+T.waveReturnMs,turnMs:T.waveTurnMs,returnSpeed:1.2,catchable:true,pierce:true,red:true});
-        e.pattern=e.pattern?0:1;
+        e.catchSpin=true;
+        e.throwReadyAt=now+jitter(T.throwCooldownMs);
       }});
     if (e.phase==='hunt') {
-      if (c.dist>420) chase(e,c,1.25);else keepRange(e,c,e.pattern?300:120,80,.7);
+      if (c.dist>420) chase(e,c,1.25);else keepRange(e,c,busy||spinReady?120:300,80,.7);
       e.facing=Math.atan2(c.ny,c.nx);
     } else stop(e);
   },
@@ -1773,7 +1820,7 @@ const AI={
     e.armor=e.phase==='cooled'?1.6:1;
     if (e.sparkAt&&now>=e.sparkAt) {
       e.sparkAt=0;
-      for (let i=-2;i<=2;i++) {const a=e.facing+i*13*DEG;A.addShot(e,{kind:'spark',x:e.x+Math.cos(a)*(e.r+6),y:e.y+Math.sin(a)*(e.r+6),vx:Math.cos(a)*320,vy:Math.sin(a)*320,r:14,damage:dmg(A,e,11,now),until:now+1400,finite:true});}
+      for (let i=-2;i<=2;i++) {const a=e.facing+i*13*DEG;A.addShot(e,{kind:'spark',x:e.x+Math.cos(a)*(e.r+6),y:e.y+Math.sin(a)*(e.r+6),vx:Math.cos(a)*320,vy:Math.sin(a)*320,r:14,damage:dmg(A,e,11,now),until:now+10000,finite:true,unblockable:true,bouncesLeft:99});}
     }
     if (e.phase!=='hunt'&&now<e.phaseUntil) {stop(e);return;}
     if (e.phase==='vent') {phase(e,'cooled',1400,now);e.heat=0;stop(e);return;}
@@ -1790,7 +1837,7 @@ const AI={
         const arm=now+650;
         A.addHazard(e,{kind:'circle',x:c.p.x,y:c.p.y,r:70,armAt:arm,until:arm+150,damage:dmg(A,e,18,now),blast:true,art:'forgeSlam',fx:'smithHammerSlam'});
         A.addCombatEffect(e,'smithHammerSlam',now,640,{x:c.p.x,y:c.p.y,r:70,delay:650});
-        A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:Math.min(420,c.dist+140),width:26,armAt:arm+120,until:arm+1300,damage:dmg(A,e,6,now),tick:true,tickMs:400,fire:true,art:'forgeFlame',fx:'smithLavaCrack',clipWalls:true});
+        A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:Math.min(420,c.dist+140),width:26,armAt:arm+120,until:arm+1300,damage:dmg(A,e,6,now),tick:true,tickMs:400,fire:true,art:'forgeFlame',fx:'smithLavaCrack',clipWalls:true,followSource:true,followActive:true});
         phase(e,'windup',900,now);
       } else {
         for (let i=-2;i<=2;i++) {const a=e.facing+i*13*DEG;A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:a,length:280,width:10,armAt:now+450,until:now+450,damage:0,telegraph:true});}
@@ -1921,39 +1968,98 @@ const AI={
       e.vx=Math.cos(e.facing)*speed;e.vy=Math.sin(e.facing)*speed;
     } else stop(e);
   },
-  // Clockwork hand (swordsaint theme): 3 alternating swings (60/90/120 deg) while turning its head with each swing,
-  // then immediately throws its hour hand like a growing boomerang that leaves a scar before returning.
+  // Clockwork hand (swordsaint theme): 3 alternating swings (60/90/120 deg, each longer than the last). Each swing starts where
+  // the one before it ended, at that same moment, and the head turns along. Then the hand spins on to the player and is thrown
+  // like a boomerang. The hand never rests: each swing's area shows while the swing before it is still moving. At the far end the hand stops and its two tips carve facing
+  // arc scars, ( ), before it returns (carveClockScar).
   clockhand(A,e,c){
     const T=THEME_TUNING.clockhand,now=c.now;
-    const swing=(baseAngle,armAt)=>{
-      const st=CLOCK_SWINGS.get(e),k=st.swings.length,reverse=k%2===1,dir=reverse?-1:1;
-      const h=A.addHazard(e,{kind:'cone',x:e.x,y:e.y,angle:baseAngle,length:T.longLen,from:SPECS.clockhand.r,spread:T.spreads[k],armAt,until:armAt+T.swingMs,
-        damage:dmg(A,e,T.longDmg,now),bladeArt:'clockhand',sweepReverse:reverse||undefined,scar:k===T.steps-1?weaponScar(A,e,'clockScar',now):undefined});
-      st.swings.push({h,baseAngle,dir,armAt,until:armAt+T.swingMs});
+    // Hazards are made up to `lead` ms early and shown at showAt, so the hand never blinks out between two snapshots.
+    // addHazard shortens a frenzied enemy's warning from now; this shortens it by the same share from showAt.
+    const announce=(h,showAt,warn)=>{
+      const full=showAt+warn,made=A.addHazard(e,{...h,showAt,born:showAt,armAt:full,until:full,stopWithOwner:true});
+      made.armAt=warn>0&&full>now?showAt+Math.round(warn*(made.armAt-now)/(full-now)):full;made.until=made.armAt;
+      return made;
     };
-    cycle(A,e,c,{windup:T.windup,active:T.stepMs*(T.steps-1)+T.swingMs+80,recover:T.recover,cooldown:T.cooldown,ready:()=>c.dist<T.range&&!e.unarmed,
-      start:()=>{aimAt(e,c);CLOCK_SWINGS.set(e,{swings:[],thrown:false});swing(e.facing,now+T.windup);}});
+    const hand={kind:'cone',x:e.x,y:e.y,from:SPECS.clockhand.r,bladeArt:'clockhand'};
+    // `start` and `end` are blade angles relative to the aim.
+    const swing=(st,start,showAt,warn)=>{
+      const k=st.swings.length,reverse=k%2===1,end=start+(reverse?-1:1)*T.spreads[k];
+      const h=announce({...hand,angle:st.aim+(start+end)/2,length:CLOCKHAND.lengths[k],spread:T.spreads[k],
+        damage:dmg(A,e,T.longDmg,now),sweepReverse:reverse||undefined},showAt,warn);
+      if (k) {
+        // Arms exactly when the swing before ends. That swing was already shortened for a frenzied enemy.
+        h.armAt=showAt+warn;
+        // The hand turns back on the spot, so a player it just hit is not hit again at once.
+        h.regripIds=st.swings[k-1].h.hitIds;h.regripUntil=h.armAt+T.regripMs;
+      } else st.rate=(h.armAt-showAt)/warn;
+      h.until=h.armAt+Math.round(T.swingMs[k]*st.rate);
+      // Scaled like the length, which addHazard enlarges for a giant.
+      h.growFrom=(k?CLOCKHAND.lengths[k-1]:CLOCKHAND.start)*h.length/CLOCKHAND.lengths[k];
+      st.swings.push({h,start,end,armAt:h.armAt,until:h.until});
+    };
+    const active=T.swingMs.reduce((sum,ms)=>sum+ms,0)+T.throwWarn+250;
+    cycle(A,e,c,{windup:T.windup,active,recover:T.recover,cooldown:T.cooldown,ready:()=>c.dist<T.range&&!e.unarmed,
+      start:()=>{
+        aimAt(e,c);
+        const st={aim:e.facing,startedAt:now,swings:[],hold:null};
+        CLOCK_SWINGS.set(e,st);swing(st,-T.spreads[0]/2,now,T.windup);
+      }});
     const st=CLOCK_SWINGS.get(e);
-    if (st&&st.swings.length&&(e.phase==='windup'||e.phase==='active')) {
+    if (st&&(e.phase==='windup'||e.phase==='active')) {
+      const first=st.swings[0],last=st.swings[st.swings.length-1];
+      const span=(from,to)=>clamp((now-from)/Math.max(1,to-from),0,1);
+      e.facing=st.aim+T.headShare*first.start*span(st.startedAt,first.armAt);
       for (const s of st.swings) {
         if (now<=s.until) {s.h.x=e.x;s.h.y=e.y;}
-        if (now>=s.armAt&&now<=s.until) {
-          const p=clamp((now-s.armAt)/T.swingMs,0,1);
-          e.facing=s.baseAngle+s.dir*T.headTurn*p;
-          s.h.angle=e.facing;
-        }
+        if (now>=s.armAt) e.facing=st.aim+T.headShare*(s.start+(s.end-s.start)*swingEase(span(s.armAt,s.until)));
       }
-      const last=st.swings[st.swings.length-1];
-      if (now>=last.armAt&&st.swings.length<T.steps) swing(last.baseAngle+last.dir*T.headTurn,now+T.stepMs);
-      if (st.swings.length===T.steps&&!st.thrown&&now>=last.until) {
-        st.thrown=true;
-        aimAt(e,c);
-        e.unarmed=true;
-        A.addShot(e,{kind:'clockhand',sourceType:'clockhand',x:e.x+e.aimX*(e.r+8),y:e.y+e.aimY*(e.r+8),
-          vx:e.aimX*T.throwSpeed,vy:e.aimY*T.throwSpeed,r:14,baseR:14,sizeScale:1,maxScale:T.throwMaxScale,
-          launchedAt:now,outMs:T.throwOutMs,returnAt:now+T.throwOutMs,returnSpeed:1.35,pierce:true,
-          damage:dmg(A,e,T.throwDmg,now),until:now+T.throwOutMs*2+700,
-          scar:{kind:'circle',r:T.throwScarR,lastMs:T.throwScarMs,damage:dmg(A,e,T.throwScarDmg,now),tick:true,tickMs:500,art:'clockScar',effect:'slow',force:.7}});
+      const hold=st.hold;
+      if (hold) {
+        hold.h.x=e.x;hold.h.y=e.y;
+        e.facing=hold.face+hold.faceTurn*span(hold.from,hold.throwAt);
+        if (!hold.thrown&&now>=hold.throwAt) {
+          hold.thrown=true;
+          const stopped=hold.warning.until===0,heading=hold.angle+hold.turn*span(hold.from,hold.until);
+          hold.h.until=0;
+          if (!stopped) {
+            const outMs=T.throwOutMs,flight=outMs+T.throwSettleMs,r=CLOCKHAND.hold*hold.scale;
+            // The spin starts at the held angle and reaches the start of the scar arcs, tip or hilt first, when it begins to cut.
+            const turns=flight/T.spinMs,off=-T.throwScarArc/2-heading-turns;
+            const spinMs=flight/(turns+off-Math.PI*Math.round(off/Math.PI));
+            A.addShot(e,{kind:'clockhand',sourceType:'clockhand',x:e.x+hold.dx*r,y:e.y+hold.dy*r,
+              vx:hold.dx*T.throwSpeed,vy:hold.dy*T.throwSpeed,r:14,baseR:14,sizeScale:hold.scale,baseScale:hold.scale,maxScale:T.throwMaxScale,
+              launchedAt:now,outMs,returnAt:now+outMs,settleMs:T.throwSettleMs,carveAt:now+flight,returnSpeed:1.35,pierce:true,
+              spinFrom:heading,spinAngle:heading,spinMs,damage:dmg(A,e,T.throwDmg,now),until:now+outMs*2+1500,
+              scar:{lastMs:T.throwScarMs,arc:T.throwScarArc,mark:{kind:'ring',band:T.throwScarBand,angle:0,gapCount:2,damage:dmg(A,e,T.throwScarDmg,now),tick:true,tickMs:500,art:'clockScar',effect:'slow',force:.7}}});
+          }
+        }
+      } else if (st.swings.length<T.steps) {
+        if (now>=last.until-T.lead) {
+          // Only the first swing has a warning; follow-up swings start immediately when the previous swing ends.
+          const showAt=Math.max(now,last.until);
+          swing(st,last.end,showAt,0);
+        }
+      } else if (now>=last.until-T.lead) {
+        const showAt=Math.max(now,last.until);
+        // A giant's third swing is already scaled; the thrown hand is the same hand.
+        const scale=last.h.length/CLOCKHAND.lengths[T.steps-1],size=CLOCKHAND.length*T.throwMaxScale;
+        const target=Math.atan2(c.ny,c.nx),angle=st.aim+last.end,face=st.aim+T.headShare*last.end;
+        e.aimX=c.nx;e.aimY=c.ny;
+        // The warning reaches as far as the hand does but is drawn narrower than the hand's full circle.
+        const length=CLOCKHAND.hold*scale+T.throwSpeed*(T.throwOutMs+T.throwSettleMs/2)/1000+size*scale/2;
+        const warning=announce({kind:'line',x:e.x,y:e.y,angle:target,length:Math.round(length),fixedLength:true,width:T.throwWarnWidth,
+          roundEnds:true,telegraph:true,followSource:true},showAt,T.throwWarn);
+        // Harmless: the hand spins on in the direction of the third swing and points at the player when it is thrown.
+        // It outlasts the warning, still turning, until the shot replaces it.
+        const until=warning.armAt+T.lead;
+        let aimTurn=angleDiff(target,angle);
+        while (aimTurn<T.holdTurnMin) aimTurn+=Math.PI*2;
+        const turn=aimTurn*(until-showAt)/Math.max(1,warning.armAt-showAt);
+        const h=A.addHazard(e,{...hand,angle:angle+turn/2,length:CLOCKHAND.lengths[T.steps-1],spread:turn,
+          showAt,born:showAt,stopWithOwner:true});
+        h.armAt=showAt;h.until=until;
+        st.hold={h,warning,scale,angle,turn,face,faceTurn:angleDiff(target,face),dx:c.nx,dy:c.ny,from:showAt,throwAt:warning.armAt,until,thrown:false};
       }
     } else if (e.phase==='hunt'||e.phase==='recover') CLOCK_SWINGS.delete(e);
     e.unarmed=(A.projectiles||[]).some(s=>s.kind==='clockhand'&&s.sourceId===e.id&&s.until>now);
@@ -1972,7 +2078,7 @@ const AI={
         aimAt(e,c);
         if (ring) {
           const plungeY=e.y+88;
-          A.addHazard(e,{kind:'ring',x:e.x,y:plungeY,followSource:true,followOffsetX:0,followOffsetY:88,from:T.ringFrom,to:T.ringTo,band:T.ringBand,gapAngle:Math.atan2(-plungeY,-e.x),gapSize:T.ringGap,gapCount:2,
+          A.addHazard(e,{kind:'ring',x:e.x,y:plungeY,followSource:true,followOffsetX:0,followOffsetY:88,from:T.ringFrom,to:T.ringTo,band:T.ringBand,gapAngle:Math.atan2(c.p.y-plungeY,c.p.x-e.x),gapSize:T.ringGap,gapCount:2,
             armAt:now+T.ringWindup,until:now+T.ringWindup+T.ringMs,damage:dmg(A,e,T.ringDamage,now),style:'clockJudgeShockwave'});
         } else {
           A.addHazard(e,{kind:'line',x:e.x,y:e.y,angle:e.facing,length:T.thrustLength,width:T.thrustWidth,sizeScale:1.6,armAt:now+T.thrustWindup,until:now+T.thrustWindup+T.thrustMs,
@@ -2782,7 +2888,7 @@ function onSpawn(A,e,player,now){
   }
   if (e.type==='balloon') {
     e.baseSpeedScale=e.speedScale;
-    for (const side of [-1,1]) {const b=A.spawnPart(e,'balloonPart',{x:e.x+side*20,y:e.y-e.r-14},now);b.side=side;}
+    for (const side of [-1,1]) {const b=A.spawnPart(e,'balloonPart',{x:e.x+side*20,y:e.y-e.r-14},now);b.side=side;followParent(A,b,now,0);}
   }
   if (e.type==='gatekeeper'&&!A.spawningTwin&&player) {
     A.spawningTwin=true;
@@ -2813,7 +2919,7 @@ function onDamage(A,e,amount,info,now){
   if (e.type==='balloon'&&amount>0) {
     e.regrowAt=now+THEME_TUNING.balloon.regrowMs;e.inflate=0;
     const part=A.enemies.find(o=>o.hp>0&&o.parentId===e.id&&o.type==='balloonPart');
-    if (part) {part.hp=0;part.silent=true;A.blasts.push({id:`b-${++A.sequence}`,x:part.x,y:part.y,r:16,at:now,kind:'pop'});return 0;}
+    if (part) {part.hp=0;part.silent=true;e.invulnUntil=Math.max(e.invulnUntil||0,now+THEME_TUNING.balloon.popInvulnMs);A.blasts.push({id:`b-${++A.sequence}`,x:part.x,y:part.y,r:16,at:now,kind:'pop'});return 0;}
   }
   if (e.type==='shellback'&&e.guarding&&!broken&&amount>0&&A.shieldFacesHit(e,info,e.facing??0,60*DEG)) {
     A.batch21Guard(e,A.hitBy,now);
@@ -2860,7 +2966,6 @@ function onLethal(A,e,overkill,now){
 }
 function onPartKilled(A,parent,part,now,credit){
   if (parent.type==='sculptor'&&part.type==='pillar'&&!part.silent) pillarMud(A,parent,part.x,part.y,now);
-  if (parent.type==='sabreSentinel'&&part.type==='sabreBlade') A.cancelHazards(parent.id,h=>h.armAt>now&&h.sabreBladeIds&&h.sabreBladeIds.includes(part.id));
   if (parent.type==='gateMarshal'&&part.type==='marshalGate'&&!part.silent) {
     A.cancelHazards(parent.id,h=>h.gateDrop);
     if (parent.hp>0) {parent.gateDropAt=0;phase(parent,'recover',1000,now);}

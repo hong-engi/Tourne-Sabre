@@ -656,9 +656,9 @@ function drawEliteHealthFrame(ctx,x,y,w,h){
   ctx.fillRect(x,y-1,w,1);
   const badge=sprites.eliteHelmetBadge;
   if(badge&&badge.complete&&badge.naturalWidth){
-    const size=16;
+    const size=24;
     ctx.imageSmoothingEnabled=false;
-    ctx.drawImage(badge,Math.round(x+w/2-size/2),Math.round(y-11),size,size);
+    ctx.drawImage(badge,Math.round(x+w/2-size/2),Math.round(y-17),size,size);
   }
   ctx.restore();
 }

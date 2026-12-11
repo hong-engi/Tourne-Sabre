@@ -197,6 +197,7 @@ import art426Url from './assets/pixel/effects/426-augment-pacifist-counter-impac
 import poisonShotUrl from './assets/pixel/effects/428-shroom-spore-glob.png';
 import wardenStakeSlamUrl from './assets/pixel/effects/429-warden-stake-slam.png';
 import clockScarUrl from './assets/pixel/effects/430-clockhand-scar.png';
+import clockCarveFlameUrl from './assets/pixel/effects/871-clockhand-carve-flame.png';
 import fleaLandingUrl from './assets/pixel/effects/432-flea-landing-impact.png';
 import magnetPullUrl from './assets/pixel/effects/433-magnet-pull.png';
 import magnetSlamUrl from './assets/pixel/effects/434-magnet-slam.png';
@@ -464,6 +465,7 @@ export const effectArt={
   poisonShot: {url:poisonShotUrl,frames:4,duration:320,mode:'loop'},
   wardenStakeSlam: {url:wardenStakeSlamUrl,frames:4,duration:200,mode:'once'},
   clockScar: {url:clockScarUrl,frames:4,duration:640,mode:'loop'},
+  clockCarveFlame: {url:clockCarveFlameUrl,frames:5,duration:300,mode:'once'},
   fleaLanding: {url:fleaLandingUrl,frames:5,duration:260,mode:'once'},
   magnetPull: {url:magnetPullUrl,frames:4,duration:480,mode:'loop'},
   magnetSlam: {url:magnetSlamUrl,frames:4,duration:220,mode:'once'},
@@ -753,5 +755,5 @@ export const effectArt={
   rootcrownSeedTrap: {url:rootcrownSeedTrapUrl,frames:6,duration:480,mode:'once'},
   rootcrownStrand: {url:rootcrownStrandUrl,frames:6,duration:720,mode:'loop'},
   seedShotAnimation: {url:seedShotAnimationUrl,frames:4,duration:320,mode:'loop'},
-  clockJudgeShockwave: {url:clockJudgeShockwaveUrl,frames:6,duration:720,mode:'once'},
+  clockJudgeShockwave: {url:clockJudgeShockwaveUrl,frames:5,duration:600,mode:'once'},
 };

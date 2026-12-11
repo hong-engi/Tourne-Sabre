@@ -214,7 +214,7 @@ class EnemyLab {
     }
     // The codex keeps the client's health so low-health augments can fire.
     dummy.hp=sim.codex&&Number.isFinite(input.hp)?Math.max(1,Math.min(dummy.hpmax,input.hp)):dummy.hpmax;
-    let t=sim.clock,damageTaken=0,brinkUntil=0;
+    let t=sim.clock,damageTaken=0,impactDamageTaken=0,brinkUntil=0;
     const corrections=[];
     const target=Math.min(now,t+1500);
     if (sim.codex) for (const id of Array.isArray(input.spellCasts)?input.spellCasts.slice(0,4):[])
@@ -226,6 +226,7 @@ class EnemyLab {
       if (arena.playerCorrections.length) corrections.push(...arena.playerCorrections);
       for (const e of events) {
         sim.hits++;sim.damage+=e.amount;damageTaken+=e.amount;
+        if (e.amount>0&&!(e.source&&String(e.source).endsWith(':bleed'))) impactDamageTaken+=e.amount;
         if (e.brinkUntil) brinkUntil=e.brinkUntil;
       }
       for (const e of arena.enemies) if (e.labHome) {e.x=e.labHome.x;e.y=e.labHome.y;e.vx=0;e.vy=0;}
@@ -244,7 +245,7 @@ class EnemyLab {
     const state=arena.state(t);
     const {hits:attackHits=[],...attack}=attackResult;
     return {...state,t,type:sim.type,dummy:{x:dummy.x,y:dummy.y,vx:dummy.vx||0,vy:dummy.vy||0,r:dummy.r,sw_angle:dummy.sw_angle,sw_r:dummy.sw_r,sw_w:dummy.sw_w,sw_h:dummy.sw_h,poisoned:(dummy.poisonUntil||0)>t,debuffs:arena.playerDebuffs(dummy,t)},
-      hits:sim.hits,damage:sim.damage,damageTaken,brinkMs:Math.max(0,brinkUntil-t),corrections,attackHits,attack};
+      hits:sim.hits,damage:sim.damage,damageTaken,bleedOnly:damageTaken>0&&impactDamageTaken===0,brinkMs:Math.max(0,brinkUntil-t),corrections,attackHits,attack};
   }
 }
 

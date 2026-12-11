@@ -105,7 +105,6 @@ class CollisionWorld{
         }
       }
     }
-    this.heldSpearHits(living,enemies,now,events);
     for(const b of bodies)if(b.kind==='enemy'){b.source.x=b.x;b.source.y=b.y;}
     this.previous=new Map(bodies.map(b=>[b.id,{x:b.x,y:b.y,warp:b.source.warp||0}]));
     this.contactPairs=contactPairs;
