@@ -409,10 +409,28 @@ AGENTS.md: no automated tests / server / browser checks unless user asks; fronte
 - 맥 생성 대기(미제작): 971~1018, 1058~1060(선봉 돌격장 새 디자인, 돌격수 참고 뺌)
 - 원본 수령, 검수·게임 연결 안 됨: 1019~1057 (39장이 main에 올라옴). 다음 할 일: 직접 보고 10점만 연결, 나머지는 재요청
 - 이번에 고친 것(main 60f3ae58): 고철 굴림꾼 자국 → 갈라진 용암 땅(rollerScorch), 중력장 고리 256px 재제작 + 안쪽 흐린 소용돌이
-## 전리품 무기·새 아이디어 현재 상태 (2026-12-12)
-- 끝난 것: 필드 이벤트 개편(보물수레, 무쌍 러시 도넛 균열, 피의 제단, 수호 인형 8초, 안에서 돌진형 기술 막기) f3006ae. 스프라이트 920~923 받아 연결, 수레 방향·인형 체력별 프레임 245e551e. 전리품 무기(정예 25% 드롭, 20초 궤도, 최대 4자루, 피해 40%, 탄 못 막음) + 초월 증강 '전리품 무기고'(무조건 드롭, 피해 80%) c067d2b6.
-- 사용자 답 대기: (1) 자기 무기 그림이 없는 정예 20종의 전리품 무기 그림을 Web UI에 하나씩 등록할지(지금은 망치·도끼·창·시곗바늘 공용 그림 4개를 임의로 나눠 씀). (2) 전리품 무기 화면을 로컬 브라우저로 찍어 확인할지(AGENTS.md상 요청 시에만).
-- 남은 것: 위 답에 따라 무기 그림 등록·연결, 화면 확인. 수치(25%, 20초, 40%, 4자루, 인형 체력, 러시 수)는 실제 플레이로 조정 필요.
+## 전리품 무기·새 아이디어 현재 상태 (2026-12-12) — "pending.md에서 하던 걸 이어서" 용
+담당 범위: 새 게임 아이디어만(버그·UI 수정은 다른 작업). 다른 작업 영역 손대지 말 것: 적 스프라이트·애니메이션·이펙트 감사(프레임 작업), 스킬 계수·자동시전·검 길이·검벽(증강/스킬 작업).
+시작 전: AGENTS.md 읽기, 코드는 grep 후 수십 줄만 읽기, 테스트·서버·브라우저 확인은 사용자가 요청할 때만, push는 `node scripts/run-logged.js push-main`(main 직행, release·배포 금지), 바뀐 것마다 frontend/VERSION_HISTORY.md "## 미출시"에 한 줄. 작업 노트: /mnt/project-files/.task-notes/cmsg_01W5MfoqgrcVD1FQnCqFSZmE7jLyEYs3mWXvc4vRbf3wwp/working-notes.md
+
+### 끝난 것
+- 필드 이벤트 개편 f3006ae: 보물수레(황금 아님), 무쌍 러시(도넛 모양 균열, 변종 많이), 피의 제단, 수호 인형 8초 지키기, 제단·수호 안에서는 돌진형 기술 잠금, 쿨다운 초기화 보상 제거. 코드: backend/src/game/enemySpawning.js FIELD_FX(9행)와 828~930행 이벤트 단계 처리, frontend/src/drawEffects.js drawFieldEvent(959행)·dollFrame(931행)·drawTreasureCart.
+- 스프라이트 920~923(수레·균열·제단·인형) 연결은 맥 세션이 27bd0ca8에서 함(effectArt.js fieldTreasureCart 등). 수레 진행 방향 뒤집기·인형 체력별 프레임 수정 245e551e.
+- 전리품 무기 c067d2b6:
+  - 규칙: frontend/src/gameRules.js LOOT_WEAPON(드롭 25%, 20초, 최대 4자루, 피해 40%, 궤도 150), LOOT_WEAPON_OF(정예 24종 → 무기 8종), LOOT_WEAPON_SIZE, lootWeaponOf, lootBladeKind. 초월 증강 lootArsenal '전리품 무기고'(무조건 드롭, 피해 80%).
+  - 서버: enemySpawning.js dropLootWeapon(정예 처치 시 kind:'weapon' 구슬)·takeLootWeapon, enemyCombat.js(드롭 호출, 전리품 칼은 적 탄 못 막음), skillCasting.js skillBladeAllowed의 loot 분기, enemySnapshot.js weapon 필드, gameplayTransport.js orb:collect weapon 분기.
+  - 클라: skillCasts.js takeLootWeapon·lootBlades(칼 id sk-loot<Weapon>-<n>), frameUpdater.js takeOrb weapon 분기, drawActors.js LOOT_WEAPON_ART(379행)·lootPainter·drawLootWeaponItem, mapdraw.js 바닥 아이템 그리기.
+  - 등록: augmentGroups.js blades, codexScenario.js lootArsenal:{crowd:true}, docs/AUGMENT.md 행.
+- 사용자가 거절한 아이디어(다시 내지 말 것): 다음 보스 세트 고르기, 적 공격이 다른 적도 맞히기, 검풍 지대, 숙적 검사(지금은 보류, '나를 닮은 분신' 쪽은 흥미 있다고 함).
+
+### 사용자 답 기다리는 것
+1. 무기 그림: 정예 24종 중 자기 무기 그림이 있는 건 4종(duelist, bladedancer, sabreSentinel, clockJudge)뿐. 나머지 20종은 망치(플레이어 망치 그림)·도끼(pendulum)·창(lancer)·시곗바늘(clockhand) 4개를 임의로 나눠 씀. 정예마다 Web UI 그림을 등록할지 물어봄(무기가 없는 정예는 북채·지팡이처럼 상징 물건).
+   - 예라고 하면: manifest.json(frontend/art-source/effect-image-plan) 끝 번호 다음으로 20개 항목 + prompts/<ID>.txt, 참고 이미지는 원본을 최근접 ×8 확대만(색 줄이기 금지), 끝이 위를 향하는 세로 그림. `node tools/effect-images/chatgpt-batch.js --check --only <ids>`로 확인. 그림이 오면 enemyWeaponArt.js에 키 등록, gameRules.js LOOT_WEAPON_OF를 정예 자기 키로, LOOT_WEAPON_SIZE에 크기, drawActors.js LOOT_WEAPON_ART 연결. 큰 그림은 해상도 너무 낮추지 말 것, 가져오기 전에 직접 보고 10점일 때만.
+2. 화면 확인: 전리품 무기 칼·바닥 아이템을 로컬 브라우저로 찍어 볼지. 사용자가 분명히 요청할 때만 함.
+
+### 그다음
+- 실제 플레이로 수치 조정: 드롭 25%, 20초, 피해 40%/80%, 최대 4자루, 인형 체력(180×power), 러시 24/30마리·변종 60%, 수호 보상(파편 10 + 인장 1).
+- 새 아이디어 계속 찾기(사용자 지시). 방향이 바뀌는 건 먼저 물어보기.
 
 ## 편의성/UI (결과 창·증강 선택·성흔) 현재 상태
 - 끝난 것: 결과 창 화살표 넘김·폰 한 화면, 증강 선택 폰 하단 고정 바, 성흔 펼침 연출, 폰 별 밀도, 초기화 버튼이 운명의 성운 가리던 것, 설정 창 재화 숨김, 로비 빈 곳 Esc (fcb34e595), 성흔 연결선·노드 원을 매끄러운 선·원으로 (bfbed67f7).
