@@ -510,6 +510,7 @@ function install(EnemyArena, ctx) {
       }
       if (this.mode==='pve'&&dropXp>0) this.dropOrb(e.x,e.y,dropXp,e.tier==='elite'||e.big||e.variant==='golden'?1:0);
       if (this.mode==='pve') this.dropShardOrb(e,killer,encounterComplete,now);
+      if (this.mode==='pve'&&killer) this.dropLootWeapon(e,killer,mod,now);
       const r=this.reward(credit);
       if (r) {
         if (this.mode!=='pve') r.xp+=dropXp;
@@ -1501,6 +1502,8 @@ function install(EnemyArena, ctx) {
         const windbreak=orb<0&&mod.own.windbreakSpin&&blade==='main'&&poses.some(q=>q.skillState&&q.skillState.fast);
         const twinParry=orb<0&&mod.own.twinBladeParry&&blade.split('/').pop()==='twin';
         const cauter=orb<0&&blade==='main'&&mod.own.igniteCauterize&&now<(state.igniteUntil||0);
+        // 전리품 무기는 적 탄을 막지 못한다.
+        if (/^sk-loot[A-Z]/.test(blade.split('/').pop())) continue;
         const cleave=orb<0&&blade==='main'&&mod.own.giantProjectileCleave&&poses.some(q=>q.skillState&&q.skillState.giant);
         if (orb<0&&!whirling&&!windbreak&&!twinParry&&!cauter&&!cleave&&!mod.parry&&!mod.own.shards&&!mod.own.reflexSplit&&!this.projectiles.some(s=>s.owner==='enemy'&&s.swattable&&s.until>now)) continue;
         for (const s of this.projectiles) {

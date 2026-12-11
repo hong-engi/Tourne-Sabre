@@ -2,7 +2,7 @@
 // The client owns its own body (moves, speed, extra blades it draws) and the
 // cooldown display; every cast is reported to the server as a burst, and the
 // server owns damage, statuses, shields and heals (backend skillEngine.js).
-const {AUGMENT_VALS:V,modifiers,specFor,SKILLS,SPELLS,DEFAULT_SKILLS}=require('./gameRules');
+const {AUGMENT_VALS:V,modifiers,specFor,SKILLS,SPELLS,DEFAULT_SKILLS,LOOT_WEAPON,LOOT_WEAPON_SIZE,lootBladeKind}=require('./gameRules');
 const {crossScarDuration}=require('./skillBook');
 
 const QWER=new Set(SKILLS.map(s=>s.id));
@@ -287,9 +287,29 @@ export function bookWeapon(player,now,dt){
   const cleanse=now<b.cleanseUntil;
   return {speed,spin,length,phase,cleanse};
 }
+// 전리품 무기를 주우면 LOOT_WEAPON.durationMs 동안 궤도에 합류한다. 가장 오래된 것부터 밀려난다.
+export function takeLootWeapon(player,weapon,now){
+  if(!player.skills)return;
+  const b=bookState(player.skills);
+  b.loot=(b.loot||[]).filter(x=>x.until>now);
+  if(b.loot.length>=LOOT_WEAPON.max)b.loot.shift();
+  b.loot.push({weapon,until:now+LOOT_WEAPON.durationMs});
+}
+function lootBlades(player,b,now,dt,blades){
+  b.loot=b.loot.filter(x=>x.until>now);
+  if(!b.loot.length)return;
+  b.lootAngle=((b.lootAngle||0)+dt*LOOT_WEAPON.speed*(player.skills.direction||1))%(Math.PI*2);
+  const seen={},n=b.loot.length;
+  b.loot.forEach((x,i)=>{
+    const kind=lootBladeKind(x.weapon),slot=seen[kind]||0,size=LOOT_WEAPON_SIZE[x.weapon]||LOOT_WEAPON_SIZE.spear;
+    seen[kind]=slot+1;
+    blades.push({blade:`sk-${kind}-${slot}`,sw_angle:b.lootAngle+i*Math.PI*2/n,sw_r:Math.max(0,LOOT_WEAPON.orbit-(player.r||25)-size[1]/2),sw_w:size[0],sw_h:size[1],power:LOOT_WEAPON.power,loot:x.weapon,until:x.until});
+  });
+}
 // Extra blades for this frame (after the main sword's pose is known).
 export function bookBlades(player,now,dt,blades){
   const s=player.skills,b=bookState(s),mod=modifiers(player.augments);
+  if(b.loot)lootBlades(player,b,now,dt,blades);
   for(const kind of Object.keys(b.blades)){
     const o=b.blades[kind];
     if(!(o.until>now)){delete b.blades[kind];continue;}

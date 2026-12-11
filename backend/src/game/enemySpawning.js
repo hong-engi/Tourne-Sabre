@@ -1,4 +1,4 @@
-const {META,threatStartMs,pveWaveMs,xpForLevel,worldLimit,PVE_DIFFICULTIES}=require('../../../frontend/src/gameRules');
+const {META,threatStartMs,pveWaveMs,xpForLevel,worldLimit,PVE_DIFFICULTIES,LOOT_WEAPON,lootWeaponOf}=require('../../../frontend/src/gameRules');
 const contracts=require('./contracts');
 const bestiary=require('./bestiary');
 const {GIANT}=require('./variants');
@@ -187,6 +187,19 @@ function install(EnemyArena, ctx) {
       const idx=this.orbs.findIndex(o=>o.id===id&&o.kind!=='capture'&&(!o.owner||o.owner===String(pid)));
       if (idx<0) return null;
       return this.orbs.splice(idx,1)[0];
+    },
+    // 전리품 무기: 정예가 확률로(전리품 무기고면 반드시) 무기를 떨어뜨린다. 주운 사람만 쓴다.
+    dropLootWeapon(e,killer,mod,now) {
+      if (!killer||e.tier!=='elite'||e.part||this.orbs.length>=260) return;
+      if (!mod.own.lootArsenal&&this.random()>=LOOT_WEAPON.dropChance) return;
+      this.orbs.push({id:`lw-${++this.sequence}`,kind:'weapon',weapon:lootWeaponOf(e.type),owner:String(killer._id),x:Math.round(e.x),y:Math.round(e.y),r:16,xp:0,born:now});
+    },
+    takeLootWeapon(pid,weapon) {
+      const now=this.lastTime??Date.now(),st=this.attackState.get(String(pid)),sk=st&&st.sk;
+      if (!sk) return;
+      sk.loot=(sk.loot||[]).filter(x=>now<x.until);
+      if (sk.loot.length>=LOOT_WEAPON.max) sk.loot.shift();
+      sk.loot.push({weapon,until:now+LOOT_WEAPON.durationMs});
     },
     dropShardOrb(e,killer,encounterComplete,now) {
       if (this.mode!=='pve'||!e||e.part||!killer||killer.tutorial||killer.dps) return;

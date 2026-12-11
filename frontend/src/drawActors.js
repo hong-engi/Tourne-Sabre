@@ -2,6 +2,7 @@ import {effectArt} from './effectArt';
 import {map} from './map';
 import { SWORDSAINT_SKIN, swordSkinArt } from './swordSkinArt';
 import { ARMOR_MAP } from './metaTree';
+import {enemyWeaponArt} from './enemyWeaponArt';
 import ghostTrailFx from './ghostTrailFx';
 import {
   sprites, sprite, spriteSilhouette, BLOOD_NEON, IGNITE_NEON, AOE_NEON, neonBody,
@@ -345,13 +346,42 @@ function paintTip(ctx,angle,radius,w,h,reduced,paint=paintSabre,type='sabre'){
   ctx.restore();
 }
 const EXTRA_BLADE_ENTER_MS=100;
+// 전리품 무기(sk-loot<무기>-n): 정예가 쓰던 무기 그림을 그대로 쓴다. 망치는 기존 망치 그림.
+const LOOT_WEAPON_ART={duelist:'duelist',bladedancer:'bladedancer',sabreSentinel:'sabreSentinel',clockJudge:'clockJudge',axe:'pendulum',spear:'lancer',clockhand:'clockhand'};
+const lootPainters={};
+function lootPainter(kind){
+  const weapon=kind.charAt(0).toLowerCase()+kind.slice(1);
+  if(weapon==='hammer')return playerWeaponPainters.hammer;
+  if(lootPainters[weapon])return lootPainters[weapon];
+  const art=LOOT_WEAPON_ART[weapon]||'lancer',key=`enemy-weapon:${art}`;
+  lootPainters[weapon]=(ctx,w,h,radius)=>{
+    const image=sprites[key];
+    if(!image?.complete||!image.naturalWidth){paintSabre(ctx,w,h,radius);return;}
+    const frames=enemyWeaponArt[art].frames||1,sw=image.naturalWidth/frames,sh=image.naturalHeight,width=h*sw/sh;
+    ctx.save();ctx.imageSmoothingEnabled=false;
+    ctx.drawImage(image,0,0,sw,sh,-width/2,-radius-h/2,width,h);
+    ctx.restore();
+  };
+  return lootPainters[weapon];
+}
+// 바닥에 떨어진 전리품 무기: 얼음빛 고리 위에 비스듬히 누운 무기.
+export function drawLootWeaponItem(ctx,weapon,x,y,time,reduced){
+  const kind=weapon.charAt(0).toUpperCase()+weapon.slice(1),bob=reduced?0:Math.round(Math.sin(time/160+x)*2);
+  const pulse=reduced?0:Math.sin(time/220)*.15;
+  ctx.save();
+  ctx.beginPath();ctx.arc(x,y,22,0,Math.PI*2);ctx.fillStyle=`rgba(156,236,255,${.16+pulse*.5})`;ctx.fill();
+  ctx.lineWidth=2;ctx.strokeStyle=`rgba(156,236,255,${.6+pulse})`;ctx.stroke();
+  ctx.translate(Math.round(x),Math.round(y)+bob);ctx.rotate(Math.PI/4);
+  lootPainter(kind)(ctx,14,46,0);
+  ctx.restore();
+}
 const EXTRA_BLADE_EXIT_MS=90;
 const EXTRA_BLADE_SPACING_MS=125;
 const easeBladeTransition=t=>t*t*(3-2*t);
 function paintExtraBlade(ctx,p,b,type,time,reduced,progress=1,active=true){
   if(progress<=0)return;
-  const orb=b.blade.startsWith('orb'),key=`${p.id}:${b.blade}`;
-  const paint=orb?paintOrb:playerWeaponPainters[type],index=(Number(b.blade.slice(-1))||0)+1;
+  const orb=b.blade.startsWith('orb'),key=`${p.id}:${b.blade}`,loot=/(?:^|\/)sk-loot([A-Za-z]+)-/.exec(b.blade);
+  const paint=orb?paintOrb:loot?lootPainter(loot[1]):playerWeaponPainters[type],index=(Number(b.blade.slice(-1))||0)+1;
   const paintCurrent=orb?(c,w,h,r)=>paintOrb(c,w,h,r,time,reduced)
     :active?currentSabre(p,paint,false,time,reduced,index):paint;
   const ease=easeBladeTransition(progress);
@@ -359,7 +389,7 @@ function paintExtraBlade(ctx,p,b,type,time,reduced,progress=1,active=true){
   ctx.save();
   ctx.globalAlpha*=ease;
   const radius=p.r+drawn.sw_r;
-  const saintRibbon=active&&!orb&&p.skills&&drawState.activeSkinId===SWORDSAINT_SKIN&&type==='sabre'&&!reduced;
+  const saintRibbon=active&&!orb&&!loot&&p.skills&&drawState.activeSkinId===SWORDSAINT_SKIN&&type==='sabre'&&!reduced;
   if(saintRibbon)drawSwordSaintRibbon(ctx,key,p.pos,drawn,radius,time);
   else swordSaintRibbons.delete(key);
   const gold=b.blade==='sk-scabbard-0',rainbow=b.rainbow||(p.combatState?.rainbow&&!orb);

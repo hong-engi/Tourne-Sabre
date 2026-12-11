@@ -20,7 +20,7 @@ import { drawHazards } from './drawHazards';
 import {
   drawChronoField, drawGravityField, drawPlayerBladeBounds,
   actor, drawHoundBlades, drawDetachedBlades, drawPlayerDeath,
-  DEATH_ANIM_MS, drawReviveIris,
+  DEATH_ANIM_MS, drawReviveIris, drawLootWeaponItem,
 } from './drawActors';
 import { drawSkillZones, drawEnemy, drawEnemyTethers } from './drawEnemies';
 import {
@@ -129,6 +129,8 @@ function drawWorld(ctx, me, size, time, reduced, deathElapsed, holdDeathPose, po
           ctx.fillText(`+${orb.xp} XP`, x, y + r + 16);
         }
         ctx.restore();
+      } else if (orb.kind === 'weapon') {
+        drawLootWeaponItem(ctx, orb.weapon || 'spear', x, y, time, reduced);
       } else if (orb.kind === 'heal') {
         const r = (orb.r || 9) + (reduced ? 0 : Math.sin(time / 180) * 1.2);
         ctx.save();

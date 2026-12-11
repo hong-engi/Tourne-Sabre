@@ -1035,6 +1035,11 @@ const methods=({QWER,SPELL_IDS,def,kitFor,H,near,SWORD_LEN,BLADE_OWNER,SK_BLADES
     const m=/^sk-([a-zA-Z]+)-\d+$/.exec(blade);if (!m) return null;
     const kind=m[1],state=castState||this.attackState.get(String(player._id)),sk=state&&state.sk,now=this.lastTime??0,own=mod.own;
     const active=id=>sk&&sk.activeUntil&&now<(sk.activeUntil[id]||0)+500;
+    if (/^loot[A-Z]/.test(kind)) {
+      // 전리품 무기: 서버가 기록한 같은 종류 무기 수보다 작은 번호만 인정한다.
+      const live=(sk&&sk.loot||[]).filter(x=>rules.lootBladeKind(x.weapon)===kind&&now<x.until+500).length;
+      return Number(blade.slice(blade.lastIndexOf('-')+1))<live?rules.LOOT_WEAPON.power*(own.lootArsenal?1+V.lootArsenal.power:1):0;
+    }
     if (kind==='kingsMarch') return own.kingsMarch&&active(kind)?SK_BLADES[kind].power:0;
     if (kind==='giantBack') return own.xW01?SK_BLADES[kind].power:0;
     if (kind==='nebula') return own.nebula&&sk&&now<(sk.nebulaUntil||0)+500?SK_BLADES[kind].power:0;

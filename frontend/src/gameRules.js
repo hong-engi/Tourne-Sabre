@@ -315,6 +315,7 @@ const AUGMENTS = [
   {id:'bladeFall',tree:'storm',name:'칼날 비',tier:'transcendent',vals:{intervalMs:500,power:.4,range:700,radius:60,delayMs:250},description:'0.5초마다 {text=가까운 적 머리 위로 작은 검이 떨어져} {atk=40%} 피해를 줍니다.'},
   {id:'soulBond',tree:'storm',name:'영혼 결속',tier:'prismatic',vals:{intervalMs:2000,range:700,share:.5},description:'2초마다 가장 가까운 적 1명과 영혼이 이어집니다. 그동안 {text=다른 적에게 주는 피해의 50%가 연결된 적에게도 들어갑니다}.'},
   {id:'allSwords',tree:'storm',name:'모두가 나의 검',tier:'transcendent',vals:{durationMs:4000,power:.2,max:10,scale:.5,orbit:150},description:'적을 처치하면 그 적이 4초 동안 {text=작은 검이 되어 내 주위를 돌며} {atk=20%} 피해를 줍니다. 작은 검은 최대 10자루까지 돕니다.'},
+  {id:'lootArsenal',tree:'storm',name:'전리품 무기고',tier:'transcendent',vals:{power:1},description:'{text=정예를 처치하면} 반드시 전리품 무기를 떨어뜨립니다. 주운 무기는 {text=20초 동안 내 주위를 돌며} {atk=80%} 피해를 줍니다(평소 40%).'},
   {id:'screenSword',tree:'titan',name:'화면 끝까지 검',tier:'transcendent',vals:{length:3,spin:.5,damage:.75},description:'검이 {len=3배} 길어지는 대신 회전이 {spin=0.5배}로 느려지고 모든 {damage=0.75배}로 줄어듭니다.'},
   {id:'fanBlade',tree:'storm',name:'선풍기',tier:'transcendent',vals:{spin:2.5,length:.8},description:'검이 {spin=2.5배} 빨리 도는 대신 {len=0.8배}로 짧아집니다.'},
   {id:'bodyBlade',tree:'resolve',name:'내가 곧 검이다',tier:'transcendent',vals:{power:.55,intervalMs:300,movement:.1},description:'검이 몸의 칼날로 바뀝니다. {text=충돌 피해를 막고 부딪힌 적에게} 0.3초마다 {atk=55%} 피해를 줍니다. {speed=+10%} 빨라집니다.'},
@@ -1580,10 +1581,22 @@ function timeToThreat(elapsedMs){
   }
   return t;
 }
+// 전리품 무기: 정예가 떨어뜨리는 무기. 주우면 durationMs 동안 내 주위를 돌며 베고, 적 탄은 막지 못한다.
+const LOOT_WEAPON={dropChance:.25,durationMs:20000,max:4,power:.4,orbit:150,speed:2.4};
+const LOOT_WEAPON_OF={duelist:'duelist',bladedancer:'bladedancer',sabreSentinel:'sabreSentinel',clockJudge:'clockJudge',
+  smith:'hammer',scrapper:'hammer',scrapCaptain:'hammer',gateMarshal:'hammer',plateStriker:'hammer',rubbleGuard:'hammer',railRavager:'hammer',
+  warden:'axe',slagWarden:'axe',ventKeeper:'axe',valveKnight:'axe',bogroot:'axe',
+  galeHunter:'spear',windCaller:'spear',echoDrummer:'spear',mortarHermit:'spear',gardener:'spear',rootBinder:'spear',
+  alchemist:'clockhand',sporeShepherd:'clockhand'};
+// 무기별 궤도 검 크기 [폭, 길이]. 서버 기본 상한(폭 60, 길이 120) 안에 둔다.
+const LOOT_WEAPON_SIZE={duelist:[30,100],bladedancer:[34,92],sabreSentinel:[36,92],clockJudge:[40,112],hammer:[48,96],axe:[54,120],spear:[22,120],clockhand:[26,120]};
+function lootWeaponOf(type){return LOOT_WEAPON_OF[type]||'spear';}
+// 궤도 검 id의 종류 이름(sk-<kind>-n). 예: hammer -> lootHammer.
+function lootBladeKind(weapon){return 'loot'+weapon.charAt(0).toUpperCase()+weapon.slice(1);}
 // 프리즘 부메랑: the two colours of one throw, read the same way by the client and the server.
 function prismBoomerangColors(turn){
   const n=Math.abs(Math.floor(turn||0)),a=n%6;
   return [a,(a+1+Math.floor(n/6)%5)%6];
 }
 const FAN_SPREAD_BLADE=/^(?:(?:main|twin|back)$|(?:storm|guard)-\d+$|sk-(?:giantBack|giantRainbow|rainbow|nebula|kingsMarch|scabbard|lingerTwin|growTwin|myriad|reverseTwin|holyCross|diceBlade|soulSword|rpsDagger|chorus|cloneBug|mergedTurret|chaosTwin|splitSword)-\d+$)/;
-module.exports={META,ORIGIN_BLESSINGS,rollOriginBlessings,isOriginAttackSkill,FAN_SPREAD_BLADE,prismBoomerangColors,PLAYER_BASE,holdBreathLength,OFFER_TOTAL,OFFER_MAX_SKILLS,GAMBLER_HIDDEN_ID,setExtras,SYNERGIES,SYNERGY_MAP,SYNERGY_TAGS,synergiesOf,synergyCounts,synergyTier,activeSynergies,synergyOfferWeight,available,acquireAbility,offerOptionAvailable,TIER_TARGET,BOSS_TARGET,LEVEL_XP_TABLE,AUGMENT_VALS,bowlingBallActive,worldLimit,dashReach,giantEvoStacks,hpCap,specFor:BOOK.specFor,CODES:BOOK.CODES,MOVERS,CAPS,stackMax,CHARGE,chargeDestination,chargeTelegraph,PVP_STEALTH_MS,PVP_EXIT_COOLDOWN_MS,BOSS_BUFF_MS,BOSS_SHIELD_MS,BOSS_PVE_FREE_MS,PVE_WAVE_MS,levelToThreat,timeToThreat,pveWaveMs,threatStartMs,TREES,TIERS,TIER_ODDS,BOSS_ODDS,tierOdds,nextPity,AUGMENTS,SKILLS,DEFAULT_SKILLS,SKILL_UPGRADE_MAX,skillUpgradeMax,upgradeTargets,skillUpgrades,SKILL_CAP,SPELL_CAP,baseSpellCap,spellCap,LEARN_PREFIX,RETIRED,skillCap,learnedSkills,validSkills,SPELLS,DEFAULT_SPELLS,validSpells,kitOf,lostSkillOf,rollOffer,tutorialOffer,rerollOffer,rank,levelForXp,xpForLevel,levelRewards,PICKUP_COUNT,rollPickupXp,offerCount,canChoose,modifiers,stats,resolveDamage,BASE_RULES,PVE_DIFFICULTIES,normalizeDifficulty,incomingDamageScale};
+module.exports={LOOT_WEAPON,LOOT_WEAPON_SIZE,lootWeaponOf,lootBladeKind,META,ORIGIN_BLESSINGS,rollOriginBlessings,isOriginAttackSkill,FAN_SPREAD_BLADE,prismBoomerangColors,PLAYER_BASE,holdBreathLength,OFFER_TOTAL,OFFER_MAX_SKILLS,GAMBLER_HIDDEN_ID,setExtras,SYNERGIES,SYNERGY_MAP,SYNERGY_TAGS,synergiesOf,synergyCounts,synergyTier,activeSynergies,synergyOfferWeight,available,acquireAbility,offerOptionAvailable,TIER_TARGET,BOSS_TARGET,LEVEL_XP_TABLE,AUGMENT_VALS,bowlingBallActive,worldLimit,dashReach,giantEvoStacks,hpCap,specFor:BOOK.specFor,CODES:BOOK.CODES,MOVERS,CAPS,stackMax,CHARGE,chargeDestination,chargeTelegraph,PVP_STEALTH_MS,PVP_EXIT_COOLDOWN_MS,BOSS_BUFF_MS,BOSS_SHIELD_MS,BOSS_PVE_FREE_MS,PVE_WAVE_MS,levelToThreat,timeToThreat,pveWaveMs,threatStartMs,TREES,TIERS,TIER_ODDS,BOSS_ODDS,tierOdds,nextPity,AUGMENTS,SKILLS,DEFAULT_SKILLS,SKILL_UPGRADE_MAX,skillUpgradeMax,upgradeTargets,skillUpgrades,SKILL_CAP,SPELL_CAP,baseSpellCap,spellCap,LEARN_PREFIX,RETIRED,skillCap,learnedSkills,validSkills,SPELLS,DEFAULT_SPELLS,validSpells,kitOf,lostSkillOf,rollOffer,tutorialOffer,rerollOffer,rank,levelForXp,xpForLevel,levelRewards,PICKUP_COUNT,rollPickupXp,offerCount,canChoose,modifiers,stats,resolveDamage,BASE_RULES,PVE_DIFFICULTIES,normalizeDifficulty,incomingDamageScale};

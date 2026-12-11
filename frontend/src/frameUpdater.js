@@ -12,7 +12,7 @@ const {predictContactKnocks}=require('./knockPrediction');
 const {hazardForces}=require('./hazardGeometry');
 const {clampArenaPoint,limitArenaVelocity,stageArena}=require('./arenaGeometry');
 const {preparePlayerAttackWeapon,playerWeaponContact}=require('./playerWeaponGeometry');
-const {setWorld,applyBookResult}=require('./skillCasts');
+const {setWorld,applyBookResult,takeLootWeapon}=require('./skillCasts');
 const CRYSTAL_REACH=3;
 // Let the level-up burst (and any nova damage numbers) land before the picker.
 export const LEVEL_UP_MENU_DELAY=800;
@@ -412,6 +412,7 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
   const takeOrb=orb=>{
     if(map.pendingOrbs?.has(orb.id))return;
     if(['augment','shard','seal','essence'].includes(orb.kind))return map.collectOrb(orb.id);
+    if(orb.kind==='weapon'){takeLootWeapon(me,orb.weapon,now);addEffect('pickup',{x:orb.x,y:orb.y},'전리품 무기');return map.collectOrb(orb.id);}
     if(orb.kind==='chest')addEffect('pickup',{x:orb.x,y:orb.y},'상자');
     else if(orb.heal){addEffect('heal',me.pos,'');addEffect('pickup',{x:orb.x,y:orb.y},'회복');}
     else{

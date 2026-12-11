@@ -198,7 +198,8 @@ function attachGameplay(io, { reconnectGraceMs = RECONNECT_GRACE_MS, allowDpsPra
       if (orb && orb.kind === 'chest') {
         const opened = arena.openChest(p, Date.now(), orb);
         if (opened.xp) socket.emit('orb:award', { xp: opened.xp, x: orb.x, y: orb.y });
-      } else if (orb && orb.kind === 'augment') progression.grantBossChoiceSync(pid, orb.count || 1, !!orb.prismatic);
+      } else if (orb && orb.kind === 'weapon') arena.takeLootWeapon(pid, orb.weapon);
+      else if (orb && orb.kind === 'augment') progression.grantBossChoiceSync(pid, orb.count || 1, !!orb.prismatic);
       else if (orb && orb.golden) {
         arena.goldenGem(p);
         playLog.orbXp(pid, orb.xp);
