@@ -7,7 +7,7 @@
   "vals": {
    "length": 0.5
   },
-  "text": "[text 체력이 낮을수록] 검이 길어집니다(최대 [len +50%])."
+  "text": "[text 체력이 낮을수록] 검이 길어집니다(최대 [len 50%])."
  },
  {
   "id": "chainBlade",
@@ -31,7 +31,7 @@
    "min": 0.5,
    "max": 2
   },
-  "text": "4초 주기로 검 길이가 [len 0.5~2배] 사이를 오갑니다."
+  "text": "4초 주기로 [len 0.5~2배] 사이를 오갑니다."
  },
  {
   "id": "clockSaw",
@@ -69,7 +69,7 @@
    "damage": 0.15,
    "intervalMs": 2000
   },
-  "text": "추가 검이 [text 내 주위 네 방향에 고정]되고 검 피해가 [sword +15%] 늘어납니다. 닿은 [text 일반 적의 돌진을 끊습니다](적마다 2초)."
+  "text": "추가 검이 [text 내 주위 네 방향에 고정]되고 [sword 1.15배] 늘어납니다. 닿은 [text 일반 적의 돌진을 끊습니다](적마다 2초)."
  },
  {
   "id": "chaseSatellite",
@@ -94,7 +94,7 @@
    "base": 0.05,
    "perBoss": 0.05
   },
-  "text": "검이 [len +5%] 길어지며, [text 보스를 처치할 때마다 영구히] [len +5%] 더 길어집니다."
+  "text": "검이 [len 5%] 길어지며, [text 보스를 처치할 때마다 영구히] [len 5%] 더 길어집니다."
  },
  {
   "id": "maceTip",
@@ -105,7 +105,7 @@
    "damage": 0.075,
    "push": 2
   },
-  "text": "[text 검 끝으로 적을 맞히면] 검 피해가 [sword +7.5%] 늘어나고 [text 2배 멀리 밀쳐냅니다]."
+  "text": "[text 검 끝으로 적을 맞히면] [sword 1.075배] 늘어나고 [text 2배 멀리 밀쳐냅니다]."
  },
  {
   "id": "dualTip",
@@ -129,7 +129,7 @@
    "windowMs": 3000,
    "critDamage": 0.15
   },
-  "text": "검 하나가 [crit]를 내면 3초 안에 적중하는 [text 나머지 각 검의 첫 공격이 확정] [crit]로 들어갑니다. 검의 치명타 피해가 [critDmg +15%] 늘어납니다."
+  "text": "검 하나가 [crit]를 내면 3초 안에 적중하는 [text 나머지 각 검의 첫 공격이 확정] [crit]로 들어갑니다. 검의 [critDmg 15%] 늘어납니다."
  },
  {
   "id": "splitFragments",
@@ -187,7 +187,7 @@
   "vals": {
    "damage": 0.3
   },
-  "text": "[text 처음 공격하는 적에게 주는 첫 피해]가 [damage +30%] 늘어납니다."
+  "text": "[text 처음 공격하는 적에게 주는 첫 피해]가 [damage 30%] 늘어납니다."
  },
  {
   "id": "revengeBlade",
@@ -198,7 +198,7 @@
    "damage": 0.15,
    "durationMs": 5000
   },
-  "text": "[text 나를 공격한 적에게 5초 동안] 주는 피해가 [damage +15%] 늘어납니다."
+  "text": "[text 나를 공격한 적에게 5초 동안] [damage 15%] 늘어납니다."
  },
  {
   "id": "overCrit",
@@ -209,7 +209,7 @@
    "chance": 0.15,
    "damage": 0.5
   },
-  "text": "검 치명타 확률이 [swordCrit +15%] 높아집니다. [crit] [text 확률이 100%를 넘으면] [text 초과한 1%마다] 치명타 피해가 [critDmg +1%] 늘어납니다."
+  "text": "[swordCrit 15%] 높아집니다. [crit] [text 확률이 100%를 넘으면] [text 초과한 1%마다] [critDmg 1%] 늘어납니다."
  },
  {
   "id": "critStreak",
@@ -223,7 +223,7 @@
    "durationMs": 2000,
    "damage": 0.1
   },
-  "text": "치명타 확률이 [crit +10%] 높아집니다. [text 1초 안에] [crit]가 [text 2번 적중]하면 2초 동안 주는 피해가 [damage +10%] 늘어납니다."
+  "text": "[crit 10%] 높아집니다. [text 1초 안에] [crit]가 [text 2번 적중]하면 2초 동안 [damage 10%] 늘어납니다."
  },
  {
   "id": "steadyDeal",
@@ -233,7 +233,7 @@
   "vals": {
    "damage": 1.25
   },
-  "text": "[crit]가 [text 터지지 않는 대신] 주는 모든 피해가 [damage 1.25배]로 늘어납니다."
+  "text": "[crit]가 [text 터지지 않는 대신] 주는 모든 [damage 1.25배]로 늘어납니다."
  },
  {
   "id": "gamblerSword",
@@ -244,6 +244,6 @@
    "min": 0.5,
    "max": 2
   },
-  "text": "[text 검이 적중할 때마다] 검 피해가 [sword 0.5~2배] 사이에서 [text 무작위로 정해집니다]."
+  "text": "[text 검이 적중할 때마다] [sword 0.5~2배] 사이에서 [text 무작위로 정해집니다]."
  }
 ]

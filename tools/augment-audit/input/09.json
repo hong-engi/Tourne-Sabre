@@ -8,7 +8,7 @@
    "durationMs": 3000,
    "damage": 1
   },
-  "text": "[text 보스가 큰 기술을 끝낸 직후 3초] 동안 보스에게 주는 피해가 [damage +100%] 늘어납니다."
+  "text": "[text 보스가 큰 기술을 끝낸 직후 3초] 동안 보스에게 [damage 2배] 늘어납니다."
  },
  {
   "id": "overhealShield",
@@ -104,7 +104,7 @@
    "intervalMs": 2000,
    "graze": 25
   },
-  "text": "적의 투사체가 피해를 주지 않고 [text 내 몸 가까이를 스쳐 지나가면] 1초 동안 [speed +30%] 빨라집니다. 2초에 한 번 발동합니다."
+  "text": "적의 투사체가 피해를 주지 않고 [text 내 몸 가까이를 스쳐 지나가면] 1초 동안 [speed 1.3배] 빨라집니다. 2초에 한 번 발동합니다."
  },
  {
   "id": "collisionRebound",
@@ -139,7 +139,7 @@
    "intervalMs": 2000,
    "turnMs": 120
   },
-  "text": "[text 이동 방향을 반대로 꺾으면] 0.4초 동안 [speed +50%] 빨라집니다. 2초에 한 번 발동합니다."
+  "text": "[text 이동 방향을 반대로 꺾으면] 0.4초 동안 [speed 1.5배] 빨라집니다. 2초에 한 번 발동합니다."
  },
  {
   "id": "miniShield",
@@ -176,7 +176,7 @@
    "skills": 2,
    "damage": 0.15
   },
-  "text": "[text 서로 다른 스킬을 2개] 쓸 때마다 [text 두 번째 스킬의 피해]가 [damage +15%] 늘어납니다."
+  "text": "[text 서로 다른 스킬을 2개] 쓸 때마다 [text 두 번째 스킬의 피해]가 [damage 15%] 늘어납니다."
  },
  {
   "id": "skillEcho",
@@ -199,7 +199,7 @@
    "damage": 1.3,
    "cooldownCut": 0.13
   },
-  "text": "보유한 스킬 중 [text 무작위로 하나를 잃는 대신], 남은 스킬의 피해가 [damage 1.3배]로 늘어납니다.\n[cd -13%]"
+  "text": "보유한 스킬 중 [text 무작위로 하나를 잃는 대신], 남은 스킬의 [damage 1.3배]로 늘어납니다.\n[cd -13%]"
  },
  {
   "id": "energyRelease",
@@ -224,9 +224,9 @@
    "cycleMs": 18000,
    "lockMs": 6000,
    "buffMs": 12000,
-   "damage": 1.5
+   "damage": 1.3
   },
-  "text": "18초마다 [text 6초 동안 스킬이 잠기는 대신], [text 이후 12초 동안] 모든 피해가 [damage 1.5배]로 늘어납니다."
+  "text": "18초마다 [text 6초 동안 스킬이 잠기는 대신], [text 이후 12초 동안] 모든 [damage 1.3배]로 늘어납니다."
  },
  {
   "id": "levelShock",

@@ -121,7 +121,7 @@
    "moveBoost": 0.25,
    "spinBoost": 0.25
   },
-  "text": "[text 0.8초 동안 멈춰 서면] 주변 적과 투사체가 [slow 60%] 느려집니다. [text 다시 움직이면] 2초 동안 [speed +25%] 빨라지고 검이 [spin +25%] 빨리 돕니다."
+  "text": "[text 0.8초 동안 멈춰 서면] 주변 적과 투사체가 [slow 60%] 느려집니다. [text 다시 움직이면] 2초 동안 [speed 1.25배] 빨라지고 검이 [spin 1.25배] 빨리 돕니다."
  },
  {
   "id": "borrowedPower",
@@ -134,7 +134,7 @@
    "penaltyMs": 5000,
    "penaltyDamage": 0.5
   },
-  "text": "주는 모든 피해가 [damage 1.5배]로 늘지만, [text 30초마다 5초 동안은] [damage 0.5배]로 줄어듭니다."
+  "text": "주는 모든 [damage 1.5배]로 늘지만, [text 30초마다 5초 동안은] [damage 0.5배]로 줄어듭니다."
  },
  {
   "id": "critLotto",
@@ -145,7 +145,7 @@
    "chance": 0.1,
    "critDamage": 5
   },
-  "text": "기본 치명타 확률이 [crit 10%], 치명타 피해가 [critDmg 5배]가 됩니다. [text 10%를 넘긴 치명타 확률 1%마다] 치명타 피해가 [critDmg +0.5%] 늘어납니다."
+  "text": "기본 [crit 10%], [critDmg 5배]가 됩니다. [text 10%를 넘긴 치명타 확률 1%마다] [critDmg 0.5%] 늘어납니다."
  },
  {
   "id": "deathAuction",
@@ -262,7 +262,7 @@
    "spawnDist": 220,
    "durationMs": 20000
   },
-  "text": "25초마다 근처에 [text 자판기가 나타나 캔을 떨어뜨립니다]. 캔을 주우면 [hp +15%] 회복, 5초 동안 [shield 15%], 2초 무적 중 [text 하나를 얻습니다]."
+  "text": "25초마다 근처에 [text 자판기가 나타나 캔을 떨어뜨립니다]. 캔을 주우면 [hp 15%] 회복, 5초 동안 [shield 15%], 2초 무적 중 [text 하나를 얻습니다]."
  },
  {
   "id": "ghostFleet",

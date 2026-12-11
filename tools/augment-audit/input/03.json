@@ -20,7 +20,7 @@
    "charges": 2,
    "turrets": 2
   },
-  "text": "'검 포탑'의 [text 지속시간이 3초] 늘어나고 [text 최대 포탑 수가 1개] 늘어납니다. 검 포탑의 재사용 대기시간이 [cd 5%] 감소합니다."
+  "text": "'검 포탑'의 [text 지속시간이 3초] 늘어나고 [text 최대 포탑 수가 1개] 늘어납니다. 검 포탑의 [cd 5%] 감소합니다."
  },
  {
   "id": "aftershock",
@@ -47,7 +47,7 @@
    "radius": 220,
    "cooldownCut": 0.05
   },
-  "text": "불타는 적이 죽으면 [text 주변 가까운 적 둘에게 불이 옮겨 붙습니다]. 점화의 재사용 대기시간이 [cd 5%] 감소합니다."
+  "text": "불타는 적이 죽으면 [text 주변 가까운 적 둘에게 불이 옮겨 붙습니다]. '점화'의 [cd 5%] 감소합니다."
  },
  {
   "id": "frenzy",
@@ -58,7 +58,7 @@
    "cooldownCut": 0.05,
    "extendMs": 500
   },
-  "text": "'쌍검'을 켠 동안 [text 적을 처치하면 지속시간이 0.5초 늘어납니다]. 쌍검의 재사용 대기시간이 [cd 5%] 감소합니다."
+  "text": "'쌍검'을 켠 동안 [text 적을 처치하면 지속시간이 0.5초 늘어납니다]. 쌍검의 [cd 5%] 감소합니다."
  },
  {
   "id": "firstBeat",
@@ -92,7 +92,7 @@
   "vals": {
    "chance": 0.1
   },
-  "text": "검 치명타 확률이 [swordCrit +10%] 높아집니다."
+  "text": "[swordCrit 10%] 높아집니다."
  },
  {
   "id": "keenEye",
@@ -102,7 +102,7 @@
   "vals": {
    "allChance": 0.05
   },
-  "text": "모든 피해 치명타 확률이 [crit +5%] 높아집니다."
+  "text": "[crit 5%] 높아집니다."
  },
  {
   "id": "heavyCrit",
@@ -113,7 +113,7 @@
    "chance": 0.05,
    "critDamage": 0.13
   },
-  "text": "검 치명타 확률이 [swordCrit +5%] 높아지고 치명타 피해가 [critDmg +13%] 늘어납니다."
+  "text": "[swordCrit 5%] 높아지고 [critDmg 13%] 늘어납니다."
  },
  {
   "id": "critTip",
@@ -124,7 +124,7 @@
    "chance": 0.15,
    "baseChance": 0.1
   },
-  "text": "검 치명타 확률이 [swordCrit +10%] 높아집니다. [text 칼날 끝부분으로] 적을 맞히면 검 치명타 확률이 [swordCrit +15%] 더 높아집니다."
+  "text": "[swordCrit 10%] 높아집니다. [text 칼날 끝부분으로] 적을 맞히면 [swordCrit 15%] 더 높아집니다."
  },
  {
   "id": "critThrust",
@@ -132,9 +132,9 @@
   "tier": "gold",
   "requires": "thrust",
   "vals": {
-   "cooldownCut": 0.3
+   "cooldownCut": 0.1
   },
-  "text": "'찌르기'가 [text 확정] [crit]로 들어갑니다. 찌르기의 재사용 대기시간이 [cd 30%] 감소합니다."
+  "text": "'찌르기'가 [text 확정] [crit]로 들어갑니다. 찌르기의 [cd 10%] 감소합니다."
  },
  {
   "id": "breather",
@@ -165,7 +165,7 @@
    "cooldownCut": 0.15,
    "durationCutMs": 1000
   },
-  "text": "'회전 가속'의 지속시간이 1초 줄어드는 대신, [text 켜진 동안 무적이 되며 주변 적을 끌어당깁니다]. 회전 가속의 재사용 대기시간이 [cd 15%] 감소합니다."
+  "text": "'회전 가속'의 지속시간이 1초 줄어드는 대신, [text 켜진 동안 무적이 되며 주변 적을 끌어당깁니다]. 회전 가속의 [cd 15%] 감소합니다."
  },
  {
   "id": "quake",
@@ -177,7 +177,7 @@
    "radius": 110,
    "power": 0.3
   },
-  "text": "'거대 검'을 켠 동안 [text 검 끝으로 적을 맞히면] 충격파가 일어나 [atk 30%] 피해를 줍니다. 거대 검의 재사용 대기시간이 [cd 10%] 감소합니다."
+  "text": "'거대 검'을 켠 동안 [text 검 끝으로 적을 맞히면] 충격파가 일어나 [atk 30%] 피해를 줍니다. 거대 검의 [cd 10%] 감소합니다."
  },
  {
   "id": "colossus",
@@ -186,9 +186,9 @@
   "requires": null,
   "vals": {
    "lengthScale": 1.15,
-   "hpScale": 1.5
+   "hpScale": 1.25
   },
-  "text": "최대 체력이 [hp 1.5배]로 늘고 검이 [len 1.15배] 길어집니다."
+  "text": "최대 [hp 1.25배]로 늘고 검이 [len 1.15배] 길어집니다."
  },
  {
   "id": "glassCannon",
@@ -199,7 +199,7 @@
    "hpCap": 0.7,
    "damage": 1.25
   },
-  "text": "[hp] [text 상한이 70%로 제한]되는 대신 모든 피해가 [damage 1.25배]로 늘어납니다."
+  "text": "[hp] [text 상한이 70%로 제한]되는 대신 모든 [damage 1.25배]로 늘어납니다."
  },
  {
   "id": "berserk",

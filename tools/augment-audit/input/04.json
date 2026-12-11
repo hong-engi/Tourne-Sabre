@@ -8,7 +8,7 @@
    "invulnerableMs": 5000,
    "heal": 0.15
   },
-  "text": "[text 단 한 번], [text 죽기 직전 5초 동안 무적]이 된 뒤 [hp +15%]를 회복합니다."
+  "text": "[text 단 한 번], [text 죽기 직전 5초 동안 무적]이 된 뒤 [hp 15%]를 회복합니다."
  },
  {
   "id": "orb",
@@ -66,7 +66,7 @@
   "vals": {
    "cooldownCut": 0.05
   },
-  "text": "'돌진 베기' 중 [text 날아오는 적 투사체를 되돌려 보냅니다]. 돌진 베기의 재사용 대기시간이 [cd 5%] 감소합니다."
+  "text": "'돌진 베기' 중 [text 날아오는 적 투사체를 되돌려 보냅니다]. 돌진 베기의 [cd 5%] 감소합니다."
  },
  {
   "id": "debt",
@@ -77,7 +77,7 @@
    "damage": 1.25,
    "heal": 0.5
   },
-  "text": "[hp] [text 회복량이 절반]이 되는 대신 모든 피해가 [damage 1.25배]로 늘어납니다."
+  "text": "[hp] [text 회복량이 절반]이 되는 대신 모든 [damage 1.25배]로 늘어납니다."
  },
  {
   "id": "critHeal",
@@ -88,7 +88,7 @@
    "chance": 0.15,
    "heal": 0.015
   },
-  "text": "[crit]로 [text 적을 처치하면] [hp +1.5%]를 회복합니다. 검 치명타 확률이 [swordCrit +15%] 높아집니다."
+  "text": "[crit]로 [text 적을 처치하면] [hp 1.5%]를 회복합니다. [swordCrit 15%] 높아집니다."
  },
  {
   "id": "critChain",
@@ -101,7 +101,7 @@
    "radius": 200,
    "targets": 2
   },
-  "text": "치명타 확률이 [crit +15%] 높아집니다. [crit]가 터지면 [text 피해의 25%가 가까운 다른 적 2명에게 튑니다]."
+  "text": "[crit 15%] 높아집니다. [crit]가 터지면 [text 피해의 25%가 가까운 다른 적 2명에게 튑니다]."
  },
  {
   "id": "critExecute",
@@ -112,7 +112,7 @@
    "hpBelow": 0.3,
    "chance": 0.25
   },
-  "text": "[hp] [text 30% 이하인 적]에게는 검 치명타 확률이 [swordCrit +25%] 높아집니다."
+  "text": "[hp] [text 30% 이하인 적]에게는 [swordCrit 25%] 높아집니다."
  },
  {
   "id": "critShock",
@@ -126,7 +126,7 @@
    "stunMs": 500,
    "cooldownMs": 4000
   },
-  "text": "검 치명타 확률이 [swordCrit +15%] 높아집니다. [crit]를 맞은 적은 크게 밀려나고 [text 0.5초 동안 기절]합니다. (적마다 [cd] 4초)"
+  "text": "[swordCrit 15%] 높아집니다. [crit]를 맞은 적은 크게 밀려나고 [text 0.5초 동안 기절]합니다. (적마다 [cd] 4초)"
  },
  {
   "id": "extraBlade",
@@ -215,7 +215,7 @@
    "radius": 120,
    "intervalMs": 200
   },
-  "text": "검 치명타 확률이 [swordCrit +25%] 높아집니다. [crit]가 [text 난 자리에서 폭발]이 일어나 주변 다른 적에게 [atk 50%] 피해를 줍니다. ([cd] 0.2초)"
+  "text": "[swordCrit 25%] 높아집니다. [crit]가 [text 난 자리에서 폭발]이 일어나 주변 다른 적에게 [atk 50%] 피해를 줍니다. ([cd] 0.2초)"
  },
  {
   "id": "critLord",
@@ -226,7 +226,7 @@
    "chance": 0.25,
    "critDamage": 1.25
   },
-  "text": "검 치명타 확률이 [swordCrit +25%] 높아지고 치명타 피해가 [critDmg 1.25배]로 늘어납니다."
+  "text": "[swordCrit 25%] 높아지고 [critDmg 1.25배]로 늘어납니다."
  },
  {
   "id": "critConversion",
@@ -237,6 +237,6 @@
    "minSwordCrit": 0.2,
    "critDamage": 1.25
   },
-  "text": "[swordCrit]이 [text 모든 피해에 적용]되고, 치명타 피해가 [critDmg 1.25배]로 늘어납니다."
+  "text": "[swordCrit]이 [text 모든 피해에 적용]되고, [critDmg 1.25배]로 늘어납니다."
  }
 ]

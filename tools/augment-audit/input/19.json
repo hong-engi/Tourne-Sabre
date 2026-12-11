@@ -41,7 +41,7 @@
    "lengthScale": 2,
    "damage": 1.5
   },
-  "text": "이 증강을 고른 뒤 [text 적을 250명 처치하면 검이 성검으로 진화해] 검이 [len 2배] 길어지고 검 피해가 [sword 1.5배]로 늘어납니다."
+  "text": "이 증강을 고른 뒤 [text 적을 250명 처치하면 검이 성검으로 진화해] 검이 [len 2배] 길어지고 [sword 1.5배]로 늘어납니다."
  },
  {
   "id": "bladeEdgeConvert",
@@ -87,7 +87,7 @@
    "damage": 0.4,
    "cooldownMs": 8000
   },
-  "text": "[text 보스에게 상태 이상을 5번 걸면] 보스가 2초 동안 [text 무력화되고] 받는 피해가 [def +40%] 늘어납니다(보스마다 8초에 한 번)."
+  "text": "[text 보스에게 상태 이상을 5번 걸면] 보스가 2초 동안 [text 무력화되고] [def 1.4배] 늘어납니다(보스마다 8초에 한 번)."
  },
  {
   "id": "bewildered",
@@ -124,7 +124,7 @@
    "movement": 1.2,
    "hpBelow": 0.5
   },
-  "text": "보스의 [hp]이 50% 이하이거나 [text 광폭화한 동안] 주는 피해가 [damage 1.6배]로 늘고 [speed 1.2배] 빨라집니다."
+  "text": "보스의 [hp]이 50% 이하이거나 [text 광폭화한 동안] [damage 1.6배]로 늘고 [speed 1.2배] 빨라집니다."
  },
  {
   "id": "overloadReact",
@@ -160,7 +160,7 @@
    "durationMs": 3000,
    "damage": 0.125
   },
-  "text": "[text 느려진 적에게 번개 피해를 주면 3초 동안 그 적이 받는 피해가] [def +12.5%] 늘어납니다."
+  "text": "[text 느려진 적에게 번개 피해를 주면 3초 동안 그 적이 받는 피해가] [def 1.125배] 늘어납니다."
  },
  {
   "id": "triElementBlast",
@@ -227,7 +227,7 @@
    "radius": 170,
    "spawnDist": 280
   },
-  "text": "20초마다 [text 근처에 8초 동안 붉은 장판이 생깁니다]. [text 장판 위에 서 있는 동안] 주는 피해가 [damage +25%] 늘어납니다."
+  "text": "20초마다 [text 근처에 8초 동안 붉은 장판이 생깁니다]. [text 장판 위에 서 있는 동안] [damage 25%] 늘어납니다."
  },
  {
   "id": "explosiveBarrel",

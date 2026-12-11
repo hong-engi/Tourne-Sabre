@@ -103,11 +103,11 @@
   "id": "invertedControls",
   "name": "거꾸로 조작",
   "tier": "transcendent",
-  "power": 109,
+  "power": 57,
   "target": 50,
-  "gap": 59,
-  "verdict": "strong",
-  "reason": "피해 2배×쿨감 30%(지속 뒤 쿨이라 스킬 평균 +35%×0.65=1.23)=2.46배, 조작 반전 손실 ×0.85 추정"
+  "gap": 7,
+  "verdict": "ok",
+  "reason": "2026-12-11 하향 적용(쿨감 30% 유지): 피해 1.5배×쿨감(스킬 평균 +35%×0.65=1.23)×조작 손해 0.85=1.57"
  },
  {
   "id": "bloodLottery",

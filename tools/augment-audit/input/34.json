@@ -33,7 +33,7 @@
    "durationMs": 5000,
    "cooldownCut": 0.1
   },
-  "text": "'역회전 베기'로 [text 맞힌 적 1명마다 5초 동안] 검이 [spin +10%] 빨리 돌고 주는 피해가 [damage +10%] 늘어납니다.\n[cd -10%]"
+  "text": "'역회전 베기'로 [text 맞힌 적 1명마다 5초 동안] 검이 [spin 10%] 빨리 돌고 [damage 10%] 늘어납니다.\n[cd -10%]"
  },
  {
   "id": "reverseWindBlade",
@@ -57,7 +57,7 @@
    "radius": 0.4,
    "cooldownCut": 0.05
   },
-  "text": "'받아치기' 반격의 [range]가 [text 40% 넓어집니다]. 받아치기의 재사용 대기시간이 [cd 5%] 감소합니다."
+  "text": "'받아치기' 반격의 [range]가 [text 40% 넓어집니다]. 받아치기의 [cd 5%] 감소합니다."
  },
  {
   "id": "blinkLightning",
@@ -196,7 +196,7 @@
    "radius": 280,
    "cooldownCut": 0.05
   },
-  "text": "'검 포탑'을 세운 뒤 2초 동안 [text 주변 일반 적이 포탑 쪽으로 다가갑니다]. 검 포탑의 재사용 대기시간이 [cd 5%] 감소합니다."
+  "text": "'검 포탑'을 세운 뒤 2초 동안 [text 주변 일반 적이 포탑 쪽으로 다가갑니다]. 검 포탑의 [cd 5%] 감소합니다."
  },
  {
   "id": "throwTurret",
@@ -250,7 +250,7 @@
    "damage": 0.15,
    "cooldownCut": 0.075
   },
-  "text": "'부메랑'이 [text 날아가 있는 동안 몸 주위에 남은 검이] [spin +50%] 빨리 돌고 검 피해가 [sword +15%] 늘어납니다.\n[cd -7.5%]"
+  "text": "'부메랑'이 [text 날아가 있는 동안 몸 주위에 남은 검이] [spin 50%] 빨리 돌고 [sword 1.15배] 늘어납니다.\n[cd -7.5%]"
  },
  {
   "id": "prismBoomerang",
