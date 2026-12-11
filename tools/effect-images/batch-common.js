@@ -374,8 +374,15 @@ function workerTag() {
   return `[${worker.label}${worker.itemId ? ` ${worker.itemId}` : ''}] `;
 }
 
-function askTerminal(question) {
+// 터미널 입력을 받을 수 없으면(백그라운드 실행 등) 묻지 않고 fallback을 고른다.
+// stdin이 닫혀 있으면 readline이 곧바로 close되어 'q'로 처리되던 문제를 막는다.
+function askTerminal(question, fallback = 's') {
   const tagged = workerTag() + question;
+  if (!process.stdin.isTTY) {
+    if (aborted) return Promise.resolve('q');
+    console.log(`${tagged}${fallback} (터미널 입력 없음, 자동 선택)`);
+    return Promise.resolve(fallback);
+  }
   const answer = askQueue.then(() => (aborted ? 'q' : promptOnce(tagged)));
   askQueue = answer;
   return answer;
@@ -670,8 +677,12 @@ function createQueue(opts, initialManifest, warned) {
   };
 }
 
+// 터미널 입력 없이 실행할 때 오류 항목을 건너뛰기 전에 자동으로 다시 시도하는 횟수.
+const MAX_AUTO_ERROR_RETRIES = 2;
+
 async function processItem(page, entry, opts, site, summary) {
   const { item, outputPath } = entry;
+  let errorRetries = 0;
   while (true) {
     try {
       const res = await site.runItem(page, entry, opts);
@@ -694,8 +705,10 @@ async function processItem(page, entry, opts, site, summary) {
     } catch (err) {
       if (err && err.message === 'USER_ABORT') throw err;
       console.error(`   [오류] ${err.message}`);
-      const ans = await askTerminal('   선택하세요 [r: 재시도 / s: 건너뛰기 / q: 종료]: ');
+      const autoKey = errorRetries < MAX_AUTO_ERROR_RETRIES ? 'r' : 's';
+      const ans = await askTerminal('   선택하세요 [r: 재시도 / s: 건너뛰기 / q: 종료]: ', autoKey);
       const key = ans.toLowerCase();
+      if (key === 'r') errorRetries += 1;
       if (key === 'q') throw new Error('USER_ABORT');
       if (key !== 'r') {
         summary.failed.push(item.id);

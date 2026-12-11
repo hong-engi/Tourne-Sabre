@@ -265,15 +265,48 @@ async function dropImage(page, imagePath) {
   }, { b64: base64, name: path.basename(imagePath) });
 }
 
+// 일부 계정의 새 Gemini 화면은 스크립트가 만든 붙여넣기 이벤트를 무시한다.
+// 그때는 입력창의 「업로드 및 도구」 메뉴에서 「파일」을 눌러 파일 선택 창으로 올린다.
+async function uploadViaMenu(page, imagePath) {
+  const menuButton = page.locator(
+    'input-area-v2 button[aria-label*="업로드"], input-container button[aria-label*="업로드"], input-area-v2 button[aria-label*="Upload" i]'
+  ).first();
+  // 배치 창에서는 Playwright의 실제 클릭이 동작 가능 대기에서 시간 초과되는 일이 있어 DOM 클릭을 보낸다.
+  let step = '업로드 및 도구 버튼';
+  try {
+    await menuButton.dispatchEvent('click', {}, { timeout: 5000 });
+    step = '파일 메뉴 항목';
+    const fileItem = page.locator('[role=menuitem], .cdk-overlay-pane button')
+      .filter({ hasText: /파일|Upload files/i })
+      .filter({ hasNotText: /Drive/ })
+      .first();
+    await fileItem.waitFor({ state: 'attached', timeout: 5000 });
+    step = '파일 선택 창';
+    const [chooser] = await Promise.all([
+      page.waitForEvent('filechooser', { timeout: 8000 }),
+      fileItem.dispatchEvent('click', {}, { timeout: 5000 }),
+    ]);
+    await chooser.setFiles(imagePath);
+  } catch (err) {
+    await page.keyboard.press('Escape').catch(() => {});
+    throw new Error(`${step}: ${err.message.split('\n').slice(0, 4).join(' / ')}`);
+  }
+}
+
 async function attachImages(page, composer, imagePaths) {
   for (let i = 0; i < imagePaths.length; i += 1) {
     let attached = false;
-    for (let attempt = 0; attempt < 3 && !attached; attempt += 1) {
+    for (let attempt = 0; attempt < 2 && !attached; attempt += 1) {
       // Paste again only if nothing appeared; a preview that is still uploading just needs time.
       if ((await readAttachmentState(page)).count === i) await pasteImage(composer, imagePaths[i]).catch(() => {});
       attached = await waitForAttachments(page, i + 1, 8000);
     }
     if (attached) continue;
+    if ((await readAttachmentState(page)).count === i) {
+      console.log('   붙여넣기 첨부가 안 되어 업로드 메뉴로 올립니다.');
+      await uploadViaMenu(page, imagePaths[i]).catch((err) => console.warn(`   [주의] 업로드 메뉴 실패: ${err.message.split('\n')[0]}`));
+    }
+    if (await waitForAttachments(page, i + 1, 30000)) continue;
     if ((await readAttachmentState(page)).count === i) {
       await dropImage(page, imagePaths[i]).catch(() => {});
     }
@@ -530,7 +563,13 @@ async function runItem(page, entry, opts) {
   const baseline = await snapshotConversation(page);
 
   const images = attachmentPaths(entry);
-  await attachImages(page, composer, images);
+  try {
+    await attachImages(page, composer, images);
+  } catch (err) {
+    // 오래 열린 탭에서는 업로드 메뉴가 빈 채로 열리는 일이 있어, 재시도 전에 새로고침한다.
+    await restartInNewChat(page, opts).catch(() => {});
+    throw err;
+  }
   await fillPrompt(page, composer, promptText);
   if (!(await waitForAttachments(page, images.length, 30000))) {
     await clearComposer(page, composer);
@@ -555,8 +594,11 @@ async function runItem(page, entry, opts) {
 
   if (result.status !== 'ok') {
     console.warn(`   [주의] ${result.message}`);
+    const autoRetry = (entry.autoRestarts || 0) < opts.maxRestarts;
+    if (autoRetry && !process.stdin.isTTY) entry.autoRestarts = (entry.autoRestarts || 0) + 1;
     const ans = await askTerminal(
-      '   브라우저에서 직접 확인 후 선택하세요 [r: 재시도 / d: 수동 저장 완료로 계속 / s: 건너뛰기 / q: 종료]: '
+      '   브라우저에서 직접 확인 후 선택하세요 [r: 재시도 / d: 수동 저장 완료로 계속 / s: 건너뛰기 / q: 종료]: ',
+      autoRetry ? 'r' : 's'
     );
     const key = ans.toLowerCase();
     if (key === 'q') throw new Error('USER_ABORT');
