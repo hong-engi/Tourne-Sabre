@@ -19,7 +19,7 @@ const skillZoneFx=require('./skillZoneFx');
 const {mainWeaponType,playerWeaponType,playerWeaponFrame,sabreSlices,preparePlayerWeapon}=require('./playerWeaponGeometry');
 const {drawDefenseFx}=require('./defenseFx');
 const {drawShieldBubble}=require('./shieldFx');
-const {paintBellGauge,drawSkinBody}=require('./skinTraitFx');
+const {paintBellGauge,drawSkinBody,paintSkinTrail}=require('./skinTraitFx');
 const {modifiers,AUGMENT_VALS,SPELLS,prismBoomerangColors}=require('./gameRules');
 const {CROSS_SCAR_SWING}=require('./skillBook');
 
@@ -74,6 +74,7 @@ function trailed(ctx,key,angle,radius,w,h,time,reduced,style,paint,paintCurrent=
             paint(pixels,pose.w,pose.h,pose.radius+(next.radius-pose.radius)*f);pixels.restore();
           }
         }
+        if(style.skin)paintSkinTrail(pixels,style.skin,trail.poses,{t:time,angle,radius,w,h},time,style.length);
       });
     }
     trail.poses.push({t:time,angle,radius,w,h});
@@ -318,7 +319,9 @@ function blade(ctx,p,time,reduced,paintOverride,currentOverride,own=false,zones)
   const highlight=p.tutorialPhase==='intro'&&!!p.tutorialConfirm;
   const skinIgnite=own&&type==='sabre'?activeSwordEffects().ignite:undefined;
   const paintCurrent=currentOverride||currentSabre(p,paint,highlight,time,reduced,0,skinIgnite);
-  trailed(ctx,p.id,angle,radius,drawn.sw_w,height,time,reduced||saintRibbon||!!lift,trailStyle(p,time),paint,paintCurrent);
+  const style=trailStyle(p,time);
+  if(own&&type==='sabre'&&drawState.activeSkinId&&drawState.activeSkinId!==SWORDSAINT_SKIN)style.skin=drawState.activeSkinId;
+  trailed(ctx,p.id,angle,radius,drawn.sw_w,height,time,reduced||saintRibbon||!!lift,style,paint,paintCurrent);
   if(p.combatState?.rainbow)ctx.restore();
   if(p.combatState?.drill){
     ctx.save();

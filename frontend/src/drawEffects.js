@@ -19,6 +19,7 @@ import { HAZARD_IMPACT_START, drawResonanceRipple } from './drawHazards';
 import { knightBodyKey, knightHurtPose, knightPose } from './drawActors';
 const skillZoneFx=require('./skillZoneFx');
 const {drawShieldShatter}=require('./shieldFx');
+const {drawSlamMark}=require('./skinTraitFx');
 const {AUGMENT_VALS,worldLimit}=require('./gameRules');
 const {drawFieldTerrain}=require('./terrainArt');
 
@@ -567,6 +568,7 @@ function drawGroundSlam(ctx,fx,x,y,elapsed,reduced,palette){
   layer(0,radius,body,smoke ? .22 : .12);
   layer(1,radius,smoke?body:edge,smoke ? .95 : .55);
   layer(2+crackFrame,radius,body,reduced?.55:1);
+  if(palette.mark)drawSlamMark(ctx,palette.mark,x,y,radius,elapsed/GROUND_SLAM_MS,fade,reduced,fx.seed);
   if(!reduced){
     const drift=elapsed/GROUND_SLAM_MS;
     for(let i=0;i<9;i++){

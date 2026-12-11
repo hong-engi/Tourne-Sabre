@@ -78,4 +78,130 @@ function drawSkinBody(ctx,p,headY,time,reduced){
   else if(skin==='skin_gilded_aegis')drawOathShield(ctx,p,time,reduced);
 }
 
-module.exports={paintBellGauge,drawSkinBody};
+
+// Spin afterimages per sword skin (SKIN_DESIGN.md). Drawn inside the blade's trail layer,
+// around the sword's origin; poses are {t,angle,radius,w,h}, oldest first.
+const SKIN_TRAILS={
+  skin_crimson_sovereign:{band:'220,30,70',edge:'255,154,188',width:.9,petals:true},
+  skin_astral_eclipse:{band:'97,81,206',edge:'228,220,255',width:.35,stars:true},
+  skin_prism_kaleidoscope:{lines:['200,80,255','90,170,255','255,120,200']},
+  skin_hellfire_obsidian:{band:'40,16,20',edge:'220,38,38',width:.3,embers:true},
+  skin_gilded_aegis:{band:'245,203,92',edge:'255,240,190',width:.4},
+};
+function bladeSpan(pose){
+  const {tip,hilt}=playerWeaponFrame('sabre',pose.w,pose.h);
+  const a=Math.abs(tip-pose.radius),b=Math.abs(hilt-pose.radius);
+  return {inner:Math.min(a,b),outer:Math.max(a,b)};
+}
+const at=(angle,d)=>({x:-d*Math.sin(angle),y:-d*Math.cos(angle)});
+function hash(n){const x=Math.sin(n*12.9898)*43758.5453;return x-Math.floor(x);}
+function paintSkinTrail(ctx,skin,poses,now,time,life){
+  const look=SKIN_TRAILS[skin];
+  if(!look||!poses.length)return;
+  const all=poses.concat([now]);
+  for(let i=0;i<all.length-1;i++){
+    const p0=all[i],p1=all[i+1],age=Math.min(1,(time-p0.t)/life),fade=(1-age)*(1-age);
+    if(fade<=0)continue;
+    const s0=bladeSpan(p0),s1=bladeSpan(p1);
+    if(look.lines){
+      look.lines.forEach(function(c,k){
+        const f=.55+k*.18,d0=s0.inner+(s0.outer-s0.inner)*f,d1=s1.inner+(s1.outer-s1.inner)*f;
+        const a=at(p0.angle,d0),b=at(p1.angle,d1);
+        ctx.strokeStyle=`rgba(${c},${(.75*fade).toFixed(3)})`;ctx.lineWidth=2;
+        ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+      });
+      continue;
+    }
+    const in0=s0.outer-(s0.outer-s0.inner)*look.width,in1=s1.outer-(s1.outer-s1.inner)*look.width;
+    const a=at(p0.angle,in0),b=at(p0.angle,s0.outer),c=at(p1.angle,s1.outer),d=at(p1.angle,in1);
+    ctx.fillStyle=`rgba(${look.band},${(.42*fade).toFixed(3)})`;
+    ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.lineTo(c.x,c.y);ctx.lineTo(d.x,d.y);ctx.closePath();ctx.fill();
+    ctx.strokeStyle=`rgba(${look.edge},${(.7*fade).toFixed(3)})`;ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(c.x,c.y);ctx.stroke();
+    const seed=Math.floor(p0.t/40),r=hash(seed);
+    if(look.petals&&r<.12){
+      const q=at(p0.angle,s0.outer+4+age*14);
+      ctx.save();ctx.translate(q.x,q.y);ctx.rotate(seed+age*4);ctx.fillStyle=`rgba(255,110,150,${fade.toFixed(3)})`;
+      ctx.beginPath();ctx.ellipse(0,0,4,2,0,0,TAU);ctx.fill();ctx.restore();
+    }
+    if(look.stars&&r<.18){
+      const q=at(p0.angle,in0+(s0.outer-in0)*hash(seed+1));
+      ctx.fillStyle=`rgba(255,248,214,${fade.toFixed(3)})`;ctx.fillRect(q.x-1,q.y-1,2,2);
+      if(r<.06){ctx.fillRect(q.x-3,q.y-.5,6,1);ctx.fillRect(q.x-.5,q.y-3,1,6);}
+    }
+    if(look.embers&&r<.25){
+      const q=at(p0.angle,in0+(s0.outer-in0)*hash(seed+2));
+      ctx.fillStyle=`rgba(255,${80+Math.round(hash(seed+3)*90)},60,${fade.toFixed(3)})`;ctx.fillRect(q.x-1,q.y-1+age*10,2,2);
+    }
+  }
+}
+
+// Ground slam marks per sword skin, drawn over the shared slam crack (SKIN_DESIGN.md).
+const SLAM_MARKS={
+  bell(ctx,r,k,fade,reduced){
+    ctx.strokeStyle='#d9a441';ctx.lineWidth=3;ctx.lineCap='round';
+    const grow=reduced?1:Math.min(1,k*3);
+    for(let i=0;i<4;i++){
+      const a=Math.PI*(.3+i*.133);
+      ctx.beginPath();ctx.moveTo(Math.cos(a)*r*.18,Math.sin(a)*r*.18);
+      ctx.lineTo(Math.cos(a)*r*(.18+.32*grow),Math.sin(a)*r*(.18+.32*grow));ctx.stroke();
+    }
+  },
+  crown(ctx,r,k,fade,reduced){
+    ctx.strokeStyle='#f15c8e';ctx.lineWidth=3;ctx.lineCap='round';ctx.lineJoin='round';
+    const grow=reduced?1:Math.min(1,k*3);
+    for(let i=0;i<5;i++){
+      const a=-Math.PI/2+(i-2)*.5,d=r*.55*grow;
+      ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.cos(a)*d*.55,Math.sin(a)*d*.55);
+      ctx.lineTo(Math.cos(a+.18)*d*.75,Math.sin(a+.18)*d*.75);ctx.lineTo(Math.cos(a)*d,Math.sin(a)*d);ctx.stroke();
+      ctx.fillStyle='#ffb1cb';ctx.beginPath();ctx.arc(Math.cos(a)*d,Math.sin(a)*d,3,0,TAU);ctx.fill();
+    }
+  },
+  moon(ctx,r,k){
+    ctx.save();ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.clip();
+    ctx.fillStyle='rgba(30,22,70,.45)';ctx.fillRect(-r,-r,r*2,r*2);
+    const x=-r*1.2+k*r*2.4;
+    const g=ctx.createRadialGradient(x,0,0,x,0,r*.7);g.addColorStop(0,'rgba(228,220,255,.55)');g.addColorStop(1,'rgba(228,220,255,0)');
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,0,r*.7,0,TAU);ctx.fill();
+    ctx.restore();
+  },
+  kaleido(ctx,r,k,fade,reduced){
+    const open=reduced?1:Math.min(1,k*2.5),rr=r*open,colors=['rgba(200,80,255,.28)','rgba(90,170,255,.28)','rgba(255,120,200,.28)'];
+    ctx.save();ctx.rotate(reduced?0:k*.6);
+    for(let i=0;i<12;i++){
+      ctx.fillStyle=colors[i%3];
+      ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,rr,i*TAU/12,(i+1)*TAU/12);ctx.closePath();ctx.fill();
+    }
+    ctx.strokeStyle='rgba(233,212,255,.8)';ctx.lineWidth=1.5;
+    for(let i=0;i<6;i++){
+      const a=i*TAU/6,b=a+TAU/6;
+      ctx.beginPath();ctx.moveTo(Math.cos(a)*rr*.6,Math.sin(a)*rr*.6);ctx.lineTo(Math.cos(b)*rr*.6,Math.sin(b)*rr*.6);ctx.stroke();
+    }
+    ctx.restore();
+  },
+  lava(ctx,r,k,fade,reduced,seed){
+    ctx.lineCap='round';ctx.lineJoin='round';
+    const glow=reduced?1:.6+.4*Math.sin(k*Math.PI*3);
+    for(let i=0;i<6;i++){
+      let a=seed+i*TAU/6,x=0,y=0;
+      ctx.strokeStyle=`rgba(255,${90+i*12},40,${glow.toFixed(3)})`;ctx.lineWidth=3;
+      ctx.beginPath();ctx.moveTo(0,0);
+      for(let j=1;j<=4;j++){a+=(hash(seed*7+i*5+j)-.5)*.8;x+=Math.cos(a)*r*.13;y+=Math.sin(a)*r*.13;ctx.lineTo(x,y);}
+      ctx.stroke();
+    }
+  },
+  crest(ctx,r){
+    const s=r*.32;
+    ctx.strokeStyle='#f3d77b';ctx.fillStyle='rgba(243,215,123,.18)';ctx.lineWidth=3;
+    ctx.beginPath();ctx.moveTo(-s*.7,-s*.8);ctx.lineTo(s*.7,-s*.8);ctx.lineTo(s*.7,0);ctx.quadraticCurveTo(s*.7,s*.6,0,s);
+    ctx.quadraticCurveTo(-s*.7,s*.6,-s*.7,0);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.beginPath();ctx.moveTo(0,-s*1.25);ctx.lineTo(0,s*1.2);ctx.moveTo(-s*.35,-s*.95);ctx.lineTo(s*.35,-s*.95);ctx.stroke();
+  },
+};
+function drawSlamMark(ctx,mark,x,y,r,k,fade,reduced,seed){
+  const fn=SLAM_MARKS[mark];
+  if(!fn)return;
+  ctx.save();ctx.translate(x,y);ctx.globalAlpha=fade;fn(ctx,r,k,fade,reduced,seed||0);ctx.restore();
+}
+
+module.exports={paintBellGauge,drawSkinBody,paintSkinTrail,drawSlamMark};
