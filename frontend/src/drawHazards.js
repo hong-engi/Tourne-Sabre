@@ -969,10 +969,10 @@ const FROST_CELL=2;
 // 결정 모서리에서 안쪽으로 뻗는 곧은 결 줄, 큰 얼음판의 광택 빛줄과 반짝임은 흰색으로 덮어 칠한다.
 const FROST_TIERS=[
   {color:'rgba(248,253,255,.95)'},
-  {color:'rgba(150,210,240,.85)'},
-  {color:'rgb(140,204,238)',blend:'screen'},
-  {color:'rgb(92,168,218)',blend:'screen'},
-  {color:'rgb(196,232,250)',blend:'screen'},
+  {color:'rgba(176,220,240,.85)'},
+  {color:'rgb(190,222,232)',blend:'screen'},
+  {color:'rgb(160,200,215)',blend:'screen'},
+  {color:'rgb(225,242,248)',blend:'screen'},
   {color:'rgba(255,255,255,.92)'},
 ];
 function frostNoise(gx,gy){
