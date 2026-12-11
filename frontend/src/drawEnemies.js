@@ -23,7 +23,7 @@ import {
 } from './drawVariants';
 import { BOMB_RADIUS, arrowPath } from './drawHazards';
 import {
-  trailed, SKINNED_CUT_LOOKS, activeSabreSpriteKey, paintExtendedSabre,
+  trailed, SKINNED_CUT_LOOKS, activeSabreSpriteKey, paintExtendedSabre, paintSabre,
   drawSpectralKnight, drawSummoningSprite, actor,
 } from './drawActors';
 const {draw:drawReverseAfterimage,silhouette:drawSabreSilhouette}=require('./reverseAfterimage');
@@ -202,9 +202,17 @@ function drawSkillZones(ctx,me,size,time,reduced,source=map.skillZones,hero=me,f
       ctx.restore();
       continue;
     }
+    // 인형 주위를 도는 작은 검(인형 회전 검): 지금 쓰는 검 그림을 작게 돌린다.
+    if(d.spin>0&&d.hp>0){
+      const a0=reduced?0:time*Math.PI*2/900;
+      for(let i=0;i<d.spin;i++){ctx.save();ctx.rotate(a0+i*Math.PI*2/d.spin+Math.PI/2);paintSabre(ctx,14,40,44);ctx.restore();}
+    }
     if(!(d.flag||d.mirror)&&sprites.playerDoll?.complete){
-      const dollH=60,dollW=dollH*(sprites.playerDoll.naturalWidth/sprites.playerDoll.naturalHeight||.75);
+      // 행진 골렘: 크기만큼 키우고 돌빛으로 칠한다.
+      const dollH=60*(d.size||1),dollW=dollH*(sprites.playerDoll.naturalWidth/sprites.playerDoll.naturalHeight||.75);
+      if(d.golem){ctx.save();ctx.filter='sepia(.8) saturate(.55) brightness(.82) contrast(1.15)';}
       sprite(ctx,'playerDoll',-dollW/2,-dollH/2,dollW,dollH);
+      if(d.golem)ctx.restore();
     }else drawSpectralKnight(ctx,{r:24,filter:'hue-rotate(165deg) saturate(1.9) brightness(1.45)',glow:'#8fd0ff',chroma:true,scanlines:true,reduced,
       sword:d.flag||d.mirror||d.scarecrow?{angle:-Math.PI/4+(reduced?0:Math.sin(time/240)*.14),w:28,h:84,r:62}:null});
     ctx.restore();

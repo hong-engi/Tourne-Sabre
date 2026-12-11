@@ -273,6 +273,9 @@ function install(EnemyArena, ctx) {
       if (mod&&!burst) amount=this.batch24Damage(e,this.batch22Damage(e,this.batch21Damage(e,this.batch18Damage(e,this.batch17Damage(e,amount,mod,now),attacker,mod,now),attacker,mod,now,info,credit),mod,now),credit,mod,now);
       if (attacker&&attacker.equippedSkin&&!burst) amount=this.skinDamage(e,amount,attacker,credit,info,now);
       if (e.exposeUntil>now&&!spread) amount=Math.round(amount*(1+V.exposeWeakness.damage));
+      if (e.b35vulnUntil>now&&!spread) amount=Math.round(amount*(1+V.bloodFuelCrimsonWave.vuln));
+      if (e.b35sancUntil>now&&!spread) amount=Math.round(amount*(1+V.healSanctuaryTrail.vuln));
+      if (info.flags?.burn&&mod&&mod.own.ignitePyreExecute) amount=Math.round(amount*(1+V.ignitePyreExecute.burnBonus+(e.tier==='boss'?V.ignitePyreExecute.bossBurnBonus:0)));
       if (mod&&!spread) {
         const state=this.attackState.get(credit);
         const rhythm=mod.own.battleRhythm&&state?.battleRhythmUntil>now?V.battleRhythm.damage:0;
@@ -310,7 +313,7 @@ function install(EnemyArena, ctx) {
         const chaos=mod.own.chaosBlade&&state.sk?.chaosMode===3&&now<state.sk.chaosUntil;
         if (swordZone.forceCrit||guaranteed||chase||chaos||attacker.metaCritBuffUntil>now||(chance>0&&this.random()<chance)) {
           const superHit=mod.own.superCrit&&this.random()<V.superCrit.chance;
-          amount=Math.round(amount*this.critMultiplier(e,state,mod,chance,now)*(superHit?V.superCrit.damage:1));
+          amount=Math.round(amount*this.critMultiplier(e,state,mod,chance,now,0,credit)*(superHit?V.superCrit.damage:1));
           info={...info,flags:{...info.flags,crit:true,...(superHit?{superCrit:true}:{})}};
         }
       } else if (!swordZone&&mod&&!mod.own.steadyDeal&&!info.critRolled&&!info.flags?.crit) {
@@ -319,7 +322,7 @@ function install(EnemyArena, ctx) {
           const cState=this.attackState.get(credit),cFocus=mod.synergy?.crit>=4&&cState?.sk?.critFocusUntil>now?(mod.synergy.crit>=9?1.8:1.3):1;
           const superHit=mod.own.superCrit&&this.random()<V.superCrit.chance;
           const superMult=superHit?V.superCrit.damage:1;
-          const extraCritDmg=(mod.own.exhaustCritPunish&&e.exhaustUntil>now?V.exhaustCritPunish.critDamage:0)+(mod.own.veilCritEdge&&cState?.sk?.veilUntil>now?V.veilCritEdge.critDamage:0);
+          const extraCritDmg=(mod.own.exhaustCritPunish&&e.exhaustUntil>now?V.exhaustCritPunish.critDamage:0)+(mod.own.veilCritEdge&&cState?.sk?.veilUntil>now?V.veilCritEdge.critDamage:0)+this.batch35CritDamage(e,cState,mod,now,credit);
           amount=Math.round(amount*(mod.critDamage+extraCritDmg+Math.max(0,chance-1)*(.5+(mod.own.overCrit?V.overCrit.damage:0)))*cFocus*superMult);
           if (mod.own.exhaustCritPunish&&e.exhaustUntil>now&&e.exhaustExtendedCastId!==(e.exhaustCastId||0)) {e.exhaustExtendedCastId=e.exhaustCastId||0;e.exhaustUntil+=V.exhaustCritPunish.extendMs;}
           info={...info,flags:{...info.flags,crit:true,...(superHit?{superCrit:true}:{})}};
@@ -381,6 +384,7 @@ function install(EnemyArena, ctx) {
         if (mod.own.critStreak) this.critStreak(credit,now);
         if (mod.own.critChainBlast) e.critHits=(e.critHits||0)+1;
         if (mod.synergy?.crit>=4) this.onCritSynergy(credit,attacker,mod,e,info,now);
+        this.batch35Crit(e,credit,attacker,mod,info,amount,now);
       }
       if (mod&&mod.synergy?.dominator>=6&&e.hp>0) this.onDomHit(e,credit,attacker,mod,info,now);
       if (mod&&mod.own.comboMaster&&!spread&&!info.flags?.aug) this.comboMark(e,credit,attacker,mod,info,now);
@@ -393,6 +397,7 @@ function install(EnemyArena, ctx) {
       if (mod) this.batch25Hit(e,credit,mod,info,now,amount);
       if (mod) this.batch32Hit(e,credit,mod,info,now);
       if (mod) this.batchAnomalyHit(e,credit,mod,info,now);
+      if (mod) this.batch35Hit(e,credit,attacker,mod,info,amount,now);
       if (mod&&mod.own.exhaustChainCollapse&&amount>0&&e.hp>0&&e.exhaustUntil>now&&(e.tier==='boss'||e.tier==='elite')&&!(info.flags&&info.flags.noExhaustChain)) {
         e.exhaustCollapseHits=(e.exhaustCollapseHits||0)+1;
         if (e.exhaustCollapseHits>=V.exhaustChainCollapse.bossHits) {e.exhaustCollapseHits=0;this.triggerExhaustCollapse(e,credit,attacker,mod,now);}
@@ -432,7 +437,7 @@ function install(EnemyArena, ctx) {
       const sk=this.attackState.get(String(player._id))?.sk;
       const persist=(mod.own.persistentAim&&sk&&sk.persistCrit)||0;
       const d20=(mod.own.cursedDice&&sk&&sk.d20&&sk.d20.until>now&&sk.d20.roll>=11&&sk.d20.roll<=19)?V.cursedDice.highCrit:0;
-      return opening+(mod.own.bloodPrice?Math.floor((missing+Number.EPSILON)/V.bloodPrice.hpStep)*V.bloodPrice.chance:0)+persist+d20+(mod.own.exhaustCritPunish&&e.exhaustUntil>now?V.exhaustCritPunish.critChance:0)+(mod.own.veilCritEdge&&sk&&sk.veilUntil>now?V.veilCritEdge.critChance:0);
+      return opening+(mod.own.bloodPrice?Math.floor((missing+Number.EPSILON)/V.bloodPrice.hpStep)*V.bloodPrice.chance:0)+persist+d20+(mod.own.exhaustCritPunish&&e.exhaustUntil>now?V.exhaustCritPunish.critChance:0)+(mod.own.veilCritEdge&&sk&&sk.veilUntil>now?V.veilCritEdge.critChance:0)+this.batch35CritChance(player,mod,e,now);
     },
     onKilled(e,credit,now,info={}) {
       const event=this.fieldEvent;
@@ -681,7 +686,7 @@ function install(EnemyArena, ctx) {
       }
     },
     // Exhausted enemies hit softer.
-    outgoing(e,amount,now) {return Math.round(amount*(now<(e.exhaustUntil||0)?spellDefs.exhaust.damageScale:1)*(now<(e.exhaustExtraMinusUntil||0)?(1-V.exhaustShieldSteal.extraDamageMinus):1));},
+    outgoing(e,amount,now) {return Math.round(amount*(now<(e.exhaustUntil||0)?spellDefs.exhaust.damageScale:1)*(now<(e.exhaustExtraMinusUntil||0)?(1-V.exhaustShieldSteal.extraDamageMinus):1)*(now<(e.b35weakUntil||0)?(1-V.healRadiantNova.damageMinus):1));},
     attackKnockback(dx,dy,force=ATTACK_KNOCKBACK) {
       const length=Math.hypot(dx,dy);
       if (length>0) return {dvx:dx/length*force,dvy:dy/length*force};
@@ -877,7 +882,7 @@ function install(EnemyArena, ctx) {
       this.batch23Attack(player,id,mod,state,blades,now);
       this.batch30Attack(player,id,mod,state,blades,now);
       this.batch31Attack(player,id,mod,state,blades,now);
-      if (mod.own.gravityGod||mod.own.mirrorGiant||mod.own.bladeTempest||mod.own.weaponThief||mod.own.clockHands||mod.own.spinBoomerang||(mod.synergy?.spinManiac>=4)) this.revolutions(player,state,mod,blades,now);
+      if (mod.own.gravityGod||mod.own.mirrorGiant||mod.own.bladeTempest||mod.own.weaponThief||mod.own.clockHands||mod.own.spinBoomerang||mod.own.igniteFlameWave||mod.own.accelOverheat||(mod.synergy?.spinManiac>=4)) this.revolutions(player,state,mod,blades,now);
       const isExtraBladeName=name=>{
         if (name==='main'||name.includes('/')) return false;
         return !/^(turret|clone|orb)-/.test(name)&&!name.startsWith('sk-heart-');
@@ -1094,7 +1099,7 @@ function install(EnemyArena, ctx) {
           superHit=!!(mod.own.superCrit&&this.random()<V.superCrit.chance);
           if (superHit) superMult=V.superCrit.damage;
           const bladeCritDamage=(satellite?V.resonanceSatellite.critDamage:0)+(revCrit?V.reverseCrit.critDamage:0);
-          factor*=this.critMultiplier(hitTarget,ownerState,mod,critChance,now,bladeCritDamage)*superMult;
+          factor*=this.critMultiplier(hitTarget,ownerState,mod,critChance,now,bladeCritDamage,id)*superMult;
           this.applySwordCritStatus(hitTarget,player,ownerState,mod,now,sword);
           // A resonant crit never opens a new window, or the blades would keep guaranteeing each other.
           if (satellite&&!resonant) ownerState.resonance={until:now+V.resonanceSatellite.windowMs,used:new Set([local])};
@@ -1114,6 +1119,9 @@ function install(EnemyArena, ctx) {
         if (sword&&mod.own.markedRiposte&&hitTarget.riposteMarkBy===id&&now<(hitTarget.riposteMarkUntil||0)) factor*=V.markedRiposte.damage;
         if (sword&&mod.own.parryRage&&now<(ownerState.sk?.parryRageUntil||0)) factor*=1+(ownerState.sk.parryRage||0)*V.parryRage.damage;
         if (sword&&mod.own.stepOffBlade&&skill.stepOff===true) factor*=1+V.stepOffBlade.damage;
+        // 원심 연장: 회전 가속 중 검의 바깥쪽 절반 / 거검 파쇄: 거대 검 동안 지운 투사체만큼.
+        if (sword&&blade==='main'&&mod.own.accelCentrifugalReach&&skill.fast&&tipBlade&&!handleAt(.5)) factor*=1+V.accelCentrifugalReach.outerDamage;
+        if (sword&&blade==='main'&&mod.own.giantProjectileCleave&&skill.giant) factor*=this.batch35CleaveFactor(ownerState.sk,now);
         const hook={now,blade,main,tip,sword,angle:pose.sw_angle,thrust:!!skill.thrust,token:pose.thrustToken,phase:pose.thrustPhase,inner:main&&localY>-player.r-pose.sw_r+pose.sw_h*.25,base,skill,extra:0,after:[]};
         if (mod.own.bladeSlide&&blade==='main'&&handleAt(.5)) {
           hook.slideContact=true;
@@ -1198,6 +1206,7 @@ function install(EnemyArena, ctx) {
         if (landed&&tKey&&mod.own.turretOverclock) {
           const skt=this.sk(ownerState);skt.turretStacks=skt.turretStacks||{};
           if (this.icd(skt,'turretOc:'+tKey,150,now)) skt.turretStacks[tKey]=Math.min(V.turretOverclock.maxStacks,(skt.turretStacks[tKey]||0)+1);
+          if (skt.flags) (skt.flags.turretOc=skt.flags.turretOc||{})[tKey]=skt.turretStacks[tKey];
           if (skt.turretStacks[tKey]>=V.turretOverclock.maxStacks&&this.icd(skt,'turretPulse:'+tKey,V.turretOverclock.pulseMs,now)) {
             this.zones.push({id:`z-${++this.sequence}`,owner:id,skill:'turret',look:'ringBurst',tag:'turretOverclock',shape:'circle',x:pose.x,y:pose.y,r:V.turretOverclock.pulseRadius,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+260,power:V.turretOverclock.pulsePower,base,hitIds:new Set(),aug:true});
           }
@@ -1491,14 +1500,16 @@ function install(EnemyArena, ctx) {
         const whirling=orb<0&&mod.own.headwindReflect&&blade==='main'&&poses.some(q=>q.skillState&&q.skillState.whirl);
         const windbreak=orb<0&&mod.own.windbreakSpin&&blade==='main'&&poses.some(q=>q.skillState&&q.skillState.fast);
         const twinParry=orb<0&&mod.own.twinBladeParry&&blade.split('/').pop()==='twin';
-        if (orb<0&&!whirling&&!windbreak&&!twinParry&&!mod.parry&&!mod.own.shards&&!mod.own.reflexSplit&&!this.projectiles.some(s=>s.owner==='enemy'&&s.swattable&&s.until>now)) continue;
+        const cauter=orb<0&&blade==='main'&&mod.own.igniteCauterize&&now<(state.igniteUntil||0);
+        const cleave=orb<0&&blade==='main'&&mod.own.giantProjectileCleave&&poses.some(q=>q.skillState&&q.skillState.giant);
+        if (orb<0&&!whirling&&!windbreak&&!twinParry&&!cauter&&!cleave&&!mod.parry&&!mod.own.shards&&!mod.own.reflexSplit&&!this.projectiles.some(s=>s.owner==='enemy'&&s.swattable&&s.until>now)) continue;
         for (const s of this.projectiles) {
           if (s.owner!=='enemy' || s.until<=now) continue;
           const weapon=shotBladePose(s),sr=weapon?Math.hypot(weapon.length,weapon.width)/2:s.r||0;
           if (s.x+sr<minX||s.x-sr>maxX||s.y+sr<minY||s.y-sr>maxY) continue;
           const sturdy=s.unblockable || s.kind==='spitRed' || s.kind==='sickle' || s.kind==='wheel' || s.sourceType==='spitter:shot';
           const veilClear=mod.own.veilShotClear&&state.sk&&state.sk.veilUntil>now;
-          if (orb<0&&!whirling&&!windbreak&&!veilClear&&!twinParry&&!mod.parry&&!mod.own.shards&&!mod.own.reflexSplit&&!s.swattable) continue;
+          if (orb<0&&!whirling&&!windbreak&&!veilClear&&!twinParry&&!cauter&&!cleave&&!mod.parry&&!mod.own.shards&&!mod.own.reflexSplit&&!s.swattable) continue;
           if (orb>=0&&sturdy) continue;
           if (orb<0&&sturdy&&(!mod.own.shards||s.shardedBy===id)) continue;
           if (orb<0&&!mod.parry&&!s.swattable&&s.shardedBy===id) continue;
@@ -1518,6 +1529,8 @@ function install(EnemyArena, ctx) {
             flags.twinExtend=Math.min(v.maxExtendMs,(flags.twinExtend||0)+v.extendMs);
             continue;
           }
+          if (cleave&&!sturdy) {this.clearShot(s,id,now);this.reward(id).hits.push({id:s.id,x:s.x,y:s.y,damage:0,deflect:true});this.batch35Cleave(state.sk,now);continue;}
+          if (cauter&&!sturdy) {this.clearShot(s,id,now);this.reward(id).hits.push({id:s.id,x:s.x,y:s.y,damage:0,deflect:true,burn:true});continue;}
           if (windbreak&&!sturdy) {this.clearShot(s,id,now);this.reward(id).hits.push({id:s.id,x:s.x,y:s.y,damage:0,deflect:true});continue;}
           if (veilClear&&!sturdy) {
             this.clearShot(s,id,now);this.reward(id).hits.push({id:s.id,x:s.x,y:s.y,damage:0,deflect:true});
@@ -1669,12 +1682,12 @@ function install(EnemyArena, ctx) {
       const rhythm=mod.own.critRhythmCross&&now<(state.sk?.crossCritUntil||0)?V.critRhythmCross.critChance:0;
       return execute+rhythm;
     },
-    critMultiplier(e,state,mod,chance,now,bladeBonus=0) {
+    critMultiplier(e,state,mod,chance,now,bladeBonus=0,ownerId) {
       const focus=mod.synergy?.crit>=4&&now<(state?.sk?.critFocusUntil||0)?(mod.synergy.crit>=9?1.8:1.3):1;
       const exhaust=mod.own.exhaustCritPunish&&e.exhaustUntil>now?V.exhaustCritPunish.critDamage:0;
       const veil=mod.own.veilCritEdge&&now<(state?.sk?.veilUntil||0)?V.veilCritEdge.critDamage:0;
       const excess=Math.max(0,chance-1)*(.5+(mod.own.overCrit?V.overCrit.damage:0));
-      return (mod.critDamage+exhaust+veil+excess+bladeBonus)*focus;
+      return (mod.critDamage+exhaust+veil+excess+bladeBonus+this.batch35CritDamage(e,state,mod,now,ownerId))*focus;
     },
     applySwordCritStatus(e,player,state,mod,now,sword) {
       if (mod.own.exhaustCritPunish&&e.exhaustUntil>now&&e.exhaustExtendedCastId!==(e.exhaustCastId||0)) {
@@ -1722,6 +1735,7 @@ function install(EnemyArena, ctx) {
       if (now<state.igniteUntil&&e.hp>0) {
         const trackIgnite=mod.own.igniteSpread||mod.own.xF04||mod.own.igniteBurst||mod.own.igniteLongFlame;
         this.burn(e,id,Math.round(base*spellDefs.ignite.burnPower),now,spellDefs.ignite.burnMs,false,trackIgnite?V.igniteSpread.intervalMs:0);
+        if (mod.own.igniteStackingBurn) this.batch35IgniteStack(e,id,now);
       }
       if (mod.own.igniteSolarBlade&&e.hp>0) {
         this.burn(e,id,Math.max(1,Math.round(base*0.3*(now<(state.igniteUntil||0)?V.igniteSolarBlade.burnMult:V.igniteSolarBlade.passiveBurnScale))),now,3000);

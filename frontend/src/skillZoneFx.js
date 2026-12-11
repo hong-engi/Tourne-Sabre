@@ -2066,6 +2066,28 @@
   def('toyBox',propArt('toyBox',-20));
 
   def('dashSquad',{always:true,raw:squadDashRaw});
+  // 영혼 분신(유체화 시작·끝 자리): 기존 분신 기사 그림이 검을 돌린다.
+  def('phantomClone',{raw:function(q){
+    const {ctx,z,reduced}=q;
+    if(z.armIn>0)return true;
+    const age=-z.armIn;
+    ctx.save();ctx.globalAlpha*=Math.min(1,age/150)*Math.min(1,z.left/250);
+    q.ghost({mode:'echo',sweepAngle:reduced?0:age/1000*TAU*1.6,blade:{w:30,h:88,r:62}});
+    ctx.restore();return true;
+  }});
+  // 피의 구슬: 수호 구슬 그림을 붉게 돌려 쓴다. charges 비트가 살아 있는 구슬.
+  def('vampOrbs',{raw:function(q){
+    const {ctx,z,reduced,time,paintFx}=q,n=4,r=z.r||115;
+    for(let i=0;i<n;i++){
+      if(!((z.charges||0)&(1<<i)))continue;
+      const a=(z.angle||0)+i*TAU/n,x=Math.cos(a)*r,y=Math.sin(a)*r;
+      ctx.save();ctx.filter='hue-rotate(150deg) saturate(1.7) brightness(.95)';
+      const ok=paintFx&&paintFx(ctx,'guardianOrbCore',x,y,30,(time||0)+i*110,{reduced});
+      ctx.restore();
+      if(!ok){ctx.beginPath();ctx.arc(x,y,11,0,TAU);ctx.fillStyle='#c8102e';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#ff8a9a';ctx.stroke();}
+    }
+    return true;
+  }});
   def('earthPlant',{always:true,raw:earthPlantRaw});
   def('heavenSmite',{always:true,raw:swordStrikeRaw});
   def('comboIgniteFuel',{always:true,raw:fuelExplosionRaw});

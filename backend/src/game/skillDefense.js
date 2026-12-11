@@ -236,7 +236,7 @@ const methods=({H,near,wardMs,wardOn,crossedWall})=>({
       if (own.decoySoulLink&&amount>0) {
         let best=null,gap=Infinity;
         for (const d of this.decoys) if (d.owner===id&&d.until>now&&d.hp>0&&!d.flag&&!d.mirror) {const g=near(d,p);if (g<gap) {gap=g;best=d;}}
-        if (best) {const part=Math.round(amount*V.decoySoulLink.transferShare);if (part>0) {this.decoyDamage([{id:`decoy-${best.id}`,amount:part}],now);amount-=part;}}
+        if (best) {const part=Math.round(amount*V.decoySoulLink.transferShare);if (part>0) {this.decoyDamage([{id:`decoy-${best.id}`,amount:part}],now);amount-=part;this.batch35SoulSpin(sk,now);}}
       }
       if (own.damageSpread&&amount>0) {
         const v=V.damageSpread,limit=Math.round(h*v.hpShare);
@@ -263,7 +263,7 @@ const methods=({H,near,wardMs,wardOn,crossedWall})=>({
         if (own.veilRetaliateWave&&this.icd(sk,'veilRetaliateWave',V.veilRetaliateWave.icdMs,now)) {
           this.zones.push({id:`z-${++this.sequence}`,owner:id,skill:'bladeVeil',look:'ringBurst',tag:'veilRetaliate',shape:'circle',x:p.x,y:p.y,r:V.veilRetaliateWave.radius,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+220,power:V.veilRetaliateWave.power,push:V.veilRetaliateWave.push,pushOut:true,base:this.skillBase(p,mod,sk,now),hitIds:new Set(),aug:true});
         }
-        if (own.veilOverloadSpin&&this.icd(sk,'veilOverloadSpin',200,now)) sk.veilOverloadStacks=Math.min(V.veilOverloadSpin.maxStacks,(sk.veilOverloadStacks||0)+1);
+        if (own.veilOverloadSpin&&this.icd(sk,'veilOverloadSpin',200,now)) {sk.veilOverloadStacks=Math.min(V.veilOverloadSpin.maxStacks,(sk.veilOverloadStacks||0)+1);this.batch35VeilSpin(sk,now);}
         if (own.veilCounterDischarge) sk.veilDischargeStacks=Math.min(V.veilCounterDischarge.maxStacks,(sk.veilDischargeStacks||0)+1);
         if (amount>shield) amount=shield;
       }

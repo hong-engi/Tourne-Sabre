@@ -15,7 +15,7 @@
 
 ## 사용자 결정이 필요한 것
 
-1. **설명만 있고 효과가 없는 증강 28개** (실제로 뽑힘). 재사용 대기시간 감소만 되거나 아무 동작이 없다. 사용자가 구현하기로 했고, 28개 모두 [EFFECT_HOOKUP_AUDIT.md](EFFECT_HOOKUP_AUDIT.md) 목록에 들어 있어 그 작업에서 구현한다. 뽑기에서 빼지 않는다.
+1. **설명만 있고 효과가 없던 증강 28개** (실제로 뽑힘): 2026-12-11 `batch35.js`로 모두 구현했다. 재사용 대기시간 감소만 되거나 아무 동작이 없다. 사용자가 구현하기로 했고, 28개 모두 [EFFECT_HOOKUP_AUDIT.md](EFFECT_HOOKUP_AUDIT.md) 목록에 들어 있어 그 작업에서 구현한다. 뽑기에서 빼지 않는다.
    - 은: accelCritSpin 고속 급소, twinCritSync, igniteCinderRefund, healKillRefund, exhaustShatterCd, bloodFuelOverfill, bloodFuelSiphonCd
    - 금: giantCritWave, giantVitality, igniteScorchCrit, igniteFlameWave, igniteCauterize, ghostPhaseDodge, ghostPhantomClone, ghostSlipstream, healRadiantNova, healCritBlessing, healOverhealFury, crossGravitySnap, decoyBladeSpin, decoyCritBait, bloodFuelCritFrenzy, bloodFuelExtendKill, bloodFuelCrimsonWave, bloodFuelVampOrb, comboReverseParry, comboGhostBlink
    - 초월: decoyMatryoshka
@@ -23,7 +23,7 @@
 3. **카지노 로열 황금 타임 “모든 공격이 치명타”**: 치명타 표시만 되고 배율이 없던 것을 사용자 결정대로 코드에서 치명타 배율을 곱하게 고쳤다.
 4. **아이콘과 부호 (사용자 결정, DESCRIPTION_STYLE에 반영)**: 아이콘이 능력치 낱말을 대신한다. 값 없는 아이콘 97곳은 그대로 맞다. `이동 속도가 {speed=…}`처럼 겹친 낱말 12곳을 지웠다. 빨라지는 수치의 + 부호를 빼고, 합연산은 `{speed=15%}`, 따로 곱하는 버프는 `{speed=1.15배}`로 바꿨다(39곳, 합·곱은 코드에서 하나씩 확인). 고속 급소는 효과가 아직 없어 합연산 표기로 두었으니 구현할 때 맞춘다.
    - 같은 규칙을 모든 아이콘에 적용했다(390개 설명): 겹친 낱말 367곳(재사용 대기시간·피해·검 피해·받는 피해·치명타 확률·치명타 피해·검 길이·회전 속도·체력)을 지우고, + 부호 321곳을 뺐다. 그중 따로 곱해지는 92곳은 `1.15배`처럼 배로 바꿨다. 합·곱은 코드에서 확인했다(피해·검 피해·받는 피해는 대부분 따로 곱하고, 회전 속도·검 길이·치명타·체력은 대부분 합연산). 여러 번 고르거나 쌓으면 퍼센트가 더해지는 증강은 퍼센트로 두었다.
-   - 코드에 없는 늘어나는 효과(효과 연결 작업 대상): giantProjectileCleave·accelCentrifugalReach·ghostPhaseDodge·healOverhealFury 피해, ignitePyreExecute 화상 추가 피해, healSanctuaryTrail·bloodFuelCrimsonWave 받는 피해, turretOverclock·decoySoulLink·veilOverloadSpin·exhaustPowerTheft 회전 속도, giantVitality·exhaustPowerTheft 검 길이. 퍼센트로 적어 두었으니 구현 방식에 맞춰 고친다.
+   - 코드에 없던 늘어나는 효과 13개(giantProjectileCleave·accelCentrifugalReach·ghostPhaseDodge·healOverhealFury 피해, ignitePyreExecute 화상 피해, healSanctuaryTrail·bloodFuelCrimsonWave 받는 피해, turretOverclock·decoySoulLink·veilOverloadSpin·exhaustPowerTheft 회전 속도, giantVitality·exhaustPowerTheft 검 길이)는 2026-12-11 구현했고, 따로 곱해지는 것은 설명을 `~배`로 고쳤다.
 5. **수치 불일치 의심(부분 확인)**: 무한 제재소(sawMillCore) 크기·지속·위력 미구현, overCrit 15%가 검 외 피해에도 적용, 운석 내려찍기 “3배” vs 약 3.4배, b3_magnet_jackpot “+25%” vs 랭크당 +35px, b3_lucky_reroll이 행운에 비례, b3_synergy_focus가 선택지 2개에서도 발동. 하위 탐색 결과라 고치기 전에 한 번 더 확인할 것.
 
 ## 손대지 않은 것

@@ -629,6 +629,7 @@ function install(EnemyArena, ctx) {
             if (!hit) continue;
             const id=String(p._id);
             if (s.pierce&&s.hitIds&&s.hitIds.includes(id)) continue;
+            if (this.batch35ShotPass(p,id,s,now)) continue;
             if (this.canReceiveHit(id,now)) {
               damage.push({id,amount:s.damage,source:s.sourceType||'shot',
                 knockback:this.attackKnockback(s.vx,s.vy)||this.attackKnockback(p.x-s.x,p.y-s.y)});

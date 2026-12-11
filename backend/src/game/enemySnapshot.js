@@ -150,7 +150,7 @@ function install(EnemyArena, ctx) {
       active('burn',e.burnUntil,e.tamedBurnUntil);
       active('overheat',e.overheated?e.burnUntil:0);
       active('bleed',e.bleedUntil);
-      active('vulnerable',e.exposeUntil,e.exposedUntil,e.vulnerableUntil,e.dominatedUntil,e.clashUntil,e.superconductUntil,e.vacuumUntil,e.sweptUntil,e.hookedUntil,e.absZeroUntil,e.riposteMarkUntil,e.execMarkUntil);
+      active('vulnerable',e.exposeUntil,e.exposedUntil,e.vulnerableUntil,e.dominatedUntil,e.clashUntil,e.superconductUntil,e.vacuumUntil,e.sweptUntil,e.hookedUntil,e.absZeroUntil,e.riposteMarkUntil,e.execMarkUntil,e.b35vulnUntil,e.b35sancUntil);
       active('shock',e.shockUntil);
       active('shrink',e.shrinkUntil,e.anomalyShrinkUntil);
       active('silence',e.silenceCd);
@@ -256,13 +256,15 @@ function install(EnemyArena, ctx) {
             }
             if(mod.own.mirrorGuard&&guard&&guard.n>0)rows.push({id:`mirror-${owner}`,owner,skill:'mirrorGuard',look:'mirrorGuardShards',
               kind:'circle',renderOnly:1,follow:1,x:p.x,y:p.y,r:(p.r||25)+V.mirrorGuard.radius,charges:guard.n,armIn:0,left:250});
+            const orbRow=mod.own.bloodFuelVampOrb&&this.b35OrbRow(owner,p,sk,now);
+            if(orbRow)rows.push(orbRow);
             if(mod.tempest&&p.skillState?.fast)rows.push({id:`tempest-${owner}`,owner,skill:'tempest',look:'tempestSuction',
               kind:'circle',renderOnly:1,follow:1,x:p.x,y:p.y,r:300,ring:190,armIn:0,left:250});
             return rows;
           })),
         walls:this.walls.map(w=>{const row=compactObj({id:w.id,owner:w.owner,x:w.x,y:w.y,ox:w.ox,oy:w.oy,off:w.off,emergeMs:w.emergeMs,fullLen:w.fullLen,angle:w.angle,length:w.len,width:w.w,left:Math.round(w.until-now),age:Math.round(now-(w.born??now)),burn:!!w.burn,launched:w.launched,
           citadel:w.citadel&&!w.launched&&w.centerLeader&&w.citadelHex?{x:wire(w.citadelCenter.x),y:wire(w.citadelCenter.y),r:w.citadelRadius}:undefined});const sp=w.launched?V.wallLaunch.speed:w.chase&&now<w.until?w.chase:0;if(sp){const dx=w.launched?w.nx:w.moveDx??w.nx,dy=w.launched?w.ny:w.moveDy??w.ny;row.vx=wire(dx*sp/1000);row.vy=wire(dy*sp/1000);}return row;}),
-        decoys:this.decoys.filter(d=>!d.hidden).map(d=>{const row=compactObj({id:d.id,owner:d.owner,x:d.x,y:d.y,r:d.r,left:Math.round(d.until-now),hp:Math.round(d.hp||0),hpmax:d.hpmax,flag:d.flag||undefined,mirror:d.mirror||undefined,scarecrow:d.scarecrow||undefined});const m=wireVelocity(d,d.x,d.y,now);if(m){row.vx=wire(m.vx);row.vy=wire(m.vy);}return row;}),
+        decoys:this.decoys.filter(d=>!d.hidden).map(d=>{const row=compactObj({id:d.id,owner:d.owner,x:d.x,y:d.y,r:d.r,left:Math.round(d.until-now),hp:Math.round(d.hp||0),hpmax:d.hpmax,flag:d.flag||undefined,mirror:d.mirror||undefined,scarecrow:d.scarecrow||undefined,golem:d.golem||undefined,size:d.size||undefined,spin:d.bladeSpin||undefined});const m=wireVelocity(d,d.x,d.y,now);if(m){row.vx=wire(m.vx);row.vy=wire(m.vy);}return row;}),
         orbs:this.orbs.map(o=>compactObj({id:o.id,kind:o.kind,x:o.x,y:o.y,r:o.r,xp:o.xp,age:o.born!=null?Math.max(0,Math.round(now-o.born)):undefined,vac:o.vac||undefined,mystery:o.mystery||undefined,vending:o.vending||undefined,energy:o.energy||undefined,progress:o.kind==='capture'?Math.round(((o.progress||0)/o.holdMs)*100)/100:undefined,holder:o.holderId||undefined,owner:o.owner,prismatic:o.prismatic})),
         fieldEvent:this.fieldEvent?this.fieldEventSnapshot(now):null,
         fieldEventEnd:this.fieldEventEndSnapshot(now),

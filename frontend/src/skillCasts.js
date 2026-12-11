@@ -253,6 +253,11 @@ export function bookWeapon(player,now,dt){
       if(s.dashStock&&s.dashStock.next>now)s.dashStock.next-=extra;
     }
   }
+  if(own.ghostSlipstream&&now<(s.spellUntil.ghost||0)){
+    const extra=dt*1000*(V.ghostSlipstream.cdRate-1);
+    for(const id of Object.keys(s.cooldowns))if(id!=='ghost'&&s.cooldowns[id]>now)s.cooldowns[id]-=extra;
+    for(const id of Object.keys(s.spellCooldowns||{}))if(id!=='ghost'&&s.spellCooldowns[id]>now)s.spellCooldowns[id]-=extra;
+  }
   if(b.windPathUntil>now)speed*=1+V.windPath.movement;
   // R11: cooldowns recover 25% faster inside the garden.
   if(b.garden&&now<b.garden.until&&Math.hypot(player.pos.x-b.garden.x,player.pos.y-b.garden.y)<b.garden.r)
@@ -382,6 +387,14 @@ export function applyBookResult(player,result,now){
   if(f.parryStride)b.buffs.push({speed:1+V.parryStride.speed,until:now+f.parryStride});
   if(f.rebound){b.buffs=b.buffs.filter(x=>!x.rebound);if(f.rebound>1)b.buffs.push({spin:1+(f.rebound-1)*V.reverseRebound.per,until:now+V.reverseRebound.durationMs,rebound:true});}
   if(f.giantExtend&&now<(s.until.giant||0))s.until.giant+=f.giantExtend;
+  // 스킬 연계 증강(서버 batch35): 잠깐 붙는 버프, 지속시간 연장, 받아치기 뒤 역회전 베기.
+  if(Array.isArray(f.b35))for(const x of f.b35){
+    if(x.tag)b.buffs=b.buffs.filter(y=>y.b35!==x.tag);
+    b.buffs.push({speed:x.speed,spin:x.spin,length:x.length,until:now+x.ms,b35:x.tag});
+  }
+  if(f.b35ext)for(const k of ['ghost','heal','bloodFuel'])if(f.b35ext[k]&&now<(s.spellUntil[k]||0))s.spellUntil[k]+=f.b35ext[k];
+  if(f.b35parryRev)s.b35parryRev=true;
+  if(f.turretOc)for(const t of s.turrets||[]){const n=f.turretOc[`turret-${t.id}`];if(n)t.ocStacks=n;}
   // 쌍검 탄막 베기: the cap counts from each twin blade cast.
   if(f.twinExtend&&now<(s.until.twinBlade||0)){
     if(!s.twinParryExt||s.twinParryExt.castAt!==s.castAt.twinBlade)s.twinParryExt={castAt:s.castAt.twinBlade,ms:0};

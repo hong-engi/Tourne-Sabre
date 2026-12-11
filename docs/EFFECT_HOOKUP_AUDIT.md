@@ -15,46 +15,45 @@
 
 새 이미지 등록은 필요 없었다(전부 기존 시트 재사용).
 
-## 서버 구현이 없는 증강 (게임플레이 문제)
+## 효과 구현 (batch35.js, 2026-12-11)
 
-설명은 있고 선택지에도 나오지만, 재사용 대기시간 감소 말고는 아무 효과가 없다. 이펙트 이전에 기능 구현이 필요하다.
+설명만 있고 효과가 없던 29개와 일부만 구현된 4개를 서버 `batch35.js`와 화면 코드에 구현했다. 새 이미지 등록 없이 기존 시트를 재사용했다.
 
-- `accelCritSpin` 고속 급소
-- `twinCritSync` 쌍검 급소
-- `igniteCinderRefund` 잔불 회수
-- `healKillRefund` 생기 회수
-- `exhaustShatterCd` 탈진 회수
-- `giantCritWave` 거검 일도
-- `giantVitality` 거인의 활력
-- `igniteScorchCrit` 작열 치명
-- `igniteFlameWave` 화염 검기
-- `igniteStackingBurn` 겹치는 불길
-- `igniteCauterize` 화염 정화
-- `ghostPhaseDodge` 반투명 회피
-- `ghostPhantomClone` 잔영 유체
-- `ghostSlipstream` 유체화 순풍
-- `healRadiantNova` 치유의 빛줄기
-- `healCritBlessing` 활력의 급소
-- `healOverhealFury` 넘쳐나는 생기
-- `bloodFuelOverfill` 선혈 방벽
-- `bloodFuelSiphonCd` 혈액 순환
-- `crossGravitySnap` 교점 결속
-- `decoyBladeSpin` 검 든 인형
-- `decoyCritBait` 허수아비 급소
-- `bloodFuelCritFrenzy` 혈광 치명
-- `bloodFuelExtendKill` 혈기 연장
-- `bloodFuelCrimsonWave` 선혈 파동
-- `bloodFuelVampOrb` 혈구 공전
-- `decoyMatryoshka` 마트료시카 인형
-- `comboReverseParry` 반격 역회전
-- `comboGhostBlink` 유령 돌격
+- `accelCritSpin`: 치명타 때 이동 속도 버프(기존 치명타 섬광)
+- `twinCritSync`: 치명타 때 쌍검 대기시간 환급(시전당 상한)
+- `igniteCinderRefund`: 불탄 적 처치·적중 때 점화 대기시간 환급
+- `healKillRefund`: 회복 중 처치 때 회복 대기시간 환급
+- `exhaustShatterCd`: 탈진 적 처치 때 탈진 대기시간 환급
+- `giantCritWave`: 치명타 때 검기 직선 장판(slashArc 재사용)
+- `giantVitality`: 거대 검 중 처치 때 검 길이·회복
+- `igniteScorchCrit`: 불타는 적 치명타 확률·피해, 치명타가 화상 연장(기존 화상 표시)
+- `igniteFlameWave`: 회전마다 불꽃 검기 직선 장판(dashFlame 재사용)
+- `igniteStackingBurn`: 화상 겹침·최대 중첩 둔화(기존 화상 표시)
+- `igniteCauterize`: 점화 중 검이 투사체를 태워 지움, 불타는 적이 있으면 회복
+- `ghostPhaseDodge`: 유체화 중 투사체 통과, 통과마다 검 피해 버프
+- `ghostPhantomClone`: 유체화 시작·끝에 잔영 분신(phantomClone, 유령 잔영 재사용)
+- `ghostSlipstream`: 유체화 중 다른 스킬 대기시간 회복 가속·유체화 연장
+- `healRadiantNova`: 회복 틱마다 빛 고리(ringBurst 재사용), 맞은 적 약화
+- `healCritBlessing`: 회복 중 치명타 확률·치명타 때 회복 연장
+- `healOverhealFury`: 초과 회복 때 피해·회전 속도 버프
+- `bloodFuelOverfill`: 초과 회복을 보호막으로
+- `bloodFuelSiphonCd`: 적중 때 피의 연료 대기시간 환급·연장
+- `crossGravitySnap`: 교점으로 끌어당긴 뒤 교점 폭발(crossBurst 재사용)
+- `decoyBladeSpin`: 인형이 검을 들고 돌림(검 그림 재사용)
+- `decoyCritBait`: 인형 근처 적 치명타 확률·피해, 치명타 때 인형 회복
+- `bloodFuelCritFrenzy`: 치명타 누적 회복
+- `bloodFuelExtendKill`: 처치 때 피의 연료 연장
+- `bloodFuelCrimsonWave`: 선혈 파동(ringBurst 재사용), 맞은 적 받는 피해 증가
+- `bloodFuelVampOrb`: 혈구가 공전하며 투사체를 막고 피해(vampOrbs, 수호 구슬 색 바꿈)
+- `decoyMatryoshka`: 인형이 부서지면 작은 인형으로 나뉨
+- `comboReverseParry`: 받아치기 뒤 역회전 베기 자동 발동, 피해 배율
+- `comboGhostBlink`: 유체화 중 점멸 대기시간 감소·거리 증가
+- `decoyVortexDoll`: 부서질 때 충격파(ringBurst 재사용)
+- `accelOverheat`: 3바퀴마다 화염 고리(igniteBurst 재사용)
+- `decoyMarchingGolem`: 크기·체력 배율 적용, 골렘 인형을 크게(세피아 톤) 그림
+- `cloneMastery`: 떠 있는 검과 함께 분신 몸체를 그림
 
-## 일부만 구현된 증강
-
-- `decoyVortexDoll`: 끌어당김 고리는 그려지지만 인형이 부서질 때의 충격파가 서버에 없음
-- `accelOverheat`: 화상은 동작하지만 3바퀴마다 퍼지는 화염 고리가 서버에 없음
-- `decoyMarchingGolem`: 크기·체력 배율이 어디서도 읽히지 않아 보통 인형 크기, 골렘 그림 없음(내려치기는 고리로만)
-- `cloneMastery`: 분신 대신 떠 있는 검 4자루만 그려짐(분신 몸체 없음)
+설명 점검(DESCRIPTION_AUDIT.md)에서 나온 빠진 보너스도 같이 구현했다: `giantProjectileCleave`(검으로 투사체 지우기·검 피해), `accelCentrifugalReach`(바깥쪽 절반 검 피해), `ignitePyreExecute`(화상 피해), `healSanctuaryTrail`(장판 회복·받는 피해), `turretOverclock`(포탑 회전), `decoySoulLink`·`veilOverloadSpin`(회전), `exhaustPowerTheft`(검 길이·회전). 곱해지는 효과는 설명을 `~배`로 고쳤다.
 
 ## 전체 결과
 
@@ -353,7 +352,7 @@
 | gameRules.js | `bloodStorm` | 피의 폭풍 | 수치·패시브(그릴 것 없음) |
 | gameRules.js | `cooldownDecor` | 졸음 쿨타임 | 수치·패시브(그릴 것 없음) |
 | gameRules.js | `volleyCast` | 일제 사격 | 그림 연결 확인(존·이펙트·hit 플래그 또는 화면 코드) |
-| gameRules.js | `cloneMastery` | 분신술 극의 | 일부 미구현: 분신 대신 떠 있는 검 4자루만 그려짐(분신 몸체 없음) |
+| gameRules.js | `cloneMastery` | 분신술 극의 | 구현(batch35): 떠 있는 검과 함께 분신 몸체를 그림 |
 | gameRules.js | `bossSummonTicket` | 보스 소환권 | 수치·패시브(그릴 것 없음) |
 | gameRules.js | `giantEvolution` | 거인화 3단 변신 | 수치·패시브(그릴 것 없음) |
 | gameRules.js | `antBody` | 개미 군단화 | 수치·규칙 증강(gameRules/skillBook에서 적용) |
@@ -660,32 +659,32 @@
 | gameRules.js | `exhaustDullShots` | 무뎌진 탄환 | 그림 연결 확인(존·이펙트·hit 플래그 또는 화면 코드) |
 | gameRules.js | `giantProjectileCleave` | 거검 파쇄 | 수치·규칙 증강(gameRules/skillBook에서 적용) |
 | gameRules.js | `accelShieldSpin` | 회전 방벽 | 그림 연결 확인(존·이펙트·hit 플래그 또는 화면 코드) |
-| gameRules.js | `accelCritSpin` | 고속 급소 | 미구현: 서버·화면 코드 없음(재사용 대기시간 감소만 동작) |
-| gameRules.js | `twinCritSync` | 쌍검 급소 | 미구현: 서버·화면 코드 없음(재사용 대기시간 감소만 동작) |
-| gameRules.js | `igniteCinderRefund` | 잔불 회수 | 미구현: 서버·화면 코드 없음(재사용 대기시간 감소만 동작) |
+| gameRules.js | `accelCritSpin` | 고속 급소 | 구현(batch35): 치명타 때 이동 속도 버프(기존 치명타 섬광) |
+| gameRules.js | `twinCritSync` | 쌍검 급소 | 구현(batch35): 치명타 때 쌍검 대기시간 환급(시전당 상한) |
+| gameRules.js | `igniteCinderRefund` | 잔불 회수 | 구현(batch35): 불탄 적 처치·적중 때 점화 대기시간 환급 |
 | gameRules.js | `ghostChillPass` | 한기 통과 | 수치·패시브(그릴 것 없음) |
 | gameRules.js | `ghostReapCd` | 영혼 수확 | 수치·패시브(그릴 것 없음) |
-| gameRules.js | `healKillRefund` | 생기 회수 | 미구현: 서버·화면 코드 없음(재사용 대기시간 감소만 동작) |
-| gameRules.js | `exhaustShatterCd` | 탈진 회수 | 미구현: 서버·화면 코드 없음(재사용 대기시간 감소만 동작) |
+| gameRules.js | `healKillRefund` | 생기 회수 | 구현(batch35): 회복 중 처치 때 회복 대기시간 환급 |
+| gameRules.js | `exhaustShatterCd` | 탈진 회수 | 구현(batch35): 탈진 적 처치 때 탈진 대기시간 환급 |
 | gameRules.js | `exhaustDrainTouch` | 기력 흡수 | 수치·패시브(그릴 것 없음) |
 | gameRules.js | `reverseLacerate` | 역회전 열상 | 수치·패시브(그릴 것 없음) |
 | gameRules.js | `reverseDualEdge` | 양날 역회전 | 수치·규칙 증강(gameRules/skillBook에서 적용) |
-| gameRules.js | `giantCritWave` | 거검 일도 | 미구현: 서버·화면 코드 없음(재사용 대기시간 감소만 동작) |
-| gameRules.js | `giantVitality` | 거인의 활력 | 미구현: 서버·화면 코드 없음(재사용 대기시간 감소만 동작) |
-| gameRules.js | `accelOverheat` | 과열 회전 | 일부 미구현: 화상은 동작하지만 3바퀴마다 퍼지는 화염 고리가 서버에 없음 |
+| gameRules.js | `giantCritWave` | 거검 일도 | 구현(batch35): 치명타 때 검기 직선 장판(slashArc 재사용) |
+| gameRules.js | `giantVitality` | 거인의 활력 | 구현(batch35): 거대 검 중 처치 때 검 길이·회복 |
+| gameRules.js | `accelOverheat` | 과열 회전 | 구현(batch35): 3바퀴마다 화염 고리(igniteBurst 재사용) |
 | gameRules.js | `accelCentrifugalReach` | 원심 연장 | 수치·규칙 증강(gameRules/skillBook에서 적용) |
-| gameRules.js | `igniteScorchCrit` | 작열 치명 | 미구현: 서버·화면 코드 없음(재사용 대기시간 감소만 동작) |
-| gameRules.js | `igniteFlameWave` | 화염 검기 | 미구현: 서버·화면 코드 없음(재사용 대기시간 감소만 동작) |
-| gameRules.js | `igniteStackingBurn` | 겹치는 불길 | 미구현: 서버·화면 코드 없음(재사용 대기시간 감소만 동작) |
-| gameRules.js | `igniteCauterize` | 화염 정화 | 미구현: 서버·화면 코드 없음(재사용 대기시간 감소만 동작) |
+| gameRules.js | `igniteScorchCrit` | 작열 치명 | 구현(batch35): 불타는 적 치명타 확률·피해, 치명타가 화상 연장(기존 화상 표시) |
+| gameRules.js | `igniteFlameWave` | 화염 검기 | 구현(batch35): 회전마다 불꽃 검기 직선 장판(dashFlame 재사용) |
+| gameRules.js | `igniteStackingBurn` | 겹치는 불길 | 구현(batch35): 화상 겹침·최대 중첩 둔화(기존 화상 표시) |
+| gameRules.js | `igniteCauterize` | 화염 정화 | 구현(batch35): 점화 중 검이 투사체를 태워 지움, 불타는 적이 있으면 회복 |
 | gameRules.js | `ghostCritAmbush` | 유령 습격 | 수치·패시브(그릴 것 없음) |
-| gameRules.js | `ghostPhaseDodge` | 반투명 회피 | 미구현: 서버·화면 코드 없음(재사용 대기시간 감소만 동작) |
+| gameRules.js | `ghostPhaseDodge` | 반투명 회피 | 구현(batch35): 유체화 중 투사체 통과, 통과마다 검 피해 버프 |
 | gameRules.js | `ghostSoulSiphon` | 영혼 흡수 | 수치·패시브(그릴 것 없음) |
-| gameRules.js | `ghostPhantomClone` | 잔영 유체 | 미구현: 서버·화면 코드 없음(재사용 대기시간 감소만 동작) |
-| gameRules.js | `ghostSlipstream` | 유체화 순풍 | 미구현: 서버·화면 코드 없음(재사용 대기시간 감소만 동작) |
-| gameRules.js | `healRadiantNova` | 치유의 빛줄기 | 미구현: 서버·화면 코드 없음(재사용 대기시간 감소만 동작) |
-| gameRules.js | `healCritBlessing` | 활력의 급소 | 미구현: 서버·화면 코드 없음(재사용 대기시간 감소만 동작) |
-| gameRules.js | `healOverhealFury` | 넘쳐나는 생기 | 미구현: 서버·화면 코드 없음(재사용 대기시간 감소만 동작) |
+| gameRules.js | `ghostPhantomClone` | 잔영 유체 | 구현(batch35): 유체화 시작·끝에 잔영 분신(phantomClone, 유령 잔영 재사용) |
+| gameRules.js | `ghostSlipstream` | 유체화 순풍 | 구현(batch35): 유체화 중 다른 스킬 대기시간 회복 가속·유체화 연장 |
+| gameRules.js | `healRadiantNova` | 치유의 빛줄기 | 구현(batch35): 회복 틱마다 빛 고리(ringBurst 재사용), 맞은 적 약화 |
+| gameRules.js | `healCritBlessing` | 활력의 급소 | 구현(batch35): 회복 중 치명타 확률·치명타 때 회복 연장 |
+| gameRules.js | `healOverhealFury` | 넘쳐나는 생기 | 구현(batch35): 초과 회복 때 피해·회전 속도 버프 |
 | gameRules.js | `healSanctuaryTrail` | 치유의 화단 | 그림 연결 확인(존·이펙트·hit 플래그 또는 화면 코드) |
 | gameRules.js | `healBulletPurge` | 정화 장막 | 그림 연결 확인(존·이펙트·hit 플래그 또는 화면 코드) |
 | gameRules.js | `exhaustCritPunish` | 무력화 급소 | 수치·패시브(그릴 것 없음) |
@@ -888,24 +887,24 @@
 | skillBook.js | `decoyThorns` | 가시 인형 | 수치·패시브(그릴 것 없음) |
 | skillBook.js | `decoyBackstab` | 시선 분산 | 수치·패시브(그릴 것 없음) |
 | skillBook.js | `decoyWideTaunt` | 시선 강탈 | 수치·패시브(그릴 것 없음) |
-| skillBook.js | `bloodFuelOverfill` | 선혈 방벽 | 미구현: 서버·화면 코드 없음(재사용 대기시간 감소만 동작) |
-| skillBook.js | `bloodFuelSiphonCd` | 혈액 순환 | 미구현: 서버·화면 코드 없음(재사용 대기시간 감소만 동작) |
+| skillBook.js | `bloodFuelOverfill` | 선혈 방벽 | 구현(batch35): 초과 회복을 보호막으로 |
+| skillBook.js | `bloodFuelSiphonCd` | 혈액 순환 | 구현(batch35): 적중 때 피의 연료 대기시간 환급·연장 |
 | skillBook.js | `veilChillRim` | 서리 검막 | 수치·패시브(그릴 것 없음) |
 | skillBook.js | `veilHitRefund` | 칼날 충전 | 수치·패시브(그릴 것 없음) |
 | skillBook.js | `needleSplinter` | 파편 바늘 | 그림 연결 확인(존·이펙트·hit 플래그 또는 화면 코드) |
 | skillBook.js | `parryCritCounter` | 일섬 받아치기 | 수치·패시브(그릴 것 없음) |
-| skillBook.js | `crossGravitySnap` | 교점 결속 | 미구현: 서버·화면 코드 없음(재사용 대기시간 감소만 동작) |
+| skillBook.js | `crossGravitySnap` | 교점 결속 | 구현(batch35): 교점으로 끌어당긴 뒤 교점 폭발(crossBurst 재사용) |
 | skillBook.js | `crossSearingX` | 작열 검흔 | 수치·패시브(그릴 것 없음) |
 | skillBook.js | `crossRupture` | 출혈 파열 | 수치·패시브(그릴 것 없음) |
-| skillBook.js | `decoyBladeSpin` | 검 든 인형 | 미구현: 서버·화면 코드 없음(재사용 대기시간 감소만 동작) |
+| skillBook.js | `decoyBladeSpin` | 검 든 인형 | 구현(batch35): 인형이 검을 들고 돌림(검 그림 재사용) |
 | skillBook.js | `decoyFireworks` | 불꽃 인형 | 그림 연결 확인(존·이펙트·hit 플래그 또는 화면 코드) |
-| skillBook.js | `decoyCritBait` | 허수아비 급소 | 미구현: 서버·화면 코드 없음(재사용 대기시간 감소만 동작) |
+| skillBook.js | `decoyCritBait` | 허수아비 급소 | 구현(batch35): 인형 근처 적 치명타 확률·피해, 치명타 때 인형 회복 |
 | skillBook.js | `decoySoulLink` | 대신 맞는 인형 | 수치·패시브(그릴 것 없음) |
-| skillBook.js | `bloodFuelCritFrenzy` | 혈광 치명 | 미구현: 서버·화면 코드 없음(재사용 대기시간 감소만 동작) |
-| skillBook.js | `bloodFuelExtendKill` | 혈기 연장 | 미구현: 서버·화면 코드 없음(재사용 대기시간 감소만 동작) |
-| skillBook.js | `bloodFuelCrimsonWave` | 선혈 파동 | 미구현: 서버·화면 코드 없음(재사용 대기시간 감소만 동작) |
+| skillBook.js | `bloodFuelCritFrenzy` | 혈광 치명 | 구현(batch35): 치명타 누적 회복 |
+| skillBook.js | `bloodFuelExtendKill` | 혈기 연장 | 구현(batch35): 처치 때 피의 연료 연장 |
+| skillBook.js | `bloodFuelCrimsonWave` | 선혈 파동 | 구현(batch35): 선혈 파동(ringBurst 재사용), 맞은 적 받는 피해 증가 |
 | skillBook.js | `bloodFuelBerserk` | 붉은 광기 | 수치·패시브(그릴 것 없음) |
-| skillBook.js | `bloodFuelVampOrb` | 혈구 공전 | 미구현: 서버·화면 코드 없음(재사용 대기시간 감소만 동작) |
+| skillBook.js | `bloodFuelVampOrb` | 혈구 공전 | 구현(batch35): 혈구가 공전하며 투사체를 막고 피해(vampOrbs, 수호 구슬 색 바꿈) |
 | skillBook.js | `sawLinger` | 오래 머무는 날 | 수치·규칙 증강(gameRules/skillBook에서 적용) |
 | skillBook.js | `sawRoll` | 굴러가는 톱날 | 수치·패시브(그릴 것 없음) |
 | skillBook.js | `sawReturn` | 돌아오는 톱날 | 그림 연결 확인(존·이펙트·hit 플래그 또는 화면 코드) |
@@ -947,7 +946,7 @@
 | skillBook.js | `parryVortexBlade` | 반격 검풍진 | 그림 연결 확인(존·이펙트·hit 플래그 또는 화면 코드) |
 | skillBook.js | `crossDominoCut` | 연쇄 검흔 | 수치·패시브(그릴 것 없음) |
 | skillBook.js | `decoyBulletSponge` | 탄막 인형 | 수치·패시브(그릴 것 없음) |
-| skillBook.js | `decoyVortexDoll` | 인형 소용돌이 | 일부 미구현: 끌어당김 고리는 그려지지만 인형이 부서질 때의 충격파가 서버에 없음 |
+| skillBook.js | `decoyVortexDoll` | 인형 소용돌이 | 구현(batch35): 부서질 때 충격파(ringBurst 재사용) |
 | skillBook.js | `decoyEchoPuppet` | 꼭두각시 모방 | 수치·패시브(그릴 것 없음) |
 | skillBook.js | `bloodFuelCrimsonBlades` | 선혈 검진 | 그림 연결 확인(존·이펙트·hit 플래그 또는 화면 코드) |
 | skillBook.js | `bloodFuelEmergencyTransfusion` | 긴급 수혈 | 수치·패시브(그릴 것 없음) |
@@ -957,8 +956,8 @@
 | skillBook.js | `veilBladeBarrage` | 사방 검막 사출 | 수치·패시브(그릴 것 없음) |
 | skillBook.js | `veilCounterDischarge` | 축적 방출 | 그림 연결 확인(존·이펙트·hit 플래그 또는 화면 코드) |
 | skillBook.js | `sawMillCore` | 무한 제재소 | 그림 연결 확인(존·이펙트·hit 플래그 또는 화면 코드) |
-| skillBook.js | `decoyMarchingGolem` | 거대 인형 골렘 | 일부 미구현: 크기·체력 배율이 어디서도 읽히지 않아 보통 인형 크기, 골렘 그림 없음(내려치기는 고리로만) |
-| skillBook.js | `decoyMatryoshka` | 마트료시카 인형 | 미구현: 서버·화면 코드 없음(재사용 대기시간 감소만 동작) |
+| skillBook.js | `decoyMarchingGolem` | 거대 인형 골렘 | 구현(batch35): 크기·체력 배율 적용, 골렘 인형을 크게(세피아 톤) 그림 |
+| skillBook.js | `decoyMatryoshka` | 마트료시카 인형 | 구현(batch35): 인형이 부서지면 작은 인형으로 나뉨 |
 | skillBook.js | `bloodFuelCrimsonLord` | 선혈의 화신 | 그림 연결 확인(존·이펙트·hit 플래그 또는 화면 코드) |
 | skillBook.js | `bloodFuelPerpetualEngine` | 심장 과급기 | 그림 연결 확인(존·이펙트·hit 플래그 또는 화면 코드) |
 | skillBook.js | `veilCitadelStorm` | 절대 검막의 폭풍 | 그림 연결 확인(존·이펙트·hit 플래그 또는 화면 코드) |
@@ -1024,9 +1023,9 @@
 | skillBook.js | `dashSquad` | 분신 돌격대 | 그림 연결 확인(존·이펙트·hit 플래그 또는 화면 코드) |
 | skillBook.js | `comboThrustWall` | 성벽 창진 | 수치·패시브(그릴 것 없음) |
 | skillBook.js | `comboReverseNeedle` | 역풍 바늘 회오리 | 그림 연결 확인(존·이펙트·hit 플래그 또는 화면 코드) |
-| skillBook.js | `comboReverseParry` | 반격 역회전 | 미구현: 서버·화면 코드 없음(재사용 대기시간 감소만 동작) |
+| skillBook.js | `comboReverseParry` | 반격 역회전 | 구현(batch35): 받아치기 뒤 역회전 베기 자동 발동, 피해 배율 |
 | skillBook.js | `comboAccelTwin` | 쌍검 가속 | 수치·패시브(그릴 것 없음) |
-| skillBook.js | `comboGhostBlink` | 유령 돌격 | 미구현: 서버·화면 코드 없음(재사용 대기시간 감소만 동작) |
+| skillBook.js | `comboGhostBlink` | 유령 돌격 | 구현(batch35): 유체화 중 점멸 대기시간 감소·거리 증가 |
 | skillBook.js | `comboDecoyBlink` | 잔영 인형 돌격 | 수치·패시브(그릴 것 없음) |
 | skillBook.js | `comboBloodFuelBlink` | 선혈 돌격 | 수치·패시브(그릴 것 없음) |
 | skillBook.js | `comboHealBlink` | 생명의 돌진 | 수치·패시브(그릴 것 없음) |

@@ -110,6 +110,7 @@ const methods={
   batch26Parry(p,id,sk,mod,pr,now,ev){
     const own=mod.own;
     sk.parryBlocks=(sk.parryBlocks||0)+1;
+    if (own.comboReverseParry) this.batch35ParryReverse(sk,now);
     if (own.parryRage) {
       const v=V.parryRage,hit=this.enemies.filter(e=>foe(e)&&near(e,p)<pr.r+e.r).length;
       if (hit>0) {

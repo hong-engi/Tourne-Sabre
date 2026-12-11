@@ -63,7 +63,8 @@ const methods=({QWER,SPELL_IDS,def,kitFor,H,near,SWORD_LEN,BLADE_OWNER,SK_BLADES
     const ownerMatched=isTurretCopy&&ownerSk&&now-ownerCastAt<1500;
     const passiveReverse=spellId==='reverse'&&burst.passiveReverse===true&&!recast&&!copy&&!burst.source;
     // Allow for the cast reports to arrive on different sync frames.
-    if (passiveReverse&&(!mod.own.passiveReverse||now-(sk.lastPassiveReverseAt??-Infinity)<V.passiveReverse.intervalMs-250)) return;
+    const parryReverse=passiveReverse&&this.batch35ParryCast(sk,mod,now);
+    if (passiveReverse&&!parryReverse&&(!mod.own.passiveReverse||now-(sk.lastPassiveReverseAt??-Infinity)<V.passiveReverse.intervalMs-250)) return;
     if (!recast&&!copy&&!ownerMatched) {
       cooldownSync.applyServerRefunds(state,sk,player,mod,now,rules,V);
       const maxCharges=(spec&&spec.charges)||d.charges;
@@ -105,7 +106,7 @@ const methods=({QWER,SPELL_IDS,def,kitFor,H,near,SWORD_LEN,BLADE_OWNER,SK_BLADES
         perfect=!!mod.own.perfectTiming&&!passiveReverse&&!charged&&this.perfectTimed(sk,spellId,baseCd*mod.hasteCooldown*chronoCut/accelRate,now);
       }
       if (burst.lastCharge===true&&spellId==='dash'&&mod.own.dashCharge) lastCharge=true;
-      if (passiveReverse) sk.lastPassiveReverseAt=now;
+      if (passiveReverse&&!parryReverse) sk.lastPassiveReverseAt=now;
       else sk.castAt[spellId]=now;
       if (spec?.scarSwing&&!burst.source) sk.crossScarUntil=now+crossScarDuration(spec.scarSwing);
       sk.recasts[spellId]=0;
@@ -181,6 +182,7 @@ const methods=({QWER,SPELL_IDS,def,kitFor,H,near,SWORD_LEN,BLADE_OWNER,SK_BLADES
     this.batch31Cast(ctx,spellId);
     this.batch32Cast(ctx,spellId);
     this.batch33Cast(ctx,spellId);
+    this.batch35Cast(ctx,spellId);
     this.batch17Cast(ctx,spellId);
     this.batch18Cast(ctx,spellId);
     this.skillEchoes(ctx,spellId,spec);
@@ -299,8 +301,9 @@ const methods=({QWER,SPELL_IDS,def,kitFor,H,near,SWORD_LEN,BLADE_OWNER,SK_BLADES
         }
         return;
       }
-      const hpmax=Math.round(h*(f.hp||2)*(ctx.mod.own.decoyIronStuffing?1+V.decoyIronStuffing.hpBonus:1));
-      this.decoys.push({id:`d-${++this.sequence}`,owner:ctx.id,x:ctx.pos.x,y:ctx.pos.y,r:f.r,hp:hpmax,hpmax,until:f.ms?now+f.ms:now+600000});
+      const golem=ctx.mod.own.decoyMarchingGolem?V.decoyMarchingGolem:null;
+      const hpmax=Math.round(h*(f.hp||2)*(ctx.mod.own.decoyIronStuffing?1+V.decoyIronStuffing.hpBonus:1)*(golem?golem.hpScale:1));
+      this.decoys.push({id:`d-${++this.sequence}`,owner:ctx.id,x:ctx.pos.x,y:ctx.pos.y,r:f.r,hp:hpmax,hpmax,until:f.ms?now+f.ms:now+600000,...(golem?{golem:true,size:golem.sizeScale}:{})});
       if (ctx.mod.own.decoyWideTaunt) {
         const v=V.decoyWideTaunt;
         for (const e of this.enemies) if (e.hp>0&&near(e,ctx.pos)<=v.slowRadius) {e.slowUntil=Math.max(e.slowUntil||0,now+v.slowMs);e.slowFactor=Math.min(e.slowFactor||1,v.slow);}
@@ -773,6 +776,7 @@ const methods=({QWER,SPELL_IDS,def,kitFor,H,near,SWORD_LEN,BLADE_OWNER,SK_BLADES
   spellHooks(player,spellId,now){
     const id=String(player._id),mod=modifiers(player.augments),own=mod.own,state=this.combatState(id,player.lv||1),sk=this.sk(state),h=H(player);
     const ctx={player,id,state,sk,mod,now,dx:0,dy:-1,pos:{x:player.x,y:player.y},origin:{x:player.x,y:player.y},burst:{},base:this.skillBase(player,mod,sk,now)};
+    this.batch35Reset(sk,spellId);
     if (spellId==='heal') {
       const d=def('heal'),dur=d.duration+(own.healDurationExtend?V.healDurationExtend.extraMs:0);
       const baseTicks=Math.max(1,Math.round(d.duration/1000)),crisis=own.healCrisisBoost&&(player.hp||0)<=h*V.healCrisisBoost.hpThreshold;

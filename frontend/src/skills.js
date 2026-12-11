@@ -1,7 +1,7 @@
 // Shared rules use CommonJS for the server; require also avoids CRA 4's
 // production named-export check after Babel inserts ES helper imports.
 const {PLAYER_BASE,AUGMENT_VALS:V,modifiers,lostSkillOf,LEARN_PREFIX,validSkills,specFor,SKILLS:SKILL_DEFS,SPELLS,DEFAULT_SKILLS,DEFAULT_SPELLS,MOVERS,dashReach,giantEvoStacks,worldLimit,bowlingBallActive,FAN_SPREAD_BLADE,baseSpellCap,spellCap}=require('./gameRules');
-const {castBook,castClassic,recallTurret,detonateTurret,leapToTurret,aimNearest,startDash,bookWeapon,bookBlades,nearestEnemy,nearestGap,enemyById,liveEnemies,liveWalls,moveLocked}=require('./skillCasts');
+const {bookState,castBook,castClassic,recallTurret,detonateTurret,leapToTurret,aimNearest,startDash,bookWeapon,bookBlades,nearestEnemy,nearestGap,enemyById,liveEnemies,liveWalls,moveLocked}=require('./skillCasts');
 const {mainWeaponType,playerWeaponFrame,sabreHeightForBladeScale}=require('./playerWeaponGeometry');
 const {CROSS_SCAR_SWING}=require('./skillBook');
 const {SKIN_TRAIT_VALS,astralPhase}=require('./skinTraits');
@@ -557,7 +557,7 @@ function castSpell(player,spell,now) {
   if (specFor(spell.id)) return castBook(player,spell.id,now);
   if (!player.noCooldown && now<(s.spellCooldowns[spell.id]||0)) return false;
   const specialistCut=mod.originSpecialistSkill===spell.id&&V.originSpecialist?V.originSpecialist.cooldownCut:0;
-  const spellCd=spell.cooldown*(spell.id==='blink'?mod.blinkCooldown*(mod.own.comboHealBlink&&now<(s.spellUntil.heal||0)?(1-V.comboHealBlink.blinkCdCut):1):spell.id==='ghost'?mod.ghostCooldown:spell.id==='ignite'?mod.igniteCooldown:spell.id==='exhaust'?mod.exhaustCooldown:spell.id==='heal'?mod.healCooldown:1)*mod.spellCooldown*(1-specialistCut);
+  const spellCd=spell.cooldown*(spell.id==='blink'?mod.blinkCooldown*(mod.own.comboHealBlink&&now<(s.spellUntil.heal||0)?(1-V.comboHealBlink.blinkCdCut):1)*(mod.own.comboGhostBlink&&now<(s.spellUntil.ghost||0)?(1-V.comboGhostBlink.blinkCdCut):1):spell.id==='ghost'?mod.ghostCooldown:spell.id==='ignite'?mod.igniteCooldown:spell.id==='exhaust'?mod.exhaustCooldown:spell.id==='heal'?mod.healCooldown:1)*mod.spellCooldown*(1-specialistCut);
   if (spell.id==='blink'&&mod.own.blinkCharge&&!player.noCooldown) {
     const c=blinkCharges(player,now,spellCd);
     if (c.left<=0) return false;
@@ -572,7 +572,9 @@ function castSpell(player,spell,now) {
     if (mod.own.comboBladeVeilBlink) s.veilBlinkUntil=now+V.comboBladeVeilBlink.shieldMs;
     const from={x:player.pos.x,y:player.pos.y};
     const blinkDur=mod.own.highwayDash?Math.max(spell.duration,Math.round(highwayReach(player)/V.highwayDash.speed*1000)):spell.duration;
-    const dist=mod.own.highwayDash?highwayReach(player):spell.distance*mod.momentum;
+    const ghostBlink=mod.own.comboGhostBlink&&now<(s.spellUntil.ghost||0);
+    const dist=(mod.own.highwayDash?highwayReach(player):spell.distance*mod.momentum)*(ghostBlink?1+V.comboGhostBlink.distance:1);
+    if (mod.own.comboGhostBlink) {const b=bookState(s);b.phaseUntil=Math.max(b.phaseUntil||0,now+V.comboGhostBlink.phaseMs);}
     const to={x:from.x+s.facing.x*dist,y:from.y+s.facing.y*dist};
     s.spellUntil.blink=now+blinkDur;
     s.castAt.blink=now;
@@ -1194,6 +1196,7 @@ export function updateWeapon(player,now,dt,serverTime=Date.now(),skillZones) {
     const nearby=liveEnemies().some(e=>e.hp>0&&!e.part&&!e.parentId&&Math.hypot(e.x-player.pos.x,e.y-player.pos.y)<radius+(e.r||0));
     if (nearby&&activate(player,skillCode('reverse'),now,true)) s.passiveReverseAt=now+intervalMs;
   }
+  if (s.b35parryRev) {s.b35parryRev=false;activate(player,skillCode('reverse'),now,true);}
   if (s.freeSpells&&s.freeSpells.length&&now>=(s.until.crossScar||0)) {
     const ids=s.freeSpells.splice(0);
     for (const id of ids) {
@@ -1538,7 +1541,7 @@ export function updateWeapon(player,now,dt,serverTime=Date.now(),skillZones) {
     }
     copy.augments=player.augments;copy.hp=player.hp;copy.lv=player.lv;
     copy.skills.bloodlust=[...s.bloodlust];
-    updateWeapon(copy,now,dt*sumSpeed*(mod.own.turretWideBlade?1+V.turretWideBlade.spin:1),serverTime);
+    updateWeapon(copy,now,dt*sumSpeed*(mod.own.turretWideBlade?1+V.turretWideBlade.spin:1)*(mod.own.turretOverclock?1+(t.ocStacks||0)*V.turretOverclock.spinPerStack:1),serverTime);
     // Dash reproduces the slash without moving the installed base.
     copy.pos.x=t.x;copy.pos.y=t.y;
     // Without 분신 지휘 the turret swings only its own sword.
@@ -1727,7 +1730,7 @@ export function skillSnapshot(player,now) {
     if (!spell) return null;
     const patched=specFor(spell.id,player.augments);
     const specialistCut=mod.originSpecialistSkill===spell.id&&V.originSpecialist?V.originSpecialist.cooldownCut:0;
-    const cd=(patched?patched.cooldown:spell.cooldown*(spell.id==='blink'?mod.blinkCooldown*(mod.own.comboHealBlink&&now<(state.spellUntil.heal||0)?(1-V.comboHealBlink.blinkCdCut):1):spell.id==='ghost'?mod.ghostCooldown:spell.id==='ignite'?mod.igniteCooldown:spell.id==='exhaust'?mod.exhaustCooldown:spell.id==='heal'?mod.healCooldown:1))*mod.spellCooldown*(1-specialistCut);
+    const cd=(patched?patched.cooldown:spell.cooldown*(spell.id==='blink'?mod.blinkCooldown*(mod.own.comboHealBlink&&now<(state.spellUntil.heal||0)?(1-V.comboHealBlink.blinkCdCut):1)*(mod.own.comboGhostBlink&&now<(state.spellUntil.ghost||0)?(1-V.comboGhostBlink.blinkCdCut):1):spell.id==='ghost'?mod.ghostCooldown:spell.id==='ignite'?mod.igniteCooldown:spell.id==='exhaust'?mod.exhaustCooldown:spell.id==='heal'?mod.healCooldown:1))*mod.spellCooldown*(1-specialistCut);
     const activeRemaining=Math.max(0,(state.spellUntil[spell.id]||0)-now);
     const remaining=Math.max(0,(state.spellCooldowns[spell.id]||0)-now);
     const stock=spell.id==='blink'&&mod.own.blinkCharge&&!player.noCooldown?blinkCharges(player,now,cd):null;

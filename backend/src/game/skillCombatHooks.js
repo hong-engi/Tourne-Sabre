@@ -278,10 +278,10 @@ const methods=({QWER,SPELL_IDS,H,near,wardOn})=>({
       if (e.bleedUntil>now) factor*=V.reverseLacerate.bleedBonusMult;
       this.bleed(e,id,Math.max(1,Math.round(this.skillBase(player,mod,sk,now)*V.reverseLacerate.bleedPower)),now,V.reverseLacerate.bleedMs,false,'reverseLacerate');
     }
-    if (own.accelOverheat&&ctx.skill&&ctx.skill.accel) {
+    if (own.accelOverheat&&ctx.skill&&ctx.skill.fast) {
       this.applyStatus(e,{burn:[V.accelOverheat.burnPower,V.accelOverheat.burnMs]},now,id,this.skillBase(player,mod,sk,now));
     }
-    if (own.comboAccelTwin&&ctx.skill&&ctx.skill.accel&&ctx.skill.twinBlade) factor*=1+V.comboAccelTwin.swordBonus;
+    if (own.comboAccelTwin&&ctx.skill&&ctx.skill.fast&&ctx.skill.twin) factor*=1+V.comboAccelTwin.swordBonus;
     // 박자 걷기: every sword hit deals +50% for 1.5s after casting dash.
     if (sk.beat&&now<sk.beat.until) factor+=sk.beat.power;
     // 연쇄 돌입: a dash that connects comes straight back; the chain length is capped so
@@ -366,6 +366,7 @@ const methods=({QWER,SPELL_IDS,H,near,wardOn})=>({
     factor*=this.batch31Strike(player,sk,mod,e,ctx,now);
     factor*=this.batch32Strike(player,sk,mod,e,ctx,now);
     factor*=this.batch33Strike(player,sk,mod,e,ctx,now);
+    factor*=this.batch35Strike(player,sk,mod,e,ctx,now);
     if (own.comboRhythm&&ctx.main) {
       const seen=sk.rhythmAt||(sk.rhythmAt=new Map()),last=seen.get(e.id);
       if (last!==undefined&&now-last<=V.comboRhythm.windowMs) sk.flags.rhythm=(sk.flags.rhythm||0)+1;
@@ -520,7 +521,8 @@ const methods=({QWER,SPELL_IDS,H,near,wardOn})=>({
       for (const d of this.decoys) if (d.owner===id&&d.until>now&&d.hp>0) {
         if (own.decoyMarchingGolem) {
           const v=V.decoyMarchingGolem,t=this.enemies.filter(e=>!(e.spawnUntil>now)&&!(e.invulnUntil>now)&&e.hp>0).sort((a,b)=>Math.hypot(a.x-d.x,a.y-d.y)-Math.hypot(b.x-d.x,b.y-d.y))[0];
-          if (t) {const dist=Math.hypot(t.x-d.x,t.y-d.y)||1;if (dist>40) {d.x+=(t.x-d.x)/dist*12;d.y+=(t.y-d.y)/dist*12;}}
+          const dt=Math.min(.25,Math.max(0,now-(d.golemMoveAt??now))/1000);d.golemMoveAt=now;
+          if (t) {const dist=Math.hypot(t.x-d.x,t.y-d.y)||1,gap=(t.r||20)+24*(d.size||1);if (dist>gap) {const step=Math.min(dist-gap,v.moveSpeed*dt);d.x+=(t.x-d.x)/dist*step;d.y+=(t.y-d.y)/dist*step;}}
           if (!d.golemAt||now>=d.golemAt) {
             d.golemAt=now+v.everyMs;
             this.zones.push({id:`z-${++this.sequence}`,owner:id,skill:'decoy',look:'ringBurst',tag:'golemSlam',shape:'circle',x:d.x,y:d.y,r:v.radius,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+240,power:v.power,base:this.skillBase(player,mod,sk,now),status:{stun:v.stunMs},hitIds:new Set(),aug:true});
@@ -549,6 +551,7 @@ const methods=({QWER,SPELL_IDS,H,near,wardOn})=>({
         }
       }
     }
+    let hotTicked=false;
     if (sk.hot&&sk.hot.left>0&&now>=sk.hot.nextAt) {
       sk.hot.left--;sk.hot.nextAt+=(sk.hot.stepMs||1000);
       const pct=sk.hot.left===0?sk.hot.last:sk.hot.pct;
@@ -566,6 +569,7 @@ const methods=({QWER,SPELL_IDS,H,near,wardOn})=>({
         const dmg=Math.max(1,Math.round(this.skillBase(player,mod,sk,now)*v.power));
         for (const e of targets) {this.damageEnemy(e,dmg,id,{flags:{aug:'healBeamSmite',smite:true}},now);e.stunUntil=Math.max(e.stunUntil||0,now+v.stunMs);}
       }
+      if (sk.hot.skill==='heal') {hotTicked=true;this.batch35HealTick(ctx);}
     }
     for (const z of this.zones) if (z.sanctum&&z.owner===id&&now<z.until&&near(z,player)<z.r&&now>=(z.healAt||0)) {z.healAt=now+1000;heal+=Math.round(z.sanctum.heal*h*mod.healScale);}
     if (sk.record&&now>=sk.record.until) {
@@ -593,6 +597,7 @@ const methods=({QWER,SPELL_IDS,H,near,wardOn})=>({
     const steal=sk.buffs.filter(b=>b.until>now).reduce((m,b)=>Math.max(m,b.steal),0);
     if (steal&&sk.dealt) heal+=Math.min(Math.round(sk.dealt*steal),Math.round(.1*h));
     sk.dealt=0;
+    heal+=this.batch35Extras(ctx,state,heal+nonVampExtra,hotTicked);
     if (sk.shieldSrc&&!(player.shield>0)&&now>=sk.shieldSrcUntil) sk.shieldSrc=null;
     if (own.healToHarm&&nonVampHeal>0) sk.harmUntil=now+V.healToHarm.durationMs;
     if (heal+nonVampExtra>0&&own.dawnForge) sk.forge=Math.min(V.dawnForge.cap*this.skillBase(player,mod,sk,now),(sk.forge||0)+(heal+nonVampExtra)*V.dawnForge.gain);
@@ -859,6 +864,7 @@ const methods=({QWER,SPELL_IDS,H,near,wardOn})=>({
     const revDelta=rev-sk.rev;
     sk.rev=rev;
     this.batch20Revolution(player,id,sk,mod,pose,rev,now);
+    this.batch35Revolution(player,id,sk,mod,pose,rev,state,now);
     if (mod.synergy&&mod.synergy.spinManiac>=4&&!mod.own.chainsawMode&&!mod.own.focusArc) {
       sk.spinManiacRev=(sk.spinManiacRev||0)+revDelta;
       if (sk.spinManiacRev>=10) {

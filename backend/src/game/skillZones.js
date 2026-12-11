@@ -177,7 +177,9 @@ const methods=({QWER,def,H,near,isSummonZone,crossedWall})=>({
         }
       }
       if (d.hp<=0) {
+        const prevUntil=d.until;
         d.until=now;
+        if (owner&&mod) this.batch35DecoyBreak(d,owner,mod,now,prevUntil);
         if (owner&&mod&&mod.own.decoyRecycle&&!d.flag&&!d.mirror) {
           const state=this.combatState(d.owner,owner.lv||1),sk=this.sk(state);
           if (this.icd(sk,'decoyRecycle',V.decoyRecycle.icdMs,now)) {
@@ -560,6 +562,7 @@ const methods=({QWER,def,H,near,isSummonZone,crossedWall})=>({
     this.batch31Tick(now);
     this.batch32Tick(players,now,dt);
     this.batch33Tick(players,now);
+    this.batch35Tick(players,now);
     this.echoTick(now);
     for (const e of this.enemies) {
       const wp=e.wallPush;
@@ -956,6 +959,7 @@ const methods=({QWER,def,H,near,isSummonZone,crossedWall})=>({
     }
     if (mod&&mod.own.sweepAll&&sk&&!z.aug&&!z.copy&&QWER.has(z.skill)) this.sweepCount(sk,z.skill,z.born,list,now);
     const domTierZ=mod&&mod.synergy&&mod.synergy.dominator||0,domCtrlZ=domTierZ>=2?(mod.controlScale||1):1;
+    if (crossContacts&&mod&&mod.own.crossGravitySnap) this.batch35CrossSnap(z,crossContacts,now);
     if (crossContacts) for (const e of crossContacts) {
       const cast=z.crossCast,crossHits=(cast.hits.get(e.id)||0)+1;
       cast.hits.set(e.id,crossHits);

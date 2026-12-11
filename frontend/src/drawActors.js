@@ -997,7 +997,8 @@ function drawDetachedBlades(ctx,me,origin,size,time,reduced){
     if(c.x==null||c.houndPhase)continue;
     const x=size.width/2+c.x-origin.x,y=size.height/2+c.y-origin.y,kind=c.blade.includes('/')?c.blade.split('/')[1].split('-')[0]:c.blade.split('-')[0];
     ctx.save();ctx.translate(x,y);
-    if(kind==='clone'){
+    // 분신 달인(sk-cloneMaster-N)도 분신 몸을 그린다.
+    if(kind==='clone'||/^sk-cloneMaster-/.test(c.blade)){
       const age=Number.isFinite(c.born)?Math.max(0,time-c.born):500;
       const dur=c.duration||2000;
       const left=Number.isFinite(c.until)?Math.max(0,c.until-time):dur;

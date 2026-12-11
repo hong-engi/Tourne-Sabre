@@ -864,6 +864,7 @@ require('./batch31').install(EnemyArena,SERVER_ONLY);
 require('./batch32').install(EnemyArena,SERVER_ONLY);
 require('./batch33').install(EnemyArena,SERVER_ONLY);
 require('./batch34').install(EnemyArena,SERVER_ONLY);
+require('./batch35').install(EnemyArena,SERVER_ONLY);
 require('./batchAnomaly').install(EnemyArena);
 require('./skinTraits').install(EnemyArena);
 // Balance constants the tests compare against, so a retune never breaks them.
