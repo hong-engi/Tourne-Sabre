@@ -27,8 +27,8 @@ function crossScarDuration(swing){return swing.windupMs*2+swing.strokeMs*swing.s
 
 const NEW_SKILLS = [
   // Q: precise strikes
-  {id:'crossScar',code:'Q05',line:'Q',name:'십자참',cooldown:3500,duration:0,stunMs:1000,scarSwing:CROSS_SCAR_SWING,scarJitter:{angleDeg:18,lenMin:.7,lenMax:1.35,wMin:.65,wMax:1.3,side:22},description:'X자로 검흔을 긋습니다. 각 줄은 {atk=110%} 피해와 3초간 매초 {atk=25%} 출혈을 주며(교차점 적중 시 2중첩), 교차점에 존재하는 적은 1초 기절합니다.',
-    fx:[hit({look:'crossScar',shape:'line',at:'nearestPoint',range:460,off:160,centered:true,len:400,w:84,angle:-45*R,power:1.1}),hit({look:'crossScar',shape:'line',at:'nearestPoint',range:460,off:160,centered:true,len:400,w:84,angle:45*R,power:1.1})]},
+  {id:'crossScar',code:'Q05',line:'Q',name:'십자참',cooldown:4500,duration:0,stunMs:1000,scarSwing:CROSS_SCAR_SWING,scarJitter:{angleDeg:18,lenMin:.7,lenMax:1.35,wMin:.65,wMax:1.3,side:22},description:'X자로 검흔을 긋습니다. 각 줄은 {atk=90%} 피해와 3초간 매초 {atk=25%} 출혈을 주며(교차점 적중 시 2중첩), 교차점에 존재하는 적은 1초 기절합니다.',
+    fx:[hit({look:'crossScar',shape:'line',at:'nearestPoint',range:460,off:160,centered:true,len:400,w:84,angle:-45*R,power:0.9}),hit({look:'crossScar',shape:'line',at:'nearestPoint',range:460,off:160,centered:true,len:400,w:84,angle:45*R,power:0.9})]},
   {id:'needleRain',code:'Q07',line:'Q',name:'바늘비',cooldown:4000,duration:500,description:'0.5초 동안 작은 검 5개를 연달아 쏩니다. 검은 처음 닿은 적 하나에게 {atk=50%} 피해를 주고 밀쳐냅니다.',
     fx:[-2,-1,0,1,2].map(function(k,i){return hit({look:'needleRain',shape:'line',at:'self',len:420,w:44,angle:k*6*R,delay:i*100,power:.5,push:420,tag:'needle'+i});})},
   {id:'iaido',code:'Q08',line:'Q',name:'발도',cooldown:8000,duration:600,description:'제자리에서 {text=0.6초 동안 준비}하며 {text=범위 내} {hp}{text=이 가장 높은 적}을 고정하고, 그 적 방향으로 크게 베어 {atk=500%} 피해와 {text=3초 기절}을 줍니다.\n준비하는 동안 피해를 {guard=50%} 방어합니다.',
