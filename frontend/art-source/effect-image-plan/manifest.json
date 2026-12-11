@@ -67893,7 +67893,7 @@
       }
     ],
     "prompt": "prompts/959-slag-warden-walk-redraw2.txt",
-    "status": "적용·검증 완료",
+    "status": "불합격 · 1047-slag-warden-walk-redraw3로 재요청",
     "processing": {
       "output": "processed/959-slag-warden-walk-redraw2.png",
       "preview": "previews/959-slag-warden-walk-redraw2.gif",
@@ -67958,7 +67958,7 @@
       }
     ],
     "prompt": "prompts/960-vent-keeper-walk-redraw2.txt",
-    "status": "적용·검증 완료",
+    "status": "불합격 · 1048-vent-keeper-walk-redraw3로 재요청",
     "processing": {
       "output": "processed/960-vent-keeper-walk-redraw2.png",
       "preview": "previews/960-vent-keeper-walk-redraw2.gif",
@@ -68023,7 +68023,7 @@
       }
     ],
     "prompt": "prompts/961-root-binder-walk-redraw2.txt",
-    "status": "적용·검증 완료",
+    "status": "불합격 · 1049-root-binder-walk-redraw3로 재요청",
     "processing": {
       "output": "processed/961-root-binder-walk-redraw2.png",
       "preview": "previews/961-root-binder-walk-redraw2.gif",
@@ -68088,7 +68088,7 @@
       }
     ],
     "prompt": "prompts/962-rubble-guard-walk-redraw2.txt",
-    "status": "적용·검증 완료",
+    "status": "불합격 · 1050-rubble-guard-walk-redraw3로 재요청",
     "processing": {
       "output": "processed/962-rubble-guard-walk-redraw2.png",
       "preview": "previews/962-rubble-guard-walk-redraw2.gif",
@@ -68148,7 +68148,7 @@
       }
     ],
     "prompt": "prompts/963-gale-hunter-glide-redraw2.txt",
-    "status": "적용·검증 완료",
+    "status": "불합격 · 1051-gale-hunter-glide-redraw3로 재요청",
     "processing": {
       "output": "processed/963-gale-hunter-glide-redraw2.png",
       "preview": "previews/963-gale-hunter-glide-redraw2.gif",
@@ -68208,7 +68208,7 @@
       }
     ],
     "prompt": "prompts/964-plate-striker-idle-redraw2.txt",
-    "status": "적용·검증 완료",
+    "status": "불합격 · 1052-plate-striker-idle-redraw3로 재요청",
     "processing": {
       "output": "processed/964-plate-striker-idle-redraw2.png",
       "preview": "previews/964-plate-striker-idle-redraw2.gif",
@@ -68268,7 +68268,7 @@
       }
     ],
     "prompt": "prompts/965-gate-marshal-idle-redraw2.txt",
-    "status": "적용·검증 완료",
+    "status": "불합격 · 1053-gate-marshal-idle-redraw3로 재요청",
     "processing": {
       "output": "processed/965-gate-marshal-idle-redraw2.png",
       "preview": "previews/965-gate-marshal-idle-redraw2.gif",
@@ -68332,7 +68332,7 @@
       }
     ],
     "prompt": "prompts/966-duelist-walk-redraw2.txt",
-    "status": "적용·검증 완료",
+    "status": "불합격 · 1054-duelist-walk-redraw3로 재요청",
     "processing": {
       "output": "processed/966-duelist-walk-redraw2.png",
       "preview": "previews/966-duelist-walk-redraw2.gif",
@@ -68396,7 +68396,7 @@
       }
     ],
     "prompt": "prompts/967-gardener-walk-redraw2.txt",
-    "status": "적용·검증 완료",
+    "status": "불합격 · 1055-gardener-walk-redraw3로 재요청",
     "processing": {
       "output": "processed/967-gardener-walk-redraw2.png",
       "preview": "previews/967-gardener-walk-redraw2.gif",
@@ -68460,7 +68460,7 @@
       }
     ],
     "prompt": "prompts/968-clock-judge-walk-redraw2.txt",
-    "status": "적용·검증 완료",
+    "status": "불합격 · 1056-clock-judge-walk-redraw3로 재요청",
     "processing": {
       "output": "processed/968-clock-judge-walk-redraw2.png",
       "preview": "previews/968-clock-judge-walk-redraw2.gif",
@@ -68588,7 +68588,7 @@
       }
     ],
     "prompt": "prompts/970-valve-knight-walk-redraw2.txt",
-    "status": "적용·검증 완료",
+    "status": "불합격 · 1057-valve-knight-walk-redraw3로 재요청",
     "processing": {
       "output": "processed/970-valve-knight-walk-redraw2.png",
       "preview": "previews/970-valve-knight-walk-redraw2.gif",
@@ -71523,7 +71523,7 @@
       }
     ],
     "prompt": "prompts/931-armor-astral-knight.txt",
-    "status": "적용·검증 완료",
+    "status": "불합격 · 1029-armor-astral-knight-redraw로 재요청",
     "processing": {
       "output": "processed/931-armor-astral-knight.png",
       "preview": "previews/931-armor-astral-knight.gif",
@@ -71738,7 +71738,7 @@
       }
     ],
     "prompt": "prompts/934-armor-astral-knight-thrust.txt",
-    "status": "적용·검증 완료",
+    "status": "불합격 · 1030-armor-astral-knight-thrust-redraw로 재요청",
     "processing": {
       "output": "processed/934-armor-astral-knight-thrust.png",
       "preview": "previews/934-armor-astral-knight-thrust.gif",
@@ -71809,7 +71809,7 @@
       }
     ],
     "prompt": "prompts/935-armor-astral-knight-fall.txt",
-    "status": "적용·검증 완료",
+    "status": "불합격 · 1031-armor-astral-knight-fall-redraw로 재요청",
     "processing": {
       "output": "processed/935-armor-astral-knight-fall.png",
       "preview": "previews/935-armor-astral-knight-fall.gif",
@@ -71880,7 +71880,7 @@
       }
     ],
     "prompt": "prompts/936-armor-astral-knight-dash.txt",
-    "status": "적용·검증 완료",
+    "status": "불합격 · 1032-armor-astral-knight-dash-redraw로 재요청",
     "processing": {
       "output": "processed/936-armor-astral-knight-dash.png",
       "preview": "previews/936-armor-astral-knight-dash.gif",
@@ -71948,7 +71948,7 @@
       }
     ],
     "prompt": "prompts/937-armor-astral-knight-hurt.txt",
-    "status": "적용·검증 완료",
+    "status": "불합격 · 1033-armor-astral-knight-hurt-redraw로 재요청",
     "processing": {
       "output": "processed/937-armor-astral-knight-hurt.png",
       "preview": "previews/937-armor-astral-knight-hurt.gif",
@@ -72226,7 +72226,7 @@
       }
     ],
     "prompt": "prompts/941-armor-prism-knight-thrust.txt",
-    "status": "적용·검증 완료",
+    "status": "불합격 · 1034-armor-prism-knight-thrust-redraw로 재요청",
     "processing": {
       "output": "processed/941-armor-prism-knight-thrust.png",
       "preview": "previews/941-armor-prism-knight-thrust.gif",
@@ -72436,7 +72436,7 @@
       }
     ],
     "prompt": "prompts/944-armor-prism-knight-hurt.txt",
-    "status": "적용·검증 완료",
+    "status": "불합격 · 1035-armor-prism-knight-hurt-redraw로 재요청",
     "processing": {
       "output": "processed/944-armor-prism-knight-hurt.png",
       "preview": "previews/944-armor-prism-knight-hurt.gif",
@@ -72499,7 +72499,7 @@
       }
     ],
     "prompt": "prompts/945-armor-hellfire-knight.txt",
-    "status": "적용·검증 완료",
+    "status": "불합격 · 1036-armor-hellfire-knight-redraw로 재요청",
     "processing": {
       "output": "processed/945-armor-hellfire-knight.png",
       "preview": "previews/945-armor-hellfire-knight.gif",
@@ -72567,7 +72567,7 @@
       }
     ],
     "prompt": "prompts/946-armor-hellfire-knight-walk.txt",
-    "status": "적용·검증 완료",
+    "status": "불합격 · 1037-armor-hellfire-knight-walk-redraw로 재요청",
     "processing": {
       "output": "processed/946-armor-hellfire-knight-walk.png",
       "preview": "previews/946-armor-hellfire-knight-walk.gif",
@@ -72714,7 +72714,7 @@
       }
     ],
     "prompt": "prompts/948-armor-hellfire-knight-thrust.txt",
-    "status": "적용·검증 완료",
+    "status": "불합격 · 1038-armor-hellfire-knight-thrust-redraw로 재요청",
     "processing": {
       "output": "processed/948-armor-hellfire-knight-thrust.png",
       "preview": "previews/948-armor-hellfire-knight-thrust.gif",
@@ -72785,7 +72785,7 @@
       }
     ],
     "prompt": "prompts/949-armor-hellfire-knight-fall.txt",
-    "status": "적용·검증 완료",
+    "status": "불합격 · 1039-armor-hellfire-knight-fall-redraw로 재요청",
     "processing": {
       "output": "processed/949-armor-hellfire-knight-fall.png",
       "preview": "previews/949-armor-hellfire-knight-fall.gif",
@@ -72856,7 +72856,7 @@
       }
     ],
     "prompt": "prompts/950-armor-hellfire-knight-dash.txt",
-    "status": "적용·검증 완료",
+    "status": "불합격 · 1040-armor-hellfire-knight-dash-redraw로 재요청",
     "processing": {
       "output": "processed/950-armor-hellfire-knight-dash.png",
       "preview": "previews/950-armor-hellfire-knight-dash.gif",
@@ -72924,7 +72924,7 @@
       }
     ],
     "prompt": "prompts/951-armor-hellfire-knight-hurt.txt",
-    "status": "적용·검증 완료",
+    "status": "불합격 · 1041-armor-hellfire-knight-hurt-redraw로 재요청",
     "processing": {
       "output": "processed/951-armor-hellfire-knight-hurt.png",
       "preview": "previews/951-armor-hellfire-knight-hurt.gif",
@@ -72987,7 +72987,7 @@
       }
     ],
     "prompt": "prompts/952-armor-gilded-knight.txt",
-    "status": "적용·검증 완료",
+    "status": "불합격 · 1042-armor-gilded-knight-redraw로 재요청",
     "processing": {
       "output": "processed/952-armor-gilded-knight.png",
       "preview": "previews/952-armor-gilded-knight.gif",
@@ -73202,7 +73202,7 @@
       }
     ],
     "prompt": "prompts/955-armor-gilded-knight-thrust.txt",
-    "status": "적용·검증 완료",
+    "status": "불합격 · 1043-armor-gilded-knight-thrust-redraw로 재요청",
     "processing": {
       "output": "processed/955-armor-gilded-knight-thrust.png",
       "preview": "previews/955-armor-gilded-knight-thrust.gif",
@@ -73273,7 +73273,7 @@
       }
     ],
     "prompt": "prompts/956-armor-gilded-knight-fall.txt",
-    "status": "적용·검증 완료",
+    "status": "불합격 · 1044-armor-gilded-knight-fall-redraw로 재요청",
     "processing": {
       "output": "processed/956-armor-gilded-knight-fall.png",
       "preview": "previews/956-armor-gilded-knight-fall.gif",
@@ -73344,7 +73344,7 @@
       }
     ],
     "prompt": "prompts/957-armor-gilded-knight-dash.txt",
-    "status": "적용·검증 완료",
+    "status": "불합격 · 1045-armor-gilded-knight-dash-redraw로 재요청",
     "processing": {
       "output": "processed/957-armor-gilded-knight-dash.png",
       "preview": "previews/957-armor-gilded-knight-dash.gif",
@@ -73412,7 +73412,7 @@
       }
     ],
     "prompt": "prompts/958-armor-gilded-knight-hurt.txt",
-    "status": "적용·검증 완료",
+    "status": "불합격 · 1046-armor-gilded-knight-hurt-redraw로 재요청",
     "processing": {
       "output": "processed/958-armor-gilded-knight-hurt.png",
       "preview": "previews/958-armor-gilded-knight-hurt.gif",
@@ -74874,5 +74874,1555 @@
     "prompt": "prompts/1028-armor-crimson-knight-hurt-redraw.txt",
     "status": "미제작",
     "redraw_of": "930-armor-crimson-knight-hurt"
+  },
+  {
+    "id": "1029-armor-astral-knight-redraw",
+    "name": "기사 갑옷 · 성운 일식 갑주 · 정지 (재제작)",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      32,
+      42
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      42
+    ],
+    "source_request_size": [
+      256,
+      336
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/metaTree.js · META_ARMORS",
+      "frontend/src/drawActors.js · knightBodyKey"
+    ],
+    "frames_description": [
+      "첨부 1의 같은 칸과 같은 자세."
+    ],
+    "reason": "931-armor-astral-knight 생성본(2026-12-11) 검수 불합격: 투구가 짙은 남색이라 같은 세트의 다른 시트(은빛 투구)와 다른 갑옷처럼 보입니다. 투구는 첨부한 합격 시트(예시 그림)처럼 은빛 투구와 이마의 연보라 월장석으로 맞춥니다.",
+    "attachments": [
+      {
+        "path": "attachments/ref-knight-base-8x.png",
+        "label": "기본 기사 정지 시트, 원본 그대로",
+        "description": "지금 게임의 청록색 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 셀 배치, 프레임 수, 각 프레임의 자세, 발 위치, 몸 크기와 실루엣을 이 그림과 똑같이 맞춥니다."
+      },
+      {
+        "path": "attachments/ref-knight-swordsaint-8x.png",
+        "label": "종루 갑옷 정지 시트, 원본 그대로",
+        "description": "같은 시트를 종루의 흑철 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 같은 자세를 유지한 채 갑옷의 색과 장식만 바꾸는 방식을 이 예시처럼 따릅니다. 흑철과 금 장식 자체는 가져오지 않습니다."
+      },
+      {
+        "path": "attachments/ref-astral-knight-pass-8x.png",
+        "label": "예시 그림",
+        "description": "같은 세트에서 합격한 시트(933 걷기·방향 시트)의 프레임을 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 갑옷의 색·장식을 알아보는 생김새 예시 그림입니다."
+      }
+    ],
+    "prompt": "prompts/1029-armor-astral-knight-redraw.txt",
+    "status": "미제작",
+    "redraw_of": "931-armor-astral-knight"
+  },
+  {
+    "id": "1030-armor-astral-knight-thrust-redraw",
+    "name": "기사 갑옷 · 성운 일식 갑주 · 공용 시전 자세 (재제작)",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      32,
+      42
+    ],
+    "frames": 9,
+    "columns": 9,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 350,
+    "sheet_size": [
+      288,
+      42
+    ],
+    "source_request_size": [
+      2304,
+      336
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/metaTree.js · META_ARMORS",
+      "frontend/src/drawActors.js · knightBodyKey"
+    ],
+    "frames_description": [
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세."
+    ],
+    "reason": "934-armor-astral-knight-thrust 생성본(2026-12-11) 검수 불합격: 측면 3프레임 투구에 밝은 회색 얼룩 잡점이 흩어져 있습니다. 투구는 첨부한 합격 시트(예시 그림)처럼 깨끗한 은빛 면으로 그립니다.",
+    "attachments": [
+      {
+        "path": "attachments/ref-knight-thrust-base-8x.png",
+        "label": "기본 기사 공용 시전 자세 시트, 원본 그대로",
+        "description": "지금 게임의 청록색 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 셀 배치, 프레임 수, 각 프레임의 자세, 발 위치, 몸 크기와 실루엣을 이 그림과 똑같이 맞춥니다."
+      },
+      {
+        "path": "attachments/ref-knight-thrust-swordsaint-8x.png",
+        "label": "종루 갑옷 공용 시전 자세 시트, 원본 그대로",
+        "description": "같은 시트를 종루의 흑철 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 같은 자세를 유지한 채 갑옷의 색과 장식만 바꾸는 방식을 이 예시처럼 따릅니다. 흑철과 금 장식 자체는 가져오지 않습니다."
+      },
+      {
+        "path": "attachments/ref-astral-knight-pass-8x.png",
+        "label": "예시 그림",
+        "description": "같은 세트에서 합격한 시트(933 걷기·방향 시트)의 프레임을 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 갑옷의 색·장식을 알아보는 생김새 예시 그림입니다."
+      }
+    ],
+    "prompt": "prompts/1030-armor-astral-knight-thrust-redraw.txt",
+    "status": "미제작",
+    "redraw_of": "934-armor-astral-knight-thrust"
+  },
+  {
+    "id": "1031-armor-astral-knight-fall-redraw",
+    "name": "기사 갑옷 · 성운 일식 갑주 · 쓰러짐 (재제작)",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      32,
+      42
+    ],
+    "frames": 9,
+    "columns": 9,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 1250,
+    "sheet_size": [
+      288,
+      42
+    ],
+    "source_request_size": [
+      2304,
+      336
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/metaTree.js · META_ARMORS",
+      "frontend/src/drawActors.js · knightBodyKey"
+    ],
+    "frames_description": [
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세."
+    ],
+    "reason": "935-armor-astral-knight-fall 생성본(2026-12-11) 검수 불합격: 모든 프레임에 회색 얼룩 잡점이 심하고, 투구와 견갑이 같은 세트의 다른 시트와 다르게 보입니다. 합격 시트와 같은 남색 로브·은빛 초승달 견갑으로 깨끗하게 그립니다.",
+    "attachments": [
+      {
+        "path": "attachments/ref-knight-fall-base-8x.png",
+        "label": "기본 기사 쓰러짐 시트, 원본 그대로",
+        "description": "지금 게임의 청록색 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 셀 배치, 프레임 수, 각 프레임의 자세, 발 위치, 몸 크기와 실루엣을 이 그림과 똑같이 맞춥니다."
+      },
+      {
+        "path": "attachments/ref-knight-fall-swordsaint-8x.png",
+        "label": "종루 갑옷 쓰러짐 시트, 원본 그대로",
+        "description": "같은 시트를 종루의 흑철 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 같은 자세를 유지한 채 갑옷의 색과 장식만 바꾸는 방식을 이 예시처럼 따릅니다. 흑철과 금 장식 자체는 가져오지 않습니다."
+      },
+      {
+        "path": "attachments/ref-astral-knight-pass-8x.png",
+        "label": "예시 그림",
+        "description": "같은 세트에서 합격한 시트(933 걷기·방향 시트)의 프레임을 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 갑옷의 색·장식을 알아보는 생김새 예시 그림입니다."
+      }
+    ],
+    "prompt": "prompts/1031-armor-astral-knight-fall-redraw.txt",
+    "status": "미제작",
+    "redraw_of": "935-armor-astral-knight-fall"
+  },
+  {
+    "id": "1032-armor-astral-knight-dash-redraw",
+    "name": "기사 갑옷 · 성운 일식 갑주 · 돌진 (재제작)",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      32,
+      42
+    ],
+    "frames": 9,
+    "columns": 9,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 260,
+    "sheet_size": [
+      288,
+      42
+    ],
+    "source_request_size": [
+      2304,
+      336
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/metaTree.js · META_ARMORS",
+      "frontend/src/drawActors.js · knightBodyKey"
+    ],
+    "frames_description": [
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세."
+    ],
+    "reason": "936-armor-astral-knight-dash 생성본(2026-12-11) 검수 불합격: 투구가 짙은 남색이라 같은 세트의 다른 시트(은빛 투구)와 다른 갑옷처럼 보입니다. 투구는 첨부한 합격 시트(예시 그림)처럼 은빛 투구로 맞춥니다.",
+    "attachments": [
+      {
+        "path": "attachments/ref-knight-dash-base-8x.png",
+        "label": "기본 기사 돌진 시트, 원본 그대로",
+        "description": "지금 게임의 청록색 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 셀 배치, 프레임 수, 각 프레임의 자세, 발 위치, 몸 크기와 실루엣을 이 그림과 똑같이 맞춥니다."
+      },
+      {
+        "path": "attachments/ref-knight-dash-swordsaint-8x.png",
+        "label": "종루 갑옷 돌진 시트, 원본 그대로",
+        "description": "같은 시트를 종루의 흑철 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 같은 자세를 유지한 채 갑옷의 색과 장식만 바꾸는 방식을 이 예시처럼 따릅니다. 흑철과 금 장식 자체는 가져오지 않습니다."
+      },
+      {
+        "path": "attachments/ref-astral-knight-pass-8x.png",
+        "label": "예시 그림",
+        "description": "같은 세트에서 합격한 시트(933 걷기·방향 시트)의 프레임을 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 갑옷의 색·장식을 알아보는 생김새 예시 그림입니다."
+      }
+    ],
+    "prompt": "prompts/1032-armor-astral-knight-dash-redraw.txt",
+    "status": "미제작",
+    "redraw_of": "936-armor-astral-knight-dash"
+  },
+  {
+    "id": "1033-armor-astral-knight-hurt-redraw",
+    "name": "기사 갑옷 · 성운 일식 갑주 · 피격 (재제작)",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      32,
+      42
+    ],
+    "frames": 6,
+    "columns": 6,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 150,
+    "sheet_size": [
+      192,
+      42
+    ],
+    "source_request_size": [
+      1536,
+      336
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/metaTree.js · META_ARMORS",
+      "frontend/src/drawActors.js · knightBodyKey"
+    ],
+    "frames_description": [
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세."
+    ],
+    "reason": "937-armor-astral-knight-hurt 생성본(2026-12-11) 검수 불합격: 측면 프레임 투구에 회색 얼룩 잡점이 있습니다. 투구는 첨부한 합격 시트(예시 그림)처럼 깨끗하게 그립니다.",
+    "attachments": [
+      {
+        "path": "attachments/ref-knight-hurt-base-8x.png",
+        "label": "기본 기사 피격 시트, 원본 그대로",
+        "description": "지금 게임의 청록색 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 셀 배치, 프레임 수, 각 프레임의 자세, 발 위치, 몸 크기와 실루엣을 이 그림과 똑같이 맞춥니다."
+      },
+      {
+        "path": "attachments/ref-knight-hurt-swordsaint-8x.png",
+        "label": "종루 갑옷 피격 시트, 원본 그대로",
+        "description": "같은 시트를 종루의 흑철 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 같은 자세를 유지한 채 갑옷의 색과 장식만 바꾸는 방식을 이 예시처럼 따릅니다. 흑철과 금 장식 자체는 가져오지 않습니다."
+      },
+      {
+        "path": "attachments/ref-astral-knight-pass-8x.png",
+        "label": "예시 그림",
+        "description": "같은 세트에서 합격한 시트(933 걷기·방향 시트)의 프레임을 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 갑옷의 색·장식을 알아보는 생김새 예시 그림입니다."
+      }
+    ],
+    "prompt": "prompts/1033-armor-astral-knight-hurt-redraw.txt",
+    "status": "미제작",
+    "redraw_of": "937-armor-astral-knight-hurt"
+  },
+  {
+    "id": "1034-armor-prism-knight-thrust-redraw",
+    "name": "기사 갑옷 · 만화경 수정 갑주 · 공용 시전 자세 (재제작)",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      32,
+      42
+    ],
+    "frames": 9,
+    "columns": 9,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 350,
+    "sheet_size": [
+      288,
+      42
+    ],
+    "source_request_size": [
+      2304,
+      336
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/metaTree.js · META_ARMORS",
+      "frontend/src/drawActors.js · knightBodyKey"
+    ],
+    "frames_description": [
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세."
+    ],
+    "reason": "941-armor-prism-knight-thrust 생성본(2026-12-11) 검수 불합격: 뒷모습·측면 프레임이 정면보다 훨씬 어둡고 탁한 보라로 칠해져 수정 면이 보이지 않습니다. 모든 프레임을 합격 시트처럼 밝은 수정 면이 있는 보라 갑옷으로 그립니다.",
+    "attachments": [
+      {
+        "path": "attachments/ref-knight-thrust-base-8x.png",
+        "label": "기본 기사 공용 시전 자세 시트, 원본 그대로",
+        "description": "지금 게임의 청록색 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 셀 배치, 프레임 수, 각 프레임의 자세, 발 위치, 몸 크기와 실루엣을 이 그림과 똑같이 맞춥니다."
+      },
+      {
+        "path": "attachments/ref-knight-thrust-swordsaint-8x.png",
+        "label": "종루 갑옷 공용 시전 자세 시트, 원본 그대로",
+        "description": "같은 시트를 종루의 흑철 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 같은 자세를 유지한 채 갑옷의 색과 장식만 바꾸는 방식을 이 예시처럼 따릅니다. 흑철과 금 장식 자체는 가져오지 않습니다."
+      },
+      {
+        "path": "attachments/ref-prism-knight-pass-8x.png",
+        "label": "예시 그림",
+        "description": "같은 세트에서 합격한 시트(939·940)의 프레임을 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 갑옷의 색·장식을 알아보는 생김새 예시 그림입니다."
+      }
+    ],
+    "prompt": "prompts/1034-armor-prism-knight-thrust-redraw.txt",
+    "status": "미제작",
+    "redraw_of": "941-armor-prism-knight-thrust"
+  },
+  {
+    "id": "1035-armor-prism-knight-hurt-redraw",
+    "name": "기사 갑옷 · 만화경 수정 갑주 · 피격 (재제작)",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      32,
+      42
+    ],
+    "frames": 6,
+    "columns": 6,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 150,
+    "sheet_size": [
+      192,
+      42
+    ],
+    "source_request_size": [
+      1536,
+      336
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/metaTree.js · META_ARMORS",
+      "frontend/src/drawActors.js · knightBodyKey"
+    ],
+    "frames_description": [
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세."
+    ],
+    "reason": "944-armor-prism-knight-hurt 생성본(2026-12-11) 검수 불합격: 측면 2프레임이 어둡고 탁해 수정 갑옷으로 읽히지 않습니다. 합격 시트처럼 밝은 수정 면으로 그립니다.",
+    "attachments": [
+      {
+        "path": "attachments/ref-knight-hurt-base-8x.png",
+        "label": "기본 기사 피격 시트, 원본 그대로",
+        "description": "지금 게임의 청록색 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 셀 배치, 프레임 수, 각 프레임의 자세, 발 위치, 몸 크기와 실루엣을 이 그림과 똑같이 맞춥니다."
+      },
+      {
+        "path": "attachments/ref-knight-hurt-swordsaint-8x.png",
+        "label": "종루 갑옷 피격 시트, 원본 그대로",
+        "description": "같은 시트를 종루의 흑철 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 같은 자세를 유지한 채 갑옷의 색과 장식만 바꾸는 방식을 이 예시처럼 따릅니다. 흑철과 금 장식 자체는 가져오지 않습니다."
+      },
+      {
+        "path": "attachments/ref-prism-knight-pass-8x.png",
+        "label": "예시 그림",
+        "description": "같은 세트에서 합격한 시트(939·940)의 프레임을 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 갑옷의 색·장식을 알아보는 생김새 예시 그림입니다."
+      }
+    ],
+    "prompt": "prompts/1035-armor-prism-knight-hurt-redraw.txt",
+    "status": "미제작",
+    "redraw_of": "944-armor-prism-knight-hurt"
+  },
+  {
+    "id": "1036-armor-hellfire-knight-redraw",
+    "name": "기사 갑옷 · 흑요석 업화 갑주 · 정지 (재제작)",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      32,
+      42
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      42
+    ],
+    "source_request_size": [
+      256,
+      336
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/metaTree.js · META_ARMORS",
+      "frontend/src/drawActors.js · knightBodyKey"
+    ],
+    "frames_description": [
+      "첨부 1의 같은 칸과 같은 자세."
+    ],
+    "reason": "945-armor-hellfire-knight 생성본(2026-12-11) 검수 불합격: 흑요석 판 사이로 새어 나오는 주황·붉은 1픽셀 빛줄기가 없어 업화 갑주로 읽히지 않습니다. 합격 시트(947)처럼 판 틈마다 주황 빛줄기를 넣습니다.",
+    "attachments": [
+      {
+        "path": "attachments/ref-knight-base-8x.png",
+        "label": "기본 기사 정지 시트, 원본 그대로",
+        "description": "지금 게임의 청록색 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 셀 배치, 프레임 수, 각 프레임의 자세, 발 위치, 몸 크기와 실루엣을 이 그림과 똑같이 맞춥니다."
+      },
+      {
+        "path": "attachments/ref-knight-swordsaint-8x.png",
+        "label": "종루 갑옷 정지 시트, 원본 그대로",
+        "description": "같은 시트를 종루의 흑철 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 같은 자세를 유지한 채 갑옷의 색과 장식만 바꾸는 방식을 이 예시처럼 따릅니다. 흑철과 금 장식 자체는 가져오지 않습니다."
+      },
+      {
+        "path": "attachments/ref-hellfire-knight-pass-8x.png",
+        "label": "예시 그림",
+        "description": "같은 세트에서 합격한 시트(947 방향 시트)의 프레임을 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 갑옷의 색·장식을 알아보는 생김새 예시 그림입니다."
+      }
+    ],
+    "prompt": "prompts/1036-armor-hellfire-knight-redraw.txt",
+    "status": "미제작",
+    "redraw_of": "945-armor-hellfire-knight"
+  },
+  {
+    "id": "1037-armor-hellfire-knight-walk-redraw",
+    "name": "기사 갑옷 · 흑요석 업화 갑주 · 이동 (재제작)",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      32,
+      42
+    ],
+    "frames": 6,
+    "columns": 6,
+    "rows": 1,
+    "mode": "loop",
+    "duration_ms": 540,
+    "sheet_size": [
+      192,
+      42
+    ],
+    "source_request_size": [
+      1536,
+      336
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/metaTree.js · META_ARMORS",
+      "frontend/src/drawActors.js · knightBodyKey"
+    ],
+    "frames_description": [
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세."
+    ],
+    "reason": "946-armor-hellfire-knight-walk 생성본(2026-12-11) 검수 불합격: 주황 빛줄기가 없어 업화 갑주로 읽히지 않고, 같은 세트의 947과 다른 갑옷처럼 보입니다. 판 틈마다 주황 빛줄기를 넣습니다.",
+    "attachments": [
+      {
+        "path": "attachments/ref-knight-walk-base-8x.png",
+        "label": "기본 기사 이동 시트, 원본 그대로",
+        "description": "지금 게임의 청록색 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 셀 배치, 프레임 수, 각 프레임의 자세, 발 위치, 몸 크기와 실루엣을 이 그림과 똑같이 맞춥니다."
+      },
+      {
+        "path": "attachments/ref-knight-walk-swordsaint-8x.png",
+        "label": "종루 갑옷 이동 시트, 원본 그대로",
+        "description": "같은 시트를 종루의 흑철 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 같은 자세를 유지한 채 갑옷의 색과 장식만 바꾸는 방식을 이 예시처럼 따릅니다. 흑철과 금 장식 자체는 가져오지 않습니다."
+      },
+      {
+        "path": "attachments/ref-hellfire-knight-pass-8x.png",
+        "label": "예시 그림",
+        "description": "같은 세트에서 합격한 시트(947 방향 시트)의 프레임을 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 갑옷의 색·장식을 알아보는 생김새 예시 그림입니다."
+      }
+    ],
+    "prompt": "prompts/1037-armor-hellfire-knight-walk-redraw.txt",
+    "status": "미제작",
+    "redraw_of": "946-armor-hellfire-knight-walk"
+  },
+  {
+    "id": "1038-armor-hellfire-knight-thrust-redraw",
+    "name": "기사 갑옷 · 흑요석 업화 갑주 · 공용 시전 자세 (재제작)",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      32,
+      42
+    ],
+    "frames": 9,
+    "columns": 9,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 350,
+    "sheet_size": [
+      288,
+      42
+    ],
+    "source_request_size": [
+      2304,
+      336
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/metaTree.js · META_ARMORS",
+      "frontend/src/drawActors.js · knightBodyKey"
+    ],
+    "frames_description": [
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세."
+    ],
+    "reason": "948-armor-hellfire-knight-thrust 생성본(2026-12-11) 검수 불합격: 주황 빛줄기가 없고 망토가 밝은 붉은색이라 947과 다른 갑옷처럼 보입니다. 947과 같은 어두운 망토와 주황 빛줄기로 그립니다.",
+    "attachments": [
+      {
+        "path": "attachments/ref-knight-thrust-base-8x.png",
+        "label": "기본 기사 공용 시전 자세 시트, 원본 그대로",
+        "description": "지금 게임의 청록색 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 셀 배치, 프레임 수, 각 프레임의 자세, 발 위치, 몸 크기와 실루엣을 이 그림과 똑같이 맞춥니다."
+      },
+      {
+        "path": "attachments/ref-knight-thrust-swordsaint-8x.png",
+        "label": "종루 갑옷 공용 시전 자세 시트, 원본 그대로",
+        "description": "같은 시트를 종루의 흑철 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 같은 자세를 유지한 채 갑옷의 색과 장식만 바꾸는 방식을 이 예시처럼 따릅니다. 흑철과 금 장식 자체는 가져오지 않습니다."
+      },
+      {
+        "path": "attachments/ref-hellfire-knight-pass-8x.png",
+        "label": "예시 그림",
+        "description": "같은 세트에서 합격한 시트(947 방향 시트)의 프레임을 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 갑옷의 색·장식을 알아보는 생김새 예시 그림입니다."
+      }
+    ],
+    "prompt": "prompts/1038-armor-hellfire-knight-thrust-redraw.txt",
+    "status": "미제작",
+    "redraw_of": "948-armor-hellfire-knight-thrust"
+  },
+  {
+    "id": "1039-armor-hellfire-knight-fall-redraw",
+    "name": "기사 갑옷 · 흑요석 업화 갑주 · 쓰러짐 (재제작)",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      32,
+      42
+    ],
+    "frames": 9,
+    "columns": 9,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 1250,
+    "sheet_size": [
+      288,
+      42
+    ],
+    "source_request_size": [
+      2304,
+      336
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/metaTree.js · META_ARMORS",
+      "frontend/src/drawActors.js · knightBodyKey"
+    ],
+    "frames_description": [
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세."
+    ],
+    "reason": "949-armor-hellfire-knight-fall 생성본(2026-12-11) 검수 불합격: 주황 빛줄기가 없고 투구·판금에 회색 얼룩 잡점이 많습니다. 947처럼 깨끗한 흑요석 면과 주황 빛줄기로 그립니다.",
+    "attachments": [
+      {
+        "path": "attachments/ref-knight-fall-base-8x.png",
+        "label": "기본 기사 쓰러짐 시트, 원본 그대로",
+        "description": "지금 게임의 청록색 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 셀 배치, 프레임 수, 각 프레임의 자세, 발 위치, 몸 크기와 실루엣을 이 그림과 똑같이 맞춥니다."
+      },
+      {
+        "path": "attachments/ref-knight-fall-swordsaint-8x.png",
+        "label": "종루 갑옷 쓰러짐 시트, 원본 그대로",
+        "description": "같은 시트를 종루의 흑철 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 같은 자세를 유지한 채 갑옷의 색과 장식만 바꾸는 방식을 이 예시처럼 따릅니다. 흑철과 금 장식 자체는 가져오지 않습니다."
+      },
+      {
+        "path": "attachments/ref-hellfire-knight-pass-8x.png",
+        "label": "예시 그림",
+        "description": "같은 세트에서 합격한 시트(947 방향 시트)의 프레임을 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 갑옷의 색·장식을 알아보는 생김새 예시 그림입니다."
+      }
+    ],
+    "prompt": "prompts/1039-armor-hellfire-knight-fall-redraw.txt",
+    "status": "미제작",
+    "redraw_of": "949-armor-hellfire-knight-fall"
+  },
+  {
+    "id": "1040-armor-hellfire-knight-dash-redraw",
+    "name": "기사 갑옷 · 흑요석 업화 갑주 · 돌진 (재제작)",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      32,
+      42
+    ],
+    "frames": 9,
+    "columns": 9,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 260,
+    "sheet_size": [
+      288,
+      42
+    ],
+    "source_request_size": [
+      2304,
+      336
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/metaTree.js · META_ARMORS",
+      "frontend/src/drawActors.js · knightBodyKey"
+    ],
+    "frames_description": [
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세."
+    ],
+    "reason": "950-armor-hellfire-knight-dash 생성본(2026-12-11) 검수 불합격: 주황 빛줄기가 거의 보이지 않아 947과 다른 갑옷처럼 보입니다. 판 틈마다 주황 빛줄기를 넣습니다.",
+    "attachments": [
+      {
+        "path": "attachments/ref-knight-dash-base-8x.png",
+        "label": "기본 기사 돌진 시트, 원본 그대로",
+        "description": "지금 게임의 청록색 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 셀 배치, 프레임 수, 각 프레임의 자세, 발 위치, 몸 크기와 실루엣을 이 그림과 똑같이 맞춥니다."
+      },
+      {
+        "path": "attachments/ref-knight-dash-swordsaint-8x.png",
+        "label": "종루 갑옷 돌진 시트, 원본 그대로",
+        "description": "같은 시트를 종루의 흑철 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 같은 자세를 유지한 채 갑옷의 색과 장식만 바꾸는 방식을 이 예시처럼 따릅니다. 흑철과 금 장식 자체는 가져오지 않습니다."
+      },
+      {
+        "path": "attachments/ref-hellfire-knight-pass-8x.png",
+        "label": "예시 그림",
+        "description": "같은 세트에서 합격한 시트(947 방향 시트)의 프레임을 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 갑옷의 색·장식을 알아보는 생김새 예시 그림입니다."
+      }
+    ],
+    "prompt": "prompts/1040-armor-hellfire-knight-dash-redraw.txt",
+    "status": "미제작",
+    "redraw_of": "950-armor-hellfire-knight-dash"
+  },
+  {
+    "id": "1041-armor-hellfire-knight-hurt-redraw",
+    "name": "기사 갑옷 · 흑요석 업화 갑주 · 피격 (재제작)",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      32,
+      42
+    ],
+    "frames": 6,
+    "columns": 6,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 150,
+    "sheet_size": [
+      192,
+      42
+    ],
+    "source_request_size": [
+      1536,
+      336
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/metaTree.js · META_ARMORS",
+      "frontend/src/drawActors.js · knightBodyKey"
+    ],
+    "frames_description": [
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세."
+    ],
+    "reason": "951-armor-hellfire-knight-hurt 생성본(2026-12-11) 검수 불합격: 주황 빛줄기가 없어 947과 다른 갑옷처럼 보입니다. 판 틈마다 주황 빛줄기를 넣습니다.",
+    "attachments": [
+      {
+        "path": "attachments/ref-knight-hurt-base-8x.png",
+        "label": "기본 기사 피격 시트, 원본 그대로",
+        "description": "지금 게임의 청록색 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 셀 배치, 프레임 수, 각 프레임의 자세, 발 위치, 몸 크기와 실루엣을 이 그림과 똑같이 맞춥니다."
+      },
+      {
+        "path": "attachments/ref-knight-hurt-swordsaint-8x.png",
+        "label": "종루 갑옷 피격 시트, 원본 그대로",
+        "description": "같은 시트를 종루의 흑철 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 같은 자세를 유지한 채 갑옷의 색과 장식만 바꾸는 방식을 이 예시처럼 따릅니다. 흑철과 금 장식 자체는 가져오지 않습니다."
+      },
+      {
+        "path": "attachments/ref-hellfire-knight-pass-8x.png",
+        "label": "예시 그림",
+        "description": "같은 세트에서 합격한 시트(947 방향 시트)의 프레임을 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 갑옷의 색·장식을 알아보는 생김새 예시 그림입니다."
+      }
+    ],
+    "prompt": "prompts/1041-armor-hellfire-knight-hurt-redraw.txt",
+    "status": "미제작",
+    "redraw_of": "951-armor-hellfire-knight-hurt"
+  },
+  {
+    "id": "1042-armor-gilded-knight-redraw",
+    "name": "기사 갑옷 · 황금 서약 갑주 · 정지 (재제작)",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      32,
+      42
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      42
+    ],
+    "source_request_size": [
+      256,
+      336
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/metaTree.js · META_ARMORS",
+      "frontend/src/drawActors.js · knightBodyKey"
+    ],
+    "frames_description": [
+      "첨부 1의 같은 칸과 같은 자세."
+    ],
+    "reason": "952-armor-gilded-knight 생성본(2026-12-11) 검수 불합격: 외곽선이 약하고 발밑이 뭉개져 흐릿하게 보입니다. 합격 시트처럼 진한 외곽선과 금 테두리로 또렷하게 그립니다.",
+    "attachments": [
+      {
+        "path": "attachments/ref-knight-base-8x.png",
+        "label": "기본 기사 정지 시트, 원본 그대로",
+        "description": "지금 게임의 청록색 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 셀 배치, 프레임 수, 각 프레임의 자세, 발 위치, 몸 크기와 실루엣을 이 그림과 똑같이 맞춥니다."
+      },
+      {
+        "path": "attachments/ref-knight-swordsaint-8x.png",
+        "label": "종루 갑옷 정지 시트, 원본 그대로",
+        "description": "같은 시트를 종루의 흑철 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 같은 자세를 유지한 채 갑옷의 색과 장식만 바꾸는 방식을 이 예시처럼 따릅니다. 흑철과 금 장식 자체는 가져오지 않습니다."
+      },
+      {
+        "path": "attachments/ref-gilded-knight-pass-8x.png",
+        "label": "예시 그림",
+        "description": "같은 세트에서 합격한 시트(953·954)의 프레임을 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 갑옷의 색·장식을 알아보는 생김새 예시 그림입니다."
+      }
+    ],
+    "prompt": "prompts/1042-armor-gilded-knight-redraw.txt",
+    "status": "미제작",
+    "redraw_of": "952-armor-gilded-knight"
+  },
+  {
+    "id": "1043-armor-gilded-knight-thrust-redraw",
+    "name": "기사 갑옷 · 황금 서약 갑주 · 공용 시전 자세 (재제작)",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      32,
+      42
+    ],
+    "frames": 9,
+    "columns": 9,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 350,
+    "sheet_size": [
+      288,
+      42
+    ],
+    "source_request_size": [
+      2304,
+      336
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/metaTree.js · META_ARMORS",
+      "frontend/src/drawActors.js · knightBodyKey"
+    ],
+    "frames_description": [
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세."
+    ],
+    "reason": "955-armor-gilded-knight-thrust 생성본(2026-12-11) 검수 불합격: 뒷모습 3프레임 투구에 금 볏이 없어 954와 다른 투구로 보입니다. 모든 프레임에 같은 금 볏과 금 테두리를 넣습니다.",
+    "attachments": [
+      {
+        "path": "attachments/ref-knight-thrust-base-8x.png",
+        "label": "기본 기사 공용 시전 자세 시트, 원본 그대로",
+        "description": "지금 게임의 청록색 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 셀 배치, 프레임 수, 각 프레임의 자세, 발 위치, 몸 크기와 실루엣을 이 그림과 똑같이 맞춥니다."
+      },
+      {
+        "path": "attachments/ref-knight-thrust-swordsaint-8x.png",
+        "label": "종루 갑옷 공용 시전 자세 시트, 원본 그대로",
+        "description": "같은 시트를 종루의 흑철 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 같은 자세를 유지한 채 갑옷의 색과 장식만 바꾸는 방식을 이 예시처럼 따릅니다. 흑철과 금 장식 자체는 가져오지 않습니다."
+      },
+      {
+        "path": "attachments/ref-gilded-knight-pass-8x.png",
+        "label": "예시 그림",
+        "description": "같은 세트에서 합격한 시트(953·954)의 프레임을 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 갑옷의 색·장식을 알아보는 생김새 예시 그림입니다."
+      }
+    ],
+    "prompt": "prompts/1043-armor-gilded-knight-thrust-redraw.txt",
+    "status": "미제작",
+    "redraw_of": "955-armor-gilded-knight-thrust"
+  },
+  {
+    "id": "1044-armor-gilded-knight-fall-redraw",
+    "name": "기사 갑옷 · 황금 서약 갑주 · 쓰러짐 (재제작)",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      32,
+      42
+    ],
+    "frames": 9,
+    "columns": 9,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 1250,
+    "sheet_size": [
+      288,
+      42
+    ],
+    "source_request_size": [
+      2304,
+      336
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/metaTree.js · META_ARMORS",
+      "frontend/src/drawActors.js · knightBodyKey"
+    ],
+    "frames_description": [
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세."
+    ],
+    "reason": "956-armor-gilded-knight-fall 생성본(2026-12-11) 검수 불합격: 판금에 회색 얼룩 잡점이 많습니다. 합격 시트처럼 흰 판금은 큰 면 2~3단계 명암으로 깨끗하게 그립니다.",
+    "attachments": [
+      {
+        "path": "attachments/ref-knight-fall-base-8x.png",
+        "label": "기본 기사 쓰러짐 시트, 원본 그대로",
+        "description": "지금 게임의 청록색 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 셀 배치, 프레임 수, 각 프레임의 자세, 발 위치, 몸 크기와 실루엣을 이 그림과 똑같이 맞춥니다."
+      },
+      {
+        "path": "attachments/ref-knight-fall-swordsaint-8x.png",
+        "label": "종루 갑옷 쓰러짐 시트, 원본 그대로",
+        "description": "같은 시트를 종루의 흑철 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 같은 자세를 유지한 채 갑옷의 색과 장식만 바꾸는 방식을 이 예시처럼 따릅니다. 흑철과 금 장식 자체는 가져오지 않습니다."
+      },
+      {
+        "path": "attachments/ref-gilded-knight-pass-8x.png",
+        "label": "예시 그림",
+        "description": "같은 세트에서 합격한 시트(953·954)의 프레임을 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 갑옷의 색·장식을 알아보는 생김새 예시 그림입니다."
+      }
+    ],
+    "prompt": "prompts/1044-armor-gilded-knight-fall-redraw.txt",
+    "status": "미제작",
+    "redraw_of": "956-armor-gilded-knight-fall"
+  },
+  {
+    "id": "1045-armor-gilded-knight-dash-redraw",
+    "name": "기사 갑옷 · 황금 서약 갑주 · 돌진 (재제작)",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      32,
+      42
+    ],
+    "frames": 9,
+    "columns": 9,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 260,
+    "sheet_size": [
+      288,
+      42
+    ],
+    "source_request_size": [
+      2304,
+      336
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/metaTree.js · META_ARMORS",
+      "frontend/src/drawActors.js · knightBodyKey"
+    ],
+    "frames_description": [
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세."
+    ],
+    "reason": "957-armor-gilded-knight-dash 생성본(2026-12-11) 검수 불합격: 뒷모습 두 번째 프레임의 망토가 반투명하게 번진 얼룩으로 그려져 있습니다. 반투명이나 번짐 없이 다른 프레임과 같은 크림색 망토로 그립니다.",
+    "attachments": [
+      {
+        "path": "attachments/ref-knight-dash-base-8x.png",
+        "label": "기본 기사 돌진 시트, 원본 그대로",
+        "description": "지금 게임의 청록색 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 셀 배치, 프레임 수, 각 프레임의 자세, 발 위치, 몸 크기와 실루엣을 이 그림과 똑같이 맞춥니다."
+      },
+      {
+        "path": "attachments/ref-knight-dash-swordsaint-8x.png",
+        "label": "종루 갑옷 돌진 시트, 원본 그대로",
+        "description": "같은 시트를 종루의 흑철 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 같은 자세를 유지한 채 갑옷의 색과 장식만 바꾸는 방식을 이 예시처럼 따릅니다. 흑철과 금 장식 자체는 가져오지 않습니다."
+      },
+      {
+        "path": "attachments/ref-gilded-knight-pass-8x.png",
+        "label": "예시 그림",
+        "description": "같은 세트에서 합격한 시트(953·954)의 프레임을 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 갑옷의 색·장식을 알아보는 생김새 예시 그림입니다."
+      }
+    ],
+    "prompt": "prompts/1045-armor-gilded-knight-dash-redraw.txt",
+    "status": "미제작",
+    "redraw_of": "957-armor-gilded-knight-dash"
+  },
+  {
+    "id": "1046-armor-gilded-knight-hurt-redraw",
+    "name": "기사 갑옷 · 황금 서약 갑주 · 피격 (재제작)",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      32,
+      42
+    ],
+    "frames": 6,
+    "columns": 6,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 150,
+    "sheet_size": [
+      192,
+      42
+    ],
+    "source_request_size": [
+      1536,
+      336
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/metaTree.js · META_ARMORS",
+      "frontend/src/drawActors.js · knightBodyKey"
+    ],
+    "frames_description": [
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세."
+    ],
+    "reason": "958-armor-gilded-knight-hurt 생성본(2026-12-11) 검수 불합격: 측면 프레임 판금에 회색 얼룩 잡점이 있습니다. 흰 판금을 깨끗한 면으로 그립니다.",
+    "attachments": [
+      {
+        "path": "attachments/ref-knight-hurt-base-8x.png",
+        "label": "기본 기사 피격 시트, 원본 그대로",
+        "description": "지금 게임의 청록색 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 셀 배치, 프레임 수, 각 프레임의 자세, 발 위치, 몸 크기와 실루엣을 이 그림과 똑같이 맞춥니다."
+      },
+      {
+        "path": "attachments/ref-knight-hurt-swordsaint-8x.png",
+        "label": "종루 갑옷 피격 시트, 원본 그대로",
+        "description": "같은 시트를 종루의 흑철 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 같은 자세를 유지한 채 갑옷의 색과 장식만 바꾸는 방식을 이 예시처럼 따릅니다. 흑철과 금 장식 자체는 가져오지 않습니다."
+      },
+      {
+        "path": "attachments/ref-gilded-knight-pass-8x.png",
+        "label": "예시 그림",
+        "description": "같은 세트에서 합격한 시트(953·954)의 프레임을 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 갑옷의 색·장식을 알아보는 생김새 예시 그림입니다."
+      }
+    ],
+    "prompt": "prompts/1046-armor-gilded-knight-hurt-redraw.txt",
+    "status": "미제작",
+    "redraw_of": "958-armor-gilded-knight-hurt"
+  },
+  {
+    "id": "1047-slag-warden-walk-redraw3",
+    "name": "슬래그 감시자 · 걷기 루프 (재제작 3차)",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 720,
+    "sheet_size": [
+      144,
+      128
+    ],
+    "source_request_size": [
+      1152,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/bosses-elites.json · slagWarden",
+      "frontend/src/enemySheetArt.js · slagWarden",
+      "frontend/src/enemyMotion.js · slagWarden"
+    ],
+    "frames_description": [
+      "접지: 왼발이 앞으로 3px 나와 바닥을 딛고 오른발은 뒤로 3px. 몸통이 가장 낮음(기준선). 오른팔이 앞으로, 왼팔이 뒤로.",
+      "통과: 오른발이 왼발 옆을 지나며 들림(오른발 바닥이 2px 뜸). 몸통이 2px 올라감. 팔은 몸 옆으로 모임.",
+      "앞으로 뻗음: 오른발이 앞으로 2px 나가며 착지 직전. 몸통 1px 올라간 상태. 왼팔이 앞으로 오기 시작.",
+      "접지: 오른발이 앞으로 3px 나와 바닥을 딛고 왼발은 뒤로 3px. 몸통이 가장 낮음. 왼팔이 앞으로, 오른팔이 뒤로. 1번의 좌우 거울 자세.",
+      "통과: 왼발이 오른발 옆을 지나며 들림(왼발 바닥이 2px 뜸). 몸통이 2px 올라감. 2번의 좌우 거울 자세.",
+      "앞으로 뻗음: 왼발이 앞으로 2px 나가며 착지 직전. 몸통 1px 올라간 상태. 1번으로 자연스럽게 이어짐."
+    ],
+    "redraw_of": "959-slag-warden-walk-redraw2",
+    "reason": "959-slag-warden-walk-redraw2 생성본(2026-12-11) 검수 불합격: 잡점이 많아 형체가 읽히지 않고, 6프레임의 다리 움직임이 거의 없어 걷기로 보이지 않습니다. 큰 면 위주로 단순하게, 발이 2~3px 뜨는 걷기로 그립니다.",
+    "attachments": [
+      {
+        "path": "attachments/orig-788-slag-warden-walk-8x.png",
+        "label": "예시 그림",
+        "description": "기존 788 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
+      }
+    ],
+    "prompt": "prompts/1047-slag-warden-walk-redraw3.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1048-vent-keeper-walk-redraw3",
+    "name": "증기 수호자 · 걷기 루프 (재제작 3차)",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 720,
+    "sheet_size": [
+      144,
+      128
+    ],
+    "source_request_size": [
+      1152,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/bosses-elites.json · ventKeeper",
+      "frontend/src/enemySheetArt.js · ventKeeper",
+      "frontend/src/enemyMotion.js · ventKeeper"
+    ],
+    "frames_description": [
+      "접지: 왼발이 앞으로 3px 나와 바닥을 딛고 오른발은 뒤로 3px. 몸통이 가장 낮음(기준선). 오른팔이 앞으로, 왼팔이 뒤로.",
+      "통과: 오른발이 왼발 옆을 지나며 들림(오른발 바닥이 2px 뜸). 몸통이 2px 올라감. 팔은 몸 옆으로 모임.",
+      "앞으로 뻗음: 오른발이 앞으로 2px 나가며 착지 직전. 몸통 1px 올라간 상태. 왼팔이 앞으로 오기 시작.",
+      "접지: 오른발이 앞으로 3px 나와 바닥을 딛고 왼발은 뒤로 3px. 몸통이 가장 낮음. 왼팔이 앞으로, 오른팔이 뒤로. 1번의 좌우 거울 자세.",
+      "통과: 왼발이 오른발 옆을 지나며 들림(왼발 바닥이 2px 뜸). 몸통이 2px 올라감. 2번의 좌우 거울 자세.",
+      "앞으로 뻗음: 왼발이 앞으로 2px 나가며 착지 직전. 몸통 1px 올라간 상태. 1번으로 자연스럽게 이어짐."
+    ],
+    "redraw_of": "960-vent-keeper-walk-redraw2",
+    "reason": "960-vent-keeper-walk-redraw2 생성본(2026-12-11) 검수 불합격: 6프레임이 거의 같아 걷기 동작이 보이지 않고 몸에 잡점이 많습니다. 발을 번갈아 2~3px 들고 몸이 1~2px 오르내리게, 면을 단순하게 그립니다.",
+    "attachments": [
+      {
+        "path": "attachments/orig-790-vent-keeper-walk-8x.png",
+        "label": "예시 그림",
+        "description": "기존 790 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
+      }
+    ],
+    "prompt": "prompts/1048-vent-keeper-walk-redraw3.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1049-root-binder-walk-redraw3",
+    "name": "뿌리 구속자 · 걷기 루프 (재제작 3차)",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 720,
+    "sheet_size": [
+      144,
+      128
+    ],
+    "source_request_size": [
+      1152,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/bosses-elites.json · rootBinder",
+      "frontend/src/enemySheetArt.js · rootBinder",
+      "frontend/src/enemyMotion.js · rootBinder"
+    ],
+    "frames_description": [
+      "접지: 왼발이 앞으로 3px 나와 바닥을 딛고 오른발은 뒤로 3px. 몸통이 가장 낮음(기준선). 오른팔이 앞으로, 왼팔이 뒤로.",
+      "통과: 오른발이 왼발 옆을 지나며 들림(오른발 바닥이 2px 뜸). 몸통이 2px 올라감. 팔은 몸 옆으로 모임.",
+      "앞으로 뻗음: 오른발이 앞으로 2px 나가며 착지 직전. 몸통 1px 올라간 상태. 왼팔이 앞으로 오기 시작.",
+      "접지: 오른발이 앞으로 3px 나와 바닥을 딛고 왼발은 뒤로 3px. 몸통이 가장 낮음. 왼팔이 앞으로, 오른팔이 뒤로. 1번의 좌우 거울 자세.",
+      "통과: 왼발이 오른발 옆을 지나며 들림(왼발 바닥이 2px 뜸). 몸통이 2px 올라감. 2번의 좌우 거울 자세.",
+      "앞으로 뻗음: 왼발이 앞으로 2px 나가며 착지 직전. 몸통 1px 올라간 상태. 1번으로 자연스럽게 이어짐."
+    ],
+    "redraw_of": "961-root-binder-walk-redraw2",
+    "reason": "961-root-binder-walk-redraw2 생성본(2026-12-11) 검수 불합격: 가는 선과 잡점이 흩어져 형체가 읽히지 않고, 프레임이 거의 같아 걷기가 보이지 않습니다. 굵은 덩어리 위주로 실루엣을 또렷하게, 걷는 다리를 분명히 그립니다.",
+    "attachments": [
+      {
+        "path": "attachments/orig-792-root-binder-walk-8x.png",
+        "label": "예시 그림",
+        "description": "기존 792 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
+      }
+    ],
+    "prompt": "prompts/1049-root-binder-walk-redraw3.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1050-rubble-guard-walk-redraw3",
+    "name": "잔해 수호자 · 걷기 루프 (재제작 3차)",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 720,
+    "sheet_size": [
+      144,
+      128
+    ],
+    "source_request_size": [
+      1152,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "docs/art-catalog/bosses-elites.json · rubbleGuard",
+      "frontend/src/enemySheetArt.js · rubbleGuard",
+      "frontend/src/enemyMotion.js · rubbleGuard"
+    ],
+    "frames_description": [
+      "접지: 왼발이 앞으로 3px 나와 바닥을 딛고 오른발은 뒤로 3px. 몸통이 가장 낮음(기준선). 오른팔이 앞으로, 왼팔이 뒤로.",
+      "통과: 오른발이 왼발 옆을 지나며 들림(오른발 바닥이 2px 뜸). 몸통이 2px 올라감. 팔은 몸 옆으로 모임.",
+      "앞으로 뻗음: 오른발이 앞으로 2px 나가며 착지 직전. 몸통 1px 올라간 상태. 왼팔이 앞으로 오기 시작.",
+      "접지: 오른발이 앞으로 3px 나와 바닥을 딛고 왼발은 뒤로 3px. 몸통이 가장 낮음. 왼팔이 앞으로, 오른팔이 뒤로. 1번의 좌우 거울 자세.",
+      "통과: 왼발이 오른발 옆을 지나며 들림(왼발 바닥이 2px 뜸). 몸통이 2px 올라감. 2번의 좌우 거울 자세.",
+      "앞으로 뻗음: 왼발이 앞으로 2px 나가며 착지 직전. 몸통 1px 올라간 상태. 1번으로 자연스럽게 이어짐."
+    ],
+    "redraw_of": "962-rubble-guard-walk-redraw2",
+    "reason": "962-rubble-guard-walk-redraw2 생성본(2026-12-11) 검수 불합격: 몸 전체가 자글자글한 잡점이라 바위 덩어리가 읽히지 않고, 걷기 동작이 거의 없습니다. 큰 바위 덩어리 몇 개로 나눠 명암을 단순하게, 걷는 다리를 분명히 그립니다.",
+    "attachments": [
+      {
+        "path": "attachments/orig-799-rubble-guard-walk-8x.png",
+        "label": "예시 그림",
+        "description": "기존 799 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
+      }
+    ],
+    "prompt": "prompts/1050-rubble-guard-walk-redraw3.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1051-gale-hunter-glide-redraw3",
+    "name": "질풍 사냥꾼 · 깃 망토 펼침 (재제작 3차)",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 3,
+    "columns": 3,
+    "rows": 1,
+    "mode": "loop",
+    "duration_ms": 360,
+    "sheet_size": [
+      144,
+      64
+    ],
+    "source_request_size": [
+      1584,
+      704
+    ],
+    "sources": [
+      "backend/src/game/bestiary.js"
+    ],
+    "frames_description": [
+      "양쪽 날개 망토가 몸 쪽으로 접힙니다.",
+      "날개 망토가 좌우로 펼쳐집니다.",
+      "끝이 살짝 아래로 굽으며 기본 폭으로 돌아옵니다."
+    ],
+    "source_scale": 11,
+    "redraw_of": "963-gale-hunter-glide-redraw2",
+    "reason": "963-gale-hunter-glide-redraw2 생성본(2026-12-11) 검수 불합격: 첫 프레임은 날개를 접은 다른 생김새이고, 날개에 잡점이 많습니다. 세 프레임 모두 같은 생김새로, 날개가 펄럭이는 활공으로 깨끗하게 그립니다.",
+    "attachments": [
+      {
+        "path": "attachments/orig-192-elite-gale-hunter-sprite-animation-8x.png",
+        "label": "예시 그림",
+        "description": "기존 192 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
+      }
+    ],
+    "prompt": "prompts/1051-gale-hunter-glide-redraw3.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1052-plate-striker-idle-redraw3",
+    "name": "강판 타격자 · 철판 들어 올리기 (재제작 3차)",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 3,
+    "columns": 3,
+    "rows": 1,
+    "mode": "loop",
+    "duration_ms": 420,
+    "sheet_size": [
+      144,
+      64
+    ],
+    "source_request_size": [
+      1584,
+      704
+    ],
+    "sources": [
+      "backend/src/game/bestiary.js"
+    ],
+    "frames_description": [
+      "양옆의 철판 망치가 기본 높이에 놓입니다.",
+      "한쪽 팔꿈치가 굽고 철판이 조금 들립니다.",
+      "철판이 기본 위치로 돌아오고 다른 팔은 고정됩니다."
+    ],
+    "source_scale": 11,
+    "redraw_of": "964-plate-striker-idle-redraw2",
+    "reason": "964-plate-striker-idle-redraw2 생성본(2026-12-11) 검수 불합격: 두 번째 프레임만 자세와 생김새가 달라 대기 동작이 튀어 보이고, 잡점이 많습니다. 세 프레임이 같은 자세에서 숨 쉬듯 1px만 움직이게, 면을 단순하게 그립니다.",
+    "attachments": [
+      {
+        "path": "attachments/orig-194-elite-plate-striker-sprite-animation-8x.png",
+        "label": "예시 그림",
+        "description": "기존 194 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
+      }
+    ],
+    "prompt": "prompts/1052-plate-striker-idle-redraw3.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1053-gate-marshal-idle-redraw3",
+    "name": "성문 원수 · 중갑 발걸음 (재제작 3차)",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 3,
+    "columns": 3,
+    "rows": 1,
+    "mode": "loop",
+    "duration_ms": 480,
+    "sheet_size": [
+      144,
+      64
+    ],
+    "source_request_size": [
+      1584,
+      704
+    ],
+    "sources": [
+      "backend/src/game/bestiary.js"
+    ],
+    "frames_description": [
+      "왼발을 앞에 내고 갑옷 왼쪽 판을 낮춥니다.",
+      "두 발이 모이고 방패 손의 높이는 유지됩니다.",
+      "오른발을 앞에 내고 반대쪽 판이 조금 내려갑니다."
+    ],
+    "source_scale": 11,
+    "redraw_of": "965-gate-marshal-idle-redraw2",
+    "reason": "965-gate-marshal-idle-redraw2 생성본(2026-12-11) 검수 불합격: 잡점이 많아 형체가 흐리고, 세 프레임이 거의 같아 대기 동작이 보이지 않습니다. 면을 단순하게, 숨 쉬는 1~2px 움직임이 보이게 그립니다.",
+    "attachments": [
+      {
+        "path": "attachments/orig-190-elite-gate-marshal-sprite-animation-8x.png",
+        "label": "예시 그림",
+        "description": "기존 190 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
+      }
+    ],
+    "prompt": "prompts/1053-gate-marshal-idle-redraw3.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1054-duelist-walk-redraw3",
+    "name": "거울 결투가 · 걷기 루프 (재제작 3차)",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 720,
+    "sheet_size": [
+      144,
+      128
+    ],
+    "source_request_size": [
+      1152,
+      1024
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js · duelistWalk",
+      "frontend/src/enemyMotion.js · duelistWalk"
+    ],
+    "frames_description": [
+      "접지: 왼발이 앞으로 3px 나와 바닥을 딛고 오른발은 뒤로 3px. 몸통이 가장 낮음(기준선). 오른팔이 앞으로, 왼팔이 뒤로.",
+      "통과: 오른발이 왼발 옆을 지나며 들림(오른발 바닥이 2px 뜸). 몸통이 2px 올라감. 팔은 몸 옆으로 모임.",
+      "앞으로 뻗음: 오른발이 앞으로 2px 나가며 착지 직전. 몸통 1px 올라간 상태. 왼팔이 앞으로 오기 시작.",
+      "접지: 오른발이 앞으로 3px 나와 바닥을 딛고 왼발은 뒤로 3px. 몸통이 가장 낮음. 왼팔이 앞으로, 오른팔이 뒤로. 1번의 좌우 거울 자세.",
+      "통과: 왼발이 오른발 옆을 지나며 들림(왼발 바닥이 2px 뜸). 몸통이 2px 올라감. 2번의 좌우 거울 자세.",
+      "앞으로 뻗음: 왼발이 앞으로 2px 나가며 착지 직전. 몸통 1px 올라간 상태. 1번으로 자연스럽게 이어짐."
+    ],
+    "redraw_of": "966-duelist-walk-redraw2",
+    "reason": "966-duelist-walk-redraw2 생성본(2026-12-11) 검수 불합격: 옷과 몸에 잡점이 많고, 걷기 동작이 거의 보이지 않습니다. 면을 단순하게, 다리와 망토가 걷는 대로 움직이게 그립니다.",
+    "attachments": [
+      {
+        "path": "attachments/orig-724-duelist-walk-8f-8x.png",
+        "label": "예시 그림",
+        "description": "기존 724 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
+      }
+    ],
+    "prompt": "prompts/1054-duelist-walk-redraw3.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1055-gardener-walk-redraw3",
+    "name": "가시덩굴 정원사 · 걷기 루프 (재제작 3차)",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      48,
+      60
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 720,
+    "sheet_size": [
+      144,
+      120
+    ],
+    "source_request_size": [
+      1152,
+      960
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js · gardenerWalk",
+      "frontend/src/enemyMotion.js · gardenerWalk"
+    ],
+    "frames_description": [
+      "접지: 왼발이 앞으로 3px 나와 바닥을 딛고 오른발은 뒤로 3px. 몸통이 가장 낮음(기준선). 오른팔이 앞으로, 왼팔이 뒤로.",
+      "통과: 오른발이 왼발 옆을 지나며 들림(오른발 바닥이 2px 뜸). 몸통이 2px 올라감. 팔은 몸 옆으로 모임.",
+      "앞으로 뻗음: 오른발이 앞으로 2px 나가며 착지 직전. 몸통 1px 올라간 상태. 왼팔이 앞으로 오기 시작.",
+      "접지: 오른발이 앞으로 3px 나와 바닥을 딛고 왼발은 뒤로 3px. 몸통이 가장 낮음. 왼팔이 앞으로, 오른팔이 뒤로. 1번의 좌우 거울 자세.",
+      "통과: 왼발이 오른발 옆을 지나며 들림(왼발 바닥이 2px 뜸). 몸통이 2px 올라감. 2번의 좌우 거울 자세.",
+      "앞으로 뻗음: 왼발이 앞으로 2px 나가며 착지 직전. 몸통 1px 올라간 상태. 1번으로 자연스럽게 이어짐."
+    ],
+    "redraw_of": "967-gardener-walk-redraw2",
+    "reason": "967-gardener-walk-redraw2 생성본(2026-12-11) 검수 불합격: 6프레임이 거의 같아 걷기 동작이 보이지 않습니다. 발을 번갈아 들고 몸과 꽃이 1~2px 흔들리게 그립니다.",
+    "attachments": [
+      {
+        "path": "attachments/orig-771-gardener-walk-8x.png",
+        "label": "예시 그림",
+        "description": "기존 771 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
+      }
+    ],
+    "prompt": "prompts/1055-gardener-walk-redraw3.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1056-clock-judge-walk-redraw3",
+    "name": "시계탑 대심판관 · 정면 걷기 루프 (재제작 3차)",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      80,
+      80
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 720,
+    "sheet_size": [
+      240,
+      160
+    ],
+    "source_request_size": [
+      1920,
+      1280
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js · clockJudgeWalk",
+      "frontend/src/enemyMotion.js · clockJudgeWalk"
+    ],
+    "frames_description": [
+      "접지: 왼발이 앞으로 3px 나와 바닥을 딛고 오른발은 뒤로 3px. 몸통이 가장 낮음(기준선). 오른팔이 앞으로, 왼팔이 뒤로.",
+      "통과: 오른발이 왼발 옆을 지나며 들림(오른발 바닥이 2px 뜸). 몸통이 2px 올라감. 팔은 몸 옆으로 모임.",
+      "앞으로 뻗음: 오른발이 앞으로 2px 나가며 착지 직전. 몸통 1px 올라간 상태. 왼팔이 앞으로 오기 시작.",
+      "접지: 오른발이 앞으로 3px 나와 바닥을 딛고 왼발은 뒤로 3px. 몸통이 가장 낮음. 왼팔이 앞으로, 오른팔이 뒤로. 1번의 좌우 거울 자세.",
+      "통과: 왼발이 오른발 옆을 지나며 들림(왼발 바닥이 2px 뜸). 몸통이 2px 올라감. 2번의 좌우 거울 자세.",
+      "앞으로 뻗음: 왼발이 앞으로 2px 나가며 착지 직전. 몸통 1px 올라간 상태. 1번으로 자연스럽게 이어짐."
+    ],
+    "redraw_of": "968-clock-judge-walk-redraw2",
+    "reason": "968-clock-judge-walk-redraw2 생성본(2026-12-11) 검수 불합격: 몸 전체가 디더링 같은 잡점이라 형체가 흐립니다. 큰 면 2~3단계 명암으로 단순하게 그리고, 걷는 다리를 분명히 그립니다.",
+    "attachments": [
+      {
+        "path": "attachments/orig-725-clock-judge-walk-8x.png",
+        "label": "예시 그림",
+        "description": "기존 725 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
+      }
+    ],
+    "prompt": "prompts/1056-clock-judge-walk-redraw3.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1057-valve-knight-walk-redraw3",
+    "name": "증기 밸브 기사 · 걷기 루프 (재제작 3차)",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 720,
+    "sheet_size": [
+      192,
+      160
+    ],
+    "source_request_size": [
+      1536,
+      1280
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemySheetArt.js · valveKnightWalk",
+      "frontend/src/enemyMotion.js · valveKnightWalk"
+    ],
+    "frames_description": [
+      "접지: 왼발이 앞으로 3px 나와 바닥을 딛고 오른발은 뒤로 3px. 몸통이 가장 낮음(기준선). 오른팔이 앞으로, 왼팔이 뒤로.",
+      "통과: 오른발이 왼발 옆을 지나며 들림(오른발 바닥이 2px 뜸). 몸통이 2px 올라감. 팔은 몸 옆으로 모임.",
+      "앞으로 뻗음: 오른발이 앞으로 2px 나가며 착지 직전. 몸통 1px 올라간 상태. 왼팔이 앞으로 오기 시작.",
+      "접지: 오른발이 앞으로 3px 나와 바닥을 딛고 왼발은 뒤로 3px. 몸통이 가장 낮음. 왼팔이 앞으로, 오른팔이 뒤로. 1번의 좌우 거울 자세.",
+      "통과: 왼발이 오른발 옆을 지나며 들림(왼발 바닥이 2px 뜸). 몸통이 2px 올라감. 2번의 좌우 거울 자세.",
+      "앞으로 뻗음: 왼발이 앞으로 2px 나가며 착지 직전. 몸통 1px 올라간 상태. 1번으로 자연스럽게 이어짐."
+    ],
+    "redraw_of": "970-valve-knight-walk-redraw2",
+    "reason": "970-valve-knight-walk-redraw2 생성본(2026-12-11) 검수 불합격: 6프레임이 거의 같아 걷기 동작이 거의 보이지 않습니다. 발을 번갈아 2~3px 들고 몸이 1~2px 오르내리게 그립니다.",
+    "attachments": [
+      {
+        "path": "attachments/orig-773-valve-knight-walk-8x.png",
+        "label": "예시 그림",
+        "description": "기존 773 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터가 어떻게 생겼는지 보여 주는 예시 그림일 뿐입니다. 장비·색 계열·체형을 알아보는 데만 쓰고, 이 그림을 따라 그리거나 다듬지 않습니다. 예시의 프레임 구성·자세·잡점·얼룩·명암 배치는 가져오지 않습니다."
+      }
+    ],
+    "prompt": "prompts/1057-valve-knight-walk-redraw3.txt",
+    "status": "미제작"
   }
 ]
