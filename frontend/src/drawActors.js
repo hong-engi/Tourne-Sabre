@@ -36,13 +36,42 @@ function drawChronoField(ctx,p,x,y,time,reduced){
     circle(pixels,0,0,radius,`rgba(150,130,255,${.06+.03*pulse})`,`rgba(185,170,255,${.35+.25*pulse})`,2);
   });
 }
+// Faint well inside the gravity field: a dim centre, slow spiral arms and dust drifting inward.
+function drawGravityWell(ctx,radius,time,reduced){
+  const t=reduced?0:time;
+  ctx.save();
+  const g=ctx.createRadialGradient(0,0,0,0,0,radius);
+  g.addColorStop(0,'rgba(4,8,18,.34)');g.addColorStop(.55,'rgba(20,40,62,.16)');g.addColorStop(1,'rgba(60,110,140,0)');
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,radius,0,TAU);ctx.fill();
+  // Arms are drawn piecewise so they fade in at the rim and thin out toward the centre, with no hard ends.
+  ctx.lineCap='butt';
+  const spin=t/2600,steps=36;
+  for(let arm=0;arm<4;arm++){
+    const base=spin+arm*TAU/4;
+    for(let k=0;k<steps;k++){
+      const u0=k/steps,u1=(k+1)/steps,um=(u0+u1)/2,fade=Math.sin(Math.PI*um)**1.4,thin=1-.65*um;
+      const r0=radius*(.93-.8*u0),a0=base+u0*3.2,r1=radius*(.93-.8*u1),a1=base+u1*3.2;
+      ctx.beginPath();ctx.moveTo(Math.cos(a0)*r0,Math.sin(a0)*r0);ctx.lineTo(Math.cos(a1)*r1,Math.sin(a1)*r1);
+      ctx.strokeStyle=`rgba(120,180,214,${(.085*fade).toFixed(3)})`;ctx.lineWidth=radius*.075*thin;ctx.stroke();
+      ctx.strokeStyle=`rgba(165,216,238,${(.16*fade).toFixed(3)})`;ctx.lineWidth=1.5+thin;ctx.stroke();
+    }
+  }
+  for(let i=0;i<18;i++){
+    const life=((t/3200+i*.618)%1),r=radius*(.92-.78*life),a=i*2.4+spin+life*3.2;
+    ctx.fillStyle=`rgba(170,220,240,${(.35*Math.sin(life*Math.PI)).toFixed(3)})`;
+    const s=3+2*(1-life);
+    ctx.fillRect(Math.round(Math.cos(a)*r-s/2),Math.round(Math.sin(a)*r-s/2),s,s);
+  }
+  ctx.restore();
+}
 // 중력장: slow/crush field.
 function drawGravityField(ctx,p,x,y,time,reduced){
   if(!p||!(p.hp>0)||!modifiers(p.augments).gravity)return;
   const pulse=reduced?.5:.5+.5*Math.sin(time/500);
   const {radius}=AUGMENT_VALS.gravity;
   paintPixelEffect(ctx,x,y,radius+6,pixels=>{
-    if(paintProcessedEffect(pixels,'art392',0,0,radius*64/29,time,{reduced,alpha:.8}))return;
+    drawGravityWell(pixels,radius,time,reduced);
+    if(paintProcessedEffect(pixels,'gravityFieldHd',0,0,radius*256/116,time,{reduced,alpha:.85}))return;
     circle(pixels,0,0,radius,`rgba(130,190,255,${.04+.025*pulse})`,`rgba(160,210,255,${.28+.18*pulse})`,1.8);
   });
 }

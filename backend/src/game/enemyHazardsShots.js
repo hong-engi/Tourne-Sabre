@@ -49,7 +49,7 @@ function install(EnemyArena, ctx) {
         }
         if (replacesElement) {
           hazard.style=ELEMENTAL_HAZARD_STYLE[element];
-          if (hazard.fire&&(hazard.art==='forgeFlame'||hazard.art==='flameJet')) {delete hazard.art;if (hazard.fx==='forgeFlameBand') delete hazard.fx;}
+          if (hazard.fire&&(hazard.art==='forgeFlame'||hazard.art==='flameJet')) {delete hazard.art;if (hazard.fx==='forgeFlameBand'||hazard.fx==='rollerScorch') delete hazard.fx;}
           if (hazard.frost&&hazard.effect==='slow') {delete hazard.effect;delete hazard.force;}
           delete hazard.dot;
           delete hazard.fire;
@@ -697,7 +697,7 @@ function install(EnemyArena, ctx) {
         if (rolled<1) return;
         const src=this.shotSource(s),angle=Math.atan2(dy,dx);
         s.strip=this.addHazard(src,{kind:'line',x:s.passX-dx/rolled*s.r,y:s.passY-dy/rolled*s.r,angle,length:rolled+s.r*2,width:WHEEL_STRIP_WIDTH,armAt:now,until:now+WHEEL_STRIP_MS,
-          damage:this.outgoing(src,WHEEL_STRIP_TICK*(src.power||1),now),tick:true,tickMs:400,dot:true,fire:true,art:'forgeFlame',fx:'forgeFlameBand',fixedLength:true,roundEnds:true});
+          damage:this.outgoing(src,WHEEL_STRIP_TICK*(src.power||1),now),tick:true,tickMs:400,dot:true,fire:true,art:'forgeFlame',fx:'rollerScorch',fixedLength:true,roundEnds:true});
       } else if (s.strip.until>=now) {
         s.strip.length=rolled+s.r*2;s.strip.until=now+WHEEL_STRIP_MS;
       }

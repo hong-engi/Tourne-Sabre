@@ -486,6 +486,8 @@ const SHEET_FX={
   forgeFlameBand:{shape:'band',peak:44,fade:true,still:3,crop:true,burn:[3,4,5,6],burnMs:350},
   smithHammerSlam:{shape:'circle',peak:96,lead:2,silent:true},
   smithLavaCrack:{shape:'band',peak:28,hold:4,holdN:2,growMs:260},
+  // The roller's lingering trail: smouldering cracks only, so it never reads as the launch jet.
+  rollerScorch:{shape:'band',peak:30,fade:true,crop:true,still:1,burn:[1,2,1,6],burnMs:320},
   smithSteamVent:{shape:'cone',peak:110,apex:5,reach:125,hold:3,holdN:3},
   rootWaveAnimation:{shape:'band',peak:42,lead:2},
   rootcrownBog:{shape:'circle',peak:106,fade:true,still:2},

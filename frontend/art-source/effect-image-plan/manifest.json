@@ -67263,7 +67263,7 @@
       }
     ],
     "prompt": "prompts/901-vanguard-walk.txt",
-    "status": "게임 연결 완료 · 빌드 확인",
+    "status": "불합격 · 1058-vanguard-walk-redraw로 재요청",
     "processing": {
       "output": "processed/901-vanguard-walk.png",
       "preview": "previews/901-vanguard-walk.gif",
@@ -67333,7 +67333,7 @@
       }
     ],
     "prompt": "prompts/902-vanguard-charge.txt",
-    "status": "게임 연결 완료 · 빌드 확인",
+    "status": "불합격 · 1059-vanguard-charge-redraw로 재요청",
     "processing": {
       "output": "processed/902-vanguard-charge.png",
       "preview": "previews/902-vanguard-charge.gif",
@@ -67401,7 +67401,7 @@
       }
     ],
     "prompt": "prompts/903-vanguard-fan-shot.txt",
-    "status": "게임 연결 완료 · 빌드 확인",
+    "status": "불합격 · 1060-vanguard-fan-shot-redraw로 재요청",
     "processing": {
       "output": "processed/903-vanguard-fan-shot.png",
       "preview": "previews/903-vanguard-fan-shot.gif",
@@ -76424,5 +76424,110 @@
     ],
     "prompt": "prompts/1057-valve-knight-walk-redraw3.txt",
     "status": "원본 수령"
+  },
+  {
+    "id": "1058-vanguard-walk-redraw",
+    "name": "선봉 돌격장 · 정면 위엄 있는 행군 (새 디자인)",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      56,
+      72
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 840,
+    "sheet_size": [
+      168,
+      144
+    ],
+    "source_request_size": [
+      1344,
+      1152
+    ],
+    "source_scale": 8,
+    "sources": [
+      "backend/src/game/bestiary.js · vanguard",
+      "frontend/src/enemyArt.js · vanguard (임시 도트 마스크)",
+      "frontend/src/enemyNames.js · vanguard"
+    ],
+    "redraw_of": "901-vanguard-walk",
+    "reason": "위협도 3 보스가 돌격수를 참고로 그려져 돌격수와 너무 닮음. 참고 없이 새 디자인으로 재요청.",
+    "frames_description": "1. 왼발이 앞으로 나가며 기병창 끝이 살짝 앞으로 기욺. 군기가 오른쪽으로 날림.\n2. 양발이 모아지며 몸이 1px 올라가는 통과 자세.\n3. 오른발이 앞으로 나가며 팔 대포를 든 오른팔이 살짝 뒤로 흔들림.\n4. 오른발이 체중을 받아 몸이 1px 낮아지고 견갑과 깃털 장식이 흔들림.\n5. 양발이 모아지며 몸이 1px 올라가는 통과 자세. 군기가 왼쪽으로 날림.\n6. 왼발을 내디딜 준비를 하며 1번으로 이어짐.",
+    "attachments": [],
+    "prompt": "prompts/1058-vanguard-walk-redraw.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1059-vanguard-charge-redraw",
+    "name": "선봉 돌격장 · 기병창 강돌진 준비와 돌진 (새 디자인)",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      56,
+      72
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 1270,
+    "sheet_size": [
+      168,
+      144
+    ],
+    "source_request_size": [
+      1344,
+      1152
+    ],
+    "source_scale": 8,
+    "sources": [
+      "backend/src/game/bestiary.js · vanguard",
+      "frontend/src/enemyArt.js · vanguard (임시 도트 마스크)",
+      "frontend/src/enemyNames.js · vanguard"
+    ],
+    "redraw_of": "902-vanguard-charge",
+    "reason": "위협도 3 보스가 돌격수를 참고로 그려져 돌격수와 너무 닮음. 참고 없이 새 디자인으로 재요청.",
+    "frames_description": "1. 기병창을 겨드랑이에 끼워 앞으로 낮게 겨눔. 눈구멍 안광이 밝아짐.\n2. 뒷발로 땅을 차며 몸을 낮춤. 발밑에 작은 흙먼지 2~3px.\n3. 창끝이 붉게 달아오름(예고 최고조).\n4. 창을 앞세워 튀어 나가는 돌진 자세. 몸이 앞으로 기울고 깃털과 군기가 뒤로 길게 날림.\n5. 돌진 유지. 다리가 길게 뻗음.\n6. 돌진을 멈추며 창을 세워 드는 회복 자세.",
+    "attachments": [],
+    "prompt": "prompts/1059-vanguard-charge-redraw.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "1060-vanguard-fan-shot-redraw",
+    "name": "선봉 돌격장 · 팔 대포 5갈래 부채꼴 사격 (새 디자인)",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      56,
+      72
+    ],
+    "frames": 4,
+    "columns": 4,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 520,
+    "sheet_size": [
+      224,
+      72
+    ],
+    "source_request_size": [
+      1792,
+      576
+    ],
+    "source_scale": 8,
+    "sources": [
+      "backend/src/game/bestiary.js · vanguard",
+      "frontend/src/enemyArt.js · vanguard (임시 도트 마스크)",
+      "frontend/src/enemyNames.js · vanguard"
+    ],
+    "redraw_of": "903-vanguard-fan-shot",
+    "reason": "위협도 3 보스가 돌격수를 참고로 그려져 돌격수와 너무 닮음. 참고 없이 새 디자인으로 재요청.",
+    "frames_description": "1. 오른 팔뚝의 팔 대포를 앞으로 들어 올림. 부채꼴로 벌어진 포구 다섯 개가 보임. 기병창은 왼손에 세워 듦.\n2. 다섯 포구에 붉은 불씨가 모임.\n3. 다섯 포구에서 동시에 짧은 붉은 섬광(발사 순간). 탄 자체는 그리지 않음.\n4. 반동으로 오른팔과 몸이 1px 뒤로 밀림.",
+    "attachments": [],
+    "prompt": "prompts/1060-vanguard-fan-shot-redraw.txt",
+    "status": "미제작"
   }
 ]

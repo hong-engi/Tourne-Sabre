@@ -160,6 +160,7 @@ import art389Url from './assets/pixel/effects/389-augment-blink-landing-surge.pn
 import art390Url from './assets/pixel/effects/390-augment-shard-mail-rupture.png';
 import art391Url from './assets/pixel/effects/391-augment-chrono-field-loop.png';
 import art392Url from './assets/pixel/effects/392-augment-gravity-field-loop.png';
+import gravityFieldHdUrl from './assets/pixel/effects/392-augment-gravity-field-loop-hd.png';
 import art393Url from './assets/pixel/effects/393-augment-gravity-reversal-flip.png';
 import art394Url from './assets/pixel/effects/394-augment-tempest-suction.png';
 import art395Url from './assets/pixel/effects/395-augment-crit-damage-transfer.png';
@@ -435,6 +436,8 @@ export const effectArt={
   art390: {url:art390Url,frames:4,duration:360,mode:'once'},
   art391: {url:art391Url,frames:4,duration:720,mode:'loop'},
   art392: {url:art392Url,frames:4,duration:720,mode:'loop'},
+  // 392 rebuilt from its 1254px source at 256px cells: the field is ~700px across, so 64px cells read as blocks.
+  gravityFieldHd: {url:gravityFieldHdUrl,frames:4,duration:720,mode:'loop'},
   art393: {url:art393Url,frames:4,duration:360,mode:'once'},
   art394: {url:art394Url,frames:4,duration:720,mode:'loop'},
   art395: {url:art395Url,frames:4,duration:280,mode:'once'},
@@ -757,6 +760,7 @@ export const effectArt={
   forgeFlameBand: {url:forgeFlameBandUrl,frames:8,duration:1600,mode:'loop'},
   smithHammerSlam: {url:smithHammerSlamUrl,frames:8,duration:640,mode:'once'},
   smithLavaCrack: {url:smithLavaCrackUrl,frames:8,duration:1180,mode:'once'},
+  rollerScorch: {url:smithLavaCrackUrl,frames:8,duration:1280,mode:'loop'},
   smithSteamVent: {url:smithSteamVentUrl,frames:8,duration:700,mode:'once'},
   rootcrownBog: {url:rootcrownBogUrl,frames:6,duration:900,mode:'loop'},
   rootcrownSeedTrap: {url:rootcrownSeedTrapUrl,frames:6,duration:480,mode:'once'},

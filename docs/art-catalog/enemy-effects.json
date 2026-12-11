@@ -3013,9 +3013,9 @@
       "runtime_key": "smithLavaCrack",
       "asset": "frontend/src/assets/pixel/effects/731-smith-lava-crack.png",
       "frames": 8,
-      "mode": "once",
-      "duration_ms": 1180,
-      "frame_ms": 148,
+      "mode": "loop",
+      "duration_ms": 1280,
+      "frame_ms": 160,
       "frame_size": [
         192,
         32
@@ -3888,7 +3888,7 @@
       "name": "종루의 검성 · 5갈래 검기 궤적 (재제작 2차)",
       "asset_type": "effect",
       "priority": "A",
-      "status": "미제작",
+      "status": "원본 수령",
       "connected": false,
       "runtime_key": null,
       "asset": null,
