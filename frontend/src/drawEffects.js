@@ -854,8 +854,11 @@ const FIELD_EVENT_LABELS={
 };
 // 2px 격자에 맞춘 사각형. 필드 이벤트 오브젝트를 픽셀 느낌으로 그린다.
 function px(ctx,color,x,y,w,h){ctx.fillStyle=color;ctx.fillRect(Math.round(x/2)*2,Math.round(y/2)*2,Math.max(2,Math.round(w/2)*2),Math.max(2,Math.round(h/2)*2));}
-function drawTreasureCart(ctx,x,y,t,hitGlow){
-  if (paintProcessedEffect(ctx,'fieldTreasureCart',x,y-8,72,t,{height:54})) {
+function drawTreasureCart(ctx,x,y,t,hitGlow,left){
+  ctx.save();ctx.translate(x,0);if (left) ctx.scale(-1,1);
+  const art=paintProcessedEffect(ctx,'fieldTreasureCart',0,y-8,72,t,{height:54});
+  ctx.restore();
+  if (art) {
     if (hitGlow>0) {ctx.save();ctx.globalAlpha=hitGlow;circle(ctx,x,y-8,40,'rgba(255,220,90,.35)');ctx.restore();}
     return;
   }
@@ -924,8 +927,15 @@ function drawBloodAltar(ctx,x,y,t,progress){
   px(ctx,`rgba(255,70,80,${.5+.5*glow})`,x-10,y-18,20,2);
   if (progress>0) {const h=Math.round(progress*10);px(ctx,'#c2121f',x-2,y-14-h,4,h);}
 }
-function drawWardDoll(ctx,x,y,t,armed){
-  if (paintProcessedEffect(ctx,'fieldWardDoll',x,y-8,48,0,{frame:armed?(Math.floor(t/240)%2?1:2):0,height:58})) return;
+// 수호 인형 시트: 0 온전, 1 맞는 순간, 2 체력 절반 이하, 3 곧 부서짐.
+function dollFrame(event,t){
+  if (!event.armed||!event.hpmax) return 0;
+  if (t-dollHits.at<160) return 1;
+  const ratio=(event.hp||0)/event.hpmax;
+  return ratio>.5?0:ratio>.2?2:3;
+}
+function drawWardDoll(ctx,x,y,t,armed,frame=0){
+  if (paintProcessedEffect(ctx,'fieldWardDoll',x,y-8,48,0,{frame,height:58})) return;
   const sway=armed?Math.round(Math.sin(t/120))*2:0;
   px(ctx,'rgba(0,0,0,.28)',x-14,y+16,28,6);
   px(ctx,'#3a2a14',x-2,y+2,4,16);
@@ -945,7 +955,7 @@ function fieldLabel(ctx,text,x,y){
   ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#172127';ctx.fillStyle='#fff2c6';
   ctx.strokeText(text,x,y);ctx.fillText(text,x,y);
 }
-let cartHits={id:null,hits:0,at:0},endSeen={key:null,at:0};
+let cartHits={id:null,hits:0,at:0,x:0,left:false},dollHits={id:null,hp:0,at:-1e9},endSeen={key:null,at:0};
 function drawFieldEvent(ctx,event,camera,width,height,end){
   const t=performance.now();
   if (end) {
@@ -985,11 +995,17 @@ function drawFieldEvent(ctx,event,camera,width,height,end){
       }
     }
     if (event.kind==='convoy') {
-      if (cartHits.id!==event.id) cartHits={id:event.id,hits:0,at:0};
+      if (cartHits.id!==event.id) cartHits={id:event.id,hits:0,at:0,x:event.x,left:false};
       if ((event.hits||0)>cartHits.hits) {cartHits.hits=event.hits;cartHits.at=t;}
-      drawTreasureCart(ctx,x0,y0,t,Math.max(0,1-(t-cartHits.at)/250));
+      if (Math.abs(event.x-cartHits.x)>1) {cartHits.left=event.x<cartHits.x;cartHits.x=event.x;}
+      drawTreasureCart(ctx,x0,y0,t,Math.max(0,1-(t-cartHits.at)/250),cartHits.left);
     } else if (event.kind==='blood') drawBloodAltar(ctx,x0,y0,t,event.progress||0);
-    else drawWardDoll(ctx,x0,y0,t,!!event.armed);
+    else {
+      if (dollHits.id!==event.id) dollHits={id:event.id,hp:event.hp||0,at:-1e9};
+      if ((event.hp||0)<dollHits.hp) dollHits.at=t;
+      dollHits.hp=event.hp||0;
+      drawWardDoll(ctx,x0,y0,t,!!event.armed,dollFrame(event,t));
+    }
     if (event.kind==='ward'&&event.hpmax) hpBar(ctx,x0,y0-44,event.hp||0,event.hpmax);
   } else {
     const scale=Math.min(Math.max(1,width/2-72)/Math.abs(dx),Math.max(1,height/2-42)/Math.abs(dy));
