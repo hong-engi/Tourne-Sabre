@@ -1,0 +1,202 @@
+[
+ {
+  "id": "veilThickLayer",
+  "name": "두꺼운 검막",
+  "tier": "silver",
+  "power": 6,
+  "target": 10,
+  "gap": -4,
+  "verdict": "weak",
+  "reason": "보호막 +8%≈체력 +8%×0.5(+4), 지속 +1.5초로 회전 15%×0.35×0.13(+0.7), 쿨 5%×0.30(+1.6)"
+ },
+ {
+  "id": "veilSwiftOrbit",
+  "name": "경쾌한 검막",
+  "tier": "silver",
+  "power": 7,
+  "target": 10,
+  "gap": -3,
+  "verdict": "weak",
+  "reason": "검막 가동 35%: 회전 20%×0.35×0.35(+2.5), 이속 15%×0.5×0.35(+2.6), 쿨 5%×0.30(+1.6)"
+ },
+ {
+  "id": "veilLongBlade",
+  "name": "검막 연장",
+  "tier": "silver",
+  "power": 5,
+  "target": 10,
+  "gap": -5,
+  "verdict": "weak",
+  "reason": "가동 35%: 길이 20%(+14%)×검 1.15배=+31%×0.35×0.35(+3.8), 쿨 5%×0.30(+1.6)"
+ },
+ {
+  "id": "veilCritEdge",
+  "name": "예리한 검막",
+  "tier": "gold",
+  "power": 11,
+  "target": 15,
+  "gap": -4,
+  "verdict": "weak",
+  "reason": "가동 35%: 치명 +15%×피해 2.25배 +19%×0.35(+6.6), 보호막 재충전 추정 +2, 쿨 7.5%×0.30(+2.4)"
+ },
+ {
+  "id": "veilShotClear",
+  "name": "탄막 장막",
+  "tier": "gold",
+  "power": 6,
+  "target": 15,
+  "gap": -9,
+  "verdict": "weak",
+  "reason": "밀림 면역·투사체 삭제·보호막 최대 10% 방어 추정 +4, 쿨 7.5%×0.30(+2.4)"
+ },
+ {
+  "id": "veilRazorAura",
+  "name": "칼날 장막",
+  "tier": "gold",
+  "power": 20,
+  "target": 15,
+  "gap": 5,
+  "verdict": "strong",
+  "reason": "검막 4초 8회×45%×약2.5명=9atk+출혈 약3atk, 처치 감안 0.8→9.6atk/11.1초=0.86atk/s(+17), 쿨 7.5%(+2.4)"
+ },
+ {
+  "id": "veilRetaliateWave",
+  "name": "검막 반발",
+  "tier": "gold",
+  "power": 16,
+  "target": 15,
+  "gap": 1,
+  "verdict": "ok",
+  "reason": "보호막 막기 약4회×75%×약2.5명=7.5atk/11.1초=0.68atk/s(+13.5), 밀치기 추정 +0.5, 쿨 7.5%×0.30(+2.4)"
+ },
+ {
+  "id": "veilShatterStun",
+  "name": "산산조각 충격",
+  "tier": "gold",
+  "power": 12,
+  "target": 15,
+  "gap": -3,
+  "verdict": "weak",
+  "reason": "끝날 때 120%×약2.5명=3atk/11.1초=0.27atk/s(+5.4), 기절 1.2초 추정 +2, 깨짐 50% 가정 남은 쿨 20%≈+7%×0.30(+2.2), 쿨 7.5%(+2.4)"
+ },
+ {
+  "id": "veilOverloadSpin",
+  "name": "흡수 가속",
+  "tier": "gold",
+  "power": 7,
+  "target": 15,
+  "gap": -8,
+  "verdict": "weak",
+  "reason": "막기 평균 2.5중첩: 회전 +30%·검 +20%=+56%×0.35×가동 0.36×쌓이는 시간 0.6(+4.2), 쿨 7.5%×0.30(+2.4)"
+ },
+ {
+  "id": "wallBladeVolley",
+  "name": "검벽 일제 사출",
+  "tier": "prismatic",
+  "power": 15,
+  "target": 25,
+  "gap": -10,
+  "verdict": "weak",
+  "reason": "검벽 5초 동안 6.7회×적 약2.5명×55%=9.2atk/14.4초=0.64atk/s(+12.8), 쿨 10%×0.22(+2.4)"
+ },
+ {
+  "id": "wallMirrorReflect",
+  "name": "거울 검벽",
+  "tier": "prismatic",
+  "power": 12,
+  "target": 25,
+  "gap": -13,
+  "verdict": "weak",
+  "reason": "반사 약4발×110%=4.4atk/14.4초=0.3atk/s(+6), 벽 닿은 적 받는 피해 +20%×그 적 몫 0.3×가동 0.55(+3.3), 쿨 10%(+2.4)"
+ },
+ {
+  "id": "wallResonancePulse",
+  "name": "공명 검벽",
+  "tier": "prismatic",
+  "power": 19,
+  "target": 25,
+  "gap": -6,
+  "verdict": "weak",
+  "reason": "검벽 5초 동안 0.6초마다 파동 약8회×벽 주변 약2.5명×60%=12atk, 검 적중 실패 감안 0.85→10.2atk/14.4초=0.71atk/s(+14), 쿨 10%×0.22(+2.4), 벽 근처 교전 보정 +2"
+ },
+ {
+  "id": "needleThunderArc",
+  "name": "뇌전 바늘",
+  "tier": "prismatic",
+  "power": 23,
+  "target": 25,
+  "gap": -2,
+  "verdict": "ok",
+  "reason": "바늘 적중 약4회×번개 2명×40%×유효 0.85=2.7atk/3.6초=0.75atk/s(+15), 받는 피해 +15%×그 적 몫 0.4×가동 0.83(+5), 쿨 10%×0.26(+2.9)"
+ },
+ {
+  "id": "parryVortexBlade",
+  "name": "반격 검풍진",
+  "tier": "prismatic",
+  "power": 20,
+  "target": 25,
+  "gap": -5,
+  "verdict": "weak",
+  "reason": "막기 약1.5회×검기 3갈래×90%×약1.2명=4.9atk/8.1초=0.6atk/s(+12), 다른 스킬 쿨 1.5초/8.1초≈+18.5%×0.30(+5.5), 쿨 10%×0.20(+2.2)"
+ },
+ {
+  "id": "crossDominoCut",
+  "name": "연쇄 검흔",
+  "tier": "prismatic",
+  "power": 24,
+  "target": 25,
+  "gap": -1,
+  "verdict": "ok",
+  "reason": "교차점 적중 70% 가정: 0.7배 십자참 2개, 적중 수 절반→+70%×0.7=+49%×0.39(+19), 홀로 남은 적 90% 추정 +1, 쿨 10%×0.39(+4.3)"
+ },
+ {
+  "id": "decoyBulletSponge",
+  "name": "탄막 인형",
+  "tier": "prismatic",
+  "power": 15,
+  "target": 25,
+  "gap": -10,
+  "verdict": "weak",
+  "reason": "2초마다 약5회분×30%=1.5atk×관통 약1.5명→1.1atk/s×인형 가동 40%=0.45atk/s(+9), 투사체 흡수 방어 추정 +3, 쿨 10%×0.30(+3.3)"
+ },
+ {
+  "id": "decoyVortexDoll",
+  "name": "인형 소용돌이",
+  "tier": "prismatic",
+  "power": 28,
+  "target": 25,
+  "gap": 3,
+  "verdict": "ok",
+  "reason": "1.5초마다 75%×주변 약4명=2atk/s×가동 40%=0.8atk/s(+16), 파괴 충격파 150%×약5명×70%(+6), 끌기·기절 추정 +3, 쿨 10%×0.30(+3.3)"
+ },
+ {
+  "id": "decoyEchoPuppet",
+  "name": "꼭두각시 모방",
+  "tier": "prismatic",
+  "power": 9,
+  "target": 25,
+  "gap": -16,
+  "verdict": "weak",
+  "reason": "스킬 시전 약0.25회/초×검기 55%×약2명=0.28atk/s×인형 가동 50%(+2.8), 인형 체력 +40% 추정 +3, 쿨 10%×0.30(+3.3)"
+ },
+ {
+  "id": "bloodFuelCrimsonBlades",
+  "name": "선혈 검진",
+  "tier": "prismatic",
+  "power": 24,
+  "target": 25,
+  "gap": -1,
+  "verdict": "ok",
+  "reason": "지속 +1.5초로 가동 27→35%: 피해 +50%×0.08(+4), 피의 검 2자루×60%=추가 검 +84%×0.35×가동 0.35×1.5배(+15.4), 둔화 추정 +1, 쿨 10%×0.30(+3.3)"
+ },
+ {
+  "id": "bloodFuelEmergencyTransfusion",
+  "name": "긴급 수혈",
+  "tier": "prismatic",
+  "power": 19,
+  "target": 25,
+  "gap": -6,
+  "verdict": "weak",
+  "reason": "자동 발동 약50초마다 4초: 피해 +50%×0.08(+4), 생존 추정 +5, 켜진 동안(가동 약0.35) 쿨 회복 1.35배=+12%×장착 스킬 0.55(+6.7), 쿨 10%×0.30(+3.3)"
+ }
+]

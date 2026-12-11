@@ -1,0 +1,202 @@
+[
+ {
+  "id": "whirlwindSaw",
+  "name": "폭풍 톱날",
+  "tier": "transcendent",
+  "power": 48,
+  "target": 50,
+  "gap": -2,
+  "verdict": "ok",
+  "reason": "가속 4초/12초: 0.1초마다 15%×접촉 3명=4.5atk/s×4초=18atk→1.5atk/s(+30), 회전 2→3배로 가속 몫 +75%×0.31(+23), 이속 0.7배×가동 0.33(-5)"
+ },
+ {
+  "id": "stakePin",
+  "name": "말뚝 박기",
+  "tier": "gold",
+  "power": 6,
+  "target": 15,
+  "gap": -9,
+  "verdict": "weak",
+  "reason": "찌르기 5초마다 2명 2.5초 박힘, 검 적중의 15%에 1.5배=검 +7.5%×0.35(+2.6), 기절 +2(추정), 쿨감 7.5%(+8.1%×0.15=+1.2)"
+ },
+ {
+  "id": "pierceLance",
+  "name": "관통창",
+  "tier": "gold",
+  "power": 2,
+  "target": 15,
+  "gap": -13,
+  "verdict": "weak",
+  "reason": "줄 평균 3명 적중 시 평균 +5%→찌르기 +5%×0.15(+0.8), 밀치기 제거 영향 0(추정), 쿨감 +1.2"
+ },
+ {
+  "id": "rethrust",
+  "name": "되찌르기",
+  "tier": "transcendent",
+  "power": 17,
+  "target": 50,
+  "gap": -33,
+  "verdict": "weak",
+  "reason": "적중 시 60% 추가 찌르기 최대 2회, 평균 +110%→찌르기 ×2.1=+110%×0.15=+16.5"
+ },
+ {
+  "id": "thousandSpears",
+  "name": "천 개의 창",
+  "tier": "transcendent",
+  "power": 52,
+  "target": 50,
+  "gap": 2,
+  "verdict": "ok",
+  "reason": "5갈래 적중 ×2.2×사거리 1.6(×1.3)×피해 1.5=×4.3→+330%×0.15(+49.5), 가운데 기절 +2(추정)"
+ },
+ {
+  "id": "windPath",
+  "name": "바람길",
+  "tier": "prismatic",
+  "power": 17,
+  "target": 25,
+  "gap": -8,
+  "verdict": "weak",
+  "reason": "돌진 쿨 7.2초 가정, 강풍 25%×약 4틱(밀쳐서 이탈)×4명=4atk→0.55atk/s(+11), 강한 밀치기 +3(추정), 쿨감 10%(+11%×0.30=+3.3)"
+ },
+ {
+  "id": "flashSlash",
+  "name": "섬광 일섬",
+  "tier": "prismatic",
+  "power": 38,
+  "target": 25,
+  "gap": 13,
+  "verdict": "strong",
+  "reason": "거리 2배→적중 +50%(절반 효율)×0.30(+15), 일섬 250%×3.75명=9.4atk/8초=1.17atk/s(+23.4)"
+ },
+ {
+  "id": "piercingExecute",
+  "name": "꿰뚫는 처형",
+  "tier": "gold",
+  "power": 4,
+  "target": 15,
+  "gap": -11,
+  "verdict": "weak",
+  "reason": "찌르기 처치 약 0.5회/시전×90%×1.5명=0.8atk/5초=0.16atk/s(+3.2), 쿨감 +1.2"
+ },
+ {
+  "id": "followingAftershock",
+  "name": "따라오는 여진",
+  "tier": "gold",
+  "power": 5,
+  "target": 15,
+  "gap": -10,
+  "verdict": "weak",
+  "reason": "'여진' 증강 필요, 내 자리 발생으로 적중 증가 약 +1.2atk/7.4초=0.16atk/s(+3.2), 쿨감 7.5%(+8.1%×0.26=+2.1)"
+ },
+ {
+  "id": "returningFlames",
+  "name": "되돌아오는 불꽃",
+  "tier": "gold",
+  "power": 6,
+  "target": 15,
+  "gap": -9,
+  "verdict": "weak",
+  "reason": "'불사조 검무' 필요, 귀환 50%×2명+화상 즉시 터뜨림 소폭=약 1.2atk/5초=0.25atk/s(+5), 쿨감 +1.2"
+ },
+ {
+  "id": "sheathStillness",
+  "name": "칼집 속 정적",
+  "tier": "gold",
+  "power": 8,
+  "target": 15,
+  "gap": -7,
+  "verdict": "weak",
+  "reason": "준비 가동 15% 가정 방어 25%×0.15×0.6(+2.3), 피격 즉시 발도 50%×1.15→발도 +7.5%×0.32(+2.4)+빠른 발동 +1(추정), 쿨감 7.5%(+8.1%×0.32=+2.6)"
+ },
+ {
+  "id": "pullStitches",
+  "name": "실 당기기",
+  "tier": "silver",
+  "power": 4,
+  "target": 10,
+  "gap": -6,
+  "verdict": "weak",
+  "reason": "출혈 원천 필요, 남은 출혈 즉시+재부여로 출혈 피해 증가 +3(추정), 쿨감 5%(+5.3%×0.15=+0.8)"
+ },
+ {
+  "id": "beatContinue",
+  "name": "박자 이어가기",
+  "tier": "prismatic",
+  "power": 11,
+  "target": 25,
+  "gap": -14,
+  "verdict": "weak",
+  "reason": "받아치기 1.5초 가정, 반격 적중 70%에 최대 +1초(+67%)→받아치기 +47%×0.20(+9), 쿨감 10%(+11%×0.20=+2.2)"
+ },
+ {
+  "id": "endlessRush",
+  "name": "끝없는 돌입",
+  "tier": "transcendent",
+  "power": 34,
+  "target": 50,
+  "gap": -16,
+  "verdict": "weak",
+  "reason": "'연쇄 돌입' 기본 2회 가정→4회(1+1.2+1.4+1.6=5.2), 이어 쓰는 비율 70%→돌진 +112%×0.30=+34"
+ },
+ {
+  "id": "tempestEye",
+  "name": "태풍의 눈",
+  "tier": "prismatic",
+  "power": 18,
+  "target": 25,
+  "gap": -7,
+  "verdict": "weak",
+  "reason": "'태풍' 종료 150%×4명+충돌 50%×2명=7atk/10.8초=0.65atk/s(+13), 날려 보내기 +2(추정), 쿨감 10%(+11%×0.31=+3.4)"
+ },
+ {
+  "id": "sawChainBurst",
+  "name": "톱니 연쇄",
+  "tier": "prismatic",
+  "power": 9,
+  "target": 25,
+  "gap": -16,
+  "verdict": "weak",
+  "reason": "'이빨의 왕' 필요, 작은 톱날 3×3틱×25%×1명=2.25atk/7.2초=0.31atk/s(+6.3), 쿨감 10%(+11%×0.24=+2.6)"
+ },
+ {
+  "id": "quakeGiant",
+  "name": "지진 거인",
+  "tier": "gold",
+  "power": 9,
+  "target": 15,
+  "gap": -6,
+  "verdict": "weak",
+  "reason": "거대 검 쿨 12초 가정(11.1초), 원형 지진 125%×3명=3.75atk→0.34atk/s(+6.8), 쿨감 +2.4"
+ },
+ {
+  "id": "twinEndBlink",
+  "name": "양끝 돌격",
+  "tier": "prismatic",
+  "power": 14,
+  "target": 25,
+  "gap": -11,
+  "verdict": "weak",
+  "reason": "'착지 충격' 100% 가정×2.5명 출발점 추가+검줄 50%×3명=4atk/7.2초=0.56atk/s(+11), 쿨감 10%(+3.3)"
+ },
+ {
+  "id": "dashSquad",
+  "name": "분신 돌격대",
+  "tier": "transcendent",
+  "power": 20,
+  "target": 50,
+  "gap": -30,
+  "verdict": "weak",
+  "reason": "분신 5×100%×2명=10atk/8초=1.25atk/s(+25), 본체 돌진 피해·회피 손실 -5(추정)"
+ },
+ {
+  "id": "comboThrustWall",
+  "name": "성벽 창진",
+  "tier": "gold",
+  "power": 15,
+  "target": 15,
+  "gap": 0,
+  "verdict": "ok",
+  "reason": "검벽 쿨 12초 가정, 찌르기 3×130%×2명=7.8atk→0.65atk/s(+13), 기절 1초 +2(추정)"
+ }
+]

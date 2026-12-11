@@ -1,0 +1,202 @@
+[
+ {
+  "id": "bloodFuelBloodBoil",
+  "name": "끓어오르는 피",
+  "tier": "prismatic",
+  "power": 22,
+  "target": 25,
+  "gap": -3,
+  "verdict": "ok",
+  "reason": "피의 연료 6초/24초(쿨감 후 21.6초) 가정, 시전당 폭발 약 8회×150%×1.5명=18atk→0.83atk/s(+17), 쿨감 10%(+11%×0.30=+3.3), 기절 +2(추정)"
+ },
+ {
+  "id": "veilOrbitBlades",
+  "name": "호위 검막",
+  "tier": "prismatic",
+  "power": 18,
+  "target": 25,
+  "gap": -7,
+  "verdict": "weak",
+  "reason": "검막 4초/16초 가정→5.5초/14.4초(가동 0.38), 작은 검 3×55%×검 적중률 절반(1.6×0.5)=1.3atk/s×0.38→+10, 지속 +37%의 절반(보호막 제외)×0.30=+5.6, 쿨감 +3.3 중 일부 겹침"
+ },
+ {
+  "id": "veilAutoAegis",
+  "name": "자동 검막",
+  "tier": "prismatic",
+  "power": 13,
+  "target": 25,
+  "gap": -12,
+  "verdict": "weak",
+  "reason": "검막 가동 0.28(4초/14.4초 가정)×쿨 회복 +40%=+11%×0.55=+6, 체력 40%↓ 자동 검막 생존 +4(추정), 쿨감 10%(+3.3)"
+ },
+ {
+  "id": "veilBladeBarrage",
+  "name": "사방 검막 사출",
+  "tier": "prismatic",
+  "power": 27,
+  "target": 25,
+  "gap": 2,
+  "verdict": "ok",
+  "reason": "검막 가동 0.28 가정, 0.6초마다 2갈래×85%×1.3명=3.7atk/s×0.28=1.03atk/s(+21), 받는 피해 +20%를 전체 피해 30%에 가동 0.49(+3), 쿨감 +3.3"
+ },
+ {
+  "id": "veilCounterDischarge",
+  "name": "축적 방출",
+  "tier": "prismatic",
+  "power": 23,
+  "target": 25,
+  "gap": -2,
+  "verdict": "ok",
+  "reason": "검막 중 12회 쉽게 채움, 360%×주변 3.5명=12.6atk/14.4초=0.875atk/s(+17.5), 쿨감 +3.3, 기절 1초 +2(추정)"
+ },
+ {
+  "id": "sawMillCore",
+  "name": "무한 제재소",
+  "tier": "transcendent",
+  "power": 47,
+  "target": 50,
+  "gap": -3,
+  "verdict": "ok",
+  "reason": "톱날 쿨 약 8초 가정: 제재 톱날 0.25초마다 65%×2명×4초=20.8atk+작은 톱날 10×60%=6atk→3.4atk/s, 기존 톱날 몫(0.24×5=1.2atk/s) 빼고 +2.2atk/s(+44), 투사체 지우기 +3(추정)"
+ },
+ {
+  "id": "decoyMarchingGolem",
+  "name": "거대 인형 골렘",
+  "tier": "transcendent",
+  "power": 50,
+  "target": 50,
+  "gap": 0,
+  "verdict": "ok",
+  "reason": "골렘 생존 가동 50% 가정: 1초마다 140%×2.5명=3.5atk/s×0.5(+35), 내 피해 +25%×0.5(+12.5), 기절 0.8초 +3(추정)"
+ },
+ {
+  "id": "decoyMatryoshka",
+  "name": "마트료시카 인형",
+  "tier": "transcendent",
+  "power": 42,
+  "target": 50,
+  "gap": -8,
+  "verdict": "ok",
+  "reason": "1+2+4=7개 폭발×130%×2명=18.2atk, 재사용 최대 9초 단축으로 주기 약 10초 가정→1.8atk/s(+36), 어그로 인형 증가 생존 +6(추정)"
+ },
+ {
+  "id": "bloodFuelCrimsonLord",
+  "name": "선혈의 화신",
+  "tier": "transcendent",
+  "power": 25,
+  "target": 50,
+  "gap": -25,
+  "verdict": "weak",
+  "reason": "연료 가동 0.25: 방어 25%(×0.25×0.6=+3.75), 죽음 1회 방지 +5(추정), 모은 피해 상한 500%×주변 3명=15atk/24초=0.63atk/s(+12.5), 회복 15% +3(추정)"
+ },
+ {
+  "id": "bloodFuelPerpetualEngine",
+  "name": "심장 과급기",
+  "tier": "transcendent",
+  "power": 40,
+  "target": 50,
+  "gap": -10,
+  "verdict": "ok",
+  "reason": "상시 직접 피해 +15%(직접 비중 0.9→+13.5), 흡혈 4% 생존 +6(추정), 연료 가동 0.25: 길이 1.35(검 +24.5%)×회전 1.35=검 +68%×0.35×0.25(+6), 창 3×85%×1.2명=3.06atk/s×0.25(+15)"
+ },
+ {
+  "id": "veilCitadelStorm",
+  "name": "절대 검막의 폭풍",
+  "tier": "transcendent",
+  "power": 22,
+  "target": 50,
+  "gap": -28,
+  "verdict": "weak",
+  "reason": "검막 가동 0.25 가정: 길이 1.4(+28%)×회전 1.5=검 +92%×0.35×0.25(+8), 보호막 2배 +5(추정), 투사체 반사 120% +4(추정), 평시 5초마다 8% 보호막 +5(추정)"
+ },
+ {
+  "id": "dashCancel",
+  "name": "돌진 여세",
+  "tier": "silver",
+  "power": 13,
+  "target": 10,
+  "gap": 3,
+  "verdict": "strong",
+  "reason": "돌진 쿨 8초 가정(쿨감 후 7.6초), 3초 동안 모든 피해 +30%×가동 0.39(+11.8), 쿨감 5%(+5.3%×0.30=+1.6)"
+ },
+ {
+  "id": "dashGuard",
+  "name": "돌진 보호막",
+  "tier": "silver",
+  "power": 5,
+  "target": 10,
+  "gap": -5,
+  "verdict": "weak",
+  "reason": "7.6초마다 2초 보호막 6%, 최대 체력 약 +6% 상당(×0.5=+3, 추정), 쿨감 5%(+1.6)"
+ },
+ {
+  "id": "dashMark",
+  "name": "표적 돌파",
+  "tier": "gold",
+  "power": 7,
+  "target": 15,
+  "gap": -8,
+  "verdict": "weak",
+  "reason": "돌진 2.5명 적중×다시 맞힐 확률 80%×80%=1.6atk/7.4초=0.22atk/s(+4.3), 쿨감 7.5%(+8.1%×0.30=+2.4)"
+ },
+ {
+  "id": "dashRefund",
+  "name": "돌진 회수",
+  "tier": "gold",
+  "power": 13,
+  "target": 15,
+  "gap": -2,
+  "verdict": "ok",
+  "reason": "평균 3명 적중→남은 대기 24% 단축, 쿨감 7.5%와 합쳐 대기 ×0.70→돌진 +42%×0.30=+12.7"
+ },
+ {
+  "id": "homingBoomerang",
+  "name": "추적 부메랑",
+  "tier": "silver",
+  "power": 5,
+  "target": 10,
+  "gap": -5,
+  "verdict": "weak",
+  "reason": "비행 20% 단축으로 주기 약 5% 단축 가정(+5%×0.46=+2.3), 쿨감 5%(+5.3%×0.46=+2.4)"
+ },
+ {
+  "id": "sawPickup",
+  "name": "톱날 탑승",
+  "tier": "gold",
+  "power": 14,
+  "target": 15,
+  "gap": -1,
+  "verdict": "ok",
+  "reason": "멈춘 톱날 재투척 확률 40% 가정×1.25배=톱날 +50%×0.24(+12), 쿨감 7.5%(+8.1%×0.24=+1.9)"
+ },
+ {
+  "id": "smiteStun",
+  "name": "감전 벼락",
+  "tier": "silver",
+  "power": 4,
+  "target": 10,
+  "gap": -6,
+  "verdict": "weak",
+  "reason": "벼락 약 6초마다 3명 1초 기절, 받는 피해 약 4% 감소 상당(×0.6=+2.4) 및 기절 중 적중 +1.5(추정)"
+ },
+ {
+  "id": "passiveReverse",
+  "name": "자동 역회전",
+  "tier": "gold",
+  "power": 34,
+  "target": 15,
+  "gap": 19,
+  "verdict": "strong",
+  "reason": "역회전 쿨 10초 가정(쿨감 후 9.25초), 6초마다 추가 시전·주변 적 있을 확률 90%→역회전 +139%×0.23(+32), 쿨감 +1.9"
+ },
+ {
+  "id": "boomerangHover",
+  "name": "부메랑 공중 정지",
+  "tier": "gold",
+  "power": 10,
+  "target": 15,
+  "gap": -5,
+  "verdict": "weak",
+  "reason": "소용돌이 5틱×25%×1.5명=1.9atk/투척, 부메랑 약 6초 가정→0.31atk/s(+6.2), 쿨감 7.5%(+8.1%×0.46=+3.7)"
+ }
+]

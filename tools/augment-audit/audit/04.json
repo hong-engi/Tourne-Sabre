@@ -13,21 +13,21 @@
   "id": "orb",
   "name": "수호 구슬",
   "tier": "gold",
-  "power": 9,
+  "power": 11,
   "target": 15,
-  "gap": -6,
+  "gap": -4,
   "verdict": "weak",
-  "reason": "구슬 0.67개/초×atk 35%=0.23 atk/초(전체 약 8.6 atk/초 가정 +2.7), 투사체 막기 피해 10% 감소(+6) 추정"
+  "reason": "구슬 0.67개/초×공 35%=공 0.23/초(+4.6), 투사체 막기 피해 10% 감소(+6) 추정"
  },
  {
   "id": "corpseBomb",
   "name": "시체 폭발",
   "tier": "gold",
-  "power": 22,
+  "power": 7,
   "target": 15,
-  "gap": 7,
-  "verdict": "strong",
-  "reason": "처치 시 atk 100%×주변 약 2명, 빈 공간·초과 피해로 효율 35% 가정 +22 (추정 폭 큼)"
+  "gap": -8,
+  "verdict": "weak",
+  "reason": "처치 0.5명/초×공 100%×주변 약 2명×효율 35%(빈 공간·초과 피해)=공 0.35/초→+7 (추정 폭 큼)"
  },
  {
   "id": "guillotine",
@@ -113,21 +113,21 @@
   "id": "extraBlade",
   "name": "위성 검",
   "tier": "prismatic",
-  "power": 30,
+  "power": 25,
   "target": 25,
-  "gap": 5,
+  "gap": 0,
   "verdict": "ok",
-  "reason": "같은 검 1자루=검 적중 2배, 겹침·초과 피해로 +85%(×0.35=+30)"
+  "reason": "같은 검 1자루=검 피해 +70%(겹침 감안)(×0.35=+24.5)"
  },
  {
   "id": "smite",
   "name": "벼락",
   "tier": "silver",
-  "power": 7,
+  "power": 12,
   "target": 10,
-  "gap": -3,
-  "verdict": "weak",
-  "reason": "8초마다 225%+90%×3=4.95 atk→0.62 atk/초, 전체 약 8.6 atk/초 가정 +7"
+  "gap": 2,
+  "verdict": "ok",
+  "reason": "8초마다 225%+90%×3=공 4.95→공 0.62/초→+12"
  },
  {
   "id": "chrono",
@@ -153,21 +153,21 @@
   "id": "orbPrism",
   "name": "구슬 성좌",
   "tier": "prismatic",
-  "power": 7,
+  "power": 9,
   "target": 25,
-  "gap": -18,
+  "gap": -16,
   "verdict": "weak",
-  "reason": "수호 구슬 대비 생성 2배: 피해 +2.7, 투사체 막기 +4 추정"
+  "reason": "수호 구슬 대비 생성 2배: 피해 +4.6(공 0.23/초 추가), 투사체 막기 +4 추정"
  },
  {
   "id": "orbVolley",
   "name": "별무리 사격",
   "tier": "transcendent",
-  "power": 22,
+  "power": 37,
   "target": 50,
-  "gap": -28,
+  "gap": -13,
   "verdict": "weak",
-  "reason": "가득 찬 상태 0.4초마다 atk 70% 발사=1.75 atk/초(전체 8.6 가정 +20), 재생 단축 +2"
+  "reason": "가득 찬 상태 0.4초마다 공 70% 발사=공 1.75/초(+35), 재생 단축 +2"
  },
  {
   "id": "critBurst",
@@ -177,7 +177,7 @@
   "target": 25,
   "gap": -8,
   "verdict": "weak",
-  "reason": "검 치명 +25%(×0.35=+8.8), 치명 0.75회/초×atk 50%×2명=0.75 atk/초(+8.7)"
+  "reason": "검 치명 +25%(×0.35=+8.8), 검 적중 1.6회/초×25%=치명 0.4회/초×공 50%×2명=공 0.4/초(+8)"
  },
  {
   "id": "critLord",

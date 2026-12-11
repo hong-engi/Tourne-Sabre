@@ -1,0 +1,202 @@
+[
+ {
+  "id": "merryGoRound",
+  "name": "회전목마",
+  "tier": "transcendent",
+  "power": 35,
+  "target": 50,
+  "gap": -15,
+  "verdict": "weak",
+  "reason": "0.75배를 기존 1.5배 대체로 해석: 3초 10바퀴×0.5=1바퀴의 5배, 쿨 1.5배→역회전 3.3배, 넉백으로 재적중 감소해 실효 2.5배=+150%×0.23"
+ },
+ {
+  "id": "highwayDash",
+  "name": "고속도로 돌진",
+  "tier": "transcendent",
+  "power": 29,
+  "target": 50,
+  "gap": -21,
+  "verdict": "weak",
+  "reason": "돌진(8초)마다 끌고 간 적 약 6명+주변 1명×atk 150%=10.5atk→1.3atk/s(+26), 적 모으기·무적 제어 추정 +3"
+ },
+ {
+  "id": "sawMayhem",
+  "name": "톱날 대소동",
+  "tier": "prismatic",
+  "power": 5,
+  "target": 25,
+  "gap": -20,
+  "verdict": "weak",
+  "reason": "6초×초당 약 4적중×atk 45%≈16atk/13.5초=1.2atk/s로 기존 톱날 1.2atk/s와 비슷(+0), 둔화 지속 제어 추정 +5"
+ },
+ {
+  "id": "blinkPinball",
+  "name": "돌격 핀볼",
+  "tier": "transcendent",
+  "power": 20,
+  "target": 50,
+  "gap": -30,
+  "verdict": "weak",
+  "reason": "돌진(8초)마다 5회 순간이동×atk 100%×반경 110 적 1.5명=7.5atk→0.94atk/s(+19), 적 사이 이동 회피 추정 +1"
+ },
+ {
+  "id": "ghostRampage",
+  "name": "유체화 영혼폭주",
+  "tier": "transcendent",
+  "power": 23,
+  "target": 50,
+  "gap": -27,
+  "verdict": "weak",
+  "reason": "유체화 6초 동안 통과 적 초당 3회×atk 100%=18atk/20초=0.9atk/s(+18), 이속 1.3→1.75배(+35%×0.5×가동 0.3=+5)"
+ },
+ {
+  "id": "judgmentSmite",
+  "name": "심판의 벼락",
+  "tier": "transcendent",
+  "power": 12,
+  "target": 50,
+  "gap": -38,
+  "verdict": "weak",
+  "reason": "갈래 번개 포함 여부 불명, 본탄만 가정: 900 안 적 12명×(225%×0.3)=8.1atk vs 기존 4.95atk→+3.15atk/8초(+8), 갈래 일부 가정 +4"
+ },
+ {
+  "id": "endlessFreeze",
+  "name": "무한 동결",
+  "tier": "transcendent",
+  "power": 48,
+  "target": 50,
+  "gap": -2,
+  "verdict": "ok",
+  "reason": "동결 파동 필요. 8초마다 자동 내려찍기로 빈도 약 2배(+100%×0.26=+26), 얼어붙은 적 4명×검 적중 70%×atk 75%×2명=4.2atk/내려찍기, 초당 0.26회=1.1atk/s(+22)"
+ },
+ {
+  "id": "bloodFuelOverdrive",
+  "name": "피의 연료 폭주",
+  "tier": "prismatic",
+  "power": 7,
+  "target": 25,
+  "gap": -18,
+  "verdict": "weak",
+  "reason": "피의 연료 6초 중 평균 +33%(1~5중첩)×가동 0.25(+8.3), 체력 소모 위험 −1 추정"
+ },
+ {
+  "id": "turretRebellion",
+  "name": "포탑의 반란",
+  "tier": "prismatic",
+  "power": 10,
+  "target": 25,
+  "gap": -15,
+  "verdict": "weak",
+  "reason": "기본 최대 포탑 1개라 지속 2배·쿨감은 거의 무의미, 3초 뒤 추적으로 포탑 +35% 추정×0.28=+9.8"
+ },
+ {
+  "id": "decoyLegion",
+  "name": "인형 군단",
+  "tier": "prismatic",
+  "power": 8,
+  "target": 25,
+  "gap": -17,
+  "verdict": "weak",
+  "reason": "인형 5개×체력 0.5배로 8초 어그로 분산: 받는 피해 감소 가동 상승 추정 +6, 인형 파괴 증강 연계 +2 추정"
+ },
+ {
+  "id": "boomerangPingPong",
+  "name": "부메랑 핑퐁",
+  "tier": "transcendent",
+  "power": 17,
+  "target": 50,
+  "gap": -33,
+  "verdict": "weak",
+  "reason": "최대 10회 튕김×atk 50%×적중 80%=4atk/투척, 비행 +2.2초로 주기 2.5→3.1초: (5.75+4)/3.1=3.15 vs 2.3atk/s→+0.85atk/s(+17)"
+ },
+ {
+  "id": "giantShatter",
+  "name": "거대 검 해방",
+  "tier": "prismatic",
+  "power": 12,
+  "target": 25,
+  "gap": -13,
+  "verdict": "weak",
+  "reason": "거대 검 끝 파편 16개×적중 0.6×atk 40%≈4atk/9초=0.44atk/s(+9), 쿨감 10%(11%×0.29=+3.2)"
+ },
+ {
+  "id": "iaidoSpiritBomb",
+  "name": "발도 원기옥",
+  "tier": "transcendent",
+  "power": 21,
+  "target": 50,
+  "gap": -29,
+  "verdict": "weak",
+  "reason": "6배(30atk)는 일반 적에 과잉 피해, 실효 약 50atk/28초=1.8atk/s vs 기존 1.6(+4), 보스 단일 1.07 vs 0.63atk/s=발도 +70%×0.32×0.4(+9), 전체 기절 3초·무적 1.8초 제어 추정 +8"
+ },
+ {
+  "id": "swordWallPrison",
+  "name": "검벽 감옥",
+  "tier": "transcendent",
+  "power": 25,
+  "target": 50,
+  "gap": -25,
+  "verdict": "weak",
+  "reason": "5초/16초 동안 접촉 적 4명×atk 40%×4회/초=32atk vs 기존 17.6atk→+0.9atk/s(+18), 사방 투사체 막기 방어 추정 +7"
+ },
+ {
+  "id": "sawSkate",
+  "name": "톱날 스케이트",
+  "tier": "gold",
+  "power": 10,
+  "target": 15,
+  "gap": -5,
+  "verdict": "weak",
+  "reason": "1.2초 미끄러짐 중 적 4명×2틱×atk 30%=2.4atk/9초=0.27atk/s(+5.3), 9초마다 무적 1.2초 방어 추정 +5"
+ },
+ {
+  "id": "parryPro",
+  "name": "받아치기 프로",
+  "tier": "prismatic",
+  "power": 40,
+  "target": 25,
+  "gap": 15,
+  "verdict": "strong",
+  "reason": "막을 때마다 연장으로 평균 지속 0.7→1.4초(반격 2배)×반격 피해 1.25×쿨감 1.111=2.78배=+178%×0.20(+36), 방어 시간 증가 추정 +4"
+ },
+ {
+  "id": "burningWeakness",
+  "name": "타오르는 약점",
+  "tier": "prismatic",
+  "power": 20,
+  "target": 25,
+  "gap": -5,
+  "verdict": "weak",
+  "reason": "점화 7→10.5초·쿨 18초: 내 피해 중 불타는 적 몫 약 52%×받는 피해 +25%(+13), 점화 피해 +67%×주문 0.10(+6.7)"
+ },
+ {
+  "id": "exhaustPandemic",
+  "name": "탈진 대유행",
+  "tier": "prismatic",
+  "power": 12,
+  "target": 25,
+  "gap": -13,
+  "verdict": "weak",
+  "reason": "지속 2배로 가동 30→60%: 적 피해 −40%×추가 가동 0.3×적용 70%×0.6(+5), 둔화 제어 +4, 전염 확산 +3 추정"
+ },
+ {
+  "id": "barrierReflector",
+  "name": "검막 반사판",
+  "tier": "transcendent",
+  "power": 13,
+  "target": 50,
+  "gap": -37,
+  "verdict": "weak",
+  "reason": "검막 2초/12초 전부 막기=받는 피해 −17%×0.6(+10), 반사 약 3회×0.75atk=2.25atk/12초(+4), 회전 가속 시간 절반 손실 −1"
+ },
+ {
+  "id": "trojanHorse",
+  "name": "트로이의 목마",
+  "tier": "prismatic",
+  "power": 7,
+  "target": 25,
+  "gap": -18,
+  "verdict": "weak",
+  "reason": "인형 파괴 80%×6초 10틱×atk 40%×적 2명=8atk/20초→0.32atk/s(+6.4), 어그로 추정 +0.5"
+ }
+]

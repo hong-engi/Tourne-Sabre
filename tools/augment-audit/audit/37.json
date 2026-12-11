@@ -1,0 +1,202 @@
+[
+ {
+  "id": "parryRecovery",
+  "name": "방어의 숨결",
+  "tier": "silver",
+  "power": 6,
+  "target": 10,
+  "gap": -4,
+  "verdict": "weak",
+  "reason": "받아치기 약9초마다 회복 3%+보호막 5%≈최대 체력 +10% 환산×0.5(+5), 쿨 5%×0.20(+1)"
+ },
+ {
+  "id": "decoyIronStuffing",
+  "name": "단단한 솜",
+  "tier": "silver",
+  "power": 8,
+  "target": 10,
+  "gap": -2,
+  "verdict": "ok",
+  "reason": "인형 유효 체력 2배로 유인 지속 증가, 방어 이득 추정 +6, 쿨 5%×0.30(+1.6)"
+ },
+ {
+  "id": "decoySwiftEscape",
+  "name": "도주용 인형",
+  "tier": "silver",
+  "power": 6,
+  "target": 10,
+  "gap": -4,
+  "verdict": "weak",
+  "reason": "이속 25%×0.5×가동 18%(+2.3), 보호막 6% 추정 +2, 쿨 5%×0.30(+1.6)"
+ },
+ {
+  "id": "bloodFuelThickSkin",
+  "name": "응고된 피",
+  "tier": "silver",
+  "power": 5,
+  "target": 10,
+  "gap": -5,
+  "verdict": "weak",
+  "reason": "피의 연료 가동 26%: 방어 15%×0.6×0.26(+2.3), 밀림 면역 추정 +1, 쿨 5%×0.30(+1.6)"
+ },
+ {
+  "id": "bloodFuelFreshStart",
+  "name": "첫 수혈",
+  "tier": "silver",
+  "power": 6,
+  "target": 10,
+  "gap": -4,
+  "verdict": "weak",
+  "reason": "시전당 회복 6%≈체력 +6%×0.5(+3), 둔화·속박 해제 추정 +1, 쿨 5%×0.30(+1.6)"
+ },
+ {
+  "id": "veilMendFinish",
+  "name": "검막 회생",
+  "tier": "silver",
+  "power": 5,
+  "target": 10,
+  "gap": -5,
+  "verdict": "weak",
+  "reason": "검막 가동 35%: 방어 10%×0.6×0.35(+2.1), 끝날 때 회복 5%×잔여 확률 50% 추정 +1.5, 쿨 5%×0.30(+1.6)"
+ },
+ {
+  "id": "iaidoSheathGuard",
+  "name": "납도 호흡",
+  "tier": "silver",
+  "power": 6,
+  "target": 10,
+  "gap": -4,
+  "verdict": "weak",
+  "reason": "보호막 7% 추정 +2, 정예·보스 적중 40% 가정 남은 쿨 15%≈쿨감 15%→+17.6%×0.32×0.4(+2.3), 쿨 5%(+1.7)"
+ },
+ {
+  "id": "wallShelter",
+  "name": "방벽의 숨결",
+  "tier": "silver",
+  "power": 8,
+  "target": 10,
+  "gap": -2,
+  "verdict": "ok",
+  "reason": "막기 약5회로 남은 쿨 -20%≈+25%×0.22(+5.5), 보호막 8% 추정 +1.5, 쿨 5%×0.22(+1.2)"
+ },
+ {
+  "id": "bloodFuelBleedEdge",
+  "name": "혈흔 검신",
+  "tier": "silver",
+  "power": 8,
+  "target": 10,
+  "gap": -2,
+  "verdict": "ok",
+  "reason": "가동 26%: 출혈 적 약3.5명×25%=0.88atk/s×가동 0.3(꼬리 포함)=0.26atk/s(+5.2), 길이 15%(+1), 쿨 5%×0.30(+1.6)"
+ },
+ {
+  "id": "iaidoDeepCut",
+  "name": "깊은 베기",
+  "tier": "silver",
+  "power": 9,
+  "target": 10,
+  "gap": -1,
+  "verdict": "ok",
+  "reason": "발도 적중 약2.5명 출혈 0.75atk×처치 감안 0.6=0.15atk/s(+3), 받는 피해 +15% 4초(정예·보스 위주) 추정 +4, 쿨 5%(+1.7)"
+ },
+ {
+  "id": "sawArmorShred",
+  "name": "톱니 마모",
+  "tier": "silver",
+  "power": 6,
+  "target": 10,
+  "gap": -4,
+  "verdict": "weak",
+  "reason": "톱날 7타로 3중첩 빠르게: 받는 피해 +15% 약5초/8.6초, 그 적 피해 몫 25%×가동 추정 +4.5, 쿨 5%×0.24(+1.3)"
+ },
+ {
+  "id": "crossBloodSip",
+  "name": "검흔 흡혈",
+  "tier": "silver",
+  "power": 9,
+  "target": 10,
+  "gap": -1,
+  "verdict": "ok",
+  "reason": "출혈 적중 70% 가정 0.4초/3.3초 단축=+13.7%×0.39×0.7(+3.7), 시전당 회복 3% 추정 +3, 쿨 5%×0.39(+2)"
+ },
+ {
+  "id": "decoyRecycle",
+  "name": "재활용 솜뭉치",
+  "tier": "silver",
+  "power": 6,
+  "target": 10,
+  "gap": -4,
+  "verdict": "weak",
+  "reason": "인형 파괴 시 남은 쿨 약11초×20%=2.3초 단축→빈도 +12%×0.30(+3.6), 회복 4% 추정 +1, 쿨 5%(+1.6)"
+ },
+ {
+  "id": "needleCritVolley",
+  "name": "급소 바늘",
+  "tier": "silver",
+  "power": 5,
+  "target": 10,
+  "gap": -5,
+  "verdict": "weak",
+  "reason": "치명 +10%→바늘 +10%×0.26(+2.6), 시전당 치명 0.5회×0.2초=+2.6% 빈도×0.26(+0.7), 쿨 5%(+1.4)"
+ },
+ {
+  "id": "parryWeakPoint",
+  "name": "빈틈 포착",
+  "tier": "silver",
+  "power": 6,
+  "target": 10,
+  "gap": -4,
+  "verdict": "weak",
+  "reason": "반격 맞은 적 약2명 받는 피해 +20% 3.5초/9초, 그 적 피해 몫 추정(+3), 주는 피해 -20% 방어 추정 +1.5, 쿨 5%×0.20(+1)"
+ },
+ {
+  "id": "decoyThorns",
+  "name": "가시 인형",
+  "tier": "silver",
+  "power": 12,
+  "target": 10,
+  "gap": 2,
+  "verdict": "ok",
+  "reason": "인형 공격 적 약2.5명×45%/초×인형 가동 40%=0.45atk/s(+9), 둔화 추정 +1, 쿨 5%×0.30(+1.6)"
+ },
+ {
+  "id": "decoyBackstab",
+  "name": "시선 분산",
+  "tier": "silver",
+  "power": 7,
+  "target": 10,
+  "gap": -3,
+  "verdict": "weak",
+  "reason": "인형 가동 40%: 주변 적 받는 피해 +18%×그 적 몫 0.6×0.4(+4.3), 검 +10%×0.35×0.4(+1.4), 쿨 5%(+1.6)"
+ },
+ {
+  "id": "decoyWideTaunt",
+  "name": "시선 강탈",
+  "tier": "silver",
+  "power": 5,
+  "target": 10,
+  "gap": -5,
+  "verdict": "weak",
+  "reason": "유인 범위 +40%와 둔화 40% 1.5초: 방어·제어 추정 +3, 쿨 5%×0.30(+1.6)"
+ },
+ {
+  "id": "bloodFuelOverfill",
+  "name": "선혈 방벽",
+  "tier": "silver",
+  "power": 6,
+  "target": 10,
+  "gap": -4,
+  "verdict": "weak",
+  "reason": "초과 회복 절반→시전당 보호막 최대 15%≈방어 추정 +4, 쿨 5%×0.30(+1.6)"
+ },
+ {
+  "id": "bloodFuelSiphonCd",
+  "name": "혈액 순환",
+  "tier": "silver",
+  "power": 5,
+  "target": 10,
+  "gap": -5,
+  "verdict": "weak",
+  "reason": "6초 동안 처치 약4.5회×0.5초=2.25초 단축→빈도 +11%×0.30(+3.3), 쿨 5%(+1.6)"
+ }
+]

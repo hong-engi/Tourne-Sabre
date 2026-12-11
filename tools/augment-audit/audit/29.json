@@ -1,0 +1,202 @@
+[
+ {
+  "id": "ghostHauntMark",
+  "name": "빙의 표식",
+  "tier": "prismatic",
+  "power": 18,
+  "target": 25,
+  "gap": -7,
+  "verdict": "weak",
+  "reason": "유체화 18초마다 통과 6명×atk 45%/s×4초=10.8atk, 끝날 때 남은 표식 4개×atk 120%×2명=9.6atk→1.13atk/s, 과잉 40%(+13.6), 기절 +3 추정, 쿨(+1.1)"
+ },
+ {
+  "id": "ghostAfterimageNova",
+  "name": "유체화 잔상 폭발",
+  "tier": "prismatic",
+  "power": 15,
+  "target": 25,
+  "gap": -10,
+  "verdict": "weak",
+  "reason": "유체화 중 구체 6개×atk 110%×2명=13.2atk/18초=0.73atk/s, 과잉 20%(+11.7), 둔화 +2 추정, 쿨(+1.1)"
+ },
+ {
+  "id": "ghostAutoPhase",
+  "name": "위기 유체화",
+  "tier": "prismatic",
+  "power": 17,
+  "target": 25,
+  "gap": -8,
+  "verdict": "weak",
+  "reason": "유체화 중 초당 2%=18초마다 12%(25초 환산 16.7%×0.5=+8.3), 방어 25%×0.33×0.6(+5), 위기 자동 유체화 약 60초마다 생존 +3 추정, 쿨(+1.1)"
+ },
+ {
+  "id": "healAutoTrigger",
+  "name": "자동 구급",
+  "tier": "prismatic",
+  "power": 14,
+  "target": 25,
+  "gap": -11,
+  "verdict": "weak",
+  "reason": "위기 자동 회복 약 60초마다 16%(25초 환산 6.7%×0.5=+3.3)·무적 1초 +2 추정, 회복 중 스킬 쿨 1.35배 가동 0.25(+8.75%×0.55=+4.8), 쿨 10%(회복 +2.2%×0.5=+1.1)"
+ },
+ {
+  "id": "healRadiantBlades",
+  "name": "성광 검진",
+  "tier": "prismatic",
+  "power": 21,
+  "target": 25,
+  "gap": -4,
+  "verdict": "weak",
+  "reason": "회복 5/22.5초=0.22: 빛의 검 2×70%×0.65=검 +91%×0.35×0.22(+7), 받는 피해 +20% 가동 0.36×70%(+5), 종료 atk 160%×5명=0.36atk/s 과잉 20%(+5.7), 기절 +2 추정, 쿨(+1.1)"
+ },
+ {
+  "id": "healVitalGrowth",
+  "name": "생명의 뿌리",
+  "tier": "prismatic",
+  "power": 45,
+  "target": 25,
+  "gap": 20,
+  "verdict": "strong",
+  "reason": "8회(약 3분)에 최대 체력 +40%, 픽 이후 평균 +30% 가정: 피해 +30, 체력 +30%×0.5(+15)"
+ },
+ {
+  "id": "healBeamSmite",
+  "name": "성광의 창",
+  "tier": "prismatic",
+  "power": 16,
+  "target": 25,
+  "gap": -9,
+  "verdict": "weak",
+  "reason": "회복 5틱×3명×atk 100%=15atk/22.5초=0.67atk/s, 과잉 10%(+12), 0.7초 기절 +3 추정, 쿨(+1.1)"
+ },
+ {
+  "id": "exhaustMiasmaAura",
+  "name": "권태의 안개",
+  "tier": "prismatic",
+  "power": 22,
+  "target": 25,
+  "gap": -3,
+  "verdict": "ok",
+  "reason": "따라다니는 안개 6초/18초: 0.5초마다 atk 45%×4명=3.6atk/s×0.33=1.2atk/s, 과잉 35%(+15.6), 탈진 지속 유지 +3·투사체 둔화 +2 추정, 쿨(+1.1)"
+ },
+ {
+  "id": "exhaustPowerTheft",
+  "name": "힘의 강탈",
+  "tier": "prismatic",
+  "power": 13,
+  "target": 25,
+  "gap": -12,
+  "verdict": "weak",
+  "reason": "탈진 0.33 동안 평균 4명: 전체 피해 +24%×0.33(+8), 길이 +16%(검 +11%)·회전 +25%→검 +36%×0.35×0.33(+4.2), 쿨(+1.1)"
+ },
+ {
+  "id": "exhaustAutoWard",
+  "name": "반사 탈진",
+  "tier": "prismatic",
+  "power": 10,
+  "target": 25,
+  "gap": -15,
+  "verdict": "weak",
+  "reason": "자동 탈진 조건 모호(피격/체력 40%), 절반 가정 탈진 가동 +30%×가치 10(+4) 추정, 근처 탈진 적 방어 20%×0.42×0.6(+5), 쿨(+1.1)"
+ },
+ {
+  "id": "exhaustResonanceBreak",
+  "name": "무력 공명",
+  "tier": "prismatic",
+  "power": 24,
+  "target": 25,
+  "gap": -1,
+  "verdict": "ok",
+  "reason": "탈진 0.33 동안 공명 약 1회/s×atk 140%×1.5명=2.1atk/s×0.33, 과잉 25%=0.52atk/s(+10.5), 기절 +3 추정, 초당 0.5초 반환→스킬 +16.5%×0.55(+9), 쿨(+1.1)"
+ },
+ {
+  "id": "igniteSolarBlade",
+  "name": "태양의 검",
+  "tier": "transcendent",
+  "power": 39,
+  "target": 50,
+  "gap": -11,
+  "verdict": "weak",
+  "reason": "점화 0.35: 길이 +50%(검 +35%×0.35×0.35=+4.3), 화상 2배(+100%×0.10=+10), 고리 atk 45%×4명/0.5초×0.35, 과잉 35%=0.82atk/s(+16.4)+화상 확산(+2), 꺼진 동안 절반 화상 3명×0.25×0.65, 과잉 40%=0.29atk/s(+5.9)"
+ },
+ {
+  "id": "igniteSupernova",
+  "name": "초신성 연소",
+  "tier": "transcendent",
+  "power": 48,
+  "target": 50,
+  "gap": -2,
+  "verdict": "ok",
+  "reason": "화상 4명×1틱/s→3초마다 초신성, 점화 20초 중 약 12초+시전 1회=5회×atk 240%×6명=72atk/20초=3.6atk/s, 과잉 40%(+43), 1초 기절 +5 추정"
+ },
+ {
+  "id": "ghostPhantomLord",
+  "name": "망령 군주",
+  "tier": "transcendent",
+  "power": 53,
+  "target": 50,
+  "gap": 3,
+  "verdict": "ok",
+  "reason": "유체화 6/20초=0.3: 무적 받는 피해 -30%×0.6(+18), 이속 40%×0.5×0.3(+6), 망령 검 2명×atk 90%/0.5초×0.3, 과잉 15%=0.92atk/s(+18.4), 기절 +4 추정, 8초마다 1.5초 통과 받는 피해 -12%×0.6(+7)"
+ },
+ {
+  "id": "healImmortalDawn",
+  "name": "불멸의 여명",
+  "tier": "transcendent",
+  "power": 32,
+  "target": 50,
+  "gap": -18,
+  "verdict": "weak",
+  "reason": "회복 5/25초=0.2: 피해 1.5배×0.2(+10), 종료 폭발 약 atk 400%×4명=16atk/25초, 과잉 20%(+10), 5초 불사≈받는 피해 -20%×0.6(+12) 추정"
+ },
+ {
+  "id": "healEternalSpring",
+  "name": "영원한 생명의 샘",
+  "tier": "transcendent",
+  "power": 52,
+  "target": 50,
+  "gap": 2,
+  "verdict": "ok",
+  "reason": "회복 2배=+20%(×0.5=+10), 결계 atk 75%×5명/0.5초×0.2, 과잉 35%=0.98atk/s(+19.5), 투사체 소거 -6%×0.6(+3.6), 받는 피해 +25%×0.16(+4), 꺼진 동안 초당 1.5%=25초당 30%(+15)"
+ },
+ {
+  "id": "exhaustTimeFreeze",
+  "name": "정지된 세계",
+  "tier": "transcendent",
+  "power": 29,
+  "target": 50,
+  "gap": -21,
+  "verdict": "weak",
+  "reason": "화면 전체 탈진 0.3: 받는 피해 +35%×0.3×0.95(+10), 2.5초 정지 +8 추정, 모든 적 주는 피해 -40%=받는 피해 -12%×0.6(+7), 투사체 소거 +2, 보스 둔화 +2 추정"
+ },
+ {
+  "id": "exhaustCurseDomain",
+  "name": "영원한 탈진의 영역",
+  "tier": "transcendent",
+  "power": 36,
+  "target": 50,
+  "gap": -14,
+  "verdict": "weak",
+  "reason": "영역 6/20초: 매초 atk 90%×6명=5.4atk/s×0.3, 과잉 35%=1.05atk/s(+21), 길이·회전 1.35배→검 +68%×0.35×0.3(+7.1), 꺼진 동안 절반 탈진 주는 피해 -20%×70%×0.7=-10%×0.6(+6), 둔화 +2 추정"
+ },
+ {
+  "id": "wallLaunch",
+  "name": "날아가는 벽",
+  "tier": "gold",
+  "power": 8,
+  "target": 15,
+  "gap": -7,
+  "verdict": "weak",
+  "reason": "검벽 14.8초마다 atk 125%×3명=0.25atk/s(+5), 밀어내기 +1 추정, 쿨 7.5%(8.1%×0.22=+1.8)"
+ },
+ {
+  "id": "wallPassage",
+  "name": "칼날 통로",
+  "tier": "gold",
+  "power": 4,
+  "target": 15,
+  "gap": -11,
+  "verdict": "weak",
+  "reason": "벽 통과 시전당 약 2회×2초=가동 0.27: 검 1.15×길이(+10.5%)=+27%×0.35×0.27(+2.6), 쿨(+1.8)"
+ }
+]

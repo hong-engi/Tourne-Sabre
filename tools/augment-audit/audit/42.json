@@ -1,0 +1,202 @@
+[
+ {
+  "id": "parryWhiffWave",
+  "name": "받아치기 충격파",
+  "tier": "silver",
+  "power": 8,
+  "target": 10,
+  "gap": -2,
+  "verdict": "ok",
+  "reason": "받아치기 쿨 10초 가정, 평균 2회 막기→80%×1.4×3명=3.4atk/10초=0.34atk/s(+6.7), 쿨감 5%(+5.3%×0.20=+1)"
+ },
+ {
+  "id": "headwindReflect",
+  "name": "역풍 반사",
+  "tier": "silver",
+  "power": 4,
+  "target": 10,
+  "gap": -6,
+  "verdict": "weak",
+  "reason": "역회전 도는 짧은 시간만 투사체 반사, 반사 피해+투사체 막기 +3(추정), 쿨감 5%(+5.3%×0.23=+1.2)"
+ },
+ {
+  "id": "breakFlow",
+  "name": "흐름 끊기",
+  "tier": "silver",
+  "power": 4,
+  "target": 10,
+  "gap": -6,
+  "verdict": "weak",
+  "reason": "적중 적 공격 준비 취소(보스 포함)로 받는 피해 약 -5%×0.6=+3(추정), 쿨감 +1.2"
+ },
+ {
+  "id": "reverseHarvest",
+  "name": "역회전 수확",
+  "tier": "prismatic",
+  "power": 7,
+  "target": 25,
+  "gap": -18,
+  "verdict": "weak",
+  "reason": "역회전 약 5명 적중→보호막 7.5%/약 9초, 최대 체력 약 +7.5% 상당 ×0.5=+3.8(추정), 쿨감 10%(+11%×0.23=+2.6)"
+ },
+ {
+  "id": "reverseEcho",
+  "name": "메아리 회전",
+  "tier": "prismatic",
+  "power": 20,
+  "target": 25,
+  "gap": -5,
+  "verdict": "weak",
+  "reason": "역회전 기본 2바퀴 가정, 잔상 4×0.5=+100%에 같은 자리라 효율 70%→+70%, 쿨감 10%와 곱해 ×1.89→+89%×0.23=+20"
+ },
+ {
+  "id": "reverseCrit",
+  "name": "역회전 일격",
+  "tier": "prismatic",
+  "power": 35,
+  "target": 25,
+  "gap": 10,
+  "verdict": "strong",
+  "reason": "확정 치명 2배+치명 피해 25%=2.25배, 쿨감 10%(×1.11)→×2.5=+150%×0.23=+34.5"
+ },
+ {
+  "id": "dizzyVortex",
+  "name": "어지러운 소용돌이",
+  "tier": "prismatic",
+  "power": 9,
+  "target": 25,
+  "gap": -16,
+  "verdict": "weak",
+  "reason": "역회전 후 2초 받는 피해 +25%: 쿨 9초 중 가동 0.22×주변 적 피해 몫 60%=+3.3, 혼란 생존 +3(추정), 쿨감 +2.6"
+ },
+ {
+  "id": "tipWeight",
+  "name": "칼끝 무게",
+  "tier": "gold",
+  "power": 12,
+  "target": 15,
+  "gap": -3,
+  "verdict": "weak",
+  "reason": "거대 검 중 바깥쪽 적중 60% 가정→검 +30%×0.29(+8.7), 안쪽 밀림 없음 +1(추정), 쿨감 7.5%(+8.1%×0.29=+2.4)"
+ },
+ {
+  "id": "heavySteps",
+  "name": "육중한 발걸음",
+  "tier": "silver",
+  "power": 1,
+  "target": 10,
+  "gap": -9,
+  "verdict": "weak",
+  "reason": "거대 검 가동 40% 가정: 이속 -20%×0.5×0.4(-4), 방어 10%×0.6×0.4(+2.4), 밀림 방지 +1(추정), 쿨감 5%(+1.5)"
+ },
+ {
+  "id": "earthPlant",
+  "name": "대지 꽂기",
+  "tier": "gold",
+  "power": 11,
+  "target": 15,
+  "gap": -4,
+  "verdict": "weak",
+  "reason": "거대 검 쿨 12초 가정(쿨감 후 11.1초), 125%×3명=3.75atk→0.34atk/s(+6.8), 기절 1초 +2(추정), 쿨감 +2.4"
+ },
+ {
+  "id": "giantSlayerBlade",
+  "name": "거인 살해자",
+  "tier": "gold",
+  "power": 10,
+  "target": 15,
+  "gap": -5,
+  "verdict": "weak",
+  "reason": "정예·보스 전용(×0.4): 피해 +25%×0.29(+2.9), 적중마다 연장 최대 2초(5초 가정 +40%×0.29×0.4=+4.6), 쿨감 +2.4"
+ },
+ {
+  "id": "mountainSplitter",
+  "name": "산을 쪼개는 자",
+  "tier": "transcendent",
+  "power": 45,
+  "target": 50,
+  "gap": -5,
+  "verdict": "ok",
+  "reason": "거대 검 길이 1.3→2.5(+92%, 검 +64%)×피해 2배×회전 0.6=×1.97, 갈라짐 100% 약 +30%→×2.56=+156%×0.29=+45"
+ },
+ {
+  "id": "spinInertia",
+  "name": "관성",
+  "tier": "silver",
+  "power": 7,
+  "target": 10,
+  "gap": -3,
+  "verdict": "weak",
+  "reason": "가속 4초 가정, 3초 감쇠=회전 +100% 1.5초 상당 / 가속 가치(검 3배×4초)=+19%×0.31(+5.8), 쿨감 5%(+1.6)"
+ },
+ {
+  "id": "windbreakSpin",
+  "name": "바람막이",
+  "tier": "silver",
+  "power": 5,
+  "target": 10,
+  "gap": -5,
+  "verdict": "weak",
+  "reason": "가속 가동 약 30% 동안 투사체 제거, 받는 피해 약 -6%×0.6=+3.4(추정), 쿨감 +1.6"
+ },
+ {
+  "id": "sprintSpin",
+  "name": "질주 회전",
+  "tier": "gold",
+  "power": 16,
+  "target": 15,
+  "gap": 1,
+  "verdict": "ok",
+  "reason": "가속 중 앞쪽 반원 검 +50%(적중 절반 가정 +25%)→가속 검 3배 기준 가속 몫 +37%×0.31(+11.6), 이속 +15%×0.5×가동 0.3(+2.3), 쿨감 7.5%(+2.5)"
+ },
+ {
+  "id": "centrifugalThrow",
+  "name": "원심 투척",
+  "tier": "gold",
+  "power": 9,
+  "target": 15,
+  "gap": -6,
+  "verdict": "weak",
+  "reason": "가속 쿨 12초 가정(쿨감 후 11.1초), 검기 4×60%×1.5명=3.6atk→0.32atk/s(+6.5), 쿨감 +2.5"
+ },
+ {
+  "id": "accelOverload",
+  "name": "가속 과부하",
+  "tier": "prismatic",
+  "power": 23,
+  "target": 25,
+  "gap": -2,
+  "verdict": "ok",
+  "reason": "가속 중 20타 쉽게 채움→300%×3.5명=10.5atk/10.8초=0.97atk/s(+19.4), 쿨감 10%(+11%×0.31=+3.4)"
+ },
+ {
+  "id": "gearTeeth",
+  "name": "톱니 바퀴",
+  "tier": "silver",
+  "power": 9,
+  "target": 10,
+  "gap": -1,
+  "verdict": "ok",
+  "reason": "가속 중 같은 적 재적중 쉬움, 평균 +15% 검 피해→가속 검 3배 중 몫 +22%×0.31(+7), 쿨감 +1.6"
+ },
+ {
+  "id": "accelLink",
+  "name": "가속 연동",
+  "tier": "gold",
+  "power": 3,
+  "target": 15,
+  "gap": -12,
+  "verdict": "weak",
+  "reason": "가속 가동 0.33(4초/12초 가정)×쿨 회복 +25%=+8.3%×다른 스킬 하나 0.30=+2.5"
+ },
+ {
+  "id": "mainspring",
+  "name": "태엽",
+  "tier": "prismatic",
+  "power": 43,
+  "target": 25,
+  "gap": 18,
+  "verdict": "strong",
+  "reason": "태엽 3개 거의 상시: 가속 4초 가정→7초(+75%)×회전 +15%(가속 몫 ×1.225)×쿨감 1.11=×2.38→+138%×0.31=+43"
+ }
+]

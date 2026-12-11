@@ -1,0 +1,202 @@
+[
+ {
+  "id": "healOverhealFury",
+  "name": "넘쳐나는 생기",
+  "tier": "gold",
+  "power": 5,
+  "target": 15,
+  "gap": -10,
+  "verdict": "weak",
+  "reason": "넘친 회복은 시전 50% 가정, 평균 2중첩: 피해 +16%·회전 16%×0.35=+21.6%×(5+4)/23초×0.5(+4.2), 쿨(+0.8)"
+ },
+ {
+  "id": "healSanctuaryTrail",
+  "name": "치유의 화단",
+  "tier": "gold",
+  "power": 8,
+  "target": 15,
+  "gap": -7,
+  "verdict": "weak",
+  "reason": "장판 5/23초: 머무름 70%×체력 10%=7%×0.5(+3.5), 장판 위 적 60%×받는 피해 +15%×0.22(+2), 둔화 +1.5 추정, 쿨(+0.8)"
+ },
+ {
+  "id": "healBulletPurge",
+  "name": "정화 장막",
+  "tier": "gold",
+  "power": 7,
+  "target": 15,
+  "gap": -8,
+  "verdict": "weak",
+  "reason": "회복 5틱 동안 주변 투사체 소거: 투사체 몫 30%×80%×0.22=받는 피해 -5.3%×0.6(+3.2), 시전당 보호막 약 6%(+3.3), 쿨(+0.8)"
+ },
+ {
+  "id": "exhaustCritPunish",
+  "name": "무력화 급소",
+  "tier": "gold",
+  "power": 7,
+  "target": 15,
+  "gap": -8,
+  "verdict": "weak",
+  "reason": "탈진 7/18.5초=0.38×대상 80%: 치명 15%×2.35배→+20%×0.3(+6.2), 쿨(+0.8)"
+ },
+ {
+  "id": "exhaustWitherDot",
+  "name": "쇠약의 독기",
+  "tier": "gold",
+  "power": 16,
+  "target": 15,
+  "gap": 1,
+  "verdict": "ok",
+  "reason": "탈진 적 6명×atk 45%/s×6초/18.5초=0.88atk/s, 과잉 40% 감안(+10.5), 15% 즉시 처치=해당 적 +17.6%×0.25(+4.4), 보스 지속 피해 ×0.4(+0.6), 쿨(+0.8)"
+ },
+ {
+  "id": "exhaustWeightCrush",
+  "name": "짓누르는 피로",
+  "tier": "gold",
+  "power": 7,
+  "target": 15,
+  "gap": -8,
+  "verdict": "weak",
+  "reason": "탈진 시 범위 내 기절 1.2초 제어 +5 추정, 밀쳐내기 1.5배 +1 추정, 쿨(+0.8)"
+ },
+ {
+  "id": "exhaustShieldSteal",
+  "name": "기력 방벽",
+  "tier": "gold",
+  "power": 7,
+  "target": 15,
+  "gap": -8,
+  "verdict": "weak",
+  "reason": "적 6명 탈진=보호막 12%/18.5초(+3.2), 보스·정예 +8% 절반(+1), 탈진 적 주는 피해 추가 -15%×0.32=-3.8%×0.6(+2.3), 쿨(+0.8)"
+ },
+ {
+  "id": "exhaustChainCollapse",
+  "name": "탈진 붕괴",
+  "tier": "gold",
+  "power": 12,
+  "target": 15,
+  "gap": -3,
+  "verdict": "weak",
+  "reason": "탈진 적 처치 약 2.5회/시전×atk 110%×3명=8.3atk/18.5초=0.45atk/s(+9), 보스 6타 발동 +1, 탈진 전파 +1.5 추정, 쿨(+0.8)"
+ },
+ {
+  "id": "boomerangTether",
+  "name": "부메랑 검실",
+  "tier": "prismatic",
+  "power": 24,
+  "target": 25,
+  "gap": -1,
+  "verdict": "ok",
+  "reason": "부메랑 2.25초마다 0.9초 비행: 0.25초×3.6틱×atk 45%×1.5명=2.4atk→1.07atk/s, 과잉 20%(+17), 둔화 +2 추정, 쿨 10%(11.1%×0.46=+5.1)"
+ },
+ {
+  "id": "thrustRipOut",
+  "name": "회수 파열",
+  "tier": "prismatic",
+  "power": 23,
+  "target": 25,
+  "gap": -2,
+  "verdict": "ok",
+  "reason": "찌르기 2.7초마다 회수 적중 80%: atk 110%×2.5명×0.8, 과잉 20%=0.65atk/s(+13), 받는 피해 +20% 대상 몫 35%(+7), 쿨(11.1%×0.15=+1.7)"
+ },
+ {
+  "id": "thrustLanceClear",
+  "name": "파공 찌르기",
+  "tier": "prismatic",
+  "power": 16,
+  "target": 25,
+  "gap": -9,
+  "verdict": "weak",
+  "reason": "뒤쪽 찌르기 추가로 찌르기 +60%×0.15(+9), 2.7초마다 투사체 소거 +2 추정, 보호막 8% 잦음≈받는 피해 -6%×0.6(+3.6), 쿨(+1.7)"
+ },
+ {
+  "id": "turretOverclock",
+  "name": "과충전 포탑",
+  "tier": "prismatic",
+  "power": 36,
+  "target": 25,
+  "gap": 11,
+  "verdict": "strong",
+  "reason": "포탑 상시, 빠르게 6중첩: 회전 1.6×피해 1.48, 쌓는 시간 감안 포탑 +80%×0.28(+22), 1.5초마다 atk 55%×3명, 과잉·가동 감안 0.6atk/s(+12), 쿨 겹침(+2)"
+ },
+ {
+  "id": "giantSeismicHits",
+  "name": "거신의 진동",
+  "tier": "prismatic",
+  "power": 37,
+  "target": 25,
+  "gap": 12,
+  "verdict": "strong",
+  "reason": "거대 검 6/9초=0.67: 적중 3회/s→0.6회/s×atk 150%×3.5명=3.15atk/s×0.67, 과잉 30%=1.47atk/s(+29), 0.8초 기절 +5 추정, 쿨(11.1%×0.29=+3.2)"
+ },
+ {
+  "id": "accelPhantomOrbit",
+  "name": "잔상 궤도",
+  "tier": "prismatic",
+  "power": 31,
+  "target": 25,
+  "gap": 6,
+  "verdict": "strong",
+  "reason": "가속 0.67, 2바퀴/s→잔상 1초마다 5틱×atk 35%×2명=3.5atk/s×0.67, 과잉 40%=1.4atk/s(+28), 쿨(11.1%×0.31=+3.4)"
+ },
+ {
+  "id": "twinBladeParry",
+  "name": "쌍검 탄막 베기",
+  "tier": "prismatic",
+  "power": 17,
+  "target": 25,
+  "gap": -8,
+  "verdict": "weak",
+  "reason": "쌍검 3/4.5초=0.67: 반사 0.5발/s×atk 90%×0.67(+6), 투사체 40% 차단=받는 피해 -8%×0.6(+4.8), 지속 +0.6초(+20%×0.19=+3.8), 쿨(+2.1)"
+ },
+ {
+  "id": "twinResonanceWave",
+  "name": "쌍검 공명진",
+  "tier": "prismatic",
+  "power": 33,
+  "target": 25,
+  "gap": 8,
+  "verdict": "strong",
+  "reason": "쌍검 0.67: 적중 4회/s→0.67회/s×atk 120%×2.5명=2atk/s×0.67, 과잉 30%=0.94atk/s(+19), 받는 피해 +20% 대상 70% 가동 0.75(+10), 쿨(+2.1)"
+ },
+ {
+  "id": "slamShatterWave",
+  "name": "지진 쇄도",
+  "tier": "prismatic",
+  "power": 22,
+  "target": 25,
+  "gap": -3,
+  "verdict": "ok",
+  "reason": "내려찍기 밀쳐냄 감안 표식 적 4회×atk 85%×1.8명, 과잉 40%=3.7atk/5.5초=0.67atk/s(+13.4), 1.2초 반환+쿨 10%로 대기 7.5→5.55초(+35%×0.26=+9.1)"
+ },
+ {
+  "id": "igniteFireTrail",
+  "name": "불길의 궤적",
+  "tier": "prismatic",
+  "power": 16,
+  "target": 25,
+  "gap": -9,
+  "verdict": "weak",
+  "reason": "점화 7/18초=0.39: 이속 20%×0.5×0.39(+3.9), 불길 2명×atk 40%/0.5초, 꼬리 포함 0.55·접촉 50%=0.44atk/s(+8.8), 화상 확산 +2, 쿨(+1.1)"
+ },
+ {
+  "id": "ignitePyreExecute",
+  "name": "화장터",
+  "tier": "prismatic",
+  "power": 32,
+  "target": 25,
+  "gap": 7,
+  "verdict": "strong",
+  "reason": "화상 +50%(×0.10=+5), 불타는 적 20% 처형=+25%×처치 45%(+11), 처형 0.22회/s×atk 140%×3명, 과잉 30%=0.66atk/s(+13), 보스 화상 +40%×0.10×0.4(+1.6), 쿨(+1.1)"
+ },
+ {
+  "id": "ghostSpectralBlades",
+  "name": "영혼 검진",
+  "tier": "prismatic",
+  "power": 14,
+  "target": 25,
+  "gap": -11,
+  "verdict": "weak",
+  "reason": "유체화 6/18초=0.33(쿨 포함 0.37): 유령 검 2×(70%×0.55)=검 +77%, 길이 +20%(+14%)→검 ×2.02=+102%×0.35×0.33(+11.8), 쿨 가동 증가(+1.3)"
+ }
+]

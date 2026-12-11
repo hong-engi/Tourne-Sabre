@@ -1,0 +1,202 @@
+[
+ {
+  "id": "shards",
+  "name": "반짝이는 파편",
+  "tier": "gold",
+  "power": 6,
+  "target": 15,
+  "gap": -9,
+  "verdict": "weak",
+  "reason": "적 투사체 검 막기 약 0.4회/s×2명×공40%=공0.32/s→+6"
+ },
+ {
+  "id": "echoArt",
+  "name": "메아리 검술",
+  "tier": "prismatic",
+  "power": 5,
+  "target": 25,
+  "gap": -20,
+  "verdict": "weak",
+  "reason": "8초에 한 번 공격 스킬 23% 재발동: 스킬 2개 8초당 약 2.7회 시전 중 1회→스킬 피해 +8.6%×0.55≈+5"
+ },
+ {
+  "id": "nebula",
+  "name": "칼날 성운",
+  "tier": "prismatic",
+  "power": 8,
+  "target": 25,
+  "gap": -17,
+  "verdict": "weak",
+  "reason": "검 8타는 금방 차 5초마다 발동(가동 60%), 위성 2개×1.5타/s×공23%×0.6=공0.41/s→+8"
+ },
+ {
+  "id": "healToHarm",
+  "name": "회복의 반대편",
+  "tier": "prismatic",
+  "power": 6,
+  "target": 25,
+  "gap": -19,
+  "verdict": "weak",
+  "reason": "재생·흡혈 외 회복 드묾, 가동률 15% 가정×피해 +40%=+6"
+ },
+ {
+  "id": "weakSpot",
+  "name": "선명한 약점",
+  "tier": "prismatic",
+  "power": 14,
+  "target": 25,
+  "gap": -11,
+  "verdict": "weak",
+  "reason": "검 치명 +25%→검 +25%×0.35(+9), 약점 1.08배 적 노출 70% 가정→+5.6"
+ },
+ {
+  "id": "doom",
+  "name": "지연된 파국",
+  "tier": "prismatic",
+  "power": 14,
+  "target": 25,
+  "gap": -11,
+  "verdict": "weak",
+  "reason": "10초마다 공175% 폭발 평균 4명=공7/10s=0.7/s→+14"
+ },
+ {
+  "id": "fourBreaths",
+  "name": "네 가지 호흡",
+  "tier": "prismatic",
+  "power": 1,
+  "target": 25,
+  "gap": -24,
+  "verdict": "weak",
+  "reason": "스킬 4개 필요(판 후반 60% 가정), 4회 시전마다 한 스킬 남은 대기 20% 감소≈전체 쿨감 3%×0.55(+1.7)×0.6"
+ },
+ {
+  "id": "thornCloak",
+  "name": "보복 포화",
+  "tier": "gold",
+  "power": 19,
+  "target": 15,
+  "gap": 4,
+  "verdict": "strong",
+  "reason": "피격 0.83회/s 가정→3초마다 발동(0.33/s)×주변 4명×공50%=공0.67/s(+13), 피격 20% 절반 방어≈받피 -10%×0.6(+6)"
+ },
+ {
+  "id": "sanctuary",
+  "name": "수호 성역",
+  "tier": "gold",
+  "power": 6,
+  "target": 15,
+  "gap": -9,
+  "verdict": "weak",
+  "reason": "12초 중 5초, 성역 안 체류 60%→가동 25%: 받피 -15%×0.25×0.6(+2), 회복 약 0.4%/s 환산 +4"
+ },
+ {
+  "id": "timeShell",
+  "name": "시간 갑피",
+  "tier": "gold",
+  "power": 7,
+  "target": 15,
+  "gap": -8,
+  "verdict": "weak",
+  "reason": "회복 대기 12초 가정, 3초간 받은 피해 절반 복구→가동 25%×받피 -50%=-12.5%×0.6"
+ },
+ {
+  "id": "fortress",
+  "name": "움직이는 성채",
+  "tier": "prismatic",
+  "power": 10,
+  "target": 25,
+  "gap": -15,
+  "verdict": "weak",
+  "reason": "거대 검 중 길이 1.2배→거대 검 피해 +14%×0.29(+4), 쿨감 10%→0.111×0.29(+3), 보호막 20% 추정 +3"
+ },
+ {
+  "id": "chainRush",
+  "name": "연쇄 돌입",
+  "tier": "prismatic",
+  "power": 23,
+  "target": 25,
+  "gap": -2,
+  "verdict": "ok",
+  "reason": "돌진 베기 비중 0.30, 적중률 70%로 추가 돌진→+100%×0.7×0.3(+21), 무적 0.4초 +2 추정"
+ },
+ {
+  "id": "retreatGust",
+  "name": "후퇴 검풍",
+  "tier": "gold",
+  "power": 7,
+  "target": 15,
+  "gap": -8,
+  "verdict": "weak",
+  "reason": "돌진 대기 5초 가정, 공90% 검풍 평균 2명=공1.8/5s=0.36/s→+7"
+ },
+ {
+  "id": "turretWell",
+  "name": "포탑 중력장",
+  "tier": "gold",
+  "power": 14,
+  "target": 15,
+  "gap": -1,
+  "verdict": "ok",
+  "reason": "포탑 대기 10초 가정, 끌어모은 5명×공110%=공5.5/10s=0.55/s(+11), 끌기로 검·포탑 적중 증가 +3 추정"
+ },
+ {
+  "id": "stormTrail",
+  "name": "폭풍의 궤적",
+  "tier": "gold",
+  "power": 7,
+  "target": 15,
+  "gap": -8,
+  "verdict": "weak",
+  "reason": "유체화 10초마다 가정, 궤적 적 4명×2틱×공45%=공3.6/10s=0.36/s→+7"
+ },
+ {
+  "id": "phoenix",
+  "name": "불사조 검무",
+  "tier": "prismatic",
+  "power": 21,
+  "target": 25,
+  "gap": -4,
+  "verdict": "weak",
+  "reason": "찌르기 4초마다 가정: 검풍 3타×공75%(2.25)+화상 공0.6×2명(1.2)=공3.45/회=0.86/s(+17), 쿨감 10%로 검풍 +11%(+2)와 찌르기 0.111×0.15(+2)"
+ },
+ {
+  "id": "bladeRain",
+  "name": "검우",
+  "tier": "gold",
+  "power": 14,
+  "target": 15,
+  "gap": -1,
+  "verdict": "ok",
+  "reason": "10초마다 8틱×공28%×평균 3명=공6.7/10s=0.67/s(+13), 둔화 +1 추정"
+ },
+ {
+  "id": "gravityWell",
+  "name": "중력 우물",
+  "tier": "gold",
+  "power": 12,
+  "target": 15,
+  "gap": -3,
+  "verdict": "weak",
+  "reason": "12초마다 끌어모은 5명×공110%=공5.5/12s=0.46/s(+9), 뭉치기로 검 적중 증가 +3 추정"
+ },
+ {
+  "id": "execCircle",
+  "name": "집행 원",
+  "tier": "prismatic",
+  "power": 12,
+  "target": 25,
+  "gap": -13,
+  "verdict": "weak",
+  "reason": "12초마다 공210%×평균 3명(6.3)+저체력 20% 적 +75%(0.95)=공7.25/12s=0.6/s→+12"
+ },
+ {
+  "id": "timeGarden",
+  "name": "시간 정원",
+  "tier": "gold",
+  "power": 4,
+  "target": 15,
+  "gap": -11,
+  "verdict": "weak",
+  "reason": "20초 중 5초, 정원 안 70%→가동 17.5%: 쿨 회복 +25%×0.55×0.175(+2.4), 둔화 30% +2 추정"
+ }
+]

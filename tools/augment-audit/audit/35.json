@@ -1,0 +1,202 @@
+[
+ {
+  "id": "returnStrike",
+  "name": "귀환 일격",
+  "tier": "prismatic",
+  "power": 19,
+  "target": 25,
+  "gap": -6,
+  "verdict": "weak",
+  "reason": "투척당 약 3적중→다음 검 3타 +52.5%=1.58atk/2.25초=0.7atk/s(+14), 쿨감 10%(11%×0.46=+5.1)"
+ },
+ {
+  "id": "crackedEarth",
+  "name": "갈라진 땅",
+  "tier": "silver",
+  "power": 5,
+  "target": 10,
+  "gap": -5,
+  "verdict": "weak",
+  "reason": "균열 4초/7.1초=가동 0.56×내 피해 중 균열 위 적 40%×받는 피해 +15%(+3.4), 쿨감 5%(5.3%×0.26=+1.4)"
+ },
+ {
+  "id": "quakeLine",
+  "name": "지진 줄기",
+  "tier": "gold",
+  "power": 10,
+  "target": 15,
+  "gap": -5,
+  "verdict": "weak",
+  "reason": "충격 3회×atk 75%×적 1.2명(밀쳐낸 뒤)=2.7atk/6.9초=0.39atk/s(+7.8), 쿨감 7.5%(8.1%×0.26=+2.1)"
+ },
+ {
+  "id": "reboundSlam",
+  "name": "반동 도약",
+  "tier": "gold",
+  "power": 5,
+  "target": 15,
+  "gap": -10,
+  "verdict": "weak",
+  "reason": "3명 이상 적중 60%×재내려찍기 atk 75%×적 2명(밀쳐낸 뒤)=0.9atk/6.9초=0.13atk/s(+2.6), 쿨감 7.5%(+2.1)"
+ },
+ {
+  "id": "fallingSlamBlades",
+  "name": "쁘띠 운석",
+  "tier": "gold",
+  "power": 8,
+  "target": 15,
+  "gap": -7,
+  "verdict": "weak",
+  "reason": "운석 3개×atk 90%×적 0.8명(밀쳐낸 뒤 좁은 반경)=2.2atk/6.9초=0.31atk/s(+6.3), 쿨감 7.5%(+2.1)"
+ },
+ {
+  "id": "chargedSlam",
+  "name": "모아 찍기",
+  "tier": "prismatic",
+  "power": 44,
+  "target": 25,
+  "gap": 19,
+  "verdict": "strong",
+  "reason": "피해 1.75배×반경 1.6배(길이 규칙 +42%)×쿨감 1.111=2.76배=내려찍기 +176%×0.26(+46), 0.8초 충전 이속 감소 −2"
+ },
+ {
+  "id": "wideSlam",
+  "name": "넓은 진동",
+  "tier": "silver",
+  "power": 5,
+  "target": 10,
+  "gap": -5,
+  "verdict": "weak",
+  "reason": "반경 +20%→적중 +14%(길이 규칙)×쿨감 1.053=+20%×0.26=+5.2"
+ },
+ {
+  "id": "slamEcho",
+  "name": "땅울림 회수",
+  "tier": "silver",
+  "power": 7,
+  "target": 10,
+  "gap": -3,
+  "verdict": "weak",
+  "reason": "적 약 4명 적중→남은 쿨 −16%, 기본 쿨감 5%와 합쳐 주기 0.8배=내려찍기 +25%×0.26=+6.5"
+ },
+ {
+  "id": "slamLaunch",
+  "name": "띄워 올리기",
+  "tier": "gold",
+  "power": 14,
+  "target": 15,
+  "gap": -1,
+  "verdict": "ok",
+  "reason": "맞은 적 약 4명 낙하 atk 80%×1.2명=3.84atk/6.9초=0.56atk/s(+11), 공중 기절 제어 추정 +1, 쿨감 7.5%(+2.1)"
+ },
+ {
+  "id": "doubleTremor",
+  "name": "겹치는 진동",
+  "tier": "prismatic",
+  "power": 21,
+  "target": 25,
+  "gap": -4,
+  "verdict": "weak",
+  "reason": "2초 뒤 반경 1.5배 atk 200%×적 3명=6atk/6.75초=0.89atk/s(+17.8), 쿨감 10%(11%×0.26=+2.9)"
+ },
+ {
+  "id": "openWound",
+  "name": "벌어진 상처",
+  "tier": "silver",
+  "power": 17,
+  "target": 10,
+  "gap": 7,
+  "verdict": "strong",
+  "reason": "출혈(십자참의 40%) +60%=십자참 +24%×쿨감 1.053=+31%×0.39(+12), 출혈 적 몫 35%×받는 피해 +15%(+5.3)"
+ },
+ {
+  "id": "chainStroke",
+  "name": "연속 긋기",
+  "tier": "silver",
+  "power": 14,
+  "target": 10,
+  "gap": 4,
+  "verdict": "strong",
+  "reason": "줄 길이 +40%→적중 +28%(길이 규칙)×쿨감 1.053=+35%×0.39=+13.6"
+ },
+ {
+  "id": "crossBurst",
+  "name": "교점 폭발",
+  "tier": "silver",
+  "power": 12,
+  "target": 10,
+  "gap": 2,
+  "verdict": "ok",
+  "reason": "출혈 적 검 적중 약 0.55회/s×atk 45%×적 2명=0.5atk/s(+10), 쿨감 5%(5.3%×0.39=+2.1)"
+ },
+ {
+  "id": "rescar",
+  "name": "덧그은 흉터",
+  "tier": "gold",
+  "power": 15,
+  "target": 15,
+  "gap": 0,
+  "verdict": "ok",
+  "reason": "십자참 처치 약 0.66회/시전×0.6배×새 자리 적 70%=십자참 +28%×쿨감 1.081=+38%×0.39=+15"
+ },
+ {
+  "id": "critRhythmCross",
+  "name": "치명의 리듬",
+  "tier": "prismatic",
+  "power": 41,
+  "target": 25,
+  "gap": 16,
+  "verdict": "strong",
+  "reason": "십자참 확정 치명(타격 1.1/1.85 몫 2배=+59%)×검 치명 쿨감 약 −15%(×1.18)=+88%×0.39(+34), 3초 검 치명 +25%×가동 0.86×0.35(+7.5)"
+ },
+ {
+  "id": "lingeringScar",
+  "name": "남는 검흔",
+  "tier": "gold",
+  "power": 14,
+  "target": 15,
+  "gap": -1,
+  "verdict": "ok",
+  "reason": "검흔 3초 6틱×atk 12.5%×적 2명=1.5atk/3.24초=0.46atk/s(+9.3), 둔화 70% 제어 추정 +2, 쿨감 7.5%(8.1%×0.39=+3.2)"
+ },
+ {
+  "id": "crossExecution",
+  "name": "처형 표식",
+  "tier": "prismatic",
+  "power": 35,
+  "target": 25,
+  "gap": 10,
+  "verdict": "strong",
+  "reason": "처형 피해 +15% 추정×처형 약 0.5회/시전 남은 쿨 −15%(×1.18)×쿨감 1.111=+51%×0.39(+20), 보스 2배 +100%×0.39×0.4(+15.6)"
+ },
+ {
+  "id": "thousandScars",
+  "name": "천 갈래 검흔",
+  "tier": "transcendent",
+  "power": 66,
+  "target": 50,
+  "gap": 16,
+  "verdict": "strong",
+  "reason": "최대 3명에게 동시 십자참, 겹침 감안 적중 1.8배×줄 피해 1.5배=2.7배=십자참 +170%×0.39"
+ },
+ {
+  "id": "embeddedNeedles",
+  "name": "박힌 바늘",
+  "tier": "gold",
+  "power": 4,
+  "target": 15,
+  "gap": -11,
+  "verdict": "weak",
+  "reason": "바늘 약 4.5개 박힘×3초 안 검 적중 50%×atk 15%=0.34atk/3.7초=0.09atk/s(+1.8), 쿨감 7.5%(8.1%×0.26=+2.1)"
+ },
+ {
+  "id": "heavyNeedles",
+  "name": "묵직한 바늘",
+  "tier": "gold",
+  "power": 10,
+  "target": 15,
+  "gap": -5,
+  "verdict": "weak",
+  "reason": "바늘 피해 +30%×쿨감 1.081=+40.5%×0.26(+10.5), 밀쳐내기 상실 방어 −1 추정"
+ }
+]

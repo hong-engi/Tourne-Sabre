@@ -1,0 +1,202 @@
+[
+ {
+  "id": "xR03",
+  "name": "중심 타격",
+  "tier": "gold",
+  "power": 3,
+  "target": 15,
+  "gap": -12,
+  "verdict": "weak",
+  "reason": "중심(반경 70) 적중 25% 가정×0.3배=내려찍기 +7.5%, 쿨감 5%(×1.053)→+13%×0.26=+3.4"
+ },
+ {
+  "id": "xD02",
+  "name": "긴 보폭",
+  "tier": "silver",
+  "power": 7,
+  "target": 10,
+  "gap": -3,
+  "verdict": "weak",
+  "reason": "유체화 6/20초 가동 0.3×이속 40%×0.5(+6), 쿨감 5%×주문 0.10(+0.5)"
+ },
+ {
+  "id": "xD03",
+  "name": "정밀 벼락",
+  "tier": "gold",
+  "power": 5,
+  "target": 15,
+  "gap": -10,
+  "verdict": "weak",
+  "reason": "벼락 0.62atk/s 기준: 정예 존재 30%×본탄 225% 2배(0.08atk/s=+1.7), 보스 본탄 2배 벼락 +45%×0.4(+2.2), 처치 50% 가정 쿨 −10%(+1.3)"
+ },
+ {
+  "id": "xD04",
+  "name": "가짜의 최후",
+  "tier": "gold",
+  "power": 3,
+  "target": 15,
+  "gap": -12,
+  "verdict": "weak",
+  "reason": "인형 파괴 80%×20초마다 atk 90%×적 4명(인형이 끌어모음)=0.14atk/s(+2.9), 둔화 1초 추정 +0.5"
+ },
+ {
+  "id": "xF03",
+  "name": "탈진 고리",
+  "tier": "gold",
+  "power": 2,
+  "target": 15,
+  "gap": -13,
+  "verdict": "weak",
+  "reason": "탈진 시전(20초)마다 2초 장판 둔화 35% 제어 추정 +2, 피해 없음"
+ },
+ {
+  "id": "xF04",
+  "name": "재점화",
+  "tier": "gold",
+  "power": 6,
+  "target": 15,
+  "gap": -9,
+  "verdict": "weak",
+  "reason": "점화 중 불타는 적 2타마다 atk 50%: 시전당 약 8~15회 폭발=4~7.5atk/20초≈0.3atk/s(+6)"
+ },
+ {
+  "id": "xF07",
+  "name": "불완전 연소",
+  "tier": "gold",
+  "power": 16,
+  "target": 15,
+  "gap": 1,
+  "verdict": "ok",
+  "reason": "피의 연료 6초 +50%(가동 0.25, +12.5)→9초 +65%·쿨 21초(가동 0.43, +27.9)=+15.4, 회복 증가 +1"
+ },
+ {
+  "id": "slamFreeze",
+  "name": "동결 파동",
+  "tier": "silver",
+  "power": 6,
+  "target": 10,
+  "gap": -4,
+  "verdict": "weak",
+  "reason": "2초 속박 제어 추정 +3, 반경 700 투사체 제거 추정 +2, 쿨감 5%(5.3%×0.26=+1.4)"
+ },
+ {
+  "id": "xF08",
+  "name": "빙판 깨기",
+  "tier": "gold",
+  "power": 5,
+  "target": 15,
+  "gap": -10,
+  "verdict": "weak",
+  "reason": "동결 적 약 4명×검 적중 70%×atk 60%=1.7atk/7.5초=0.22atk/s(+4.5), 동결 파동 필요"
+ },
+ {
+  "id": "needleFocus",
+  "name": "바늘비 집중",
+  "tier": "silver",
+  "power": 8,
+  "target": 10,
+  "gap": -2,
+  "verdict": "ok",
+  "reason": "한 적 집중 반복 적중 +15%씩(평균 +30%, 분산 손실 감안 +25%), 쿨감 5%→1.25×1.053=+32%×0.26=+8.2"
+ },
+ {
+  "id": "ghostSlam",
+  "name": "유체화 강타",
+  "tier": "gold",
+  "power": 5,
+  "target": 15,
+  "gap": -10,
+  "verdict": "weak",
+  "reason": "유체화(20초) 끝 atk 160%×적 3명(무리 속 도착)=4.8atk/20초=0.24atk/s(+4.8)"
+ },
+ {
+  "id": "igniteBurst",
+  "name": "점화 폭발",
+  "tier": "silver",
+  "power": 6,
+  "target": 10,
+  "gap": -4,
+  "verdict": "weak",
+  "reason": "재점화 시 남은 화상 즉시 지급(3초당 1회)으로 덮어쓰기 손실 회수: 점화 피해 +60% 추정×주문 0.10(+6)"
+ },
+ {
+  "id": "wallChill",
+  "name": "서리 검벽",
+  "tier": "silver",
+  "power": 3,
+  "target": 10,
+  "gap": -7,
+  "verdict": "weak",
+  "reason": "검벽 둔화 30% 2.5초 제어 추정 +2, 쿨감 5%(5.3%×0.22=+1.2)"
+ },
+ {
+  "id": "reverseGale",
+  "name": "역회전 광풍",
+  "tier": "silver",
+  "power": 12,
+  "target": 10,
+  "gap": 2,
+  "verdict": "ok",
+  "reason": "역회전(쿨 2.85초)마다 atk 20%×3회×적 2.5명=1.5atk→0.53atk/s(+10.5), 쿨감 5%(×0.23=+1.2)"
+ },
+ {
+  "id": "reverseKnockStun",
+  "name": "충돌 베기",
+  "tier": "gold",
+  "power": 6,
+  "target": 15,
+  "gap": -9,
+  "verdict": "weak",
+  "reason": "밀치기 2배·충돌 기절 1초 제어 추정 +4, 쿨감 7.5%(8.1%×0.23=+1.9)"
+ },
+ {
+  "id": "giantPulse",
+  "name": "거대 검 파동",
+  "tier": "gold",
+  "power": 11,
+  "target": 15,
+  "gap": -4,
+  "verdict": "weak",
+  "reason": "거대 검 켤 때·끝날 때 충격파 atk 75%×적 3명(직선)=4.5atk/10초=0.45atk/s(+9), 쿨감 7.5%(8.1%×0.29=+2.4)"
+ },
+ {
+  "id": "accelBurst",
+  "name": "회전 가속 폭발",
+  "tier": "gold",
+  "power": 19,
+  "target": 15,
+  "gap": 4,
+  "verdict": "strong",
+  "reason": "가속 6초 동안 6바퀴 이상→최대 atk 300%×반경 260 적 2.5명=7.5atk/9.25초=0.81atk/s(+16.2), 쿨감 7.5%(8.1%×0.31=+2.5)"
+ },
+ {
+  "id": "thrustPierce",
+  "name": "찌르기 관통",
+  "tier": "silver",
+  "power": 6,
+  "target": 10,
+  "gap": -4,
+  "verdict": "weak",
+  "reason": "사거리 +30%·관통으로 찌르기 +30% 추정, 쿨감 5%→1.3×1.053=+37%×0.15=+5.5"
+ },
+ {
+  "id": "dashFlame",
+  "name": "돌진 베기 잔광",
+  "tier": "silver",
+  "power": 3,
+  "target": 10,
+  "gap": -7,
+  "verdict": "weak",
+  "reason": "경로 불꽃 3틱×atk 15%×적 2.5명=1.1atk/7.6초=0.15atk/s(+2.9), 쿨감 5%×주문 0.10(+0.5)"
+ },
+ {
+  "id": "twinCross",
+  "name": "쌍검 교차",
+  "tier": "gold",
+  "power": 12,
+  "target": 15,
+  "gap": -3,
+  "verdict": "weak",
+  "reason": "쌍검 끝 atk 100%×반경 240 적 2.5명=2.5atk/4.6초=0.54atk/s(+10.8), 쿨감 7.5%(8.1%×0.19=+1.5)"
+ }
+]

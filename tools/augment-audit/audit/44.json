@@ -1,0 +1,202 @@
+[
+ {
+  "id": "comboReverseNeedle",
+  "name": "역풍 바늘 회오리",
+  "tier": "gold",
+  "power": 8,
+  "target": 15,
+  "gap": -7,
+  "verdict": "weak",
+  "reason": "역회전 쿨 10초 가정, 바늘 6×55%×1명=3.3atk→0.33atk/s(+6.6), 바늘비 증강 보너스 +1(추정)"
+ },
+ {
+  "id": "comboReverseParry",
+  "name": "반격 역회전",
+  "tier": "gold",
+  "power": 18,
+  "target": 15,
+  "gap": 3,
+  "verdict": "ok",
+  "reason": "받아치기 10초마다 0.8배 역회전 추가(역회전 쿨 10초 가정)→역회전 +80%×0.23=+18.4"
+ },
+ {
+  "id": "comboAccelTwin",
+  "name": "쌍검 가속",
+  "tier": "gold",
+  "power": 14,
+  "target": 15,
+  "gap": -1,
+  "verdict": "ok",
+  "reason": "쌍검 5초/12초 가정, 가속마다 약 2.5초 추가→쌍검 +50%×0.19(+9.5), 동시 가동 0.25×검 +25%×0.35×가속 가중 2(+4.4)"
+ },
+ {
+  "id": "comboGhostBlink",
+  "name": "유령 돌격",
+  "tier": "gold",
+  "power": 10,
+  "target": 15,
+  "gap": -5,
+  "verdict": "weak",
+  "reason": "유체화 가동 30% 가정: 돌진 회복 ×1.67→평균 +20%×0.30(+6), 거리 +25%(절반 효율)×0.3×0.30(+1), 통과·충돌 무시 +3(추정)"
+ },
+ {
+  "id": "comboDecoyBlink",
+  "name": "잔영 인형 돌격",
+  "tier": "gold",
+  "power": 11,
+  "target": 15,
+  "gap": -4,
+  "verdict": "weak",
+  "reason": "인형 서 있는 가동 60% 가정, 110%×2.5명×0.6=1.65atk/8초=0.2atk/s(+4), 기절 +1.5(추정), 인형 소환 15초마다 돌진 대기 약 2초 단축→돌진 +17%×0.30(+5)"
+ },
+ {
+  "id": "comboBloodFuelBlink",
+  "name": "선혈 돌격",
+  "tier": "gold",
+  "power": 13,
+  "target": 15,
+  "gap": -2,
+  "verdict": "ok",
+  "reason": "연료 가동 0.25×돌진 +40%×0.30(+3), 회복 최대 9% +3(추정), 돌진 3회×1.5초=연료 주기 24→19.5초(+23%×0.30=+7)"
+ },
+ {
+  "id": "comboHealBlink",
+  "name": "생명의 돌진",
+  "tier": "gold",
+  "power": 12,
+  "target": 15,
+  "gap": -3,
+  "verdict": "weak",
+  "reason": "'회복' 가동 25% 가정: 돌진 회복 +67%×0.25=+17%×0.30(+5), 돌진마다 4% 회복=초당 0.5%≈받는 피해 -8%×0.6(+5), 회복 쿨 단축 +2(추정)"
+ },
+ {
+  "id": "comboExhaustBlink",
+  "name": "허점 돌파",
+  "tier": "gold",
+  "power": 12,
+  "target": 15,
+  "gap": -3,
+  "verdict": "weak",
+  "reason": "돌진 적중 적에게 탈진 무료 부여 +5(추정), 탈진 적 적중 40% 가정×45%=돌진 +18%×0.30(+5.4), 탈진 쿨 1.5초 단축 +1.2"
+ },
+ {
+  "id": "comboBladeVeilBlink",
+  "name": "검막 돌격",
+  "tier": "gold",
+  "power": 10,
+  "target": 15,
+  "gap": -5,
+  "verdict": "weak",
+  "reason": "8초마다 보호막 10% +4(추정), 보호막 2.5초 동안 검막 회전 +30% 가정×가동 0.31×검 0.35(+3.3), 검막 가동 0.28×돌진 +35%×0.30(+2.9)"
+ },
+ {
+  "id": "comboIaidoSaw",
+  "name": "톱날 일섬",
+  "tier": "prismatic",
+  "power": 18,
+  "target": 25,
+  "gap": -7,
+  "verdict": "weak",
+  "reason": "발도 쿨 8초 가정, 톱날 7×50%×1.5명=5.25atk→0.66atk/s(+13), 느려진 적 30% 가정×30%=발도 +9%×0.32(+2.9), 둔화 70% +2(추정)"
+ },
+ {
+  "id": "comboGiantParry",
+  "name": "거인의 철벽",
+  "tier": "prismatic",
+  "power": 29,
+  "target": 25,
+  "gap": 4,
+  "verdict": "ok",
+  "reason": "거대 검 6초/12초 가정, 받아치기 10초마다 약 2.8초 추가→거대 검 +56%×0.29(+16), 반격 1.5배×범위 1.35(적중 ×1.3)=+95%×반격 몫 0.7×0.20(+13)"
+ },
+ {
+  "id": "comboAccelCross",
+  "name": "고속 십자참",
+  "tier": "prismatic",
+  "power": 55,
+  "target": 25,
+  "gap": 30,
+  "verdict": "strong",
+  "reason": "십자참 쿨 8초 가정, 가속 4초 중 1.2초 제한으로 3회×0.65=12초마다 1.95회 추가(+130%×0.39=+51), 가속 중 쿨 회복 1.5배(+17% 중 일부 +4)"
+ },
+ {
+  "id": "comboTwinCross",
+  "name": "쌍검 검흔",
+  "tier": "prismatic",
+  "power": 22,
+  "target": 25,
+  "gap": -3,
+  "verdict": "ok",
+  "reason": "쌍검 쿨 12초·십자참 8초 가정, 0.8배 십자참 추가→십자참 +53%×0.39(+21), 출혈 적 검 +20%×쌍검 가동 0.4×출혈 50%×0.35(+1.4)"
+ },
+ {
+  "id": "comboSlamIgnite",
+  "name": "화산 분출",
+  "tier": "prismatic",
+  "power": 30,
+  "target": 25,
+  "gap": 5,
+  "verdict": "ok",
+  "reason": "내려찍기 8초 가정, 화상 45%×4초×4명=7.2atk+불타는 적 50%로 폭발 140%×2.5명=1.75atk→1.1atk/s(+22), 점화 쿨 약 2초 단축→점화 +25%×0.30(+7.5)"
+ },
+ {
+  "id": "combo2",
+  "name": "성벽 포대",
+  "tier": "gold",
+  "power": 1,
+  "target": 15,
+  "gap": -14,
+  "verdict": "weak",
+  "reason": "검벽 근처 포탑 가동 20% 가정, 포탑 검 길이 +25%(×0.7=+17.5%)×0.2×0.28=+1"
+ },
+ {
+  "id": "comboThrustDash",
+  "name": "찌르기 돌진 연계",
+  "tier": "prismatic",
+  "power": 6,
+  "target": 25,
+  "gap": -19,
+  "verdict": "weak",
+  "reason": "돌진 끝 찌르기 85%×2명=1.7atk/8초=0.21atk/s(+4.3), 기절 1초 +2(추정)"
+ },
+ {
+  "id": "comboThrustBoomerang",
+  "name": "부메랑 튕겨치기",
+  "tier": "silver",
+  "power": 7,
+  "target": 10,
+  "gap": -3,
+  "verdict": "weak",
+  "reason": "부메랑 6초 가정, 귀환마다 검기 110%×2명=2.2atk→0.37atk/s(+7.3)"
+ },
+ {
+  "id": "comboTwinTurret",
+  "name": "쌍검 포탑",
+  "tier": "gold",
+  "power": 7,
+  "target": 15,
+  "gap": -8,
+  "verdict": "weak",
+  "reason": "포탑 검 1자루에 35% 검 추가, 겹침 감안 포탑 +24.5%×0.28=+6.9"
+ },
+ {
+  "id": "comboIgniteFuel",
+  "name": "불씨 폭발",
+  "tier": "gold",
+  "power": 4,
+  "target": 15,
+  "gap": -11,
+  "verdict": "weak",
+  "reason": "점화 켜짐 60% 가정, 연료 24초마다 (100%+화상 90%)×4명=7.6atk×0.6→0.19atk/s(+3.8)"
+ },
+ {
+  "id": "comboIaidoDash",
+  "name": "질풍 발도",
+  "tier": "prismatic",
+  "power": 12,
+  "target": 25,
+  "gap": -13,
+  "verdict": "weak",
+  "reason": "돌진 경로 발도 120%×3명=3.6atk/8초=0.45atk/s(+9), 기절 1.5초 +3(추정)"
+ }
+]

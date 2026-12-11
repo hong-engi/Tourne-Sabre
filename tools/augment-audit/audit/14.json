@@ -13,51 +13,51 @@
   "id": "clockHands",
   "name": "시계바늘",
   "tier": "transcendent",
-  "power": 20,
+  "power": 32,
   "target": 50,
-  "gap": -30,
+  "gap": -18,
   "verdict": "weak",
-  "reason": "회전마다 12방향 검기 30%: 방향 사이 빈틈으로 420 안 적의 약35%(약5명)만 맞음→회전당 1.5atk≈+18, 근접 적 다중 적중 +2"
+  "reason": "회전(약1초)마다 12방향 검기 30%: 빈틈으로 420 안 적의 약35%(약5명)만 맞음→1.5atk/s×20=+30, 근접 적 다중 적중 +2"
  },
  {
   "id": "bladeCloneBug",
   "name": "칼날 복제 버그",
   "tier": "prismatic",
-  "power": 11,
+  "power": 18,
   "target": 25,
-  "gap": -14,
+  "gap": -7,
   "verdict": "weak",
-  "reason": "쳐내거나 지운 투사체(약0.7개/초)→3초 작은 검, 평균 2자루×30%×약1.5명≈0.9atk/s≈+11"
+  "reason": "쳐내거나 지운 투사체(약0.7개/초)→3초 작은 검, 평균 2자루×30%×약1.5명≈0.9atk/s×20=+18"
  },
  {
   "id": "enemyInfighting",
   "name": "적 내분",
   "tier": "gold",
-  "power": 13,
+  "power": 20,
   "target": 15,
-  "gap": -2,
-  "verdict": "ok",
-  "reason": "10초마다 최대 6명 4초 혼란, 0.5초마다 30% 서로 타격 실효 60%→0.86atk/s≈+10, 혼란 중 공격 안 함 +3(추정)"
+  "gap": 5,
+  "verdict": "strong",
+  "reason": "10초마다 최대 6명 4초 혼란, 0.5초마다 30% 서로 타격 실효 60%→0.86atk/s×20=+17, 혼란 중 공격 안 함 +3(추정)"
  },
  {
   "id": "aoeAbsorb",
   "name": "광역 흡수",
   "tier": "gold",
-  "power": 17,
+  "power": 24,
   "target": 15,
-  "gap": 2,
-  "verdict": "ok",
-  "reason": "4초마다 적 광역 1회 막기: 받는 피해 약-15%×0.6=+9(추정), 저장 폭발 200%×약3명을 약8초마다=0.75atk/s≈+8"
+  "gap": 9,
+  "verdict": "strong",
+  "reason": "4초마다 적 광역 1회 막기: 받는 피해 약-15%×0.6=+9(추정), 저장 폭발 200%×약3명을 약8초마다=0.75atk/s×20=+15"
  },
  {
   "id": "shotBetrayal",
   "name": "투사체 아군화",
   "tier": "gold",
-  "power": 15,
+  "power": 19,
   "target": 15,
-  "gap": 0,
-  "verdict": "ok",
-  "reason": "1초마다 가장 가까운 투사체 1개 반사(투사체 있는 시간 70%): 0.5atk/s≈+6, 투사체 제거로 받는 피해 -15%×0.6=+9(추정)"
+  "gap": 4,
+  "verdict": "strong",
+  "reason": "1초마다 가장 가까운 투사체 1개 반사(투사체 있는 시간 70%): 0.5atk/s×20=+10, 투사체 제거로 받는 피해 -15%×0.6=+9(추정)"
  },
  {
   "id": "gravityToy",
@@ -93,21 +93,21 @@
   "id": "knockbackBilliards",
   "name": "무한 넉백 당구",
   "tier": "transcendent",
-  "power": 12,
+  "power": 18,
   "target": 50,
-  "gap": -38,
+  "gap": -32,
   "verdict": "weak",
-  "reason": "밀려난 적이 벽에 튕겨 충돌 75%: 충돌 약0.5회/초×2명≈0.75atk/s≈+9, 밀쳐내기 제어 +3(추정)"
+  "reason": "밀려난 적이 벽에 튕겨 충돌 75%: 충돌 약0.5회/초×2명≈0.75atk/s×20=+15, 밀쳐내기 제어 +3(추정)"
  },
  {
   "id": "godParry",
   "name": "패링의 신",
   "tier": "transcendent",
-  "power": 37,
+  "power": 49,
   "target": 50,
-  "gap": -13,
-  "verdict": "weak",
-  "reason": "공격 준비 중인 적 검 적중(약0.6회/초)×250%=1.5atk/s≈+18, 공격 끊기·3초 기절로 받는 피해 -20%×0.6=+12, 기절 +4, 보스 8초마다 +3"
+  "gap": -1,
+  "verdict": "ok",
+  "reason": "공격 준비 중인 적 검 적중(약0.6회/초)×250%=1.5atk/s×20=+30, 공격 끊기·3초 기절로 받는 피해 -20%×0.6=+12, 기절 +4, 보스 8초마다 +3"
  },
  {
   "id": "gemcutter",
@@ -133,31 +133,31 @@
   "id": "discoBall",
   "name": "디스코 볼",
   "tier": "transcendent",
-  "power": 21,
+  "power": 31,
   "target": 50,
-  "gap": -29,
+  "gap": -19,
   "verdict": "weak",
-  "reason": "2초마다 8방향 레이저 50%×약5명=1.25atk/s≈+15, 맞은 적 1초 기절 +6(추정)"
+  "reason": "2초마다 8방향 레이저 50%×약5명=1.25atk/s×20=+25, 맞은 적 1초 기절 +6(추정)"
  },
  {
   "id": "catPunch",
   "name": "고양이 펀치",
   "tier": "prismatic",
-  "power": 25,
+  "power": 43,
   "target": 25,
-  "gap": 0,
-  "verdict": "ok",
-  "reason": "검 약3타/초→5타마다 앞발 150%×약2.5명=2.25atk/s≈+27, 일반 적 멀리 날려 검 적중 감소 -5, 안전 +3"
+  "gap": 18,
+  "verdict": "strong",
+  "reason": "검 약3타/초→5타마다 앞발 150%×약2.5명=2.25atk/s×20=+45, 일반 적 멀리 날려 검 적중 감소 -5, 안전 +3"
  },
  {
   "id": "meteorStep",
   "name": "메테오 스텝",
   "tier": "transcendent",
-  "power": 11,
+  "power": 19,
   "target": 50,
-  "gap": -39,
+  "gap": -31,
   "verdict": "weak",
-  "reason": "이동 약130px/초(이동 60%)→430px마다 약3.3초에 1번, 뒤쪽 추격 적 약2.5명×125%≈0.95atk/s≈+11"
+  "reason": "이동 약130px/초(이동 60%)→430px마다 약3.3초에 1번, 뒤쪽 추격 적 약2.5명×125%≈0.95atk/s×20=+19"
  },
  {
   "id": "fearGaze",
@@ -173,21 +173,21 @@
   "id": "giantBoulder",
   "name": "거대 돌덩이 소환",
   "tier": "prismatic",
-  "power": 11,
+  "power": 18,
   "target": 25,
-  "gap": -14,
+  "gap": -7,
   "verdict": "weak",
-  "reason": "12초마다 맵 가로지르는 돌 250%×약4명=10atk→0.83atk/s≈+10, 밀쳐내기 +2, 내가 맞는 위험 -1"
+  "reason": "12초마다 맵 가로지르는 돌 250%×약4명=10atk→0.83atk/s×20=+17, 밀쳐내기 +2, 내가 맞는 위험 -1"
  },
  {
   "id": "copyPaste",
   "name": "복사 붙여넣기",
   "tier": "transcendent",
-  "power": 36,
+  "power": 38,
   "target": 50,
-  "gap": -14,
+  "gap": -12,
   "verdict": "weak",
-  "reason": "처치 약2/초라 영혼 5마리 상시: 5×35%/0.7초×약1.5명=3.75atk/s≈+45, 웨이브 전용 ×0.8"
+  "reason": "처치 0.5/초×5초=영혼 평균 2.5마리: 2.5×35%/0.7초×약1.5명=1.9atk/s×20=+38(처치 평균에 보스전 포함)"
  },
  {
   "id": "goldSupremacy",

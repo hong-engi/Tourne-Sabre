@@ -1,0 +1,202 @@
+[
+ {
+  "id": "veilChillRim",
+  "name": "서리 검막",
+  "tier": "silver",
+  "power": 5,
+  "target": 10,
+  "gap": -5,
+  "verdict": "weak",
+  "reason": "검막 가동 35%: 맞은 적 피해 -15%×그 적 몫 0.7→받는 피해 -3.7%×0.6(+2.2), 둔화 추정 +1, 쿨 5%×0.30(+1.6)"
+ },
+ {
+  "id": "veilHitRefund",
+  "name": "칼날 충전",
+  "tier": "silver",
+  "power": 11,
+  "target": 10,
+  "gap": 1,
+  "verdict": "ok",
+  "reason": "검 적중으로 시전당 평균 2.6초 단축: 11.4→8.8초, 빈도 +30%×0.30(+9), 쿨 5%(+1.6)"
+ },
+ {
+  "id": "needleSplinter",
+  "name": "파편 바늘",
+  "tier": "gold",
+  "power": 10,
+  "target": 15,
+  "gap": -5,
+  "verdict": "weak",
+  "reason": "시전당 유효 발동 약2.5회×1.8명×30%=1.35atk/3.7초=0.36atk/s(+7.3), 쿨 7.5%×0.26(+2)"
+ },
+ {
+  "id": "parryCritCounter",
+  "name": "일섬 받아치기",
+  "tier": "gold",
+  "power": 15,
+  "target": 15,
+  "gap": 0,
+  "verdict": "ok",
+  "reason": "반격 약1.5회 확정 치명 +1.8atk/8.3초=0.22atk/s(+4.3), 치명 +15%×피해 2.25배 +19%×가동 48%(+9), 쿨 7.5%×0.20(+1.6)"
+ },
+ {
+  "id": "crossGravitySnap",
+  "name": "교점 결속",
+  "tier": "gold",
+  "power": 20,
+  "target": 15,
+  "gap": 5,
+  "verdict": "strong",
+  "reason": "검흔 적 약3명 교차점으로: 65%×3+출혈 2중첩 추가 약1atk, 처치 감안 0.8→2.4atk/3.24초=0.74atk/s(+15), 기절 확대 추정 +2, 쿨 7.5%×0.39(+3)"
+ },
+ {
+  "id": "crossSearingX",
+  "name": "작열 검흔",
+  "tier": "gold",
+  "power": 18,
+  "target": 15,
+  "gap": 3,
+  "verdict": "ok",
+  "reason": "화상 0.9atk×약2.5명×생존 0.7=1.6atk/3.24초=0.49atk/s(+10), 출혈+화상 적 40% 가정 1.3배 +12%×0.39(+4.7), 쿨 7.5%(+3)"
+ },
+ {
+  "id": "crossRupture",
+  "name": "출혈 파열",
+  "tier": "gold",
+  "power": 9,
+  "target": 15,
+  "gap": -6,
+  "verdict": "weak",
+  "reason": "출혈 +1초·덮어쓰기 손실 회수로 출혈 +40%, 출혈 몫 약40%→십자참 +16%×0.39(+6), 쿨 7.5%×0.39(+3)"
+ },
+ {
+  "id": "decoyBladeSpin",
+  "name": "검 든 인형",
+  "tier": "gold",
+  "power": 13,
+  "target": 15,
+  "gap": -2,
+  "verdict": "ok",
+  "reason": "인형에 몰린 적에 작은 검 2자루×35%×적중 약2회/초=1.4atk/s×인형 가동 40%=0.56atk/s(+11), 쿨 7.5%×0.30(+2.4)"
+ },
+ {
+  "id": "decoyFireworks",
+  "name": "불꽃 인형",
+  "tier": "gold",
+  "power": 17,
+  "target": 15,
+  "gap": 2,
+  "verdict": "ok",
+  "reason": "인형 피격 3회마다(약0.67회/초) 55%+화상 0.25/초×약3명×가동 40%=0.74atk/s(+15), 쿨 7.5%×0.30(+2.4)"
+ },
+ {
+  "id": "decoyCritBait",
+  "name": "허수아비 급소",
+  "tier": "gold",
+  "power": 10,
+  "target": 15,
+  "gap": -5,
+  "verdict": "weak",
+  "reason": "인형 가동 45%: 치명 +15%×(1+0.3×주변 0.6)=+17.7%×0.45(+8), 인형 회복 추정 소량, 쿨 7.5%×0.30(+2.4)"
+ },
+ {
+  "id": "decoySoulLink",
+  "name": "대신 맞는 인형",
+  "tier": "gold",
+  "power": 12,
+  "target": 15,
+  "gap": -3,
+  "verdict": "weak",
+  "reason": "인형 가동 35%: 받는 피해 30% 이전×0.6×0.35(+6.3), 회전 평균 +25%×0.35×0.35(+3), 쿨 7.5%(+2.4)"
+ },
+ {
+  "id": "bloodFuelCritFrenzy",
+  "name": "혈광 치명",
+  "tier": "gold",
+  "power": 10,
+  "target": 15,
+  "gap": -5,
+  "verdict": "weak",
+  "reason": "피의 연료 가동 27%(1.5배 구간 피해 몫 0.36): 치명 +15%×피해 2.25배 +19%×0.36(+6.7), 치명 회복 +0.5, 쿨 7.5%×0.30(+2.4)"
+ },
+ {
+  "id": "bloodFuelExtendKill",
+  "name": "혈기 연장",
+  "tier": "gold",
+  "power": 9,
+  "target": 15,
+  "gap": -6,
+  "verdict": "weak",
+  "reason": "6초 중 처치 약5.7회→+2.3초, 피해 +50%×2.3/22.2초(+5.2), 회복 추정 +1, 쿨 7.5%×0.30(+2.4)"
+ },
+ {
+  "id": "bloodFuelCrimsonWave",
+  "name": "선혈 파동",
+  "tier": "gold",
+  "power": 20,
+  "target": 15,
+  "gap": 5,
+  "verdict": "strong",
+  "reason": "회복 약1atk/s, 체력 5%≈공 0.5 가정→ICD 1초로 시전당 파동 6회×110%×약2.5명=16.5atk/22.2초=0.74atk/s(+15), 받는 피해 +15% 추정 +2.8, 쿨 7.5%(+2.4)"
+ },
+ {
+  "id": "bloodFuelBerserk",
+  "name": "붉은 광기",
+  "tier": "gold",
+  "power": 6,
+  "target": 15,
+  "gap": -9,
+  "verdict": "weak",
+  "reason": "피의 연료 중 저체력 평균 추가 +12%×가동 27%(+3.2), 회전 25%×0.35×0.27×체력 50% 이하 35%(+0.8), 쿨 7.5%×0.30(+2.4)"
+ },
+ {
+  "id": "bloodFuelVampOrb",
+  "name": "혈구 공전",
+  "tier": "gold",
+  "power": 15,
+  "target": 15,
+  "gap": 0,
+  "verdict": "ok",
+  "reason": "구슬 접촉 적 약1.5명×50%×2회/초×피의 연료 1.5배=2.25atk/s×가동 27%=0.6atk/s(+12), 투사체 막기 추정 +1, 쿨 7.5%(+2.4)"
+ },
+ {
+  "id": "sawLinger",
+  "name": "오래 머무는 날",
+  "tier": "gold",
+  "power": 14,
+  "target": 15,
+  "gap": -1,
+  "verdict": "ok",
+  "reason": "7→11타(+57%), 이탈·처치로 80%만 유효 +45%×0.24(+11), 쿨 7.5%×0.24(+2)"
+ },
+ {
+  "id": "sawRoll",
+  "name": "굴러가는 톱날",
+  "tier": "silver",
+  "power": 4,
+  "target": 10,
+  "gap": -6,
+  "verdict": "weak",
+  "reason": "굴러가며 약3.3틱×20%×1.5명=1atk/8.55초=0.12atk/s(+2.3), 쿨 5%×0.24(+1.3)"
+ },
+ {
+  "id": "sawReturn",
+  "name": "돌아오는 톱날",
+  "tier": "silver",
+  "power": 4,
+  "target": 10,
+  "gap": -6,
+  "verdict": "weak",
+  "reason": "복귀 경로 75%×약1.5명=1.1atk/8.55초=0.13atk/s(+2.6), 쿨 5%×0.24(+1.3)"
+ },
+ {
+  "id": "sawBounce",
+  "name": "튕기는 톱날",
+  "tier": "gold",
+  "power": 7,
+  "target": 15,
+  "gap": -8,
+  "verdict": "weak",
+  "reason": "튕김 3회×35%=1.05atk/8.3초=0.13atk/s(+2.5), 적 많은 곳에 머묾 +10%×0.24(+2.4), 쿨 7.5%(+2)"
+ }
+]

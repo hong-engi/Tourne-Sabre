@@ -3,11 +3,11 @@
   "id": "bombCourier",
   "name": "폭탄 배달부",
   "tier": "prismatic",
-  "power": 15,
+  "power": 18,
   "target": 25,
-  "gap": -10,
+  "gap": -7,
   "verdict": "weak",
-  "reason": "5초마다 공200%×약2.5명=초당 공1.0(1공/초≈17%), 추적·이동 손실 0.9"
+  "reason": "5초마다 공200%×약2.5명=초당 공1.0×20=+20, 추적·이동 손실 ×0.9"
  },
  {
   "id": "scarecrowParty",
@@ -23,51 +23,51 @@
   "id": "hornetNest",
   "name": "벌집 건드리기",
   "tier": "transcendent",
-  "power": 14,
+  "power": 17,
   "target": 50,
-  "gap": -36,
+  "gap": -33,
   "verdict": "weak",
-  "reason": "벌떼 8틱×공50%×1.5명=공6/5초=초당 1.2, 피격 가동률 70%→0.84×17"
+  "reason": "벌떼 8틱×공50%×1.5명=공6/5초=초당 1.2, 피격 가동률 70%→0.84×20=+17"
  },
  {
   "id": "giantCactus",
   "name": "거대 선인장",
   "tier": "prismatic",
-  "power": 8,
+  "power": 9,
   "target": 25,
-  "gap": -17,
+  "gap": -16,
   "verdict": "weak",
-  "reason": "선인장 접촉 적마다 2초에 공1.2(75%+출혈45%), 접촉 가동 약40%→초당 0.24(+4), 밀치기 +4 추정"
+  "reason": "선인장 접촉 적마다 2초에 공1.2(75%+출혈45%), 접촉 가동 약40%→초당 0.24×20(+5), 밀치기 +4 추정"
  },
  {
   "id": "wispEscort",
   "name": "도깨비불 호위",
   "tier": "prismatic",
-  "power": 15,
+  "power": 17,
   "target": 25,
-  "gap": -10,
+  "gap": -8,
   "verdict": "weak",
-  "reason": "재생 2초당 1개×(공125%+화상45%)=초당 0.85×17, 초기 5개 비축은 미미"
+  "reason": "재생 2초당 1개×(공125%+화상45%)=초당 0.85×20=+17, 초기 5개 비축은 미미"
  },
  {
   "id": "dragonBreath",
   "name": "드래곤 브레스",
   "tier": "prismatic",
-  "power": 21,
+  "power": 25,
   "target": 25,
-  "gap": -4,
-  "verdict": "weak",
-  "reason": "4초마다 공200%×부채꼴 약2.5명=초당 1.25×17, 방향 빗나감 포함"
+  "gap": 0,
+  "verdict": "ok",
+  "reason": "4초마다 공200%×부채꼴 약2.5명=초당 1.25×20=+25, 방향 빗나감 포함"
  },
  {
   "id": "magicalGirl",
   "name": "마법소녀 변신",
   "tier": "prismatic",
-  "power": 6,
+  "power": 7,
   "target": 25,
-  "gap": -19,
+  "gap": -18,
   "verdict": "weak",
-  "reason": "60초마다 하트 공9(초당 0.15=+2.5), 저체력 5초 무적 생존 +4 추정"
+  "reason": "60초마다 하트 공9(초당 0.15×20=+3), 저체력 5초 무적 생존 +4 추정"
  },
  {
   "id": "iceSlide",
@@ -83,41 +83,41 @@
   "id": "ufoAbduct",
   "name": "UFO 납치",
   "tier": "gold",
-  "power": 15,
+  "power": 20,
   "target": 15,
-  "gap": 0,
-  "verdict": "ok",
-  "reason": "15초마다 일반 적 3마리 즉사=초당 0.2킬, 처치 속도 약 +15% 추정"
+  "gap": 5,
+  "verdict": "strong",
+  "reason": "15초마다 일반 적 3마리 즉사=초당 0.2킬, 일반 적 1명≈공5(전체 공5/초÷처치 0.5/초=공10의 절반)→초당 공1.0×20=+20"
  },
  {
   "id": "anvilDrop",
   "name": "모루 낙하",
   "tier": "prismatic",
-  "power": 10,
+  "power": 12,
   "target": 25,
-  "gap": -15,
+  "gap": -13,
   "verdict": "weak",
-  "reason": "기절·속박 발생 초당 약0.2회 가정×공200%×1.5명=초당 0.6×17, 기절원 없으면 0"
+  "reason": "기절·속박 발생 초당 약0.2회 가정×공200%×1.5명=초당 0.6×20=+12, 기절원 없으면 0"
  },
  {
   "id": "snowmanRoll",
   "name": "눈사람 만들기",
   "tier": "gold",
-  "power": 10,
+  "power": 12,
   "target": 15,
-  "gap": -5,
+  "gap": -3,
   "verdict": "weak",
-  "reason": "빙결·둔화 가동 50%, 5초마다 굴러 공100%×약6타=초당 1.2×0.5=0.6×17"
+  "reason": "빙결·둔화 가동 50%, 5초마다 굴러 공100%×약6타=초당 1.2×0.5=0.6×20=+12"
  },
  {
   "id": "wormMarch",
   "name": "지렁이 대행진",
   "tier": "prismatic",
-  "power": 14,
+  "power": 17,
   "target": 25,
-  "gap": -11,
+  "gap": -8,
   "verdict": "weak",
-  "reason": "3초마다 공125%×약2명(추격 적이 지나간 자리)=초당 0.83×17"
+  "reason": "3초마다 공125%×약2명(추격 적이 지나간 자리)=초당 0.83×20=+17"
  },
  {
   "id": "treasureMap",
@@ -143,11 +143,11 @@
   "id": "diceSword",
   "name": "주사위 검술",
   "tier": "transcendent",
-  "power": 32,
+  "power": 24,
   "target": 50,
-  "gap": -18,
+  "gap": -26,
   "verdict": "weak",
-  "reason": "평균 3.5자루×공33%=검 1.16자루, 크기 0.8·궤도 보정 0.8→+92%×0.35"
+  "reason": "평균 3.5자루×공33%=본체 1.16자루분×추가 검 0.7(겹침)=검 +81%, 크기 0.8(길이 -20%→×0.86)→+70%×0.35=+24"
  },
  {
   "id": "allIn",
@@ -193,10 +193,10 @@
   "id": "randomAugmentTrial",
   "name": "무작위 증강 체험",
   "tier": "prismatic",
-  "power": 12,
+  "power": 9,
   "target": 25,
-  "gap": -13,
+  "gap": -16,
   "verdict": "weak",
-  "reason": "20초 중 5초=가동 25%×초월 50=12.5, 무작위·연계 없음"
+  "reason": "20초 중 5초=가동 25%×무작위 초월(50×0.75=37.5)=+9, 연계 없음"
  }
 ]

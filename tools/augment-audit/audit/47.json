@@ -1,0 +1,202 @@
+[
+ {
+  "id": "kingsMarch",
+  "name": "검왕의 행진",
+  "tier": "prismatic",
+  "power": 13,
+  "target": 25,
+  "gap": -12,
+  "verdict": "weak",
+  "reason": "18초 중 7초(가동 39%), 검 5개×1타/s×공33%=공1.65/s×0.39=0.64/s→+13"
+ },
+ {
+  "id": "warBanner",
+  "name": "전투 깃발",
+  "tier": "gold",
+  "power": 11,
+  "target": 15,
+  "gap": -4,
+  "verdict": "weak",
+  "reason": "12초 중 7초×범위 안 70%→가동 41%: 피해 +18%×0.41(+7.4), 이속 20%×0.5×0.41(+4)"
+ },
+ {
+  "id": "emberBloom",
+  "name": "잿불 꽃",
+  "tier": "prismatic",
+  "power": 14,
+  "target": 25,
+  "gap": -11,
+  "verdict": "weak",
+  "reason": "점화 대기 8초 가정: 장판 6틱×공15%×4명(3.6)+화상 공0.54×4명(2.2)=공5.8/8s=0.72/s→+14"
+ },
+ {
+  "id": "lifeAnchor",
+  "name": "생명의 닻",
+  "tier": "gold",
+  "power": 12,
+  "target": 15,
+  "gap": -3,
+  "verdict": "weak",
+  "reason": "저체력 조건부 40초마다 체력 10% 부활≈최대 체력 +25%×0.5(벼랑의 왕 30초 죽음 방지=체력 +40% 기준)"
+ },
+ {
+  "id": "oath",
+  "name": "불굴의 맹세",
+  "tier": "prismatic",
+  "power": 15,
+  "target": 25,
+  "gap": -10,
+  "verdict": "weak",
+  "reason": "150초마다 8초 불사+체력 25% 회복≈최대 체력 +30%×0.5"
+ },
+ {
+  "id": "secondDawn",
+  "name": "두 번째 새벽",
+  "tier": "gold",
+  "power": 7,
+  "target": 15,
+  "gap": -8,
+  "verdict": "weak",
+  "reason": "회복 12초마다 가정: 보호막 10%(+2.5), 이속 20%×가동 33%×0.5(+3.3), 상태이상 해제 +1 추정"
+ },
+ {
+  "id": "rainbowKing",
+  "name": "일곱 빛의 검왕",
+  "tier": "transcendent",
+  "power": 82,
+  "target": 50,
+  "gap": 32,
+  "verdict": "strong",
+  "reason": "같은 크기 검 2자루=검 +140%×0.35(+49), 77타마다 폭발(검 3자루 약 6.4타/s→12초마다, 평균 공20)=공1.7/s(+33)"
+ },
+ {
+  "id": "timeSplitter",
+  "name": "시간을 가르는 자",
+  "tier": "transcendent",
+  "power": 30,
+  "target": 50,
+  "gap": -20,
+  "verdict": "weak",
+  "reason": "공격 스킬 35% 반복×공격 스킬 비중 0.45(+16), 지속형 1.5배 지속(스킬 하나분 +50%×0.2≈+10), 쿨감 7.5%→0.081×0.55(+4.5)"
+ },
+ {
+  "id": "endlessDance",
+  "name": "끝나지 않는 검무",
+  "tier": "transcendent",
+  "power": 20,
+  "target": 50,
+  "gap": -30,
+  "verdict": "weak",
+  "reason": "스킬 3개 필요(판 75% 가정), 3개 6초 주기로 가동 67%: 회전 30%×0.35+피해 13%=23.5×0.67(+16), 6초마다 -1초≈쿨감 17%→0.2×0.55(+11), 합 27×0.75"
+ },
+ {
+  "id": "workshopHeart",
+  "name": "무한 공방의 심장",
+  "tier": "transcendent",
+  "power": 16,
+  "target": 50,
+  "gap": -34,
+  "verdict": "weak",
+  "reason": "8초마다 인형 2개×3초×1타/s×공55%×1.35=공4.5/8s=0.56/s(+11), 포탑 +35%×0.28는 포탑 보유 50% 가정(+5)"
+ },
+ {
+  "id": "causalKnot",
+  "name": "인과의 매듭",
+  "tier": "transcendent",
+  "power": 25,
+  "target": 50,
+  "gap": -25,
+  "verdict": "weak",
+  "reason": "1회 부활 체력 50%+무적 2.5초≈최대 체력 +50%×0.5"
+ },
+ {
+  "id": "devourerStar",
+  "name": "별빛 폭발",
+  "tier": "transcendent",
+  "power": 37,
+  "target": 50,
+  "gap": -13,
+  "verdict": "weak",
+  "reason": "2초마다 공100%×평균 3.5명=공1.75/s(+35), 밀치기 +2 추정"
+ },
+ {
+  "id": "dawnForge",
+  "name": "여명의 용광로",
+  "tier": "transcendent",
+  "power": 12,
+  "target": 50,
+  "gap": -38,
+  "verdict": "weak",
+  "reason": "회복 단위 불명확: 스킬 간격 3초에 회복 약 3~6 체력×2=공0.3~0.6 저장, 4명 폭발→공0.4~0.8/s, 중간값 +12 추정"
+ },
+ {
+  "id": "chaosConcert",
+  "name": "혼돈의 합주",
+  "tier": "transcendent",
+  "power": 19,
+  "target": 50,
+  "gap": -31,
+  "verdict": "weak",
+  "reason": "스킬 4개 필요(판 60% 가정), 약 7초 주기: 피해 +30% 가동 75%(+22.5), 검풍 6갈래 평균 4명×공50%=공2/7s(+6), 보호막 +3, 합 31×0.6"
+ },
+ {
+  "id": "skillSlots6",
+  "name": "여섯 갈래 검술",
+  "tier": "prismatic",
+  "power": 15,
+  "target": 25,
+  "gap": -10,
+  "verdict": "weak",
+  "reason": "스킬 상한 4→6, 판 후반 50%에 5·6번째 스킬(각 +20%,+15%) 추정, 픽 소모 감안 +15"
+ },
+ {
+  "id": "skillSlots8",
+  "name": "여덟 갈래 검술",
+  "tier": "transcendent",
+  "power": 25,
+  "target": 50,
+  "gap": -25,
+  "verdict": "weak",
+  "reason": "스킬 상한 4→8, 5~8번째 스킬 판 후반 가동, 점감·픽 소모 감안 +25 추정"
+ },
+ {
+  "id": "phaseError",
+  "name": "위상 오차",
+  "tier": "silver",
+  "power": 8,
+  "target": 10,
+  "gap": -2,
+  "verdict": "ok",
+  "reason": "피격 0.83회/s 가정, 5초마다 1타 50% 회피=0.1회/s→받피 -12%×0.6(+7), 이속 25% 가동 20%×0.5(+1)"
+ },
+ {
+  "id": "glitchStep",
+  "name": "글리치 스텝",
+  "tier": "silver",
+  "power": 5,
+  "target": 10,
+  "gap": -5,
+  "verdict": "weak",
+  "reason": "피격 시 1.5초 이속 20%(5초마다, 가동 30%)×0.5(+3), 적 통과로 탈출 +2 추정"
+ },
+ {
+  "id": "codeEcho",
+  "name": "잔상 오류",
+  "tier": "silver",
+  "power": 3,
+  "target": 10,
+  "gap": -7,
+  "verdict": "weak",
+  "reason": "5초마다 공50%×평균 1.5명=공0.75/5s=0.15/s→+3"
+ },
+ {
+  "id": "glitchClone",
+  "name": "오류 복제",
+  "tier": "gold",
+  "power": 17,
+  "target": 15,
+  "gap": 2,
+  "verdict": "ok",
+  "reason": "7초마다 5틱×공55%×평균 2명=공5.5/7s=0.79/s(+16), 둔화 +1 추정"
+ }
+]

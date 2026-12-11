@@ -73,31 +73,31 @@
   "id": "rpsSword",
   "name": "가위바위보 검",
   "tier": "transcendent",
-  "power": 28,
+  "power": 30,
   "target": 50,
-  "gap": -22,
+  "gap": -20,
   "verdict": "weak",
-  "reason": "검×1.25에 3무기 평균: 망치1.25, 대검(길이2배 적중1.6배)2.0, 쌍단검2×1.4×65%(짧음 감안)1.9 → 검 1.72배=+25, 기절 +3"
+  "reason": "검×1.25에 3무기 평균: 망치1.25, 대검(길이2배→검+70%)2.13, 쌍단검2×1.4×65%(짧음 감안)1.9 → 검 1.76배=+76%×0.35=+27, 기절 +3"
  },
  {
   "id": "elasticArm",
   "name": "고무고무 팔",
   "tier": "prismatic",
-  "power": 24,
+  "power": 40,
   "target": 25,
-  "gap": -1,
-  "verdict": "ok",
-  "reason": "3초마다 가장 먼 적까지 직선 atk200%×약3명=6atk→2atk/s≈+24"
+  "gap": 15,
+  "verdict": "strong",
+  "reason": "3초마다 가장 먼 적까지 직선 공200%×약3명=6atk→2atk/s×20=+40"
  },
  {
   "id": "weaponThief",
   "name": "무기 도둑",
   "tier": "transcendent",
-  "power": 13,
+  "power": 15,
   "target": 50,
-  "gap": -37,
+  "gap": -35,
   "verdict": "weak",
-  "reason": "정예·보스 적중 시 12초에 5초(가동률 약25%): 검1.5배×길이1.6배(적중1.3배)=+95%×0.35=+33×0.25=+8, 회전마다 검기 75% +5"
+  "reason": "정예·보스 적중 시 12초에 5초(가동률 약25%): 검1.5배×길이1.6배(검+42%)=2.13배=+113%×0.35=+40×0.25=+10, 회전마다 검기 75% +5"
  },
  {
   "id": "spaceDefense",
@@ -133,21 +133,21 @@
   "id": "invisibleGiantBlade",
   "name": "투명 인간과 거대한 칼",
   "tier": "transcendent",
-  "power": 58,
+  "power": 37,
   "target": 50,
-  "gap": 8,
-  "verdict": "ok",
-  "reason": "검 길이3배로 적중 약3배=+200%×0.35=+70, 최대 체력 -50%×0.5=-25, 몸 1/4 피격 감소 +10(추정), 길이 비례 스킬 +3"
+  "gap": -13,
+  "verdict": "weak",
+  "reason": "검 길이3배(+200%→검 +140%)×0.35=+49, 최대 체력 -50%×0.5=-25, 몸 1/4 피격 감소 +10(추정), 길이 비례 스킬 +3"
  },
  {
   "id": "boomerangMain",
   "name": "부메랑 회전",
   "tier": "transcendent",
-  "power": 28,
+  "power": 56,
   "target": 50,
-  "gap": -22,
-  "verdict": "weak",
-  "reason": "2초마다 왕복 경로 atk150%×약3명×2회=약9atk 중 과잉 25%→3.4atk/s≈+40, 비행 중 검 부재(42%)×0.35=-15, 추가 검 있으면 덜 손해 +3"
+  "gap": 6,
+  "verdict": "ok",
+  "reason": "2초마다 왕복 경로 공150%×약3명×2회=9atk 중 과잉 25%→3.4atk/s×20=+68, 비행 중 검 부재(42%)×0.35=-15, 추가 검 있으면 덜 손해 +3"
  },
  {
   "id": "resonanceBell",
@@ -163,21 +163,21 @@
   "id": "laserPointer",
   "name": "레이저 포인터",
   "tier": "transcendent",
-  "power": 32,
+  "power": 51,
   "target": 50,
-  "gap": -18,
-  "verdict": "weak",
-  "reason": "검 끝 950 레이저가 회전마다 화면 적 대부분 통과: 약15명×20%=3atk/회전(약1초)≈+36, 보스는 미미 → ×0.85"
+  "gap": 1,
+  "verdict": "ok",
+  "reason": "검 끝 950 레이저가 회전마다 화면 적 대부분 통과: 약15명×20%=3atk/회전(약1초)=3atk/s×20=+60, 보스는 미미 ×0.85"
  },
  {
   "id": "swordChorus",
   "name": "검들의 합창",
   "tier": "prismatic",
-  "power": 27,
+  "power": 49,
   "target": 25,
-  "gap": 2,
-  "verdict": "ok",
-  "reason": "추가 검 3자루 이상 가정: 10초마다 길이3배 225% 한 바퀴×약12명=27atk→2.7atk/s≈+32, 합체 2초 동안 추가 검 딜 손실 -5"
+  "gap": 24,
+  "verdict": "strong",
+  "reason": "추가 검 3자루 이상 가정: 10초마다 길이3배 225% 한 바퀴×약12명=27atk→2.7atk/s×20=+54, 합체 2초 동안 추가 검 딜 손실 -5"
  },
  {
   "id": "zeroGravitySpin",
@@ -193,10 +193,10 @@
   "id": "fireworkBlade",
   "name": "폭죽 칼날",
   "tier": "gold",
-  "power": 9,
+  "power": 3,
   "target": 15,
-  "gap": -6,
+  "gap": -12,
   "verdict": "weak",
-  "reason": "검 처치(약1/초)마다 4택1: 폭발 50%×2.5명=1.25atk, 출혈 0.26atk×2.5명, 평균 0.48atk→+6, 기절·둔화 +3(추정)"
+  "reason": "검 처치(처치 0.5/초×검 비중 0.35≈0.18/초)마다 4택1 평균 0.48atk→0.09atk/s×20=+2, 기절·둔화 +1(추정)"
  }
 ]

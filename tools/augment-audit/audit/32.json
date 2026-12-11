@@ -1,0 +1,202 @@
+[
+ {
+  "id": "twinCrossBlast",
+  "name": "쌍검 교차 폭발",
+  "tier": "gold",
+  "power": 10,
+  "target": 15,
+  "gap": -5,
+  "verdict": "weak",
+  "reason": "쌍검 중 두 검 연속 적중 약 4회×atk 25%×적 2명=2atk/4.6초=0.43atk/s(+8.7), 쿨감 7.5%(+1.5)"
+ },
+ {
+  "id": "turretSlam",
+  "name": "포탑 강화",
+  "tier": "silver",
+  "power": 8,
+  "target": 10,
+  "gap": -2,
+  "verdict": "ok",
+  "reason": "포탑 상시 가동: 4초마다 atk 60%×적 2명=0.3atk/s(+6), 쿨감 5%(5.3%×0.28=+1.5)"
+ },
+ {
+  "id": "turretLink",
+  "name": "포탑 연계",
+  "tier": "gold",
+  "power": 5,
+  "target": 15,
+  "gap": -10,
+  "verdict": "weak",
+  "reason": "포탑 2개 이상 가동 20% 가정(기본 최대 1개, 다른 증강 필요)×0.4atk/s×1.5명=0.12atk/s(+2.4), 쿨감 7.5%(8.1%×0.28=+2.3)"
+ },
+ {
+  "id": "turretBond",
+  "name": "기사와 포탑",
+  "tier": "gold",
+  "power": 8,
+  "target": 15,
+  "gap": -7,
+  "verdict": "weak",
+  "reason": "포탑 반경 200 안 가동 40% 가정: 내 검 +25%×0.35×0.4(+3.5), 포탑 검 +40%×0.28×0.4(+4.5)"
+ },
+ {
+  "id": "turretMarch",
+  "name": "행군 포탑",
+  "tier": "gold",
+  "power": 10,
+  "target": 15,
+  "gap": -5,
+  "verdict": "weak",
+  "reason": "포탑이 나를 따라와 적 많은 곳에서 싸움: 포탑 +35% 추정×0.28=+9.8"
+ },
+ {
+  "id": "boomerangOrbit",
+  "name": "부메랑 궤도",
+  "tier": "gold",
+  "power": 15,
+  "target": 15,
+  "gap": 0,
+  "verdict": "ok",
+  "reason": "원형 궤도로 적중 +15% 추정×사거리 +20%(+7%)×쿨감 1.081=+33%×0.46=+15"
+ },
+ {
+  "id": "boomerangMagnet",
+  "name": "부메랑 자석",
+  "tier": "silver",
+  "power": 6,
+  "target": 10,
+  "gap": -4,
+  "verdict": "weak",
+  "reason": "경험치 회수 편의 ≈경험치 +8% 추정×0.5(+4), 쿨감 5%(5.3%×0.46=+2.4)"
+ },
+ {
+  "id": "boomerangCatch",
+  "name": "부메랑 회수 가속",
+  "tier": "silver",
+  "power": 6,
+  "target": 10,
+  "gap": -4,
+  "verdict": "weak",
+  "reason": "마중 성공 50% 가정×남은 쿨 1.6초의 30%(−0.48초, 부메랑 +24%)=+12%×0.46=+5.5"
+ },
+ {
+  "id": "boomerangSplit",
+  "name": "부메랑 분열",
+  "tier": "silver",
+  "power": 12,
+  "target": 10,
+  "gap": 2,
+  "verdict": "ok",
+  "reason": "투척당 첫 적중 약 2명×파편 2개×적중 50%×atk 55%=1.1atk/2.4초=0.46atk/s(+9.3), 쿨감 5%(+2.4)"
+ },
+ {
+  "id": "crossStar",
+  "name": "십자 검흔 확장",
+  "tier": "silver",
+  "power": 11,
+  "target": 10,
+  "gap": 1,
+  "verdict": "ok",
+  "reason": "추가 선 2줄×atk 50%=1atk/기본 3.7atk(선 1.1+출혈 0.75 ×2)=+27%, 겹침 감안 +22%×쿨감 1.053=+28.5%×0.39=+11"
+ },
+ {
+  "id": "needleScatter",
+  "name": "바늘비 산탄",
+  "tier": "silver",
+  "power": 10,
+  "target": 10,
+  "gap": 0,
+  "verdict": "ok",
+  "reason": "바늘 5→7개, 넓은 부채꼴로 적중 +30% 추정×쿨감 1.053=+37%×0.26=+9.6"
+ },
+ {
+  "id": "iaidoBlink",
+  "name": "발도 순간이동",
+  "tier": "gold",
+  "power": 14,
+  "target": 15,
+  "gap": -1,
+  "verdict": "ok",
+  "reason": "발도 끝 atk 150%×반경 200 적 2.5명=3.75atk/7.4초=0.51atk/s(+10), 무적 0.4초 +1 추정, 쿨감 7.5%(8.1%×0.32=+2.6)"
+ },
+ {
+  "id": "sawTwin",
+  "name": "톱날 다중 투척",
+  "tier": "gold",
+  "power": 8,
+  "target": 15,
+  "gap": -7,
+  "verdict": "weak",
+  "reason": "톱날 2개×65%=1.3배, 15도 벌어져 겹침 감안 톱날 +25%×쿨감 1.081=+35%×0.24=+8.4"
+ },
+ {
+  "id": "wallBank",
+  "name": "검벽 반사 강화",
+  "tier": "gold",
+  "power": 3,
+  "target": 15,
+  "gap": -12,
+  "verdict": "weak",
+  "reason": "검벽당 투사체 약 3발 모아 atk 30%=0.9atk/14.8초=0.06atk/s(+1.2), 쿨감 7.5%(8.1%×0.22=+1.8)"
+ },
+ {
+  "id": "wallChase",
+  "name": "검벽 추격",
+  "tier": "silver",
+  "power": 8,
+  "target": 10,
+  "gap": -2,
+  "verdict": "ok",
+  "reason": "검벽 전진(초당 151)으로 접촉 적 증가 검벽 +30% 추정×쿨감 1.053=+37%×0.22=+8"
+ },
+ {
+  "id": "parryDash",
+  "name": "받아치기 이동",
+  "tier": "gold",
+  "power": 5,
+  "target": 15,
+  "gap": -10,
+  "verdict": "weak",
+  "reason": "받아치기(약 9.3초)마다 돌진 atk 90%×1.5명=1.35atk→0.15atk/s(+2.9), 쿨감 7.5%(8.1%×0.20=+1.6)"
+ },
+ {
+  "id": "turretLegion",
+  "name": "무한 포탑 군단",
+  "tier": "transcendent",
+  "power": 74,
+  "target": 50,
+  "gap": 24,
+  "verdict": "strong",
+  "reason": "포탑 영구·최대 4개×피해 0.7=2.8배, 따라다녀 효율 +30%→3.64배=포탑 +264%×0.28"
+ },
+ {
+  "id": "boomerangSwarm",
+  "name": "부메랑 떼",
+  "tier": "prismatic",
+  "power": 51,
+  "target": 25,
+  "gap": 26,
+  "verdict": "strong",
+  "reason": "5개×피해 0.65=3.25배, 부채꼴 겹침 감안 실효 1.9배×쿨감 1.111=+111%×0.46"
+ },
+ {
+  "id": "meteorSlam",
+  "name": "운석 내려찍기",
+  "tier": "transcendent",
+  "power": 12,
+  "target": 50,
+  "gap": -38,
+  "verdict": "weak",
+  "reason": "내려찍기(7.5초)마다 운석 6개×atk 60%×적 1.2명(넓은 범위 분산)=4.3atk→0.58atk/s(+11.5)"
+ },
+ {
+  "id": "earthSplitIaido",
+  "name": "대지 가르기 발도",
+  "tier": "transcendent",
+  "power": 35,
+  "target": 50,
+  "gap": -15,
+  "verdict": "weak",
+  "reason": "화면 끝까지 뻗어 추가 적 1.5명×atk 500%=7.5atk+불길 4명×1.5초×atk 50%=3atk→10.5atk/7.2초=1.46atk/s(+29), 쿨감 10%(11%×0.32=+3.6), 길이 전환 +2 추정"
+ }
+]

@@ -23,11 +23,11 @@
   "id": "shieldRetort",
   "name": "깨진 보호막 반격",
   "tier": "gold",
-  "power": 2,
+  "power": 4,
   "target": 15,
-  "gap": -13,
+  "gap": -11,
   "verdict": "weak",
-  "reason": "보호막 원천 필요, 15초마다 약 100%×3명=0.2타/초÷8.6=+2"
+  "reason": "보호막 원천 필요, 15초마다 약 공 100%×3명=공 0.2/초(+4)"
  },
  {
   "id": "damageSpread",
@@ -73,11 +73,11 @@
   "id": "healReflect",
   "name": "회복 반사",
   "tier": "prismatic",
-  "power": 12,
+  "power": 20,
   "target": 25,
-  "gap": -13,
+  "gap": -5,
   "verdict": "weak",
-  "reason": "회복 약 6초마다 1회 가정, 적당 상한 150%×4명→1타/초÷8.6=+12(회복 빈도 의존, 추정)"
+  "reason": "회복 약 6초마다 1회 가정, 적당 상한 공 150%×4명→공 1/초(+20)(회복 빈도 의존, 추정)"
  },
  {
   "id": "nearMiss",
@@ -133,11 +133,11 @@
   "id": "shotBurst",
   "name": "투사체 폭발",
   "tier": "silver",
-  "power": 3,
+  "power": 6,
   "target": 10,
-  "gap": -7,
+  "gap": -4,
   "verdict": "weak",
-  "reason": "투사체 지우기 초당 약 0.5회 가정×30%×2명=0.3타/초÷8.6=+3"
+  "reason": "투사체 지우기 초당 약 0.5회 가정×공 30%×2명=공 0.3/초(+6)"
  },
  {
   "id": "skillAmp",
@@ -173,11 +173,11 @@
   "id": "energyRelease",
   "name": "에너지 방출",
   "tier": "prismatic",
-  "power": 7,
+  "power": 12,
   "target": 25,
-  "gap": -18,
+  "gap": -13,
   "verdict": "weak",
-  "reason": "스킬 약 3초마다 1회→12초마다 8방향 60%×1.5명=7.2타→0.6타/초÷8.6=+7"
+  "reason": "스킬 약 3초마다 1회→12초마다 8방향 공 60%×1.5명=공 7.2→공 0.6/초(+12)"
  },
  {
   "id": "savedMana",

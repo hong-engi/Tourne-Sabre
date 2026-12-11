@@ -1,0 +1,202 @@
+[
+ {
+  "id": "comboCrossNeedle",
+  "name": "교차 바늘 사출",
+  "tier": "silver",
+  "power": 3,
+  "target": 10,
+  "gap": -7,
+  "verdict": "weak",
+  "reason": "십자참 8초 가정, 바늘 4×25%×1명=1atk→0.125atk/s(+2.5)"
+ },
+ {
+  "id": "crossNeedleBurst",
+  "name": "바늘 교차",
+  "tier": "prismatic",
+  "power": 14,
+  "target": 25,
+  "gap": -11,
+  "verdict": "weak",
+  "reason": "십자참 8초 가정(쿨감 후 7.2초), 작은 검 4×60%×1.2명=2.9atk→0.4atk/s(+8), 바늘비 보너스 +2(추정), 쿨감 10%(+11%×0.39=+4.3)"
+ },
+ {
+  "id": "comboBlinkSlam",
+  "name": "돌격 강하",
+  "tier": "gold",
+  "power": 16,
+  "target": 15,
+  "gap": 1,
+  "verdict": "ok",
+  "reason": "돌진 8초·내려찍기 8초·기본 150% 가정, 90% 내려찍기 추가=내려찍기 +60%×0.26=+15.6(증강 모두 적용)"
+ },
+ {
+  "id": "comboDecoyTurret",
+  "name": "인형 포탑 전환",
+  "tier": "gold",
+  "power": 8,
+  "target": 15,
+  "gap": -7,
+  "verdict": "weak",
+  "reason": "인형 약 15초마다 부서짐 가정, 포탑 8틱×50%×1.5명=6atk→0.4atk/s(+8)"
+ },
+ {
+  "id": "comboBoomerangSaw",
+  "name": "칼날 회오리 연계",
+  "tier": "gold",
+  "power": 8,
+  "target": 15,
+  "gap": -7,
+  "verdict": "weak",
+  "reason": "부메랑 6초·톱날과 만날 확률 50% 가정, 회오리 8틱×30%×2명=4.8atk×0.5→0.4atk/s(+8)"
+ },
+ {
+  "id": "comboIaidoSpin",
+  "name": "원형 발도 연계",
+  "tier": "gold",
+  "power": 11,
+  "target": 15,
+  "gap": -4,
+  "verdict": "weak",
+  "reason": "돌진 끝 사방 발도 150%×3명=4.5atk/8초=0.56atk/s(+11)"
+ },
+ {
+  "id": "frostMail",
+  "name": "서리 갑주",
+  "tier": "gold",
+  "power": 4,
+  "target": 15,
+  "gap": -11,
+  "verdict": "weak",
+  "reason": "14초마다 3초 보호막 6% +2(추정), 주변 둔화 35% 3초 생존 +2(추정)"
+ },
+ {
+  "id": "bloodSeal",
+  "name": "혈인",
+  "tier": "gold",
+  "power": 6,
+  "target": 15,
+  "gap": -9,
+  "verdict": "weak",
+  "reason": "8초마다 3명 표식(적중 1회 소모 가정, 80%)×60%=1.44atk→0.18atk/s(+3.6), 2% 회복 +2(추정)"
+ },
+ {
+  "id": "sheath",
+  "name": "검집의 여유",
+  "tier": "silver",
+  "power": 3,
+  "target": 10,
+  "gap": -7,
+  "verdict": "weak",
+  "reason": "9초 중 2초 스킬 봉인→스킬 약 -5%×0.55(-2.8), 7초 보호막 10% 거의 상시=최대 체력 +10%×0.5(+5), 기타 +1(추정)"
+ },
+ {
+  "id": "toughen",
+  "name": "아픈 만큼 단단하게",
+  "tier": "silver",
+  "power": 8,
+  "target": 10,
+  "gap": -2,
+  "verdict": "ok",
+  "reason": "피격 후 2초 방어 30%, 5초마다·받는 피해 45% 적용 가정→-13.5%×0.6=+8"
+ },
+ {
+  "id": "kindling",
+  "name": "마른 장작",
+  "tier": "silver",
+  "power": 3,
+  "target": 10,
+  "gap": -7,
+  "verdict": "weak",
+  "reason": "같은 적 4타 발동 약 0.5회/초×화상 30%=0.15atk/s(+3)"
+ },
+ {
+  "id": "frostlet",
+  "name": "작은 서리",
+  "tier": "silver",
+  "power": 1,
+  "target": 10,
+  "gap": -9,
+  "verdict": "weak",
+  "reason": "2초마다 0.8초 둔화 20%, 생존 +1(추정)"
+ },
+ {
+  "id": "tidy",
+  "name": "빠른 수습",
+  "tier": "silver",
+  "power": 4,
+  "target": 10,
+  "gap": -6,
+  "verdict": "weak",
+  "reason": "재생 평균 0.3%/초 가정≈받는 피해 -6%×0.6=+3.6"
+ },
+ {
+  "id": "balance",
+  "name": "무게 중심",
+  "tier": "silver",
+  "power": 2,
+  "target": 10,
+  "gap": -8,
+  "verdict": "weak",
+  "reason": "밀치기 후 다음 검 적중 20%, 약 0.5회/초=0.1atk/s(+2)"
+ },
+ {
+  "id": "heatLeft",
+  "name": "남겨진 열기",
+  "tier": "gold",
+  "power": 3,
+  "target": 15,
+  "gap": -12,
+  "verdict": "weak",
+  "reason": "돌진 스킬 8초마다 가정, 50%×2명=1atk→0.125atk/s(+2.5)"
+ },
+ {
+  "id": "scarCollector",
+  "name": "상처 수집가",
+  "tier": "silver",
+  "power": 2,
+  "target": 10,
+  "gap": -8,
+  "verdict": "weak",
+  "reason": "지속 피해 원천 필요, 처치 0.5명/초×40%×1%=0.2%/초≈받는 피해 -4%×0.6=+2.4"
+ },
+ {
+  "id": "fillGap",
+  "name": "빈틈 채우기",
+  "tier": "gold",
+  "power": 2,
+  "target": 15,
+  "gap": -13,
+  "verdict": "weak",
+  "reason": "스킬 2개 약 10초마다 보호막 4% 3초, 최대 체력 약 +4% 상당×0.5=+2(추정)"
+ },
+ {
+  "id": "tipWatch",
+  "name": "끝을 보는 자",
+  "tier": "gold",
+  "power": 8,
+  "target": 15,
+  "gap": -7,
+  "verdict": "weak",
+  "reason": "칼끝 5타 약 5초, 스킬 시전 80%가 1.18배→스킬 +14%×0.55=+7.9"
+ },
+ {
+  "id": "escape",
+  "name": "피할 자리",
+  "tier": "gold",
+  "power": 3,
+  "target": 15,
+  "gap": -12,
+  "verdict": "weak",
+  "reason": "체력 35%↓ 20초마다 밀치기·둔화 70% 1초, 생존 +3(추정)"
+ },
+ {
+  "id": "turnEconomy",
+  "name": "회전의 경제",
+  "tier": "gold",
+  "power": 4,
+  "target": 15,
+  "gap": -11,
+  "verdict": "weak",
+  "reason": "5명 동시 적중 30% 초 가정→초당 0.15초 쿨 단축, 스킬 2개 회복 +7.5%×0.55=+4"
+ }
+]

@@ -3,21 +3,21 @@
   "id": "runawayTrain",
   "name": "폭주 기관차",
   "tier": "prismatic",
-  "power": 8,
+  "power": 11,
   "target": 25,
-  "gap": -17,
+  "gap": -14,
   "verdict": "weak",
-  "reason": "직선 2초 이상 달리기 가동률 약20%: 앞 방패 100%×약2명/초×0.2=0.4atk/s≈+5, 길 뚫기 안전 +3(추정)"
+  "reason": "직선 2초 이상 달리기 가동률 약20%: 앞 방패 100%×약2명/초×0.2=0.4atk/s×20=+8, 길 뚫기 안전 +3(추정)"
  },
  {
   "id": "sonicBlast",
   "name": "음파 공격",
   "tier": "transcendent",
-  "power": 29,
+  "power": 45,
   "target": 50,
-  "gap": -21,
-  "verdict": "weak",
-  "reason": "스킬·주문 시전 약0.5회/초×115%×반경240 약5명, 과잉 30%→2atk/s≈+24, 2초 50% 둔화 +5(추정)"
+  "gap": -5,
+  "verdict": "ok",
+  "reason": "스킬·주문 시전 약0.5회/초×115%×반경240 약5명, 과잉 30%→2atk/s×20=+40, 2초 50% 둔화 +5(추정)"
  },
  {
   "id": "mysteryBoxAddict",
@@ -33,11 +33,11 @@
   "id": "elementalist",
   "name": "원소 술사",
   "tier": "prismatic",
-  "power": 15,
+  "power": 23,
   "target": 25,
-  "gap": -10,
-  "verdict": "weak",
-  "reason": "5초마다 100%×약5명+원소 평균 추가(화상·방전) 약1.3atk=6.3atk, 과잉 20%→1.0atk/s≈+12, 속박·밀쳐내기 +3(추정)"
+  "gap": -2,
+  "verdict": "ok",
+  "reason": "5초마다 100%×약5명+원소 평균 추가(화상·방전) 약1.3atk=6.3atk, 과잉 20%→1.0atk/s×20=+20, 속박·밀쳐내기 +3(추정)"
  },
  {
   "id": "extraOfferSlots",
@@ -73,11 +73,11 @@
   "id": "spaceSlash",
   "name": "공간 절단",
   "tier": "prismatic",
-  "power": 13,
+  "power": 21,
   "target": 25,
-  "gap": -12,
+  "gap": -4,
   "verdict": "weak",
-  "reason": "기본 검 적중 약2.8회/초×15%=0.42회/초 균열 125%×약2명≈1.05atk/s≈+13"
+  "reason": "기본 검 적중 약2.8회/초×15%=0.42회/초 균열 125%×약2명≈1.05atk/s×20=+21"
  },
  {
   "id": "speedSwitch",
@@ -103,21 +103,21 @@
   "id": "critLotto",
   "name": "치명타 로또",
   "tier": "transcendent",
-  "power": 50,
+  "power": 65,
   "target": 50,
-  "gap": 0,
-  "verdict": "ok",
-  "reason": "다른 치명 5% 가정→치명 15%·치명 피해 5배: (1+0.15×4)/(1+0.05×1)=1.52배, 초과 1%당 +0.5% 소폭 +2; 다른 치명 없으면 +40"
+  "gap": 15,
+  "verdict": "strong",
+  "reason": "다른 치명 10% 가정→치명 20%·치명 피해 5배(초과 10%p로 5.05배): (1+0.2×4.05)/(1+0.1)=1.65배=+65; 다른 치명 없으면 +40"
  },
  {
   "id": "deathAuction",
   "name": "죽음의 경매",
   "tier": "transcendent",
-  "power": 40,
+  "power": 30,
   "target": 50,
-  "gap": -10,
-  "verdict": "ok",
-  "reason": "웨이브는 처치 약2/초라 6명을 3초 안에 채워 받는 피해 대부분 소멸, 보스전은 못 채워 그대로 → 받는 피해 약-67%×0.6=+40"
+  "gap": -20,
+  "verdict": "weak",
+  "reason": "웨이브 처치 약0.67/초(평균 0.5/초에서 보스전 제외)라 10초 6명 약70% 성공, 보스전은 실패 → 받는 피해 약-50%×0.6=+30"
  },
  {
   "id": "delayStamp",
@@ -133,51 +133,51 @@
   "id": "mirrorGuard",
   "name": "거울 방패",
   "tier": "gold",
-  "power": 15,
+  "power": 19,
   "target": 15,
-  "gap": 0,
-  "verdict": "ok",
-  "reason": "조각 3개·4초마다 1개(최대 약0.25개/초 지속)로 투사체 피해 약-15%×0.6=+9(추정), 반사 60%×순간 다수 막음 ≈0.5atk/s=+6"
+  "gap": 4,
+  "verdict": "strong",
+  "reason": "조각 3개·4초마다 1개(최대 약0.25개/초 지속)로 투사체 피해 약-15%×0.6=+9(추정), 반사 60%×순간 다수 막음 ≈0.5atk/s×20=+10"
  },
  {
   "id": "concaveMirror",
   "name": "오목 거울",
   "tier": "prismatic",
-  "power": 13,
+  "power": 17,
   "target": 25,
-  "gap": -12,
+  "gap": -8,
   "verdict": "weak",
-  "reason": "거울 방패 대비 증가분: 조각 5개·2.5초마다로 막는 양 +60%(+6, 추정), 반사 피해 60%→200%로 약+0.55atk/s=+7"
+  "reason": "거울 방패 대비 증가분: 조각 5개·2.5초마다로 막는 양 +60%(+6, 추정), 반사 피해 60%→200%로 약+0.55atk/s×20=+11"
  },
  {
   "id": "dimShield",
   "name": "차원 방패",
   "tier": "prismatic",
-  "power": 12,
+  "power": 16,
   "target": 25,
-  "gap": -13,
+  "gap": -9,
   "verdict": "weak",
-  "reason": "8초 중 2.5초(31%) 투사체 최대 5개 막기 -10%×0.6=+6(추정), 막은 투사체 약3개×100%×1.3명/8초≈0.5atk/s=+6"
+  "reason": "8초 중 2.5초(31%) 투사체 최대 5개 막기 -10%×0.6=+6(추정), 막은 투사체 약3개×100%×1.3명/8초≈0.5atk/s×20=+10"
  },
  {
   "id": "dogWalk",
   "name": "강아지 산책",
   "tier": "gold",
-  "power": 8,
+  "power": 10,
   "target": 15,
-  "gap": -7,
+  "gap": -5,
   "verdict": "weak",
-  "reason": "2.5초마다 50%×약1.5명=0.3atk/s≈+4, 1초 속박 +2(추정), 먼 경험치 회수 약+5% 경험치×0.5=+2"
+  "reason": "2.5초마다 50%×약1.5명=0.3atk/s×20=+6, 1초 속박 +2(추정), 먼 경험치 회수 약+5% 경험치×0.5=+2"
  },
  {
   "id": "bowlingBall",
   "name": "볼링공 변신",
   "tier": "transcendent",
-  "power": 19,
+  "power": 29,
   "target": 50,
-  "gap": -31,
+  "gap": -21,
   "verdict": "weak",
-  "reason": "12초마다 3초 쇠공: 충돌 약4회/초×125%=15atk→1.25atk/s≈+15, 3초 기절 다수 +6(추정), 변신 중 검 공백 -2"
+  "reason": "12초마다 3초 쇠공: 충돌 약4회/초×125%=15atk→1.25atk/s×20=+25, 3초 기절 다수 +6(추정), 변신 중 검 공백 -2"
  },
  {
   "id": "vendingMachine",
@@ -193,10 +193,10 @@
   "id": "ghostFleet",
   "name": "유령 선단",
   "tier": "prismatic",
-  "power": 13,
+  "power": 21,
   "target": 25,
-  "gap": -12,
+  "gap": -4,
   "verdict": "weak",
-  "reason": "15초마다 화면 가로 3줄(폭 약330) 250%×약7명=17.5atk→1.17atk/s≈+14, 보스엔 미미 ×0.9"
+  "reason": "15초마다 화면 가로 3줄(폭 약330) 250%×약7명=17.5atk→1.17atk/s×20=+23, 보스엔 미미 ×0.9"
  }
 ]

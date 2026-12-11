@@ -1,0 +1,202 @@
+[
+ {
+  "id": "healKillRefund",
+  "name": "생기 회수",
+  "tier": "silver",
+  "power": 3,
+  "target": 10,
+  "gap": -7,
+  "verdict": "weak",
+  "reason": "처치 0.5/s·1초 제한→초당 약 0.27초 반환+쿨감 5%: 대기 25→18.7초(회복 +34%×20%=+6.8%×0.5=+3.4)"
+ },
+ {
+  "id": "exhaustShatterCd",
+  "name": "탈진 회수",
+  "tier": "silver",
+  "power": 1,
+  "target": 10,
+  "gap": -9,
+  "verdict": "weak",
+  "reason": "탈진 6초 중 걸린 적 처치 약 2명·보스 적중 포함 약 1.2초 반환+쿨감: 대기 20→17.8초(+12%×0.10=+1.2)"
+ },
+ {
+  "id": "exhaustDrainTouch",
+  "name": "기력 흡수",
+  "tier": "silver",
+  "power": 4,
+  "target": 10,
+  "gap": -6,
+  "verdict": "weak",
+  "reason": "탈진 6/19초 동안 초당 체력 1%=주기당 6%(25초 환산 7.9%×0.5=+4), 쿨(+0.5)"
+ },
+ {
+  "id": "reverseLacerate",
+  "name": "역회전 열상",
+  "tier": "gold",
+  "power": 18,
+  "target": 15,
+  "gap": 3,
+  "verdict": "ok",
+  "reason": "역회전 2.8초마다 3명에 출혈 공 30%/s 갱신=0.9atk/s, 과잉·처치 40% 감안 0.54atk/s(+11), 출혈 적 70%에 1.35배(+24.5%×0.23=+5.6), 쿨 7.5%(+1.9)"
+ },
+ {
+  "id": "reverseDualEdge",
+  "name": "양날 역회전",
+  "tier": "gold",
+  "power": 14,
+  "target": 15,
+  "gap": -1,
+  "verdict": "ok",
+  "reason": "반대편 환영 검 atk 85%=역회전(1.5배) 피해의 약 57%, 겹침 감안 +50%×0.23(+11.5), 쿨 7.5%(8.1%×0.23=+1.9)"
+ },
+ {
+  "id": "giantCritWave",
+  "name": "거검 일도",
+  "tier": "gold",
+  "power": 21,
+  "target": 15,
+  "gap": 6,
+  "verdict": "strong",
+  "reason": "거대 검 가동 0.6: 치명 +15%×0.6(+9), 치명 약 0.5회/s×atk 85%×2명=0.85atk/s×0.6=0.51atk/s(+10), 쿨(8.1%×0.29=+2.3)"
+ },
+ {
+  "id": "giantVitality",
+  "name": "거인의 활력",
+  "tier": "gold",
+  "power": 8,
+  "target": 15,
+  "gap": -7,
+  "verdict": "weak",
+  "reason": "거대 검 중 처치 약 3회: 평균 길이 +6%→검 +4.2%×(0.29+0.21)(+2.1), 10초마다 체력 3%(25초 환산 7.5%×0.5=+3.7), 쿨(+2.3)"
+ },
+ {
+  "id": "accelOverheat",
+  "name": "과열 회전",
+  "tier": "gold",
+  "power": 21,
+  "target": 15,
+  "gap": 6,
+  "verdict": "strong",
+  "reason": "가속 가동 0.6, 2바퀴/s 가정: 1.5초마다 고리 atk 65%×3명, 과잉 20%=0.62atk/s(+12.5), 화상 25%/s×3명×0.65, 과잉 40%=0.29atk/s(+5.9), 쿨(8.1%×0.31=+2.5)"
+ },
+ {
+  "id": "accelCentrifugalReach",
+  "name": "원심 연장",
+  "tier": "gold",
+  "power": 19,
+  "target": 15,
+  "gap": 4,
+  "verdict": "strong",
+  "reason": "가속 중 길이 +20%(검 +14%)×바깥 적중 60%×25%(+15%)=검 +31%×(0.31+0.35×0.6)(+16.3), 쿨(+2.5)"
+ },
+ {
+  "id": "igniteScorchCrit",
+  "name": "작열 치명",
+  "tier": "gold",
+  "power": 11,
+  "target": 15,
+  "gap": -4,
+  "verdict": "weak",
+  "reason": "점화 7/18.5초=0.38: 치명 +15%×0.38(+5.7), 불타는 적 치명 피해 +35%×15%×0.38×0.8(+1.6), 화상 연장으로 점화 +30%×0.10(+3), 쿨(+0.8)"
+ },
+ {
+  "id": "igniteFlameWave",
+  "name": "화염 검기",
+  "tier": "gold",
+  "power": 16,
+  "target": 15,
+  "gap": 1,
+  "verdict": "ok",
+  "reason": "점화 가동 0.38: 1바퀴(1초)마다 검기 atk 75%×2명+추가 화상 0.5atk/s=2atk/s×0.38=0.76atk/s(+15), 쿨(+0.8)"
+ },
+ {
+  "id": "igniteStackingBurn",
+  "name": "겹치는 불길",
+  "tier": "gold",
+  "power": 12,
+  "target": 15,
+  "gap": -3,
+  "verdict": "weak",
+  "reason": "화상 3중첩으로 점화 피해 약 2배(과잉 감안 +100%×0.10=+10), 3중첩 둔화 30% +1.5 추정, 쿨(+0.8)"
+ },
+ {
+  "id": "igniteCauterize",
+  "name": "화염 정화",
+  "tier": "gold",
+  "power": 9,
+  "target": 15,
+  "gap": -6,
+  "verdict": "weak",
+  "reason": "점화 가동 0.38: 투사체 몫 30%×차단 50%=받는 피해 -5.7%×0.6(+3.4), 초당 체력 1%×7초(25초 환산 9.5%×0.5=+4.7), 쿨(+0.8)"
+ },
+ {
+  "id": "ghostCritAmbush",
+  "name": "유령 습격",
+  "tier": "gold",
+  "power": 11,
+  "target": 15,
+  "gap": -4,
+  "verdict": "weak",
+  "reason": "유체화 6/18.5초=0.32: 치명 +15%×0.32(+4.9), 통과 적 6명 확정 치명 2.3배(검 1타 0.6atk 가정 +0.78atk×6/18.5초=0.25atk/s, +5), 쿨(+0.8)"
+ },
+ {
+  "id": "ghostPhaseDodge",
+  "name": "반투명 회피",
+  "tier": "gold",
+  "power": 8,
+  "target": 15,
+  "gap": -7,
+  "verdict": "weak",
+  "reason": "유체화 가동 0.32: 투사체 피해 몫 30% 면역=받는 피해 -9.6%×0.6(+5.8), 평균 검 +16%×0.35×0.32(+1.8), 쿨(+0.8)"
+ },
+ {
+  "id": "ghostSoulSiphon",
+  "name": "영혼 흡수",
+  "tier": "gold",
+  "power": 8,
+  "target": 15,
+  "gap": -7,
+  "verdict": "weak",
+  "reason": "유체화당 통과 6명×atk 45%=2.7atk/18.5초=0.15atk/s(+2.9), 주기당 체력 6%(25초 환산 8%×0.5=+4), 쿨(+0.8)"
+ },
+ {
+  "id": "ghostPhantomClone",
+  "name": "잔영 유체",
+  "tier": "gold",
+  "power": 6,
+  "target": 15,
+  "gap": -9,
+  "verdict": "weak",
+  "reason": "분신 2명×3초×검 70%(기본 검 1.6atk/s 기준 1.1atk/s)=6.7atk/18.5초, 적 이탈 감안 ×0.7=0.25atk/s(+5), 쿨(+0.8)"
+ },
+ {
+  "id": "ghostSlipstream",
+  "name": "유체화 순풍",
+  "tier": "gold",
+  "power": 12,
+  "target": 15,
+  "gap": -3,
+  "verdict": "weak",
+  "reason": "유체화 6+1.8초/18.5초=0.42 동안 다른 스킬 쿨 회복 1.4배→스킬 +17%×0.55(+9.2), 유체화 지속 +30%×가치 0.10×0.5(+1.5) 추정, 쿨(+0.8)"
+ },
+ {
+  "id": "healRadiantNova",
+  "name": "치유의 빛줄기",
+  "tier": "gold",
+  "power": 14,
+  "target": 15,
+  "gap": -1,
+  "verdict": "ok",
+  "reason": "회복 5틱×atk 75%×4명=15atk/23초=0.65atk/s, 과잉 20% 감안(+10.4), 맞은 적 주는 피해 -20% 가동 0.35×0.6=-4%×0.6(+2.5), 쿨 7.5%(+0.8)"
+ },
+ {
+  "id": "healCritBlessing",
+  "name": "활력의 급소",
+  "tier": "gold",
+  "power": 12,
+  "target": 15,
+  "gap": -3,
+  "verdict": "weak",
+  "reason": "회복 7.4/23초=0.32: 치명 15%×2.3배=피해 +19.5%×0.32(+6.2), 지속 +2.4초=회복 +9.6%×0.5(+4.8), 쿨(+0.8)"
+ }
+]
