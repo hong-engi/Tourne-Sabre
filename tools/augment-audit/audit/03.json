@@ -1,0 +1,22 @@
+[
+{"id":"untouchable","name":"불가침","tier":"gold","power":30,"target":15,"gap":15,"verdict":"strong","reason":"접촉 피해 무효(돌진·투사체 제외), 받는 피해의 약 50% 차단 추정 → 50×0.6=30"},
+{"id":"turretTwin","name":"포병대","tier":"silver","power":19,"target":10,"gap":9,"verdict":"strong","reason":"기본 지속 8초 가정 시 +3초=+37%, 포탑 2개 겹침 +10%, 쿨감 5%(+5%) → 포탑 +52%×0.35≈19"},
+{"id":"aftershock","name":"여진","tier":"silver","power":26,"target":10,"gap":16,"verdict":"strong","reason":"내려찍기 150% 가정, 여진 75%×2=+100%에 적중률 70% → +70%, 쿨감 5%(+5%) → 75×0.35≈26"},
+{"id":"wildfire","name":"들불","tier":"silver","power":12,"target":10,"gap":2,"verdict":"ok","reason":"처치 시 2명 전이로 점화 피해 +30% 추정, 쿨감 5%(+5%) → 35×0.35≈12"},
+{"id":"frenzy","name":"칼춤","tier":"silver","power":17,"target":10,"gap":7,"verdict":"strong","reason":"쌍검 중 초당 처치 0.6 가정 → 지속 ×1/(1-0.3)=+43%, 쿨감 5%(+5%) → 48×0.35≈17"},
+{"id":"firstBeat","name":"첫 박자","tier":"silver","power":4,"target":10,"gap":-6,"verdict":"weak","reason":"8초 중 2초(가동률 25%) 검 1.5배 → 검 +12.5%×0.3≈4, 길이 증가는 미미"},
+{"id":"scent","name":"경험의 향기","tier":"silver","power":14,"target":10,"gap":4,"verdict":"strong","reason":"경험치 +25%×0.5=12.5, 흡수 거리 3배로 수집 효율 +1~2 추정"},
+{"id":"critEdge","name":"치명 검식","tier":"silver","power":3,"target":10,"gap":-7,"verdict":"weak","reason":"검 치명 +10%p → 검 +10%×0.3=3"},
+{"id":"keenEye","name":"날카로운 눈","tier":"silver","power":5,"target":10,"gap":-5,"verdict":"weak","reason":"전체 치명 +5%p → 전체 +5%"},
+{"id":"heavyCrit","name":"급소 가격","tier":"silver","power":2,"target":10,"gap":-8,"verdict":"weak","reason":"검 치명 5%×피해 2.13배 → 검 +5.7%×0.3≈2, 기본 치명 0%라 치피 증가 효과 미미"},
+{"id":"critTip","name":"칼끝 급소","tier":"silver","power":5,"target":10,"gap":-5,"verdict":"weak","reason":"검 치명 +10%p, 칼끝 적중 40% 가정 시 +6%p 추가 → 검 +16%×0.3≈5"},
+{"id":"critThrust","name":"정밀 찌르기","tier":"gold","power":65,"target":15,"gap":50,"verdict":"strong","reason":"확정 치명 ×2, 쿨감 30% ×1.43 → 찌르기 ×2.86(+186%)×0.35≈65"},
+{"id":"breather","name":"숨 고르기","tier":"silver","power":5,"target":10,"gap":-5,"verdict":"weak","reason":"체력 재생 3배, 기본 재생이 작아 받는 피해 ~8% 감소 상당 추정 → 8×0.6≈5"},
+{"id":"turretCommand","name":"분신 지휘","tier":"prismatic","power":19,"target":25,"gap":-6,"verdict":"weak","reason":"포탑이 다른 스킬(35%)과 추가 검(검의 1/3=10%)을 60%로 복사 → 27%, 포탑 가동률 70% 가정 → ≈19"},
+{"id":"tempest","name":"태풍","tier":"prismatic","power":23,"target":25,"gap":-2,"verdict":"ok","reason":"지속 -1초(5초 가정 -20%)·쿨감 15%(+18%)로 가동 -6%, 끌어당김 +30% 추정 → +24%×0.35≈8, 가동률 25% 무적 → 25×0.6=15"},
+{"id":"quake","name":"지각 붕괴","tier":"gold","power":16,"target":15,"gap":1,"verdict":"ok","reason":"칼끝 적중 40%×30%×적 3명 → 거대 검 +36%, 쿨감 10%(+11%) → 47×0.35≈16"},
+{"id":"colossus","name":"거상","tier":"gold","power":30,"target":15,"gap":15,"verdict":"strong","reason":"최대 체력 +50%×0.5=25, 검 길이 +15%로 검 +15%×0.3≈4.5"},
+{"id":"glassCannon","name":"유리 대포","tier":"gold","power":10,"target":15,"gap":-5,"verdict":"weak","reason":"모든 피해 +25, 체력 상한 70%(최대 체력 -30%×0.5=-15) → 10"},
+{"id":"berserk","name":"광전사","tier":"gold","power":16,"target":15,"gap":1,"verdict":"ok","reason":"가동률 추정 30~60% 25%·15~30% 7%·15%↓ 3% → 0.25×25+0.07×75+0.03×150≈16"},
+{"id":"mirrorDash","name":"분신 돌진","tier":"gold","power":10,"target":15,"gap":-5,"verdict":"weak","reason":"쿨 6초 가정, 분신 2초(33%)×80%×적중 0.7 → 검 +19%×0.3≈6, 쿨감 10%(+11%)×0.35≈4"}
+]
