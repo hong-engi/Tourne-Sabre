@@ -39,6 +39,7 @@ import {SWORDSAINT_SKIN, swordSkinArt} from './swordSkinArt';
 import VersionHistory from './VersionHistory';
 import PixelCloseIcon from './PixelCloseIcon';
 import {dotHealthBands} from './debuffFx';
+import {ENEMY_NAMES} from './enemyNames';
 const {offerCount,xpForLevel}=require('./gameRules');
 const {compileMeta,isDifficultyUnlocked}=require('./metaTree');
 const {getWallet, getMetaState, subscribeMeta} = require('./metaStore');
@@ -48,6 +49,29 @@ function formatRunShards(run) {
   if (!wallet) return '';
   const parts = RUN_CURRENCY_LABELS.filter(([key]) => wallet[key] > 0).map(([key, label]) => `${label} +${wallet[key]}`);
   return parts.length ? ` | ${parts.join(' · ')}` : '';
+}
+// 피해 원인 키는 '적종류:공격' 꼴이다. 적 이름으로 묶고 모르는 원인은 기타로 둔다.
+function damageSourceName(key) { return ENEMY_NAMES[String(key).split(':')[0]] || '기타'; }
+export function runRecap(run) {
+  const recap = run && run.recap;
+  if (!recap) return null;
+  const byName = {};
+  let total = 0;
+  Object.keys(recap.takenBySource || {}).forEach(key => {
+    const amount = Number(recap.takenBySource[key]) || 0;
+    if (amount <= 0) return;
+    const name = damageSourceName(key);
+    byName[name] = (byName[name] || 0) + amount;
+    total += amount;
+  });
+  const top = Object.keys(byName).sort((a, b) => byName[b] - byName[a]).slice(0, 3)
+    .map(name => `${name} ${Math.round(byName[name] / total * 100)}%`);
+  const death = !run.quit && recap.deathSource ? damageSourceName(recap.deathSource) : null;
+  if (!top.length && !death) return null;
+  const parts = [];
+  if (death) parts.push(`쓰러뜨린 적: ${death}`);
+  if (top.length) parts.push(`받은 피해: ${top.join(' · ')}`);
+  return parts.join(' | ');
 }
 const LOW_SPEC_KEY = 'tourne-sabre-low-spec-mode';
 const CURRENCY_DISPLAY_MS = 1500;
@@ -784,6 +808,7 @@ export default function App({dpsPractice = false}) {
           {lastRun.revives > 0 && ` | 부활 ${lastRun.revives}회`}
           {formatRunShards(lastRun)}
         </p>}
+        {showResults && runRecap(lastRun) && <p className="run-summary run-recap">{runRecap(lastRun)}</p>}
         {guestScoreDifficulty && account.canSignIn && <div className="run-score-save">
           <span>다른 기기에서도 최고 점수를 확인하세요.</span>
           <button type="button" className="mode-switch-btn" aria-haspopup="dialog"

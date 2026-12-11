@@ -389,7 +389,7 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
       const scoreEligible = !localUnlockMode && !fallen.tutorial && !fallen.dps && fallen.mode !== 'pvp';
       const scene = deathScene = {
         quit,
-        resultReady: !fallen.dps,
+        resultReady: false,
         fallen: {...fallen, pos: {x: fallen.pos.x, y: fallen.pos.y}},
         startedAt: time,
         result: {
@@ -420,7 +420,8 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
       } else {
         removal.then(res => {
           if (res && res.runWallet) scene.result.runWallet = res.runWallet;
-        }).catch(() => {});
+          if (res && res.recap) scene.result.recap = res.recap;
+        }).catch(() => {}).finally(() => { scene.resultReady = true; });
       }
       onStatus(null, socket.connected, socket.error);
     };

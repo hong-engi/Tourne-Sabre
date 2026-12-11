@@ -211,7 +211,12 @@ function attachGameplay(io, { reconnectGraceMs = RECONNECT_GRACE_MS, allowDpsPra
         socket.emit('currencies:earn', { ...salvaged, salvaged: true });
       }
       // 결과 화면에 이번 판에서 얻은 재화(줍지 못한 것 회수분 포함)를 보여 준다.
-      if (!p?.dps && p) result = { runWallet: { ...(p.runWallet || { shards: 0, seals: 0, essences: 0 }) } };
+      if (!p?.dps && p) {
+        result = {
+          runWallet: { ...(p.runWallet || { shards: 0, seals: 0, essences: 0 }) },
+          recap: { takenBySource: { ...(p.runTakenBySource || {}) }, deathSource: p.runDeathSource || null },
+        };
+      }
       playLog.end(id, payload && payload.reason === 'quit' ? 'quit' : 'kill');
       runtime.removePveArena(id);
       playerdb.removeSync(id);

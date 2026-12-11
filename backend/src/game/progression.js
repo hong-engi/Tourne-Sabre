@@ -120,6 +120,14 @@ function damageSync(id, amount, now = Date.now(), brinkUntil = 0, source = '') {
     reviveUsed: !!p.reviveUsed,
   };
   Object.assign(p, change);
+  // 판 끝 결과 화면용: 받은 피해를 원인별로 모으고 마지막으로 쓰러뜨린 원인을 남긴다.
+  const lost = Math.max(0, before.hp - p.hp);
+  if (lost > 0 && !p.tutorial) {
+    const key = String(source || 'unknown');
+    p.runTakenBySource = p.runTakenBySource || {};
+    p.runTakenBySource[key] = (p.runTakenBySource[key] || 0) + lost;
+    if (p.hp <= 0) p.runDeathSource = key;
+  }
   if (p.hp < before.hp && !(source && String(source).endsWith(':bleed'))) {
     p.impactHurtSeq = (p.impactHurtSeq || 0) + 1;
   }
