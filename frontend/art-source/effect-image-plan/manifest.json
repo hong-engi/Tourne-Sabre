@@ -67591,5 +67591,196 @@
     ],
     "prompt": "prompts/911-spore-shepherd-walk.txt",
     "status": "원본 수령"
+  },
+  {
+    "id": "920-field-treasure-cart",
+    "name": "필드 이벤트 · 보물수레 굴러가기",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      64,
+      48
+    ],
+    "frames": 4,
+    "columns": 4,
+    "rows": 1,
+    "mode": "loop",
+    "duration_ms": 480,
+    "sheet_size": [
+      256,
+      48
+    ],
+    "source_request_size": [
+      2048,
+      384
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/drawEffects.js · drawFieldEvent",
+      "backend/src/game/enemySpawning.js · FIELD_FX"
+    ],
+    "frames_description": [
+      "바퀴살이 +자 모양. 수레 몸통이 기준 높이. 맨 위 금화 하나가 제자리.",
+      "바퀴살이 45도 돌아 X자 모양. 몸통이 1px 올라감. 맨 위 금화 하나가 1px 튀어 오름.",
+      "바퀴살이 다시 +자 모양(1번과 같은 각도지만 바퀴 테의 금속 이음매 위치가 반 바퀴 돌아 있음). 몸통이 기준 높이. 튀었던 금화가 내려앉음.",
+      "바퀴살이 X자 모양. 몸통이 1px 올라감. 짐칸 반대쪽 금화 하나가 1px 튀어 오름. 1번으로 자연스럽게 이어짐."
+    ],
+    "reason": "필드 이벤트 개편(2026-12-11): 성흔에서 해금하는 필드 이벤트가 스프라이트 없이 원과 글자로만 그려져 대충이라는 피드백을 받아, 지금은 코드로 그린 임시 픽셀을 쓰고 있습니다. 실제 스프라이트로 바꾸기 위한 원본 요청입니다.",
+    "attachments": [
+      {
+        "path": "attachments/ref-32-gambler-chest-8x.png",
+        "label": "기존 황금 상자 (원본 그대로)",
+        "description": "기존 32 황금 상자 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 금화·금속 테·나무의 색과 외곽선 굵기, 명암 단계를 이 그림에 맞춥니다. 상자 모양 자체를 수레에 그대로 붙이지는 않습니다."
+      },
+      {
+        "path": "attachments/ref-knight-8x.png",
+        "label": "플레이어 기사 (크기 비교)",
+        "description": "플레이어 기사 스프라이트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 크기 비교와 화풍 기준으로만 쓰고 수레에 넣지 않습니다. 수레는 기사보다 가로로 두 배쯤 큽니다."
+      }
+    ],
+    "prompt": "prompts/920-field-treasure-cart.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "921-field-rift-crack",
+    "name": "필드 이벤트 · 무쌍 러시 균열 조각",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      64,
+      32
+    ],
+    "frames": 4,
+    "columns": 4,
+    "rows": 1,
+    "mode": "variants",
+    "duration_ms": 0,
+    "sheet_size": [
+      256,
+      32
+    ],
+    "source_request_size": [
+      2048,
+      256
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/drawEffects.js · drawFieldEvent",
+      "backend/src/game/enemySpawning.js · FIELD_FX"
+    ],
+    "frames_description": [
+      "가늘고 곧은 균열. 가지 1개, 돌 조각 2개.",
+      "지그재그로 꺾이는 균열. 가운데가 가장 넓게 벌어짐, 돌 조각 3개.",
+      "가운데서 두 갈래로 갈라졌다가 다시 만나는 균열. 돌 조각 2개.",
+      "짧고 깊게 벌어진 균열. 보라 빛줄기가 가장 밝고, 작은 돌 조각 4개가 튀어 있음."
+    ],
+    "reason": "필드 이벤트 개편(2026-12-11): 성흔에서 해금하는 필드 이벤트가 스프라이트 없이 원과 글자로만 그려져 대충이라는 피드백을 받아, 지금은 코드로 그린 임시 픽셀을 쓰고 있습니다. 실제 스프라이트로 바꾸기 위한 원본 요청입니다.",
+    "attachments": [
+      {
+        "path": "attachments/ref-08-gatekeeper-crack-8x.png",
+        "label": "기존 수문장 균열 (원본 그대로)",
+        "description": "기존 08 수문장 지면 균열 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 갈라진 선의 굵기, 튀어 오른 돌 조각 크기, 외곽선 방식을 이 그림에 맞춥니다. 색은 파랑이 아니라 아래 [디자인]의 보라·검정으로 바꿉니다."
+      }
+    ],
+    "prompt": "prompts/921-field-rift-crack.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "922-field-blood-altar",
+    "name": "필드 이벤트 · 피의 제단 맥동",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      48,
+      48
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 900,
+    "sheet_size": [
+      96,
+      96
+    ],
+    "source_request_size": [
+      768,
+      768
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/drawEffects.js · drawFieldEvent",
+      "backend/src/game/enemySpawning.js · FIELD_FX"
+    ],
+    "frames_description": [
+      "피 웅덩이 표면이 어두운 기본 상태. 밝은 반사 1px 점이 왼쪽 위에 하나.",
+      "웅덩이 가운데가 1단계 밝아지고 가장자리에 밝은 붉은 고리가 1px 생김.",
+      "가장 밝은 순간. 웅덩이 위로 작은 붉은 기포 2개가 1px 솟음.",
+      "다시 어두워지며 기포가 사라짐. 1번으로 자연스럽게 이어짐."
+    ],
+    "reason": "필드 이벤트 개편(2026-12-11): 성흔에서 해금하는 필드 이벤트가 스프라이트 없이 원과 글자로만 그려져 대충이라는 피드백을 받아, 지금은 코드로 그린 임시 픽셀을 쓰고 있습니다. 실제 스프라이트로 바꾸기 위한 원본 요청입니다.",
+    "attachments": [
+      {
+        "path": "attachments/ref-pillar-8x.png",
+        "label": "기존 흙기둥 (원본 그대로)",
+        "description": "기존 기둥 스프라이트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 돌·흙 덩어리의 명암 단계와 외곽선 방식을 이 그림에 맞춥니다."
+      },
+      {
+        "path": "attachments/ref-bell-8x.png",
+        "label": "기존 종 구조물 (원본 그대로)",
+        "description": "기존 종 스프라이트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 전장에 놓이는 구조물의 크기 감과 화풍 기준으로만 씁니다. 종을 제단에 넣지는 않습니다."
+      }
+    ],
+    "prompt": "prompts/922-field-blood-altar.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "923-field-ward-doll",
+    "name": "필드 이벤트 · 수호 인형 상태",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      40,
+      48
+    ],
+    "frames": 4,
+    "columns": 4,
+    "rows": 1,
+    "mode": "state",
+    "duration_ms": 0,
+    "sheet_size": [
+      160,
+      48
+    ],
+    "source_request_size": [
+      1280,
+      384
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/drawEffects.js · drawFieldEvent",
+      "backend/src/game/enemySpawning.js · FIELD_FX"
+    ],
+    "frames_description": [
+      "1: 온전한 대기 상태. 상처 없음, 종과 부적이 밝음.",
+      "2: 맞는 순간. 인형이 왼쪽으로 1px 기울고 눈을 질끈 감음, 몸 옆에 흰 나뭇조각 2개가 튐. 실루엣 크기는 1번과 같음.",
+      "3: 체력 절반 이하. 머리와 몸에 짧은 금 2~3줄, 흰 천 띠 한쪽이 풀려 늘어짐. 부적 빛이 한 단계 어두움.",
+      "4: 곧 부서질 상태. 금이 몸 전체로 번지고 머리 한쪽 모서리가 떨어져 나감, 종이 기울어 있음. 실루엣은 1번과 같은 크기."
+    ],
+    "reason": "필드 이벤트 개편(2026-12-11): 성흔에서 해금하는 필드 이벤트가 스프라이트 없이 원과 글자로만 그려져 대충이라는 피드백을 받아, 지금은 코드로 그린 임시 픽셀을 쓰고 있습니다. 실제 스프라이트로 바꾸기 위한 원본 요청입니다.",
+    "attachments": [
+      {
+        "path": "attachments/ref-decoy-8x.png",
+        "label": "기존 미끼 인형 (원본 그대로)",
+        "description": "플레이어 스킬의 미끼 인형 스프라이트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 크기 감, 외곽선 굵기, 명암 단계만 이 그림에 맞춥니다. 수호 인형은 이 미끼 인형과 한눈에 구별되는 다른 디자인이어야 합니다."
+      },
+      {
+        "path": "attachments/ref-knight-8x.png",
+        "label": "플레이어 기사 (크기 비교)",
+        "description": "플레이어 기사 스프라이트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 크기 비교와 화풍 기준으로만 씁니다. 인형은 기사와 키가 비슷합니다."
+      }
+    ],
+    "prompt": "prompts/923-field-ward-doll.txt",
+    "status": "미제작"
   }
 ]
