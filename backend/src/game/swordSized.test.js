@@ -42,3 +42,17 @@ test('방벽의 숨결 refunds a share of the remaining cooldown per block, up t
   assert.ok(pct <= V.wallShelter.maxRefund + V.wallShelter.perBlockRefund - 1e-9);
   assert.ok(pct >= V.wallShelter.maxRefund - 1e-9);
 });
+
+test('십자참 보조 십자 grows with sword length but keeps its width', () => {
+  const { EnemyArena } = require('./enemies');
+  const { MINI_CROSS_LEN } = require('./skillCasting');
+  const lens = augments => {
+    const a = new EnemyArena(() => 0.5);
+    a.playerInfo.set('p1', { _id: 'p1', lv: 5, augments });
+    a.spawnMiniCross('p1', 0, 0, 10, 1, 1000, 't');
+    return a.zones.map(z => [z.len, z.w]);
+  };
+  const k = rules.modifiers(['colossus']).length, plain = lens([]), long = lens(['colossus']);
+  plain.forEach(([len]) => assert.equal(len, MINI_CROSS_LEN));
+  long.forEach(([len, w], i) => { assert.equal(len, Math.round(MINI_CROSS_LEN * k)); assert.equal(w, plain[i][1]); });
+});

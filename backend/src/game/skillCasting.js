@@ -24,6 +24,7 @@ function disarmedSkillOf(owned,loadout){
 }
 
 // 검 길이(증강·성흔의 mod.length)에 비례해 길이만 늘리는 스킬. 굵기는 그대로 둔다.
+const MINI_CROSS_LEN=220,BOOMERANG_ECHO_W=45;
 const SWORD_SIZED={iaido:f=>f.t==='hit'&&f.look==='iaido',crossScar:f=>f.t==='hit',swordWall:f=>f.t==='wall'};
 function swordSized(skill,spec,mod){
   const pick=SWORD_SIZED[skill],k=(mod&&mod.length)||1;
@@ -707,8 +708,10 @@ const methods=({QWER,SPELL_IDS,def,kitFor,H,near,SWORD_LEN,BLADE_OWNER,SK_BLADES
     }
   },
   spawnMiniCross(ownerId,x,y,base,scale,now,tag){
+    // 보조 십자도 검 길이에 비례해 길어진다(굵기는 그대로).
+    const owner=this.playerInfo&&this.playerInfo.get(ownerId),k=owner?modifiers(owner.augments).length||1:1;
     this.spawnCrossStrokes(ownerId,x,y,base,scale,now,tag,{
-      angles:[Math.PI/4,Math.PI*0.75],len:220,w:46,status:{bleed:[0.3,3000]}});
+      angles:[Math.PI/4,Math.PI*0.75],len:Math.round(MINI_CROSS_LEN*k),w:46,status:{bleed:[0.3,3000]}});
   },
   spawnCrossStrokes(ownerId,x,y,base,power,now,tag,{angles,len,w,delay=0,once,status}){
     const {windupMs,strokeMs,strokes}=CROSS_SCAR_SWING;
@@ -919,7 +922,7 @@ const methods=({QWER,SPELL_IDS,def,kitFor,H,near,SWORD_LEN,BLADE_OWNER,SK_BLADES
       if (skill==='reverse') this.addZone(ctx,skill,{look:'echoReverse',shape:'circle',at:'self',r:170,delay:600,last:300,power:V.timeSplitter.echoPower},echoMeta);
       else if (skill==='thrust') this.addZone(ctx,skill,{look:'echoThrust',shape:'line',at:'self',len:Math.round(255*mod.reach),w:44,delay:600,power:V.timeSplitter.echoPower*2.4*mod.pierce},echoMeta);
       else if (skill==='blink') this.addZone(ctx,skill,{look:'echoDash',shape:'cone',at:'self',len:Math.round(220*mod.length),spread:140*Math.PI/180,delay:600,power:V.timeSplitter.echoPower*1.8*mod.momentumDamage},echoMeta);
-      else if (skill==='boomerang') this.addZone(ctx,skill,{look:'echoBoomerang',shape:'line',at:'self',len:Math.min(650,Math.round(def(skill).distance*mod.longThrow)),w:Math.round(45*mod.throwSize),delay:600,power:V.timeSplitter.echoPower*def(skill).damageScale},echoMeta);
+      else if (skill==='boomerang') this.addZone(ctx,skill,{look:'echoBoomerang',shape:'line',at:'self',len:Math.min(650,Math.round(def(skill).distance*mod.longThrow)),w:Math.round(BOOMERANG_ECHO_W*mod.throwSize*mod.length),delay:600,power:V.timeSplitter.echoPower*def(skill).damageScale},echoMeta);
       else if (skill==='slam') this.addZone(ctx,skill,{look:'outline',shape:'circle',at:'self',r:def(skill).radius,delay:600,power:V.timeSplitter.echoPower*def(skill).power},echoMeta);
     }
     if (isQ&&own.doubleCast&&this.random()<V.doubleCast.chance) this.freeCast(ctx,skill);
@@ -1063,4 +1066,4 @@ const methods=({QWER,SPELL_IDS,def,kitFor,H,near,SWORD_LEN,BLADE_OWNER,SK_BLADES
   },
 });
 function install(Arena,shared){Object.assign(Arena.prototype,methods(shared));}
-module.exports={install,swordSized};
+module.exports={install,swordSized,MINI_CROSS_LEN,BOOMERANG_ECHO_W};
