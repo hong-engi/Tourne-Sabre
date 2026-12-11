@@ -289,6 +289,77 @@ function drawGoldenPointers(ctx,size,me,zoom,time,reduced,pointerScale){
     ctx.restore();
   }
 }
+// 화면 밖 증강 보석·상자·필드 이벤트(제단 등)를 가장자리 화살표 배지로 가리킨다(황금 적 화살표와 같은 꼴).
+const POINTER_STYLE={
+  augment:{ring:'#c9a2ff',dark:'#1d1030dd',arrow:'#c9a2ff',edge:'#3a1d5e'},
+  prismatic:{ring:'#9ff3ff',dark:'#0b2430dd',arrow:'#9ff3ff',edge:'#1d4a5a'},
+  chest:{ring:'#f0c36a',dark:'#2a1a06dd',arrow:'#f0c36a',edge:'#5a3d00'},
+  blood:{ring:'#ff8f7d',dark:'#300c0add',arrow:'#ff8f7d',edge:'#5e1a12'},
+  event:{ring:'#92e4d3',dark:'#0b2622dd',arrow:'#92e4d3',edge:'#1d4f47'},
+};
+function pointerIcon(ctx,kind){
+  if(kind==='augment'||kind==='prismatic'){
+    ctx.beginPath();ctx.moveTo(0,-7);ctx.lineTo(6,0);ctx.lineTo(0,7);ctx.lineTo(-6,0);ctx.closePath();
+    ctx.fillStyle=kind==='prismatic'?'#e0fbff':'#e6d2ff';ctx.fill();
+    ctx.fillStyle=kind==='prismatic'?'#5fc8e0':'#8b5cf6';ctx.fillRect(-1,-4,2,8);
+  }else if(kind==='chest'){
+    ctx.fillStyle='#8a5a1c';ctx.fillRect(-7,-5,14,11);
+    ctx.fillStyle='#f0c36a';ctx.fillRect(-7,-1,14,2);ctx.fillRect(-1,-1,2,4);
+  }else{
+    ctx.fillStyle=kind==='blood'?'#ffd2c9':'#d9fff6';
+    ctx.fillRect(-1.5,-7,3,9);ctx.fillRect(-1.5,4,3,3);
+  }
+}
+function drawEdgePointer(ctx,size,dx,dy,kind,time,reduced,pointerScale){
+  const cx=size.width/2,cy=size.height/2,pad=pointerScale>1?28*pointerScale:26;
+  const k=Math.min((cx-pad)/(Math.abs(dx)||1),(cy-pad)/(Math.abs(dy)||1));
+  const px=cx+dx*k,py=cy+dy*k,ang=Math.atan2(dy,dx),pulse=reduced?1:1+.1*Math.sin(time/160);
+  const st=POINTER_STYLE[kind];
+  ctx.save();ctx.translate(px,py);ctx.scale(pointerScale,pointerScale);
+  ctx.save();ctx.rotate(ang);ctx.scale(pulse,pulse);
+  ctx.beginPath();ctx.moveTo(23,0);ctx.lineTo(9,-9);ctx.lineTo(9,9);ctx.closePath();
+  ctx.fillStyle=st.arrow;ctx.strokeStyle=st.edge;ctx.lineWidth=2;ctx.stroke();ctx.fill();
+  ctx.restore();
+  ctx.beginPath();ctx.arc(0,0,12,0,Math.PI*2);ctx.fillStyle=st.dark;ctx.fill();
+  ctx.lineWidth=2;ctx.strokeStyle=st.ring;ctx.stroke();
+  pointerIcon(ctx,kind);
+  ctx.restore();
+}
+function drawPickupPointers(ctx,size,me,zoom,time,reduced,pointerScale){
+  if(!me||!me.pos||me.lobby)return;
+  const cx=size.width/2,cy=size.height/2;
+  const offscreen=(x,y,r)=>{
+    const dx=(x-me.pos.x)*zoom,dy=(y-me.pos.y)*zoom;
+    return Math.abs(dx)<cx+r*zoom&&Math.abs(dy)<cy+r*zoom?null:[dx,dy];
+  };
+  const orbs=map.orbs||[];
+  for(let i=0;i<orbs.length;i++){
+    const o=orbs[i];
+    if(o.kind!=='augment'&&o.kind!=='chest')continue;
+    const d=offscreen(o.x,o.y,o.r||22);
+    if(d)drawEdgePointer(ctx,size,d[0],d[1],o.kind==='chest'?'chest':o.prismatic?'prismatic':'augment',time,reduced,pointerScale);
+  }
+  const ev=map.fieldEvent;
+  if(ev&&Number.isFinite(ev.x)&&Number.isFinite(ev.y)){
+    const d=offscreen(ev.x,ev.y,ev.r||40);
+    if(d)drawEdgePointer(ctx,size,d[0],d[1],ev.kind==='blood'?'blood':'event',time,reduced,pointerScale);
+  }
+}
+// 체력이 30% 아래로 내려가면 화면 가장자리가 붉게 뛴다(낮을수록 진하게).
+const LOW_HEALTH_FRACTION=.3;
+function drawLowHealthEdge(ctx,size,me,time,reduced){
+  if(!me||me.lobby||!(me.hp>0)||!(me.hpmax>0))return;
+  const frac=me.hp/me.hpmax;
+  if(frac>=LOW_HEALTH_FRACTION)return;
+  const severity=1-frac/LOW_HEALTH_FRACTION;
+  const pulse=reduced?.5:heartbeat(time);
+  const w=size.width,h=size.height;
+  const inner=Math.min(w,h)*(.42-.1*severity),outer=Math.hypot(w,h)/2;
+  const edge=ctx.createRadialGradient(w/2,h/2,inner,w/2,h/2,outer);
+  edge.addColorStop(0,'rgba(190,20,20,0)');
+  edge.addColorStop(1,`rgba(190,20,20,${(.28+.3*severity+.14*pulse).toFixed(3)})`);
+  ctx.save();ctx.fillStyle=edge;ctx.fillRect(0,0,w,h);ctx.restore();
+}
 function bossBar(ctx,size,me,zoom,time,reduced,pointerScale){
   const statusTime=map.enemyMotion.stampAt(time)??map.serverNow();
   const boss=drawState.renderEnemies.find(e=>e.tier==='boss'&&e.hp>0&&!(e.spawnUntil>statusTime));
@@ -774,15 +845,8 @@ function drawFieldEvent(ctx,event,camera,width,height){
   const x=width/2+dx*scale,y=height/2+dy*scale;
   const progress=event.goal?` · ${event.kills}/${event.goal}`:event.kind==='ward'?` · ${Math.floor(event.progress*8)}/8초`:'';
   ctx.save();
-  if (scale<1) {
-    ctx.save();
-    ctx.translate(x,y);
-    ctx.rotate(Math.atan2(dy,dx));
-    ctx.fillStyle='#ffe395';
-    ctx.beginPath();
-    ctx.moveTo(10,0);ctx.lineTo(-7,-6);ctx.lineTo(-7,6);ctx.fill();
-    ctx.restore();
-  } else if (event.r) {
+  // 화면 밖이면 가장자리 배지(drawPickupPointers)가 가리킨다.
+  if (scale===1 && event.r) {
     const color=event.kind==='blood'?'#ff9586':'#92e4d3';
     circle(ctx,x,y,event.r,event.kind==='blood'?'#ff958626':'#92e4d326',color,2);
     if (event.progress>0) {
@@ -803,7 +867,7 @@ function drawFieldEvent(ctx,event,camera,width,height){
 export {
   KILL_ORB_HEIGHT, ORB_ART, ORB_HEIGHT,
   drawAugmentGem, crystal, floor,
-  bossEncounterId, drawBossIntro, finePointer, drawGoldenPointers, bossBar,
+  bossEncounterId, drawBossIntro, finePointer, drawGoldenPointers, bossBar, drawPickupPointers, drawLowHealthEdge,
   drawHitContacts, feedback, drawPixelLevelUpAura, showShieldBreak,
   drawChest, drawPracticeTarget, drawFieldEvent,
 };

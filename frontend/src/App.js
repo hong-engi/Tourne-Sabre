@@ -689,6 +689,17 @@ export default function App({dpsPractice = false}) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [active, hud, menuBlocked, pauseDisabled, openPauseMenu]);
 
+  // 다른 앱·탭으로 넘어가면(휴대폰 알림·전화 포함) 판을 일시정지 화면으로 멈춘다.
+  useEffect(() => {
+    if (!active || !hud || menuBlocked) return;
+    const onHidden = () => {
+      if (document.visibilityState !== 'hidden' || pauseDisabled || hud.intro) return;
+      openPauseMenu();
+    };
+    document.addEventListener('visibilitychange', onHidden);
+    return () => document.removeEventListener('visibilitychange', onHidden);
+  }, [active, hud, menuBlocked, pauseDisabled, openPauseMenu]);
+
   useEffect(() => {
     if (!FEEDBACK_ENABLED || memo) return;
     const onKeyDown = e => {

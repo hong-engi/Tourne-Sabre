@@ -934,7 +934,7 @@ h1 em { font-style: normal; }
 /* Two 4x14 pixel bars. */
 .hud-pause-icon { display: block; width: 14px; height: 14px; background: linear-gradient(90deg, #e3efe4 0 4px, transparent 4px 10px, #e3efe4 10px 14px); box-shadow: 2px 2px 0 #08141c; }
 .touch-ui .hud-menu-buttons { top: calc(10px + env(safe-area-inset-top)); left: calc(12px + env(safe-area-inset-left)); flex-direction: column; }
-.touch-ui .hud-menu-buttons > button { width: 40px; height: 40px; }
+.touch-ui .hud-menu-buttons > button { width: 44px; height: 44px; }
 
 /* ---------- pause menu: quit ---------- */
 .pause-quit { --frame: #c9786a; background-color: #2b1716; }

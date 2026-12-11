@@ -366,8 +366,8 @@ h1 em { font-weight: 400; color: #bdd2a7; }
     bottom: calc(12px + env(safe-area-inset-bottom));
   }
   .touch-skill-row { gap: 5px; }
-  .touch-skill-btn { width: 42px; height: 42px; padding: 3px 2px 5px; }
-  .touch-skill-btn.skill-spell { width: 46px; height: 46px; }
+  .touch-skill-btn { width: 44px; height: 44px; padding: 3px 2px 5px; }
+  .touch-skill-btn.skill-spell { width: 48px; height: 48px; }
   .touch-skill-visual { width: 23px; height: 23px; }
   .touch-skill-visual .skill-icon { width: 22px; height: 22px; }
   .touch-skill-btn.skill-spell .touch-skill-visual { width: 36px; height: 36px; }

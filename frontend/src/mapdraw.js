@@ -26,7 +26,7 @@ import { drawSkillZones, drawEnemy, drawEnemyTethers } from './drawEnemies';
 import {
   KILL_ORB_HEIGHT, ORB_ART, ORB_HEIGHT,
   drawAugmentGem, crystal, floor,
-  bossEncounterId, drawBossIntro, finePointer, drawGoldenPointers, bossBar,
+  bossEncounterId, drawBossIntro, finePointer, drawGoldenPointers, bossBar, drawPickupPointers, drawLowHealthEdge,
   drawHitContacts, feedback, drawPixelLevelUpAura, showShieldBreak,
   drawChest, drawPracticeTarget, drawFieldEvent,
 } from './drawEffects';
@@ -406,7 +406,9 @@ export default function draw(ctx, me, size, time, reduced, {deathElapsed, holdDe
   ctx.globalAlpha = 1;
   ctx.restore();
   if (deathElapsed === undefined && !cameraAt){
+    drawLowHealthEdge(ctx,size,me,time,reduced);
     bossBar(ctx,size,me,zoom,time,reduced,pointerScale);
+    drawPickupPointers(ctx,size,me,zoom,time,reduced,pointerScale);
     drawGoldenPointers(ctx,size,me,zoom,time,reduced,pointerScale);
     if(activeBoss)drawBossIntro(ctx,size,time,reduced);
   }
