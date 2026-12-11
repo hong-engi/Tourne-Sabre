@@ -16,8 +16,8 @@
     "by_animation_status": {
       "basic_sheet": 17,
       "partial_sheets": 29,
-      "multi_sheets": 3,
-      "procedural_only": 5,
+      "multi_sheets": 4,
+      "procedural_only": 4,
       "static_only": 1
     }
   },
@@ -4822,9 +4822,145 @@
       "name": "선봉 돌격장",
       "tier": "regular",
       "summary": "챕터 0 미니보스. 직선 예고 강돌진과 5갈래 부채꼴 사격을 번갈아 쓴다",
-      "animation_status": "procedural_only",
-      "sheets": {},
-      "animations": [],
+      "animation_status": "multi_sheets",
+      "sheets": {
+        "vanguard": {
+          "asset": "frontend/src/assets/pixel/enemies/901-vanguard-walk.png",
+          "frames": 6,
+          "duration_ms": 840,
+          "mode": "loop",
+          "sheet_size": [
+            336,
+            72
+          ],
+          "frame_size": [
+            56,
+            72
+          ]
+        },
+        "vanguardCharge": {
+          "asset": "frontend/src/assets/pixel/enemies/902-vanguard-charge.png",
+          "frames": 6,
+          "duration_ms": 1270,
+          "mode": "once",
+          "sheet_size": [
+            336,
+            72
+          ],
+          "frame_size": [
+            56,
+            72
+          ]
+        },
+        "vanguardFanShot": {
+          "asset": "frontend/src/assets/pixel/enemies/903-vanguard-fan-shot.png",
+          "frames": 4,
+          "duration_ms": 520,
+          "mode": "once",
+          "sheet_size": [
+            224,
+            72
+          ],
+          "frame_size": [
+            56,
+            72
+          ]
+        }
+      },
+      "animations": [
+        {
+          "action": "walk",
+          "trigger": "이동 중 (isWalking), 멈추면 0번",
+          "sheet": "vanguard",
+          "mode": "loop",
+          "sequence": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "frame_ms": 140,
+          "cycle_ms": 840
+        },
+        {
+          "action": "charge",
+          "trigger": "방패 낮춤·달굼 예고와 강돌진 (pattern 0: windup/dash/recover)",
+          "sheet": "vanguardCharge",
+          "mode": "once",
+          "steps": [
+            {
+              "frame": 0,
+              "from_ms": 0,
+              "to_ms": 250,
+              "duration_ms": 250
+            },
+            {
+              "frame": 1,
+              "from_ms": 250,
+              "to_ms": 500,
+              "duration_ms": 250
+            },
+            {
+              "frame": 2,
+              "from_ms": 500,
+              "to_ms": 750,
+              "duration_ms": 250
+            },
+            {
+              "frame": 3,
+              "from_ms": 750,
+              "to_ms": 880,
+              "duration_ms": 130
+            },
+            {
+              "frame": 4,
+              "from_ms": 880,
+              "to_ms": 1010,
+              "duration_ms": 130
+            },
+            {
+              "frame": 5,
+              "from_ms": 1010,
+              "to_ms": 1910,
+              "duration_ms": 900
+            }
+          ]
+        },
+        {
+          "action": "fan_shot",
+          "trigger": "포구 열기·장전과 5갈래 사격 (pattern 1: windup/recover)",
+          "sheet": "vanguardFanShot",
+          "mode": "once",
+          "steps": [
+            {
+              "frame": 0,
+              "from_ms": 0,
+              "to_ms": 325,
+              "duration_ms": 325
+            },
+            {
+              "frame": 1,
+              "from_ms": 325,
+              "to_ms": 650,
+              "duration_ms": 325
+            },
+            {
+              "frame": 2,
+              "from_ms": 650,
+              "to_ms": 790,
+              "duration_ms": 140
+            },
+            {
+              "frame": 3,
+              "from_ms": 790,
+              "to_ms": 1500,
+              "duration_ms": 710
+            }
+          ]
+        }
+      ],
       "code_motion": [],
       "related_effects": []
     },

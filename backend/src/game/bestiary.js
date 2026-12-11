@@ -761,6 +761,8 @@ const AI={
       e.nextAttack=now+1100;
     } else if (e.phase==='recover'&&now>=e.phaseUntil) {
       e.phase='hunt';
+      // pattern names the move in progress until it ends, so the telegraph, the move and the body sheet agree.
+      e.pattern=((e.pattern||0)+1)%2;
     }
     if (e.phase==='hunt'&&now>=(e.nextAttack||0)&&reacted(A,e,now,c.dist<540)) {
       e.pattern=(e.pattern||0)%2;
@@ -772,7 +774,6 @@ const AI={
         phase(e,'windup',650,now);
         A.addHazard(e,{kind:'cone',x:e.x,y:e.y,angle:e.facing,length:340,spread:55*DEG,armAt:now+650,until:now+650,damage:0,telegraph:true});
       }
-      e.pattern=(e.pattern+1)%2;
     }
     if (e.phase==='hunt') chase(e,c);
     else if (e.phase==='dash') {e.vx=e.aimX*700*c.slow;e.vy=e.aimY*700*c.slow;}

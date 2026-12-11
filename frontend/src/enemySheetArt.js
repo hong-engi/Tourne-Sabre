@@ -55,11 +55,11 @@ import saplingUrl from './assets/pixel/enemies/186-elite-sapling-sprite-animatio
 import slagWardenUrl from './assets/pixel/enemies/187-elite-slag-warden-sprite-animation.png';
 import ventKeeperUrl from './assets/pixel/enemies/188-elite-vent-keeper-sprite-animation.png';
 import sporeShepherdUrl from './assets/pixel/enemies/189-elite-spore-shepherd-sprite-animation.png';
-import gateMarshalUrl from './assets/pixel/enemies/190-elite-gate-marshal-sprite-animation.png';
+import gateMarshalUrl from './assets/pixel/enemies/900-gate-marshal-idle-redraw.png';
 import echoDrummerUrl from './assets/pixel/enemies/191-elite-echo-drummer-sprite-animation.png';
-import galeHunterUrl from './assets/pixel/enemies/192-elite-gale-hunter-sprite-animation.png';
+import galeHunterUrl from './assets/pixel/enemies/898-gale-hunter-glide-redraw.png';
 import mortarHermitUrl from './assets/pixel/enemies/193-elite-mortar-hermit-sprite-animation.png';
-import plateStrikerUrl from './assets/pixel/enemies/194-elite-plate-striker-sprite-animation.png';
+import plateStrikerUrl from './assets/pixel/enemies/899-plate-striker-idle-redraw.png';
 import rootcrownExposedUrl from './assets/pixel/enemies/203-rootcrown-exposed-state.png';
 import pendulumUrl from './assets/pixel/enemies/203-pendulum.png';
 import clockhandUrl from './assets/pixel/enemies/204-clockhand.png';
@@ -167,6 +167,9 @@ import rootletPulseUrl from './assets/pixel/enemies/817-rootlet-pulse.png';
 import marshalGateSlamUrl from './assets/pixel/enemies/819-marshal-gate-slam.png';
 import rubbleWallDropUrl from './assets/pixel/enemies/820-rubble-wall-drop.png';
 import chargerChargeDashUrl from './assets/pixel/enemies/822-charger-charge-dash.png';
+import vanguardWalkUrl from './assets/pixel/enemies/901-vanguard-walk.png';
+import vanguardChargeUrl from './assets/pixel/enemies/902-vanguard-charge.png';
+import vanguardFanShotUrl from './assets/pixel/enemies/903-vanguard-fan-shot.png';
 import bomberFuseSwellUrl from './assets/pixel/enemies/824-bomber-fuse-swell.png';
 import spitterShotFireUrl from './assets/pixel/enemies/825-spitter-shot-fire.png';
 import splitterCrystalHopUrl from './assets/pixel/enemies/826-splitter-crystal-hop.png';
@@ -364,6 +367,10 @@ export const enemySheetArt={
   marshalGateSlam: {url:marshalGateSlamUrl,frames:6,duration:960,mode:'once'},
   rubbleWallDrop: {url:rubbleWallDropUrl,frames:4,duration:640,mode:'once'},
   chargerChargeDash: {url:chargerChargeDashUrl,frames:6,duration:960,mode:'once',sideways:true},
+  // Threat-3 miniboss: front-facing walk is also its body sheet; charge and fan shot take over during those moves.
+  vanguard: {url:vanguardWalkUrl,frames:6,duration:840,mode:'loop'},
+  vanguardCharge: {url:vanguardChargeUrl,frames:6,duration:1270,mode:'once'},
+  vanguardFanShot: {url:vanguardFanShotUrl,frames:4,duration:520,mode:'once'},
   bomberFuseSwell: {url:bomberFuseSwellUrl,frames:6,duration:960,mode:'once'},
   spitterShotFire: {url:spitterShotFireUrl,frames:6,duration:960,mode:'once',sideways:true},
   splitterCrystalHop: {url:splitterCrystalHopUrl,frames:4,duration:640,mode:'once'},

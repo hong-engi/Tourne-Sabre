@@ -90647,5 +90647,693 @@
     ],
     "mode": "once",
     "runtime_connected": false
+  },
+  "898-gale-hunter-glide-redraw": {
+    "force_step": 15.25,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      24.0,
+      32.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          214.5,
+          312.5
+        ],
+        "source_crop": [
+          -152,
+          -176,
+          580,
+          800
+        ],
+        "fixer": {
+          "cols": 48,
+          "rows": 64,
+          "step_x": 15.25,
+          "step_y": 15.25,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 1.085
+        }
+      },
+      {
+        "source_anchor": [
+          329.5,
+          313.0
+        ],
+        "source_crop": [
+          -36,
+          -175,
+          696,
+          801
+        ],
+        "fixer": {
+          "cols": 48,
+          "rows": 64,
+          "step_x": 15.25,
+          "step_y": 15.25,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 1.135
+        }
+      },
+      {
+        "source_anchor": [
+          255.5,
+          313.0
+        ],
+        "source_crop": [
+          -110,
+          -175,
+          622,
+          801
+        ],
+        "fixer": {
+          "cols": 48,
+          "rows": 64,
+          "step_x": 15.25,
+          "step_y": 15.25,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 1.068
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames_count": 3,
+    "colors": 16,
+    "sheet_size": [
+      144,
+      64
+    ],
+    "mode": "loop",
+    "runtime_connected": false
+  },
+  "899-plate-striker-idle-redraw": {
+    "force_step": 23.0,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      24.0,
+      32.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          510.5,
+          573.0
+        ],
+        "source_crop": [
+          -42,
+          -163,
+          1062,
+          1309
+        ],
+        "fixer": {
+          "cols": 48,
+          "rows": 64,
+          "step_x": 23.0,
+          "step_y": 23.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 2.057
+        }
+      },
+      {
+        "source_anchor": [
+          510.5,
+          573.0
+        ],
+        "source_crop": [
+          -42,
+          -163,
+          1062,
+          1309
+        ],
+        "fixer": {
+          "cols": 48,
+          "rows": 64,
+          "step_x": 23.0,
+          "step_y": 23.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 2.123
+        }
+      },
+      {
+        "source_anchor": [
+          509.5,
+          573.0
+        ],
+        "source_crop": [
+          -42,
+          -163,
+          1062,
+          1309
+        ],
+        "fixer": {
+          "cols": 48,
+          "rows": 64,
+          "step_x": 23.0,
+          "step_y": 23.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 2.222
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames_count": 3,
+    "colors": 16,
+    "sheet_size": [
+      144,
+      64
+    ],
+    "mode": "loop",
+    "runtime_connected": false
+  },
+  "900-gate-marshal-idle-redraw": {
+    "force_step": 11.5,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      24.0,
+      32.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          264.5,
+          305.5
+        ],
+        "source_crop": [
+          -12,
+          -62,
+          540,
+          674
+        ],
+        "fixer": {
+          "cols": 48,
+          "rows": 64,
+          "step_x": 11.5,
+          "step_y": 11.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.751
+        }
+      },
+      {
+        "source_anchor": [
+          264.0,
+          305.5
+        ],
+        "source_crop": [
+          -12,
+          -62,
+          540,
+          674
+        ],
+        "fixer": {
+          "cols": 48,
+          "rows": 64,
+          "step_x": 11.5,
+          "step_y": 11.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.807
+        }
+      },
+      {
+        "source_anchor": [
+          264.0,
+          309.0
+        ],
+        "source_crop": [
+          -12,
+          -59,
+          540,
+          677
+        ],
+        "fixer": {
+          "cols": 48,
+          "rows": 64,
+          "step_x": 11.5,
+          "step_y": 11.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.857
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      48,
+      64
+    ],
+    "frames_count": 3,
+    "colors": 16,
+    "sheet_size": [
+      144,
+      64
+    ],
+    "mode": "loop",
+    "runtime_connected": false
+  },
+  "901-vanguard-walk": {
+    "force_step": 8.25,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      28.0,
+      36.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          231.0,
+          288.0
+        ],
+        "source_crop": [
+          0,
+          -9,
+          462,
+          585
+        ],
+        "fixer": {
+          "cols": 56,
+          "rows": 72,
+          "step_x": 8.25,
+          "step_y": 8.25,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.69
+        }
+      },
+      {
+        "source_anchor": [
+          224.0,
+          288.0
+        ],
+        "source_crop": [
+          -7,
+          -9,
+          455,
+          585
+        ],
+        "fixer": {
+          "cols": 56,
+          "rows": 72,
+          "step_x": 8.25,
+          "step_y": 8.25,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.68
+        }
+      },
+      {
+        "source_anchor": [
+          229.0,
+          273.0
+        ],
+        "source_crop": [
+          -2,
+          -24,
+          460,
+          570
+        ],
+        "fixer": {
+          "cols": 56,
+          "rows": 72,
+          "step_x": 8.25,
+          "step_y": 8.25,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.657
+        }
+      },
+      {
+        "source_anchor": [
+          222.0,
+          294.0
+        ],
+        "source_crop": [
+          -9,
+          -3,
+          453,
+          591
+        ],
+        "fixer": {
+          "cols": 56,
+          "rows": 72,
+          "step_x": 8.25,
+          "step_y": 8.25,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.719
+        }
+      },
+      {
+        "source_anchor": [
+          224.0,
+          285.0
+        ],
+        "source_crop": [
+          -7,
+          -12,
+          455,
+          582
+        ],
+        "fixer": {
+          "cols": 56,
+          "rows": 72,
+          "step_x": 8.25,
+          "step_y": 8.25,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.721
+        }
+      },
+      {
+        "source_anchor": [
+          229.0,
+          282.0
+        ],
+        "source_crop": [
+          -2,
+          -15,
+          460,
+          579
+        ],
+        "fixer": {
+          "cols": 56,
+          "rows": 72,
+          "step_x": 8.25,
+          "step_y": 8.25,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.625
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      56,
+      72
+    ],
+    "frames_count": 6,
+    "colors": 16,
+    "sheet_size": [
+      336,
+      72
+    ],
+    "mode": "loop",
+    "runtime_connected": false
+  },
+  "902-vanguard-charge": {
+    "force_step": 8.0,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      28.0,
+      36.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          223.0,
+          284.5
+        ],
+        "source_crop": [
+          -1,
+          -4,
+          447,
+          572
+        ],
+        "fixer": {
+          "cols": 56,
+          "rows": 72,
+          "step_x": 8.0,
+          "step_y": 8.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.618
+        }
+      },
+      {
+        "source_anchor": [
+          216.5,
+          284.5
+        ],
+        "source_crop": [
+          -8,
+          -4,
+          440,
+          572
+        ],
+        "fixer": {
+          "cols": 56,
+          "rows": 72,
+          "step_x": 8.0,
+          "step_y": 8.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.611
+        }
+      },
+      {
+        "source_anchor": [
+          225.0,
+          284.5
+        ],
+        "source_crop": [
+          1,
+          -4,
+          449,
+          572
+        ],
+        "fixer": {
+          "cols": 56,
+          "rows": 72,
+          "step_x": 8.0,
+          "step_y": 8.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.602
+        }
+      },
+      {
+        "source_anchor": [
+          218.5,
+          272.5
+        ],
+        "source_crop": [
+          -6,
+          -16,
+          442,
+          560
+        ],
+        "fixer": {
+          "cols": 56,
+          "rows": 72,
+          "step_x": 8.0,
+          "step_y": 8.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.627
+        }
+      },
+      {
+        "source_anchor": [
+          216.5,
+          272.5
+        ],
+        "source_crop": [
+          -8,
+          -16,
+          440,
+          560
+        ],
+        "fixer": {
+          "cols": 56,
+          "rows": 72,
+          "step_x": 8.0,
+          "step_y": 8.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.621
+        }
+      },
+      {
+        "source_anchor": [
+          225.0,
+          272.5
+        ],
+        "source_crop": [
+          1,
+          -16,
+          449,
+          560
+        ],
+        "fixer": {
+          "cols": 56,
+          "rows": 72,
+          "step_x": 8.0,
+          "step_y": 8.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.621
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      56,
+      72
+    ],
+    "frames_count": 6,
+    "colors": 16,
+    "sheet_size": [
+      336,
+      72
+    ],
+    "mode": "once",
+    "runtime_connected": false
+  },
+  "903-vanguard-fan-shot": {
+    "force_step": 8.25,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      28.0,
+      36.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          234.0,
+          284.5
+        ],
+        "source_crop": [
+          3,
+          -12,
+          465,
+          582
+        ],
+        "fixer": {
+          "cols": 56,
+          "rows": 72,
+          "step_x": 8.25,
+          "step_y": 8.25,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.63
+        }
+      },
+      {
+        "source_anchor": [
+          234.0,
+          284.5
+        ],
+        "source_crop": [
+          3,
+          -12,
+          465,
+          582
+        ],
+        "fixer": {
+          "cols": 56,
+          "rows": 72,
+          "step_x": 8.25,
+          "step_y": 8.25,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.667
+        }
+      },
+      {
+        "source_anchor": [
+          234.0,
+          284.5
+        ],
+        "source_crop": [
+          3,
+          -12,
+          465,
+          582
+        ],
+        "fixer": {
+          "cols": 56,
+          "rows": 72,
+          "step_x": 8.25,
+          "step_y": 8.25,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.656
+        }
+      },
+      {
+        "source_anchor": [
+          236.0,
+          284.5
+        ],
+        "source_crop": [
+          5,
+          -12,
+          467,
+          582
+        ],
+        "fixer": {
+          "cols": 56,
+          "rows": 72,
+          "step_x": 8.25,
+          "step_y": 8.25,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.65
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      56,
+      72
+    ],
+    "frames_count": 4,
+    "colors": 16,
+    "sheet_size": [
+      224,
+      72
+    ],
+    "mode": "once",
+    "runtime_connected": false
   }
 }

@@ -184,7 +184,7 @@ const SPRITE_SCALE={banner:2.1,shellback:1.1,balloon:1.35};
 // hierarchy (small < medium ≈ knight < large < elite < boss) without crushing
 // detailed imports or blowing up small pack enemies.
 const SPRITE_SIZE={
-  charger:[72,106],lancer:[40,132],sickler:[38,72],flea:[32,44],
+  charger:[72,106],vanguard:[72,106],lancer:[40,132],sickler:[38,72],flea:[32,44],
   shroom:[48,75],lantern:[44,85],leech:[30,80],bell:[52,60],
   mender:[38,50],brood:[46,76],seeder:[42,50],roller:[44,52],
   shotbug:[40,74],hound:[38,56],skeleton:[46,54],skeletonCore:[46,54],salamander:[44,62],
@@ -222,7 +222,7 @@ const UPRIGHT_ENEMIES=new Set([
   'valveKnight','scrapCaptain','knotstump','rootlet','bladedancer','smith','scrapper','gardener','bogroot','sapling',
   'sabreSentinel','slagWarden','ventKeeper','rootBinder','sporeShepherd','gateMarshal','echoDrummer',
   'bomber','windCaller','mortarHermit','rubbleGuard','plateStriker','forgeTurret','swordsaint','maestro','rootcrown',
-  'sabreBlade','marshalGate','rubbleWall',
+  'sabreBlade','marshalGate','rubbleWall','vanguard',
 ]);
 function drawOrder(list){
   if(!list.some(e=>e.type==='segment'))return list;

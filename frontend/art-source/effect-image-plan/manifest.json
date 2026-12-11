@@ -66940,7 +66940,24 @@
       }
     ],
     "prompt": "prompts/898-gale-hunter-glide-redraw.txt",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/898-gale-hunter-glide-redraw.png",
+      "preview": "previews/898-gale-hunter-glide-redraw.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 3,
+      "columns": 3,
+      "rows": 1,
+      "sheet_size": [
+        144,
+        64
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/898-gale-hunter-glide-redraw.png"
+    }
   },
   {
     "id": "899-plate-striker-idle-redraw",
@@ -66983,7 +67000,24 @@
       }
     ],
     "prompt": "prompts/899-plate-striker-idle-redraw.txt",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/899-plate-striker-idle-redraw.png",
+      "preview": "previews/899-plate-striker-idle-redraw.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 3,
+      "columns": 3,
+      "rows": 1,
+      "sheet_size": [
+        144,
+        64
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/899-plate-striker-idle-redraw.png"
+    }
   },
   {
     "id": "900-gate-marshal-idle-redraw",
@@ -67026,7 +67060,24 @@
       }
     ],
     "prompt": "prompts/900-gate-marshal-idle-redraw.txt",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/900-gate-marshal-idle-redraw.png",
+      "preview": "previews/900-gate-marshal-idle-redraw.gif",
+      "frame_size": [
+        48,
+        64
+      ],
+      "frames": 3,
+      "columns": 3,
+      "rows": 1,
+      "sheet_size": [
+        144,
+        64
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/900-gate-marshal-idle-redraw.png"
+    }
   },
   {
     "id": "901-vanguard-walk",
@@ -67079,7 +67130,24 @@
       }
     ],
     "prompt": "prompts/901-vanguard-walk.txt",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/901-vanguard-walk.png",
+      "preview": "previews/901-vanguard-walk.gif",
+      "frame_size": [
+        56,
+        72
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        336,
+        72
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/901-vanguard-walk.png"
+    }
   },
   {
     "id": "902-vanguard-charge",
@@ -67132,7 +67200,24 @@
       }
     ],
     "prompt": "prompts/902-vanguard-charge.txt",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/902-vanguard-charge.png",
+      "preview": "previews/902-vanguard-charge.gif",
+      "frame_size": [
+        56,
+        72
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        336,
+        72
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/902-vanguard-charge.png"
+    }
   },
   {
     "id": "903-vanguard-fan-shot",
@@ -67183,6 +67268,23 @@
       }
     ],
     "prompt": "prompts/903-vanguard-fan-shot.txt",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/903-vanguard-fan-shot.png",
+      "preview": "previews/903-vanguard-fan-shot.gif",
+      "frame_size": [
+        56,
+        72
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        224,
+        72
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/903-vanguard-fan-shot.png"
+    }
   }
 ]

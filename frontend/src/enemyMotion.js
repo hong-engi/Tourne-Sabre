@@ -249,6 +249,11 @@ function sheetKey(e,art,now){
     case 'rootlet':return 'rootletPulse';
     case 'marshalGate':return 'marshalGateSlam';
     case 'rubbleWall':return 'rubbleWallDrop';
+    case 'vanguard':
+      // pattern 0 is the charge, 1 the fan shot; it stays on the move until recover ends.
+      if(ph==='dash'||((ph==='windup'||ph==='recover')&&e.pattern===0))return 'vanguardCharge';
+      if((ph==='windup'||ph==='recover')&&e.pattern===1)return 'vanguardFanShot';
+      break;
     case 'charger':
       if(ph==='charge'||ph==='windup'||acted)return 'chargerChargeDash';
       break;
@@ -434,6 +439,17 @@ function frameFor(e,art,spec,time,now,reduced,offset){
       if(e.hopProgress!=null&&e.hopProgress<.33)return 1;
       return 0;
     case 'spinner':return moving?walk(140):1;
+    case 'vanguard':
+      return moving&&!reduced?Math.floor((time+(offset||0))/140)%6:0;
+    case 'vanguardCharge':
+      // 0-2 lower the shield and heat it over the 750 ms windup, 3-4 run the dash, 5 straightens up.
+      if(ph==='windup')return reduced?2:pa<250?0:pa<500?1:2;
+      if(ph==='dash')return reduced?3:3+Math.floor(pa/130)%2;
+      return 5;
+    case 'vanguardFanShot':
+      // 0-1 open and load the muzzles over the 650 ms windup, 2 is the volley, 3 the recoil.
+      if(ph==='windup')return reduced?1:pa<325?0:1;
+      return pa<140?2:3;
     case 'charger':
       if(ph==='windup')return 0;
       if(ph==='charge')return 1;

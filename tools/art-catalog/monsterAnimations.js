@@ -42,6 +42,7 @@ function evenSteps(frames, totalMs) {
 
 const MONSTER_EXTRA_SHEETS = {
   // Regular monsters
+  vanguard: ['vanguardCharge', 'vanguardFanShot'],
   charger: ['chargerChargeDash'],
   bomber: ['bomberFuseSwell'],
   spitter: ['spitterShotFire'],
@@ -387,7 +388,23 @@ const MONSTER_ANIMATIONS = {
     holdAnim('lunge', 'phase=lunge (폴백)', 'chick', 1),
     loopAnim('flap', '기본 대기·이동', 'chick', WALK_SEQ, 100),
   ],
-  vanguard: [],
+  vanguard: [
+    loopAnim('walk', '이동 중 (isWalking), 멈추면 0번', 'vanguard', [0, 1, 2, 3, 4, 5], 140),
+    timelineAnim('charge', '방패 낮춤·달굼 예고와 강돌진 (pattern 0: windup/dash/recover)', 'vanguardCharge', 'once', [
+      { frame: 0, from_ms: 0, to_ms: 250, duration_ms: 250 },
+      { frame: 1, from_ms: 250, to_ms: 500, duration_ms: 250 },
+      { frame: 2, from_ms: 500, to_ms: 750, duration_ms: 250 },
+      { frame: 3, from_ms: 750, to_ms: 880, duration_ms: 130 },
+      { frame: 4, from_ms: 880, to_ms: 1010, duration_ms: 130 },
+      { frame: 5, from_ms: 1010, to_ms: 1910, duration_ms: 900 },
+    ]),
+    timelineAnim('fan_shot', '포구 열기·장전과 5갈래 사격 (pattern 1: windup/recover)', 'vanguardFanShot', 'once', [
+      { frame: 0, from_ms: 0, to_ms: 325, duration_ms: 325 },
+      { frame: 1, from_ms: 325, to_ms: 650, duration_ms: 325 },
+      { frame: 2, from_ms: 650, to_ms: 790, duration_ms: 140 },
+      { frame: 3, from_ms: 790, to_ms: 1500, duration_ms: 710 },
+    ]),
+  ],
 
   // ===== PARTS / SUMMONS (17) =====
   egg: [
