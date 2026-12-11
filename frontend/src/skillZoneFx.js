@@ -1829,8 +1829,59 @@
     if(radius==null)groundDisk(ctx,q.r,'transparent',q.ink(.32));
     return true;
   }
+
+  // Signature skill accents per sword skin (docs/SKIN_DESIGN.md). Hit shapes stay as they are.
+  const SKIN_SIG={
+    iaido:{skin_swordsaint_blade:function(q){
+      const z=q.z,ctx=q.ctx;if(z.kind!=='line'||z.armIn>0)return;
+      ctx.rotate(z.angle||0);if(z.centered)ctx.translate(-(z.length||0)/2,0);
+      ctx.translate(z.length||100,0);
+      const k=Math.min(1,(z.age||0)/450);if(k>=1)return;
+      for(let i=0;i<(q.reduced?1:3);i++){
+        const w=Math.max(0,k-i*.15);if(w<=0)continue;
+        const r=16+w*70,a=1-w;
+        [0,TAU*.36,TAU*.64].forEach(function(at,j){
+          const span=j?.55:.9;
+          arc(ctx,r,at-span/2,at+span/2,`rgba(42,28,16,${(a*.9).toFixed(3)})`,6);
+          arc(ctx,r,at-span/2,at+span/2,`rgba(217,164,65,${a.toFixed(3)})`,3.5);
+        });
+      }
+    }},
+    crossScar:{skin_crimson_sovereign:function(q){
+      const z=q.z,ctx=q.ctx;if(z.kind!=='line'||z.armIn>0||(z.age||0)>500)return;
+      ctx.rotate(z.angle||0);if(!z.centered)ctx.translate((z.length||0)/2,0);
+      ctx.rotate(-(z.angle||0));
+      const a=1-(z.age||0)/500,s=16;
+      ctx.globalAlpha*=a;ctx.fillStyle='#e8b23a';ctx.strokeStyle='#5a1010';ctx.lineWidth=2;
+      ctx.beginPath();ctx.moveTo(-s,s*.45);ctx.lineTo(-s,-s*.2);ctx.lineTo(-s*.5,s*.15);ctx.lineTo(0,-s*.55);
+      ctx.lineTo(s*.5,s*.15);ctx.lineTo(s,-s*.2);ctx.lineTo(s,s*.45);ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.fillStyle='#d4143c';ctx.beginPath();ctx.arc(0,s*.18,s*.16,0,TAU);ctx.fill();
+    }},
+    needleFlight:{skin_astral_eclipse:function(q){
+      const ctx=q.ctx;ctx.rotate(q.z.angle||0);
+      const tail=q.reduced?30:70;
+      const g=ctx.createLinearGradient(-tail,0,0,0);g.addColorStop(0,'rgba(169,151,255,0)');g.addColorStop(1,'rgba(228,220,255,.85)');
+      ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(-tail,0);ctx.lineTo(-4,-4);ctx.lineTo(4,0);ctx.lineTo(-4,4);ctx.closePath();ctx.fill();
+      if(!q.reduced){ctx.fillStyle='rgba(255,246,200,.9)';for(let i=0;i<3;i++){const x=-14-i*16,y=Math.sin((q.z.age||0)/60+i*2)*4;ctx.fillRect(x-1,y-1,2,2);}}
+    }},
+    sawThrow:{skin_prism_kaleidoscope:function(q){
+      const z=q.z,ctx=q.ctx;
+      let r=z.r||24;
+      if(z.kind==='line'){
+        ctx.rotate(z.angle||0);if(z.centered)ctx.translate(-(z.length||0)/2,0);
+        const len=z.length||100;r=Math.max(24,(z.width||24)/2);
+        ctx.translate(q.reduced?len:len*clamp(q.t.progress),0);
+      }
+      ctx.rotate(q.reduced?0:(z.age||0)/90);
+      const colors=['255,90,122','255,210,74','94,227,154','92,200,255','176,123,255','255,120,200'];
+      for(let i=0;i<6;i++){
+        ctx.fillStyle=`rgba(${colors[i]},.5)`;
+        ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,r*.95,i*TAU/6,(i+1)*TAU/6);ctx.closePath();ctx.fill();
+      }
+    }},
+  };
   // Returns false only when the zone has no registered look.
-  function draw(ctx,z,{tint='120,230,220',skinCut,reduced=false,time,paintGhost,paintArt,paintFx,paintSilhouette,paintAfterSpin,paintBlade}={}) {
+  function draw(ctx,z,{tint='120,230,220',skinCut,skinId,reduced=false,time,paintGhost,paintArt,paintFx,paintSilhouette,paintAfterSpin,paintBlade}={}) {
     const L=LOOKS[z.look];
     if(!L)return false;
     if(z.left<=0&&!L.always)return true;
@@ -1841,7 +1892,9 @@
       if(paintGhost){paintGhost(ctx,opts||{});return;}
       fallbackGhost(ctx,q.ink,opts);
     };
+    const sig=skinId&&SKIN_SIG[z.look]?SKIN_SIG[z.look][skinId]:null,base=sig&&z.left>0?ctx.getTransform():null;
     const drawn=L.raw?L.raw(q):standard(q);
+    if(base){ctx.save();ctx.setTransform(base);sig(q);ctx.restore();}
     const tickKey=TICK_SHEETS[z.look];
     if(tickKey&&z.impactAge>=0){
       const duration=z.look==='eraOfTurret'?240:220;

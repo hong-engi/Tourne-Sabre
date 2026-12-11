@@ -54,6 +54,19 @@ function paintAfterSpin(ctx,z,reduced){
     },reduced);
 }
 
+function drawAegisShields(ctx,len,width,alpha){
+  // 황금 서약검 검벽: a row of gold heater shields along the wall (SKIN_DESIGN.md).
+  if(alpha<=0||len<=0)return;
+  const s=Math.max(8,Math.min(14,width*.45)),count=Math.max(1,Math.floor(len/(s*2.4)));
+  ctx.save();ctx.globalAlpha*=alpha;ctx.fillStyle='#ffe9a8';ctx.strokeStyle='#8a6418';ctx.lineWidth=1.5;
+  for(let i=0;i<count;i++){
+    const x=(i+.5)*len/count;
+    ctx.beginPath();ctx.moveTo(x-s*.7,-s*.8);ctx.lineTo(x+s*.7,-s*.8);ctx.lineTo(x+s*.7,0);ctx.quadraticCurveTo(x+s*.7,s*.6,x,s);
+    ctx.quadraticCurveTo(x-s*.7,s*.6,x-s*.7,0);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle='#b07a1e';ctx.fillRect(x-1,-s*.55,2,s*1.1);ctx.fillStyle='#ffe9a8';
+  }
+  ctx.restore();
+}
 function drawSkillZones(ctx,me,size,time,reduced,source=map.skillZones,hero=me,foreground=false){
   const sz=source||{list:[]},elapsed=Math.max(0,time-(sz.at||time));
   const screen=(x,y)=>[size.width/2+x-me.pos.x,size.height/2+y-me.pos.y];
@@ -100,7 +113,7 @@ function drawSkillZones(ctx,me,size,time,reduced,source=map.skillZones,hero=me,f
         paintProcessedEffect(pixels,'umbrellaCanopy',0,0,56,0,{alpha:.86});
       });
     }
-    const paint=(target)=>skillZoneFx.draw(target,z,{tint,skinCut,reduced,time,paintSilhouette:spriteSilhouette,paintArt:paintEffectArt,paintFx:paintProcessedEffect,paintAfterSpin:(c,zone)=>paintAfterSpin(c,zone,reduced),paintBlade:paintExtendedSabre,paintGhost:(c,opts={})=>{
+    const paint=(target)=>skillZoneFx.draw(target,z,{tint,skinCut,skinId:own&&!z.red?drawState.activeSkinId:null,reduced,time,paintSilhouette:spriteSilhouette,paintArt:paintEffectArt,paintFx:paintProcessedEffect,paintAfterSpin:(c,zone)=>paintAfterSpin(c,zone,reduced),paintBlade:paintExtendedSabre,paintGhost:(c,opts={})=>{
       const mode=opts.mode||'echo';
       const styles={
         echo:{filter:'hue-rotate(140deg) saturate(2.1) brightness(1.45)',glow:'#6ef7e8',chroma:true},
@@ -155,6 +168,7 @@ function drawSkillZones(ctx,me,size,time,reduced,source=map.skillZones,hero=me,f
         if(drawn)return;
       }
       skillZoneFx.wall(pixels,wlen,w.width,w.left-elapsed,reduced,age,w.burn,w.frost,paintProcessedEffect,wallSkin);
+      if(wallSkin&&!w.burn&&!w.frost&&drawState.activeSkinId==='skin_gilded_aegis')drawAegisShields(pixels,wlen,w.width,Math.min(1,(w.left-elapsed)/180,age/150));
     });
   }
   for(const ally of sz.tamedVariants||[]){

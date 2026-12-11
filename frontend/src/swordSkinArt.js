@@ -65,7 +65,7 @@ export const swordSkinEffects = {
     slam: {body: '#1c1216', edge: '#dc2626', spark: '#ff4d4d', mark: 'lava'},
     cut: {body: '28,16,20', edge: '255,68,68', shard: '185,28,28', sheetFilter: 'sepia(1) saturate(3.2) hue-rotate(316deg) brightness(.72)'},
     hit: {shape: 'crack', fill: '#140d10', stroke: '#3a0a0a', accent: '#ff4444'},
-    ignite: {glow: '#d91e26', embers: ['#1b1115', '#7f1d1d', '#dc2626', '#ff4444'], ignitionEdge: .27},
+    ignite: {glow: '#24080d', embers: ['#1b1115', '#7f1d1d', '#dc2626', '#ff4444'], ignitionEdge: .27},
   },
   skin_gilded_aegis: {
     slam: {body: '#927931', edge: '#f3d77b', spark: '#fff0ba', mark: 'crest'},
