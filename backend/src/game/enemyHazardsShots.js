@@ -10,6 +10,8 @@ const AOE_BURST_MS=300;
 // Scrap roller wheels lay a burning strip under themselves as they roll.
 const WHEEL_STRIP_MS=3000,WHEEL_STRIP_WIDTH=52,WHEEL_STRIP_TICK=3;
 const WHEEL_SLOW_MS=1500,WHEEL_SLOW_FACTOR=.6;
+// 속박(root:true hazards): the player is held almost in place once per hazard.
+const ROOT_MS=800,ROOT_FACTOR=.1;
 function hazardBladeSweep(hazard,from,to) {
   const duration=Math.max(1,hazard.until-hazard.armAt);
   const first=(Math.max(hazard.armAt,from)-hazard.armAt)/duration;
@@ -207,6 +209,7 @@ function install(EnemyArena, ctx) {
             continue;
           }
           if (h.hitSlow) this.applySlow(p,h.hitSlow.factor,h.hitSlow.ms,now);
+          if (h.root&&!(h.rootIds||(h.rootIds=[])).includes(id)) {h.rootIds.push(id);this.applySlow(p,ROOT_FACTOR,ROOT_MS,now);}
           const wallKb=h.bounceWall?(()=>{const nx=-Math.sin(h.angle),ny=Math.cos(h.angle),side=Math.sign((p.x-h.x)*nx+(p.y-h.y)*ny)||1;return this.attackKnockback(nx*side,ny*side,620);})():undefined;
           if (h.tick) {
             damage.push({id,amount:h.damage,source:h.poison?`${h.sourceType}:poison`:`${h.sourceType}:hazard`,...(wallKb?{knockback:wallKb}:{})});

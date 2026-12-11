@@ -183,7 +183,7 @@ function createEliteAI(helpers){
       if(e.phase==='plant'&&now>=e.phaseUntil){
         const g=A.spawnPart(e,'marshalGate',{x:e.gateX,y:e.gateY},now);
         if(g){
-          A.addHazard(e,{kind:'line',x:e.gateX,y:e.gateY,angle:e.gateAngle,length:210,width:140,armAt:now+1200,until:now+1400,
+          A.addHazard(e,{kind:'line',x:e.gateX,y:e.gateY,angle:e.gateAngle+Math.PI,length:210,width:140,armAt:now+1200,until:now+1400,
             damage:dmg(A,e,22,now),effect:'push',force:360,art:'gatekeeperCrack',gateDrop:true});
           e.gateId=g.id;e.gateDropAt=now+1200;phase(e,'topple',1400,now);
         }else phase(e,'recover',1000,now);
