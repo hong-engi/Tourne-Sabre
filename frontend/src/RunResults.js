@@ -15,7 +15,7 @@ const rules = require('./gameRules');
 // 판 끝 결과 창. 기획은 docs/RUN_RESULTS.md.
 const SEEN_KEY = 'tourne-sabre-results-seen';
 const PAGES = [['summary', '요약'], ['dealt', '준 피해'], ['taken', '받은 피해'], ['fun', '기록']];
-const BAR_LIMIT = 10;
+const BAR_LIMIT = 6;
 const ELEMENTS = {
   smite: ['심판', 'smite'], lightning: ['번개', 'stormTrail'], shock: ['감전', 'stormTrail'],
   burn: ['화상', 'ignite'], bleed: ['출혈', 'bloodSeal'], thorns: ['가시', 'thornCloak'],
@@ -146,6 +146,7 @@ function SummaryPage({run, emblemSword}) {
       <h2>Reign Ended</h2>
       {run.newPersonalBest && <span className="run-results-best">신기록</span>}
       <p>{meta.join(' · ')}</p>
+      {!run.stats && <p className="run-results-note">이 판은 이전 버전에서 끝나 자세한 기록이 없어요</p>}
     </div>
     <div className="run-big-numbers">
       <div><strong>{clock(run.survivalSeconds)}</strong><span>생존 시간</span></div>
@@ -197,12 +198,10 @@ function TakenPage({run, stats}) {
       {label: '받은 피해 합계', value: num(stats.damageTaken === undefined ? total : stats.damageTaken)},
       {label: '보호막으로 막음', value: stats.shieldAbsorbed > 0 ? num(stats.shieldAbsorbed) : undefined},
       {label: '흡혈 회복', value: stats.healFromAttacks > 0 ? num(stats.healFromAttacks) : undefined},
+      {label: '최저 체력', value: minHp},
+      {label: '체력 30% 미만', value: stats.lowHpSec > 0 ? clock(stats.lowHpSec) : undefined},
     ]}/>
     <Bars rows={rows} label="적별 받은 피해"/>
-    <Figures items={[
-      {label: '가장 낮았던 체력', value: minHp},
-      {label: '체력 30% 아래로 버틴 시간', value: stats.lowHpSec > 0 ? clock(stats.lowHpSec) : undefined},
-    ]}/>
   </>;
 }
 
@@ -241,11 +240,31 @@ function FunPage({stats}) {
   </div>;
 }
 
+function PixelArrow({left = false}) {
+  const xs = [1, 2, 3, 4, 4, 3, 2, 1];
+  return <svg width="18" height="20" viewBox="0 0 8 10" aria-hidden="true" shapeRendering="crispEdges">
+    {xs.map((x, i) => <rect key={i} x={left ? 6 - x : x} y={i + 1} width="2" height="1" fill="currentColor"/>)}
+  </svg>;
+}
+
+const SWIPE_PX = 50;
+
 function ResultsWindow({run, emblemSword, onClose}) {
-  const [page, setPage] = useState('summary');
   const stats = run.stats || {};
+  // 통계가 없는 판(이전 버전에서 끝난 판)은 비어 있는 쪽을 건너뛴다.
+  const pages = run.stats ? PAGES : PAGES.filter(([id]) => id === 'summary' || id === 'taken');
+  const [index, setIndex] = useState(0);
+  const swipe = useRef(null);
+  const at = Math.min(index, pages.length - 1);
+  const page = pages[at][0];
+  const go = step => setIndex(i => Math.max(0, Math.min(pages.length - 1, i + step)));
   useEffect(() => {
     const onKey = event => {
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+        event.preventDefault();
+        setIndex(i => Math.max(0, Math.min(pages.length - 1, i + (event.key === 'ArrowLeft' ? -1 : 1))));
+        return;
+      }
       if (event.key !== 'Escape' && event.code !== 'Escape') return;
       event.preventDefault();
       event.stopImmediatePropagation();
@@ -253,24 +272,39 @@ function ResultsWindow({run, emblemSword, onClose}) {
     };
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
-  }, [onClose]);
+  }, [onClose, pages.length]);
   let body = <SummaryPage run={run} emblemSword={emblemSword}/>;
   if (page === 'dealt') body = <DealtPage stats={stats}/>;
   if (page === 'taken') body = <TakenPage run={run} stats={stats}/>;
   if (page === 'fun') body = <FunPage stats={stats}/>;
+  const onPointerDown = event => { swipe.current = {x: event.clientX, y: event.clientY}; };
+  const onPointerUp = event => {
+    const start = swipe.current;
+    swipe.current = null;
+    if (!start) return;
+    const dx = event.clientX - start.x;
+    if (Math.abs(dx) >= SWIPE_PX && Math.abs(dx) > Math.abs(event.clientY - start.y)) go(dx < 0 ? 1 : -1);
+  };
   return createPortal(<div className="run-results-overlay" onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
-    <section className="run-results" role="dialog" aria-modal="true" aria-label="판 결과">
+    <section className="run-results" role="dialog" aria-modal="true" aria-label="판 결과" onPointerDown={onPointerDown} onPointerUp={onPointerUp}>
       <button type="button" className="meta-close-btn run-results-close" onClick={onClose} aria-label="닫기" title="닫기"><PixelCloseIcon/></button>
-      <div className="run-results-tabs" role="tablist" aria-label="결과 보기">
-        {PAGES.map(([id, label]) => <button key={id} type="button" role="tab" aria-selected={page === id}
-          className={`run-results-tab${page === id ? ' is-active' : ''}`} onClick={() => setPage(id)}>{label}</button>)}
+      <div key={page} className="run-results-page">
+        {page !== 'summary' && <h2 className="run-results-title">{pages[at][1]}</h2>}
+        {body}
       </div>
-      <div key={page} className="run-results-page" role="tabpanel">{body}</div>
+      <nav className="run-results-nav" aria-label="결과 쪽 넘기기">
+        <button type="button" className="run-results-step" disabled={at === 0} onClick={() => go(-1)} aria-label="이전 쪽" title="이전"><PixelArrow left/></button>
+        <span className="run-results-dots">
+          <span className="run-results-dots-label">{pages[at][1]}</span>
+          <span className="run-results-dots-row">{pages.map(([id, label], i) =>
+            <button key={id} type="button" className={`run-results-dot${i === at ? ' is-active' : ''}`} aria-label={label} aria-current={i === at ? 'page' : undefined} onClick={() => setIndex(i)}/>)}</span>
+        </span>
+        <button type="button" className="run-results-step" disabled={at === pages.length - 1} onClick={() => go(1)} aria-label="다음 쪽" title="다음"><PixelArrow/></button>
+      </nav>
     </section>
   </div>, document.body);
 }
 
-// 로비 카드에 남는 한 줄 요약과 "결과 보기" 버튼. 판이 끝난 뒤 처음 로비에 오면 결과 창을 한 번 연다.
 export default function RunResults({run, emblemSword}) {
   const key = runKey(run);
   const [open, setOpen] = useState(false);

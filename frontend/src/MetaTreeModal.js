@@ -498,9 +498,12 @@ function unfoldDelayAt(x, y) {
   const heart = NODE_POS.core_sword_heart;
   return Math.round(Math.min(1, Math.hypot(x - heart[0], y - heart[1]) / UNFOLD_SPREAD) * UNFOLD_MAX_DELAY);
 }
+// 선은 기원의 별에서 뻗어 나가고, 성흔은 선이 닿는 순간(UNFOLD_ARRIVE 뒤) 원이 그려지고 아이콘이 튀어나온다.
+const UNFOLD_LINE_START = 120;
+const UNFOLD_ARRIVE = 200;
 function withUnfoldTiming(line) {
-  const delay = unfoldDelayAt(line.x1, line.y1) + 300;
-  return { ...line, delay, dur: Math.max(180, unfoldDelayAt(line.x2, line.y2) + 420 - delay) };
+  const delay = unfoldDelayAt(line.x1, line.y1) + UNFOLD_LINE_START;
+  return { ...line, delay, dur: Math.max(80, unfoldDelayAt(line.x2, line.y2) + UNFOLD_ARRIVE - delay) };
 }
 
 function metaTreeLines(metaState, wallet) {
@@ -1013,7 +1016,6 @@ export default function MetaTreeModal({ onClose, view = 'tree', embedded = false
   const heartReady = allNodesMaxed(metaState);
   const selNode = selectedId ? NODE_MAP[selectedId] : null;
   const selPos = selNode ? NODE_POS[selNode.id] : null;
-  const heartView = viewPoint(NODE_POS.core_sword_heart, portrait);
   const selRank = selNode ? (metaState.ranks[selNode.id] || 0) : 0;
   const selCost = selNode ? nextCostOf(selNode.id, metaState.ranks) : null;
   const selMissingReqs = selNode ? (selNode.requires || []).filter(rid => !(metaState.ranks[rid] > 0)) : [];
@@ -1098,9 +1100,7 @@ export default function MetaTreeModal({ onClose, view = 'tree', embedded = false
                   ? { left: pct(vp[0]), top: pct(vp[1]), '--b-owned': palette.owned, '--b-available': palette.available }
                   : { left: pct(vp[0]), top: pct(vp[1]) };
                 if (respecDelay != null) anchorStyle['--respec-delay'] = `${respecDelay}ms`;
-                anchorStyle['--unfold-x'] = pct(heartView[0]);
-                anchorStyle['--unfold-y'] = pct(heartView[1]);
-                anchorStyle['--unfold-delay'] = `${unfoldDelayAt(pos[0], pos[1])}ms`;
+                anchorStyle['--unfold-delay'] = `${isHeart ? 0 : unfoldDelayAt(pos[0], pos[1]) + UNFOLD_ARRIVE}ms`;
                 return (
                   <div
                     key={node.id}

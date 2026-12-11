@@ -7,7 +7,7 @@ const { playLog } = require('./playLog');
 const RESUME_VERSION = 1;
 const PLAYER_FIELDS = ['name', 'color', 'difficulty', 'lv', 'xp', 'hp', 'hpmax', 'augments', 'loadout', 'spells', 'focusedSkill',
   'originBlessings', 'originSpecialistSkill', 'originReviveUsed', 'bonusAugments', 'metaState'];
-const RUN_FIELDS = ['runShards', 'runWallet', 'reviveUsed', 'tierPity', 'bossPity', 'bossOffersPending', 'metaLastStandUsed', 'augmentOffer', 'stashedOffer'];
+const RUN_FIELDS = ['runShards', 'runWallet', 'runTakenBySource', 'runDeathSource', 'reviveUsed', 'tierPity', 'bossPity', 'bossOffersPending', 'metaLastStandUsed', 'augmentOffer', 'stashedOffer'];
 
 const plain = value => (value === undefined ? undefined : JSON.parse(JSON.stringify(value)));
 const pick = (src, keys) => Object.fromEntries(keys.filter(k => src[k] !== undefined).map(k => [k, plain(src[k])]));

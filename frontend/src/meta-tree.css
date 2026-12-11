@@ -1239,19 +1239,31 @@
   }
 }
 
-/* 9. 별자리 펼치기: 심장이 먼저 뜨고 별들이 심장에서 제자리로 날아간다. 이름표는 그 뒤에 나타난다. */
+/* 9. 별자리 펼치기: 성흔은 제자리에 있고, 기원의 별에서 선이 뻗어 닿으면 원이 그려지고 아이콘이 튀어나온다. */
+@property --ring-sweep { syntax: '<angle>'; inherits: false; initial-value: 360deg; }
 @media (prefers-reduced-motion: no-preference) {
-  .meta-constellation-stage .meta-node-anchor {
-    animation: meta-node-unfold 520ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  .meta-constellation-stage .meta-node-anchor .pixel-disc {
+    -webkit-mask: conic-gradient(#000 var(--ring-sweep), transparent 0);
+    mask: conic-gradient(#000 var(--ring-sweep), transparent 0);
+    animation: meta-ring-draw 170ms linear backwards;
     animation-delay: var(--unfold-delay, 0ms);
   }
+  .meta-constellation-stage .meta-node-anchor .meta-node-glyph,
+  .meta-constellation-stage .meta-node-anchor .meta-heart-btn {
+    animation: meta-glyph-pop 260ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+    animation-delay: calc(var(--unfold-delay, 0ms) + 130ms);
+  }
+  .meta-constellation-stage .meta-node-anchor .meta-heart-btn { animation-delay: 0ms; }
   .meta-constellation-stage .meta-branch-header {
     animation: meta-branch-unfold 300ms ease-out 450ms backwards;
   }
 }
-@keyframes meta-node-unfold {
-  from { left: var(--unfold-x); top: var(--unfold-y); opacity: 0; scale: 0.35; }
-  30% { opacity: 1; }
+@keyframes meta-ring-draw {
+  from { --ring-sweep: 0deg; }
+}
+@keyframes meta-glyph-pop {
+  from { opacity: 0; scale: 0; }
+  60% { opacity: 1; scale: 1.25; }
 }
 @keyframes meta-branch-unfold {
   from { opacity: 0; }

@@ -138,7 +138,9 @@ function makeStars(w, h, poleV, poleU) {
   const rand = rng(0x5eed + w * 31 + h);
   const stars = [];
   const P = pole(w, h, poleV, poleU);
-  const want = Math.round((Math.PI * P.reach * P.reach) / 240);
+  // 폰처럼 작은 화면은 같은 밀도로 깔면 별이 몇 개 안 보인다. 화면이 작을수록 더 촘촘히 깐다.
+  const dense = Math.min(2.4, Math.max(1, Math.sqrt(90000 / (w * h))));
+  const want = Math.round((Math.PI * P.reach * P.reach * dense) / 240);
   let tries = 0;
   while (stars.length < want && tries < want * 6) {
     tries++;
