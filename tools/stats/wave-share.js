@@ -1,5 +1,5 @@
 // 실제 웨이브에서 스킬별 딜 비중을 잰다. 더미 대신 무대의 실제 적 생성을 쓰고, 봇이 가까운 적에게 다가가 검 길이 거리에서 옆으로 돌며 싸운다.
-// node tools/stats/wave-share.js [--lv 10] [--secs 180] [--seeds 3] [--skills reverse,thrust] [--probe]
+// node tools/stats/wave-share.js [--lv 10] [--secs 180] [--seeds 3] [--skills reverse,thrust] [--set giant.damageScale=2] [--dmg 0.4] [--probe]
 require('./clientLoader');
 require('./clientLoader');
 const fs=require('fs'),path=require('path');
@@ -18,6 +18,8 @@ let clock=0;
 global.performance={now:()=>clock};
 
 const r=require('../../frontend/src/gameRules');
+// --set giant.damageScale=2,accel.damageScale=1.5: 스킬 정의 수치를 바꿔서 시험한다(파일은 안 바뀜).
+for(const kv of (opt('set','')||'').split(',').filter(Boolean)){const [k,v]=kv.split('='),[id,key]=k.split('.'),d=r.SKILLS.find(x=>x.id===id);if(!d)throw new Error('no skill '+id);d[key]=+v;}
 const S=require('../../frontend/src/skills');
 const C=require('../../frontend/src/skillCasts');
 const {Player}=require('../../frontend/src/object');
@@ -41,6 +43,8 @@ const CODES=S.SLOTS.map(s=>s.code);
 const STAND=90,WALK=300;
 const LV=Number(opt('lv',10)),SEEDS=Number(opt('seeds',3)),WARM=Number(opt('warm',60));
 const ONLY=opt('skills','');
+// --dmg 0.4: 내 피해를 줄여 적이 남아돌게 한다. 적이 다 죽어 기다리는 시간이 길면 피해를 올려도 DPS가 안 늘어 비중이 낮게 잡힌다.
+const DMG=Number(opt('dmg',1));
 function run(kit,tag){
   mathRng=lcg(hash(SEED,tag));clock=1000;
   const {hpmax}=r.stats(LV,[]);
@@ -51,6 +55,7 @@ function run(kit,tag){
   const reward=a.reward.bind(a);a.reward=id=>{const res=reward(id);if(res)res.drops??=[];return res;};
   const keys={};const dmg=a.damageEnemy.bind(a);let cur=null;
   a.damageEnemy=(e,amount,credit,info,...rest)=>{const f=info&&info.flags||{};cur=f.skill||(f.aug?'aug:'+f.aug:'')||(info&&info.blade)||f.blade||(info&&info.skill)||'';if(args.includes('--probe')){const k=String(info&&info.blade)+'|'+String(info&&info.skillSword)+'|'+String(info&&info.sword)+'|'+String(info&&info.thrust);keys[k]=(keys[k]||0)+1;}
+    if(DMG!==1&&Number.isFinite(amount))amount=Math.max(1,Math.round(amount*DMG));
     const before=e.hp;const out=dmg(e,amount,credit,info,...rest);const lost=Math.max(0,before-Math.max(0,e.hp));if(lost>0&&clock>=warmEnd){const base=info&&info.blade==='main'&&!info.skillSword;const k=base?'base':'skill';tally[k]=(tally[k]||0)+lost;}return out;};
   const warmEnd=clock+WARM*1000;
   const tally={},dt=1/60,end=clock+(WARM+SECS)*1000,speed=WALK*r.modifiers([]).movement;

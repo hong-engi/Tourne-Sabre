@@ -8,6 +8,13 @@ const QUIET_PHASES=new Set(['hunt','recover','stunned','rest','cooled','exposed'
 function piercingNeedle(z,mod) {
   return mod?.own.piercingNeedles&&z.skill==='needleRain'&&z.shape==='line'&&!z.copy&&(!z.aug||z.tag==='needleBack'||z.rain);
 }
+// 방벽의 숨결·검벽 흡수: each block by one cast of 검벽 shaves its cooldown, up to a cap per cast.
+function wallBlockRefund(w,sk,mod,shot){
+  if (!sk||!mod) return;
+  const r=sk.wallBlockRefund&&sk.wallBlockRefund.group===w.group?sk.wallBlockRefund:(sk.wallBlockRefund={group:w.group,pct:0,ms:0});
+  if (mod.own.wallShelter&&r.pct<V.wallShelter.maxRefund) {r.pct+=V.wallShelter.perBlockRefund;sk.refunds.push({id:'swordWall',pct:V.wallShelter.perBlockRefund});}
+  if (shot&&mod.own.wallAbsorb&&r.ms<V.wallAbsorb.maxRefundMs) {r.ms+=V.wallAbsorb.refundMs;sk.refunds.push({id:'swordWall',ms:V.wallAbsorb.refundMs});}
+}
 // Direct cuts that use zone geometry. Player blade poses are handled by attack().
 const SWORD_ZONE_SKILLS=new Set(['comboIaidoDash','comboIaidoSpin','dashSquad','highwayDash','blinkPinball','thousandSpears','rethrust','piercingExecute','comboThrustDash','comboThrustBoomerang','boomerangSplit','boomerangHover']);
 function isSwordZone(z){
@@ -483,6 +490,7 @@ const methods=({QWER,def,H,near,isSummonZone,crossedWall})=>({
       for (const e of this.enemies) {
         if (!(e.hp>0)||e.spawnReadyAt>now||!hazardTouches(h,e.x,e.y,e.r,0)) continue;
         const side=emerging?1:(Math.sign((e.x-w.cx)*w.nx+(e.y-w.cy)*w.ny)||1);
+        if (wmod&&wmod.own.wallShelter&&!(w.blocked||(w.blocked=new Set())).has(e.id)) {w.blocked.add(e.id);const st=this.attackState.get(w.owner);wallBlockRefund(w,st&&st.sk,wmod,false);}
         if (e.bang&&!e.bang.hit&&e.bang.by&&Math.hypot(e.pushVx||0,e.pushVy||0)>=V.wallBang.minSpeed) {
           const pusher=this.playerInfo.get(e.bang.by),pm=pusher&&modifiers(pusher.augments);
           if (pm&&pm.own.wallBang) this.wallBangHit(e,e.bang.by,pusher,pm,now);
@@ -523,6 +531,7 @@ const methods=({QWER,def,H,near,isSummonZone,crossedWall})=>({
       for (const s of this.projectiles) {
         if (s.owner!=='enemy'||s.until<=now||!hazardTouches(h,s.x,s.y,s.r||8,0)) continue;
         if (!wbase) {s.until=0;continue;}
+        wallBlockRefund(w,wstate.sk,wmod,true);
         if (w.bank&&w.bank.length<V.wallBank.max) {w.bank.push(1);s.until=0;continue;}
         if (wmod.own.wallMirrorReflect) {
           s.owner='player';s.sourceId=w.owner;s.vx=-s.vx*V.wallMirrorReflect.speedScale;s.vy=-s.vy*V.wallMirrorReflect.speedScale;
@@ -1538,4 +1547,4 @@ const methods=({QWER,def,H,near,isSummonZone,crossedWall})=>({
   },
 });
 function install(Arena,shared){Object.assign(Arena.prototype,methods(shared));}
-module.exports={install};
+module.exports={install,wallBlockRefund};

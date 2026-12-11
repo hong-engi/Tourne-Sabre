@@ -1,7 +1,7 @@
 import {render, screen, fireEvent, waitFor, within} from '@testing-library/react';
 import TouchControls, {TouchJoystick, computeJoystickVector, sortByAutoCast} from './TouchControls';
 import {Player} from './object';
-import {createSkills, activate, skillSnapshot, nextAutoCastCodes} from './skills';
+import {createSkills, activate, skillSnapshot, nextAutoCastCodes, AUTO_SYNC_WAIT_MS} from './skills';
 import {setWorld} from './skillCasts';
 import frameUpdate from './frameUpdater';
 import App from './App';
@@ -227,4 +227,17 @@ test('the tutorial waits through the thrust return before showing its confirmati
   expect(me.tutorialConfirm).toBeFalsy();
   frameUpdate(me, {}, null, ended, 1 / 30);
   expect(me.tutorialConfirm).toEqual({text: '찌르기가 발동했어요!', nextPhase: 'kill'});
+});
+
+test('nextAutoCastCodes holds giant for accel when accel is almost ready, and casts at once otherwise', () => {
+  const p = new Player('hero');
+  p.loadout = ['giant', 'accel'];
+  p.skills = createSkills();
+  setWorld([{x: p.pos.x + 100, y: p.pos.y, r: 20, hp: 10}]);
+  const now = 50000;
+  const codeOf = id => skillSnapshot(p, now).find(s => s.id === id).code;
+  p.skills.cooldowns.accel = now + AUTO_SYNC_WAIT_MS / 2;
+  expect(nextAutoCastCodes(p, {}, now)).not.toContain(codeOf('giant'));
+  p.skills.cooldowns.accel = now + AUTO_SYNC_WAIT_MS * 2;
+  expect(nextAutoCastCodes(p, {}, now)).toContain(codeOf('giant'));
 });

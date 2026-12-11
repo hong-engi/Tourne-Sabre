@@ -723,13 +723,13 @@ const AUGMENTS = [
 ].concat(BOOK.NEW_AUGMENTS);
 const SKILLS = [
   {id:'reverse',name:'역회전 베기',cooldown:3000,duration:300,damageScale:1.5,knockback:280,staggerMs:300,description:'검이 반대 방향으로 한 바퀴를 휘두르며 {sword=1.5배} 피해를 가하고, 맞은 적을 밀쳐냅니다.'},
-  {id:'giant',name:'거대 검',cooldown:10000,duration:6000,knockback:600,staggerMs:250,damageScale:1.5,lengthScale:1.3,width:58,description:'6초 동안 검이 {len=1.3배} 길어지고 검 피해가 {sword=1.5배}로 늘어나며, 맞은 적을 강하게 밀쳐냅니다.'},
-  {id:'accel',name:'회전 가속',cooldown:10000,duration:6000,spinScale:2,description:'6초 동안 검이 {spin=2배} 빨리 돕니다.'},
+  {id:'giant',name:'거대 검',cooldown:10000,duration:6000,knockback:600,staggerMs:250,damageScale:2.2,lengthScale:1.3,width:58,description:'6초 동안 검이 {len=1.3배} 길어지고 검 피해가 {sword=2.2배}로 늘어나며, 맞은 적을 강하게 밀쳐냅니다.'},
+  {id:'accel',name:'회전 가속',cooldown:10000,duration:6000,spinScale:2,damageScale:1.5,description:'6초 동안 검이 {spin=2배} 빨리 돌고 검 피해가 {sword=1.5배}로 늘어납니다.'},
   {id:'thrust',name:'찌르기',cooldown:3000,duration:350,damageScale:1.5,distance:155,stunMs:1000,description:'검을 찌르고 회수하며 각각 {atk=150%} 피해를 줍니다.\n맞은 적을 1초 동안 기절시킵니다.'},
   {id:'twinBlade',name:'쌍검',cooldown:5000,duration:3000,damageScale:1,description:'3초 동안 검이 하나 추가됩니다.'},
   {id:'turret',name:'검 포탑',cooldown:6000,duration:6000,damageScale:1,description:'6초 동안 검을 휘두르는 포탑을 세웁니다.'},
   {id:'boomerang',name:'부메랑',cooldown:2500,duration:900,distance:320,damageScale:2,description:'검 하나를 이동 방향으로 던져 {sword=2배} 피해를 줍니다.'},
-  {id:'slam',name:'내려찍기',cooldown:7500,duration:0,radius:260,power:2.5,push:1500,slow:1,slowMs:3000,description:'주변 땅을 내리쳐 {atk=250%} 피해를 주며 크게 밀쳐냅니다.'},
+  {id:'slam',name:'내려찍기',cooldown:7500,duration:0,radius:230,power:2.5,push:1500,slow:1,slowMs:3000,description:'주변 땅을 내리쳐 {atk=250%} 피해를 주며 크게 밀쳐냅니다.'},
 ].concat(BOOK.NEW_SKILLS);
 // The skills a PvP player starts with when joining straight from the lobby.
 const DEFAULT_SKILLS = ['reverse','giant','accel','thrust'];

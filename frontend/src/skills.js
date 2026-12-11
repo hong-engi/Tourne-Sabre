@@ -1336,7 +1336,7 @@ export function updateWeapon(player,now,dt,serverTime=Date.now(),skillZones) {
   player.sw_r=aug.orbit>1?aug.orbit*((player.r||PLAYER_BASE.r)+bladeOrbit(player.sw_h))-(player.r||PLAYER_BASE.r):bladeOrbit(player.sw_h);
   const cycloneDamage=whirl&&!thrust&&!dashSwing?mod.cycloneDamage:1;
   const twinPower=mod.own.twinBladeMerge?V.twinBladeMerge.damageScale:mod.twinScale||skillDef('twinBlade').damageScale;
-  player.attackMultiplier=(thrust?skillDef('thrust').damageScale*mod.pierce:dashSwing?blinkDef().damageScale*mod.momentumDamage:giant?skillDef('giant').damageScale:1)*(whirl&&!thrust&&!dashSwing?skillDef('reverse').damageScale:1)*topBoost*cycloneDamage*(twin?twinPower:1);
+  player.attackMultiplier=(thrust?skillDef('thrust').damageScale*mod.pierce:dashSwing?blinkDef().damageScale*mod.momentumDamage:giant?skillDef('giant').damageScale:1)*(fast?skillDef('accel').damageScale||1:1)*(whirl&&!thrust&&!dashSwing?skillDef('reverse').damageScale:1)*topBoost*cycloneDamage*(twin?twinPower:1);
   const spinSlow=1-(1-(player.hazardSlow||1))*.6;
   const baseSpin=PLAYER_BASE.swSpeedDeg*Math.PI/180;
   player.sw_speed=(whirl?s.direction*Math.PI*2/(revMs/1000):baseSpin*accelSpin(mod,s,now)*(giant&&mod.own.mountainSplitter?V.mountainSplitter.spinScale:1)*s.direction*spinModifier(player,mod,now)*spinBoost)*spinSlow;
@@ -1758,6 +1758,15 @@ function autoAimRange(player,id) {
   if (spec) return fxReach(spec)||blade+120;
   return null;
 }
+// 회전 가속과 거대 검은 함께 켜져야 강하다. 짝이 곧 준비되면 기다렸다가 같이 쓰고,
+// 짝이 이미 켜져 있으면 바로 써서 지속시간을 겹친다. 짝을 AUTO_SYNC_WAIT_MS보다 오래 기다려야 하면 먼저 쓴다.
+export const AUTO_SYNC_WAIT_MS=3500;
+const AUTO_SYNC_PAIRS={giant:'accel',accel:'giant'};
+function waitForPartner(item,snap) {
+  const mateId=AUTO_SYNC_PAIRS[item.id],mate=mateId&&snap.find(o=>o.id===mateId);
+  if (!mate||mate.active||mate.locked) return false;
+  return mate.remaining>0&&mate.remaining<=AUTO_SYNC_WAIT_MS;
+}
 export function nextAutoCastCodes(player,autoCast,now,lastAutoCastAt={}) {
   if (!player || player.hp<=0 || player.augmentPaused || now<(player.skills?.sleepUntil||0)) return [];
   const snap=skillSnapshot(player,now);
@@ -1774,6 +1783,7 @@ export function nextAutoCastCodes(player,autoCast,now,lastAutoCastAt={}) {
     // Thrust reaches enemies first and occupies the blade before Reverse can cast.
     if (practicingWind&&item.id==='thrust') continue;
     if (item.remaining>0||item.locked) continue;
+    if (!item.spell&&waitForPartner(item,snap)) continue;
     const spec=specFor(item.id,player.augments);
     if (spec && spec.pveOnly && player.mode==='pvp') continue;
     if (item.id==='thrust' && item.active) continue;

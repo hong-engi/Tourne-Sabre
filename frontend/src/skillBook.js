@@ -38,8 +38,8 @@ const NEW_SKILLS = [
   // W: defence and blade buffs
   {id:'parryStance',code:'W02',line:'W',name:'받아치기',cooldown:9000,duration:700,description:'공격을 받으면 자동으로 발동해 0.7초 동안 피해를 {guard=90%} 방어합니다. 그동안 공격을 받을 때마다 반격해 {atk=120%} 피해를 줍니다.',
     fx:[{t:'guard',dr:.9,ms:700},{t:'parry',ms:700,power:1.2,r:150}]},
-  {id:'swordWall',code:'W08',line:'W',name:'검벽',cooldown:16000,duration:3000,description:'앞쪽에 검의 장벽을 3초 동안 세웁니다. 적 투사체를 막을 수 있으며, 벽에 닿은 적은 {atk=80%} 피해를 받고 밀려납니다. 보스는 지나오지만 3초에 한 번만 피해를 받고, 1.5초 동안 {slow=30%} 느려집니다.',
-    fx:[{t:'wall',off:120,len:240,ms:3000,power:.8,push:620}]},
+  {id:'swordWall',code:'W08',line:'W',name:'검벽',cooldown:16000,duration:5000,description:'앞쪽에 검의 장벽을 5초 동안 세웁니다. 적 투사체를 막을 수 있으며, 벽에 닿은 적은 {atk=120%} 피해를 받고 밀려납니다. 보스는 지나오지만 3초에 한 번만 피해를 받고, 1.5초 동안 {slow=30%} 느려집니다.',
+    fx:[{t:'wall',off:120,len:240,ms:5000,power:1.2,push:620}]},
 ];
 const NEW_SPELLS = [
   {id:'bladeVeil',code:'W03',line:'D',name:'검막',cooldown:12000,duration:4000,description:'4초 동안 {shield=18%}를 얻고, 그동안 검이 {spin=+15%} 빨리 돕니다.',
@@ -286,6 +286,8 @@ const EXCLUSIVE = [
   {id:'roundWall',tree:'resolve',name:'둥근 검벽',tier:'gold',requires:'swordWall',exclusive:true,vals:{durationMs:2000,radius:120,cooldownCut:.075},description:'\'검벽\'이 {text=직선 대신 2초 동안 내 주위를 원형으로 감쌉니다}. 검벽의 재사용 대기시간이 {cd=7.5%} 감소합니다.'},
   {id:'wallPinStun',tree:'titan',name:'벽면 충격',tier:'silver',requires:'swordWall',exclusive:true,vals:{power:.6,stunMs:1000,windowMs:700,minSpeed:140,cooldownCut:.05},description:'\'검벽\'에 밀려난 적이 {text=맵 경계나 다른 검벽에 부딪히면} {atk=60%} 피해를 받고 1초 동안 기절합니다(검벽당 적별 1회).\n{cd=-5%}'},
   {id:'wallFortify',tree:'titan',name:'견고한 검벽',tier:'silver',requires:'swordWall',exclusive:true,vals:{extraMs:1500,damage:.35,cooldownCut:.05},description:'\'검벽\'의 {text=지속시간이 1.5초 늘어나고} 벽에 닿은 적에게 주는 피해가 {damage=+35%} 늘어납니다. 검벽의 재사용 대기시간이 {cd=5%} 감소합니다.'},
+  {id:'wallAbsorb',tree:'resolve',name:'검벽 흡수',tier:'silver',requires:'swordWall',exclusive:true,vals:{refundMs:500,maxRefundMs:4000,cooldownCut:.05},description:'\'검벽\'이 {text=적 투사체를 막을 때마다} 검벽의 남은 재사용 대기시간이 {text=0.5초 줄어듭니다(검벽 한 번에 최대 4초)}.\n{cd=-5%}'},
+  {id:'wallHold',tree:'resolve',name:'버티는 성벽',tier:'silver',requires:'swordWall',exclusive:true,vals:{extraMs:3000,cooldownCut:.05},description:'\'검벽\'의 {text=지속시간이 3초 늘어납니다}.\n{cd=-5%}'},
   {id:'sawRapidTeeth',tree:'storm',name:'고속 톱니',tier:'silver',requires:'sawThrow',exclusive:true,vals:{intervalCut:.25,cooldownCut:.05},description:'\'톱날 투척\'의 {text=타격 간격이 25% 짧아져} 같은 시간 동안 더 자주 벱니다. 톱날 투척의 재사용 대기시간이 {cd=5%} 감소합니다.'},
   {id:'veilThickLayer',tree:'resolve',name:'두꺼운 검막',tier:'silver',requires:'bladeVeil',exclusive:true,vals:{extraMs:1500,bonusShield:.08,cooldownCut:.05},description:'\'검막\'의 {text=지속시간이 1.5초 늘어나고}, 검막을 쓰면 {shield=8%}를 추가로 얻습니다. 검막의 재사용 대기시간이 {cd=5%} 감소합니다.'},
   {id:'veilSwiftOrbit',tree:'storm',name:'경쾌한 검막',tier:'silver',requires:'bladeVeil',exclusive:true,vals:{spin:.2,speed:.15,cooldownCut:.05},description:'\'검막\'이 유지되는 동안 검이 {spin=+20%} 더 빨리 돌고 {speed=+15%} 빨라집니다. 검막의 재사용 대기시간이 {cd=5%} 감소합니다.'},
@@ -509,6 +511,7 @@ function clone(o){return JSON.parse(JSON.stringify(o));}
 // Exclusive augments that reshape a skill from their own coefficients, so Lab edits take effect.
 const SPEC_TUNE={
   decoySwiftEscape:function(spec,v){spec.speed=[1+v.speed,v.speedMs];},
+  wallHold:function(spec,v){spec.duration+=v.extraMs;spec.fx.forEach(function(f){if(f.t==='wall')f.ms+=v.extraMs;});},
   wallFortify:function(spec,v){spec.duration+=v.extraMs;spec.fx.forEach(function(f){if(f.t==='wall'){f.ms+=v.extraMs;f.power=+(f.power*(1+v.damage)).toFixed(3);}});},
   sawRapidTeeth:function(spec,v){spec.fx.forEach(function(f){if(f.tag==='saw'&&f.every){f.every=Math.max(50,Math.round(f.every*(1-v.intervalCut)));if(f.last)f.ticks=Math.max(1,Math.ceil(f.last/f.every));}});},
   veilThickLayer:function(spec,v){spec.duration+=v.extraMs;if(spec.spin)spec.spin[1]+=v.extraMs;if(spec.speed)spec.speed[1]+=v.extraMs;if(spec.length)spec.length[1]+=v.extraMs;spec.fx.forEach(function(f){if(f.t==='shield'){f.ms+=v.extraMs;f.pct=+(f.pct+v.bonusShield).toFixed(3);}});},

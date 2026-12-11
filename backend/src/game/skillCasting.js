@@ -23,6 +23,20 @@ function disarmedSkillOf(owned,loadout){
   return null;
 }
 
+// 검 길이(증강·성흔의 mod.length)에 비례해 길이만 늘리는 스킬. 굵기는 그대로 둔다.
+const SWORD_SIZED={iaido:f=>f.t==='hit'&&f.look==='iaido',crossScar:f=>f.t==='hit',swordWall:f=>f.t==='wall'};
+function swordSized(skill,spec,mod){
+  const pick=SWORD_SIZED[skill],k=(mod&&mod.length)||1;
+  if (!pick||!spec||k===1) return spec;
+  return {...spec,fx:spec.fx.map(f=>{
+    if (!pick(f)) return f;
+    const g={...f};
+    if (g.len) g.len=Math.round(g.len*k);
+    if (g.range) g.range=Math.round(g.range*k);
+    return g;
+  })};
+}
+
 const methods=({QWER,SPELL_IDS,def,kitFor,H,near,SWORD_LEN,BLADE_OWNER,SK_BLADES})=>({
   // ----- casting -----
   castSkill(player,state,mod,burst,now,scale=1,ownerSk=null){
@@ -38,7 +52,7 @@ const methods=({QWER,SPELL_IDS,def,kitFor,H,near,SWORD_LEN,BLADE_OWNER,SK_BLADES
     if (d.pveOnly&&this.mode==='pvp') return;
     if (mod.own.singleFocus&&QWER.has(spellId)&&(player.focusedSkill||rules.lostSkillOf(player.augments,player.loadout))===spellId) return;
     if (QWER.has(spellId)&&disarmedSkillOf(player.augments,player.loadout)===spellId) return;
-    const spec=specFor(spellId,player.augments);
+    const spec=swordSized(spellId,specFor(spellId,player.augments),mod);
     let baseCd=spec?spec.cooldown:d.cooldown;
     if(mod.originSpecialistSkill===spellId)baseCd*=1-V.originSpecialist.cooldownCut;
     let lastCharge=false,amp=false,perfect=false;
@@ -442,7 +456,7 @@ const methods=({QWER,SPELL_IDS,def,kitFor,H,near,SWORD_LEN,BLADE_OWNER,SK_BLADES
     }
     if (skill==='twinBlade'&&own.twinCrossGuard) this.giveShield(ctx,V.twinCrossGuard.shield*H(ctx.player),V.twinCrossGuard.shieldMs,'twinCrossGuard');
     if (skill==='markShot') sk.eyeAt=now;
-    if (skill==='iaido') {const iaidoSpec=specFor('iaido',Object.keys(mod.own)),cut=iaidoSpec.fx.find(f=>f.t==='hit');sk.iaido={x:ctx.pos.x,y:ctx.pos.y,angle:Math.atan2(ctx.dy,ctx.dx),shape:cut.shape||'line',len:cut.len,w:cut.w,r:cut.r||0,hit:false};sk.iaidoChargeUntil=now+(iaidoSpec.duration||def('iaido').duration);}
+    if (skill==='iaido') {const iaidoSpec=swordSized('iaido',specFor('iaido',Object.keys(mod.own)),mod),cut=iaidoSpec.fx.find(f=>f.t==='hit');sk.iaido={x:ctx.pos.x,y:ctx.pos.y,angle:Math.atan2(ctx.dy,ctx.dx),shape:cut.shape||'line',len:cut.len,w:cut.w,r:cut.r||0,hit:false};sk.iaidoChargeUntil=now+(iaidoSpec.duration||def('iaido').duration);}
     if (skill==='crossScar'&&mod.own.critRhythmCross) sk.crossCritUntil=now+V.critRhythmCross.buffMs;
     if (spec&&spec.blades) {sk.activeUntil=sk.activeUntil||{};sk.activeUntil[skill]=now+spec.blades.ms;}
     if (skill==='giant') {sk.activeUntil=sk.activeUntil||{};sk.activeUntil.giant=now+mod.giantDuration;}
@@ -1049,4 +1063,4 @@ const methods=({QWER,SPELL_IDS,def,kitFor,H,near,SWORD_LEN,BLADE_OWNER,SK_BLADES
   },
 });
 function install(Arena,shared){Object.assign(Arena.prototype,methods(shared));}
-module.exports={install};
+module.exports={install,swordSized};

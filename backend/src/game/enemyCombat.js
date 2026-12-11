@@ -966,7 +966,7 @@ function install(EnemyArena, ctx) {
         const handleAt=portion=>tipBlade&&localY>weapon.hiltY-visibleLength*portion;
         const tip=tipBlade&&(localY<weapon.tipY+visibleLength*(mod.own.tipMastery?V.tipMastery.tipZone:.2)||(mod.own.dualTip&&handleAt(V.dualTip.portion))||(mod.own.tipBindGravity&&mod.gravity&&distance<V.gravity.radius+e.r));
         const handle=mod.own.handleStrike&&handleAt(V.handleStrike.portion);
-        let factor=caster?(turret?TURRET_DAMAGE*endlessFactor(mod)*(mod.own.workshopHeart?1+V.workshopHeart.bonus:1):1)*(turret&&(skill.thrust||skill.dash||skill.giant)?V.turretCommand.skillPower:1)*(skill.thrust ? skillDefs.thrust.damageScale*mod.pierce : skill.dash ? spellDefs.blink.damageScale*mod.momentumDamage : skill.giant ? skillDefs.giant.damageScale : 1):pose.power;
+        let factor=caster?(turret?TURRET_DAMAGE*endlessFactor(mod)*(mod.own.workshopHeart?1+V.workshopHeart.bonus:1):1)*(turret&&(skill.thrust||skill.dash||skill.giant)?V.turretCommand.skillPower:1)*(skill.thrust ? skillDefs.thrust.damageScale*mod.pierce : skill.dash ? spellDefs.blink.damageScale*mod.momentumDamage : skill.giant ? skillDefs.giant.damageScale : 1)*(skill.fast?skillDefs.accel.damageScale||1:1):pose.power;
         const tKey=turret?blade.split('/')[0]:null;
         if (tKey&&mod.own.turretOverclock&&ownerState.sk&&ownerState.sk.turretStacks&&ownerState.sk.turretStacks[tKey]) factor*=1+ownerState.sk.turretStacks[tKey]*V.turretOverclock.damagePerStack;
         if (blade==='main'&&bondedTurrets.size) factor*=1+V.turretBond.knightDamage;
