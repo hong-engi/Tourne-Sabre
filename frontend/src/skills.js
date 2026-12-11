@@ -1367,7 +1367,6 @@ export function updateWeapon(player,now,dt,serverTime=Date.now(),skillZones) {
   player.iaidoLift=iaidoPose?.progress>0&&iaidoPose.progress<1
     ?{aim:iaidoPose.aim,pitch:Math.PI*iaidoPose.progress}:null;
   if (now<(s.lungeUntil||0)&&!thrust) player.sw_r+=Math.sin(Math.PI*(1-(s.lungeUntil-now)/V.straightLunge.reachMs))*player.sw_h*V.straightLunge.reach;
-  const dashFrom=s.dash&&s.dash.from;
   if (!dashing) s.dash=null;
   if (s.skate) {
     const v=V.sawSkate,t=Math.min(1,(now-s.skate.start)/v.durationMs),travel=v.dist*(1-(1-t)**1.5);

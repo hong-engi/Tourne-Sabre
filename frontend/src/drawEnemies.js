@@ -324,7 +324,6 @@ function drawSaintSwordEffect(ctx,e,blade,age,reduced,primary){
 }
 // Matches THEME_TUNING.lancer.heldLength in backend bestiary.js (the held spear's hit segment).
 const LANCER_HELD_REACH=123;
-const LANCER_SPEAR_DRAW_MS=400;
 // 막간 환영: a faint thread from each phantom to the real maestro shows the three are one body.
 function drawPhantomLink(ctx,e,me,size,time,reduced){
   const owner=(drawState.lastEnemyList||[]).find(o=>o.type==='maestro'&&!o.maestroPhantom);

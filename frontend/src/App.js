@@ -10,7 +10,7 @@ import PauseMenu from './PauseMenu';
 import PauseMemo, {isMemoShortcut} from './PauseMemo';
 import ReviewModal from './ReviewModal';
 import RevivePrompt from './RevivePrompt';
-import {CoinCounter, CoinIcon, CoinShower, playRewardShower} from './CoinShower';
+import {CoinCounter, CoinIcon, CoinShower} from './CoinShower';
 import {getCoins, subscribeCoins} from './coins';
 import {createCodeTracker, formatAmount} from './almighty';
 import {LOCAL_UNLOCK_WORD, canUseLocalUnlockMode, localUnlockMode, toggleLocalUnlockMode} from './localUnlockMode';
@@ -626,7 +626,7 @@ export default function App({dpsPractice = false}) {
     const pausesRun = Boolean(active && hud && !augmentOpen && !fromPause && !pauseMenuOpen && !reviveScene && !tutorialComplete && !dpsReady && !grantShown && !hud.intro && !hud.manualPaused);
     setMemo({listen, pausesRun, context});
     if (pausesRun) setManualPause(true);
-  }, [active, reviewOpen, activeLobbyModal, settingsOpen, reviveScene, tutorialComplete, dpsReady, grantShown, augmentOpen, pauseMenuOpen, hud]);
+  }, [active, reviewOpen, exchangeOpen, activeLobbyModal, settingsOpen, reviveScene, tutorialComplete, dpsReady, grantShown, augmentOpen, pauseMenuOpen, hud]);
 
   const closeMemo = useCallback(() => {
     setMemo(null);

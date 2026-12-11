@@ -73,7 +73,7 @@ function paintAurora(ctx, side) {
     for (let x = 0; x < side; x++) {
       const threshold = (BAYER[(y & 3) * 4 + (x & 3)] + 0.5) / 16;
       const qx = x - c, qy = y - c;
-      const rad = Math.hypot(qx, qy) / c, ang = Math.atan2(qy, qx);
+      const rad = Math.hypot(qx, qy) / c;
       const wob = cloud(x, y);
       // 처음과 같은 사인 커튼 질감이되, 중심에서 뻗지 않고 하늘을 가로지르며 큰 잡음으로 휘고 끊긴다.
       const u = qx / c, v = qy / c;

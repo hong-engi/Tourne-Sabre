@@ -1,6 +1,5 @@
 import React, {useEffect, useState} from 'react';
 import axios from 'axios';
-import {API_ORIGIN} from './apiConfig';
 import {readPersonalBestRun} from './personalBest';
 const {ACHIEVEMENT_TITLE_MAP} = require('./achievements');
 

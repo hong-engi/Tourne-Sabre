@@ -1,4 +1,3 @@
-import {API_ORIGIN} from './apiConfig';
 import {getDeviceId} from './coins';
 import {localUnlockMode} from './localUnlockMode';
 const {getAchievementState, recordRunForAchievements} = require('./metaStore');

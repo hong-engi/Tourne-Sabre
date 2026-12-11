@@ -1,7 +1,6 @@
 // 3-currency wallet (shards, seals, essences) & permanent skill tree state.
 // Guests keep data in localStorage; signed-in accounts sync via /account/currencies and /account/meta/*.
 const {
-  FIRST_KILL_BOSSES,
   emptyWallet,
   emptyMetaState,
   normalizeCost,

@@ -9,7 +9,6 @@ import twinBlade from './assets/pixel/skills/twin-blade.png';
 import turret from './assets/pixel/skills/turret.png';
 import boomerang from './assets/pixel/skills/boomerang.png';
 import slam from './assets/pixel/skills/slam.png';
-import blink from './assets/pixel/skills/blink.png';
 import ghost from './assets/pixel/skills/ghost.png';
 import heal from './assets/pixel/skills/heal.png';
 import ignite from './assets/pixel/skills/ignite.png';

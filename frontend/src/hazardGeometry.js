@@ -45,7 +45,7 @@ function hazardTouchesBox(h,box,radius){
     if(h.roundEnds){
       const cap=h.width/2,far=h.length-cap;
       return circleTouchesBox(h.x+c*cap,h.y+s*cap,cap,box)||circleTouchesBox(h.x+c*far,h.y+s*far,cap,box)||
-        far>cap&&orientedBoxTouchesBox(box,h.x+c*halfLength,h.y+s*halfLength,halfLength-cap,cap,c,s);
+        (far>cap&&orientedBoxTouchesBox(box,h.x+c*halfLength,h.y+s*halfLength,halfLength-cap,cap,c,s));
     }
     return orientedBoxTouchesBox(box,h.x+c*halfLength,h.y+s*halfLength,halfLength,h.width/2,c,s);
   }
