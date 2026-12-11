@@ -64,7 +64,7 @@ function StatsTab({augments, level, difficulty}) {
 }
 
 function SkillsTab({skills, augments, augmentProgress, skillUpgradeMax}) {
-  if (!skills.length) return <div className="pause-tab-body"><p className="pause-empty">아직 배운 스킬이 없습니다.</p></div>;
+  if (!skills.length) return <div className="pause-tab-body"><p className="pause-empty">없음</p></div>;
   return <div className="pause-tab-body"><ul className="pause-skill-list">{skills.map(spec => {
     const used = rules.skillUpgrades(augments, spec.id);
     const upgrades = augments.filter((id, i) => augments.indexOf(id) === i)
@@ -133,7 +133,7 @@ export default function PauseMenu({onResume, onQuit, onOpenMemo, memoOpen, modeB
             })}</ul>
           </div>}
           <div className="pause-memo-augments">
-            {augments.length > 0 ? <OwnedAugments owned={augments} augmentProgress={augmentProgress} lostAugments={lostAugments}/> : <p className="pause-empty">아직 고른 증강이 없습니다.</p>}
+            <OwnedAugments owned={augments} augmentProgress={augmentProgress} lostAugments={lostAugments} empty={<p className="pause-empty">없음</p>}/>
             {canChoose && <button type="button" className="mode-switch-btn" onClick={onChooseAugment}>증강 선택 ({pendingAugments}회)</button>}
           </div>
         </div>}

@@ -405,11 +405,11 @@ function OwnedAugmentsSheet({open,touchMode,pending,owned,augmentProgress,lostAu
     <OwnedAugments owned={owned} augmentProgress={augmentProgress} lostAugments={lostAugments}/>
   </div>;
 }
-export function OwnedAugments({owned=[],compact=false,augmentProgress={},lostAugments=[]}){
+export function OwnedAugments({owned=[],compact=false,augmentProgress={},lostAugments=[],empty=null}){
   const {selectedId,setSelectedId,setHoveredId,openId,pos,rootRef,popupRef,setAnchorRef}=useAnchoredPopup(300,140);
   const ownedAugments=owned.filter(id=>!String(id).startsWith(rules.LEARN_PREFIX));
   const list=[...new Set(ownedAugments)].map(find).filter(a=>a&&!a.learn);
-  if(!list.length)return null;
+  if(!list.length)return empty;
   const effectiveCount=a=>Math.max(0,rank(owned,a.id)-rank(lostAugments,a.id));
   const style=a=>({'--tier-color':tierOf(a.tier).color});
   const count=a=>{
