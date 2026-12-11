@@ -725,7 +725,7 @@ export default function App({dpsPractice = false}) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [active, dpsPractice, entering, settingsOpen, activeLobbyModal, exchangeOpen, reviewOpen, memo, watchingLobbyBattle]);
 
-  useBlankTapEscape({active, watchingLobbyBattle, settingsOpen, activeLobbyModal, exchangeOpen, reviewOpen, memo});
+  useBlankTapEscape({active});
 
   useLayoutEffect(() => {
     if (watchingLobbyBattle) return;

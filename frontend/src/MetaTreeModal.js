@@ -573,7 +573,7 @@ const BRANCH_HEADERS = [
     color: '#d8b4fe',
     emblem: META_BRANCH_EMBLEMS.fortune,
     landscape: { left: '82%', top: '3%', transform: 'translateX(-50%)', alignItems: 'center' },
-    portrait: { right: '10px', bottom: '10px', alignItems: 'flex-end' },
+    portrait: { right: '10px', bottom: '56px', alignItems: 'flex-end' }, // 아래 초기화 버튼과 겹치지 않게 위로
   },
 ];
 function branchHeaderStyle(header, portrait) {

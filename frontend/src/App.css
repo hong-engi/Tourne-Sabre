@@ -1082,6 +1082,8 @@ h1 em { font-weight: 400; color: #bdd2a7; }
 /* 설정을 열면 아래 메뉴 줄을 모두 숨긴다. 설정은 뒤로 버튼, Esc, 빈 곳 누르기로 닫는다. */
 .lobby-columns:has(> .lobby-card-settings) > .lobby-dock-row,
 .lobby-columns:has(> .lobby-card-settings) > .lobby-side-dock { display: none; }
+/* 설정 창에서는 위 재화 표시도 숨긴다. */
+.lobby-card-settings > .lobby-currencies { display: none; }
 /* 버전 표시는 아무 창도 열리지 않은 로비 첫 화면에만 보인다. */
 .game-shell:has(.lobby-card-settings, .lobby-card-morphed, .lobby-card-returning, .lobby-modal-shell, .exchange-backdrop, .review-overlay) .lobby-credits,
 body:has(> .run-results-overlay) .lobby-credits { display: none; }
