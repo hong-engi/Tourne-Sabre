@@ -922,20 +922,28 @@ h1 em { font-weight: 400; color: #bdd2a7; }
   background: linear-gradient(105deg, transparent 28%, #ffdd7855 43%, #fff3b888 50%, transparent 65%) 100% 0 / 230% 100%;
   animation: personal-best-sweep 750ms ease-out;
 }
-.personal-best-notice {
-  position: absolute; right: 0; bottom: calc(100% + 8px); z-index: 1;
-  padding: 5px 9px; border: 1px solid #d9aa52; color: #ffe199; background: #241e14f2;
-  box-shadow: 2px 2px #090d10; font: 700 12px/1.3 system-ui, sans-serif;
-  animation: personal-best-appear 260ms ease-out;
+.personal-best-banner {
+  position: absolute; left: 50%; top: calc(env(safe-area-inset-top, 0px) + min(15vh, 120px)); z-index: 30;
+  display: grid; justify-items: center; gap: 6px; min-width: min(360px, 86vw); padding: 12px 28px 14px;
+  border: 3px solid #d9aa52; color: #ffe199; background: #241e14f2; pointer-events: none; text-align: center;
+  box-shadow: inset 0 0 0 3px #5c4520, 4px 4px #090d10, 0 0 28px #ffcf5a55;
+  transform: translateX(-50%); animation: personal-best-banner 3200ms ease-out forwards;
 }
-.touch-ui .personal-best-notice { right: auto; left: 0; top: calc(100% + 8px); bottom: auto; width: max-content; }
+.personal-best-kicker { font-size: 11px; line-height: 1; color: #fff3c7; letter-spacing: .08em; }
+.personal-best-title { font-size: 33px; line-height: 1; color: #ffd45e; text-shadow: 3px 3px #6b3d10; }
+.touch-ui .personal-best-banner { top: calc(env(safe-area-inset-top, 0px) + min(11vh, 72px)); padding: 10px 20px 12px; }
+.touch-ui .personal-best-title { font-size: 22px; text-shadow: 2px 2px #6b3d10; }
+@keyframes personal-best-banner {
+  0% { opacity: 0; transform: translate(-50%, -24px) scale(.92); }
+  9% { opacity: 1; transform: translate(-50%, 4px) scale(1.04); }
+  15% { transform: translate(-50%, 0) scale(1); }
+  82% { opacity: 1; transform: translate(-50%, 0); }
+  100% { opacity: 0; transform: translate(-50%, -18px); }
+}
 @keyframes personal-best-sweep {
   0% { opacity: 0; background-position: 100% 0; }
   20% { opacity: 1; }
   100% { opacity: 0; background-position: 0 0; }
-}
-@keyframes personal-best-appear {
-  from { opacity: 0; transform: translateY(4px); }
 }
 
 .threat-hud {

@@ -34,6 +34,8 @@ const {hazardForces}=require('./hazardGeometry');
 const {getMetaState}=require('./metaStore');
 const {separateBodies,hasIntangibleBody}=require('./bodyPhysics');
 const {drawBossArena}=require('./arenaArt');
+// 재화 드롭은 경험치 결정(높이 38~56)과 비슷하게 보이도록 원본 픽셀의 정수배로 그린다.
+const CURRENCY_DROP_SIZE = 40, SHARD_DROP_SIZE = 64, SHARD_JACKPOT_DROP_SIZE = 80;
 
 export {
   resetEffects, resumeEffects, addEffect,
@@ -139,7 +141,7 @@ function drawWorld(ctx, me, size, time, reduced, deathElapsed, holdDeathPose, po
         const isSeal = orb.kind === 'seal';
         const bob = reduced ? 0 : Math.round(Math.sin(time / 160 + (orb.x || 0)) * 2);
         const sy = Math.round(y) + bob, sx = Math.round(x);
-        if (!paintProcessedEffect(ctx, isSeal ? 'bossSealPickup' : 'transcendentEssencePickup', sx, sy, 18, time, { reduced })) {
+        if (!paintProcessedEffect(ctx, isSeal ? 'bossSealPickup' : 'transcendentEssencePickup', sx, sy, CURRENCY_DROP_SIZE, time, { reduced })) {
           const s = 8;
           ctx.save();
           ctx.fillStyle = isSeal ? '#164e63' : '#4c1d95';
@@ -158,10 +160,10 @@ function drawWorld(ctx, me, size, time, reduced, deathElapsed, holdDeathPose, po
         if (orb.jackpot) {
           ctx.save();
           ctx.fillStyle = 'rgba(34, 197, 94, 0.25)';
-          ctx.fillRect(sx - 15, sy - 15, 30, 30);
+          ctx.fillRect(sx - 24, sy - 24, 48, 48);
           ctx.restore();
         }
-        if (!paintProcessedEffect(ctx, 'emeraldShardPickup', sx, sy, orb.jackpot ? 26 : 18, time, { reduced })) {
+        if (!paintProcessedEffect(ctx, 'emeraldShardPickup', sx, sy, orb.jackpot ? SHARD_JACKPOT_DROP_SIZE : SHARD_DROP_SIZE, time, { reduced })) {
           const s = orb.jackpot ? 11 : 7;
           ctx.save();
           ctx.fillStyle = '#14532d';

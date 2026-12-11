@@ -205,6 +205,18 @@ function CombatCurrencyNotice() {
   </div>;
 }
 
+// 신기록 배너가 떠 있는 시간(App.css personal-best-banner 애니메이션 길이와 같다).
+const PERSONAL_BEST_BANNER_MS = 3200;
+
+// App 본문에 분기를 더하면 rules-of-hooks 경로 계산이 넘쳐 오탐이 나므로 표시 조건은 여기서 본다.
+function PersonalBestBanner({hudShown, active}) {
+  if (!hudShown || !active) return null;
+  return <div className="personal-best-banner" role="status">
+    <span className="personal-best-kicker">개인 최고 기록 경신</span>
+    <strong className="personal-best-title">신기록!</strong>
+  </div>;
+}
+
 function CombatVitals({hud, level, xpFloor, xpNext, xpProgress, recordNotice}) {
   const hpFraction = Math.max(0, Math.min(1, hud.hp / Math.max(1, hud.hpmax)));
   const dotBands = dotHealthBands(hud.dotDamage, hud.hpmax, hpFraction);
@@ -221,7 +233,6 @@ function CombatVitals({hud, level, xpFloor, xpNext, xpProgress, recordNotice}) {
       <span className="experience-fill" style={{width:`${xpProgress}%`}}/>
       <span className="vital-text"><span>Lv. {level}</span><span>{hud.xp} / {xpNext} XP</span></span>
     </div>
-    {recordNotice && <span className="personal-best-notice" role="status">개인 최고 기록 경신!</span>}
   </div>;
 }
 
@@ -548,7 +559,7 @@ export default function App({dpsPractice = false}) {
   }, [dpsPractice]);
   useEffect(() => {
     if (!recordNotice) return;
-    const timeout = window.setTimeout(() => setRecordNotice(false), 2400);
+    const timeout = window.setTimeout(() => setRecordNotice(false), PERSONAL_BEST_BANNER_MS);
     return () => window.clearTimeout(timeout);
   }, [recordNotice]);
   myref.current.appearThis = (result) => {
@@ -890,6 +901,7 @@ export default function App({dpsPractice = false}) {
         <CombatVitals hud={hud} level={level} xpFloor={xpFloor} xpNext={xpNext} xpProgress={xpProgress} recordNotice={recordNotice}/>
       </section>
     </div>}
+    <PersonalBestBanner hudShown={showCombatHud} active={recordNotice}/>
     {!reviveScene && grantShown && <GrantNotice grant={hud.lastAugmentGrant || {}} blessings={originShown ? hud.originBlessings : []} owned={hud.augments||[]} augmentProgress={hud.augmentProgress} lostAugments={hud.lostAugments} onDismiss={()=>originShown ? setOriginSeen(true) : setGrantSeen(grantAt)}/>}
     {showCombatHud && augmentOpen && !grantShown && <AugmentPicker hud={hud} touchMode={touchMode} onChoose={chooseAugment} onReroll={rerollAugment} onBan={banAugment} onChooseSynergyFocus={chooseSynergyFocus} onClose={()=>setAugmentMenu(false)}
       tutorialGuide={tutorialInPicker ? tutorial : null} onCancelDraft={dpsPractice?quitGame:undefined}/>}
