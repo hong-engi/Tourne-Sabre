@@ -795,7 +795,7 @@ const methods=({QWER,SPELL_IDS,def,kitFor,H,near,SWORD_LEN,BLADE_OWNER,SK_BLADES
           }
         }});
       }
-      if (own.healVitalGrowth) {sk.healGrowthStacks=Math.min(8,(sk.healGrowthStacks||0)+1);player.healVitalGrowthStacks=sk.healGrowthStacks;}
+      if (own.healVitalGrowth) {sk.healGrowthStacks=Math.min(Math.round(V.healVitalGrowth.maxCap/V.healVitalGrowth.damagePerStack),(sk.healGrowthStacks||0)+1);player.healVitalGrowthStacks=sk.healGrowthStacks;}
       if (own.healRadiantBlades) (sk.later=sk.later||[]).push({at:now+dur,run:()=>{
         if (player.hp>0) this.zones.push({id:`z-${++this.sequence}`,owner:id,skill:'heal',look:'ringBurst',tag:'healRadiantEnd',shape:'circle',x:player.x,y:player.y,r:V.healRadiantBlades.endRadius,born:now+dur,armAt:now+dur,nextAt:now+dur,ticksLeft:1,until:now+dur+260,power:V.healRadiantBlades.endPower,base:ctx.base,status:{stun:V.healRadiantBlades.stunMs},hitIds:new Set(),aug:true});
       }});

@@ -1,5 +1,18 @@
 [
  {
+  "id": "crossWideCut",
+  "name": "넓은 검흔",
+  "tier": "silver",
+  "requires": "crossScar",
+  "vals": {
+   "widthScale": 1.45,
+   "slow": 0.6,
+   "slowMs": 2000,
+   "cooldownCut": 0.05
+  },
+  "text": "'십자참'의 [text 검흔 폭이 45% 넓어지고], 교차점에 맞은 적은 2초 동안 [slow 40%] 느려집니다. 십자참의 [cd 5%] 감소합니다."
+ },
+ {
   "id": "parryRecovery",
   "name": "방어의 숨결",
   "tier": "silver",
@@ -244,18 +257,5 @@
    "cooldownCut": 0.05
   },
   "text": "'피의 연료'로 최대 체력을 넘겨 회복한 양의 절반만큼 5초 동안 최대 [shield 15%]까지 보호막을 얻습니다. 피의 연료의 [cd 5%] 감소합니다."
- },
- {
-  "id": "bloodFuelSiphonCd",
-  "name": "혈액 순환",
-  "tier": "silver",
-  "requires": "bloodFuel",
-  "vals": {
-   "bossHits": 4,
-   "refundMs": 500,
-   "maxRefundMs": 5000,
-   "cooldownCut": 0.05
-  },
-  "text": "'피의 연료'가 켜진 동안 [text 적을 처치하거나 보스·정예를 4번 맞힐 때마다] 피의 연료의 남은 [cd 0.5초] 줄어듭니다(시전당 최대 5초).\n[cd -5%]"
  }
 ]

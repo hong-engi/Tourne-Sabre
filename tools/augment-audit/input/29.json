@@ -1,5 +1,18 @@
 [
  {
+  "id": "ghostSpectralBlades",
+  "name": "영혼 검진",
+  "tier": "prismatic",
+  "requires": "ghost",
+  "vals": {
+   "extraBlades": 2,
+   "power": 0.55,
+   "length": 0.2,
+   "cooldownCut": 0.1
+  },
+  "text": "'유체화'하는 동안 [text 유령 검 2자루가 내 주위를 함께 돌며] 각각 [atk 55%] 피해를 줍니다. 유체화하는 동안 모든 검이 [len 20%] 길어집니다.\n[cd -10%]"
+ },
+ {
   "id": "ghostHauntMark",
   "name": "빙의 표식",
   "tier": "prismatic",
@@ -85,12 +98,12 @@
   "tier": "prismatic",
   "requires": "heal",
   "vals": {
-   "maxHpPerCast": 0.05,
-   "damagePerStack": 0.05,
-   "maxCap": 0.4,
+   "maxHpPerCast": 0.025,
+   "damagePerStack": 0.025,
+   "maxCap": 0.2,
    "cooldownCut": 0.1
   },
-  "text": "'회복'을 쓸 때마다 최대 체력이 [text 영구히] [hp 5%] 늘어납니다(최대 +40%). 늘어난 최대 체력 비율만큼 주는 모든 피해도 함께 늘어납니다.\n[cd -10%]"
+  "text": "'회복'을 쓸 때마다 최대 체력과 모든 피해가 [text 영구히] +2.5% 늘어납니다(최대 +20%).\n[cd -10%]"
  },
  {
   "id": "healBeamSmite",
@@ -288,18 +301,5 @@
    "push": 900
   },
   "text": "'검벽'[text 이 끝나면 앞으로 날아가며] [text 닿은 적을 밀어내고] [atk 125%] 피해를 줍니다. 검벽 감옥은 제자리에서 터집니다.\n[cd -7.5%]"
- },
- {
-  "id": "wallPassage",
-  "name": "칼날 통로",
-  "tier": "gold",
-  "requires": "swordWall",
-  "vals": {
-   "cooldownCut": 0.075,
-   "durationMs": 2000,
-   "length": 0.15,
-   "damage": 0.15
-  },
-  "text": "내 제자리에 세운 '검벽'을 [text 통과하면 2초 동안] [text 검이] [len 15%] 길어지고 [sword 15%] 늘어납니다.\n[cd -7.5%]"
  }
 ]

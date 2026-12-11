@@ -1,5 +1,16 @@
 [
  {
+  "id": "xR01",
+  "name": "엇박 쌍검",
+  "tier": "gold",
+  "requires": "twinBlade",
+  "vals": {
+   "cooldownCut": 0.05,
+   "firstHit": 1.5
+  },
+  "text": "'쌍검' 중 [text 검의 절반이 반대로 돕니다]. [text 적마다 반대로 도는 검에 처음 맞을 때] [sword 1.5배] 피해를 받습니다.\n[cd -5%]"
+ },
+ {
   "id": "xR03",
   "name": "중심 타격",
   "tier": "gold",
@@ -228,17 +239,5 @@
    "width": 70
   },
   "text": "'돌진 베기'의 [text 경로에 불꽃이 1.5초 동안 남아] [text 0.5초마다] [atk 15%] 피해를 줍니다.\n[cd -5%]"
- },
- {
-  "id": "twinCross",
-  "name": "쌍검 교차",
-  "tier": "gold",
-  "requires": "twinBlade",
-  "vals": {
-   "cooldownCut": 0.075,
-   "power": 1,
-   "radius": 240
-  },
-  "text": "'쌍검'이 [text 끝날 때 두 검이 합쳐지며] [text 주변을 크게 베어] [atk 100%] 피해를 줍니다.\n[cd -7.5%]"
  }
 ]

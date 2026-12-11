@@ -1,5 +1,18 @@
 [
  {
+  "id": "wallPassage",
+  "name": "칼날 통로",
+  "tier": "gold",
+  "requires": "swordWall",
+  "vals": {
+   "cooldownCut": 0.075,
+   "durationMs": 2000,
+   "length": 0.15,
+   "damage": 0.15
+  },
+  "text": "내 제자리에 세운 '검벽'을 [text 통과하면 2초 동안] [text 검이] [len 15%] 길어지고 [sword 15%] 늘어납니다.\n[cd -7.5%]"
+ },
+ {
   "id": "wallIntercept",
   "name": "보스 저지",
   "tier": "prismatic",
@@ -217,16 +230,5 @@
    "lengthScale": 1.2
   },
   "text": "'돌진 베기' 동안 검이 [len 1.2배] [text 길어집니다]. [text 넓어진 베기] [range]에 [atk 50%] 피해를 주고, 맞은 적은 1초 동안 [slow 40%] 느려집니다.\n[cd -5%]"
- },
- {
-  "id": "xR01",
-  "name": "엇박 쌍검",
-  "tier": "gold",
-  "requires": "twinBlade",
-  "vals": {
-   "cooldownCut": 0.05,
-   "firstHit": 1.5
-  },
-  "text": "'쌍검' 중 [text 검의 절반이 반대로 돕니다]. [text 적마다 반대로 도는 검에 처음 맞을 때] [sword 1.5배] 피해를 받습니다.\n[cd -5%]"
  }
 ]

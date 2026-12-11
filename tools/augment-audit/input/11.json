@@ -50,6 +50,16 @@
   "text": "적을 처치하면 그 적이 4초 동안 [text 작은 검이 되어 내 주위를 돌며] [atk 20%] 피해를 줍니다. 작은 검은 최대 10자루까지 돕니다."
  },
  {
+  "id": "lootArsenal",
+  "name": "전리품 무기고",
+  "tier": "transcendent",
+  "requires": null,
+  "vals": {
+   "power": 1
+  },
+  "text": "[text 정예를 처치하면] 반드시 전리품 무기를 떨어뜨립니다. 주운 무기는 [text 20초 동안 내 주위를 돌며] [atk 80%] 피해를 줍니다(평소 40%)."
+ },
+ {
   "id": "screenSword",
   "name": "화면 끝까지 검",
   "tier": "transcendent",
@@ -250,17 +260,5 @@
    "chains": 3
   },
   "text": "처치한 적이 폭발해 주변에 [atk 100%] 피해를 줍니다. [text 폭발로 적을 처치하면 크기와 피해를 1.3배씩 키워] 최대 3번 이어집니다."
- },
- {
-  "id": "damageCompound",
-  "name": "피해량 복리",
-  "tier": "transcendent",
-  "requires": null,
-  "vals": {
-   "step": 1.075,
-   "max": 1.75,
-   "windowMs": 1000
-  },
-  "text": "[text 같은 적을 1초 안에] 다시 맞힐 때마다 그 적에게 주는 피해에 1.075배를 곱합니다([text 최대 1.75배]). 1초간 못 맞히면 초기화됩니다."
  }
 ]

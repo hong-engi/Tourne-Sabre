@@ -1,5 +1,17 @@
 [
  {
+  "id": "goldSupremacy",
+  "name": "황금 만능주의",
+  "tier": "transcendent",
+  "requires": null,
+  "vals": {
+   "step": 10,
+   "damage": 0.05,
+   "max": 0.5
+  },
+  "text": "[text 바닥에 남아 있는 경험치 결정 10개마다] [damage 5%] 늘어납니다(최대 +50%)."
+ },
+ {
   "id": "runawayTrain",
   "name": "폭주 기관차",
   "tier": "prismatic",
@@ -263,22 +275,5 @@
    "durationMs": 20000
   },
   "text": "25초마다 근처에 [text 자판기가 나타나 캔을 떨어뜨립니다]. 캔을 주우면 [hp 15%] 회복, 5초 동안 [shield 15%], 2초 무적 중 [text 하나를 얻습니다]."
- },
- {
-  "id": "ghostFleet",
-  "name": "유령 선단",
-  "tier": "prismatic",
-  "requires": null,
-  "vals": {
-   "intervalMs": 15000,
-   "power": 2.5,
-   "lanes": 3,
-   "spacing": 110,
-   "len": 1400,
-   "width": 85,
-   "delayMs": 700,
-   "speed": 1800
-  },
-  "text": "15초마다 [text 유령 해적선 세 척이 화면을 가로지르며] 닿는 적마다 [atk 250%] 피해를 한 번 줍니다."
  }
 ]

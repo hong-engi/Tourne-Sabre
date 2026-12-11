@@ -188,15 +188,5 @@
   "gap": -30,
   "verdict": "weak",
   "reason": "분신 5×100%×2명=10atk/8초=1.25atk/s(+25), 본체 돌진 피해·회피 손실 -5(추정)"
- },
- {
-  "id": "comboThrustWall",
-  "name": "성벽 창진",
-  "tier": "gold",
-  "power": 15,
-  "target": 15,
-  "gap": 0,
-  "verdict": "ok",
-  "reason": "검벽 쿨 12초 가정, 찌르기 3×130%×2명=7.8atk→0.65atk/s(+13), 기절 1초 +2(추정)"
  }
 ]

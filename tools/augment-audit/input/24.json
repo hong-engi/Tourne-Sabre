@@ -1,5 +1,19 @@
 [
  {
+  "id": "electrified",
+  "name": "대전",
+  "tier": "gold",
+  "requires": "lightning",
+  "vals": {
+   "durationMs": 2000,
+   "everyMs": 500,
+   "power": 0.2,
+   "range": 240,
+   "maxPairs": 6
+  },
+  "text": "번개 피해를 받은 적은 2초간 전기를 띱니다. [text 0.5초마다 가까운 적끼리 최대 6쌍]을 연결해 [text 번개 선에 닿은 적]에게 [atk 20%] 피해를 줍니다."
+ },
+ {
   "id": "gravityTarget",
   "name": "끌어당길 자리",
   "tier": "silver",
@@ -253,21 +267,5 @@
    "radius": 140
   },
   "text": "검으로 처치한 적의 몸이 날아가 [text 처음 부딪힌 적에게] [atk 40%] 피해를 줍니다. 충돌한 곳에서 '시체 폭발'을 일으켜 주변 적에게 [atk 125%] 피해를 줍니다."
- },
- {
-  "id": "triBladeFormation",
-  "name": "삼각 검진",
-  "tier": "prismatic",
-  "requires": [
-   "extraBlade",
-   "doubleEdge"
-  ],
-  "vals": {
-   "backPower": 0.65,
-   "bonusPower": 0.75,
-   "windowMs": 1500,
-   "cooldownMs": 1500
-  },
-  "text": "'쌍날검'의 작은 검이 나머지 검과 같은 크기로 커져 [atk 65%] 피해를 줍니다. [text 1.5초 안에 서로 다른 검 3자루로 맞힌 적에게] [atk 75%] [text 추가 피해를 줍니다](적마다 1.5초)."
  }
 ]

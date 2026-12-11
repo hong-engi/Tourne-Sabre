@@ -1,5 +1,32 @@
 [
  {
+  "id": "timeGarden",
+  "name": "시간 정원",
+  "tier": "gold",
+  "requires": null,
+  "vals": {
+   "intervalMs": 20000,
+   "rate": 1.25,
+   "zone": {
+    "shape": "circle",
+    "at": "self",
+    "r": 220,
+    "ticks": 10,
+    "every": 500,
+    "power": 0,
+    "status": {
+     "slow": [
+      0.7,
+      600
+     ]
+    },
+    "tag": "garden",
+    "last": 5000
+   }
+  },
+  "text": "20초마다 발밑에 5초 동안 시간 정원이 펼쳐집니다. [text 정원 안에서는 스킬] [cd] 회복 속도가 25% 빨라지고 적이 [slow 30%] 느려집니다."
+ },
+ {
   "id": "kingsMarch",
   "name": "검왕의 행진",
   "tier": "prismatic",
@@ -275,22 +302,5 @@
    "radius": 95
   },
   "text": "5초마다 검에 맞은 적 위치에 [text 0.4초 뒤 잔상 타격이 남아] [atk 50%] 피해를 줍니다."
- },
- {
-  "id": "glitchClone",
-  "name": "오류 복제",
-  "tier": "gold",
-  "requires": null,
-  "vals": {
-   "intervalMs": 7000,
-   "durationMs": 2500,
-   "tickMs": 500,
-   "range": 360,
-   "radius": 105,
-   "power": 0.55,
-   "slow": 0.25,
-   "slowMs": 1200
-  },
-  "text": "7초마다 2.5초 동안 [text 글리치 잔상이 나타나] 0.5초마다 주변 적에게 순간이동하며 [atk 55%] 피해를 주고 1.2초 동안 [slow 25%] 느리게 합니다."
  }
 ]

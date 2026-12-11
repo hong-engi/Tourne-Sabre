@@ -1,5 +1,22 @@
 [
  {
+  "id": "invulnBell",
+  "name": "무적의 종",
+  "tier": "gold",
+  "requires": null,
+  "vals": {
+   "intervalMs": 30000,
+   "invulnMs": 2000,
+   "stunMs": 1000,
+   "radius": 260,
+   "max": 1,
+   "bellRadius": 28,
+   "spawnDist": 260,
+   "durationMs": 25000
+  },
+  "text": "30초마다 근처에 [text 종이 나타납니다](최대 1개). 검으로 치면 [text 2초 동안 무적이 되고] 주변 적이 1초 동안 기절합니다."
+ },
+ {
   "id": "campfire",
   "name": "모닥불",
   "tier": "gold",
@@ -263,16 +280,5 @@
    "delayMs": 4000
   },
   "text": "받은 피해의 30%가 4초 뒤에 들어오며, 그 사이에 [text 적을 처치하면 남은 지연 피해가 사라집니다]."
- },
- {
-  "id": "riskyGamble",
-  "name": "위험한 도박",
-  "tier": "prismatic",
-  "requires": null,
-  "vals": {
-   "hpCost": 0.3,
-   "bonusPicks": 1
-  },
-  "text": "이 증강을 고르면 현재 [hp 30%]를 잃는 대신 즉시 [text 증강 선택권 1회를 추가로 얻습니다]."
  }
 ]

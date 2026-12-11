@@ -1,5 +1,22 @@
 [
  {
+  "id": "ghostFleet",
+  "name": "유령 선단",
+  "tier": "prismatic",
+  "requires": null,
+  "vals": {
+   "intervalMs": 15000,
+   "power": 2.5,
+   "lanes": 3,
+   "spacing": 110,
+   "len": 1400,
+   "width": 85,
+   "delayMs": 700,
+   "speed": 1800
+  },
+  "text": "15초마다 [text 유령 해적선 세 척이 화면을 가로지르며] 닿는 적마다 [atk 250%] 피해를 한 번 줍니다."
+ },
+ {
   "id": "bombCourier",
   "name": "폭탄 배달부",
   "tier": "prismatic",
@@ -280,16 +297,5 @@
    "cap": 8
   },
   "text": "[text 적에게 준 피해의 15%를 모아 두었다가 10초마다 내 주변에 터뜨립니다](최대 [atk 800%]). 이 폭발 피해는 [text 다시 모이지 않습니다]."
- },
- {
-  "id": "randomAugmentTrial",
-  "name": "무작위 증강 체험",
-  "tier": "prismatic",
-  "requires": null,
-  "vals": {
-   "intervalMs": 20000,
-   "durationMs": 5000
-  },
-  "text": "20초마다 [text 보유하지 않은 무작위 전투 초월 증강 1개의 효과를 5초 동안 빌려 씁니다]."
  }
 ]

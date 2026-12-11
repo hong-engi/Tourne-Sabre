@@ -1,5 +1,20 @@
 [
  {
+  "id": "energyDrink",
+  "name": "에너지 드링크",
+  "tier": "silver",
+  "requires": null,
+  "vals": {
+   "intervalMs": 20000,
+   "durationMs": 5000,
+   "movement": 0.25,
+   "spin": 0.25,
+   "spawnDist": 220,
+   "lifeMs": 20000
+  },
+  "text": "20초마다 근처에 캔이 떨어집니다. [text 캔을 주우면 5초 동안] [speed 1.25배] 빨라지고 검이 [spin 1.25배] 빨리 돕니다."
+ },
+ {
   "id": "bluffGuard",
   "name": "허세 방어",
   "tier": "silver",
@@ -228,10 +243,10 @@
   "tier": "gold",
   "requires": null,
   "vals": {
-   "count": 3,
+   "count": 2,
    "goldChance": 0.2
   },
-  "text": "이 증강을 고르면 즉시 무작위 실버 증강 3개를 얻습니다. 얻는 증강은 [text 각각 20% 확률로 무작위 골드 증강으로 변환됩니다]."
+  "text": "이 증강을 고르면 즉시 무작위 실버 증강 2개를 얻습니다. 얻는 증강은 [text 각각 20% 확률로 무작위 골드 증강으로 변환됩니다]."
  },
  {
   "id": "prismaticPouch",
@@ -288,16 +303,5 @@
    "count": 1
   },
   "text": "이 증강을 고르면 [text 즉시 무작위 초월 증강 1개]를 얻습니다."
- },
- {
-  "id": "tableFlip",
-  "name": "판 뒤집기",
-  "tier": "transcendent",
-  "requires": null,
-  "vals": {
-   "minOwned": 10,
-   "ratio": 0.5
-  },
-  "text": "무작위로 고른 [text 보유 증강의 절반]을 [text 한 등급 높은] 무작위 증강으로 바꿉니다(스킬 획득 제외, 반올림). 초월은 다른 초월로 바뀝니다."
  }
 ]

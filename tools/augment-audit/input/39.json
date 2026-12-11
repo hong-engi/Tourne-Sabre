@@ -1,5 +1,19 @@
 [
  {
+  "id": "sawBounce",
+  "name": "튕기는 톱날",
+  "tier": "gold",
+  "requires": "sawThrow",
+  "vals": {
+   "bounces": 3,
+   "power": 0.35,
+   "range": 320,
+   "speed": 900,
+   "cooldownCut": 0.075
+  },
+  "text": "톱날이 적에게 닿으면 [text 가까운 적 사이를 최대 3번 튕기며] [atk 35%] 피해를 준 뒤 마지막 자리에 머뭅니다.\n[cd -7.5%]"
+ },
+ {
   "id": "sawRecallSlide",
   "name": "끌어오는 톱날",
   "tier": "gold",
@@ -236,16 +250,5 @@
    "cooldownCut": 0.05
   },
   "text": "'검벽'의 [text 지속시간이 3초 늘어납니다].\n[cd -5%]"
- },
- {
-  "id": "sawRapidTeeth",
-  "name": "고속 톱니",
-  "tier": "silver",
-  "requires": "sawThrow",
-  "vals": {
-   "intervalCut": 0.25,
-   "cooldownCut": 0.05
-  },
-  "text": "'톱날 투척'의 [text 타격 간격이 25% 짧아져] 같은 시간 동안 더 자주 벱니다. 톱날 투척의 [cd 5%] 감소합니다."
  }
 ]

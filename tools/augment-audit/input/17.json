@@ -1,5 +1,16 @@
 [
  {
+  "id": "randomAugmentTrial",
+  "name": "무작위 증강 체험",
+  "tier": "prismatic",
+  "requires": null,
+  "vals": {
+   "intervalMs": 20000,
+   "durationMs": 5000
+  },
+  "text": "20초마다 [text 보유하지 않은 무작위 전투 초월 증강 1개의 효과를 5초 동안 빌려 씁니다]."
+ },
+ {
   "id": "skillRoulette",
   "name": "스킬 룰렛",
   "tier": "transcendent",
@@ -255,21 +266,5 @@
    "resetMs": 2000
   },
   "text": "[text 적을 연속으로 맞힐 때마다] 검이 [len 5%] 길어집니다(최대 +15%). 2초 동안 적을 [text 맞히지 못하면 원래대로 돌아갑니다]."
- },
- {
-  "id": "glassSword",
-  "name": "유리 검",
-  "tier": "prismatic",
-  "requires": null,
-  "vals": {
-   "damage": 0.4,
-   "hits": 50,
-   "breakMs": 1000,
-   "power": 1.5,
-   "radius": 320,
-   "reformMs": 2000,
-   "reform": 0.3
-  },
-  "text": "[sword 1.4배] 늘어납니다. [text 검이 50번 맞힐 때마다 부서져] 주변에 [atk 150%] 피해를 줍니다. [text 1초 뒤 돌아오고] 2초간 [sword 30%] 더 늘어납니다."
  }
 ]

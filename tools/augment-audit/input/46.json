@@ -1,5 +1,18 @@
 [
  {
+  "id": "turnEconomy",
+  "name": "회전의 경제",
+  "tier": "gold",
+  "requires": null,
+  "vals": {
+   "targets": 5,
+   "windowMs": 1000,
+   "refundMs": 500,
+   "intervalMs": 1000
+  },
+  "text": "1초 안에 [text 서로 다른 적 5명을 베면] 대기시간이 가장 많이 남은 스킬의 남은 시간이 [cd 0.5초] 줄어듭니다(1초마다)."
+ },
+ {
   "id": "shards",
   "name": "반짝이는 파편",
   "tier": "gold",
@@ -302,32 +315,5 @@
    }
   },
   "text": "12초마다 가장 가까운 적 주변에 원을 그려 0.9초 뒤 [atk 210%] 피해를 줍니다. [text 남은 체력이 30%를 넘지 않는 적에게] [damage 1.75배] 피해를 줍니다."
- },
- {
-  "id": "timeGarden",
-  "name": "시간 정원",
-  "tier": "gold",
-  "requires": null,
-  "vals": {
-   "intervalMs": 20000,
-   "rate": 1.25,
-   "zone": {
-    "shape": "circle",
-    "at": "self",
-    "r": 220,
-    "ticks": 10,
-    "every": 500,
-    "power": 0,
-    "status": {
-     "slow": [
-      0.7,
-      600
-     ]
-    },
-    "tag": "garden",
-    "last": 5000
-   }
-  },
-  "text": "20초마다 발밑에 5초 동안 시간 정원이 펼쳐집니다. [text 정원 안에서는 스킬] [cd] 회복 속도가 25% 빨라지고 적이 [slow 30%] 느려집니다."
  }
 ]

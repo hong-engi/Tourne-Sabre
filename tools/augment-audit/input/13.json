@@ -1,5 +1,15 @@
 [
  {
+  "id": "augmentCopier",
+  "name": "증강 복사기",
+  "tier": "gold",
+  "requires": null,
+  "vals": {
+   "copies": 1
+  },
+  "text": "[text 보유한 중첩 가능 증강 중 무작위 1개를 한 번 더 얻습니다]. 중첩 가능한 증강이 없으면 무작위 골드 증강 1개를 얻습니다."
+ },
+ {
   "id": "gamblerChest",
   "name": "도박사의 상자",
   "tier": "prismatic",
@@ -256,21 +266,5 @@
    "speed": 2.4
   },
   "text": "검이 [text 몸에 붙지 않고 내 주위를 8자 궤도로 날아다니며 돕니다]. [sword 1.4배] 늘어납니다."
- },
- {
-  "id": "fireworkBlade",
-  "name": "폭죽 칼날",
-  "tier": "gold",
-  "requires": null,
-  "vals": {
-   "power": 0.5,
-   "radius": 130,
-   "stunMs": 500,
-   "slow": 0.7,
-   "slowMs": 2000,
-   "bleed": 0.13,
-   "bleedMs": 2000
-  },
-  "text": "검으로 적을 처치하면 [text 폭죽이 터져 주변에] [atk 50%] 피해를 주고, 0.5초 기절, 2초 동안 [slow 30%] 둔화, 2초 동안 매초 [atk 13%] 출혈 중 [text 하나를 무작위로 겁니다]."
  }
 ]

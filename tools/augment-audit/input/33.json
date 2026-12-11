@@ -1,5 +1,19 @@
 [
  {
+  "id": "earthSplitIaido",
+  "name": "대지 가르기 발도",
+  "tier": "transcendent",
+  "requires": "iaido",
+  "vals": {
+   "len": 1400,
+   "durationMs": 3000,
+   "intervalMs": 500,
+   "power": 0.25,
+   "cooldownCut": 0.1
+  },
+  "text": "'발도'가 [text 화면 끝까지 뻗고 3초간 불길을 남겨] 매초 [atk 50%] 피해를 줍니다. [text 다른 증강의 길이 증가량은 발도 피해로 바뀝니다].\n[cd -10%]"
+ },
+ {
   "id": "merryGoRound",
   "name": "회전목마",
   "tier": "transcendent",
@@ -252,18 +266,5 @@
    "durationScale": 0.5
   },
   "text": "'검막'이 절반만 지속되지만 [text 피해를 모두 막고], 막은 피해의 150%를 [text 공격한 적에게 돌려줍니다](공격당 최대 [atk 250%])."
- },
- {
-  "id": "trojanHorse",
-  "name": "트로이의 목마",
-  "tier": "prismatic",
-  "requires": "decoy",
-  "vals": {
-   "durationMs": 6000,
-   "power": 0.4,
-   "radius": 150,
-   "everyMs": 600
-  },
-  "text": "[text 인형이 부서지면 그 자리에서 아군 전사들이 6초 동안 싸우며] 0.6초마다 [text 주변 적에게] [atk 40%] 피해를 줍니다."
  }
 ]

@@ -1,5 +1,19 @@
 [
  {
+  "id": "bloodFuelEmergencyTransfusion",
+  "name": "긴급 수혈",
+  "tier": "prismatic",
+  "requires": "bloodFuel",
+  "vals": {
+   "hpThreshold": 0.35,
+   "autoDurationMs": 4000,
+   "autoIcdMs": 25000,
+   "skillCdRate": 1.35,
+   "cooldownCut": 0.1
+  },
+  "text": "피해를 받아 체력이 [text 35% 이하로 떨어지면] 재사용 대기시간과 별개로 '피의 연료'가 4초 동안 자동 발동합니다(25초마다). 피의 연료가 켜진 동안 모든 스킬의 재사용 대기시간 회복 속도가 1.35배가 됩니다.\n[cd -10%]"
+ },
+ {
   "id": "bloodFuelBloodBoil",
   "name": "끓어오르는 피",
   "tier": "prismatic",
@@ -270,19 +284,5 @@
    "cooldownCut": 0.075
   },
   "text": "6초마다 주변에 적이 있으면 재사용 대기시간과 별개로 [text '역회전 베기']를 시전합니다. 역회전 베기의 [cd 7.5%] 감소합니다."
- },
- {
-  "id": "boomerangHover",
-  "name": "부메랑 공중 정지",
-  "tier": "gold",
-  "requires": "boomerang",
-  "vals": {
-   "durationMs": 1000,
-   "everyMs": 200,
-   "power": 0.25,
-   "radius": 80,
-   "cooldownCut": 0.075
-  },
-  "text": "'부메랑'이 [text 최대 거리에 닿는 지점에 1초 동안 소용돌이가 남아] 0.2초마다 [atk 25%] 피해를 줍니다.\n[cd -7.5%]"
  }
 ]

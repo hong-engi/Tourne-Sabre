@@ -1,5 +1,22 @@
 [
  {
+  "id": "glitchClone",
+  "name": "오류 복제",
+  "tier": "gold",
+  "requires": null,
+  "vals": {
+   "intervalMs": 7000,
+   "durationMs": 2500,
+   "tickMs": 500,
+   "range": 360,
+   "radius": 105,
+   "power": 0.55,
+   "slow": 0.25,
+   "slowMs": 1200
+  },
+  "text": "7초마다 2.5초 동안 [text 글리치 잔상이 나타나] 0.5초마다 주변 적에게 순간이동하며 [atk 55%] 피해를 주고 1.2초 동안 [slow 25%] 느리게 합니다."
+ },
+ {
   "id": "frameSkip",
   "name": "프레임 스킵",
   "tier": "gold",

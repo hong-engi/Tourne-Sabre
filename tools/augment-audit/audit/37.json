@@ -188,15 +188,5 @@
   "gap": -4,
   "verdict": "weak",
   "reason": "초과 회복 절반→시전당 보호막 최대 15%≈방어 추정 +4, 쿨 5%×0.30(+1.6)"
- },
- {
-  "id": "bloodFuelSiphonCd",
-  "name": "혈액 순환",
-  "tier": "silver",
-  "power": 5,
-  "target": 10,
-  "gap": -5,
-  "verdict": "weak",
-  "reason": "6초 동안 처치 약4.5회×0.5초=2.25초 단축→빈도 +11%×0.30(+3.3), 쿨 5%(+1.6)"
  }
 ]

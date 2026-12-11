@@ -1,5 +1,18 @@
 [
  {
+  "id": "trojanHorse",
+  "name": "트로이의 목마",
+  "tier": "prismatic",
+  "requires": "decoy",
+  "vals": {
+   "durationMs": 6000,
+   "power": 0.4,
+   "radius": 150,
+   "everyMs": 600
+  },
+  "text": "[text 인형이 부서지면 그 자리에서 아군 전사들이 6초 동안 싸우며] 0.6초마다 [text 주변 적에게] [atk 40%] 피해를 줍니다."
+ },
+ {
   "id": "fixedGiantBlade",
   "name": "거대 검 고정",
   "tier": "prismatic",
@@ -251,23 +264,5 @@
    "cooldownCut": 0.075
   },
   "text": "'부메랑'이 [text 날아가 있는 동안 몸 주위에 남은 검이] [spin 50%] 빨리 돌고 [sword 1.15배] 늘어납니다.\n[cd -7.5%]"
- },
- {
-  "id": "prismBoomerang",
-  "name": "프리즘 부메랑",
-  "tier": "prismatic",
-  "requires": "boomerang",
-  "vals": {
-   "burn": 0.35,
-   "bleed": 0.35,
-   "dotMs": 3000,
-   "shock": 0.4,
-   "slow": 0.5,
-   "slowMs": 1500,
-   "stunMs": 600,
-   "pull": 420,
-   "cooldownCut": 0.1
-  },
-  "text": "'부메랑'은 던질 때마다 [text 여섯 빛깔 중 두 가지를 띱니다]. [text 돌아오는 부메랑에 맞은 적은] 그 두 빛깔의 효과를 받습니다.\n[detail 빛깔|빨강 화상·주황 출혈(3초간 매초 {atk=35%]), 노랑 감전([atk 40%]), 하늘 둔화([slow 50%] 1.5초), 파랑 기절(0.6초), 보라 끌어당김.}\n[cd -10%]"
  }
 ]

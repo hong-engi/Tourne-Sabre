@@ -188,15 +188,5 @@
   "gap": -12,
   "verdict": "weak",
   "reason": "처치 0.5/초×5초=영혼 평균 2.5마리: 2.5×35%/0.7초×약1.5명=1.9atk/s×20=+38(처치 평균에 보스전 포함)"
- },
- {
-  "id": "goldSupremacy",
-  "name": "황금 만능주의",
-  "tier": "transcendent",
-  "power": 15,
-  "target": 50,
-  "gap": -35,
-  "verdict": "weak",
-  "reason": "바닥 결정 평균 30개 가정→피해 +15%, 쌓아 두면 레벨업이 늦어지는 손해와 맞바꿈"
  }
 ]

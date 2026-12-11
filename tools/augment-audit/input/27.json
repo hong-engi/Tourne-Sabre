@@ -1,5 +1,17 @@
 [
  {
+  "id": "ghostReapCd",
+  "name": "영혼 수확",
+  "tier": "silver",
+  "requires": "ghost",
+  "vals": {
+   "refundMs": 350,
+   "maxRefundMs": 4200,
+   "cooldownCut": 0.05
+  },
+  "text": "'유체화'하는 동안 [text 적을 처음 통과하거나 처치할 때마다] 유체화의 남은 [cd 0.35초] 줄어듭니다(시전당 최대 4.2초).\n[cd -5%]"
+ },
+ {
   "id": "healKillRefund",
   "name": "생기 회수",
   "tier": "silver",
@@ -246,19 +258,5 @@
    "cooldownCut": 0.075
   },
   "text": "'회복'이 체력을 회복할 때마다 내 주변에 빛의 파동이 퍼져 [atk 75%] 피해를 주고, 맞은 적이 3초 동안 주는 피해를 [damage_minus 20%] 줄입니다.\n[cd -7.5%]"
- },
- {
-  "id": "healCritBlessing",
-  "name": "활력의 급소",
-  "tier": "gold",
-  "requires": "heal",
-  "vals": {
-   "critChance": 0.15,
-   "critDamage": 0.3,
-   "extendMs": 300,
-   "maxExtendMs": 2400,
-   "cooldownCut": 0.075
-  },
-  "text": "'회복'이 켜진 동안 [crit 15%] 높아지고 [critDmg 30%] 늘어납니다. [text 회복 중 치명타가 적중하면] 회복의 지속시간이 0.3초 늘어납니다(시전당 최대 2.4초).\n[cd -7.5%]"
  }
 ]

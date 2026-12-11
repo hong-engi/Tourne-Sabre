@@ -1,5 +1,21 @@
 [
  {
+  "id": "glassSword",
+  "name": "유리 검",
+  "tier": "prismatic",
+  "requires": null,
+  "vals": {
+   "damage": 0.4,
+   "hits": 50,
+   "breakMs": 1000,
+   "power": 1.5,
+   "radius": 320,
+   "reformMs": 2000,
+   "reform": 0.3
+  },
+  "text": "[sword 1.4배] 늘어납니다. [text 검이 50번 맞힐 때마다 부서져] 주변에 [atk 150%] 피해를 줍니다. [text 1초 뒤 돌아오고] 2초간 [sword 30%] 더 늘어납니다."
+ },
+ {
   "id": "rainbowPrismBlade",
   "name": "무지개 프리즘 검",
   "tier": "prismatic",
@@ -262,19 +278,5 @@
    "radius": 240
   },
   "text": "[text 검이 5바퀴를 돌 때마다 파열음이 터져] 주변 적에게 [atk 50%] 피해를 줍니다."
- },
- {
-  "id": "spinBoomerang",
-  "name": "회전 부메랑",
-  "tier": "gold",
-  "requires": null,
-  "vals": {
-   "turns": 4,
-   "power": 0.75,
-   "range": 340,
-   "width": 70,
-   "flightMs": 900
-  },
-  "text": "[text 검이 4바퀴를 돌 때마다 부메랑 검기가 앞쪽으로 날아갔다 돌아오며] 경로의 적에게 [atk 75%] 피해를 줍니다."
  }
 ]

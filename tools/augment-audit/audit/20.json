@@ -188,15 +188,5 @@
   "gap": 1,
   "verdict": "ok",
   "reason": "받은 피해 30% 지연, 4초 안 처치로 대부분 소멸(보스전 제외 약90%)→받는 피해 약-27%×0.6"
- },
- {
-  "id": "riskyGamble",
-  "name": "위험한 도박",
-  "tier": "prismatic",
-  "power": 18,
-  "target": 25,
-  "gap": -7,
-  "verdict": "weak",
-  "reason": "즉시 증강 선택 1회(평균 골드~자수정 약18), 현재 체력 30% 손실은 일시적"
  }
 ]

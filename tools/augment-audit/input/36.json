@@ -1,5 +1,16 @@
 [
  {
+  "id": "heavyNeedles",
+  "name": "묵직한 바늘",
+  "tier": "gold",
+  "requires": "needleRain",
+  "vals": {
+   "damage": 0.3,
+   "cooldownCut": 0.075
+  },
+  "text": "'바늘비'가 [text 적을 밀쳐내지 않는 대신] [damage 1.3배] 늘어납니다. 바늘비의 [cd 7.5%] 감소합니다."
+ },
+ {
   "id": "returningNeedles",
   "name": "돌아오는 바늘",
   "tier": "gold",
@@ -245,18 +256,5 @@
    "cooldownCut": 0.05
   },
   "text": "'바늘비'의 바늘이 1개 늘어나고, [text 맞은 적을 2.5초 동안] [slow 30%] 느리게 합니다.\n[cd -5%]"
- },
- {
-  "id": "crossWideCut",
-  "name": "넓은 검흔",
-  "tier": "silver",
-  "requires": "crossScar",
-  "vals": {
-   "widthScale": 1.45,
-   "slow": 0.6,
-   "slowMs": 2000,
-   "cooldownCut": 0.05
-  },
-  "text": "'십자참'의 [text 검흔 폭이 45% 넓어지고], 교차점에 맞은 적은 2초 동안 [slow 40%] 느려집니다. 십자참의 [cd 5%] 감소합니다."
  }
 ]

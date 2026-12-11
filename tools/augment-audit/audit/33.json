@@ -188,15 +188,5 @@
   "gap": -37,
   "verdict": "weak",
   "reason": "검막 2초/12초 전부 막기=받는 피해 −17%×0.6(+10), 반사 약 3회×0.75atk=2.25atk/12초(+4), 회전 가속 시간 절반 손실 −1"
- },
- {
-  "id": "trojanHorse",
-  "name": "트로이의 목마",
-  "tier": "prismatic",
-  "power": 7,
-  "target": 25,
-  "gap": -18,
-  "verdict": "weak",
-  "reason": "인형 파괴 80%×6초 10틱×atk 40%×적 2명=8atk/20초→0.32atk/s(+6.4), 어그로 추정 +0.5"
  }
 ]

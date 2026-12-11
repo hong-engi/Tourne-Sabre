@@ -1,5 +1,19 @@
 [
  {
+  "id": "spinBoomerang",
+  "name": "회전 부메랑",
+  "tier": "gold",
+  "requires": null,
+  "vals": {
+   "turns": 4,
+   "power": 0.75,
+   "range": 340,
+   "width": 70,
+   "flightMs": 900
+  },
+  "text": "[text 검이 4바퀴를 돌 때마다 부메랑 검기가 앞쪽으로 날아갔다 돌아오며] 경로의 적에게 [atk 75%] 피해를 줍니다."
+ },
+ {
   "id": "lightspeedSlash",
   "name": "빛의 속도로 베기",
   "tier": "prismatic",
@@ -261,22 +275,5 @@
    "durationMs": 20000
   },
   "text": "20초마다 [text 근처에 도약 발판이 생깁니다](최대 1개). [text 밟으면 이동 방향으로 멀리 도약해] 착지 지점 주변 적에게 [atk 50%] 피해를 줍니다."
- },
- {
-  "id": "invulnBell",
-  "name": "무적의 종",
-  "tier": "gold",
-  "requires": null,
-  "vals": {
-   "intervalMs": 30000,
-   "invulnMs": 2000,
-   "stunMs": 1000,
-   "radius": 260,
-   "max": 1,
-   "bellRadius": 28,
-   "spawnDist": 260,
-   "durationMs": 25000
-  },
-  "text": "30초마다 근처에 [text 종이 나타납니다](최대 1개). 검으로 치면 [text 2초 동안 무적이 되고] 주변 적이 1초 동안 기절합니다."
  }
 ]

@@ -1,5 +1,18 @@
 [
  {
+  "id": "bloodFuelSiphonCd",
+  "name": "혈액 순환",
+  "tier": "silver",
+  "requires": "bloodFuel",
+  "vals": {
+   "bossHits": 4,
+   "refundMs": 500,
+   "maxRefundMs": 5000,
+   "cooldownCut": 0.05
+  },
+  "text": "'피의 연료'가 켜진 동안 [text 적을 처치하거나 보스·정예를 4번 맞힐 때마다] 피의 연료의 남은 [cd 0.5초] 줄어듭니다(시전당 최대 5초).\n[cd -5%]"
+ },
+ {
   "id": "veilChillRim",
   "name": "서리 검막",
   "tier": "silver",
@@ -256,19 +269,5 @@
    "cooldownCut": 0.05
   },
   "text": "톱날이 사라질 때 [text 내게 돌아오며 경로의 적에게] [atk 75%] 피해를 줍니다. '톱날 투척'의 [cd 5%] 감소합니다."
- },
- {
-  "id": "sawBounce",
-  "name": "튕기는 톱날",
-  "tier": "gold",
-  "requires": "sawThrow",
-  "vals": {
-   "bounces": 3,
-   "power": 0.35,
-   "range": 320,
-   "speed": 900,
-   "cooldownCut": 0.075
-  },
-  "text": "톱날이 적에게 닿으면 [text 가까운 적 사이를 최대 3번 튕기며] [atk 35%] 피해를 준 뒤 마지막 자리에 머뭅니다.\n[cd -7.5%]"
  }
 ]

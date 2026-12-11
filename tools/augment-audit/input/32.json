@@ -1,5 +1,17 @@
 [
  {
+  "id": "twinCross",
+  "name": "쌍검 교차",
+  "tier": "gold",
+  "requires": "twinBlade",
+  "vals": {
+   "cooldownCut": 0.075,
+   "power": 1,
+   "radius": 240
+  },
+  "text": "'쌍검'이 [text 끝날 때 두 검이 합쳐지며] [text 주변을 크게 베어] [atk 100%] 피해를 줍니다.\n[cd -7.5%]"
+ },
+ {
   "id": "twinCrossBlast",
   "name": "쌍검 교차 폭발",
   "tier": "gold",
@@ -219,12 +231,12 @@
   "tier": "prismatic",
   "requires": "boomerang",
   "vals": {
-   "count": 5,
-   "spreadDeg": 18,
+   "count": 3,
+   "spreadDeg": 60,
    "damageCut": 0.35,
    "cooldownCut": 0.1
   },
-  "text": "'부메랑'을 던질 때 [text 5개가 부채꼴로 날아갑니다]. 부메랑마다 피해가 [damage_minus 35%] 줄어듭니다. 부메랑의 [cd 10%] 감소합니다."
+  "text": "'부메랑'을 던질 때 [text 3개가 넓은 부채꼴로 날아갑니다]. 부메랑마다 피해가 [damage_minus 35%] 줄어듭니다. 부메랑의 [cd 10%] 감소합니다."
  },
  {
   "id": "meteorSlam",
@@ -239,19 +251,5 @@
    "staggerMs": 80
   },
   "text": "내려찍으면 [text '내려찍기' 범위의 3배 안에 큰 운석 6개가 차례로 떨어져] [text 각각] [atk 60%] 피해를 줍니다."
- },
- {
-  "id": "earthSplitIaido",
-  "name": "대지 가르기 발도",
-  "tier": "transcendent",
-  "requires": "iaido",
-  "vals": {
-   "len": 1400,
-   "durationMs": 3000,
-   "intervalMs": 500,
-   "power": 0.25,
-   "cooldownCut": 0.1
-  },
-  "text": "'발도'가 [text 화면 끝까지 뻗고 3초간 불길을 남겨] 매초 [atk 50%] 피해를 줍니다. [text 다른 증강의 길이 증가량은 발도 피해로 바뀝니다].\n[cd -10%]"
  }
 ]

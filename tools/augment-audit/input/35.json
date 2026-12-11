@@ -1,5 +1,23 @@
 [
  {
+  "id": "prismBoomerang",
+  "name": "프리즘 부메랑",
+  "tier": "prismatic",
+  "requires": "boomerang",
+  "vals": {
+   "burn": 0.35,
+   "bleed": 0.35,
+   "dotMs": 3000,
+   "shock": 0.4,
+   "slow": 0.5,
+   "slowMs": 1500,
+   "stunMs": 600,
+   "pull": 420,
+   "cooldownCut": 0.1
+  },
+  "text": "'부메랑'은 던질 때마다 [text 여섯 빛깔 중 두 가지를 띱니다]. [text 돌아오는 부메랑에 맞은 적은] 그 두 빛깔의 효과를 받습니다.\n[detail 빛깔|빨강 화상·주황 출혈(3초간 매초 {atk=35%]), 노랑 감전([atk 40%]), 하늘 둔화([slow 50%] 1.5초), 파랑 기절(0.6초), 보라 끌어당김.}\n[cd -10%]"
+ },
+ {
   "id": "returnStrike",
   "name": "귀환 일격",
   "tier": "prismatic",
@@ -191,7 +209,7 @@
    "buffMs": 3000,
    "refundPct": 0.1
   },
-  "text": "'십자참'은 [text 항상 치명타로 적중합니다]. 시전 후 3초간 [swordCrit 25%] 높아지고, [text 검 치명타마다 십자참의 남은 대기시간이 10% 줄어듭니다]."
+  "text": "'십자참'을 시전하면 3초간 [swordCrit 25%] 높아지고, [text 검 치명타마다 십자참의 남은 대기시간이 10% 줄어듭니다]."
  },
  {
   "id": "lingeringScar",
@@ -245,16 +263,5 @@
    "cooldownCut": 0.075
   },
   "text": "'바늘비'가 [text 적에게 3초간 바늘을 남깁니다](적마다 최대 6개). [text 검으로 맞혀 바늘을 빼면] 바늘당 [atk 15%] 추가 피해를 줍니다.\n[cd -7.5%]"
- },
- {
-  "id": "heavyNeedles",
-  "name": "묵직한 바늘",
-  "tier": "gold",
-  "requires": "needleRain",
-  "vals": {
-   "damage": 0.3,
-   "cooldownCut": 0.075
-  },
-  "text": "'바늘비'가 [text 적을 밀쳐내지 않는 대신] [damage 1.3배] 늘어납니다. 바늘비의 [cd 7.5%] 감소합니다."
  }
 ]

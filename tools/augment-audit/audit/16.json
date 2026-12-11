@@ -188,15 +188,5 @@
   "gap": 2,
   "verdict": "ok",
   "reason": "피해 15% 적립→반경260 광역(유효 약2명, 과잉 제외)=+30%, 공800%/10초 상한이 후반에 걸려 -3"
- },
- {
-  "id": "randomAugmentTrial",
-  "name": "무작위 증강 체험",
-  "tier": "prismatic",
-  "power": 9,
-  "target": 25,
-  "gap": -16,
-  "verdict": "weak",
-  "reason": "20초 중 5초=가동 25%×무작위 초월(50×0.75=37.5)=+9, 연계 없음"
  }
 ]

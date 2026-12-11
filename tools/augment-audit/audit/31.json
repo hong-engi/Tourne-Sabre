@@ -188,15 +188,5 @@
   "gap": -7,
   "verdict": "weak",
   "reason": "경로 불꽃 3틱×atk 15%×적 2.5명=1.1atk/7.6초=0.15atk/s(+2.9), 쿨감 5%×주문 0.10(+0.5)"
- },
- {
-  "id": "twinCross",
-  "name": "쌍검 교차",
-  "tier": "gold",
-  "power": 12,
-  "target": 15,
-  "gap": -3,
-  "verdict": "weak",
-  "reason": "쌍검 끝 atk 100%×반경 240 적 2.5명=2.5atk/4.6초=0.54atk/s(+10.8), 쿨감 7.5%(8.1%×0.19=+1.5)"
  }
 ]

@@ -1,5 +1,17 @@
 [
  {
+  "id": "healVitalEdge",
+  "name": "활력의 검",
+  "tier": "silver",
+  "requires": "heal",
+  "vals": {
+   "length": 0.2,
+   "swordDamage": 0.15,
+   "cooldownCut": 0.05
+  },
+  "text": "'회복'이 켜진 동안 검이 [len 20%] 길어지고 [sword 1.15배] 늘어납니다. 회복의 [cd 5%] 감소합니다."
+ },
+ {
   "id": "twinCrossGuard",
   "name": "교차 방어",
   "tier": "silver",
@@ -252,17 +264,5 @@
    "cooldownCut": 0.05
   },
   "text": "'유체화'하는 동안 [text 몸을 통과한 적은] 2.5초 동안 [slow 35%] 느려지고 [def 1.12배] 늘어납니다.\n[cd -5%]"
- },
- {
-  "id": "ghostReapCd",
-  "name": "영혼 수확",
-  "tier": "silver",
-  "requires": "ghost",
-  "vals": {
-   "refundMs": 350,
-   "maxRefundMs": 4200,
-   "cooldownCut": 0.05
-  },
-  "text": "'유체화'하는 동안 [text 적을 처음 통과하거나 처치할 때마다] 유체화의 남은 [cd 0.35초] 줄어듭니다(시전당 최대 4.2초).\n[cd -5%]"
  }
 ]

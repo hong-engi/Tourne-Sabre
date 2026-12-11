@@ -188,15 +188,5 @@
   "gap": -6,
   "verdict": "weak",
   "reason": "5바퀴(10초)마다 공50%×약4명=초당 0.2×20"
- },
- {
-  "id": "spinBoomerang",
-  "name": "회전 부메랑",
-  "tier": "gold",
-  "power": 9,
-  "target": 15,
-  "gap": -6,
-  "verdict": "weak",
-  "reason": "4바퀴(8초)마다 왕복 공75%×2×약2.5명=초당 0.47×20"
  }
 ]

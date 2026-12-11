@@ -133,11 +133,11 @@
   "id": "blackMarketBundle",
   "name": "암시장 꾸러미",
   "tier": "gold",
-  "power": 25,
+  "power": 17,
   "target": 15,
-  "gap": 10,
-  "verdict": "strong",
-  "reason": "실버 3개(20% 골드): (0.8×10+0.2×15)=11×무작위 0.75=8.25×3"
+  "gap": 2,
+  "verdict": "ok",
+  "reason": "2026-12-11 하향 적용: 실버 2개(20% 골드) 8.25×2"
  },
  {
   "id": "prismaticPouch",
@@ -188,15 +188,5 @@
   "gap": 13,
   "verdict": "strong",
   "reason": "무작위 초월 50×0.75=+38(약점 있는 초월 무작위)"
- },
- {
-  "id": "tableFlip",
-  "name": "판 뒤집기",
-  "tier": "transcendent",
-  "power": 22,
-  "target": 50,
-  "gap": -28,
-  "verdict": "weak",
-  "reason": "보유 10~14개의 절반(5~7개) 한 등급 상승, 개당 평균 +3.5(초월→초월은 -12), 빌드 시너지 손실 감안 +22"
  }
 ]

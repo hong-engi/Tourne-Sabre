@@ -1,5 +1,16 @@
 [
  {
+  "id": "riskyGamble",
+  "name": "위험한 도박",
+  "tier": "prismatic",
+  "requires": null,
+  "vals": {
+   "hpCost": 0.3,
+   "bonusPicks": 1
+  },
+  "text": "이 증강을 고르면 현재 [hp 30%]를 잃는 대신 즉시 [text 증강 선택권 1회를 추가로 얻습니다]."
+ },
+ {
   "id": "hitAccel",
   "name": "피격 가속",
   "tier": "silver",
@@ -249,20 +260,5 @@
    "twinPower": 0.5
   },
   "text": "5초마다 3초 동안 [len 1.4배], 추가 검 1자루([atk 50%]), [spin 1.35배], 확정 [crit] 중 [text 하나를 무작위로 얻습니다]."
- },
- {
-  "id": "energyDrink",
-  "name": "에너지 드링크",
-  "tier": "silver",
-  "requires": null,
-  "vals": {
-   "intervalMs": 20000,
-   "durationMs": 5000,
-   "movement": 0.25,
-   "spin": 0.25,
-   "spawnDist": 220,
-   "lifeMs": 20000
-  },
-  "text": "20초마다 근처에 캔이 떨어집니다. [text 캔을 주우면 5초 동안] [speed 1.25배] 빨라지고 검이 [spin 1.25배] 빨리 돕니다."
  }
 ]

@@ -188,15 +188,5 @@
   "gap": -11,
   "verdict": "weak",
   "reason": "점화 켜짐 60% 가정, 연료 24초마다 (100%+화상 90%)×4명=7.6atk×0.6→0.19atk/s(+3.8)"
- },
- {
-  "id": "comboIaidoDash",
-  "name": "질풍 발도",
-  "tier": "prismatic",
-  "power": 12,
-  "target": 25,
-  "gap": -13,
-  "verdict": "weak",
-  "reason": "돌진 경로 발도 120%×3명=3.6atk/8초=0.45atk/s(+9), 기절 1.5초 +3(추정)"
  }
 ]

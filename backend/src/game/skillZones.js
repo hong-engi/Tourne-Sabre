@@ -808,9 +808,8 @@ const methods=({QWER,def,H,near,isSummonZone,crossedWall})=>({
     }
     const crossContacts=z.crossCast?[]:null;
     const sword=!!mod&&isSwordZone(z);
-    const forceCrossCrit=z.skill==='crossScar'&&z.tag!=='scarEcho'&&mod?.own.critRhythmCross;
     const swordInfo=sword?{sword:true,skillSword:true,swordBonus:mod.own.heavySwing?V.heavySwing.damage:0,
-      swordZone:{base:z.base,forceCrit:z.crit||forceCrossCrit}}:{};
+      swordZone:{base:z.base,forceCrit:z.crit}}:{};
     const crossIgnited=crossContacts&&sword&&mod.own.crossSearingX&&now<state.igniteUntil?new Set():null;
     for (const [rank,e] of list.entries()) {
       if (e.id===z.excludedEnemyId) continue;
@@ -843,7 +842,7 @@ const methods=({QWER,def,H,near,isSummonZone,crossedWall})=>({
         const focus=mod?.own.needleFocus&&z.skill==='needleRain'&&!z.copy;
         const focusStacks=focus?(e.needleFocusStacks?.[z.owner]||0):0;
         if (focusStacks) power*=1+focusStacks*V.needleFocus.damagePerHit;
-        const zoneCrit=!!(!sword&&(z.crit||forceCrossCrit||(z.skill==='needleRain'&&!z.copy&&mod&&mod.own.needleCritVolley&&Math.random()<V.needleCritVolley.critChance)||(z.skill==='parryStance'&&z.counter&&mod&&mod.own.parryCritCounter))&&mod&&!mod.own.steadyDeal);
+        const zoneCrit=!!(!sword&&(z.crit||(z.skill==='needleRain'&&!z.copy&&mod&&mod.own.needleCritVolley&&Math.random()<V.needleCritVolley.critChance)||(z.skill==='parryStance'&&z.counter&&mod&&mod.own.parryCritCounter))&&mod&&!mod.own.steadyDeal);
         if (zoneCrit&&z.skill==='needleRain'&&!z.copy&&mod&&mod.own.needleCritVolley&&sk) {
           if (!sk.needleCrit||sk.needleCrit.born!==z.born) sk.needleCrit={born:z.born,procs:0};
           if (sk.needleCrit.procs<V.needleCritVolley.maxProcsPerCast) {sk.needleCrit.procs++;sk.refunds.push({id:'needleRain',ms:V.needleCritVolley.refundMs});}

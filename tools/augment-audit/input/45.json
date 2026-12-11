@@ -1,5 +1,20 @@
 [
  {
+  "id": "comboIaidoDash",
+  "name": "질풍 발도",
+  "tier": "prismatic",
+  "requires": [
+   "iaido",
+   "blink"
+  ],
+  "vals": {
+   "power": 1.2,
+   "width": 110,
+   "stunMs": 1500
+  },
+  "text": "'돌진 베기'를 쓰면 [text 돌진 경로 전체를 '발도'로 베어] [atk 120%] 피해를 주고 1.5초 동안 기절시킵니다."
+ },
+ {
   "id": "comboCrossNeedle",
   "name": "교차 바늘 사출",
   "tier": "silver",
@@ -266,18 +281,5 @@
    "intervalMs": 20000
   },
   "text": "[hp] [text 35% 아래로 떨어지면] 주변 적을 밀어내고 1초 동안 [slow 70%] 느리게 합니다. 20초마다 발동할 수 있습니다."
- },
- {
-  "id": "turnEconomy",
-  "name": "회전의 경제",
-  "tier": "gold",
-  "requires": null,
-  "vals": {
-   "targets": 5,
-   "windowMs": 1000,
-   "refundMs": 500,
-   "intervalMs": 1000
-  },
-  "text": "1초 안에 [text 서로 다른 적 5명을 베면] 대기시간이 가장 많이 남은 스킬의 남은 시간이 [cd 0.5초] 줄어듭니다(1초마다)."
  }
 ]

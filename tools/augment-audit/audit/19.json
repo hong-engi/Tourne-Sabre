@@ -188,15 +188,5 @@
   "gap": -7,
   "verdict": "weak",
   "reason": "20초마다 착지 공50%×2.5명(+1), 도약 회피·이동 +2 추정"
- },
- {
-  "id": "invulnBell",
-  "name": "무적의 종",
-  "tier": "gold",
-  "power": 8,
-  "target": 15,
-  "gap": -7,
-  "verdict": "weak",
-  "reason": "30초마다 2초 무적(받는 피해 약-10%×0.6=6), 반경260 1초 기절 +2 추정"
  }
 ]

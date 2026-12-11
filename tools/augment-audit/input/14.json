@@ -1,5 +1,21 @@
 [
  {
+  "id": "fireworkBlade",
+  "name": "폭죽 칼날",
+  "tier": "gold",
+  "requires": null,
+  "vals": {
+   "power": 0.5,
+   "radius": 130,
+   "stunMs": 500,
+   "slow": 0.7,
+   "slowMs": 2000,
+   "bleed": 0.13,
+   "bleedMs": 2000
+  },
+  "text": "검으로 적을 처치하면 [text 폭죽이 터져 주변에] [atk 50%] 피해를 주고, 0.5초 기절, 2초 동안 [slow 30%] 둔화, 2초 동안 매초 [atk 13%] 출혈 중 [text 하나를 무작위로 겁니다]."
+ },
+ {
   "id": "snowballSword",
   "name": "눈덩이 검",
   "tier": "prismatic",
@@ -254,17 +270,5 @@
    "max": 5
   },
   "text": "적을 처치하면 그 자리에 [text 복제 영혼이 5초 동안 남아] 0.7초마다 주변 적에게 [atk 35%] 피해를 줍니다(최대 5마리)."
- },
- {
-  "id": "goldSupremacy",
-  "name": "황금 만능주의",
-  "tier": "transcendent",
-  "requires": null,
-  "vals": {
-   "step": 10,
-   "damage": 0.05,
-   "max": 0.5
-  },
-  "text": "[text 바닥에 남아 있는 경험치 결정 10개마다] [damage 5%] 늘어납니다(최대 +50%)."
  }
 ]
