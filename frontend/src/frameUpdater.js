@@ -230,7 +230,7 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
   const mod=modifiers(me.augments);
   const sNow=map.serverNow?map.serverNow():Date.now();
   const ghost=now<(me.skills.spellUntil.ghost||0)||now<(me.skills.synRunnersHighUntil||0)||!!me.combatState?.ghost;
-  setWorld(map.enemyList,map.skillZones&&map.skillZones.walls);
+  setWorld(map.enemyList,map.skillZones&&map.skillZones.walls,map.fieldEvent);
   let dx=Number(!!keys.ArrowRight)-Number(!!keys.ArrowLeft),dy=Number(!!keys.ArrowDown)-Number(!!keys.ArrowUp);
   let length=Math.hypot(dx,dy),power=1;
   if(!length&&move){

@@ -148,6 +148,14 @@ const methods={
     }
     return e;
   },
+  // 무쌍 러시: 이미 변칙이 아닌 일반 적에게 황금을 뺀 변칙 하나를 무작위로 붙인다.
+  forceVariant(e,now=this.lastTime??0){
+    if (!this.variantsAllowed()||!e||e.variant||e.big||e.tier||e.part||e.parentId||TYPES[e.type].fixed) return e;
+    const threat=this.threatLevel??1;
+    const pool=POOL.filter(kind=>fits(kind,e)&&threat>=(VARIANTS[kind].minThreat||0));
+    if (!pool.length) return e;
+    return this.applyVariant(e,pool[Math.floor(this.random()*pool.length)],now);
+  },
   variantXp(base,total){
     return Math.round(base+(total-base)*(this.pveRules.variantBonusXp??1));
   },

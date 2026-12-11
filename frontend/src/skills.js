@@ -1,7 +1,7 @@
 // Shared rules use CommonJS for the server; require also avoids CRA 4's
 // production named-export check after Babel inserts ES helper imports.
 const {PLAYER_BASE,AUGMENT_VALS:V,modifiers,lostSkillOf,LEARN_PREFIX,validSkills,specFor,SKILLS:SKILL_DEFS,SPELLS,DEFAULT_SKILLS,DEFAULT_SPELLS,MOVERS,dashReach,giantEvoStacks,worldLimit,bowlingBallActive,FAN_SPREAD_BLADE,baseSpellCap,spellCap}=require('./gameRules');
-const {castBook,castClassic,recallTurret,detonateTurret,leapToTurret,aimNearest,startDash,bookWeapon,bookBlades,nearestEnemy,nearestGap,enemyById,liveEnemies,liveWalls}=require('./skillCasts');
+const {castBook,castClassic,recallTurret,detonateTurret,leapToTurret,aimNearest,startDash,bookWeapon,bookBlades,nearestEnemy,nearestGap,enemyById,liveEnemies,liveWalls,moveLocked}=require('./skillCasts');
 const {mainWeaponType,playerWeaponFrame,sabreHeightForBladeScale}=require('./playerWeaponGeometry');
 const {CROSS_SCAR_SWING}=require('./skillBook');
 const {SKIN_TRAIT_VALS,astralPhase}=require('./skinTraits');
@@ -542,11 +542,12 @@ function spawnClone(player,at,now) {
 // The blade angle whose blade points along a world direction.
 const angleFacing=dir=>Math.atan2(-dir.x,-dir.y);
 function castSpell(player,spell,now) {
+  if (spell.id==='blink'&&moveLocked(player)) return false;
   const s=player.skills,mod=modifiers(player.augments);
   const back=spell.id==='blink'&&mod.own.blinkReturn&&s.blinkReturn;
   if (back) {
     s.blinkReturn=null;
-    if (now<back.until&&!player.stationary) {
+    if (now<back.until&&!(player.stationary||moveLocked(player))) {
       player.pos.x=back.x;player.pos.y=back.y;
       if (player.bound) player.bound();
       return true;
@@ -1208,7 +1209,7 @@ export function updateWeapon(player,now,dt,serverTime=Date.now(),skillZones) {
   }
   if (s.kick) {
     const k=s.kick,t=Math.min(1,(now-k.start)/k.ms),travel=k.dist*t;
-    if (!player.stationary) {player.pos.x+=k.dx*(travel-k.done);player.pos.y+=k.dy*(travel-k.done);if (player.bound) player.bound();}
+    if (!(player.stationary||moveLocked(player))) {player.pos.x+=k.dx*(travel-k.done);player.pos.y+=k.dy*(travel-k.done);if (player.bound) player.bound();}
     k.done=travel;
     if (t>=1) s.kick=null;
   }
@@ -1353,7 +1354,7 @@ export function updateWeapon(player,now,dt,serverTime=Date.now(),skillZones) {
     // Dash: lunge along the facing direction while the blade sweeps across
     // the front, from one side to the other in the spin direction.
     const dash=blinkDef(),t=Math.min(1,1-((s.spellUntil.blink||0)-now)/(s.dash.dur||dash.duration)),travel=s.dash.dist*(1-(1-t)**2);
-    if (!player.stationary) {
+    if (!(player.stationary||moveLocked(player))) {
       if (!mod.own.highwayDash) dashPath={x:player.pos.x,y:player.pos.y,progress:t,token:s.castAt.blink};
       player.pos.x+=s.dash.dir.x*(travel-s.dash.done);player.pos.y+=s.dash.dir.y*(travel-s.dash.done);
     }
@@ -1374,7 +1375,7 @@ export function updateWeapon(player,now,dt,serverTime=Date.now(),skillZones) {
   if (!dashing) s.dash=null;
   if (s.skate) {
     const v=V.sawSkate,t=Math.min(1,(now-s.skate.start)/v.durationMs),travel=v.dist*(1-(1-t)**1.5);
-    if (!player.stationary) {player.pos.x+=s.skate.dir.x*(travel-s.skate.done);player.pos.y+=s.skate.dir.y*(travel-s.skate.done);if (player.bound) player.bound();}
+    if (!(player.stationary||moveLocked(player))) {player.pos.x+=s.skate.dir.x*(travel-s.skate.done);player.pos.y+=s.skate.dir.y*(travel-s.skate.done);if (player.bound) player.bound();}
     s.skate.done=travel;
     if (t>=1) s.skate=null;
   }

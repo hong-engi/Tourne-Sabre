@@ -5,6 +5,23 @@ const {GIANT}=require('./variants');
 const {compactObj}=require('./enemySnapshot');
 const FIELD_EVENTS=['rush','convoy','blood','ward'];
 const FIELD_EVENT_ENEMIES=['stalker','mite','leech','flea'];
+// 필드 이벤트 수치. 시간은 ms, 거리는 월드 픽셀.
+const FIELD_FX={
+  convoy:{durationMs:12000,speed:125,r:34,escorts:4,escortType:'stalker',hitEveryMs:300,shardsPerHit:1,maxHits:18,rewardShards:6},
+  rush:{durationMs:20000,inner:560,outer:740,goal:[24,30],waves:4,waveEveryMs:3500,variantShare:.6,rewardShards:10,rewardSeals:1,rewardXp:.3},
+  blood:{durationMs:20000,r:56,holdMs:2000,costPct:.2},
+  ward:{durationMs:25000,r:150,lure:900,holdMs:8000,waves:2,attackersPerWave:7,attackRing:460,dollHpPerPower:180,rewardShards:10,rewardSeals:1},
+};
+// 검이 도는 고리: 몸에서 검 뿌리까지(inner)와 검 끝까지(outer). 최근 기본 검 자세로 잰다.
+function bladeReach(player){
+  const poses=Array.isArray(player.poses)?player.poses:[];
+  for (let i=poses.length-1;i>=0;i--) {
+    const q=poses[i];
+    if (q&&(q.blade==null||q.blade==='main')&&Number.isFinite(q.sw_r)&&Number.isFinite(q.sw_h)) return {inner:q.sw_r,outer:q.sw_r+q.sw_h};
+  }
+  if (Number.isFinite(player.sw_r)&&Number.isFinite(player.sw_h)) return {inner:player.sw_r,outer:player.sw_r+player.sw_h};
+  return {inner:30,outer:200};
+}
 const ENEMY_SPAWN_FX_MS=700;
 const ENEMY_SPAWN_IDLE_MS=500;
 // Leash: beyond LEASH_FROM an ordinary enemy is moved to LEASH_TO..+LEASH_SPREAD from the player.
@@ -771,80 +788,149 @@ function install(EnemyArena, ctx) {
       const want=own*(1+(CATCHUP_MAX-1)*Math.min(1,(dist-CATCHUP_FROM)/CATCHUP_SPAN));
       return REGULAR_PACE*Math.max(1,Math.min(want,Math.max(own,CATCHUP_CAP))/own);
     },
+    // 필드 이벤트 보상 구슬. 결정은 난이도·계약 배율을 받는다.
+    dropFieldReward(player,x,y,{shards=0,seals=0,xp=0}={},now){
+      if (!player) return;
+      const diff=this.difficulty||'normal';
+      const dDrop=META.DIFFICULTY_DROPS[diff]||META.DIFFICULTY_DROPS.normal;
+      const meta=player.meta&&player.meta.enabled?player.meta:null;
+      const contractMult=(diff!=='easy'&&meta)?meta.contractRewardMult||1:1;
+      const owner=String(player._id);
+      if (shards>0) this.orbs.push({id:`sh-${++this.sequence}`,kind:'shard',owner,x:Math.round(x),y:Math.round(y),r:12,xp:0,
+        amount:Math.max(1,Math.round(shards*dDrop.shardMult*contractMult)),born:now});
+      if (seals>0) this.orbs.push({id:`sl-${++this.sequence}`,kind:'seal',owner,x:Math.round(x+14),y:Math.round(y-8),r:13,xp:0,amount:seals,autoCollectAt:now+800,born:now});
+      if (xp>0) this.dropOrb(x,y-20,xp,1);
+    },
     finishFieldEvent(playerId,now){
       const event=this.fieldEvent;
       if (!event) return;
       this.fieldEvent=null;
+      this.decoys=this.decoys.filter(d=>d.fieldEventId!==event.id);
       if (event.kind==='rush') {
         this.nextSpawn=Math.max(this.nextSpawn,now+3000);
         this.nextRingWave=Math.max(this.nextRingWave??now,now+3000);
       }
-      if (playerId) this.onFieldEventClear?.(playerId);
+      this.fieldEventEnd={kind:event.kind,x:event.x,y:event.y,ok:!!playerId,at:now};
+      if (!playerId) return;
+      const fx=FIELD_FX[event.kind],player=(this.lastPlayers||[]).find(p=>String(p._id)===String(playerId));
+      if (player&&(fx.rewardShards||fx.rewardSeals||fx.rewardXp)) {
+        const at=event.kind==='rush'?player:event;
+        this.dropFieldReward(player,at.x,at.y,{shards:fx.rewardShards,seals:fx.rewardSeals,
+          xp:fx.rewardXp?Math.round(xpForLevel(player.lv||1)*fx.rewardXp):0},now);
+      }
+      this.onFieldEventClear?.(playerId);
+    },
+    startFieldEvent(kind,player,now){
+      const fx=FIELD_FX[kind];
+      const base={id:++this.sequence,playerId:String(player._id),kind,startedAt:now,endsAt:now+fx.durationMs,spawned:0,kills:0,held:0,goal:0};
+      if (kind==='rush') {
+        this.ringWave=null;
+        const goal=fx.goal[Math.min(fx.goal.length-1,this.fieldRushCount++)];
+        return {...base,x:player.x,y:player.y,r:0,inner:fx.inner,outer:fx.outer,goal};
+      }
+      const at=this.aroundPlayer(player,450+this.random()*250,110);
+      if (kind==='convoy') {
+        // 보물수레는 플레이어가 있던 자리를 지나 반대편으로 빠져나간다.
+        const dx=player.x-at.x,dy=player.y-at.y,len=Math.hypot(dx,dy)||1;
+        return {...base,x:at.x,y:at.y,r:fx.r,vx:dx/len*fx.speed,vy:dy/len*fx.speed,hits:0,nextHitAt:0};
+      }
+      if (kind==='ward') {
+        this.nextRingWave=(this.nextRingWave??now)+5000;
+        if (this.ringWave) this.ringWave.at+=5000;
+      }
+      return {...base,x:at.x,y:at.y,r:fx.r};
     },
     stepFieldEvent(players,level,elapsed,now,dt,bossUp){
       if (this.mode!=='pve') return;
-      if (this.fieldEvent&&(now>=this.fieldEvent.endsAt||bossUp||this.bossDelay)) {
-        const event=this.fieldEvent;
-        if (event.kind==='convoy') for (const e of this.enemies) {
-          if (e.fieldEventId===event.id) {e.hp=0;e.silent=true;}
-        }
-        this.finishFieldEvent(null,now);
-      }
+      if (this.fieldEvent&&(now>=this.fieldEvent.endsAt||bossUp||this.bossDelay)) this.finishFieldEvent(null,now);
       const player=players.find(p=>!p.tutorial&&!p.dps&&p.meta?.enabled&&p.meta.fieldEventsEnabled);
       if (!player||bossUp||this.bossDelay) return;
       if (!this.fieldEvent&&this.fieldEventStage!==level&&(level<=3?level===2:((level-4)%5===1||(level-4)%5===3))&&elapsed>=threatStartMs(level)+pveWaveMs(level)*.4) {
         this.fieldEventStage=level;
         if (!this.fieldEventOrder.length) this.fieldEventOrder=FIELD_EVENTS.slice();
         const [kind]=this.fieldEventOrder.splice(Math.floor(this.random()*this.fieldEventOrder.length),1);
-        const at=this.aroundPlayer(player,450+this.random()*250,110);
-        const duration=kind==='convoy'?10000:kind==='rush'?15000:20000;
-        this.fieldEvent={id:++this.sequence,playerId:String(player._id),kind,x:at.x,y:at.y,r:kind==='ward'?96:kind==='blood'?48:0,
-          startedAt:now,endsAt:now+duration,spawned:0,kills:0,held:0,
-          goal:kind==='rush'?(this.fieldRushCount++===0?14:18):kind==='convoy'?3:0};
-        if (kind==='ward') {
-          this.nextRingWave=(this.nextRingWave??now)+5000;
-          if (this.ringWave) this.ringWave.at+=5000;
-        }
-        if (kind==='rush') this.ringWave=null;
+        this.fieldEvent=this.startFieldEvent(kind,player,now);
       }
       const event=this.fieldEvent;
-      if (!event) return;
-      if (event.goal) {
-        const convoy=event.kind==='convoy';
-        const target=convoy?event.goal:Math.ceil(event.goal*Math.min(3,1+Math.floor((now-event.startedAt)/3500))/3);
-        while (event.spawned<target) {
-          const i=event.spawned++;
-          const angle=i*2.4;
-          const at={x:clampWorld(event.x+Math.cos(angle)*85,this.mode,32),y:clampWorld(event.y+Math.sin(angle)*85,this.mode,32)};
-          const type=convoy?'stalker':FIELD_EVENT_ENEMIES[i%FIELD_EVENT_ENEMIES.length];
-          const e=this.spawn(player,type,now,at,level);
-          e.fieldEventId=event.id;
-          if (convoy) {
-            this.applyVariant(e,'golden',now);
-            e.convoy=true;e.variantUntil=event.endsAt;e.goldModeUntil=event.endsAt;
-          } else {
-            e.rushFodder=true;e.hp=e.hpmax=Math.max(1,Math.round(e.hpmax*.35));
-            e.contact*=.6;e.power*=.6;e.speedScale=(e.speedScale||1)*.85;
-          }
+      if (!event||player.choosingAugment) return;
+      if (event.kind==='convoy') this.stepTreasureCart(event,player,now,dt,level);
+      else if (event.kind==='rush') this.stepRushRift(event,player,now,level);
+      else if (event.kind==='blood') this.stepBloodAltar(event,player,now,dt);
+      else this.stepWardDoll(event,player,now,level);
+    },
+    // 보물수레: 호위가 따라 나오고, 플레이어 검이 도는 고리에 수레가 걸칠 때마다 결정이 튄다.
+    stepTreasureCart(event,player,now,dt,level){
+      const fx=FIELD_FX.convoy;
+      if (!event.spawned) {
+        event.spawned=fx.escorts;
+        for (let i=0;i<fx.escorts;i++) {
+          const a=i/fx.escorts*Math.PI*2;
+          const e=this.spawn(player,fx.escortType,now,{x:clampWorld(event.x+Math.cos(a)*80,this.mode,32),y:clampWorld(event.y+Math.sin(a)*80,this.mode,32)},level);
+          if (e) e.fieldEventId=event.id;
         }
-        return;
       }
-      const id=String(player._id);
+      event.x=clampWorld(event.x+event.vx*dt,this.mode,fx.r);
+      event.y=clampWorld(event.y+event.vy*dt,this.mode,fx.r);
+      if (now<event.nextHitAt) return;
+      const reach=bladeReach(player),gap=Math.hypot(player.x-event.x,player.y-event.y);
+      if (gap>reach.outer+event.r||gap<reach.inner-event.r) return;
+      event.nextHitAt=now+fx.hitEveryMs;
+      event.hits++;
+      const a=this.random()*Math.PI*2;
+      this.dropFieldReward(player,event.x+Math.cos(a)*(event.r+16),event.y+Math.sin(a)*(event.r+16),{shards:fx.shardsPerHit},now);
+      if (event.hits>=fx.maxHits) this.finishFieldEvent(event.playerId,now);
+    },
+    // 무쌍 러시: 시작 자리를 둘러싼 도넛 균열에서 변칙 개체가 섞인 무리가 몰려나온다.
+    stepRushRift(event,player,now,level){
+      const fx=FIELD_FX.rush;
+      const wave=Math.min(fx.waves,1+Math.floor((now-event.startedAt)/fx.waveEveryMs));
+      const target=Math.ceil(event.goal*wave/fx.waves);
+      const pool=this.pveNormalPool(level).filter(type=>TYPES[type]&&!TYPES[type].fixed);
+      while (event.spawned<target) {
+        const i=event.spawned++;
+        const a=this.random()*Math.PI*2,d=event.inner+this.random()*(event.outer-event.inner);
+        const type=pool.length?pool[Math.floor(this.random()*pool.length)]:FIELD_EVENT_ENEMIES[i%FIELD_EVENT_ENEMIES.length];
+        const e=this.spawn(player,type,now,{x:clampWorld(event.x+Math.cos(a)*d,this.mode,32),y:clampWorld(event.y+Math.sin(a)*d,this.mode,32)},level);
+        if (!e) {event.goal--;continue;}
+        e.fieldEventId=event.id;
+        if (this.random()<fx.variantShare) this.forceVariant(e,now);
+      }
+    },
+    // 피의 제단: 2초 동안 올라서 있으면 최대 체력 20%를 내고 증강을 한 장 더 고른다.
+    stepBloodAltar(event,player,now,dt){
+      const fx=FIELD_FX.blood,id=String(player._id);
       const inside=Math.hypot(player.x-event.x,player.y-event.y)<=event.r;
-      if (event.kind==='blood') {
-        const cost=Math.ceil(player.hpmax*.2);
-        if (inside&&player.hp>cost&&this.grantFieldOffer?.(id)) {
-          player.hp-=cost;
-          this.finishFieldEvent(id,now);
-        }
-        return;
+      event.held=inside?Math.min(fx.holdMs,event.held+dt*1000):0;
+      if (event.held<fx.holdMs) return;
+      const cost=Math.ceil(player.hpmax*fx.costPct);
+      if (player.hp>cost&&this.grantFieldOffer?.(id)) {
+        player.hp-=cost;
+        this.finishFieldEvent(id,now);
       }
-      event.held=inside?event.held+dt*1000:0;
-      if (event.held<8000) return;
-      const state=this.combatState(id,player.lv||1);
-      this.shaveCooldowns({sk:this.sk(state),player,state},1e7);
-      player.fieldWardUntil=now+10000;
-      this.finishFieldEvent(id,now);
+    },
+    // 수호 거점: 플레이어가 다가가면 인형이 깨어나고, 몰려오는 적에게서 8초 지키면 성공.
+    stepWardDoll(event,player,now,level){
+      const fx=FIELD_FX.ward;
+      if (!event.armedAt) {
+        if (Math.hypot(player.x-event.x,player.y-event.y)>event.r) return;
+        event.armedAt=now;
+        event.endsAt=now+fx.holdMs+1000;
+        this.decoys.push({id:`doll-${event.id}`,owner:'field',fieldEventId:event.id,hidden:true,x:event.x,y:event.y,r:fx.lure,hp:1,hpmax:1,until:event.endsAt});
+      }
+      const doll=this.decoys.find(d=>d.fieldEventId===event.id);
+      const pool=this.pveNormalPool(level).filter(type=>TYPES[type]&&!TYPES[type].fixed);
+      const wave=Math.min(fx.waves,1+Math.floor((now-event.armedAt)/(fx.holdMs/fx.waves)));
+      while (pool.length&&event.spawned<fx.attackersPerWave*wave) {
+        const a=this.random()*Math.PI*2;
+        const e=this.spawn(player,pool[Math.floor(this.random()*pool.length)],now,{x:clampWorld(event.x+Math.cos(a)*fx.attackRing,this.mode,32),y:clampWorld(event.y+Math.sin(a)*fx.attackRing,this.mode,32)},level);
+        event.spawned++;
+        if (!e) continue;
+        e.fieldEventId=event.id;
+        if (doll&&doll.hpmax===1) doll.hp=doll.hpmax=Math.max(1,Math.round(fx.dollHpPerPower*(e.power||1)));
+      }
+      if (!doll||doll.hp<=0) {this.finishFieldEvent(null,now);return;}
+      event.dollHp=doll.hp;event.dollHpMax=doll.hpmax;
+      if (now>=event.armedAt+fx.holdMs) this.finishFieldEvent(event.playerId,now);
     },
     // 정예는 일반 적 두 마리 분량의 동시 등장 상한을 차지한다.
     spawnWeightCount(aliveOnly=false){
@@ -934,4 +1020,4 @@ function install(EnemyArena, ctx) {
     },
   });
 }
-module.exports = {install, expectedPveLevel, threatScale, enemyXp, spawnPlan, pveRegularXpScale, REGULAR_DAMAGE, LOBBY_MAX_ENEMIES, LOBBY_SWORD_HP_RATE, LEASH_FROM, LEASH_TO, LEASH_SPREAD, LEASH_MIN};
+module.exports = {install, FIELD_FX, bladeReach, expectedPveLevel, threatScale, enemyXp, spawnPlan, pveRegularXpScale, REGULAR_DAMAGE, LOBBY_MAX_ENEMIES, LOBBY_SWORD_HP_RATE, LEASH_FROM, LEASH_TO, LEASH_SPREAD, LEASH_MIN};

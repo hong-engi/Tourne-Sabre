@@ -72,10 +72,14 @@ export function drawMinimap(ctx, size, {me, enemies = [], players = [], orbs = [
   for (const e of enemies) if (e.hp > 0 && e.tier === 'elite') dot(e.x, e.y, COLORS.elite, 1);
   if (fieldEvent) {
     const p=minimapPoint(fieldEvent.x,fieldEvent.y,limit,size);
-    ctx.fillStyle='#ffe395';
-    ctx.fillRect(p.x-2,p.y-1,5,1);
-    ctx.fillRect(p.x-1,p.y,3,1);
-    ctx.fillRect(p.x,p.y+1,1,1);
+    const color={convoy:'#ffd34d',rush:'#be6eff',blood:'#ff6b6b',ward:'#92e4d3'}[fieldEvent.kind]||'#ffe395';
+    if (fieldEvent.kind==='rush'&&fieldEvent.outer) {
+      ctx.strokeStyle=color;ctx.lineWidth=1;
+      ctx.beginPath();ctx.arc(p.x,p.y,Math.max(3,fieldEvent.outer*(size-2)/(2*limit)),0,Math.PI*2);ctx.stroke();
+    } else {
+      ctx.fillStyle='#172127';ctx.fillRect(p.x-3,p.y-3,7,7);
+      ctx.fillStyle=color;ctx.fillRect(p.x-2,p.y-2,5,5);
+    }
   }
   const myId = me && me.id;
   for (const p of players) if (p && p._id !== myId && p.hp > 0) dot(p.x, p.y, COLORS.ally, 1);

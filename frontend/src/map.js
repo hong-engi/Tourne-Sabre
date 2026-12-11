@@ -187,6 +187,7 @@ class MapState {
       this.bossRing=payload.bossRing||null;
       this.stageTheme=payload.stageTheme||null;
       this.fieldEvent=payload.fieldEvent||null;
+      this.fieldEventEnd=payload.fieldEventEnd||null;
     }
     this.skillZones={list:payload.skillZones||[],walls:payload.walls||[],decoys:payload.decoys||[],tamedVariants:payload.tamedVariants||[],at};
     // Keep the client-side position of orbs already being pulled toward the player.

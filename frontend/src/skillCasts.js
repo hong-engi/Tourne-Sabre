@@ -9,7 +9,13 @@ const QWER=new Set(SKILLS.map(s=>s.id));
 const defOf=id=>SKILLS.find(s=>s.id===id)||SPELLS.find(s=>s.id===id);
 let world={enemies:[],walls:[]};
 // frameUpdater hands us the latest enemy snapshot for targeted moves.
-export function setWorld(enemies,walls){world.enemies=enemies||[];if(walls)world.walls=walls;}
+export function setWorld(enemies,walls,fieldEvent){world.enemies=enemies||[];if(walls)world.walls=walls;world.fieldEvent=fieldEvent||null;}
+// 피의 제단·수호 거점 안에서는 돌진과 순간이동이 막힌다.
+export function moveLocked(player){
+  const ev=world.fieldEvent;
+  return !!(ev&&ev.lock&&player&&player.pos&&Math.hypot(player.pos.x-ev.x,player.pos.y-ev.y)<=ev.r);
+}
+const pinned=player=>!!player.stationary||moveLocked(player);
 
 export function bookState(s){
   if(!s.book)s.book={buffs:[],blades:{},recast:{},moves:null,history:[],anchor:null,mark:null,charges:{},
@@ -22,7 +28,7 @@ function pushBurst(player,kind,id,extra,from){
   if(at>=0)s.volleyIds.splice(at,1);
   s.bursts.push({kind,id,x:player.pos.x,y:player.pos.y,ox:from?from.x:player.pos.x,oy:from?from.y:player.pos.y,dx:f.x,dy:f.y,...(at>=0?{volley:true}:{}),...(extra||{})});
 }
-function teleport(player,x,y){player.pos.x=x;player.pos.y=y;if(player.bound)player.bound();}
+function teleport(player,x,y){if(moveLocked(player))return;player.pos.x=x;player.pos.y=y;if(player.bound)player.bound();}
 export function nearestEnemy(player,range){
   let best=null,bd=Infinity;
   for(const e of world.enemies){if(!(e.hp>0))continue;const d=Math.hypot(e.x-player.pos.x,e.y-player.pos.y);if(d<range+(e.r||0)&&d<bd){bd=d;best=e;}}
@@ -40,7 +46,7 @@ export function nearestGap(pos){
 // Start a move. Returns false when it needs a target and has none.
 function startMove(player,move,now){
   const s=player.skills,b=bookState(s),f=facing(s),at={x:player.pos.x,y:player.pos.y};
-  if(!move||player.stationary)return true;
+  if(!move||pinned(player))return true;
   if(move.kind==='dash'){b.moves={dir:f,dist:move.dist,done:0,start:now,ms:move.ms||150};return true;}
   if(move.kind==='blink'){teleport(player,at.x+f.x*move.dist,at.y+f.y*move.dist);return true;}
   if(move.kind==='nearest'){
@@ -140,7 +146,7 @@ export function castClassic(player,id,now,from,lastCharge,passiveReverse){
 }
 // A straight dash along the facing (돌격).
 export function startDash(player,dist,ms,now){
-  if(player.stationary)return;
+  if(pinned(player))return;
   bookState(player.skills).moves={dir:facing(player.skills),dist,done:0,start:now,ms:ms||150};
 }
 // Turn to face the nearest living enemy within range (갈고리 발걸음).
@@ -152,7 +158,7 @@ export function aimNearest(player,range){
 // 자력 도약: pressing the turret key while one stands leaps onto it (once per turret).
 export function leapToTurret(player,now){
   const s=player.skills,mod=modifiers(player.augments);
-  if(!mod.own.magnetLeap||player.stationary)return false;
+  if(!mod.own.magnetLeap||pinned(player))return false;
   const b=bookState(s),t=(s.turrets||[]).filter(t=>t.until>now).slice(-1)[0];
   if(!t||b.leapt===t.id)return false;
   b.leapt=t.id;
@@ -204,7 +210,7 @@ export function bookWeapon(player,now,dt){
   while(b.history.length&&now-b.history[0].t>3500)b.history.shift();
   if(b.moves){
     const m=b.moves,t=Math.min(1,(now-m.start)/m.ms),travel=m.dist*(1-(1-t)**2);
-    if(!player.stationary){player.pos.x+=m.dir.x*(travel-m.done);player.pos.y+=m.dir.y*(travel-m.done);if(player.bound)player.bound();}
+    if(!pinned(player)){player.pos.x+=m.dir.x*(travel-m.done);player.pos.y+=m.dir.y*(travel-m.done);if(player.bound)player.bound();}
     m.done=travel;if(t>=1)b.moves=null;
   }
   if(mod.own.sharpTurn){

@@ -838,33 +838,143 @@ function drawPracticeTarget(ctx,x,y,r,hit,hp){
 }
 
 const FIELD_EVENT_LABELS={
-  rush:'러시 웨이브',convoy:'황금 호송대',blood:'피의 제단 · 체력 20%',ward:'수호 거점 · 8초 유지',
+  rush:'무쌍 러시',convoy:'보물수레',blood:'피의 제단 · 체력 20%',ward:'수호 거점',
 };
-function drawFieldEvent(ctx,event,camera,width,height){
-  if (!event) return;
-  const dx=event.x-camera.x,dy=event.y-camera.y;
-  const scale=Math.min(1,Math.max(1,width/2-72)/Math.abs(dx),Math.max(1,height/2-42)/Math.abs(dy));
-  const x=width/2+dx*scale,y=height/2+dy*scale;
-  const progress=event.goal?` · ${event.kills}/${event.goal}`:event.kind==='ward'?` · ${Math.floor(event.progress*8)}/8초`:'';
-  ctx.save();
-  // 화면 밖이면 가장자리 배지(drawPickupPointers)가 가리킨다.
-  if (scale===1 && event.r) {
-    const color=event.kind==='blood'?'#ff9586':'#92e4d3';
-    circle(ctx,x,y,event.r,event.kind==='blood'?'#ff958626':'#92e4d326',color,2);
-    if (event.progress>0) {
-      ctx.strokeStyle=color;ctx.lineWidth=4;
-      ctx.beginPath();ctx.arc(x,y,event.r+5,-Math.PI/2,-Math.PI/2+Math.PI*2*event.progress);ctx.stroke();
-    }
+// 2px 격자에 맞춘 사각형. 필드 이벤트 오브젝트를 픽셀 느낌으로 그린다.
+function px(ctx,color,x,y,w,h){ctx.fillStyle=color;ctx.fillRect(Math.round(x/2)*2,Math.round(y/2)*2,Math.max(2,Math.round(w/2)*2),Math.max(2,Math.round(h/2)*2));}
+function drawTreasureCart(ctx,x,y,t,hitGlow){
+  const bob=Math.round(Math.sin(t/90))*2;
+  px(ctx,'rgba(0,0,0,.28)',x-30,y+14,60,8);
+  // 금화 더미
+  px(ctx,'#7a4a12',x-20,y-24+bob,40,4);
+  px(ctx,'#ffd34d',x-18,y-30+bob,36,8);px(ctx,'#fff1a0',x-10,y-34+bob,12,4);px(ctx,'#ffd34d',x+4,y-36+bob,10,6);
+  px(ctx,'#fff8d0',x-6,y-32+bob,2,2);px(ctx,'#fff8d0',x+8,y-34+bob,2,2);
+  // 수레 몸통
+  px(ctx,'#2a1708',x-28,y-22,56,26);
+  px(ctx,'#8b5a2b',x-26,y-20,52,22);
+  px(ctx,'#a8733a',x-26,y-20,52,4);
+  px(ctx,'#6b3f1a',x-26,y-10,52,2);
+  px(ctx,'#d9b24a',x-26,y-20,4,22);px(ctx,'#d9b24a',x+22,y-20,4,22);
+  // 바퀴
+  for (const wx of [x-16,x+16]) {
+    px(ctx,'#2a1708',wx-8,y,16,16);px(ctx,'#5c3a1c',wx-6,y+2,12,12);px(ctx,'#2a1708',wx-2,y+6,4,4);
+    const spoke=Math.floor(t/80)%2;
+    if (spoke) {px(ctx,'#8b5a2b',wx-6,y+6,12,2);} else {px(ctx,'#8b5a2b',wx-2,y+2,2,12);}
   }
-  ctx.font='700 12px Galmuri11, monospace';
-  ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#172127';ctx.fillStyle='#fff2c6';
-  const label=`${FIELD_EVENT_LABELS[event.kind]} · ${event.left}초${progress}`;
-  const labelX=Math.max(84,Math.min(width-84,x));
-  const labelY=Math.max(16,y-(scale===1?event.r:0)-14);
-  ctx.strokeText(label,labelX,labelY);
-  ctx.fillText(label,labelX,labelY);
+  if (hitGlow>0) {ctx.save();ctx.globalAlpha=hitGlow;circle(ctx,x,y-8,40,'rgba(255,220,90,.35)');ctx.restore();}
+}
+function drawRift(ctx,x,y,inner,outer,t){
+  ctx.save();
+  ctx.beginPath();ctx.arc(x,y,outer,0,TAU);ctx.arc(x,y,inner,0,TAU,true);
+  ctx.fillStyle='rgba(28,8,44,.32)';ctx.fill('evenodd');
+  const mid=(inner+outer)/2,count=Math.max(48,Math.round(mid/12));
+  ctx.lineCap='square';
+  for (let i=0;i<count;i++) {
+    const a=i/count*TAU,j=Math.sin(i*12.9898)*.5+.5,k=Math.sin(i*78.233)*.5+.5;
+    const r0=inner+(outer-inner)*(.15+.3*j),r1=inner+(outer-inner)*(.55+.35*k);
+    const bend=(k-.5)*.03;
+    const pulse=.55+.45*Math.sin(t/240+i*1.7);
+    ctx.strokeStyle=`rgba(190,110,255,${.35+.5*pulse})`;ctx.lineWidth=4;
+    ctx.beginPath();ctx.moveTo(x+Math.cos(a)*r0,y+Math.sin(a)*r0);ctx.lineTo(x+Math.cos(a+bend)*r1,y+Math.sin(a+bend)*r1);ctx.stroke();
+    ctx.strokeStyle='#160622';ctx.lineWidth=2;ctx.stroke();
+  }
+  ctx.strokeStyle='rgba(190,110,255,.45)';ctx.lineWidth=2;
+  ctx.beginPath();ctx.arc(x,y,inner,0,TAU);ctx.stroke();
+  ctx.beginPath();ctx.arc(x,y,outer,0,TAU);ctx.stroke();
   ctx.restore();
 }
+function drawBloodAltar(ctx,x,y,t,progress){
+  const glow=.5+.5*Math.sin(t/200);
+  px(ctx,'rgba(0,0,0,.3)',x-24,y+12,48,8);
+  px(ctx,'#1d1416',x-22,y-14,44,30);
+  px(ctx,'#5a4a4e',x-20,y-12,40,26);px(ctx,'#776468',x-20,y-12,40,4);
+  px(ctx,'#3d3033',x-20,y+2,40,2);px(ctx,'#3d3033',x-4,y-8,2,8);px(ctx,'#3d3033',x+8,y+4,2,8);
+  px(ctx,'#1d1416',x-14,y-20,28,8);px(ctx,'#7d0f18',x-12,y-18,24,4);
+  px(ctx,`rgba(255,70,80,${.5+.5*glow})`,x-10,y-18,20,2);
+  if (progress>0) {const h=Math.round(progress*10);px(ctx,'#c2121f',x-2,y-14-h,4,h);}
+}
+function drawWardDoll(ctx,x,y,t,armed){
+  const sway=armed?Math.round(Math.sin(t/120))*2:0;
+  px(ctx,'rgba(0,0,0,.28)',x-14,y+16,28,6);
+  px(ctx,'#3a2a14',x-2,y+2,4,16);
+  px(ctx,'#2a1d0c',x-10,y-14+sway,20,20);
+  px(ctx,'#d8b45a',x-8,y-12+sway,16,16);px(ctx,'#b8913d',x-8,y-2+sway,16,2);
+  px(ctx,'#2a1d0c',x-16,y-8+sway,32,6);px(ctx,'#d8b45a',x-14,y-6+sway,28,2);
+  px(ctx,'#2a1d0c',x-8,y-28+sway,16,16);px(ctx,'#ecd189',x-6,y-26+sway,12,12);
+  px(ctx,'#2a1d0c',x-4,y-22+sway,2,2);px(ctx,'#2a1d0c',x+2,y-22+sway,2,2);
+  px(ctx,'#a3313a',x-6,y-30+sway,12,4);
+}
+function hpBar(ctx,x,y,hp,hpmax){
+  const w=44,f=Math.max(0,Math.min(1,hp/hpmax));
+  px(ctx,'#172127',x-w/2-2,y-2,w+4,8);px(ctx,'#3a4a50',x-w/2,y,w,4);px(ctx,f>.35?'#7fe0a0':'#ff7a6a',x-w/2,y,w*f,4);
+}
+function fieldLabel(ctx,text,x,y){
+  ctx.font='700 12px Galmuri11, monospace';
+  ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#172127';ctx.fillStyle='#fff2c6';
+  ctx.strokeText(text,x,y);ctx.fillText(text,x,y);
+}
+let cartHits={id:null,hits:0,at:0},endSeen={key:null,at:0};
+function drawFieldEvent(ctx,event,camera,width,height,end){
+  const t=performance.now();
+  if (end) {
+    const key=`${end.kind}:${end.x}:${end.y}`;
+    if (endSeen.key!==key) endSeen={key,at:t-(end.age||0)};
+  }
+  const endAge=end?t-endSeen.at:Infinity;
+  if (end&&endAge<1500) {
+    const x=width/2+end.x-camera.x,y=height/2+end.y-camera.y,f=Math.min(1,endAge/1500);
+    ctx.save();ctx.globalAlpha=1-f;
+    ctx.strokeStyle=end.ok?'#ffe395':'#9aa4a8';ctx.lineWidth=4;
+    ctx.beginPath();ctx.arc(x,y,30+120*f,0,TAU);ctx.stroke();
+    if (end.ok) for (let i=0;i<10;i++) {const a=i/10*TAU+f;px(ctx,'#ffe395',x+Math.cos(a)*(20+100*f),y+Math.sin(a)*(20+100*f),4,4);}
+    ctx.restore();
+  }
+  if (!event) return;
+  const dx=event.x-camera.x,dy=event.y-camera.y;
+  const x0=width/2+dx,y0=height/2+dy;
+  ctx.save();
+  if (event.kind==='rush') {
+    drawRift(ctx,x0,y0,event.inner||560,event.outer||740,t);
+    fieldLabel(ctx,`${FIELD_EVENT_LABELS.rush} · ${event.left}초 · ${event.kills||0}/${event.goal||0}`,width/2,60);
+    ctx.restore();
+    return;
+  }
+  const margin=event.kind==='convoy'?40:Math.max(40,event.r||0);
+  const onScreen=Math.abs(dx)<=width/2+margin&&Math.abs(dy)<=height/2+margin;
+  if (onScreen) {
+    if (event.r&&event.kind!=='convoy') {
+      const color=event.kind==='blood'?'#ff9586':'#92e4d3';
+      circle(ctx,x0,y0,event.r,event.kind==='blood'?'#ff958618':'#92e4d318');
+      ctx.strokeStyle=color;ctx.lineWidth=2;ctx.setLineDash([8,6]);ctx.lineDashOffset=-t/60;
+      ctx.beginPath();ctx.arc(x0,y0,event.r,0,TAU);ctx.stroke();ctx.setLineDash([]);
+      if (event.progress>0) {
+        ctx.strokeStyle=color;ctx.lineWidth=4;
+        ctx.beginPath();ctx.arc(x0,y0,event.r+6,-Math.PI/2,-Math.PI/2+TAU*event.progress);ctx.stroke();
+      }
+    }
+    if (event.kind==='convoy') {
+      if (cartHits.id!==event.id) cartHits={id:event.id,hits:0,at:0};
+      if ((event.hits||0)>cartHits.hits) {cartHits.hits=event.hits;cartHits.at=t;}
+      drawTreasureCart(ctx,x0,y0,t,Math.max(0,1-(t-cartHits.at)/250));
+    } else if (event.kind==='blood') drawBloodAltar(ctx,x0,y0,t,event.progress||0);
+    else drawWardDoll(ctx,x0,y0,t,!!event.armed);
+    if (event.kind==='ward'&&event.hpmax) hpBar(ctx,x0,y0-44,event.hp||0,event.hpmax);
+  } else {
+    const scale=Math.min(Math.max(1,width/2-72)/Math.abs(dx),Math.max(1,height/2-42)/Math.abs(dy));
+    const ax=width/2+dx*scale,ay=height/2+dy*scale;
+    ctx.save();ctx.translate(ax,ay);ctx.rotate(Math.atan2(dy,dx));
+    ctx.fillStyle=FIELD_EVENT_COLORS[event.kind]||'#ffe395';
+    ctx.beginPath();ctx.moveTo(10,0);ctx.lineTo(-7,-6);ctx.lineTo(-7,6);ctx.fill();
+    ctx.restore();
+  }
+  const progress=event.kind==='convoy'?` · ${event.hits||0}/18`:event.kind==='ward'&&event.armed?` · ${Math.floor((event.progress||0)*8)}/8초`:'';
+  const label=`${FIELD_EVENT_LABELS[event.kind]} · ${event.left}초${progress}`;
+  const lx=Math.max(84,Math.min(width-84,onScreen?x0:width/2+dx*Math.min(1,Math.max(1,width/2-72)/Math.abs(dx||1))));
+  const ly=Math.max(16,Math.min(height-8,onScreen?y0-(event.kind==='ward'?58:event.kind==='convoy'?46:(event.r||0)+14):height/2+dy*Math.min(1,Math.max(1,height/2-42)/Math.abs(dy||1))-14));
+  fieldLabel(ctx,label,lx,ly);
+  ctx.restore();
+}
+const FIELD_EVENT_COLORS={convoy:'#ffd34d',rush:'#be6eff',blood:'#ff6b6b',ward:'#92e4d3'};
 
 export {
   KILL_ORB_HEIGHT, ORB_ART, ORB_HEIGHT,

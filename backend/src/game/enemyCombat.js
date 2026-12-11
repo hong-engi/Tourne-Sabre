@@ -270,7 +270,6 @@ function install(EnemyArena, ctx) {
       }
       const attacker=credit&&this.playerInfo.get(credit),mod=attacker&&modifiers(attacker.augments);
       const burst=info.flags?.aug==='delayStamp',spread=info.flags?.aug==='overkill'||burst;
-      if (!spread&&attacker?.fieldWardUntil>now) amount=Math.round(amount*1.3);
       if (mod&&!burst) amount=this.batch24Damage(e,this.batch22Damage(e,this.batch21Damage(e,this.batch18Damage(e,this.batch17Damage(e,amount,mod,now),attacker,mod,now),attacker,mod,now,info,credit),mod,now),credit,mod,now);
       if (attacker&&attacker.equippedSkin&&!burst) amount=this.skinDamage(e,amount,attacker,credit,info,now);
       if (e.exposeUntil>now&&!spread) amount=Math.round(amount*(1+V.exposeWeakness.damage));

@@ -196,7 +196,6 @@ class EnemyArena {
         this.fieldEvent.endsAt+=shift;
       }
       for (const p of living) {
-        if (p.fieldWardUntil>now-shift) p.fieldWardUntil+=shift;
         if (p.metaCritBuffUntil>now-shift) p.metaCritBuffUntil+=shift;
       }
       if(this.bossRing){

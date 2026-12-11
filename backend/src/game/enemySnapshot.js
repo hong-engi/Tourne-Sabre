@@ -200,11 +200,16 @@ function install(EnemyArena, ctx) {
       return row;
     });},
     fieldEventSnapshot(now){
-      const event=this.fieldEvent;
-      const target=event.kind==='convoy'?this.enemies.find(e=>e.fieldEventId===event.id&&e.hp>0):null;
-      return {kind:event.kind,x:wire(target?.x??event.x),y:wire(target?.y??event.y),r:event.r,
-        left:Math.max(0,Math.ceil((event.endsAt-now)/1000)),kills:event.kills,goal:event.goal,
-        progress:Math.min(1,event.held/8000)};
+      const event=this.fieldEvent,ward=event.kind==='ward',blood=event.kind==='blood';
+      const progress=blood?event.held/2000:ward&&event.armedAt?(now-event.armedAt)/8000:0;
+      return compactObj({id:event.id,kind:event.kind,x:wire(event.x),y:wire(event.y),r:event.r,inner:event.inner,outer:event.outer,
+        left:Math.max(0,Math.ceil((event.endsAt-now)/1000)),kills:event.goal?event.kills:undefined,goal:event.goal||undefined,
+        hits:event.kind==='convoy'?event.hits:undefined,armed:event.armedAt?1:undefined,hp:event.dollHp,hpmax:event.dollHpMax,
+        lock:blood||ward?1:undefined,progress:Math.min(1,Math.max(0,progress))});
+    },
+    fieldEventEndSnapshot(now){
+      const end=this.fieldEventEnd;
+      return end&&now-end.at<1500?{kind:end.kind,x:wire(end.x),y:wire(end.y),ok:end.ok?1:0,age:Math.round(now-end.at)}:null;
     },
     state(now) {
       return {enemies:this.snapshot(now),
@@ -259,6 +264,7 @@ function install(EnemyArena, ctx) {
         decoys:this.decoys.filter(d=>!d.hidden).map(d=>{const row=compactObj({id:d.id,owner:d.owner,x:d.x,y:d.y,r:d.r,left:Math.round(d.until-now),hp:Math.round(d.hp||0),hpmax:d.hpmax,flag:d.flag||undefined,mirror:d.mirror||undefined,scarecrow:d.scarecrow||undefined});const m=wireVelocity(d,d.x,d.y,now);if(m){row.vx=wire(m.vx);row.vy=wire(m.vy);}return row;}),
         orbs:this.orbs.map(o=>compactObj({id:o.id,kind:o.kind,x:o.x,y:o.y,r:o.r,xp:o.xp,age:o.born!=null?Math.max(0,Math.round(now-o.born)):undefined,vac:o.vac||undefined,mystery:o.mystery||undefined,vending:o.vending||undefined,energy:o.energy||undefined,progress:o.kind==='capture'?Math.round(((o.progress||0)/o.holdMs)*100)/100:undefined,holder:o.holderId||undefined,owner:o.owner,prismatic:o.prismatic})),
         fieldEvent:this.fieldEvent?this.fieldEventSnapshot(now):null,
+        fieldEventEnd:this.fieldEventEndSnapshot(now),
         physics:Object.fromEntries(this.physicsLedger||[]),
         ...(this.bossRing?{bossRing:this.bossArenaSnapshot(now)}:{}),
         ...(this.stageTheme()?{stageTheme:this.stageTheme()}:{})};

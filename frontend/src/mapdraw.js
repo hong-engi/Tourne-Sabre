@@ -81,7 +81,7 @@ function drawWorld(ctx, me, size, time, reduced, deathElapsed, holdDeathPose, po
     }
     const sNow=map.serverNow?map.serverNow():Date.now();
     drawBossArena(ctx,camera,size,time,reduced,map.bossRing,sNow,map.stageTheme);
-    if (deathElapsed===undefined) drawFieldEvent(ctx,map.fieldEvent,camera,width,height);
+    if (deathElapsed===undefined) drawFieldEvent(ctx,map.fieldEvent,camera,width,height,map.fieldEventEnd);
     const enemyStatusTime=map.enemyMotion.stampAt(time)??sNow;
     const playerStatusTime=map.playerMotion.stampAt(time)??sNow;
     for(const [id,stamp] of seenShieldBreaks)if(sNow-stamp>=1000)seenShieldBreaks.delete(id);
