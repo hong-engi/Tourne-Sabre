@@ -67782,5 +67782,1850 @@
     ],
     "prompt": "prompts/923-field-ward-doll.txt",
     "status": "미제작"
+  },
+  {
+    "id": "924-armor-crimson-knight",
+    "name": "기사 갑옷 · 심홍 패왕 갑주 · 정지",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      32,
+      42
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      42
+    ],
+    "source_request_size": [
+      256,
+      336
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/metaTree.js · META_ARMORS",
+      "frontend/src/drawActors.js · knightBodyKey"
+    ],
+    "frames_description": [
+      "첨부 1의 같은 칸과 같은 자세."
+    ],
+    "reason": "갑옷 6종 따로 판매(v0.8.1): 심홍 패왕 갑주은 지금 기본 기사에 색만 입힌 임시 모습이라 전용 시트가 필요합니다. 들어오면 assets/pixel/knight-crimson/knight.png로 두고 META_ARMORS의 art를 true로 바꿉니다.",
+    "attachments": [
+      {
+        "path": "attachments/ref-knight-base-8x.png",
+        "label": "기본 기사 정지 (원본 그대로)",
+        "description": "지금 게임의 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 자세와 셀 배치를 이대로 맞춥니다."
+      },
+      {
+        "path": "attachments/ref-knight-swordsaint-8x.png",
+        "label": "종루 갑옷 정지 (원본 그대로)",
+        "description": "같은 시트를 종루 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 색과 장식만 바꾸는 방식의 예시입니다."
+      }
+    ],
+    "prompt": "prompts/924-armor-crimson-knight.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "925-armor-crimson-knight-walk",
+    "name": "기사 갑옷 · 심홍 패왕 갑주 · 이동",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      32,
+      42
+    ],
+    "frames": 6,
+    "columns": 6,
+    "rows": 1,
+    "mode": "loop",
+    "duration_ms": 540,
+    "sheet_size": [
+      192,
+      42
+    ],
+    "source_request_size": [
+      1536,
+      336
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/metaTree.js · META_ARMORS",
+      "frontend/src/drawActors.js · knightBodyKey"
+    ],
+    "frames_description": [
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세."
+    ],
+    "reason": "갑옷 6종 따로 판매(v0.8.1): 심홍 패왕 갑주은 지금 기본 기사에 색만 입힌 임시 모습이라 전용 시트가 필요합니다. 들어오면 assets/pixel/knight-crimson/knight-walk.png로 두고 META_ARMORS의 art를 true로 바꿉니다.",
+    "attachments": [
+      {
+        "path": "attachments/ref-knight-walk-base-8x.png",
+        "label": "기본 기사 이동 (원본 그대로)",
+        "description": "지금 게임의 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 자세와 셀 배치를 이대로 맞춥니다."
+      },
+      {
+        "path": "attachments/ref-knight-walk-swordsaint-8x.png",
+        "label": "종루 갑옷 이동 (원본 그대로)",
+        "description": "같은 시트를 종루 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 색과 장식만 바꾸는 방식의 예시입니다."
+      }
+    ],
+    "prompt": "prompts/925-armor-crimson-knight-walk.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "926-armor-crimson-knight-directions",
+    "name": "기사 갑옷 · 심홍 패왕 갑주 · 뒷모습과 옆모습",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      32,
+      42
+    ],
+    "frames": 14,
+    "columns": 14,
+    "rows": 1,
+    "mode": "loop",
+    "duration_ms": 540,
+    "sheet_size": [
+      448,
+      42
+    ],
+    "source_request_size": [
+      3584,
+      336
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/metaTree.js · META_ARMORS",
+      "frontend/src/drawActors.js · knightBodyKey"
+    ],
+    "frames_description": [
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세."
+    ],
+    "reason": "갑옷 6종 따로 판매(v0.8.1): 심홍 패왕 갑주은 지금 기본 기사에 색만 입힌 임시 모습이라 전용 시트가 필요합니다. 들어오면 assets/pixel/knight-crimson/knight-directions.png로 두고 META_ARMORS의 art를 true로 바꿉니다.",
+    "attachments": [
+      {
+        "path": "attachments/ref-knight-directions-base-8x.png",
+        "label": "기본 기사 뒷모습과 옆모습 (원본 그대로)",
+        "description": "지금 게임의 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 자세와 셀 배치를 이대로 맞춥니다."
+      },
+      {
+        "path": "attachments/ref-knight-directions-swordsaint-8x.png",
+        "label": "종루 갑옷 뒷모습과 옆모습 (원본 그대로)",
+        "description": "같은 시트를 종루 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 색과 장식만 바꾸는 방식의 예시입니다."
+      }
+    ],
+    "prompt": "prompts/926-armor-crimson-knight-directions.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "927-armor-crimson-knight-thrust",
+    "name": "기사 갑옷 · 심홍 패왕 갑주 · 공용 시전 자세",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      32,
+      42
+    ],
+    "frames": 9,
+    "columns": 9,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 350,
+    "sheet_size": [
+      288,
+      42
+    ],
+    "source_request_size": [
+      2304,
+      336
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/metaTree.js · META_ARMORS",
+      "frontend/src/drawActors.js · knightBodyKey"
+    ],
+    "frames_description": [
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세."
+    ],
+    "reason": "갑옷 6종 따로 판매(v0.8.1): 심홍 패왕 갑주은 지금 기본 기사에 색만 입힌 임시 모습이라 전용 시트가 필요합니다. 들어오면 assets/pixel/knight-crimson/knight-thrust.png로 두고 META_ARMORS의 art를 true로 바꿉니다.",
+    "attachments": [
+      {
+        "path": "attachments/ref-knight-thrust-base-8x.png",
+        "label": "기본 기사 공용 시전 자세 (원본 그대로)",
+        "description": "지금 게임의 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 자세와 셀 배치를 이대로 맞춥니다."
+      },
+      {
+        "path": "attachments/ref-knight-thrust-swordsaint-8x.png",
+        "label": "종루 갑옷 공용 시전 자세 (원본 그대로)",
+        "description": "같은 시트를 종루 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 색과 장식만 바꾸는 방식의 예시입니다."
+      }
+    ],
+    "prompt": "prompts/927-armor-crimson-knight-thrust.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "928-armor-crimson-knight-fall",
+    "name": "기사 갑옷 · 심홍 패왕 갑주 · 쓰러짐",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      32,
+      42
+    ],
+    "frames": 9,
+    "columns": 9,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 1250,
+    "sheet_size": [
+      288,
+      42
+    ],
+    "source_request_size": [
+      2304,
+      336
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/metaTree.js · META_ARMORS",
+      "frontend/src/drawActors.js · knightBodyKey"
+    ],
+    "frames_description": [
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세."
+    ],
+    "reason": "갑옷 6종 따로 판매(v0.8.1): 심홍 패왕 갑주은 지금 기본 기사에 색만 입힌 임시 모습이라 전용 시트가 필요합니다. 들어오면 assets/pixel/knight-crimson/knight-fall.png로 두고 META_ARMORS의 art를 true로 바꿉니다.",
+    "attachments": [
+      {
+        "path": "attachments/ref-knight-fall-base-8x.png",
+        "label": "기본 기사 쓰러짐 (원본 그대로)",
+        "description": "지금 게임의 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 자세와 셀 배치를 이대로 맞춥니다."
+      },
+      {
+        "path": "attachments/ref-knight-fall-swordsaint-8x.png",
+        "label": "종루 갑옷 쓰러짐 (원본 그대로)",
+        "description": "같은 시트를 종루 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 색과 장식만 바꾸는 방식의 예시입니다."
+      }
+    ],
+    "prompt": "prompts/928-armor-crimson-knight-fall.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "929-armor-crimson-knight-dash",
+    "name": "기사 갑옷 · 심홍 패왕 갑주 · 돌진",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      32,
+      42
+    ],
+    "frames": 9,
+    "columns": 9,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 260,
+    "sheet_size": [
+      288,
+      42
+    ],
+    "source_request_size": [
+      2304,
+      336
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/metaTree.js · META_ARMORS",
+      "frontend/src/drawActors.js · knightBodyKey"
+    ],
+    "frames_description": [
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세."
+    ],
+    "reason": "갑옷 6종 따로 판매(v0.8.1): 심홍 패왕 갑주은 지금 기본 기사에 색만 입힌 임시 모습이라 전용 시트가 필요합니다. 들어오면 assets/pixel/knight-crimson/knight-dash.png로 두고 META_ARMORS의 art를 true로 바꿉니다.",
+    "attachments": [
+      {
+        "path": "attachments/ref-knight-dash-base-8x.png",
+        "label": "기본 기사 돌진 (원본 그대로)",
+        "description": "지금 게임의 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 자세와 셀 배치를 이대로 맞춥니다."
+      },
+      {
+        "path": "attachments/ref-knight-dash-swordsaint-8x.png",
+        "label": "종루 갑옷 돌진 (원본 그대로)",
+        "description": "같은 시트를 종루 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 색과 장식만 바꾸는 방식의 예시입니다."
+      }
+    ],
+    "prompt": "prompts/929-armor-crimson-knight-dash.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "930-armor-crimson-knight-hurt",
+    "name": "기사 갑옷 · 심홍 패왕 갑주 · 피격",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      32,
+      42
+    ],
+    "frames": 6,
+    "columns": 6,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 150,
+    "sheet_size": [
+      192,
+      42
+    ],
+    "source_request_size": [
+      1536,
+      336
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/metaTree.js · META_ARMORS",
+      "frontend/src/drawActors.js · knightBodyKey"
+    ],
+    "frames_description": [
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세."
+    ],
+    "reason": "갑옷 6종 따로 판매(v0.8.1): 심홍 패왕 갑주은 지금 기본 기사에 색만 입힌 임시 모습이라 전용 시트가 필요합니다. 들어오면 assets/pixel/knight-crimson/knight-hurt.png로 두고 META_ARMORS의 art를 true로 바꿉니다.",
+    "attachments": [
+      {
+        "path": "attachments/ref-knight-hurt-base-8x.png",
+        "label": "기본 기사 피격 (원본 그대로)",
+        "description": "지금 게임의 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 자세와 셀 배치를 이대로 맞춥니다."
+      },
+      {
+        "path": "attachments/ref-knight-hurt-swordsaint-8x.png",
+        "label": "종루 갑옷 피격 (원본 그대로)",
+        "description": "같은 시트를 종루 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 색과 장식만 바꾸는 방식의 예시입니다."
+      }
+    ],
+    "prompt": "prompts/930-armor-crimson-knight-hurt.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "931-armor-astral-knight",
+    "name": "기사 갑옷 · 성운 일식 갑주 · 정지",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      32,
+      42
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      42
+    ],
+    "source_request_size": [
+      256,
+      336
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/metaTree.js · META_ARMORS",
+      "frontend/src/drawActors.js · knightBodyKey"
+    ],
+    "frames_description": [
+      "첨부 1의 같은 칸과 같은 자세."
+    ],
+    "reason": "갑옷 6종 따로 판매(v0.8.1): 성운 일식 갑주은 지금 기본 기사에 색만 입힌 임시 모습이라 전용 시트가 필요합니다. 들어오면 assets/pixel/knight-astral/knight.png로 두고 META_ARMORS의 art를 true로 바꿉니다.",
+    "attachments": [
+      {
+        "path": "attachments/ref-knight-base-8x.png",
+        "label": "기본 기사 정지 (원본 그대로)",
+        "description": "지금 게임의 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 자세와 셀 배치를 이대로 맞춥니다."
+      },
+      {
+        "path": "attachments/ref-knight-swordsaint-8x.png",
+        "label": "종루 갑옷 정지 (원본 그대로)",
+        "description": "같은 시트를 종루 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 색과 장식만 바꾸는 방식의 예시입니다."
+      }
+    ],
+    "prompt": "prompts/931-armor-astral-knight.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "932-armor-astral-knight-walk",
+    "name": "기사 갑옷 · 성운 일식 갑주 · 이동",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      32,
+      42
+    ],
+    "frames": 6,
+    "columns": 6,
+    "rows": 1,
+    "mode": "loop",
+    "duration_ms": 540,
+    "sheet_size": [
+      192,
+      42
+    ],
+    "source_request_size": [
+      1536,
+      336
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/metaTree.js · META_ARMORS",
+      "frontend/src/drawActors.js · knightBodyKey"
+    ],
+    "frames_description": [
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세."
+    ],
+    "reason": "갑옷 6종 따로 판매(v0.8.1): 성운 일식 갑주은 지금 기본 기사에 색만 입힌 임시 모습이라 전용 시트가 필요합니다. 들어오면 assets/pixel/knight-astral/knight-walk.png로 두고 META_ARMORS의 art를 true로 바꿉니다.",
+    "attachments": [
+      {
+        "path": "attachments/ref-knight-walk-base-8x.png",
+        "label": "기본 기사 이동 (원본 그대로)",
+        "description": "지금 게임의 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 자세와 셀 배치를 이대로 맞춥니다."
+      },
+      {
+        "path": "attachments/ref-knight-walk-swordsaint-8x.png",
+        "label": "종루 갑옷 이동 (원본 그대로)",
+        "description": "같은 시트를 종루 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 색과 장식만 바꾸는 방식의 예시입니다."
+      }
+    ],
+    "prompt": "prompts/932-armor-astral-knight-walk.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "933-armor-astral-knight-directions",
+    "name": "기사 갑옷 · 성운 일식 갑주 · 뒷모습과 옆모습",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      32,
+      42
+    ],
+    "frames": 14,
+    "columns": 14,
+    "rows": 1,
+    "mode": "loop",
+    "duration_ms": 540,
+    "sheet_size": [
+      448,
+      42
+    ],
+    "source_request_size": [
+      3584,
+      336
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/metaTree.js · META_ARMORS",
+      "frontend/src/drawActors.js · knightBodyKey"
+    ],
+    "frames_description": [
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세."
+    ],
+    "reason": "갑옷 6종 따로 판매(v0.8.1): 성운 일식 갑주은 지금 기본 기사에 색만 입힌 임시 모습이라 전용 시트가 필요합니다. 들어오면 assets/pixel/knight-astral/knight-directions.png로 두고 META_ARMORS의 art를 true로 바꿉니다.",
+    "attachments": [
+      {
+        "path": "attachments/ref-knight-directions-base-8x.png",
+        "label": "기본 기사 뒷모습과 옆모습 (원본 그대로)",
+        "description": "지금 게임의 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 자세와 셀 배치를 이대로 맞춥니다."
+      },
+      {
+        "path": "attachments/ref-knight-directions-swordsaint-8x.png",
+        "label": "종루 갑옷 뒷모습과 옆모습 (원본 그대로)",
+        "description": "같은 시트를 종루 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 색과 장식만 바꾸는 방식의 예시입니다."
+      }
+    ],
+    "prompt": "prompts/933-armor-astral-knight-directions.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "934-armor-astral-knight-thrust",
+    "name": "기사 갑옷 · 성운 일식 갑주 · 공용 시전 자세",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      32,
+      42
+    ],
+    "frames": 9,
+    "columns": 9,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 350,
+    "sheet_size": [
+      288,
+      42
+    ],
+    "source_request_size": [
+      2304,
+      336
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/metaTree.js · META_ARMORS",
+      "frontend/src/drawActors.js · knightBodyKey"
+    ],
+    "frames_description": [
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세."
+    ],
+    "reason": "갑옷 6종 따로 판매(v0.8.1): 성운 일식 갑주은 지금 기본 기사에 색만 입힌 임시 모습이라 전용 시트가 필요합니다. 들어오면 assets/pixel/knight-astral/knight-thrust.png로 두고 META_ARMORS의 art를 true로 바꿉니다.",
+    "attachments": [
+      {
+        "path": "attachments/ref-knight-thrust-base-8x.png",
+        "label": "기본 기사 공용 시전 자세 (원본 그대로)",
+        "description": "지금 게임의 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 자세와 셀 배치를 이대로 맞춥니다."
+      },
+      {
+        "path": "attachments/ref-knight-thrust-swordsaint-8x.png",
+        "label": "종루 갑옷 공용 시전 자세 (원본 그대로)",
+        "description": "같은 시트를 종루 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 색과 장식만 바꾸는 방식의 예시입니다."
+      }
+    ],
+    "prompt": "prompts/934-armor-astral-knight-thrust.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "935-armor-astral-knight-fall",
+    "name": "기사 갑옷 · 성운 일식 갑주 · 쓰러짐",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      32,
+      42
+    ],
+    "frames": 9,
+    "columns": 9,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 1250,
+    "sheet_size": [
+      288,
+      42
+    ],
+    "source_request_size": [
+      2304,
+      336
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/metaTree.js · META_ARMORS",
+      "frontend/src/drawActors.js · knightBodyKey"
+    ],
+    "frames_description": [
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세."
+    ],
+    "reason": "갑옷 6종 따로 판매(v0.8.1): 성운 일식 갑주은 지금 기본 기사에 색만 입힌 임시 모습이라 전용 시트가 필요합니다. 들어오면 assets/pixel/knight-astral/knight-fall.png로 두고 META_ARMORS의 art를 true로 바꿉니다.",
+    "attachments": [
+      {
+        "path": "attachments/ref-knight-fall-base-8x.png",
+        "label": "기본 기사 쓰러짐 (원본 그대로)",
+        "description": "지금 게임의 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 자세와 셀 배치를 이대로 맞춥니다."
+      },
+      {
+        "path": "attachments/ref-knight-fall-swordsaint-8x.png",
+        "label": "종루 갑옷 쓰러짐 (원본 그대로)",
+        "description": "같은 시트를 종루 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 색과 장식만 바꾸는 방식의 예시입니다."
+      }
+    ],
+    "prompt": "prompts/935-armor-astral-knight-fall.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "936-armor-astral-knight-dash",
+    "name": "기사 갑옷 · 성운 일식 갑주 · 돌진",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      32,
+      42
+    ],
+    "frames": 9,
+    "columns": 9,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 260,
+    "sheet_size": [
+      288,
+      42
+    ],
+    "source_request_size": [
+      2304,
+      336
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/metaTree.js · META_ARMORS",
+      "frontend/src/drawActors.js · knightBodyKey"
+    ],
+    "frames_description": [
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세."
+    ],
+    "reason": "갑옷 6종 따로 판매(v0.8.1): 성운 일식 갑주은 지금 기본 기사에 색만 입힌 임시 모습이라 전용 시트가 필요합니다. 들어오면 assets/pixel/knight-astral/knight-dash.png로 두고 META_ARMORS의 art를 true로 바꿉니다.",
+    "attachments": [
+      {
+        "path": "attachments/ref-knight-dash-base-8x.png",
+        "label": "기본 기사 돌진 (원본 그대로)",
+        "description": "지금 게임의 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 자세와 셀 배치를 이대로 맞춥니다."
+      },
+      {
+        "path": "attachments/ref-knight-dash-swordsaint-8x.png",
+        "label": "종루 갑옷 돌진 (원본 그대로)",
+        "description": "같은 시트를 종루 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 색과 장식만 바꾸는 방식의 예시입니다."
+      }
+    ],
+    "prompt": "prompts/936-armor-astral-knight-dash.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "937-armor-astral-knight-hurt",
+    "name": "기사 갑옷 · 성운 일식 갑주 · 피격",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      32,
+      42
+    ],
+    "frames": 6,
+    "columns": 6,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 150,
+    "sheet_size": [
+      192,
+      42
+    ],
+    "source_request_size": [
+      1536,
+      336
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/metaTree.js · META_ARMORS",
+      "frontend/src/drawActors.js · knightBodyKey"
+    ],
+    "frames_description": [
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세."
+    ],
+    "reason": "갑옷 6종 따로 판매(v0.8.1): 성운 일식 갑주은 지금 기본 기사에 색만 입힌 임시 모습이라 전용 시트가 필요합니다. 들어오면 assets/pixel/knight-astral/knight-hurt.png로 두고 META_ARMORS의 art를 true로 바꿉니다.",
+    "attachments": [
+      {
+        "path": "attachments/ref-knight-hurt-base-8x.png",
+        "label": "기본 기사 피격 (원본 그대로)",
+        "description": "지금 게임의 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 자세와 셀 배치를 이대로 맞춥니다."
+      },
+      {
+        "path": "attachments/ref-knight-hurt-swordsaint-8x.png",
+        "label": "종루 갑옷 피격 (원본 그대로)",
+        "description": "같은 시트를 종루 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 색과 장식만 바꾸는 방식의 예시입니다."
+      }
+    ],
+    "prompt": "prompts/937-armor-astral-knight-hurt.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "938-armor-prism-knight",
+    "name": "기사 갑옷 · 만화경 수정 갑주 · 정지",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      32,
+      42
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      42
+    ],
+    "source_request_size": [
+      256,
+      336
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/metaTree.js · META_ARMORS",
+      "frontend/src/drawActors.js · knightBodyKey"
+    ],
+    "frames_description": [
+      "첨부 1의 같은 칸과 같은 자세."
+    ],
+    "reason": "갑옷 6종 따로 판매(v0.8.1): 만화경 수정 갑주은 지금 기본 기사에 색만 입힌 임시 모습이라 전용 시트가 필요합니다. 들어오면 assets/pixel/knight-prism/knight.png로 두고 META_ARMORS의 art를 true로 바꿉니다.",
+    "attachments": [
+      {
+        "path": "attachments/ref-knight-base-8x.png",
+        "label": "기본 기사 정지 (원본 그대로)",
+        "description": "지금 게임의 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 자세와 셀 배치를 이대로 맞춥니다."
+      },
+      {
+        "path": "attachments/ref-knight-swordsaint-8x.png",
+        "label": "종루 갑옷 정지 (원본 그대로)",
+        "description": "같은 시트를 종루 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 색과 장식만 바꾸는 방식의 예시입니다."
+      }
+    ],
+    "prompt": "prompts/938-armor-prism-knight.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "939-armor-prism-knight-walk",
+    "name": "기사 갑옷 · 만화경 수정 갑주 · 이동",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      32,
+      42
+    ],
+    "frames": 6,
+    "columns": 6,
+    "rows": 1,
+    "mode": "loop",
+    "duration_ms": 540,
+    "sheet_size": [
+      192,
+      42
+    ],
+    "source_request_size": [
+      1536,
+      336
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/metaTree.js · META_ARMORS",
+      "frontend/src/drawActors.js · knightBodyKey"
+    ],
+    "frames_description": [
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세."
+    ],
+    "reason": "갑옷 6종 따로 판매(v0.8.1): 만화경 수정 갑주은 지금 기본 기사에 색만 입힌 임시 모습이라 전용 시트가 필요합니다. 들어오면 assets/pixel/knight-prism/knight-walk.png로 두고 META_ARMORS의 art를 true로 바꿉니다.",
+    "attachments": [
+      {
+        "path": "attachments/ref-knight-walk-base-8x.png",
+        "label": "기본 기사 이동 (원본 그대로)",
+        "description": "지금 게임의 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 자세와 셀 배치를 이대로 맞춥니다."
+      },
+      {
+        "path": "attachments/ref-knight-walk-swordsaint-8x.png",
+        "label": "종루 갑옷 이동 (원본 그대로)",
+        "description": "같은 시트를 종루 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 색과 장식만 바꾸는 방식의 예시입니다."
+      }
+    ],
+    "prompt": "prompts/939-armor-prism-knight-walk.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "940-armor-prism-knight-directions",
+    "name": "기사 갑옷 · 만화경 수정 갑주 · 뒷모습과 옆모습",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      32,
+      42
+    ],
+    "frames": 14,
+    "columns": 14,
+    "rows": 1,
+    "mode": "loop",
+    "duration_ms": 540,
+    "sheet_size": [
+      448,
+      42
+    ],
+    "source_request_size": [
+      3584,
+      336
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/metaTree.js · META_ARMORS",
+      "frontend/src/drawActors.js · knightBodyKey"
+    ],
+    "frames_description": [
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세."
+    ],
+    "reason": "갑옷 6종 따로 판매(v0.8.1): 만화경 수정 갑주은 지금 기본 기사에 색만 입힌 임시 모습이라 전용 시트가 필요합니다. 들어오면 assets/pixel/knight-prism/knight-directions.png로 두고 META_ARMORS의 art를 true로 바꿉니다.",
+    "attachments": [
+      {
+        "path": "attachments/ref-knight-directions-base-8x.png",
+        "label": "기본 기사 뒷모습과 옆모습 (원본 그대로)",
+        "description": "지금 게임의 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 자세와 셀 배치를 이대로 맞춥니다."
+      },
+      {
+        "path": "attachments/ref-knight-directions-swordsaint-8x.png",
+        "label": "종루 갑옷 뒷모습과 옆모습 (원본 그대로)",
+        "description": "같은 시트를 종루 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 색과 장식만 바꾸는 방식의 예시입니다."
+      }
+    ],
+    "prompt": "prompts/940-armor-prism-knight-directions.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "941-armor-prism-knight-thrust",
+    "name": "기사 갑옷 · 만화경 수정 갑주 · 공용 시전 자세",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      32,
+      42
+    ],
+    "frames": 9,
+    "columns": 9,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 350,
+    "sheet_size": [
+      288,
+      42
+    ],
+    "source_request_size": [
+      2304,
+      336
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/metaTree.js · META_ARMORS",
+      "frontend/src/drawActors.js · knightBodyKey"
+    ],
+    "frames_description": [
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세."
+    ],
+    "reason": "갑옷 6종 따로 판매(v0.8.1): 만화경 수정 갑주은 지금 기본 기사에 색만 입힌 임시 모습이라 전용 시트가 필요합니다. 들어오면 assets/pixel/knight-prism/knight-thrust.png로 두고 META_ARMORS의 art를 true로 바꿉니다.",
+    "attachments": [
+      {
+        "path": "attachments/ref-knight-thrust-base-8x.png",
+        "label": "기본 기사 공용 시전 자세 (원본 그대로)",
+        "description": "지금 게임의 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 자세와 셀 배치를 이대로 맞춥니다."
+      },
+      {
+        "path": "attachments/ref-knight-thrust-swordsaint-8x.png",
+        "label": "종루 갑옷 공용 시전 자세 (원본 그대로)",
+        "description": "같은 시트를 종루 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 색과 장식만 바꾸는 방식의 예시입니다."
+      }
+    ],
+    "prompt": "prompts/941-armor-prism-knight-thrust.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "942-armor-prism-knight-fall",
+    "name": "기사 갑옷 · 만화경 수정 갑주 · 쓰러짐",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      32,
+      42
+    ],
+    "frames": 9,
+    "columns": 9,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 1250,
+    "sheet_size": [
+      288,
+      42
+    ],
+    "source_request_size": [
+      2304,
+      336
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/metaTree.js · META_ARMORS",
+      "frontend/src/drawActors.js · knightBodyKey"
+    ],
+    "frames_description": [
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세."
+    ],
+    "reason": "갑옷 6종 따로 판매(v0.8.1): 만화경 수정 갑주은 지금 기본 기사에 색만 입힌 임시 모습이라 전용 시트가 필요합니다. 들어오면 assets/pixel/knight-prism/knight-fall.png로 두고 META_ARMORS의 art를 true로 바꿉니다.",
+    "attachments": [
+      {
+        "path": "attachments/ref-knight-fall-base-8x.png",
+        "label": "기본 기사 쓰러짐 (원본 그대로)",
+        "description": "지금 게임의 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 자세와 셀 배치를 이대로 맞춥니다."
+      },
+      {
+        "path": "attachments/ref-knight-fall-swordsaint-8x.png",
+        "label": "종루 갑옷 쓰러짐 (원본 그대로)",
+        "description": "같은 시트를 종루 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 색과 장식만 바꾸는 방식의 예시입니다."
+      }
+    ],
+    "prompt": "prompts/942-armor-prism-knight-fall.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "943-armor-prism-knight-dash",
+    "name": "기사 갑옷 · 만화경 수정 갑주 · 돌진",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      32,
+      42
+    ],
+    "frames": 9,
+    "columns": 9,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 260,
+    "sheet_size": [
+      288,
+      42
+    ],
+    "source_request_size": [
+      2304,
+      336
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/metaTree.js · META_ARMORS",
+      "frontend/src/drawActors.js · knightBodyKey"
+    ],
+    "frames_description": [
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세."
+    ],
+    "reason": "갑옷 6종 따로 판매(v0.8.1): 만화경 수정 갑주은 지금 기본 기사에 색만 입힌 임시 모습이라 전용 시트가 필요합니다. 들어오면 assets/pixel/knight-prism/knight-dash.png로 두고 META_ARMORS의 art를 true로 바꿉니다.",
+    "attachments": [
+      {
+        "path": "attachments/ref-knight-dash-base-8x.png",
+        "label": "기본 기사 돌진 (원본 그대로)",
+        "description": "지금 게임의 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 자세와 셀 배치를 이대로 맞춥니다."
+      },
+      {
+        "path": "attachments/ref-knight-dash-swordsaint-8x.png",
+        "label": "종루 갑옷 돌진 (원본 그대로)",
+        "description": "같은 시트를 종루 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 색과 장식만 바꾸는 방식의 예시입니다."
+      }
+    ],
+    "prompt": "prompts/943-armor-prism-knight-dash.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "944-armor-prism-knight-hurt",
+    "name": "기사 갑옷 · 만화경 수정 갑주 · 피격",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      32,
+      42
+    ],
+    "frames": 6,
+    "columns": 6,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 150,
+    "sheet_size": [
+      192,
+      42
+    ],
+    "source_request_size": [
+      1536,
+      336
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/metaTree.js · META_ARMORS",
+      "frontend/src/drawActors.js · knightBodyKey"
+    ],
+    "frames_description": [
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세."
+    ],
+    "reason": "갑옷 6종 따로 판매(v0.8.1): 만화경 수정 갑주은 지금 기본 기사에 색만 입힌 임시 모습이라 전용 시트가 필요합니다. 들어오면 assets/pixel/knight-prism/knight-hurt.png로 두고 META_ARMORS의 art를 true로 바꿉니다.",
+    "attachments": [
+      {
+        "path": "attachments/ref-knight-hurt-base-8x.png",
+        "label": "기본 기사 피격 (원본 그대로)",
+        "description": "지금 게임의 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 자세와 셀 배치를 이대로 맞춥니다."
+      },
+      {
+        "path": "attachments/ref-knight-hurt-swordsaint-8x.png",
+        "label": "종루 갑옷 피격 (원본 그대로)",
+        "description": "같은 시트를 종루 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 색과 장식만 바꾸는 방식의 예시입니다."
+      }
+    ],
+    "prompt": "prompts/944-armor-prism-knight-hurt.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "945-armor-hellfire-knight",
+    "name": "기사 갑옷 · 흑요석 업화 갑주 · 정지",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      32,
+      42
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      42
+    ],
+    "source_request_size": [
+      256,
+      336
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/metaTree.js · META_ARMORS",
+      "frontend/src/drawActors.js · knightBodyKey"
+    ],
+    "frames_description": [
+      "첨부 1의 같은 칸과 같은 자세."
+    ],
+    "reason": "갑옷 6종 따로 판매(v0.8.1): 흑요석 업화 갑주은 지금 기본 기사에 색만 입힌 임시 모습이라 전용 시트가 필요합니다. 들어오면 assets/pixel/knight-hellfire/knight.png로 두고 META_ARMORS의 art를 true로 바꿉니다.",
+    "attachments": [
+      {
+        "path": "attachments/ref-knight-base-8x.png",
+        "label": "기본 기사 정지 (원본 그대로)",
+        "description": "지금 게임의 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 자세와 셀 배치를 이대로 맞춥니다."
+      },
+      {
+        "path": "attachments/ref-knight-swordsaint-8x.png",
+        "label": "종루 갑옷 정지 (원본 그대로)",
+        "description": "같은 시트를 종루 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 색과 장식만 바꾸는 방식의 예시입니다."
+      }
+    ],
+    "prompt": "prompts/945-armor-hellfire-knight.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "946-armor-hellfire-knight-walk",
+    "name": "기사 갑옷 · 흑요석 업화 갑주 · 이동",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      32,
+      42
+    ],
+    "frames": 6,
+    "columns": 6,
+    "rows": 1,
+    "mode": "loop",
+    "duration_ms": 540,
+    "sheet_size": [
+      192,
+      42
+    ],
+    "source_request_size": [
+      1536,
+      336
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/metaTree.js · META_ARMORS",
+      "frontend/src/drawActors.js · knightBodyKey"
+    ],
+    "frames_description": [
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세."
+    ],
+    "reason": "갑옷 6종 따로 판매(v0.8.1): 흑요석 업화 갑주은 지금 기본 기사에 색만 입힌 임시 모습이라 전용 시트가 필요합니다. 들어오면 assets/pixel/knight-hellfire/knight-walk.png로 두고 META_ARMORS의 art를 true로 바꿉니다.",
+    "attachments": [
+      {
+        "path": "attachments/ref-knight-walk-base-8x.png",
+        "label": "기본 기사 이동 (원본 그대로)",
+        "description": "지금 게임의 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 자세와 셀 배치를 이대로 맞춥니다."
+      },
+      {
+        "path": "attachments/ref-knight-walk-swordsaint-8x.png",
+        "label": "종루 갑옷 이동 (원본 그대로)",
+        "description": "같은 시트를 종루 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 색과 장식만 바꾸는 방식의 예시입니다."
+      }
+    ],
+    "prompt": "prompts/946-armor-hellfire-knight-walk.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "947-armor-hellfire-knight-directions",
+    "name": "기사 갑옷 · 흑요석 업화 갑주 · 뒷모습과 옆모습",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      32,
+      42
+    ],
+    "frames": 14,
+    "columns": 14,
+    "rows": 1,
+    "mode": "loop",
+    "duration_ms": 540,
+    "sheet_size": [
+      448,
+      42
+    ],
+    "source_request_size": [
+      3584,
+      336
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/metaTree.js · META_ARMORS",
+      "frontend/src/drawActors.js · knightBodyKey"
+    ],
+    "frames_description": [
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세."
+    ],
+    "reason": "갑옷 6종 따로 판매(v0.8.1): 흑요석 업화 갑주은 지금 기본 기사에 색만 입힌 임시 모습이라 전용 시트가 필요합니다. 들어오면 assets/pixel/knight-hellfire/knight-directions.png로 두고 META_ARMORS의 art를 true로 바꿉니다.",
+    "attachments": [
+      {
+        "path": "attachments/ref-knight-directions-base-8x.png",
+        "label": "기본 기사 뒷모습과 옆모습 (원본 그대로)",
+        "description": "지금 게임의 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 자세와 셀 배치를 이대로 맞춥니다."
+      },
+      {
+        "path": "attachments/ref-knight-directions-swordsaint-8x.png",
+        "label": "종루 갑옷 뒷모습과 옆모습 (원본 그대로)",
+        "description": "같은 시트를 종루 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 색과 장식만 바꾸는 방식의 예시입니다."
+      }
+    ],
+    "prompt": "prompts/947-armor-hellfire-knight-directions.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "948-armor-hellfire-knight-thrust",
+    "name": "기사 갑옷 · 흑요석 업화 갑주 · 공용 시전 자세",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      32,
+      42
+    ],
+    "frames": 9,
+    "columns": 9,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 350,
+    "sheet_size": [
+      288,
+      42
+    ],
+    "source_request_size": [
+      2304,
+      336
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/metaTree.js · META_ARMORS",
+      "frontend/src/drawActors.js · knightBodyKey"
+    ],
+    "frames_description": [
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세."
+    ],
+    "reason": "갑옷 6종 따로 판매(v0.8.1): 흑요석 업화 갑주은 지금 기본 기사에 색만 입힌 임시 모습이라 전용 시트가 필요합니다. 들어오면 assets/pixel/knight-hellfire/knight-thrust.png로 두고 META_ARMORS의 art를 true로 바꿉니다.",
+    "attachments": [
+      {
+        "path": "attachments/ref-knight-thrust-base-8x.png",
+        "label": "기본 기사 공용 시전 자세 (원본 그대로)",
+        "description": "지금 게임의 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 자세와 셀 배치를 이대로 맞춥니다."
+      },
+      {
+        "path": "attachments/ref-knight-thrust-swordsaint-8x.png",
+        "label": "종루 갑옷 공용 시전 자세 (원본 그대로)",
+        "description": "같은 시트를 종루 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 색과 장식만 바꾸는 방식의 예시입니다."
+      }
+    ],
+    "prompt": "prompts/948-armor-hellfire-knight-thrust.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "949-armor-hellfire-knight-fall",
+    "name": "기사 갑옷 · 흑요석 업화 갑주 · 쓰러짐",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      32,
+      42
+    ],
+    "frames": 9,
+    "columns": 9,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 1250,
+    "sheet_size": [
+      288,
+      42
+    ],
+    "source_request_size": [
+      2304,
+      336
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/metaTree.js · META_ARMORS",
+      "frontend/src/drawActors.js · knightBodyKey"
+    ],
+    "frames_description": [
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세."
+    ],
+    "reason": "갑옷 6종 따로 판매(v0.8.1): 흑요석 업화 갑주은 지금 기본 기사에 색만 입힌 임시 모습이라 전용 시트가 필요합니다. 들어오면 assets/pixel/knight-hellfire/knight-fall.png로 두고 META_ARMORS의 art를 true로 바꿉니다.",
+    "attachments": [
+      {
+        "path": "attachments/ref-knight-fall-base-8x.png",
+        "label": "기본 기사 쓰러짐 (원본 그대로)",
+        "description": "지금 게임의 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 자세와 셀 배치를 이대로 맞춥니다."
+      },
+      {
+        "path": "attachments/ref-knight-fall-swordsaint-8x.png",
+        "label": "종루 갑옷 쓰러짐 (원본 그대로)",
+        "description": "같은 시트를 종루 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 색과 장식만 바꾸는 방식의 예시입니다."
+      }
+    ],
+    "prompt": "prompts/949-armor-hellfire-knight-fall.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "950-armor-hellfire-knight-dash",
+    "name": "기사 갑옷 · 흑요석 업화 갑주 · 돌진",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      32,
+      42
+    ],
+    "frames": 9,
+    "columns": 9,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 260,
+    "sheet_size": [
+      288,
+      42
+    ],
+    "source_request_size": [
+      2304,
+      336
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/metaTree.js · META_ARMORS",
+      "frontend/src/drawActors.js · knightBodyKey"
+    ],
+    "frames_description": [
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세."
+    ],
+    "reason": "갑옷 6종 따로 판매(v0.8.1): 흑요석 업화 갑주은 지금 기본 기사에 색만 입힌 임시 모습이라 전용 시트가 필요합니다. 들어오면 assets/pixel/knight-hellfire/knight-dash.png로 두고 META_ARMORS의 art를 true로 바꿉니다.",
+    "attachments": [
+      {
+        "path": "attachments/ref-knight-dash-base-8x.png",
+        "label": "기본 기사 돌진 (원본 그대로)",
+        "description": "지금 게임의 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 자세와 셀 배치를 이대로 맞춥니다."
+      },
+      {
+        "path": "attachments/ref-knight-dash-swordsaint-8x.png",
+        "label": "종루 갑옷 돌진 (원본 그대로)",
+        "description": "같은 시트를 종루 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 색과 장식만 바꾸는 방식의 예시입니다."
+      }
+    ],
+    "prompt": "prompts/950-armor-hellfire-knight-dash.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "951-armor-hellfire-knight-hurt",
+    "name": "기사 갑옷 · 흑요석 업화 갑주 · 피격",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      32,
+      42
+    ],
+    "frames": 6,
+    "columns": 6,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 150,
+    "sheet_size": [
+      192,
+      42
+    ],
+    "source_request_size": [
+      1536,
+      336
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/metaTree.js · META_ARMORS",
+      "frontend/src/drawActors.js · knightBodyKey"
+    ],
+    "frames_description": [
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세."
+    ],
+    "reason": "갑옷 6종 따로 판매(v0.8.1): 흑요석 업화 갑주은 지금 기본 기사에 색만 입힌 임시 모습이라 전용 시트가 필요합니다. 들어오면 assets/pixel/knight-hellfire/knight-hurt.png로 두고 META_ARMORS의 art를 true로 바꿉니다.",
+    "attachments": [
+      {
+        "path": "attachments/ref-knight-hurt-base-8x.png",
+        "label": "기본 기사 피격 (원본 그대로)",
+        "description": "지금 게임의 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 자세와 셀 배치를 이대로 맞춥니다."
+      },
+      {
+        "path": "attachments/ref-knight-hurt-swordsaint-8x.png",
+        "label": "종루 갑옷 피격 (원본 그대로)",
+        "description": "같은 시트를 종루 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 색과 장식만 바꾸는 방식의 예시입니다."
+      }
+    ],
+    "prompt": "prompts/951-armor-hellfire-knight-hurt.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "952-armor-gilded-knight",
+    "name": "기사 갑옷 · 황금 서약 갑주 · 정지",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      32,
+      42
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      42
+    ],
+    "source_request_size": [
+      256,
+      336
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/metaTree.js · META_ARMORS",
+      "frontend/src/drawActors.js · knightBodyKey"
+    ],
+    "frames_description": [
+      "첨부 1의 같은 칸과 같은 자세."
+    ],
+    "reason": "갑옷 6종 따로 판매(v0.8.1): 황금 서약 갑주은 지금 기본 기사에 색만 입힌 임시 모습이라 전용 시트가 필요합니다. 들어오면 assets/pixel/knight-gilded/knight.png로 두고 META_ARMORS의 art를 true로 바꿉니다.",
+    "attachments": [
+      {
+        "path": "attachments/ref-knight-base-8x.png",
+        "label": "기본 기사 정지 (원본 그대로)",
+        "description": "지금 게임의 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 자세와 셀 배치를 이대로 맞춥니다."
+      },
+      {
+        "path": "attachments/ref-knight-swordsaint-8x.png",
+        "label": "종루 갑옷 정지 (원본 그대로)",
+        "description": "같은 시트를 종루 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 색과 장식만 바꾸는 방식의 예시입니다."
+      }
+    ],
+    "prompt": "prompts/952-armor-gilded-knight.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "953-armor-gilded-knight-walk",
+    "name": "기사 갑옷 · 황금 서약 갑주 · 이동",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      32,
+      42
+    ],
+    "frames": 6,
+    "columns": 6,
+    "rows": 1,
+    "mode": "loop",
+    "duration_ms": 540,
+    "sheet_size": [
+      192,
+      42
+    ],
+    "source_request_size": [
+      1536,
+      336
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/metaTree.js · META_ARMORS",
+      "frontend/src/drawActors.js · knightBodyKey"
+    ],
+    "frames_description": [
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세."
+    ],
+    "reason": "갑옷 6종 따로 판매(v0.8.1): 황금 서약 갑주은 지금 기본 기사에 색만 입힌 임시 모습이라 전용 시트가 필요합니다. 들어오면 assets/pixel/knight-gilded/knight-walk.png로 두고 META_ARMORS의 art를 true로 바꿉니다.",
+    "attachments": [
+      {
+        "path": "attachments/ref-knight-walk-base-8x.png",
+        "label": "기본 기사 이동 (원본 그대로)",
+        "description": "지금 게임의 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 자세와 셀 배치를 이대로 맞춥니다."
+      },
+      {
+        "path": "attachments/ref-knight-walk-swordsaint-8x.png",
+        "label": "종루 갑옷 이동 (원본 그대로)",
+        "description": "같은 시트를 종루 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 색과 장식만 바꾸는 방식의 예시입니다."
+      }
+    ],
+    "prompt": "prompts/953-armor-gilded-knight-walk.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "954-armor-gilded-knight-directions",
+    "name": "기사 갑옷 · 황금 서약 갑주 · 뒷모습과 옆모습",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      32,
+      42
+    ],
+    "frames": 14,
+    "columns": 14,
+    "rows": 1,
+    "mode": "loop",
+    "duration_ms": 540,
+    "sheet_size": [
+      448,
+      42
+    ],
+    "source_request_size": [
+      3584,
+      336
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/metaTree.js · META_ARMORS",
+      "frontend/src/drawActors.js · knightBodyKey"
+    ],
+    "frames_description": [
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세."
+    ],
+    "reason": "갑옷 6종 따로 판매(v0.8.1): 황금 서약 갑주은 지금 기본 기사에 색만 입힌 임시 모습이라 전용 시트가 필요합니다. 들어오면 assets/pixel/knight-gilded/knight-directions.png로 두고 META_ARMORS의 art를 true로 바꿉니다.",
+    "attachments": [
+      {
+        "path": "attachments/ref-knight-directions-base-8x.png",
+        "label": "기본 기사 뒷모습과 옆모습 (원본 그대로)",
+        "description": "지금 게임의 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 자세와 셀 배치를 이대로 맞춥니다."
+      },
+      {
+        "path": "attachments/ref-knight-directions-swordsaint-8x.png",
+        "label": "종루 갑옷 뒷모습과 옆모습 (원본 그대로)",
+        "description": "같은 시트를 종루 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 색과 장식만 바꾸는 방식의 예시입니다."
+      }
+    ],
+    "prompt": "prompts/954-armor-gilded-knight-directions.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "955-armor-gilded-knight-thrust",
+    "name": "기사 갑옷 · 황금 서약 갑주 · 공용 시전 자세",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      32,
+      42
+    ],
+    "frames": 9,
+    "columns": 9,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 350,
+    "sheet_size": [
+      288,
+      42
+    ],
+    "source_request_size": [
+      2304,
+      336
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/metaTree.js · META_ARMORS",
+      "frontend/src/drawActors.js · knightBodyKey"
+    ],
+    "frames_description": [
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세."
+    ],
+    "reason": "갑옷 6종 따로 판매(v0.8.1): 황금 서약 갑주은 지금 기본 기사에 색만 입힌 임시 모습이라 전용 시트가 필요합니다. 들어오면 assets/pixel/knight-gilded/knight-thrust.png로 두고 META_ARMORS의 art를 true로 바꿉니다.",
+    "attachments": [
+      {
+        "path": "attachments/ref-knight-thrust-base-8x.png",
+        "label": "기본 기사 공용 시전 자세 (원본 그대로)",
+        "description": "지금 게임의 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 자세와 셀 배치를 이대로 맞춥니다."
+      },
+      {
+        "path": "attachments/ref-knight-thrust-swordsaint-8x.png",
+        "label": "종루 갑옷 공용 시전 자세 (원본 그대로)",
+        "description": "같은 시트를 종루 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 색과 장식만 바꾸는 방식의 예시입니다."
+      }
+    ],
+    "prompt": "prompts/955-armor-gilded-knight-thrust.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "956-armor-gilded-knight-fall",
+    "name": "기사 갑옷 · 황금 서약 갑주 · 쓰러짐",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      32,
+      42
+    ],
+    "frames": 9,
+    "columns": 9,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 1250,
+    "sheet_size": [
+      288,
+      42
+    ],
+    "source_request_size": [
+      2304,
+      336
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/metaTree.js · META_ARMORS",
+      "frontend/src/drawActors.js · knightBodyKey"
+    ],
+    "frames_description": [
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세."
+    ],
+    "reason": "갑옷 6종 따로 판매(v0.8.1): 황금 서약 갑주은 지금 기본 기사에 색만 입힌 임시 모습이라 전용 시트가 필요합니다. 들어오면 assets/pixel/knight-gilded/knight-fall.png로 두고 META_ARMORS의 art를 true로 바꿉니다.",
+    "attachments": [
+      {
+        "path": "attachments/ref-knight-fall-base-8x.png",
+        "label": "기본 기사 쓰러짐 (원본 그대로)",
+        "description": "지금 게임의 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 자세와 셀 배치를 이대로 맞춥니다."
+      },
+      {
+        "path": "attachments/ref-knight-fall-swordsaint-8x.png",
+        "label": "종루 갑옷 쓰러짐 (원본 그대로)",
+        "description": "같은 시트를 종루 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 색과 장식만 바꾸는 방식의 예시입니다."
+      }
+    ],
+    "prompt": "prompts/956-armor-gilded-knight-fall.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "957-armor-gilded-knight-dash",
+    "name": "기사 갑옷 · 황금 서약 갑주 · 돌진",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      32,
+      42
+    ],
+    "frames": 9,
+    "columns": 9,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 260,
+    "sheet_size": [
+      288,
+      42
+    ],
+    "source_request_size": [
+      2304,
+      336
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/metaTree.js · META_ARMORS",
+      "frontend/src/drawActors.js · knightBodyKey"
+    ],
+    "frames_description": [
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세."
+    ],
+    "reason": "갑옷 6종 따로 판매(v0.8.1): 황금 서약 갑주은 지금 기본 기사에 색만 입힌 임시 모습이라 전용 시트가 필요합니다. 들어오면 assets/pixel/knight-gilded/knight-dash.png로 두고 META_ARMORS의 art를 true로 바꿉니다.",
+    "attachments": [
+      {
+        "path": "attachments/ref-knight-dash-base-8x.png",
+        "label": "기본 기사 돌진 (원본 그대로)",
+        "description": "지금 게임의 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 자세와 셀 배치를 이대로 맞춥니다."
+      },
+      {
+        "path": "attachments/ref-knight-dash-swordsaint-8x.png",
+        "label": "종루 갑옷 돌진 (원본 그대로)",
+        "description": "같은 시트를 종루 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 색과 장식만 바꾸는 방식의 예시입니다."
+      }
+    ],
+    "prompt": "prompts/957-armor-gilded-knight-dash.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "958-armor-gilded-knight-hurt",
+    "name": "기사 갑옷 · 황금 서약 갑주 · 피격",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      32,
+      42
+    ],
+    "frames": 6,
+    "columns": 6,
+    "rows": 1,
+    "mode": "once",
+    "duration_ms": 150,
+    "sheet_size": [
+      192,
+      42
+    ],
+    "source_request_size": [
+      1536,
+      336
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/metaTree.js · META_ARMORS",
+      "frontend/src/drawActors.js · knightBodyKey"
+    ],
+    "frames_description": [
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세.",
+      "첨부 1의 같은 칸과 같은 자세."
+    ],
+    "reason": "갑옷 6종 따로 판매(v0.8.1): 황금 서약 갑주은 지금 기본 기사에 색만 입힌 임시 모습이라 전용 시트가 필요합니다. 들어오면 assets/pixel/knight-gilded/knight-hurt.png로 두고 META_ARMORS의 art를 true로 바꿉니다.",
+    "attachments": [
+      {
+        "path": "attachments/ref-knight-hurt-base-8x.png",
+        "label": "기본 기사 피격 (원본 그대로)",
+        "description": "지금 게임의 기사 시트를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 자세와 셀 배치를 이대로 맞춥니다."
+      },
+      {
+        "path": "attachments/ref-knight-hurt-swordsaint-8x.png",
+        "label": "종루 갑옷 피격 (원본 그대로)",
+        "description": "같은 시트를 종루 갑옷으로 다시 그린 예시를 8배로만 키운 그림입니다. 색과 장식만 바꾸는 방식의 예시입니다."
+      }
+    ],
+    "prompt": "prompts/958-armor-gilded-knight-hurt.txt",
+    "status": "미제작"
   }
 ]
