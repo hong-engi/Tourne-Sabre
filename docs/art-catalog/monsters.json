@@ -14,8 +14,8 @@
     "regular": 38,
     "parts": 17,
     "by_animation_status": {
-      "basic_sheet": 18,
-      "partial_sheets": 28,
+      "basic_sheet": 17,
+      "partial_sheets": 29,
       "multi_sheets": 3,
       "procedural_only": 5,
       "static_only": 1
@@ -2324,8 +2324,8 @@
           "frames": 4,
           "duration_ms": 640,
           "mode": "loop",
-          "status": "가공 완료",
-          "connected": false
+          "status": "게임 연결 완료 · 빌드 확인",
+          "connected": true
         }
       ]
     },
@@ -3858,8 +3858,8 @@
           "frames": 6,
           "duration_ms": 480,
           "mode": "loop",
-          "status": "가공 완료",
-          "connected": false
+          "status": "게임 연결 완료 · 빌드 확인",
+          "connected": true
         }
       ]
     },
@@ -5500,7 +5500,7 @@
       "name": "segment",
       "tier": "part",
       "summary": "",
-      "animation_status": "basic_sheet",
+      "animation_status": "partial_sheets",
       "sheets": {
         "segment": {
           "asset": "frontend/src/assets/pixel/enemies/183-segment-sprite-animation.png",
@@ -5521,12 +5521,48 @@
             "다리 끝이 갑주 아래로 모입니다.",
             "오른쪽 앞다리와 왼쪽 뒷다리가 벌어집니다."
           ]
+        },
+        "railCrawlerSegment": {
+          "asset": "frontend/src/assets/pixel/enemies/861-rail-crawler-segment.png",
+          "frames": 4,
+          "duration_ms": 480,
+          "mode": "loop",
+          "sheet_size": [
+            160,
+            44
+          ],
+          "frame_size": [
+            40,
+            44
+          ],
+          "manifest_id": "861-rail-crawler-segment",
+          "frames_description": [
+            "왼쪽 앞다리·오른쪽 뒷다리 전진. 마디 몸통은 중앙에 고정되고, 좌우 짧은 기계 다리 2쌍이 엇갈려 뻗음.",
+            "중간 수축. 양쪽 기계 다리가 몸통 쪽으로 살짝 모이며, 등판 장갑이 1px 미세하게 위아래로 흔들림.",
+            "오른쪽 앞다리·왼쪽 뒷다리 전진. 1번과 좌우 대칭으로 다리가 엇갈려 뻗으며 추진함.",
+            "중간 복귀. 다리가 다시 몸통 쪽으로 모이며 1번 프레임으로 매끄럽게 이어짐."
+          ]
         }
       },
       "animations": [
         {
+          "action": "rail_crawler_segment",
+          "trigger": "궤도 벌레 전용 마디 (parentType=railCrawler, 이동 거리 16px마다 [0,1,2,3] 전환)",
+          "sheet": "railCrawlerSegment",
+          "mode": "loop",
+          "sequence": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "frame_ms": 0,
+          "cycle_ms": 0,
+          "note": "시간이 아닌 이동 거리 기반"
+        },
+        {
           "action": "crawl_by_distance",
-          "trigger": "이동 거리 16px마다 [0,1,2,1] 전환 (속도 > 5)",
+          "trigger": "지네 마디 이동 거리 16px마다 [0,1,2,1] 전환 (속도 > 5)",
           "sheet": "segment",
           "mode": "loop",
           "sequence": [

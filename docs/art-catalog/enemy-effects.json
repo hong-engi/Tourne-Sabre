@@ -5,10 +5,10 @@
     "frontend/src/effectArt.js"
   ],
   "summary": {
-    "total": 106,
-    "connected": 97,
+    "total": 110,
+    "connected": 100,
     "by_asset_type": {
-      "effect": 89,
+      "effect": 93,
       "projectile": 6,
       "weapon": 11
     }
@@ -3561,10 +3561,10 @@
       "name": "돌풍날개 · 바람 돌풍",
       "asset_type": "effect",
       "priority": "A",
-      "status": "가공 완료",
-      "connected": false,
-      "runtime_key": null,
-      "asset": null,
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": true,
+      "runtime_key": "galeWindGust",
+      "asset": "frontend/src/assets/pixel/effects/860-galewing-wind-gust.png",
       "frames": 6,
       "mode": "loop",
       "duration_ms": 480,
@@ -3637,10 +3637,10 @@
       "name": "공용 · 용암 웅덩이 원형 바닥 이펙트",
       "asset_type": "effect",
       "priority": "A",
-      "status": "가공 완료",
-      "connected": false,
-      "runtime_key": null,
-      "asset": null,
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": true,
+      "runtime_key": "lavaPuddle",
+      "asset": "frontend/src/assets/pixel/effects/863-lava-puddle-pool.png",
       "frames": 4,
       "mode": "loop",
       "duration_ms": 480,
@@ -3675,10 +3675,10 @@
       "name": "뿌리목 · 뿌리 연결 줄기",
       "asset_type": "effect",
       "priority": "A",
-      "status": "가공 완료",
-      "connected": false,
-      "runtime_key": null,
-      "asset": null,
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": true,
+      "runtime_key": "knotstumpRootTether",
+      "asset": "frontend/src/assets/pixel/effects/864-knotstump-root-tether.png",
       "frames": 4,
       "mode": "loop",
       "duration_ms": 640,
@@ -3741,6 +3741,146 @@
       ],
       "owners": [
         "clockhand"
+      ]
+    },
+    {
+      "id": "890-shroom-teleport-mist-redraw",
+      "name": "균열 버섯 · 순간이동 포자 연무 (재제작)",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 4,
+      "mode": "once",
+      "duration_ms": 320,
+      "frame_ms": 80,
+      "frame_size": [
+        48,
+        48
+      ],
+      "sheet_size": [
+        96,
+        96
+      ],
+      "frames_description": [
+        "바닥 중앙에서 작은 포자 구름이 솟음.",
+        "구름 덩어리가 셀의 70%까지 부풀며 포자 알갱이가 튐.",
+        "가장 큰 연무. 구름이 셀을 거의 채우고 가장자리가 갈라지기 시작.",
+        "구름이 작은 조각과 포자 알갱이로 흩어지며 사라짐."
+      ],
+      "sources": [
+        "frontend/src/effectArt.js (shroomMist)",
+        "frontend/src/drawEnemies.js (shroomMist)"
+      ],
+      "owners": [
+        "shroom"
+      ]
+    },
+    {
+      "id": "891-forge-cooling-exhaust-redraw",
+      "name": "용광로 대포 · 냉각기 잔류 배기 (재제작)",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 4,
+      "mode": "loop",
+      "duration_ms": 1200,
+      "frame_ms": 300,
+      "frame_size": [
+        48,
+        48
+      ],
+      "sheet_size": [
+        96,
+        96
+      ],
+      "frames_description": [
+        "바닥 불티 위로 작은 증기 덩어리 두 개가 솟음.",
+        "증기가 셀 중간까지 올라가며 오른쪽으로 휘어짐.",
+        "위쪽 덩어리가 왼쪽으로 휘며 옅어지고 아래에서 새 덩어리가 솟음.",
+        "위쪽 증기가 흩어지고 아래 덩어리가 1번 위치로 이어짐."
+      ],
+      "sources": [
+        "frontend/src/effectArt.js (forgeCooling)",
+        "frontend/src/drawEnemies.js (forgeCooling)"
+      ],
+      "owners": [
+        "forge"
+      ]
+    },
+    {
+      "id": "892-crab-cannon-muzzle-redraw",
+      "name": "이동성채 소라게 · 직선 대포 발사 화염 (재제작)",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 4,
+      "mode": "once",
+      "duration_ms": 320,
+      "frame_ms": 80,
+      "frame_size": [
+        56,
+        36
+      ],
+      "sheet_size": [
+        112,
+        72
+      ],
+      "frames_description": [
+        "포구에서 작은 흰 섬광.",
+        "흰·노랑 심과 주황 불꽃이 오른쪽으로 가장 크게 뻗음.",
+        "불꽃이 줄며 회갈색 연기 덩어리가 오른쪽으로 밀려남.",
+        "연기가 작은 조각으로 흩어지며 사라짐."
+      ],
+      "sources": [
+        "frontend/src/effectArt.js (crabMuzzle)"
+      ],
+      "owners": [
+        "cannon",
+        "crab"
+      ]
+    },
+    {
+      "id": "893-swordsaint-wave-trail-redraw",
+      "name": "종루의 검성 · 5갈래 검기 궤적 (재제작)",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 4,
+      "mode": "loop",
+      "duration_ms": 320,
+      "frame_ms": 80,
+      "frame_size": [
+        64,
+        32
+      ],
+      "sheet_size": [
+        128,
+        64
+      ],
+      "frames_description": [
+        "오른쪽에서 굵은 금빛 검기 줄기가 왼쪽으로 길게 뻗음.",
+        "줄기가 위아래로 1px 물결치며 끝이 갈라짐.",
+        "오른쪽에서 새 줄기가 밀고 들어오고 왼쪽 끝은 짧은 조각으로 흩어짐.",
+        "1번 모양으로 이어짐."
+      ],
+      "sources": [
+        "frontend/src/effectArt.js (saintWaveTrail)",
+        "frontend/src/drawVariants.js (saintWaveTrail)"
+      ],
+      "owners": [
+        "swordsaint"
       ]
     }
   ]

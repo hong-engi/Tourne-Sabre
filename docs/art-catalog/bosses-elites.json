@@ -3232,8 +3232,8 @@
           "frames": 4,
           "duration_ms": 480,
           "mode": "loop",
-          "status": "가공 완료",
-          "connected": false
+          "status": "게임 연결 완료 · 빌드 확인",
+          "connected": true
         }
       ]
     },
@@ -3384,8 +3384,8 @@
           "frames": 4,
           "duration_ms": 480,
           "mode": "loop",
-          "status": "가공 완료",
-          "connected": false
+          "status": "게임 연결 완료 · 빌드 확인",
+          "connected": true
         }
       ]
     },

@@ -9,6 +9,13 @@ import dockContractsUrl from './assets/pixel/meta/dock-contracts.png';
 import dockSkinsUrl from './assets/pixel/meta/dock-skins.png';
 import dockAchievementsUrl from './assets/pixel/meta/dock-achievements.png';
 
+import contractTwinBossUrl from './assets/pixel/meta/865-contract-sigil-twin-boss.png';
+import contractDualVariantUrl from './assets/pixel/meta/866-contract-sigil-dual-variant.png';
+import contractOverdriveUrl from './assets/pixel/meta/867-contract-sigil-overdrive.png';
+import contractSteelArmorUrl from './assets/pixel/meta/868-contract-sigil-steel-armor.png';
+import contractSwarmSurgeUrl from './assets/pixel/meta/869-contract-sigil-swarm-surge.png';
+import contractToughHordeUrl from './assets/pixel/meta/870-contract-sigil-tough-horde.png';
+
 import emblemPowerUrl from './assets/pixel/meta/emblem-power.png';
 import emblemTempoUrl from './assets/pixel/meta/emblem-tempo.png';
 import emblemFortuneUrl from './assets/pixel/meta/emblem-fortune.png';
@@ -70,6 +77,15 @@ export const META_ICONS = {
   dockContracts: dockContractsUrl,
   dockSkins: dockSkinsUrl,
   dockAchievements: dockAchievementsUrl,
+};
+
+export const META_CONTRACT_ICONS = {
+  bossOnePlusOne: contractTwinBossUrl,
+  dualVariant: contractDualVariantUrl,
+  enemyOverdrive: contractOverdriveUrl,
+  steelArmor: contractSteelArmorUrl,
+  swarmSurge: contractSwarmSurgeUrl,
+  toughHorde: contractToughHordeUrl,
 };
 
 export const META_BRANCH_EMBLEMS = {

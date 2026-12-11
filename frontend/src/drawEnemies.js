@@ -1069,6 +1069,7 @@ function drawEnemyBody(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), 
 function drawEnemyTethers(ctx, enemies, me, size, time, reduced) {
   if (!enemies?.length) return;
   const byId = new Map(enemies.map(e => [e.id, e]));
+  const hasRootArt = Boolean(sprites.knotstumpRootTether?.complete && sprites.knotstumpRootTether.naturalWidth);
   for (const e of enemies) {
     if ((e.type !== 'knot' && e.type !== 'rootlet') || !e.parentId) continue;
     const p = byId.get(e.parentId);
@@ -1077,19 +1078,42 @@ function drawEnemyTethers(ctx, enemies, me, size, time, reduced) {
     const px = size.width / 2 + p.x - me.pos.x, py = size.height / 2 + p.y - me.pos.y;
     const mx = (x + px) / 2 - (py - y) * 0.12, my = (y + py) / 2 + (px - x) * 0.12;
     ctx.save();
-    ctx.lineCap = 'round';
-    // Dark bark outer silhouette (underneath knotstump body)
-    ctx.strokeStyle = '#24301fcc';
-    ctx.lineWidth = 8;
-    ctx.beginPath(); ctx.moveTo(px, py); ctx.quadraticCurveTo(mx, my, x, y); ctx.stroke();
-    // Woody vine body
-    ctx.strokeStyle = '#4c663acc';
-    ctx.lineWidth = 5;
-    ctx.beginPath(); ctx.moveTo(px, py); ctx.quadraticCurveTo(mx, my, x, y); ctx.stroke();
-    // Mossy highlight vein
-    ctx.strokeStyle = '#8ec24cbb';
-    ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(px, py); ctx.quadraticCurveTo(mx, my, x, y); ctx.stroke();
+    if (hasRootArt) {
+      // 864 root tether (64x24, opaque 58x14, horizontal sap pulse left->right) tiled along the gentle curve.
+      const dist = Math.hypot(x - px, y - py);
+      const steps = Math.max(2, Math.ceil(dist / 48));
+      const sample = (t) => {
+        const u = 1 - t;
+        return [u * u * px + 2 * u * t * mx + t * t * x, u * u * py + 2 * u * t * my + t * t * y];
+      };
+      for (let i = 0; i < steps; i++) {
+        const [x0, y0] = sample(i / steps);
+        const [x1, y1] = sample((i + 1) / steps);
+        const segLen = Math.hypot(x1 - x0, y1 - y0);
+        if (segLen < 1) continue;
+        const ang = Math.atan2(y1 - y0, x1 - x0);
+        const age = Math.max(0, time - i * 160);
+        paintProcessedEffect(ctx, 'knotstumpRootTether', (x0 + x1) / 2, (y0 + y1) / 2, segLen * 64 / 52, age, {
+          reduced,
+          angle: ang,
+          height: 22,
+        });
+      }
+    } else {
+      ctx.lineCap = 'round';
+      // Dark bark outer silhouette (underneath knotstump body)
+      ctx.strokeStyle = '#24301fcc';
+      ctx.lineWidth = 8;
+      ctx.beginPath(); ctx.moveTo(px, py); ctx.quadraticCurveTo(mx, my, x, y); ctx.stroke();
+      // Woody vine body
+      ctx.strokeStyle = '#4c663acc';
+      ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(px, py); ctx.quadraticCurveTo(mx, my, x, y); ctx.stroke();
+      // Mossy highlight vein
+      ctx.strokeStyle = '#8ec24cbb';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(px, py); ctx.quadraticCurveTo(mx, my, x, y); ctx.stroke();
+    }
     if (e.type === 'knot' && !reduced && p.hp < p.hpmax) {
       ctx.fillStyle = '#d8f2a0';
       for (let i = 0; i < 3; i++) {

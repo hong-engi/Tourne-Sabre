@@ -924,9 +924,11 @@ function drawHazardArea(ctx,h,{warning,radius,tint,element,saintSlam,time,reduce
   }else if(h.style==='fire'&&h.kind==='circle'){
     const fade=Math.min(1,Math.max(0,h.left/700)),pulse=reduced?.5:.5+.5*Math.sin(time/75);
     const rad=h.r;
-    skillZoneFx.groundDisk(ctx,rad,`rgba(255,125,45,${(.19+.05*pulse)*fade})`,`rgba(255,166,90,${.68*fade})`);
-    {
-      const seed=Math.abs(Math.round(h.x*11+h.y*17))%100;
+    const seed=Math.abs(Math.round(h.x*11+h.y*17))%100;
+    // 863 lava puddle pool (64x64, opaque radius ~27.5px) replaces the procedural orange circle when loaded.
+    const drawn=paintProcessedEffect(ctx,'lavaPuddle',0,0,rad*64/27.5,time+seed*120,{reduced,alpha:fade});
+    if(!drawn){
+      skillZoneFx.groundDisk(ctx,rad,`rgba(255,125,45,${(.19+.05*pulse)*fade})`,`rgba(255,166,90,${.68*fade})`);
       for(let i=0,n=reduced||fireTrailCrowded?2:5;i<n;i++){
         const a=seed+i*1.26;
         const d=rad*(.25+(i%3)*.22);

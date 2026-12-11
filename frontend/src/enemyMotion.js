@@ -242,6 +242,9 @@ function sheetKey(e,art,now){
     case 'railCrawler':
       if(ph==='windup'||ph==='dash'||ph==='coil'||ph==='charge'||acted)return 'railCrawlerRailDashCoil';
       return 'railCrawlerCrawlLoop';
+    case 'segment':
+      if(e.parentType==='railCrawler')return 'railCrawlerSegment';
+      break;
     case 'stake':return e.pulsing?'stakePulse':null;
     case 'rootlet':return 'rootletPulse';
     case 'marshalGate':return 'marshalGateSlam';
@@ -621,6 +624,15 @@ function frameFor(e,art,spec,time,now,reduced,offset){
       if(step<200)t.d+=step;
       t.x=e.x;t.y=e.y;
       return speedOf(e)>5?WALK[Math.floor(t.d/16)%4]:1;
+    }
+    case 'railCrawlerSegment':{
+      if(reduced)return 1;
+      const t=travelled.get(e.id);
+      if(!t){travelled.set(e.id,{x:e.x,y:e.y,d:(offset||0)%64});return 1;}
+      const step=Math.hypot(e.x-t.x,e.y-t.y);
+      if(step<200)t.d+=step;
+      t.x=e.x;t.y=e.y;
+      return speedOf(e)>5?Math.floor(t.d/16)%4:1;
     }
     case 'galewing':return null;
     default:

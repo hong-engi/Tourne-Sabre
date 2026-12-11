@@ -65440,7 +65440,7 @@
       }
     ],
     "prompt": "prompts/861-rail-crawler-segment.txt",
-    "status": "가공 완료",
+    "status": "게임 연결 완료 · 빌드 확인",
     "processing": {
       "output": "processed/861-rail-crawler-segment.png",
       "preview": "previews/861-rail-crawler-segment.gif",
@@ -65455,8 +65455,15 @@
         160,
         44
       ],
-      "status": "가공 완료",
+      "status": "게임 연결 완료 · 빌드 확인",
       "source": "sources/861-rail-crawler-segment.png"
+    },
+    "runtime": {
+      "key": "railCrawlerSegment",
+      "asset": "frontend/src/assets/pixel/enemies/861-rail-crawler-segment.png",
+      "renderer": "frontend/src/enemySheetArt.js · frontend/src/enemyMotion.js",
+      "trigger": "궤도 벌레(railCrawler)가 생성한 마디(segment, parentType=railCrawler). 이동 거리 16px마다 4프레임 순환, 정지 시 2번 프레임 유지",
+      "connected": true
     }
   },
   {
@@ -65560,7 +65567,7 @@
       }
     ],
     "prompt": "prompts/863-lava-puddle-pool.txt",
-    "status": "가공 완료",
+    "status": "게임 연결 완료 · 빌드 확인",
     "processing": {
       "output": "processed/863-lava-puddle-pool.png",
       "preview": "previews/863-lava-puddle-pool.gif",
@@ -65575,8 +65582,15 @@
         256,
         64
       ],
-      "status": "가공 완료",
+      "status": "게임 연결 완료 · 빌드 확인",
       "source": "sources/863-lava-puddle-pool.png"
+    },
+    "runtime": {
+      "key": "lavaPuddle",
+      "asset": "frontend/src/assets/pixel/effects/863-lava-puddle-pool.png",
+      "renderer": "frontend/src/drawHazards.js · drawHazardArea",
+      "trigger": "화염 원형 바닥 장판(style=fire, kind=circle: 고철 파쇄기·용광로·고철 대장·슬래그 간수의 용암 웅덩이)",
+      "connected": true
     }
   },
   {
@@ -65622,7 +65636,7 @@
       }
     ],
     "prompt": "prompts/864-knotstump-root-tether.txt",
-    "status": "가공 완료",
+    "status": "게임 연결 완료 · 빌드 확인",
     "processing": {
       "output": "processed/864-knotstump-root-tether.png",
       "preview": "previews/864-knotstump-root-tether.gif",
@@ -65637,8 +65651,15 @@
         256,
         24
       ],
-      "status": "가공 완료",
+      "status": "게임 연결 완료 · 빌드 확인",
       "source": "sources/864-knotstump-root-tether.png"
+    },
+    "runtime": {
+      "key": "knotstumpRootTether",
+      "asset": "frontend/src/assets/pixel/effects/864-knotstump-root-tether.png",
+      "renderer": "frontend/src/drawEnemies.js · drawEnemyTethers",
+      "trigger": "뿌리목(knotstump)↔잔뿌리(rootlet), 뿌리 왕관(rootcrown)↔혹(knot) 사이 곡선 연결 줄기",
+      "connected": true
     }
   },
   {
@@ -65679,7 +65700,7 @@
       }
     ],
     "prompt": "prompts/865-contract-sigil-twin-boss.txt",
-    "status": "가공 완료",
+    "status": "게임 연결 완료 · 빌드 확인",
     "processing": {
       "output": "processed/865-contract-sigil-twin-boss.png",
       "preview": "previews/865-contract-sigil-twin-boss.gif",
@@ -65694,8 +65715,15 @@
         48,
         48
       ],
-      "status": "가공 완료",
+      "status": "게임 연결 완료 · 빌드 확인",
       "source": "sources/865-contract-sigil-twin-boss.png"
+    },
+    "runtime": {
+      "key": "META_CONTRACT_ICONS.bossOnePlusOne",
+      "asset": "frontend/src/assets/pixel/meta/865-contract-sigil-twin-boss.png",
+      "renderer": "frontend/src/ContractBoard.js · ContractGlyph",
+      "trigger": "계약판 목록과 육각 인장 슬롯의 쌍둥이 보스(bossOnePlusOne) 아이콘",
+      "connected": true
     }
   },
   {
@@ -65736,7 +65764,7 @@
       }
     ],
     "prompt": "prompts/866-contract-sigil-dual-variant.txt",
-    "status": "가공 완료",
+    "status": "게임 연결 완료 · 빌드 확인",
     "processing": {
       "output": "processed/866-contract-sigil-dual-variant.png",
       "preview": "previews/866-contract-sigil-dual-variant.gif",
@@ -65751,8 +65779,15 @@
         48,
         48
       ],
-      "status": "가공 완료",
+      "status": "게임 연결 완료 · 빌드 확인",
       "source": "sources/866-contract-sigil-dual-variant.png"
+    },
+    "runtime": {
+      "key": "META_CONTRACT_ICONS.dualVariant",
+      "asset": "frontend/src/assets/pixel/meta/866-contract-sigil-dual-variant.png",
+      "renderer": "frontend/src/ContractBoard.js · ContractGlyph",
+      "trigger": "계약판 목록과 육각 인장 슬롯의 이중 변칙(dualVariant) 아이콘",
+      "connected": true
     }
   },
   {
@@ -65793,7 +65828,7 @@
       }
     ],
     "prompt": "prompts/867-contract-sigil-overdrive.txt",
-    "status": "가공 완료",
+    "status": "게임 연결 완료 · 빌드 확인",
     "processing": {
       "output": "processed/867-contract-sigil-overdrive.png",
       "preview": "previews/867-contract-sigil-overdrive.gif",
@@ -65808,8 +65843,15 @@
         48,
         48
       ],
-      "status": "가공 완료",
+      "status": "게임 연결 완료 · 빌드 확인",
       "source": "sources/867-contract-sigil-overdrive.png"
+    },
+    "runtime": {
+      "key": "META_CONTRACT_ICONS.enemyOverdrive",
+      "asset": "frontend/src/assets/pixel/meta/867-contract-sigil-overdrive.png",
+      "renderer": "frontend/src/ContractBoard.js · ContractGlyph",
+      "trigger": "계약판 목록과 육각 인장 슬롯의 광폭화(enemyOverdrive) 아이콘",
+      "connected": true
     }
   },
   {
@@ -65850,7 +65892,7 @@
       }
     ],
     "prompt": "prompts/868-contract-sigil-steel-armor.txt",
-    "status": "가공 완료",
+    "status": "게임 연결 완료 · 빌드 확인",
     "processing": {
       "output": "processed/868-contract-sigil-steel-armor.png",
       "preview": "previews/868-contract-sigil-steel-armor.gif",
@@ -65865,8 +65907,15 @@
         48,
         48
       ],
-      "status": "가공 완료",
+      "status": "게임 연결 완료 · 빌드 확인",
       "source": "sources/868-contract-sigil-steel-armor.png"
+    },
+    "runtime": {
+      "key": "META_CONTRACT_ICONS.steelArmor",
+      "asset": "frontend/src/assets/pixel/meta/868-contract-sigil-steel-armor.png",
+      "renderer": "frontend/src/ContractBoard.js · ContractGlyph",
+      "trigger": "계약판 목록과 육각 인장 슬롯의 강철 갑옷(steelArmor) 아이콘",
+      "connected": true
     }
   },
   {
@@ -65907,7 +65956,7 @@
       }
     ],
     "prompt": "prompts/869-contract-sigil-swarm-surge.txt",
-    "status": "가공 완료",
+    "status": "게임 연결 완료 · 빌드 확인",
     "processing": {
       "output": "processed/869-contract-sigil-swarm-surge.png",
       "preview": "previews/869-contract-sigil-swarm-surge.gif",
@@ -65922,8 +65971,15 @@
         48,
         48
       ],
-      "status": "가공 완료",
+      "status": "게임 연결 완료 · 빌드 확인",
       "source": "sources/869-contract-sigil-swarm-surge.png"
+    },
+    "runtime": {
+      "key": "META_CONTRACT_ICONS.swarmSurge",
+      "asset": "frontend/src/assets/pixel/meta/869-contract-sigil-swarm-surge.png",
+      "renderer": "frontend/src/ContractBoard.js · ContractGlyph",
+      "trigger": "계약판 목록과 육각 인장 슬롯의 포위 증원(swarmSurge) 아이콘",
+      "connected": true
     }
   },
   {
@@ -65964,7 +66020,7 @@
       }
     ],
     "prompt": "prompts/870-contract-sigil-tough-horde.txt",
-    "status": "가공 완료",
+    "status": "게임 연결 완료 · 빌드 확인",
     "processing": {
       "output": "processed/870-contract-sigil-tough-horde.png",
       "preview": "previews/870-contract-sigil-tough-horde.gif",
@@ -65979,8 +66035,15 @@
         48,
         48
       ],
-      "status": "가공 완료",
+      "status": "게임 연결 완료 · 빌드 확인",
       "source": "sources/870-contract-sigil-tough-horde.png"
+    },
+    "runtime": {
+      "key": "META_CONTRACT_ICONS.toughHorde",
+      "asset": "frontend/src/assets/pixel/meta/870-contract-sigil-tough-horde.png",
+      "renderer": "frontend/src/ContractBoard.js · ContractGlyph",
+      "trigger": "계약판 목록과 육각 인장 슬롯의 질긴 군세(toughHorde) 아이콘",
+      "connected": true
     }
   },
   {

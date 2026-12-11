@@ -192,6 +192,7 @@ import magnetPullSlamUrl from './assets/pixel/enemies/850-magnet-pull-slam.png';
 import skeletonBoneRingUrl from './assets/pixel/enemies/851-skeleton-bone-ring.png';
 import sculptorPillarPushUrl from './assets/pixel/enemies/852-sculptor-pillar-push.png';
 import saplingVineShotUrl from './assets/pixel/enemies/853-sapling-vine-shot.png';
+import railCrawlerSegmentUrl from './assets/pixel/enemies/861-rail-crawler-segment.png';
 
 export const enemySheetArt={
   gatekeeperMace: {url:gatekeeperMaceUrl,frames:2,duration:360,mode:'once'},
@@ -388,4 +389,5 @@ export const enemySheetArt={
   skeletonBoneRing: {url:skeletonBoneRingUrl,frames:6,duration:960,mode:'once'},
   sculptorPillarPush: {url:sculptorPillarPushUrl,frames:6,duration:960,mode:'once',sideways:true},
   saplingVineShot: {url:saplingVineShotUrl,frames:4,duration:640,mode:'once',sideways:true},
+  railCrawlerSegment: {url:railCrawlerSegmentUrl,frames:4,duration:480,mode:'loop'},
 };

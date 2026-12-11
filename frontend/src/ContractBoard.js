@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import PixelNightSky from './PixelNightSky';
 import { PixelHex, PixelLinks } from './PixelConstellation';
 import { PixelCornerFrame, PixelRuneCircle, PixelSealChains } from './ContractSigil';
+import { META_CONTRACT_ICONS } from './metaArt';
 const { META_CONTRACTS } = require('./metaTree');
 const { toggleContract, clearContracts } = require('./metaStore');
 
@@ -42,8 +43,22 @@ function pctOf(c) {
 }
 
 function ContractGlyph({ id, size = 14 }) {
+  const iconUrl = META_CONTRACT_ICONS[id];
+  if (iconUrl) {
+    return (
+      <img
+        className="contract-glyph"
+        src={iconUrl}
+        alt=""
+        width={size}
+        height={size}
+        draggable={false}
+        aria-hidden="true"
+      />
+    );
+  }
   return (
-    <svg width={size} height={size} viewBox="0 0 14 14" aria-hidden="true" shapeRendering="crispEdges">
+    <svg className="contract-glyph" width={size} height={size} viewBox="0 0 14 14" aria-hidden="true" shapeRendering="crispEdges">
       <path d={styleOf(id).glyph} fill="currentColor" />
     </svg>
   );
@@ -148,7 +163,7 @@ export default function ContractBoard({ metaState, unlocked }) {
               >
                 <span className="contract-row-hex">
                   <PixelHex size={30} />
-                  <ContractGlyph id={c.id} size={12} />
+                  <ContractGlyph id={c.id} size={20} />
                 </span>
                 <span className="contract-row-text">
                   <span className="contract-row-name">{c.name}</span>
@@ -224,7 +239,7 @@ export default function ContractBoard({ metaState, unlocked }) {
                   onMouseLeave={() => setHoverId(null)}
                 >
                   <PixelHex size={72} />
-                  <ContractGlyph id={c.id} size={22} />
+                  <ContractGlyph id={c.id} size={44} />
                 </button>
                 <span className="contract-socket-label">
                   <span className="contract-socket-name">{c.name}</span>

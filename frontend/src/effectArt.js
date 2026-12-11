@@ -380,6 +380,8 @@ import horizonCutAreaUrl from './assets/pixel/effects/637-horizon-cut-area.png';
 import iaidoSheathReturnUrl from './assets/pixel/effects/638-iaido-sheath-return.png';
 import sawKingExpirationUrl from './assets/pixel/effects/639-saw-king-expiration.png';
 import parryPerfectBeatUrl from './assets/pixel/effects/640-parry-perfect-beat.png';
+import lavaPuddleUrl from './assets/pixel/effects/863-lava-puddle-pool.png';
+import knotstumpRootTetherUrl from './assets/pixel/effects/864-knotstump-root-tether.png';
 
 export const effectArt={
   frozenGardenRelease: {url:frozenGardenReleaseUrl,frames:4,duration:250,mode:'once'},
@@ -756,4 +758,6 @@ export const effectArt={
   rootcrownStrand: {url:rootcrownStrandUrl,frames:6,duration:720,mode:'loop'},
   seedShotAnimation: {url:seedShotAnimationUrl,frames:4,duration:320,mode:'loop'},
   clockJudgeShockwave: {url:clockJudgeShockwaveUrl,frames:5,duration:600,mode:'once'},
+  lavaPuddle: {url:lavaPuddleUrl,frames:4,duration:480,mode:'loop'},
+  knotstumpRootTether: {url:knotstumpRootTetherUrl,frames:4,duration:640,mode:'loop'},
 };

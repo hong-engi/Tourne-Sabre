@@ -79,6 +79,7 @@ const MONSTER_EXTRA_SHEETS = {
   rootlet: ['rootletPulse'],
   marshalGate: ['marshalGateSlam'],
   rubbleWall: ['rubbleWallDrop'],
+  segment: ['railCrawlerSegment'],
 };
 
 const PART_IDS = new Set([
@@ -440,7 +441,8 @@ const MONSTER_ANIMATIONS = {
     holdAnim('procedural', '코드 렌더(북)', 'procedural', 0, '스프라이트 시트 없음'),
   ],
   segment: [
-    loopAnim('crawl_by_distance', '이동 거리 16px마다 [0,1,2,1] 전환 (속도 > 5)', 'segment', WALK_SEQ, 0, '시간이 아닌 이동 거리 기반'),
+    loopAnim('rail_crawler_segment', '궤도 벌레 전용 마디 (parentType=railCrawler, 이동 거리 16px마다 [0,1,2,3] 전환)', 'railCrawlerSegment', [0, 1, 2, 3], 0, '시간이 아닌 이동 거리 기반'),
+    loopAnim('crawl_by_distance', '지네 마디 이동 거리 16px마다 [0,1,2,1] 전환 (속도 > 5)', 'segment', WALK_SEQ, 0, '시간이 아닌 이동 거리 기반'),
     holdAnim('idle', '정지 대기', 'segment', 1),
   ],
   bannerFlag: [

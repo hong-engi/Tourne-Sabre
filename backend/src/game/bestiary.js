@@ -2883,7 +2883,7 @@ function onSpawn(A,e,player,now){
     for(let index=0;index<RAIL_SEGMENTS;index++){
       const point=pointOnRailPath(e.path,railOffset(index));
       const segment=A.spawnPart(e,'segment',point,now);
-      segment.index=index;segment.facing=e.facing;segment.r=30;segment.contact=Math.round(7*e.power);
+      segment.index=index;segment.parentType='railCrawler';segment.facing=e.facing;segment.r=30;segment.contact=Math.round(7*e.power);
     }
   }
   if (e.type==='balloon') {
