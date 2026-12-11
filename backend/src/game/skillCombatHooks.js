@@ -658,7 +658,7 @@ const methods=({QWER,SPELL_IDS,H,near,wardOn})=>({
     if (own.cloneSight) amount*=1+V.cloneSight.power*this.enemies.filter(o=>o.parentId===e.id&&o.type==='decoy'&&o.hp>0).length;
     if (own.isolation&&e.tier==='boss') {
       if (!SUMMON_BOSSES.has(e.type)) amount*=1+V.isolation.solo;
-      else if (e.isolate&&e.isolate[credit]) amount*=1+e.isolate[credit]*V.isolation.damage;
+      else if (e.isolate&&e.isolate[credit]) amount*=1+Math.min(V.isolation.max,e.isolate[credit]*V.isolation.damage);
     }
     if (own.hazardReversal&&this.onHazard(attacker,now)) amount*=1+V.hazardReversal.damage;
     if (own.chaosAmp) amount*=1+Math.min(V.chaosAmp.max,this.statusKinds(e,now)*V.chaosAmp.per);
