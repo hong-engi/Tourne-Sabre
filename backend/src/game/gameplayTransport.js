@@ -4,6 +4,7 @@ const progression = require('./progression');
 const runtime = require('./runtime');
 const { playLog } = require('./playLog');
 const dpsPractice = require('./dpsPractice');
+const runResume = require('./runResume');
 const rules = require('../../../frontend/src/gameRules');
 const { BOSSES } = require('./bestiary');
 
@@ -51,6 +52,11 @@ function attachGameplay(io, { reconnectGraceMs = RECONNECT_GRACE_MS, allowDpsPra
       keep(socket.data.pid);
       if (typeof ack === 'function') ack({ known: !!playerdb.get(socket.data.pid) });
     });
+    // 휴대폰이 페이지를 버려도 이어 할 수 있게, 지금 판을 짧게 적어 돌려준다.
+    socket.on('run:snapshot', (_payload, ack) => {
+      if (typeof ack !== 'function') return;
+      try { ack(runResume.snapshot(playerdb.get(socket.data.pid))); } catch (err) { ack(null); }
+    });
     socket.on('player:join', (payload, ack) => {
       try {
         if (payload && payload.mode === 'pvp') throw new Error('PvP mode is no longer available.');
@@ -91,6 +97,11 @@ function attachGameplay(io, { reconnectGraceMs = RECONNECT_GRACE_MS, allowDpsPra
             if (randomDps) progression.chooseRandomDpsBuild(record);
             else if (!repeat) progression.ensureOfferSync(record._id);
           } else {
+            const resume = payload.rejoin && !record.tutorial && !record.lobby && payload.resume;
+            if (resume && runResume.apply(record, resume, now)) {
+              progression.ensureOfferSync(record._id);
+              record.choosingAugment = !!record.augmentOffer;
+            }
             const startingAugments = rules.PVE_DIFFICULTIES[record.difficulty].startingAugments;
             if (!record.tutorial && !record.lobby) {
               if (!payload.rejoin && startingAugments) record.bonusAugments = (record.bonusAugments || 0) + startingAugments;
@@ -100,6 +111,7 @@ function attachGameplay(io, { reconnectGraceMs = RECONNECT_GRACE_MS, allowDpsPra
               }
             }
             playLog.start(record, now);
+            if (resume) runResume.applyLog(record, resume, now);
           }
         } else runtime.arenaFor(record._id);
         if (record.tutorial && !record.tutorialFinished) progression.ensureOfferSync(record._id);

@@ -139,7 +139,7 @@ const makePlayer = async (name, difficulty='normal', tutorial=false, dps=null, d
     throw err;
   }
 };
-const joinRun = async (name, difficulty, tutorial, dps, dpsDraft) => {
+const joinRun = async (name, difficulty, tutorial, dps, dpsDraft, resume = null) => {
   const next = new Player(name);
   next.loadout = [];
   next.spells = [];
@@ -155,17 +155,19 @@ const joinRun = async (name, difficulty, tutorial, dps, dpsDraft) => {
   const startMeta = META.compileMeta(getMetaState(), !tutorial && !(dps && dps.disableMeta), difficulty);
   next.hpmax = next.hp = rulesStats(1, [], next.difficulty, false, startMeta).hpmax;
   next.augmentMenuOpen=!!dps;
-  next.manualPaused=false;
+  next.manualPaused=!!resume;
   // The arena holds still (server included) until the run-start lens intro has played.
-  next.introPaused = !dps;
-  await map.addPlayer(next,dps,dpsDraft);
+  next.introPaused = !dps && !resume;
+  if (resume) next.revivesUsed = resume.revivesUsed || 0;
+  await map.addPlayer(next,dps,dpsDraft,resume&&resume.snapshot);
   setJoystickMove(0, 0);
   lastAutoCastAt = {};
   map.reset();
   map.onBlast=blast=>addEffect(blast.kind==='pop'?'balloonPop':'bomb',blast,'');
-  runStartedAt = performance.now();
-  introStartedAt = dps ? 0 : runStartedAt;
-  introHeld = holdNextIntro && !dps;
+  const startedNow = performance.now();
+  runStartedAt = startedNow - (resume ? Math.max(0, Number(resume.survivalMs) || 0) : 0);
+  introStartedAt = dps || resume ? 0 : startedNow;
+  introHeld = holdNextIntro && !dps && !resume;
   holdNextIntro = false;
   player = next;
   // PvE starts with a skill pick (four cards, like an augment offer).
@@ -178,10 +180,46 @@ const joinRun = async (name, difficulty, tutorial, dps, dpsDraft) => {
     next.augmentMenuOpen=true;
     setSkillPause(next,true,performance.now());
   } else if (!tutorial && !next.loadout.length) next.augmentMenuAt=performance.now()+400;
+  if (resume) setSkillPause(next,true,performance.now());
   map.setActivePlayer(player);
   resetEffects();
   return next.id;
 };
+
+// 휴대폰이 앱 전환 중에 페이지를 버리면 판이 사라진다. 판을 짧게 적어 두었다가 다시 열 때 이어 간다.
+const RESUME_KEY = 'tourne-sabre-run-resume';
+const RESUME_MAX_AGE_MS = 30 * 60 * 1000;
+let resumeSaving = false;
+export function clearRunResume() {
+  try { window.localStorage.removeItem(RESUME_KEY); } catch (err) { /* storage may be blocked */ }
+}
+export function pendingRunResume() {
+  try {
+    const saved = JSON.parse(window.localStorage.getItem(RESUME_KEY) || 'null');
+    if (saved && saved.snapshot && Date.now() - saved.savedAt <= RESUME_MAX_AGE_MS) return saved;
+  } catch (err) { /* unreadable save */ }
+  clearRunResume();
+  return null;
+}
+export async function saveRunForResume() {
+  const current = player;
+  if (resumeSaving || !current || current.dps || current.tutorial || current.dead() || quitRequested) return;
+  resumeSaving = true;
+  try {
+    const snapshot = await map.runSnapshot();
+    if (!snapshot || player !== current) return;
+    window.localStorage.setItem(RESUME_KEY, JSON.stringify({savedAt: Date.now(), snapshot, survivalMs: performance.now() - runStartedAt, revivesUsed: current.revivesUsed || 0}));
+  } catch (err) { /* a lost save only loses the resume */ }
+  finally { resumeSaving = false; }
+}
+export async function resumeRun() {
+  const saved = pendingRunResume();
+  if (!saved) return null;
+  clearRunResume();
+  dismissLobbyBot();
+  const p = saved.snapshot.player || {};
+  return joinRun(p.name || '', p.difficulty, false, null, 'manual', saved);
+}
 export function activateSkill(code) {
   if (!player || player.tutorialConfirm) return;
   castAs(player, code);
@@ -383,6 +421,7 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
     const clearJoystick = () => setJoystickMove(0, 0);
     const endRun = (fallen, time, quit = false) => {
       quitRequested = false;
+      clearRunResume();
       const scoreEligible = !localUnlockMode && !fallen.tutorial && !fallen.dps && fallen.mode !== 'pvp';
       const scene = deathScene = {
         quit,

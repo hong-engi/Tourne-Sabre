@@ -1,5 +1,5 @@
 import React, {useCallback, useEffect, useLayoutEffect, useRef, useState} from 'react';
-import Canvas, {activateSkill,setAugmentMenu,setManualPause,captureScreenshot,sendPlaytestMemo,chooseAugment,rerollAugment,chooseSynergyFocus,reviveRun,declineRevive,quitRun,finishTutorial,confirmTutorial,setJoystickMove,startDpsRun,makePlayer,setAutoCast as setCanvasAutoCast} from './canvas';
+import Canvas, {activateSkill,setAugmentMenu,setManualPause,captureScreenshot,sendPlaytestMemo,chooseAugment,rerollAugment,chooseSynergyFocus,reviveRun,declineRevive,quitRun,finishTutorial,confirmTutorial,setJoystickMove,startDpsRun,makePlayer,setAutoCast as setCanvasAutoCast,saveRunForResume,resumeRun,pendingRunResume} from './canvas';
 import {CurrencyExchangeModal} from './CurrencyExchange';
 import MetaTreeModal, {MetaContractsDockButton, MetaExchangeButton, MetaSkinsDockButton, MetaTreeDockButton, PixelShardIcon, PixelSealIcon, PixelEssenceIcon, ShardCounter, consumePendingMetaTree, requestOpenMetaTree} from './MetaTreeModal';
 import {AchievementsDockButton, AchievementsModal} from './AchievementsModal';
@@ -224,6 +224,7 @@ function CombatCurrencyNotice() {
 
 // 신기록 배너가 떠 있는 시간(App.css personal-best-banner 애니메이션 길이와 같다).
 const PERSONAL_BEST_BANNER_MS = 3200;
+const RUN_RESUME_SAVE_MS = 5000;
 
 // App 본문에 분기를 더하면 rules-of-hooks 경로 계산이 넘쳐 오탐이 나므로 표시 조건은 여기서 본다.
 function PersonalBestBanner({hudShown, active}) {
@@ -288,6 +289,8 @@ export default function App({dpsPractice = false}) {
   const [transportError, setTransportError] = useState('');
   const [autoCast, setAutoCastState] = useState(loadAutoCast);
   const [pauseMenuOpen, setPauseMenuOpen] = useState(false);
+  const joinRunRef = useRef(null);
+  const resumeTried = useRef(false);
   const [reviewOpen, setReviewOpen] = useState(false);
   const [activeLobbyModal, setActiveLobbyModal] = useState(null);
   const [renderedLobbyModal, setRenderedLobbyModal] = useState(null);
@@ -694,11 +697,35 @@ export default function App({dpsPractice = false}) {
     if (!active || !hud || menuBlocked) return;
     const onHidden = () => {
       if (document.visibilityState !== 'hidden' || pauseDisabled || hud.intro) return;
+      saveRunForResume();
       openPauseMenu();
     };
     document.addEventListener('visibilitychange', onHidden);
     return () => document.removeEventListener('visibilitychange', onHidden);
   }, [active, hud, menuBlocked, pauseDisabled, openPauseMenu]);
+
+  // 휴대폰이 페이지를 버려도 이어 하게 판을 몇 초마다, 그리고 화면을 떠날 때 적어 둔다.
+  useEffect(() => {
+    if (!active) return undefined;
+    const timer = window.setInterval(saveRunForResume, RUN_RESUME_SAVE_MS);
+    window.addEventListener('pagehide', saveRunForResume);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener('pagehide', saveRunForResume);
+    };
+  }, [active]);
+
+  // 적어 둔 판이 있으면 로비 대신 그 판을 일시정지 화면으로 다시 연다.
+  useEffect(() => {
+    if (!connected || active || dpsPractice || resumeTried.current) return;
+    resumeTried.current = true;
+    if (!pendingRunResume()) return;
+    resumeRun().then(id => {
+      if (!id) return;
+      joinRunRef.current(id, false);
+      setPauseMenuOpen(true);
+    }).catch(() => {});
+  }, [connected, active, dpsPractice]);
 
   useEffect(() => {
     if (!FEEDBACK_ENABLED || memo) return;
@@ -800,6 +827,7 @@ export default function App({dpsPractice = false}) {
     setLastRun(null);
     setScoreboardOpen(false);
   };
+  joinRunRef.current = joinRun;
   const joinDps = async (settings, draft) => {
     await makePlayer('DPS','normal',false,settings,draft);
     joinRun(null,false);

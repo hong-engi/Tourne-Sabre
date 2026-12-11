@@ -341,9 +341,13 @@ class MapState {
     player.slowFactor=row.slowFactor??1;
     if(row.debuffs!==undefined)player.debuffs=row.debuffs;
   }
-  async addPlayer(player,dps,dpsDraft){
+  async addPlayer(player,dps,dpsDraft,resume){
     player.runMetaState=getMetaState();
     const payload=compactPlayerJoin(player);
+    if(resume){
+      const {player:fields,...rest}=resume;
+      Object.assign(payload,fields,{rejoin:true,resume:rest});
+    }
     if(dps){
       payload.dps=dps;
       payload.dpsDraft=dpsDraft;
@@ -354,6 +358,10 @@ class MapState {
     this.playerList=res.players||[];
     if(Array.isArray(res.items))this.applyItemList(res.items);
     if(res.player)this.applyRecord(player,res.player);
+  }
+  // 판을 이어 하기 위한 짧은 기록 (runResume.snapshot). 없거나 실패하면 null.
+  runSnapshot(){
+    return this.hasLiveSocket()?this.emitWithAck('run:snapshot',null,1000).catch(()=>null):Promise.resolve(null);
   }
   async startDps(player,settings){
     const res=await this.emitWithAck('dps:start',{id:player.id,settings});

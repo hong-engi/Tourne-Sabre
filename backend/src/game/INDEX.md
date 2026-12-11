@@ -43,6 +43,7 @@
 | [lateBossCombat.js](lateBossCombat.js) | 510 | 후반 보스 공격 패턴과 부위(파츠) 추적 처리 | `createLateBossCombat` `followLateBossPart` `interruptSuture` `onLateBossPartKilled` |
 | [playLog.js](playLog.js) | 320 | 런별 플레이 로그 기록과 종료 시 파일 저장 | `PlayLogger` `playLog` `SAMPLE_MS` `LOW_HP` `RECOVERED_HP` `onProgress` `publishProgress` `get` `event` `watchHealth` `closeLow` `sample` … |
 | [progression.js](progression.js) | 903 | 주문 시전·스탯 동기화·레벨·증강 제안 진행 로직 | `damage` `damageSync` `sync` `syncSync` `choose` `chooseSync` `chooseRandomDpsBuild` `grantBossChoiceSync` `grantFieldChoiceSync` `reroll` `rerollSync` … |
+| [runResume.js](runResume.js) | 56 | 휴대폰이 페이지를 버려도 판을 이어 가도록 짧은 판 기록을 만들고 새 Worker에 되돌림 | `snapshot` `apply` `applyLog` `RESUME_VERSION` |
 | [runtime.js](runtime.js) | 255 | PvE 아레나 관리·틱 루프·공격 처리 런타임 | `pveArenas` `arenaFor` `createPveArena` `removePveArena` `reset` `start` `stop` `tick` `setIo` `handleAttack` `stateForPlayer` `filterStateForPlayer` |
 | [skillCasting.js](skillCasting.js) | 1053 | 스킬·주문 시전, 재시전, 시전 시 증강 효과와 포탑 동기화 | `install` `castSkill` `perfectTimed` `copyLast` `applyFx` `giveShield` `giveHeal` `shaveCooldowns` `freeCast` `castHooks` `reverseTurnCount` `comboIgniteFuel` … |
 | [skillCombatHooks.js](skillCombatHooks.js) | 999 | 검 타격·피해·처치 시 증강 훅과 전리품 | `install` `prismBoomerangHit` `bladeHooks` `levelAugments` `recoilSpin` `vacuumPull` `critStreak` `comboMark` `strikeHooks` `attackExtras` `sampleTrail` `huntDamage` … |
