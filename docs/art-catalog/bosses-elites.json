@@ -4521,7 +4521,7 @@
           ]
         },
         "slagWardenWalk": {
-          "asset": "frontend/src/assets/pixel/enemies/894-slag-warden-walk-redraw.png",
+          "asset": "frontend/src/assets/pixel/enemies/788-slag-warden-walk.png",
           "frames": 6,
           "duration_ms": 720,
           "mode": "loop",
@@ -4702,7 +4702,7 @@
           ]
         },
         "ventKeeperWalk": {
-          "asset": "frontend/src/assets/pixel/enemies/895-vent-keeper-walk-redraw.png",
+          "asset": "frontend/src/assets/pixel/enemies/790-vent-keeper-walk.png",
           "frames": 6,
           "duration_ms": 720,
           "mode": "loop",
@@ -4890,7 +4890,7 @@
           ]
         },
         "rootBinderWalk": {
-          "asset": "frontend/src/assets/pixel/enemies/896-root-binder-walk-redraw.png",
+          "asset": "frontend/src/assets/pixel/enemies/792-root-binder-walk.png",
           "frames": 6,
           "duration_ms": 720,
           "mode": "loop",
@@ -5200,7 +5200,7 @@
       "animation_status": "multi_sheets",
       "sheets": {
         "gateMarshal": {
-          "asset": "frontend/src/assets/pixel/enemies/900-gate-marshal-idle-redraw.png",
+          "asset": "frontend/src/assets/pixel/enemies/190-elite-gate-marshal-sprite-animation.png",
           "frames": 3,
           "duration_ms": 480,
           "mode": "loop",
@@ -5211,6 +5211,12 @@
           "frame_size": [
             48,
             64
+          ],
+          "manifest_id": "190-elite-gate-marshal-sprite-animation",
+          "frames_description": [
+            "왼발을 앞에 내고 갑옷 왼쪽 판을 낮춥니다.",
+            "두 발이 모이고 방패 손의 높이는 유지됩니다.",
+            "오른발을 앞에 내고 반대쪽 판이 조금 내려갑니다."
           ]
         },
         "gateMarshalMace": {
@@ -5512,7 +5518,7 @@
       "animation_status": "partial_sheets",
       "sheets": {
         "galeHunter": {
-          "asset": "frontend/src/assets/pixel/enemies/898-gale-hunter-glide-redraw.png",
+          "asset": "frontend/src/assets/pixel/enemies/192-elite-gale-hunter-sprite-animation.png",
           "frames": 3,
           "duration_ms": 360,
           "mode": "loop",
@@ -5523,6 +5529,12 @@
           "frame_size": [
             48,
             64
+          ],
+          "manifest_id": "192-elite-gale-hunter-sprite-animation",
+          "frames_description": [
+            "양쪽 날개 망토가 몸 쪽으로 접힙니다.",
+            "날개 망토가 좌우로 펼쳐집니다.",
+            "끝이 살짝 아래로 굽으며 기본 폭으로 돌아옵니다."
           ]
         },
         "galeHunterArcGlide": {
@@ -5886,7 +5898,7 @@
           ]
         },
         "rubbleGuardWalk": {
-          "asset": "frontend/src/assets/pixel/enemies/897-rubble-guard-walk-redraw.png",
+          "asset": "frontend/src/assets/pixel/enemies/799-rubble-guard-walk.png",
           "frames": 6,
           "duration_ms": 720,
           "mode": "loop",
@@ -6145,7 +6157,7 @@
       "animation_status": "partial_sheets",
       "sheets": {
         "plateStriker": {
-          "asset": "frontend/src/assets/pixel/enemies/899-plate-striker-idle-redraw.png",
+          "asset": "frontend/src/assets/pixel/enemies/194-elite-plate-striker-sprite-animation.png",
           "frames": 3,
           "duration_ms": 420,
           "mode": "loop",
@@ -6156,6 +6168,12 @@
           "frame_size": [
             48,
             64
+          ],
+          "manifest_id": "194-elite-plate-striker-sprite-animation",
+          "frames_description": [
+            "양옆의 철판 망치가 기본 높이에 놓입니다.",
+            "한쪽 팔꿈치가 굽고 철판이 조금 들립니다.",
+            "철판이 기본 위치로 돌아오고 다른 팔은 고정됩니다."
           ]
         },
         "plateStrikerAltSlam": {

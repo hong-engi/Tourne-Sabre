@@ -66727,35 +66727,13 @@
     "reason": "첫 생성(2026-12-11)이 기존 노이즈 시트를 첨부로 받아 점묘 노이즈를 그대로 따라 했고, 6프레임이 거의 같은 그림이었습니다. 노이즈를 지운 단순화 실루엣과 깨끗한 스타일 기준을 첨부하고, 프레임마다 발·몸통 위치를 수치로 지정해 다시 요청합니다.",
     "attachments": [
       {
-        "path": "attachments/flat-slag-warden-walk-8x.png",
-        "label": "실루엣·색 계열 기준",
-        "description": "기존 시트 0번 프레임을 색 7개로 단순화해 8배 확대한 그림입니다. 전체 실루엣, 장비 위치, 색 계열, 키만 따릅니다. 이 그림의 뭉친 얼룩 모양은 따라 하지 말고 아래 [디자인] 설명대로 면을 정리합니다."
-      },
-      {
-        "path": "attachments/style-clean-vanguard-walk-f0.png",
-        "label": "픽셀 스타일 기준 (다른 캐릭터)",
-        "description": "같은 게임의 선봉 돌격장 걷기 첫 프레임입니다. 캐릭터는 다르며 픽셀 밀도, 외곽선 굵기, 큰 면에 2~3단 명암만 쓰는 깔끔함의 기준으로만 씁니다."
+        "path": "attachments/orig-788-slag-warden-walk-8x.png",
+        "label": "기존 시트 (원본 그대로)",
+        "description": "기존 788 시트 전체를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터의 디자인·장비·색·키·비율을 그대로 따릅니다. 이 시트의 잡점·얼룩·뭉개진 명암만 걷어 내고 같은 캐릭터를 깨끗한 픽셀로 다시 그립니다."
       }
     ],
     "prompt": "prompts/894-slag-warden-walk-redraw.txt",
-    "status": "게임 연결 완료 · 빌드 확인",
-    "processing": {
-      "output": "processed/894-slag-warden-walk-redraw.png",
-      "preview": "previews/894-slag-warden-walk-redraw.gif",
-      "frame_size": [
-        48,
-        64
-      ],
-      "frames": 6,
-      "columns": 6,
-      "rows": 1,
-      "sheet_size": [
-        288,
-        64
-      ],
-      "status": "가공 완료",
-      "source": "sources/894-slag-warden-walk-redraw.png"
-    }
+    "status": "미제작"
   },
   {
     "id": "895-vent-keeper-walk-redraw",
@@ -66797,35 +66775,13 @@
     "reason": "첫 생성(2026-12-11)이 기존 노이즈 시트를 첨부로 받아 점묘 노이즈를 그대로 따라 했고, 6프레임이 거의 같은 그림이었습니다. 노이즈를 지운 단순화 실루엣과 깨끗한 스타일 기준을 첨부하고, 프레임마다 발·몸통 위치를 수치로 지정해 다시 요청합니다.",
     "attachments": [
       {
-        "path": "attachments/flat-vent-keeper-walk-8x.png",
-        "label": "실루엣·색 계열 기준",
-        "description": "기존 시트 0번 프레임을 색 7개로 단순화해 8배 확대한 그림입니다. 전체 실루엣, 장비 위치, 색 계열, 키만 따릅니다. 이 그림의 뭉친 얼룩 모양은 따라 하지 말고 아래 [디자인] 설명대로 면을 정리합니다."
-      },
-      {
-        "path": "attachments/style-clean-vanguard-walk-f0.png",
-        "label": "픽셀 스타일 기준 (다른 캐릭터)",
-        "description": "같은 게임의 선봉 돌격장 걷기 첫 프레임입니다. 캐릭터는 다르며 픽셀 밀도, 외곽선 굵기, 큰 면에 2~3단 명암만 쓰는 깔끔함의 기준으로만 씁니다."
+        "path": "attachments/orig-790-vent-keeper-walk-8x.png",
+        "label": "기존 시트 (원본 그대로)",
+        "description": "기존 790 시트 전체를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터의 디자인·장비·색·키·비율을 그대로 따릅니다. 이 시트의 잡점·얼룩·뭉개진 명암만 걷어 내고 같은 캐릭터를 깨끗한 픽셀로 다시 그립니다."
       }
     ],
     "prompt": "prompts/895-vent-keeper-walk-redraw.txt",
-    "status": "게임 연결 완료 · 빌드 확인",
-    "processing": {
-      "output": "processed/895-vent-keeper-walk-redraw.png",
-      "preview": "previews/895-vent-keeper-walk-redraw.gif",
-      "frame_size": [
-        48,
-        64
-      ],
-      "frames": 6,
-      "columns": 6,
-      "rows": 1,
-      "sheet_size": [
-        288,
-        64
-      ],
-      "status": "가공 완료",
-      "source": "sources/895-vent-keeper-walk-redraw.png"
-    }
+    "status": "미제작"
   },
   {
     "id": "896-root-binder-walk-redraw",
@@ -66867,35 +66823,13 @@
     "reason": "첫 생성(2026-12-11)이 기존 노이즈 시트를 첨부로 받아 점묘 노이즈를 그대로 따라 했고, 6프레임이 거의 같은 그림이었습니다. 노이즈를 지운 단순화 실루엣과 깨끗한 스타일 기준을 첨부하고, 프레임마다 발·몸통 위치를 수치로 지정해 다시 요청합니다.",
     "attachments": [
       {
-        "path": "attachments/flat-root-binder-walk-8x.png",
-        "label": "실루엣·색 계열 기준",
-        "description": "기존 시트 0번 프레임을 색 7개로 단순화해 8배 확대한 그림입니다. 전체 실루엣, 장비 위치, 색 계열, 키만 따릅니다. 이 그림의 뭉친 얼룩 모양은 따라 하지 말고 아래 [디자인] 설명대로 면을 정리합니다."
-      },
-      {
-        "path": "attachments/style-clean-vanguard-walk-f0.png",
-        "label": "픽셀 스타일 기준 (다른 캐릭터)",
-        "description": "같은 게임의 선봉 돌격장 걷기 첫 프레임입니다. 캐릭터는 다르며 픽셀 밀도, 외곽선 굵기, 큰 면에 2~3단 명암만 쓰는 깔끔함의 기준으로만 씁니다."
+        "path": "attachments/orig-792-root-binder-walk-8x.png",
+        "label": "기존 시트 (원본 그대로)",
+        "description": "기존 792 시트 전체를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터의 디자인·장비·색·키·비율을 그대로 따릅니다. 이 시트의 잡점·얼룩·뭉개진 명암만 걷어 내고 같은 캐릭터를 깨끗한 픽셀로 다시 그립니다."
       }
     ],
     "prompt": "prompts/896-root-binder-walk-redraw.txt",
-    "status": "게임 연결 완료 · 빌드 확인",
-    "processing": {
-      "output": "processed/896-root-binder-walk-redraw.png",
-      "preview": "previews/896-root-binder-walk-redraw.gif",
-      "frame_size": [
-        48,
-        64
-      ],
-      "frames": 6,
-      "columns": 6,
-      "rows": 1,
-      "sheet_size": [
-        288,
-        64
-      ],
-      "status": "가공 완료",
-      "source": "sources/896-root-binder-walk-redraw.png"
-    }
+    "status": "미제작"
   },
   {
     "id": "897-rubble-guard-walk-redraw",
@@ -66937,35 +66871,13 @@
     "reason": "첫 생성(2026-12-11)이 기존 노이즈 시트를 첨부로 받아 점묘 노이즈를 그대로 따라 했고, 6프레임이 거의 같은 그림이었습니다. 노이즈를 지운 단순화 실루엣과 깨끗한 스타일 기준을 첨부하고, 프레임마다 발·몸통 위치를 수치로 지정해 다시 요청합니다.",
     "attachments": [
       {
-        "path": "attachments/flat-rubble-guard-walk-8x.png",
-        "label": "실루엣·색 계열 기준",
-        "description": "기존 시트 0번 프레임을 색 7개로 단순화해 8배 확대한 그림입니다. 전체 실루엣, 장비 위치, 색 계열, 키만 따릅니다. 이 그림의 뭉친 얼룩 모양은 따라 하지 말고 아래 [디자인] 설명대로 면을 정리합니다."
-      },
-      {
-        "path": "attachments/style-clean-vanguard-walk-f0.png",
-        "label": "픽셀 스타일 기준 (다른 캐릭터)",
-        "description": "같은 게임의 선봉 돌격장 걷기 첫 프레임입니다. 캐릭터는 다르며 픽셀 밀도, 외곽선 굵기, 큰 면에 2~3단 명암만 쓰는 깔끔함의 기준으로만 씁니다."
+        "path": "attachments/orig-799-rubble-guard-walk-8x.png",
+        "label": "기존 시트 (원본 그대로)",
+        "description": "기존 799 시트 전체를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터의 디자인·장비·색·키·비율을 그대로 따릅니다. 이 시트의 잡점·얼룩·뭉개진 명암만 걷어 내고 같은 캐릭터를 깨끗한 픽셀로 다시 그립니다."
       }
     ],
     "prompt": "prompts/897-rubble-guard-walk-redraw.txt",
-    "status": "게임 연결 완료 · 빌드 확인",
-    "processing": {
-      "output": "processed/897-rubble-guard-walk-redraw.png",
-      "preview": "previews/897-rubble-guard-walk-redraw.gif",
-      "frame_size": [
-        48,
-        64
-      ],
-      "frames": 6,
-      "columns": 6,
-      "rows": 1,
-      "sheet_size": [
-        288,
-        64
-      ],
-      "status": "가공 완료",
-      "source": "sources/897-rubble-guard-walk-redraw.png"
-    }
+    "status": "미제작"
   },
   {
     "id": "898-gale-hunter-glide-redraw",
@@ -67002,30 +66914,13 @@
     "reason": "프레임 조사: 원본이 디더링 점과 뭉개진 명암 덩어리로 노이즈가 심해 실루엣과 장비가 게임 크기에서 읽히지 않습니다. 같은 디자인·팔레트·동작으로, 큰 면을 2~3단 명암으로 정리한 깨끗한 픽셀로 다시 그립니다.",
     "attachments": [
       {
-        "path": "attachments/audit-gale-hunter-glide-f0-8x.png",
-        "label": "질풍 사냥꾼 날갯짓 기준",
-        "description": "기존 192 시트 0번 프레임을 8배 확대한 그림입니다. 몸 구조·장비·색 계열·키의 기준으로만 쓰고, 점묘 노이즈와 뭉개진 명암은 따라 하지 마세요."
+        "path": "attachments/orig-192-elite-gale-hunter-sprite-animation-8x.png",
+        "label": "기존 시트 (원본 그대로)",
+        "description": "기존 192 시트 전체를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터의 디자인·장비·색·키·비율을 그대로 따릅니다. 이 시트의 잡점·얼룩·뭉개진 명암만 걷어 내고 같은 캐릭터를 깨끗한 픽셀로 다시 그립니다."
       }
     ],
     "prompt": "prompts/898-gale-hunter-glide-redraw.txt",
-    "status": "게임 연결 완료 · 빌드 확인",
-    "processing": {
-      "output": "processed/898-gale-hunter-glide-redraw.png",
-      "preview": "previews/898-gale-hunter-glide-redraw.gif",
-      "frame_size": [
-        48,
-        64
-      ],
-      "frames": 3,
-      "columns": 3,
-      "rows": 1,
-      "sheet_size": [
-        144,
-        64
-      ],
-      "status": "게임 연결 완료 · 빌드 확인",
-      "source": "sources/898-gale-hunter-glide-redraw.png"
-    }
+    "status": "미제작"
   },
   {
     "id": "899-plate-striker-idle-redraw",
@@ -67062,30 +66957,13 @@
     "reason": "프레임 조사: 원본이 디더링 점과 뭉개진 명암 덩어리로 노이즈가 심해 실루엣과 장비가 게임 크기에서 읽히지 않습니다. 같은 디자인·팔레트·동작으로, 큰 면을 2~3단 명암으로 정리한 깨끗한 픽셀로 다시 그립니다.",
     "attachments": [
       {
-        "path": "attachments/audit-plate-striker-idle-f0-8x.png",
-        "label": "판갑 강타병 기본 기준",
-        "description": "기존 194 시트 0번 프레임을 8배 확대한 그림입니다. 몸 구조·장비·색 계열·키의 기준으로만 쓰고, 점묘 노이즈와 뭉개진 명암은 따라 하지 마세요."
+        "path": "attachments/orig-194-elite-plate-striker-sprite-animation-8x.png",
+        "label": "기존 시트 (원본 그대로)",
+        "description": "기존 194 시트 전체를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터의 디자인·장비·색·키·비율을 그대로 따릅니다. 이 시트의 잡점·얼룩·뭉개진 명암만 걷어 내고 같은 캐릭터를 깨끗한 픽셀로 다시 그립니다."
       }
     ],
     "prompt": "prompts/899-plate-striker-idle-redraw.txt",
-    "status": "게임 연결 완료 · 빌드 확인",
-    "processing": {
-      "output": "processed/899-plate-striker-idle-redraw.png",
-      "preview": "previews/899-plate-striker-idle-redraw.gif",
-      "frame_size": [
-        48,
-        64
-      ],
-      "frames": 3,
-      "columns": 3,
-      "rows": 1,
-      "sheet_size": [
-        144,
-        64
-      ],
-      "status": "게임 연결 완료 · 빌드 확인",
-      "source": "sources/899-plate-striker-idle-redraw.png"
-    }
+    "status": "미제작"
   },
   {
     "id": "900-gate-marshal-idle-redraw",
@@ -67122,30 +67000,13 @@
     "reason": "프레임 조사: 원본이 디더링 점과 뭉개진 명암 덩어리로 노이즈가 심해 실루엣과 장비가 게임 크기에서 읽히지 않습니다. 같은 디자인·팔레트·동작으로, 큰 면을 2~3단 명암으로 정리한 깨끗한 픽셀로 다시 그립니다.",
     "attachments": [
       {
-        "path": "attachments/audit-gate-marshal-idle-f0-8x.png",
-        "label": "성문 원수 기본 기준",
-        "description": "기존 190 시트 0번 프레임을 8배 확대한 그림입니다. 몸 구조·장비·색 계열·키의 기준으로만 쓰고, 점묘 노이즈와 뭉개진 명암은 따라 하지 마세요."
+        "path": "attachments/orig-190-elite-gate-marshal-sprite-animation-8x.png",
+        "label": "기존 시트 (원본 그대로)",
+        "description": "기존 190 시트 전체를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터의 디자인·장비·색·키·비율을 그대로 따릅니다. 이 시트의 잡점·얼룩·뭉개진 명암만 걷어 내고 같은 캐릭터를 깨끗한 픽셀로 다시 그립니다."
       }
     ],
     "prompt": "prompts/900-gate-marshal-idle-redraw.txt",
-    "status": "게임 연결 완료 · 빌드 확인",
-    "processing": {
-      "output": "processed/900-gate-marshal-idle-redraw.png",
-      "preview": "previews/900-gate-marshal-idle-redraw.gif",
-      "frame_size": [
-        48,
-        64
-      ],
-      "frames": 3,
-      "columns": 3,
-      "rows": 1,
-      "sheet_size": [
-        144,
-        64
-      ],
-      "status": "게임 연결 완료 · 빌드 확인",
-      "source": "sources/900-gate-marshal-idle-redraw.png"
-    }
+    "status": "미제작"
   },
   {
     "id": "901-vanguard-walk",
@@ -67394,18 +67255,13 @@
     "reason": "애니메이션 점검(2026-12-11): 8프레임이 거의 같은 그림이라 다리가 움직이지 않고 몸이 미끄러지듯 보였습니다(연속 프레임 차이 0.08). 노이즈를 지운 단순화 실루엣과 깨끗한 스타일 기준을 첨부하고, 프레임마다 발·몸통 위치를 수치로 지정해 6프레임으로 요청합니다.",
     "attachments": [
       {
-        "path": "attachments/flat-duelist-walk-8x.png",
-        "label": "실루엣·색 계열 기준",
-        "description": "기존 시트 0번 프레임을 색 7개로 단순화해 8배 확대한 그림입니다. 전체 실루엣, 장비 위치, 색 계열, 키만 따릅니다. 이 그림의 뭉친 얼룩 모양은 따라 하지 말고 아래 [디자인] 설명대로 면을 정리합니다."
-      },
-      {
-        "path": "attachments/style-clean-vanguard-walk-f0.png",
-        "label": "픽셀 스타일 기준 (다른 캐릭터)",
-        "description": "같은 게임의 선봉 돌격장 걷기 첫 프레임입니다. 캐릭터는 다르며 픽셀 밀도, 외곽선 굵기, 큰 면에 2~3단 명암만 쓰는 깔끔함의 기준으로만 씁니다."
+        "path": "attachments/orig-724-duelist-walk-8f-8x.png",
+        "label": "기존 시트 (원본 그대로)",
+        "description": "기존 724 시트 전체를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터의 디자인·장비·색·키·비율을 그대로 따릅니다. 이 시트의 잡점·얼룩·뭉개진 명암만 걷어 내고 같은 캐릭터를 깨끗한 픽셀로 다시 그립니다."
       }
     ],
     "prompt": "prompts/904-duelist-walk-redraw.txt",
-    "status": "원본 수령"
+    "status": "미제작"
   },
   {
     "id": "905-gardener-walk-redraw",
@@ -67446,18 +67302,13 @@
     "reason": "애니메이션 점검(2026-12-11): 6프레임이 거의 같은 그림이라 걷는 동안 다리가 움직이지 않았습니다(연속 프레임 차이 0.13). 노이즈를 지운 단순화 실루엣과 깨끗한 스타일 기준을 첨부하고, 프레임마다 발·몸통 위치를 수치로 지정해 6프레임으로 요청합니다.",
     "attachments": [
       {
-        "path": "attachments/flat-gardener-walk-8x.png",
-        "label": "실루엣·색 계열 기준 (기존 그림)",
-        "description": "기존 시트 0번 프레임을 그대로 8배 확대한 그림입니다. 전체 실루엣, 장비·장식의 위치, 색 계열, 키만 따릅니다. 이 그림의 잔점이나 얼룩 질감은 따라 하지 말고 아래 [디자인] 설명대로 큰 면으로 정리합니다."
-      },
-      {
-        "path": "attachments/style-clean-vanguard-walk-f0.png",
-        "label": "픽셀 스타일 기준 (다른 캐릭터)",
-        "description": "같은 게임의 선봉 돌격장 걷기 첫 프레임입니다. 캐릭터는 다르며 픽셀 밀도, 외곽선 굵기, 큰 면에 2~3단 명암만 쓰는 깔끔함의 기준으로만 씁니다."
+        "path": "attachments/orig-771-gardener-walk-8x.png",
+        "label": "기존 시트 (원본 그대로)",
+        "description": "기존 771 시트 전체를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터의 디자인·장비·색·키·비율을 그대로 따릅니다. 이 시트의 잡점·얼룩·뭉개진 명암만 걷어 내고 같은 캐릭터를 깨끗한 픽셀로 다시 그립니다."
       }
     ],
     "prompt": "prompts/905-gardener-walk-redraw.txt",
-    "status": "원본 수령"
+    "status": "미제작"
   },
   {
     "id": "906-clock-judge-walk-redraw",
@@ -67498,18 +67349,13 @@
     "reason": "애니메이션 점검(2026-12-11): 6프레임의 차이가 거의 없어 큰 몸이 제자리에서 미끄러지듯 보였습니다(연속 프레임 차이 0.17). 노이즈를 지운 단순화 실루엣과 깨끗한 스타일 기준을 첨부하고, 프레임마다 발·몸통 위치를 수치로 지정해 6프레임으로 요청합니다.",
     "attachments": [
       {
-        "path": "attachments/flat-clock-judge-walk-8x.png",
-        "label": "실루엣·색 계열 기준",
-        "description": "기존 시트 0번 프레임을 색 7개로 단순화해 8배 확대한 그림입니다. 전체 실루엣, 장비 위치, 색 계열, 키만 따릅니다. 이 그림의 뭉친 얼룩 모양은 따라 하지 말고 아래 [디자인] 설명대로 면을 정리합니다."
-      },
-      {
-        "path": "attachments/style-clean-vanguard-walk-f0.png",
-        "label": "픽셀 스타일 기준 (다른 캐릭터)",
-        "description": "같은 게임의 선봉 돌격장 걷기 첫 프레임입니다. 캐릭터는 다르며 픽셀 밀도, 외곽선 굵기, 큰 면에 2~3단 명암만 쓰는 깔끔함의 기준으로만 씁니다."
+        "path": "attachments/orig-725-clock-judge-walk-8x.png",
+        "label": "기존 시트 (원본 그대로)",
+        "description": "기존 725 시트 전체를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터의 디자인·장비·색·키·비율을 그대로 따릅니다. 이 시트의 잡점·얼룩·뭉개진 명암만 걷어 내고 같은 캐릭터를 깨끗한 픽셀로 다시 그립니다."
       }
     ],
     "prompt": "prompts/906-clock-judge-walk-redraw.txt",
-    "status": "원본 수령"
+    "status": "미제작"
   },
   {
     "id": "907-echo-drummer-walk-redraw",
@@ -67550,18 +67396,13 @@
     "reason": "애니메이션 점검(2026-12-11): 팔만 조금 움직이고 발과 몸은 그대로여서 걷는 느낌이 없었습니다. 노이즈를 지운 단순화 실루엣과 깨끗한 스타일 기준을 첨부하고, 프레임마다 발·몸통 위치를 수치로 지정해 6프레임으로 요청합니다.",
     "attachments": [
       {
-        "path": "attachments/flat-echo-drummer-walk-8x.png",
-        "label": "실루엣·색 계열 기준 (기존 그림)",
-        "description": "기존 시트 0번 프레임을 그대로 8배 확대한 그림입니다. 전체 실루엣, 장비·장식의 위치, 색 계열, 키만 따릅니다. 이 그림의 잔점이나 얼룩 질감은 따라 하지 말고 아래 [디자인] 설명대로 큰 면으로 정리합니다."
-      },
-      {
-        "path": "attachments/style-clean-vanguard-walk-f0.png",
-        "label": "픽셀 스타일 기준 (다른 캐릭터)",
-        "description": "같은 게임의 선봉 돌격장 걷기 첫 프레임입니다. 캐릭터는 다르며 픽셀 밀도, 외곽선 굵기, 큰 면에 2~3단 명암만 쓰는 깔끔함의 기준으로만 씁니다."
+        "path": "attachments/orig-794-echo-drummer-walk-8x.png",
+        "label": "기존 시트 (원본 그대로)",
+        "description": "기존 794 시트 전체를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터의 디자인·장비·색·키·비율을 그대로 따릅니다. 이 시트의 잡점·얼룩·뭉개진 명암만 걷어 내고 같은 캐릭터를 깨끗한 픽셀로 다시 그립니다."
       }
     ],
     "prompt": "prompts/907-echo-drummer-walk-redraw.txt",
-    "status": "원본 수령"
+    "status": "미제작"
   },
   {
     "id": "908-valve-knight-walk-redraw",
@@ -67602,18 +67443,13 @@
     "reason": "애니메이션 점검(2026-12-11): 프레임마다 몸의 좌우 위치와 크기가 달라 걸을 때 몸이 흔들리며 튀었습니다. 노이즈를 지운 단순화 실루엣과 깨끗한 스타일 기준을 첨부하고, 프레임마다 발·몸통 위치를 수치로 지정해 6프레임으로 요청합니다.",
     "attachments": [
       {
-        "path": "attachments/flat-valve-knight-walk-8x.png",
-        "label": "실루엣·색 계열 기준",
-        "description": "기존 시트 0번 프레임을 색 7개로 단순화해 8배 확대한 그림입니다. 전체 실루엣, 장비 위치, 색 계열, 키만 따릅니다. 이 그림의 뭉친 얼룩 모양은 따라 하지 말고 아래 [디자인] 설명대로 면을 정리합니다."
-      },
-      {
-        "path": "attachments/style-clean-vanguard-walk-f0.png",
-        "label": "픽셀 스타일 기준 (다른 캐릭터)",
-        "description": "같은 게임의 선봉 돌격장 걷기 첫 프레임입니다. 캐릭터는 다르며 픽셀 밀도, 외곽선 굵기, 큰 면에 2~3단 명암만 쓰는 깔끔함의 기준으로만 씁니다."
+        "path": "attachments/orig-773-valve-knight-walk-8x.png",
+        "label": "기존 시트 (원본 그대로)",
+        "description": "기존 773 시트 전체를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터의 디자인·장비·색·키·비율을 그대로 따릅니다. 이 시트의 잡점·얼룩·뭉개진 명암만 걷어 내고 같은 캐릭터를 깨끗한 픽셀로 다시 그립니다."
       }
     ],
     "prompt": "prompts/908-valve-knight-walk-redraw.txt",
-    "status": "원본 수령"
+    "status": "미제작"
   },
   {
     "id": "909-sculptor-walk-redraw",
@@ -67654,18 +67490,13 @@
     "reason": "애니메이션 점검(2026-12-11): 거의 같은 2프레임만 번갈아 보여 걷는 동작이 거의 없었습니다. 노이즈를 지운 단순화 실루엣과 깨끗한 스타일 기준을 첨부하고, 프레임마다 발·몸통 위치를 수치로 지정해 6프레임으로 요청합니다.",
     "attachments": [
       {
-        "path": "attachments/flat-sculptor-walk-8x.png",
-        "label": "실루엣·색 계열 기준",
-        "description": "기존 시트 0번 프레임을 색 7개로 단순화해 8배 확대한 그림입니다. 전체 실루엣, 장비 위치, 색 계열, 키만 따릅니다. 이 그림의 뭉친 얼룩 모양은 따라 하지 말고 아래 [디자인] 설명대로 면을 정리합니다."
-      },
-      {
-        "path": "attachments/style-clean-vanguard-walk-f0.png",
-        "label": "픽셀 스타일 기준 (다른 캐릭터)",
-        "description": "같은 게임의 선봉 돌격장 걷기 첫 프레임입니다. 캐릭터는 다르며 픽셀 밀도, 외곽선 굵기, 큰 면에 2~3단 명암만 쓰는 깔끔함의 기준으로만 씁니다."
+        "path": "attachments/orig-620-sculptor-walk-8x.png",
+        "label": "기존 시트 (원본 그대로)",
+        "description": "기존 620 시트 전체를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터의 디자인·장비·색·키·비율을 그대로 따릅니다. 이 시트의 잡점·얼룩·뭉개진 명암만 걷어 내고 같은 캐릭터를 깨끗한 픽셀로 다시 그립니다."
       }
     ],
     "prompt": "prompts/909-sculptor-walk-redraw.txt",
-    "status": "원본 수령"
+    "status": "미제작"
   },
   {
     "id": "910-mortar-hermit-walk-redraw",
@@ -67706,18 +67537,13 @@
     "reason": "애니메이션 점검(2026-12-11): 거의 같은 2프레임만 번갈아 보여 다리가 움직이지 않았습니다. 형체를 알아볼 수 없던 기존 시트 대신 직접 그린 단순 기준 그림과 깨끗한 스타일 기준을 첨부하고, 프레임마다 발·몸통 위치를 수치로 지정해 6프레임으로 요청합니다.",
     "attachments": [
       {
-        "path": "attachments/flat-mortar-hermit-walk-8x.png",
-        "label": "배치·색 기준 (직접 그린 단순 그림)",
-        "description": "직접 그린 단순 기준 그림(8배 확대)입니다. 소라 껍데기·게 몸·포신의 배치, 크기 비율, 색 구분(분홍빛 흰 껍데기와 나선 줄, 붉은 갈색 게, 회색 포신)만 따릅니다. 모양을 더 다듬고 명암을 정리해도 되지만 세 부분의 색이 서로 섞이지 않게 합니다."
-      },
-      {
-        "path": "attachments/style-clean-vanguard-walk-f0.png",
-        "label": "픽셀 스타일 기준 (다른 캐릭터)",
-        "description": "같은 게임의 선봉 돌격장 걷기 첫 프레임입니다. 캐릭터는 다르며 픽셀 밀도, 외곽선 굵기, 큰 면에 2~3단 명암만 쓰는 깔끔함의 기준으로만 씁니다."
+        "path": "attachments/orig-614-mortar-hermit-walk-8x.png",
+        "label": "기존 시트 (원본 그대로)",
+        "description": "기존 614 시트 전체를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터의 디자인·장비·색·키·비율을 그대로 따릅니다. 이 시트의 잡점·얼룩·뭉개진 명암만 걷어 내고 같은 캐릭터를 깨끗한 픽셀로 다시 그립니다."
       }
     ],
     "prompt": "prompts/910-mortar-hermit-walk-redraw.txt",
-    "status": "원본 수령"
+    "status": "미제작"
   },
   {
     "id": "911-spore-shepherd-walk",
@@ -67758,17 +67584,12 @@
     "reason": "애니메이션 점검(2026-12-11): 걷기 전용 시트가 없어 서로 다르게 그려진 대기·준비·공격 3프레임을 번갈아 보여 걸을 때 그림이 바뀌듯 튀었고 점 노이즈도 많았습니다. 노이즈를 지운 단순화 실루엣과 깨끗한 스타일 기준을 첨부하고, 프레임마다 발·몸통 위치를 수치로 지정해 6프레임으로 요청합니다.",
     "attachments": [
       {
-        "path": "attachments/flat-spore-shepherd-walk-8x.png",
-        "label": "실루엣·색 계열 기준 (기존 그림)",
-        "description": "기존 시트 0번 프레임을 그대로 8배 확대한 그림입니다. 전체 실루엣, 장비·장식의 위치, 색 계열, 키만 따릅니다. 이 그림의 잔점이나 얼룩 질감은 따라 하지 말고 아래 [디자인] 설명대로 큰 면으로 정리합니다."
-      },
-      {
-        "path": "attachments/style-clean-vanguard-walk-f0.png",
-        "label": "픽셀 스타일 기준 (다른 캐릭터)",
-        "description": "같은 게임의 선봉 돌격장 걷기 첫 프레임입니다. 캐릭터는 다르며 픽셀 밀도, 외곽선 굵기, 큰 면에 2~3단 명암만 쓰는 깔끔함의 기준으로만 씁니다."
+        "path": "attachments/orig-189-elite-spore-shepherd-sprite-animation-8x.png",
+        "label": "기존 시트 (원본 그대로)",
+        "description": "기존 189 시트 전체를 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 캐릭터의 디자인·장비·색·키·비율을 그대로 따릅니다. 이 시트의 잡점·얼룩·뭉개진 명암만 걷어 내고 같은 캐릭터를 깨끗한 픽셀로 다시 그립니다."
       }
     ],
     "prompt": "prompts/911-spore-shepherd-walk.txt",
-    "status": "원본 수령"
+    "status": "미제작"
   }
 ]

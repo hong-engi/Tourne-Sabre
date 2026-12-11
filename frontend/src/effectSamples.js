@@ -28,14 +28,27 @@ function frostTrail(time,count){
       const travel=(born/12+row*37)%(distance*2);
       const x=Math.round(46+col*distance+Math.min(travel,distance*2-travel));
       const y=Math.round(124+(row-(rows-1)/2)*44+Math.sin(i*.43+lane)*12);
-      hazards.push({kind:'circle',style:'frost',vfx:'frost',x,y,r:TRAIL_RADIUS,armIn:-age,left:2600-age});
+      hazards.push({kind:'circle',style:'frost',vfx:'frost',trail:true,effect:'slow',x,y,r:TRAIL_RADIUS,armIn:-age,left:2600-age});
     }
   }
   return {hazards};
 }
 
+// 서리 달팽이 얼음길(띠)·냉기 원과 냉기 변종 자국을 한 화면에 놓아 같은 무늬인지 본다.
+function frostShapes(time){
+  const age=Math.min(time,1500),left=5000-age;
+  const base={style:'frost',effect:'slow',armIn:-age,left};
+  const hazards=[
+    {...base,kind:'line',x:18,y:58,angle:0,length:270,width:64},
+    {...base,kind:'circle',x:322,y:150,r:72,harmful:true},
+  ];
+  for(let i=0;i<7;i++)hazards.push({...base,kind:'circle',trail:true,x:40+i*34,y:180+Math.round(Math.sin(i*.9)*10),r:TRAIL_RADIUS,left:2600-i*120});
+  return {hazards};
+}
+
 export const EFFECT_SAMPLES=[
   {id:'frost-trail',group:'element',label:'냉기 경로',duration:5200,initial:2380,frame:frostTrail,detail:'냉기 경로 전체를 밝은 얼음색으로 한 번에 채웁니다.'},
+  {id:'frost-shapes',group:'element',label:'냉기 장판 모양',duration:5200,initial:1500,frame:frostShapes,detail:'서리 달팽이 얼음길·냉기 원과 냉기 변종 자국을 같은 무늬로 그립니다.'},
   {id:'ember',group:'skill',label:'잿불 꽃',duration:EMBER_DURATION,zoom:.43,frame:emberFrame,detail:'발동 직후의 불꽃과 바닥에 남는 불길을 비교합니다.'},
 ];
 
