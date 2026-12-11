@@ -25,8 +25,11 @@ export const DESCRIPTION_ICONS = [
 ];
 
 const ICON_BY_ID = Object.fromEntries(DESCRIPTION_ICONS.map(icon => [icon.id, icon]));
+// A value-less icon stands for a word in the sentence ('{crit}가 적중하면' = 치명타), not the stat it raises.
+const NOUN_LABEL = { crit: '치명타' };
+const nounLabel = icon => NOUN_LABEL[icon.id] || icon.label;
 
-const TOKEN_RE = /(\{detail=(?:[^{}]|\{text=[^}]*\})+\}|\(\{[a-zA-Z0-9_]+(?:=[^}]*)?\}\)|\{\([a-zA-Z0-9_]+(?:=[^)]*)?\)\}|\{[a-zA-Z0-9_]+(?:=[^}]*)?\})/g;
+const TOKEN_RE = /(\{detail=(?:[^{}]|\{[a-zA-Z0-9_]+(?:=[^{}]*)?\})+\}|\(\{[a-zA-Z0-9_]+(?:=[^}]*)?\}\)|\{\([a-zA-Z0-9_]+(?:=[^)]*)?\)\}|\{[a-zA-Z0-9_]+(?:=[^}]*)?\})/g;
 
 export const ICON_PATHS = {
   atk: { vb: '3 0 10 16', w: 10, h: 16, d: 'M7 1h2v1H7zM6 2h4v8H6zM3 10h10v2H3zM7 12h2v2H7zM6 14h4v1H6z' },
@@ -151,10 +154,12 @@ export function plainDescription(text) {
     if (!parsed) return full;
     if (parsed.detail) return parsed.detail;
     if (parsed.textOnly) return parsed.parens ? `(${parsed.val})` : parsed.val;
-    const hasCooldownLabel = parsed.icon.id === 'cd' &&
-      source.slice(0, offset).endsWith('재사용 대기시간이 ');
-    let core = parsed.icon.label;
-    if (parsed.val) core = hasCooldownLabel ? parsed.val : `${core} ${parsed.val}`;
+    // '검 피해가 {sword=+15%}', '{sword=2배} 피해' already name the stat, so the plain text keeps only the value.
+    const word = parsed.icon.label.split(' ').pop();
+    const named = new RegExp(`${word}[이가] $`).test(source.slice(0, offset)) ||
+      source.slice(offset + full.length).startsWith(` ${word}`);
+    let core = parsed.val ? parsed.icon.label : nounLabel(parsed.icon);
+    if (parsed.val) core = named ? parsed.val : `${core} ${parsed.val}`;
     return parsed.parens ? `(${core})` : core;
   });
 }
@@ -220,8 +225,10 @@ export function installDescTip() {
         if (parsed?.textOnly) {
           const strong = document.createElement('strong');
           strong.className = 'desc-text-bold';
-          strong.textContent = parsed.val;
+          strong.textContent = stripQuotes(parsed.val);
           body.appendChild(strong);
+        } else if (parsed) {
+          body.append(stripQuotes(plainDescription(part)));
         } else {
           body.append(stripQuotes(part));
         }
@@ -342,7 +349,7 @@ function renderDescriptionLine(text, interactiveDetails) {
     if (parsed.textOnly) {
       return (
         <span key={idx} className="desc-text-bold">
-          {parsed.parens ? `(${parsed.val})` : parsed.val}
+          {renderQuoted(parsed.parens ? `(${parsed.val})` : parsed.val, idx)}
         </span>
       );
     }
@@ -384,8 +391,8 @@ function renderDescriptionLine(text, interactiveDetails) {
         className={`desc-icon desc-stat-${icon.id}`}
         style={statColorStyle(icon.id)}
         role="img"
-        aria-label={icon.label}
-        data-tip={icon.label}
+        aria-label={nounLabel(icon)}
+        data-tip={nounLabel(icon)}
       >
         <DescIcon id={icon.id} />
       </span>

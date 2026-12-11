@@ -12,6 +12,7 @@
 - [GEMINI_PROMPT.md](GEMINI_PROMPT.md): how to hand almost any work to Gemini web, including writing code from short snippets (what to include with snippets, 10-file attachment limit, `===== FILE:` bundles, prompt structure, output formats, checking answers). **The user wants as much work as possible offloaded to Gemini, coding included; read it before preparing any Gemini prompt or attachments, and when a task could be done that way, suggest it.**
 - [SYNERGY_REVIEW.md](SYNERGY_REVIEW.md): 스킬·증강 시너지 점검 및 개편 설계 보고 규칙(스킬 1개씩 분리, 전체 증강 표 + 효과 설명 선행, 선 설계 보고 후 구현). **스킬/증강 시너지를 설명·검토·설계할 때 먼저 읽고 따른다.**
 - [DESCRIPTION_STYLE.md](DESCRIPTION_STYLE.md): 스킬·주문·증강 툴팁 설명 문구 작성 규칙(문체·수치 표기·생략 기준). 설명을 쓰거나 고칠 때 따른다.
+- [DESCRIPTION_AUDIT.md](DESCRIPTION_AUDIT.md): 2026-12-11 설명·툴팁 전수 점검 결과(고친 것, 결정 필요 항목). 항목별 표는 DESCRIPTION_AUDIT_ENTRIES.md, 재실행은 `node tools/desc-audit/audit.js --impl`.
 - [AUGMENT_RULES.md](AUGMENT_RULES.md): 증강 제작·개편 주의사항(좁은 대상·드문 조건·등장 조건 누락·강제 조작·하위 호환·연쇄·미구현·폐기 방법, 등록 체크리스트). **증강을 새로 만들거나 고치기 전에 읽고 따른다.**
 - [SUBAGENTS.md](SUBAGENTS.md): Claude Code·Codex별 서브에이전트 역할·모델 지정 및 파일 소유권 규칙.
 
