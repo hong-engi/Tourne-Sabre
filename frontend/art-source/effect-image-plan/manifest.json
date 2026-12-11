@@ -29449,7 +29449,7 @@
       512,
       1536
     ],
-    "status": "게임 연결 완료 · 빌드 확인",
+    "status": "859-pendulum-axe-burning으로 교체",
     "id": "355-pendulum-axe",
     "name": "진자 처형인 · 휘두르는 도끼",
     "asset_type": "weapon",
@@ -29504,7 +29504,7 @@
       "asset": "frontend/src/assets/pixel/weapons/355-pendulum-axe.png",
       "renderer": "frontend/src/mapdraw.js · frontend/src/enemyWeaponArt.js",
       "trigger": "진자 파수병의 240° 도끼 휘두르기",
-      "connected": true
+      "connected": false
     }
   },
   {
@@ -55451,7 +55451,7 @@
       "key": "clockJudgeWalk",
       "asset": "frontend/src/assets/pixel/enemies/725-clock-judge-walk.png",
       "renderer": "frontend/src/drawEnemies.js",
-      "trigger": "이동 중. 멈추면 3번 프레임",
+      "trigger": "위아래로 이동 중. 멈추면 3번 프레임",
       "connected": true
     }
   },
@@ -57511,7 +57511,7 @@
       }
     ],
     "prompt": "prompts/751-gatekeeper-mace-slam.txt",
-    "status": "게임 연결 완료 · 빌드 확인",
+    "status": "가공 완료 · 검수 보류",
     "processing": {
       "output": "processed/751-gatekeeper-mace-slam.png",
       "preview": "previews/751-gatekeeper-mace-slam.gif",
@@ -57526,9 +57526,10 @@
         360,
         64
       ],
-      "status": "게임 연결 완료 · 빌드 확인",
+      "status": "가공 완료 · 검수 보류",
       "source": "sources/751-gatekeeper-mace-slam.png"
-    }
+    },
+    "audit_note": "f5 복귀 프레임 스케일 15~20% 튐"
   },
   {
     "id": "752-gatekeeper-shield-rush",
@@ -57581,7 +57582,7 @@
       }
     ],
     "prompt": "prompts/752-gatekeeper-shield-rush.txt",
-    "status": "게임 연결 완료 · 빌드 확인",
+    "status": "가공 완료 · 검수 보류",
     "processing": {
       "output": "processed/752-gatekeeper-shield-rush.png",
       "preview": "previews/752-gatekeeper-shield-rush.gif",
@@ -57596,9 +57597,10 @@
         240,
         64
       ],
-      "status": "게임 연결 완료 · 빌드 확인",
+      "status": "가공 완료 · 검수 보류",
       "source": "sources/752-gatekeeper-shield-rush.png"
-    }
+    },
+    "audit_note": "f3 스케일 튐 및 방패 측면 고정"
   },
   {
     "id": "753-gatekeeper-b-mace-slam",
@@ -57653,7 +57655,7 @@
       }
     ],
     "prompt": "prompts/753-gatekeeper-b-mace-slam.txt",
-    "status": "게임 연결 완료 · 빌드 확인",
+    "status": "가공 완료 · 검수 보류",
     "processing": {
       "output": "processed/753-gatekeeper-b-mace-slam.png",
       "preview": "previews/753-gatekeeper-b-mace-slam.gif",
@@ -57668,9 +57670,10 @@
         360,
         64
       ],
-      "status": "게임 연결 완료 · 빌드 확인",
+      "status": "가공 완료 · 검수 보류",
       "source": "sources/753-gatekeeper-b-mace-slam.png"
-    }
+    },
+    "audit_note": "f5 복귀 프레임 스케일 15~20% 튐"
   },
   {
     "id": "754-gatekeeper-b-shield-rush",
@@ -57723,7 +57726,7 @@
       }
     ],
     "prompt": "prompts/754-gatekeeper-b-shield-rush.txt",
-    "status": "게임 연결 완료 · 빌드 확인",
+    "status": "가공 완료 · 검수 보류",
     "processing": {
       "output": "processed/754-gatekeeper-b-shield-rush.png",
       "preview": "previews/754-gatekeeper-b-shield-rush.gif",
@@ -57738,9 +57741,10 @@
         240,
         64
       ],
-      "status": "게임 연결 완료 · 빌드 확인",
+      "status": "가공 완료 · 검수 보류",
       "source": "sources/754-gatekeeper-b-shield-rush.png"
-    }
+    },
+    "audit_note": "f3 스케일 튐 및 방패 측면 고정"
   },
   {
     "id": "755-maestro-conduct",
@@ -57795,7 +57799,7 @@
       }
     ],
     "prompt": "prompts/755-maestro-conduct.txt",
-    "status": "게임 연결 완료 · 빌드 확인",
+    "status": "가공 완료 · 검수 보류",
     "processing": {
       "output": "processed/755-maestro-conduct.png",
       "preview": "previews/755-maestro-conduct.gif",
@@ -57810,9 +57814,10 @@
         432,
         104
       ],
-      "status": "게임 연결 완료 · 빌드 확인",
+      "status": "가공 완료 · 검수 보류",
       "source": "sources/755-maestro-conduct.png"
-    }
+    },
+    "audit_note": "f2~f3 지휘봉 반대 손 순간이동"
   },
   {
     "id": "756-maestro-encore",
@@ -58081,7 +58086,7 @@
       }
     ],
     "prompt": "prompts/759-stormray-dive-slam.txt",
-    "status": "게임 연결 완료 · 빌드 확인",
+    "status": "가공 완료 · 검수 보류",
     "processing": {
       "output": "processed/759-stormray-dive-slam.png",
       "preview": "previews/759-stormray-dive-slam.gif",
@@ -58096,9 +58101,10 @@
         624,
         96
       ],
-      "status": "게임 연결 완료 · 빌드 확인",
+      "status": "가공 완료 · 검수 보류",
       "source": "sources/759-stormray-dive-slam.png"
-    }
+    },
+    "audit_note": "f4->f5 180도 급반전 튐"
   },
   {
     "id": "760-crab-claw-sweep",
@@ -58225,7 +58231,7 @@
       }
     ],
     "prompt": "prompts/761-crab-charge-slam.txt",
-    "status": "게임 연결 완료 · 빌드 확인",
+    "status": "가공 완료 · 검수 보류",
     "processing": {
       "output": "processed/761-crab-charge-slam.png",
       "preview": "previews/761-crab-charge-slam.gif",
@@ -58240,9 +58246,10 @@
         576,
         104
       ],
-      "status": "게임 연결 완료 · 빌드 확인",
+      "status": "가공 완료 · 검수 보류",
       "source": "sources/761-crab-charge-slam.png"
-    }
+    },
+    "audit_note": "f5 양집게 머리 위로 들고 종료"
   },
   {
     "id": "762-crab-shell-suture",
@@ -58367,7 +58374,7 @@
       }
     ],
     "prompt": "prompts/763-centipede-plate-slam.txt",
-    "status": "게임 연결 완료 · 빌드 확인",
+    "status": "가공 완료 · 검수 보류",
     "processing": {
       "output": "processed/763-centipede-plate-slam.png",
       "preview": "previews/763-centipede-plate-slam.gif",
@@ -58382,9 +58389,10 @@
         504,
         104
       ],
-      "status": "게임 연결 완료 · 빌드 확인",
+      "status": "가공 완료 · 검수 보류",
       "source": "sources/763-centipede-plate-slam.png"
-    }
+    },
+    "audit_note": "f2·f4 수직 지네가 작은 둥근 공으로 붕괴"
   },
   {
     "id": "764-centipede-glass-spit",
@@ -60809,7 +60817,7 @@
       }
     ],
     "prompt": "prompts/797-wind-caller-walk.txt",
-    "status": "게임 연결 완료 · 빌드 확인",
+    "status": "가공 완료 · 검수 보류",
     "processing": {
       "output": "processed/797-wind-caller-walk.png",
       "preview": "previews/797-wind-caller-walk.gif",
@@ -60824,9 +60832,10 @@
         288,
         64
       ],
-      "status": "게임 연결 완료 · 빌드 확인",
+      "status": "가공 완료 · 검수 보류",
       "source": "sources/797-wind-caller-walk.png"
-    }
+    },
+    "audit_note": "f1만 양손 뚝 떨어져 루프 깜빡임"
   },
   {
     "id": "798-wind-caller-vortex-burst",
@@ -60881,7 +60890,7 @@
       }
     ],
     "prompt": "prompts/798-wind-caller-vortex-burst.txt",
-    "status": "게임 연결 완료 · 빌드 확인",
+    "status": "가공 완료 · 검수 보류",
     "processing": {
       "output": "processed/798-wind-caller-vortex-burst.png",
       "preview": "previews/798-wind-caller-vortex-burst.gif",
@@ -60896,9 +60905,10 @@
         288,
         64
       ],
-      "status": "게임 연결 완료 · 빌드 확인",
+      "status": "가공 완료 · 검수 보류",
       "source": "sources/798-wind-caller-vortex-burst.png"
-    }
+    },
+    "audit_note": "f2~f5 폭발 없이 기본 자세 4장 반복"
   },
   {
     "id": "799-rubble-guard-walk",
@@ -62336,7 +62346,7 @@
       }
     ],
     "prompt": "prompts/818-sabre-blade-vibrate.txt",
-    "status": "게임 연결 완료 · 빌드 확인",
+    "status": "가공 완료 · 검수 보류",
     "processing": {
       "output": "processed/818-sabre-blade-vibrate.png",
       "preview": "previews/818-sabre-blade-vibrate.gif",
@@ -62351,9 +62361,10 @@
         128,
         42
       ],
-      "status": "게임 연결 완료 · 빌드 확인",
+      "status": "가공 완료 · 검수 보류",
       "source": "sources/818-sabre-blade-vibrate.png"
-    }
+    },
+    "audit_note": "f0 칼날 끊김·f1 칼날 붕괴"
   },
   {
     "id": "819-marshal-gate-slam",
@@ -62550,7 +62561,7 @@
       }
     ],
     "prompt": "prompts/821-spinner-orbit-slash.txt",
-    "status": "게임 연결 완료 · 빌드 확인",
+    "status": "가공 완료 · 검수 보류",
     "processing": {
       "output": "processed/821-spinner-orbit-slash.png",
       "preview": "previews/821-spinner-orbit-slash.gif",
@@ -62565,9 +62576,10 @@
         240,
         48
       ],
-      "status": "게임 연결 완료 · 빌드 확인",
+      "status": "가공 완료 · 검수 보류",
       "source": "sources/821-spinner-orbit-slash.png"
-    }
+    },
+    "audit_note": "제자리 상체 좌우 번갈아 흔듦 (기존 136 걷기 유지)"
   },
   {
     "id": "822-charger-charge-dash",
@@ -62694,7 +62706,7 @@
       }
     ],
     "prompt": "prompts/823-stalker-sprint-lunge.txt",
-    "status": "게임 연결 완료 · 빌드 확인",
+    "status": "가공 완료 · 검수 보류",
     "processing": {
       "output": "processed/823-stalker-sprint-lunge.png",
       "preview": "previews/823-stalker-sprint-lunge.gif",
@@ -62709,9 +62721,10 @@
         432,
         68
       ],
-      "status": "게임 연결 완료 · 빌드 확인",
+      "status": "가공 완료 · 검수 보류",
       "source": "sources/823-stalker-sprint-lunge.png"
-    }
+    },
+    "audit_note": "6프레임 중 4프레임 중립 복사본 팝핑 (기존 135 걷기 유지)"
   },
   {
     "id": "824-bomber-fuse-swell",
@@ -63698,7 +63711,7 @@
       }
     ],
     "prompt": "prompts/837-shellback-shell-ram.txt",
-    "status": "게임 연결 완료 · 빌드 확인",
+    "status": "가공 완료 · 검수 보류",
     "processing": {
       "output": "processed/837-shellback-shell-ram.png",
       "preview": "previews/837-shellback-shell-ram.gif",
@@ -63713,9 +63726,10 @@
         312,
         52
       ],
-      "status": "게임 연결 완료 · 빌드 확인",
+      "status": "가공 완료 · 검수 보류",
       "source": "sources/837-shellback-shell-ram.png"
-    }
+    },
+    "audit_note": "f2~f4 돌진 구간에서 다리·턱 이미 펴짐"
   },
   {
     "id": "838-banner-rally-wave",
@@ -63770,7 +63784,7 @@
       }
     ],
     "prompt": "prompts/838-banner-rally-wave.txt",
-    "status": "게임 연결 완료 · 빌드 확인",
+    "status": "가공 완료 · 검수 보류",
     "processing": {
       "output": "processed/838-banner-rally-wave.png",
       "preview": "previews/838-banner-rally-wave.gif",
@@ -63785,9 +63799,10 @@
         312,
         72
       ],
-      "status": "게임 연결 완료 · 빌드 확인",
+      "status": "가공 완료 · 검수 보류",
       "source": "sources/838-banner-rally-wave.png"
-    }
+    },
+    "audit_note": "f1 우측 허공 창촉 파편 아티팩트"
   },
   {
     "id": "839-bell-ring-shockwave",
@@ -63914,7 +63929,7 @@
       }
     ],
     "prompt": "prompts/840-masker-mask-cast.txt",
-    "status": "게임 연결 완료 · 빌드 확인",
+    "status": "가공 완료 · 검수 보류",
     "processing": {
       "output": "processed/840-masker-mask-cast.png",
       "preview": "previews/840-masker-mask-cast.gif",
@@ -63929,9 +63944,10 @@
         240,
         56
       ],
-      "status": "게임 연결 완료 · 빌드 확인",
+      "status": "가공 완료 · 검수 보류",
       "source": "sources/840-masker-mask-cast.png"
-    }
+    },
+    "audit_note": "단검 소실·반대 손 순간이동 및 좌향"
   },
   {
     "id": "841-herald-horn-call",
@@ -64130,7 +64146,7 @@
       }
     ],
     "prompt": "prompts/843-flea-double-leap.txt",
-    "status": "게임 연결 완료 · 빌드 확인",
+    "status": "가공 완료 · 검수 보류",
     "processing": {
       "output": "processed/843-flea-double-leap.png",
       "preview": "previews/843-flea-double-leap.gif",
@@ -64145,9 +64161,10 @@
         360,
         72
       ],
-      "status": "게임 연결 완료 · 빌드 확인",
+      "status": "가공 완료 · 검수 보류",
       "source": "sources/843-flea-double-leap.png"
-    }
+    },
+    "audit_note": "f1·f4 좌우 반전 혼재"
   },
   {
     "id": "844-hound-bleed-bite",
@@ -64490,7 +64507,7 @@
       }
     ],
     "prompt": "prompts/848-leech-orbit-lunge.txt",
-    "status": "게임 연결 완료 · 빌드 확인",
+    "status": "가공 완료 · 검수 보류",
     "processing": {
       "output": "processed/848-leech-orbit-lunge.png",
       "preview": "previews/848-leech-orbit-lunge.gif",
@@ -64505,9 +64522,10 @@
         192,
         56
       ],
-      "status": "게임 연결 완료 · 빌드 확인",
+      "status": "가공 완료 · 검수 보류",
       "source": "sources/848-leech-orbit-lunge.png"
-    }
+    },
+    "audit_note": "f0·f5와 f1~f4 머리/꼬리 방향 역전"
   },
   {
     "id": "849-chick-dive-swoop",
@@ -65034,7 +65052,7 @@
       }
     ],
     "prompt": "prompts/856-vanguard-body.txt",
-    "status": "게임 연결 완료 · 빌드 확인",
+    "status": "가공 완료 · 검수 보류",
     "processing": {
       "output": "processed/856-vanguard-body.png",
       "preview": "previews/856-vanguard-body.gif",
@@ -65049,9 +65067,10 @@
         48,
         64
       ],
-      "status": "게임 연결 완료 · 빌드 확인",
+      "status": "가공 완료 · 검수 보류",
       "source": "sources/856-vanguard-body.png"
-    }
+    },
+    "audit_note": "상향 아닌 정면 하향 + 철갑 충각 방패 누락"
   },
   {
     "id": "857-elite-helmet-badge",
@@ -65109,6 +65128,939 @@
       ],
       "status": "게임 연결 완료 · 빌드 확인",
       "source": "sources/857-elite-helmet-badge.png"
+    }
+  },
+  {
+    "id": "858-clock-judge-walk-side",
+    "name": "시계탑 대심판관 · 옆모습 무거운 걸음",
+    "asset_type": "body",
+    "priority": "B",
+    "frame_size": [
+      80,
+      80
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 1560,
+    "sheet_size": [
+      240,
+      160
+    ],
+    "source_request_size": [
+      1440,
+      960
+    ],
+    "source_scale": 6,
+    "sources": [
+      "frontend/src/enemySheetArt.js (clockJudge)",
+      "frontend/src/enemyMotion.js",
+      "backend/src/game/bestiary.js (clockJudge)"
+    ],
+    "reference_subjects": [
+      {
+        "path": "enemies/725-clock-judge-walk.png",
+        "label": "시계탑 대심판관 · 기존 정면 걷기",
+        "role": "caster"
+      },
+      {
+        "path": "enemies/726-clock-judge-thrust.png",
+        "label": "시계탑 대심판관 · 3/4 우측 자세",
+        "role": "caster"
+      }
+    ],
+    "reference_context": "시계탑 대심판관 기존 정면 기준 1장과 3/4 우측 자세 1장을 낱장으로 첨부합니다. 투구·시계 고리 장식·푸른 강철 판금·금색 분침 대검의 외형과 팔레트를 유지하고, 오른쪽을 향한 3/4 옆모습의 묵직한 6프레임 걷기 루프를 그립니다.",
+    "reason": "기존 725-clock-judge-walk는 정면 걷기여서 걸음 폭이 좁고 잔잔해 보입니다. 오른쪽을 향한 3/4 옆모습으로 크고 묵직하게 한 걸음씩 내딛는 6프레임 걷기 루프를 새로 제작해 좌우 반전(sideways: true)으로 이동 모션을 뚜렷하게 표현합니다.",
+    "frames_description": [
+      "왼발 전진. 왼다리를 오른쪽 앞쪽으로 크게 뻗어 내딛고 오른다리는 뒤로 밀어 보폭이 넓게 벌어짐. 상체가 살짝 앞으로 기울고 대검을 쥔 오른팔이 뒤쪽으로 묵직하게 당겨짐.",
+      "왼발 착지. 앞쪽 왼발이 바닥을 강하게 딛고 무릎이 살짝 굽혀지며 몸 전체가 1~2px 내려감. 뒷쪽 오른발 뒤꿈치가 들리며 대검이 무겁게 아래로 출렁임.",
+      "왼발 통과. 왼다리가 곧게 펴져 체중을 받치며 몸이 가장 높아지고, 오른다리가 무릎을 굽혀 왼다리 옆을 지나 앞으로 넘어옴. 대검은 몸 옆에서 수평에 가깝게 안정됨.",
+      "오른발 전진. 오른다리를 오른쪽 앞쪽으로 크게 뻗어 내딛고 왼다리는 뒤로 길게 뻗어 보폭이 넓게 벌어짐. 대검을 쥔 오른팔이 앞쪽으로 살짝 따라 나오고 빈 왼팔은 뒤로 젖혀짐.",
+      "오른발 착지. 앞쪽 오른발이 바닥을 강하게 딛고 무릎이 살짝 굽혀지며 몸 전체가 1~2px 내려감. 뒷쪽 왼발 뒤꿈치가 들리며 대검 끝이 무겁게 1~2px 흔들림.",
+      "오른발 통과. 오른다리가 곧게 펴져 체중을 받치며 몸이 가장 높아지고, 왼다리가 무릎을 굽혀 오른다리 옆을 지나 앞으로 넘어오며 1번으로 자연스럽게 이어짐."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/clock-judge-front-stand.png",
+        "label": "시계탑 대심판관 정면 기준",
+        "description": "시계탑 대심판관의 정면 선 자세입니다. 황금 시계 고리 장식·푸른 강철 판금 갑옷·금색 분침 대검의 모양·색 팔레트·선 자세 키(약 58px)의 기준으로 씁니다. 정면 구도는 복사하지 않고 오른쪽을 향한 3/4 옆모습으로 돌려 그립니다."
+      },
+      {
+        "path": "attachments/clock-judge-side-pose.png",
+        "label": "시계탑 대심판관 3/4 우측 자세",
+        "description": "시계탑 대심판관이 오른쪽을 향해 몸을 돌린 3/4 측면 자세입니다. 오른쪽을 바라보는 투구 바이저·어깨 견갑·갑옷 측면 실루엣과 대검의 비례를 참고하되, 찌르기 준비 자세는 복사하지 않고 서서 걷는 자세로 그립니다."
+      }
+    ],
+    "prompt": "prompts/858-clock-judge-walk-side.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/858-clock-judge-walk-side.png",
+      "preview": "previews/858-clock-judge-walk-side.gif",
+      "frame_size": [
+        80,
+        80
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        480,
+        80
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/858-clock-judge-walk-side.png"
+    },
+    "runtime": {
+      "key": "clockJudgeWalkSide",
+      "asset": "frontend/src/assets/pixel/enemies/858-clock-judge-walk-side.png",
+      "renderer": "frontend/src/drawEnemies.js",
+      "trigger": "옆으로 이동 중. 이동 방향으로 좌우 반전",
+      "connected": true
+    }
+  },
+  {
+    "id": "859-pendulum-axe-burning",
+    "name": "진자 파수병 · 불타는 도끼",
+    "asset_type": "weapon",
+    "priority": "A",
+    "frame_size": [
+      48,
+      112
+    ],
+    "frames": 4,
+    "columns": 4,
+    "rows": 1,
+    "mode": "loop",
+    "duration_ms": 400,
+    "sheet_size": [
+      192,
+      112
+    ],
+    "source_request_size": [
+      1536,
+      896
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/enemyWeaponArt.js · pendulum",
+      "frontend/src/drawHazards.js · drawPendulumAxe",
+      "backend/src/game/bestiary.js · pendulum"
+    ],
+    "reference_subjects": [
+      {
+        "path": "weapons/355-pendulum-axe.png",
+        "label": "진자 파수병의 현재 도끼",
+        "role": "style"
+      },
+      {
+        "path": "effects/720-pendulum-scar.png",
+        "label": "도끼가 남기는 칼자국",
+        "role": "style"
+      }
+    ],
+    "reference_context": "현재 도끼 1장과 칼자국 2장(타는 중·막 베인 순간)을 낱장으로 첨부합니다. 도끼의 모양과 위치는 유지하고 칼자국의 색과 재질로 불타는 날을 그립니다.",
+    "reason": "사용자 요청(2026-12-11): 진자 파수병의 도끼를 720-pendulum-scar 칼자국을 레퍼런스로 한 불타는 도끼 애니메이션으로 바꿉니다. 기존 355-pendulum-axe는 정지 1프레임의 회색 강철 도끼여서 불타는 칼자국과 이어져 보이지 않고, 불꽃의 형상 변화는 회전이나 색 변화로 대신할 수 없어 새로 그립니다.",
+    "frames_description": [
+      "불꽃 낮음. 날 끝을 따라 흰 금빛 심이 빛나고, 날 위쪽과 바깥쪽에 짧은 불꽃 혀 세 갈래가 붙어 있음.",
+      "불꽃 오름. 가운데 불꽃 혀가 위로 길어지고 날 안쪽의 주황색 잔불이 날 끝 쪽으로 옮겨 감.",
+      "불꽃 최고. 불꽃이 가장 크게 타올라 끝이 두 갈래로 갈라지고 작은 불티 두세 개가 위로 떨어져 나감.",
+      "불꽃 가라앉음. 긴 혀가 끊겨 짧아지고 아래쪽에서 새 혀가 돋아 1번으로 자연스럽게 이어짐."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/pendulum-axe-cell-8x.png",
+        "label": "현재 도끼와 셀 배치",
+        "description": "게임에서 쓰는 진자 파수병의 도끼를 최종 셀 48×112px에 놓고 8배로 확대한 그림입니다. 도끼의 모양·크기·각도·셀 안 위치의 기준으로 씁니다. 회색 강철 날은 달아오른 날로 바꿉니다."
+      },
+      {
+        "path": "attachments/pendulum-scar-ember-4x.png",
+        "label": "칼자국 · 타는 중",
+        "description": "이 도끼가 바닥에 남기는 칼자국입니다. 검게 그을린 가장자리, 주황색 잔불, 금빛 심으로 이어지는 색과 재질을 도끼날과 불꽃에 그대로 씁니다. 호 모양과 깨진 돌은 복사하지 않습니다."
+      },
+      {
+        "path": "attachments/pendulum-scar-fresh-4x.png",
+        "label": "칼자국 · 막 베인 순간",
+        "description": "같은 칼자국이 막 생긴 순간입니다. 날 끝 가장 뜨거운 부분의 흰 금빛만 참고합니다. 호 모양은 복사하지 않습니다."
+      }
+    ],
+    "prompt": "prompts/859-pendulum-axe-burning.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "integration_notes": [
+      "355-pendulum-axe(32×96, 정지)를 대체합니다.",
+      "자루 중심 x=20.5, 날 끝 y=24.5를 기준으로 날 끝을 공격 반경에 맞춥니다. 불꽃은 피해 판정에 넣지 않습니다.",
+      "4프레임을 100ms씩 반복하고, 움직임 줄이기에서는 1번 프레임만 씁니다."
+    ],
+    "processing": {
+      "output": "processed/859-pendulum-axe-burning.png",
+      "preview": "previews/859-pendulum-axe-burning.gif",
+      "frame_size": [
+        48,
+        112
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        192,
+        112
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/859-pendulum-axe-burning.png"
+    },
+    "runtime": {
+      "key": "pendulum",
+      "asset": "frontend/src/assets/pixel/weapons/859-pendulum-axe-burning.png",
+      "renderer": "frontend/src/drawHazards.js · drawPendulumAxe, frontend/src/drawEnemies.js · drawPendulumHeldAxe",
+      "trigger": "진자 파수병의 240° 도끼 휘두르기, 대기·걷기·회복 중 손에 든 도끼",
+      "connected": true
+    }
+  },
+  {
+    "id": "860-galewing-wind-gust",
+    "name": "돌풍날개 · 바람 돌풍",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      64
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 480,
+    "sheet_size": [
+      288,
+      128
+    ],
+    "source_request_size": [
+      1152,
+      512
+    ],
+    "source_scale": 4,
+    "sources": [
+      "backend/src/game/bestiary.js · galewing",
+      "frontend/src/drawHazards.js · galewing",
+      "ENEMY_NOTES.json · galewing"
+    ],
+    "reason": "돌풍날개(galewing)의 바람·돌풍 공격에 전용 픽셀 이펙트 시트가 없어 새로 제작합니다. 돌풍날개 본체·비행 프레임의 청록·연하늘 톤에 맞춘 6프레임 루프 바람 돌풍 시트입니다.",
+    "frames_description": [
+      "돌풍 발현. 왼쪽에서 짧은 청록·흰빛 바람 띠 두 줄기가 모여 오른쪽으로 뻗기 시작하고, 작은 소용돌이 조각이 생김.",
+      "돌풍 가속. 주 바람 띠가 셀 중앙까지 길어지며 상하로 보조 기류가 갈라지고, 작은 바람 파편이 앞쪽으로 튀어나감.",
+      "돌풍 최고조. 세 갈래의 굵고 날카로운 바람 띠가 오른쪽 끝 가까이까지 시원하게 뻗고, 중앙에 작은 회전 소용돌이 고리가 선명하게 감김.",
+      "돌풍 확산. 앞쪽 바람 끝이 휘어지며 갈라지고, 뒤쪽에서 새 바람 띠가 밀고 들어와 끊김 없는 흐름을 유지함.",
+      "돌풍 유지·후류. 큰 소용돌이가 오른쪽으로 밀려나며 가늘어지고, 왼쪽 발생원에서 다음 주기의 바람 심이 밝아짐.",
+      "돌풍 순환. 오른쪽 끝의 잔여 기류가 작은 공기 점으로 흩어지고, 왼쪽의 새 바람 띠가 1번 프레임 위치로 자연스럽게 이어짐."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/galewing-body.png",
+        "label": "돌풍날개 본체",
+        "description": "게임에서 쓰는 돌풍날개(211-galewing) 정지 스프라이트를 8배로 확대한 그림입니다. 청록·연하늘·흰빛 날개 색감과 탑다운 픽셀 밀도·질감의 기준으로 씁니다. 돌풍날개 본체는 이펙트에 그리지 않습니다."
+      },
+      {
+        "path": "attachments/galewing-fly-f1-8x.png",
+        "label": "돌풍날개 비행 첫 프레임",
+        "description": "돌풍날개 비행 애니메이션(812-galewing-fly-loop)의 첫 프레임을 같은 8배로 확대한 그림입니다. 날갯짓 시 어울리는 가볍고 날카로운 바람 톤과 명암 대비를 맞추기 위한 참고용입니다. 본체는 그리지 않습니다."
+      }
+    ],
+    "prompt": "prompts/860-galewing-wind-gust.txt",
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/860-galewing-wind-gust.png",
+      "preview": "previews/860-galewing-wind-gust.gif",
+      "frame_size": [
+        96,
+        64
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        576,
+        64
+      ],
+      "status": "게임 연결 완료 · 빌드 확인",
+      "source": "sources/860-galewing-wind-gust.png"
+    },
+    "runtime": {
+      "key": "galeWindGust",
+      "asset": "frontend/src/assets/pixel/effects/860-galewing-wind-gust.png",
+      "renderer": "frontend/src/drawHazards.js",
+      "trigger": "art:'galeWind' 위험지대(돌풍 날개충 직선·교차 칼바람과 밀어내기 원, 질풍 사냥꾼 활공 칼바람). 판정 폭을 높이로 삼아 길이 방향으로 이어 붙이고, 원은 바깥으로 6방향 배치",
+      "connected": true
+    }
+  },
+  {
+    "id": "861-rail-crawler-segment",
+    "name": "궤도 벌레 · 전용 마디 몸체",
+    "asset_type": "body",
+    "priority": "A",
+    "frame_size": [
+      40,
+      44
+    ],
+    "frames": 4,
+    "columns": 4,
+    "rows": 1,
+    "mode": "loop",
+    "duration_ms": 480,
+    "sheet_size": [
+      160,
+      44
+    ],
+    "source_request_size": [
+      1280,
+      352
+    ],
+    "source_scale": 8,
+    "sources": [
+      "backend/src/game/bestiary.js · railCrawler",
+      "frontend/src/drawEnemies.js · railCrawler",
+      "ENEMY_NOTES.json · railCrawler"
+    ],
+    "reason": "궤도 벌레(railCrawler)의 몸통 마디(세그먼트)에 전용 스프라이트가 없어 머리·몸체(427-rail-crawler-redraw, 814-rail-crawler-crawl-loop)와 일치하는 철도 레일형 마디 4프레임 루프를 새로 제작합니다.",
+    "frames_description": [
+      "왼쪽 앞다리·오른쪽 뒷다리 전진. 마디 몸통은 중앙에 고정되고, 좌우 짧은 기계 다리 2쌍이 엇갈려 뻗음.",
+      "중간 수축. 양쪽 기계 다리가 몸통 쪽으로 살짝 모이며, 등판 장갑이 1px 미세하게 위아래로 흔들림.",
+      "오른쪽 앞다리·왼쪽 뒷다리 전진. 1번과 좌우 대칭으로 다리가 엇갈려 뻗으며 추진함.",
+      "중간 복귀. 다리가 다시 몸통 쪽으로 모이며 1번 프레임으로 매끄럽게 이어짐."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/rail-crawler-redraw-8x.png",
+        "label": "궤도 벌레 본체 리드로우",
+        "description": "게임에서 쓰는 궤도 벌레 본체(427-rail-crawler-redraw)를 8배로 확대한 그림입니다. 철도 레일형 어두운 강철 장갑, 녹슨 청동 리벳, 등판의 주황빛 증기·열선 포인트, 외곽선 굵기와 탑다운 픽셀 밀도의 기준으로 씁니다."
+      },
+      {
+        "path": "attachments/rail-crawler-crawl-f1-8x.png",
+        "label": "궤도 벌레 기어가기 첫 프레임",
+        "description": "궤도 벌레 기어가기 시트(814-rail-crawler-crawl-loop)의 첫 프레임을 같은 8배로 확대한 그림입니다. 좌우 기계 다리의 모양·길이·색감과 기어갈 때의 실루엣을 일치시키는 기준으로 씁니다."
+      }
+    ],
+    "prompt": "prompts/861-rail-crawler-segment.txt",
+    "status": "가공 완료",
+    "processing": {
+      "output": "processed/861-rail-crawler-segment.png",
+      "preview": "previews/861-rail-crawler-segment.gif",
+      "frame_size": [
+        40,
+        44
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        160,
+        44
+      ],
+      "status": "가공 완료",
+      "source": "sources/861-rail-crawler-segment.png"
+    }
+  },
+  {
+    "id": "862-valve-knight-steam-burst",
+    "name": "밸브 기사 · 원형 증기 폭발",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 6,
+    "columns": 3,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 480,
+    "sheet_size": [
+      288,
+      192
+    ],
+    "source_request_size": [
+      1152,
+      768
+    ],
+    "source_scale": 4,
+    "sources": [
+      "backend/src/game/bestiary.js · valveKnight",
+      "frontend/src/drawHazards.js · valveKnight",
+      "ENEMY_NOTES.json · valveKnight"
+    ],
+    "reason": "기존 438-valve-knight-steam은 가로 직사각형(96×64) 단방향 형태로 밸브 기사의 360도 원형 증기 폭발에 맞지 않습니다. 정사각형(96×96) 중심에서 사방으로 퍼지는 진짜 원형 증기 폭발 6프레임(once)을 새로 제작합니다.",
+    "frames_description": [
+      "압력 분출 시작. 정중앙에서 작은 주황빛 열기 심과 하얀 원형 증기 핵이 360도로 튀어나옴.",
+      "급속 팽창. 둥근 증기 고리가 커지며 사방으로 6~8갈래의 짧은 증기 분출 기둥이 뻗어 나감.",
+      "폭발 최고조. 원형 증기 구름이 셀 안쪽 최대 반경(여백 2px 안쪽)까지 균등하게 부풀어 오르고, 안쪽 고리가 밝은 흰색으로 팽창함.",
+      "외곽 확산. 중심의 열기 심이 사라지고 중앙이 옅어지며, 두꺼운 원형 증기 구름 띠가 바깥쪽에서 뭉게뭉게 피어오름.",
+      "구름 분리. 원형 증기 띠가 둥글게 배치된 여러 개의 작은 흰·회색 증기 뭉치로 갈라지며 흩어짐.",
+      "완전 소멸 직전. 외곽에 작은 회색 증기 조각 몇 점만 둥글게 남아 사라지기 직전 상태."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/valve-knight-body.png",
+        "label": "밸브 기사 본체",
+        "description": "게임에서 쓰는 정예 밸브 기사(207-elite-valve-knight)를 8배로 확대한 그림입니다. 황동·주철 갑옷과 고압 증기 보일러의 색감·픽셀 밀도를 맞추기 위한 시전자 참고용입니다. 밸브 기사 본체는 이펙트에 그리지 않습니다."
+      },
+      {
+        "path": "attachments/valve-knight-steam-old-f1-4x.png",
+        "label": "기존 가로형 증기 이펙트 첫 프레임",
+        "description": "기존 증기 이펙트(438-valve-knight-steam)의 첫 프레임을 4배로 확대한 그림입니다. 흰색·연회색 증기 구름과 안쪽의 따뜻한 주황빛 압력 심 색감만 따릅니다. 가로로 치우친 형태와 직사각형 구도는 절대 복사하지 않고, 정사각형 중심에서 사방으로 퍼지는 원형 폭발로 새로 그립니다."
+      }
+    ],
+    "prompt": "prompts/862-valve-knight-steam-burst.txt",
+    "status": "미제작"
+  },
+  {
+    "id": "863-lava-puddle-pool",
+    "name": "공용 · 용암 웅덩이 원형 바닥 이펙트",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 4,
+    "columns": 4,
+    "rows": 1,
+    "mode": "loop",
+    "duration_ms": 480,
+    "sheet_size": [
+      256,
+      64
+    ],
+    "source_request_size": [
+      1536,
+      384
+    ],
+    "source_scale": 6,
+    "sources": [
+      "backend/src/game/bestiary.js · scrapper",
+      "backend/src/game/bestiary.js · smith",
+      "frontend/src/drawHazards.js · lavaPuddle",
+      "ENEMY_NOTES.json · scrapper"
+    ],
+    "reason": "고철 파쇄기(scrapper)·대장장이(smith) 등이 바닥에 남기는 원형 용암 웅덩이 전용 픽셀 이펙트가 없어 새로 제작합니다. 731-smith-lava-crack의 용암 색감과 통일된 64×64 4프레임 루프 원형 웅덩이입니다.",
+    "frames_description": [
+      "기본 끓음. 원형 용암 웅덩이 중앙과 좌측에 밝은 노란 열기 줄기가 흐르고, 작은 용암 거품 하나가 부풀기 시작함.",
+      "거품 팽창. 좌측 거품이 밝은 노란빛으로 크게 부풀고, 우측 아래에서 새 주황빛 균열이 열리며 미세한 불티 한두 점이 뜸.",
+      "거품 터짐. 좌측 거품이 터져 둥근 밝은 파문을 만들고, 중앙의 검은 돌 껍질 사이로 뜨거운 용암 줄기가 번쩍임.",
+      "파문 가라앉음. 터진 파문이 주황빛으로 가라앉고 우측 거품이 작아지며 1번 프레임의 흐름으로 매끄럽게 이어짐."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/scrapper-body.png",
+        "label": "고철 파쇄기 본체",
+        "description": "게임에서 쓰는 고철 파쇄기(scrapper) 정지 스프라이트를 8배로 확대한 그림입니다. 어두운 주철·그을린 쇠·붉은 열기 톤과 탑다운 픽셀 밀도의 기준으로 씁니다. 고철 파쇄기 본체는 이펙트에 그리지 않습니다."
+      },
+      {
+        "path": "attachments/smith-lava-crack-f1-4x.png",
+        "label": "대장장이 용암 균열 첫 프레임",
+        "description": "대장장이의 용암 균열 이펙트(731-smith-lava-crack) 첫 프레임을 4배로 확대한 그림입니다. 검게 식은 현무암 테두리, 진한 붉은색 용암, 주황색 흐름, 밝은 노란·흰금빛 뜨거운 심의 색 팔레트를 그대로 따릅니다. 길쭉한 직선 균열 형태는 복사하지 않고 둥근 웅덩이 형태로 그립니다."
+      }
+    ],
+    "prompt": "prompts/863-lava-puddle-pool.txt",
+    "status": "가공 완료",
+    "processing": {
+      "output": "processed/863-lava-puddle-pool.png",
+      "preview": "previews/863-lava-puddle-pool.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        256,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/863-lava-puddle-pool.png"
+    }
+  },
+  {
+    "id": "864-knotstump-root-tether",
+    "name": "뿌리목 · 뿌리 연결 줄기",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      64,
+      24
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 640,
+    "sheet_size": [
+      128,
+      48
+    ],
+    "source_request_size": [
+      1024,
+      384
+    ],
+    "source_scale": 8,
+    "sources": [
+      "backend/src/game/bestiary.js · knotstump",
+      "frontend/src/drawHazards.js · knotstump",
+      "ENEMY_NOTES.json · knotstump"
+    ],
+    "reason": "뿌리목(knotstump) 본체와 혹(knot)을 잇는 전용 뿌리·덩굴 연결 타일/스트립 스프라이트가 없어 새로 제작합니다. 209-knotstump의 나무껍질·이끼 색감에 맞춘 좌우 연결형 64×24 4프레임 루프입니다.",
+    "frames_description": [
+      "기본 꼬임. 굵은 갈색 뿌리 두 가닥이 중앙에서 완만하게 엇갈리고, 이끼와 작은 잎이 차분히 붙어 있음.",
+      "왼쪽 맥동. 왼쪽에서 오른쪽으로 수액이 흐르듯 뿌리 왼쪽 구간이 1px 미세하게 부풀고 초록 이끼 하이라이트가 살짝 이동함.",
+      "중앙 꿈틀. 중앙 꼬임 부위가 위아래로 1px 꿈틀거리며 밝은 연두빛 맥동이 가운데로 옮겨 감.",
+      "오른쪽 맥동·복귀. 맥동이 오른쪽 끝으로 빠져나가며 잔뿌리가 제자리로 돌아와 1번 프레임과 매끄럽게 이어짐."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/knotstump-body.png",
+        "label": "뿌리목 본체",
+        "description": "게임에서 쓰는 뿌리목(209-knotstump) 정지 스프라이트를 8배로 확대한 그림입니다. 거친 갈색 나무껍질, 어두운 옹이·뿌리 음영, 짙은 초록·연두빛 이끼와 작은 잎사귀의 색 팔레트 및 픽셀 밀도를 그대로 따릅니다. 뿌리목 본체는 이펙트에 그리지 않습니다."
+      }
+    ],
+    "prompt": "prompts/864-knotstump-root-tether.txt",
+    "status": "가공 완료",
+    "processing": {
+      "output": "processed/864-knotstump-root-tether.png",
+      "preview": "previews/864-knotstump-root-tether.gif",
+      "frame_size": [
+        64,
+        24
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        256,
+        24
+      ],
+      "status": "가공 완료",
+      "source": "sources/864-knotstump-root-tether.png"
+    }
+  },
+  {
+    "id": "865-contract-sigil-twin-boss",
+    "name": "계약 시길 · 쌍둥이 보스",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      48,
+      48
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      48,
+      48
+    ],
+    "source_request_size": [
+      48,
+      48
+    ],
+    "sources": [
+      "frontend/src/metaTree.js · META_CONTRACTS.bossOnePlusOne",
+      "frontend/src/ContractBoard.js · CONTRACT_STYLE / ContractGlyph"
+    ],
+    "reason": "계약판 인장 슬롯과 계약 목록에 쓰는 \"쌍둥이 보스\" 문양이 코드 SVG 사각형 조합이라 픽셀 아이콘으로 교체하려고 새로 제작합니다. 계약 효과: 보스가 매번 2체씩, 각각 체력 80%로 함께 등장.",
+    "frames_description": [
+      "계약 \"쌍둥이 보스\" 시길 정적 아이콘 1장. 나란히 맞붙은 두 개의 작은 왕관(쌍둥이 왕관). 같은 크기의 진홍빛 왕관 두 개가 좌우로 겹치듯 붙어 하나의 받침대 위에 서 있다."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/contract-board-slot-twin-boss.png",
+        "label": "계약 화면의 시길 자리",
+        "description": "게임 계약 화면 스크린샷(2배 확대)입니다. 육각 인장 6개가 원을 이루고, 분홍 사각형으로 표시한 육각 인장 안이 \"쌍둥이 보스\" 시길이 들어갈 자리입니다. 시길 문양은 지워 둔 상태입니다. 어두운 밤하늘 배경과 인장 테두리 색, 아이콘이 들어갈 크기·대비만 참고하고, 인장 테두리·배경·글자·분홍 표시는 그리지 마세요."
+      }
+    ],
+    "prompt": "prompts/865-contract-sigil-twin-boss.txt",
+    "status": "가공 완료",
+    "processing": {
+      "output": "processed/865-contract-sigil-twin-boss.png",
+      "preview": "previews/865-contract-sigil-twin-boss.gif",
+      "frame_size": [
+        48,
+        48
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        48,
+        48
+      ],
+      "status": "가공 완료",
+      "source": "sources/865-contract-sigil-twin-boss.png"
+    }
+  },
+  {
+    "id": "866-contract-sigil-dual-variant",
+    "name": "계약 시길 · 이중 변칙",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      48,
+      48
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      48,
+      48
+    ],
+    "source_request_size": [
+      48,
+      48
+    ],
+    "sources": [
+      "frontend/src/metaTree.js · META_CONTRACTS.dualVariant",
+      "frontend/src/ContractBoard.js · CONTRACT_STYLE / ContractGlyph"
+    ],
+    "reason": "계약판 인장 슬롯과 계약 목록에 쓰는 \"이중 변칙\" 문양이 코드 SVG 사각형 조합이라 픽셀 아이콘으로 교체하려고 새로 제작합니다. 계약 효과: 변칙 출현 확률 증가, 변칙이 2번째 변칙과 중첩.",
+    "frames_description": [
+      "계약 \"이중 변칙\" 시길 정적 아이콘 1장. 서로 살짝 겹친 연보라빛 마름모 결정 두 개. 앞쪽 결정과 뒤쪽 결정이 엇갈려 \"변칙이 겹친다\"는 인상을 준다."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/contract-board-slot-dual-variant.png",
+        "label": "계약 화면의 시길 자리",
+        "description": "게임 계약 화면 스크린샷(2배 확대)입니다. 육각 인장 6개가 원을 이루고, 분홍 사각형으로 표시한 육각 인장 안이 \"이중 변칙\" 시길이 들어갈 자리입니다. 시길 문양은 지워 둔 상태입니다. 어두운 밤하늘 배경과 인장 테두리 색, 아이콘이 들어갈 크기·대비만 참고하고, 인장 테두리·배경·글자·분홍 표시는 그리지 마세요."
+      }
+    ],
+    "prompt": "prompts/866-contract-sigil-dual-variant.txt",
+    "status": "가공 완료",
+    "processing": {
+      "output": "processed/866-contract-sigil-dual-variant.png",
+      "preview": "previews/866-contract-sigil-dual-variant.gif",
+      "frame_size": [
+        48,
+        48
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        48,
+        48
+      ],
+      "status": "가공 완료",
+      "source": "sources/866-contract-sigil-dual-variant.png"
+    }
+  },
+  {
+    "id": "867-contract-sigil-overdrive",
+    "name": "계약 시길 · 광폭화",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      48,
+      48
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      48,
+      48
+    ],
+    "source_request_size": [
+      48,
+      48
+    ],
+    "sources": [
+      "frontend/src/metaTree.js · META_CONTRACTS.enemyOverdrive",
+      "frontend/src/ContractBoard.js · CONTRACT_STYLE / ContractGlyph"
+    ],
+    "reason": "계약판 인장 슬롯과 계약 목록에 쓰는 \"광폭화\" 문양이 코드 SVG 사각형 조합이라 픽셀 아이콘으로 교체하려고 새로 제작합니다. 계약 효과: 적의 공격 주기 20% 단축, 이동 속도 1.15배.",
+    "frames_description": [
+      "계약 \"광폭화\" 시길 정적 아이콘 1장. 위에서 아래로 꺾여 내리치는 굵은 번개 한 줄기. 오른쪽 위에서 시작해 지그재그로 왼쪽 아래 끝이 뾰족하게 모인다."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/contract-board-slot-overdrive.png",
+        "label": "계약 화면의 시길 자리",
+        "description": "게임 계약 화면 스크린샷(2배 확대)입니다. 육각 인장 6개가 원을 이루고, 분홍 사각형으로 표시한 육각 인장 안이 \"광폭화\" 시길이 들어갈 자리입니다. 시길 문양은 지워 둔 상태입니다. 어두운 밤하늘 배경과 인장 테두리 색, 아이콘이 들어갈 크기·대비만 참고하고, 인장 테두리·배경·글자·분홍 표시는 그리지 마세요."
+      }
+    ],
+    "prompt": "prompts/867-contract-sigil-overdrive.txt",
+    "status": "가공 완료",
+    "processing": {
+      "output": "processed/867-contract-sigil-overdrive.png",
+      "preview": "previews/867-contract-sigil-overdrive.gif",
+      "frame_size": [
+        48,
+        48
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        48,
+        48
+      ],
+      "status": "가공 완료",
+      "source": "sources/867-contract-sigil-overdrive.png"
+    }
+  },
+  {
+    "id": "868-contract-sigil-steel-armor",
+    "name": "계약 시길 · 강철 갑옷",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      48,
+      48
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      48,
+      48
+    ],
+    "source_request_size": [
+      48,
+      48
+    ],
+    "sources": [
+      "frontend/src/metaTree.js · META_CONTRACTS.steelArmor",
+      "frontend/src/ContractBoard.js · CONTRACT_STYLE / ContractGlyph"
+    ],
+    "reason": "계약판 인장 슬롯과 계약 목록에 쓰는 \"강철 갑옷\" 문양이 코드 SVG 사각형 조합이라 픽셀 아이콘으로 교체하려고 새로 제작합니다. 계약 효과: 정예·보스·변칙에 최대 체력 25% 갑옷, 넉백·둔화 60% 감소.",
+    "frames_description": [
+      "계약 \"강철 갑옷\" 시길 정적 아이콘 1장. 정면 대칭의 강철 방패(카이트 실드). 위가 넓고 아래로 뾰족하게 모이며 중앙에 세로 리벳 줄이 있다."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/contract-board-slot-steel-armor.png",
+        "label": "계약 화면의 시길 자리",
+        "description": "게임 계약 화면 스크린샷(2배 확대)입니다. 육각 인장 6개가 원을 이루고, 분홍 사각형으로 표시한 육각 인장 안이 \"강철 갑옷\" 시길이 들어갈 자리입니다. 시길 문양은 지워 둔 상태입니다. 어두운 밤하늘 배경과 인장 테두리 색, 아이콘이 들어갈 크기·대비만 참고하고, 인장 테두리·배경·글자·분홍 표시는 그리지 마세요."
+      }
+    ],
+    "prompt": "prompts/868-contract-sigil-steel-armor.txt",
+    "status": "가공 완료",
+    "processing": {
+      "output": "processed/868-contract-sigil-steel-armor.png",
+      "preview": "previews/868-contract-sigil-steel-armor.gif",
+      "frame_size": [
+        48,
+        48
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        48,
+        48
+      ],
+      "status": "가공 완료",
+      "source": "sources/868-contract-sigil-steel-armor.png"
+    }
+  },
+  {
+    "id": "869-contract-sigil-swarm-surge",
+    "name": "계약 시길 · 포위 증원",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      48,
+      48
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      48,
+      48
+    ],
+    "source_request_size": [
+      48,
+      48
+    ],
+    "sources": [
+      "frontend/src/metaTree.js · META_CONTRACTS.swarmSurge",
+      "frontend/src/ContractBoard.js · CONTRACT_STYLE / ContractGlyph"
+    ],
+    "reason": "계약판 인장 슬롯과 계약 목록에 쓰는 \"포위 증원\" 문양이 코드 SVG 사각형 조합이라 픽셀 아이콘으로 교체하려고 새로 제작합니다. 계약 효과: 정예 무리 3마리로 증가, 포위 웨이브 20초마다.",
+    "frames_description": [
+      "계약 \"포위 증원\" 시길 정적 아이콘 1장. 삼각형으로 늘어선 세 개의 작은 해골 머리. 위쪽에 하나, 아래 좌우에 하나씩 놓여 포위하듯 모여 있다."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/contract-board-slot-swarm-surge.png",
+        "label": "계약 화면의 시길 자리",
+        "description": "게임 계약 화면 스크린샷(2배 확대)입니다. 육각 인장 6개가 원을 이루고, 분홍 사각형으로 표시한 육각 인장 안이 \"포위 증원\" 시길이 들어갈 자리입니다. 시길 문양은 지워 둔 상태입니다. 어두운 밤하늘 배경과 인장 테두리 색, 아이콘이 들어갈 크기·대비만 참고하고, 인장 테두리·배경·글자·분홍 표시는 그리지 마세요."
+      }
+    ],
+    "prompt": "prompts/869-contract-sigil-swarm-surge.txt",
+    "status": "가공 완료",
+    "processing": {
+      "output": "processed/869-contract-sigil-swarm-surge.png",
+      "preview": "previews/869-contract-sigil-swarm-surge.gif",
+      "frame_size": [
+        48,
+        48
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        48,
+        48
+      ],
+      "status": "가공 완료",
+      "source": "sources/869-contract-sigil-swarm-surge.png"
+    }
+  },
+  {
+    "id": "870-contract-sigil-tough-horde",
+    "name": "계약 시길 · 질긴 군세",
+    "asset_type": "icon",
+    "priority": "B",
+    "frame_size": [
+      48,
+      48
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      48,
+      48
+    ],
+    "source_request_size": [
+      48,
+      48
+    ],
+    "sources": [
+      "frontend/src/metaTree.js · META_CONTRACTS.toughHorde",
+      "frontend/src/ContractBoard.js · CONTRACT_STYLE / ContractGlyph"
+    ],
+    "reason": "계약판 인장 슬롯과 계약 목록에 쓰는 \"질긴 군세\" 문양이 코드 SVG 사각형 조합이라 픽셀 아이콘으로 교체하려고 새로 제작합니다. 계약 효과: 모든 적의 최대 체력 25% 증가.",
+    "frames_description": [
+      "계약 \"질긴 군세\" 시길 정적 아이콘 1장. 두툼하게 부푼 심장 하나와 그 둘레를 감은 굵은 실밥 꿰맨 자국. 쉽게 꺼지지 않는 질긴 생명력을 나타낸다."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/contract-board-slot-tough-horde.png",
+        "label": "계약 화면의 시길 자리",
+        "description": "게임 계약 화면 스크린샷(2배 확대)입니다. 육각 인장 6개가 원을 이루고, 분홍 사각형으로 표시한 육각 인장 안이 \"질긴 군세\" 시길이 들어갈 자리입니다. 시길 문양은 지워 둔 상태입니다. 어두운 밤하늘 배경과 인장 테두리 색, 아이콘이 들어갈 크기·대비만 참고하고, 인장 테두리·배경·글자·분홍 표시는 그리지 마세요."
+      }
+    ],
+    "prompt": "prompts/870-contract-sigil-tough-horde.txt",
+    "status": "가공 완료",
+    "processing": {
+      "output": "processed/870-contract-sigil-tough-horde.png",
+      "preview": "previews/870-contract-sigil-tough-horde.gif",
+      "frame_size": [
+        48,
+        48
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        48,
+        48
+      ],
+      "status": "가공 완료",
+      "source": "sources/870-contract-sigil-tough-horde.png"
+    }
+  },
+  {
+    "id": "871-clockhand-carve-flame",
+    "name": "태엽 시침병 · 시침 끝 검흔 새김 불꽃",
+    "asset_type": "effect",
+    "priority": "B",
+    "mode": "once",
+    "frame_size": [
+      48,
+      48
+    ],
+    "frames": 5,
+    "columns": 5,
+    "rows": 1,
+    "sheet_size": [
+      240,
+      48
+    ],
+    "source_request_size": [
+      1920,
+      384
+    ],
+    "source_scale": 8,
+    "duration_ms": 300,
+    "sources": [
+      "frontend/src/drawVariants.js · drawClockCarve",
+      "backend/src/game/bestiary.js · clockhand (throwScarArc 108°, spinMs 90)",
+      "backend/src/game/enemyHazardsShots.js · carve"
+    ],
+    "reason": "던진 시침이 끝에서 멈춰 돌며 검흔 두 개를 0.17초에 새길 때 시침 양 끝에 붙는 불꽃을 지금은 방사 그라디언트 4겹과 불티 5개로 코드가 그려 지저분하므로 전용 스프라이트로 교체합니다. 셀 하나를 양 끝에 같은 방향으로 겹쳐 쓰고 회전은 코드가 맡습니다. 기준점은 셀 중앙(24,24)이며 시침 끝의 검흔 띠 한가운데에 맞춥니다. 시침이 시계 방향으로 돌 때 꼬리는 진행 반대쪽, 즉 셀의 위쪽으로 휘며 시침 끝이 오른쪽(+x)을 향하는 기준입니다. 새김 0.17초 동안 프레임 1~3, 이후 0.14초 동안 사그라듦 4~5를 재생합니다(프레임당 60ms).",
+    "frames_description": [
+      "점화. 중앙 기준점에 작고 밝은 금백색 불꽃 머리가 맺히고, 뒤쪽(위)으로 짧은 꼬리가 생김.",
+      "새김 시작. 불꽃 머리가 커지고 꼬리가 위쪽으로 휘어 길어짐. 심은 금색, 바깥은 주황, 가장자리는 검붉은 색.",
+      "새김 최대. 가장 크고 밝은 불꽃. 꼬리가 길게 위로 휘어진 한 가닥 호를 이루고 끝이 뾰족하게 가늘어짐.",
+      "사그라듦 1. 불꽃 머리가 작아지고 꼬리가 짧아지며 금색 심이 줄고 주황·검붉은 색이 늘어남.",
+      "사그라듦 2. 작은 검붉은·주황 잔불 한 덩이만 남고 깔끔하게 꺼짐."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/clockhand-sword-4x.png",
+        "label": "태엽 시침병 시침검",
+        "description": "세로로 선 시침검 한 자루입니다(4배 확대). 불꽃은 이 검의 양 끝에 하나씩 붙습니다. 검 위쪽 끝의 폭·크기 감각만 참고하고 검 자체는 그리지 마세요."
+      },
+      {
+        "path": "attachments/clockhand-scar-frame1-4x.png",
+        "label": "시침 회전 검흔",
+        "description": "시침이 돌며 새기는 `( )` 모양 검흔 두 개입니다(4배 확대). 검붉은 테두리·주황·금색 심 색감과 거칠게 갈라진 가장자리 재질을 따르되, 이 호 모양을 그대로 복사하지 말고 불꽃만 그리세요."
+      },
+      {
+        "path": "attachments/clockhand-body-full-8x.png",
+        "label": "태엽 시침병 (프로토타입 참고)",
+        "description": "시침을 던지는 태엽 시침병 본체입니다(8배 확대). 시전자가 누구인지 보여 주는 참고일 뿐입니다. 캐릭터 본체·갑옷·태엽은 절대 그리지 마세요."
+      }
+    ],
+    "prompt": "prompts/871-clockhand-carve-flame.txt",
+    "status": "게임 적용 완료(화면 검증 전)",
+    "runtime": {
+      "asset": "frontend/src/assets/pixel/effects/871-clockhand-carve-flame.png",
+      "key": "clockCarveFlame",
+      "trigger": "던진 시침이 끝에서 멈춰 검흔을 새기는 동안 시침 양 끝",
+      "renderer": "frontend/src/drawVariants.js",
+      "connected": true
+    },
+    "processing": {
+      "output": "processed/871-clockhand-carve-flame.png",
+      "preview": "previews/871-clockhand-carve-flame.gif",
+      "frame_size": [
+        48,
+        48
+      ],
+      "frames": 5,
+      "columns": 5,
+      "rows": 1,
+      "sheet_size": [
+        240,
+        48
+      ],
+      "status": "가공 완료",
+      "source": "sources/871-clockhand-carve-flame.png"
     }
   },
   {

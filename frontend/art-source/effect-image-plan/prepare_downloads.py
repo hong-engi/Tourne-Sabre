@@ -30,6 +30,8 @@ DIRECTIONAL_OFFSETS = {
 MIN_PITCH = {
     '725-clock-judge-walk': 10.5, '726-clock-judge-thrust': 10.5, '727-clock-judge-shockwave': 10.5,
 }
+# Measured source pixel size, used as is when rounding it up would drift off the drawn grid.
+EXACT_PITCH = {'858-clock-judge-walk-side': 8.11}
 LEFT_ORIGIN_SHEETS = {
     '433-magnet-pull', '437-valve-knight-shield-slam', '438-valve-knight-steam',
     '453-augment-mini-king-slash', '461-infinite-thrust', '702-wind-path',
@@ -51,6 +53,7 @@ BAND_SHEETS = {
 NATIVE_GRID_SHEETS = BAND_SHEETS | {
     '730-smith-hammer-slam', '732-smith-steam-vent', '735-rootcrown-seed-trap', '736-rootcrown-path-burst',
     '737-rootcrown-shockwave', '740-rootcrown-knot-regrowth', '741-rootcrown-egg-hatch',
+    '859-pendulum-axe-burning',
 }
 CELL_ANCHOR_SHEETS |= NATIVE_GRID_SHEETS
 FILAMENT_SHEETS = {
@@ -107,6 +110,9 @@ def reconstruct(entry, process, probe, cells=None, anchors=None, target_anchor=N
     pitch = math.ceil(pitch * 4) / 4
     if entry['id'] in NATIVE_GRID_SHEETS:
         pitch = cells[0].height / height
+    if entry['id'] in EXACT_PITCH:
+        assert pitch <= math.ceil(EXACT_PITCH[entry['id']] * 4) / 4, (entry['id'], pitch)
+        pitch = EXACT_PITCH[entry['id']]
     frames = []
     metadata = []
     fixer_dir = BASE / 'fixer' / entry['id']
@@ -507,6 +513,25 @@ def received_anchors(entry, cells, boxes):
             head = cell.crop((0, top, cell.width, top + (bottom - top) // 4)).getbbox()
             anchors.append(((head[0] + head[2]) / 2, top))
         return anchors, (width / 2, 3)
+    if id == '858-clock-judge-walk-side':
+        # The clock ring fixes x while the sword sways. The shared ground line of each row keeps the body's dip.
+        anchors = []
+        for index, (cell, (_, top, _, bottom)) in enumerate(zip(cells, bounds)):
+            ring = cell.crop((0, top, cell.width, top + (bottom - top) // 4)).getbbox()
+            row = index // entry['columns'] * entry['columns']
+            ground = max(box[1] + bound[3] for box, bound in zip(boxes[row:row + entry['columns']], bounds[row:]))
+            anchors.append(((ring[0] + ring[2]) / 2, ground - boxes[index][1]))
+        return anchors, (38, 76)
+    if id == '871-clockhand-carve-flame':
+        # The flame head stays put while the tail grows upward, so the round head centre is the anchor.
+        anchors = []
+        for cell, (_, top, _, bottom) in zip(cells, bounds):
+            mask = np.asarray(cell.getchannel('A')) > 0
+            low = mask[top + (bottom - top) // 2:bottom]
+            _, xs = np.where(low)
+            widest = max(int(np.count_nonzero(row)) for row in low)
+            anchors.append(((xs.min() + xs.max()) / 2, bottom - widest / 2))
+        return anchors, (width / 2, height / 2)
     if id in CELL_ANCHOR_SHEETS:
         return [(cell.width / 2, cell.height / 2) for cell in cells], (width / 2, height / 2)
     if id in LEFT_ORIGIN_SHEETS:
