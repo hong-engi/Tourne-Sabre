@@ -53,6 +53,7 @@ export default function CurrencyExchange({ wallet }) {
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState('');
   const [ownerLine, setOwnerLine] = useState(() => pickLine('greet', ''));
+  const [picking, setPicking] = useState(null);
 
   useEffect(() => subscribeCoins(setCoins), []);
 
@@ -102,6 +103,50 @@ export default function CurrencyExchange({ wallet }) {
     setCount(1);
   };
 
+  const pickCurrency = kind => {
+    if (picking === 'from') selectFrom(kind);
+    else selectTo(kind);
+    setPicking(null);
+  };
+
+  // 팝업이 열려 있으면 Escape는 팝업만 닫는다(창 닫기보다 먼저 받도록 capture 단계).
+  useEffect(() => {
+    if (!picking) return undefined;
+    const onKey = e => {
+      if (e.key !== 'Escape') return;
+      e.stopPropagation();
+      setPicking(null);
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [picking]);
+
+  const renderSlot = side => {
+    const kind = side === 'from' ? from : to;
+    const amount = rate ? (side === 'from' ? rate.give : rate.receive) * safeCount : 0;
+    return (
+      <button
+        type="button"
+        className="exchange-slot"
+        onClick={() => setPicking(side)}
+        aria-haspopup="dialog"
+        aria-label={`${side === 'from' ? '보낼' : '받을'} 재화: ${CURRENCY_META[kind].label}. 눌러서 바꾸기`}
+      >
+        <span className="exchange-slot-label">{side === 'from' ? '보낼 재화' : '받을 재화'} <span className="exchange-slot-caret" aria-hidden="true">▾</span></span>
+        <span className="exchange-slot-card">
+          <CurrencyIcon kind={kind} size={28} />
+          <span className="exchange-slot-info">
+            <span className="exchange-slot-name">{CURRENCY_META[kind].label}</span>
+            <span className="exchange-slot-owned">보유: {fullWallet[kind].toLocaleString()}</span>
+          </span>
+          <span className={`exchange-slot-amount ${side === 'from' ? 'is-give' : 'is-gain'}`}>
+            {side === 'from' ? '-' : '+'}{amount.toLocaleString()}
+          </span>
+        </span>
+      </button>
+    );
+  };
+
   const handleExchange = async () => {
     if (!affordable || busy) return;
     setBusy(true);
@@ -135,63 +180,13 @@ export default function CurrencyExchange({ wallet }) {
       </div>
 
       <div className="exchange-slots">
-        <div className="exchange-slot">
-          <div className="exchange-slot-label">보낼 재화</div>
-          <div className="exchange-picker" role="group" aria-label="보낼 재화 선택">
-            {EXCHANGE_CURRENCIES.map(kind => (
-              <button
-                key={kind}
-                type="button"
-                className={`exchange-pick-btn${from === kind ? ' is-selected' : ''}`}
-                onClick={() => selectFrom(kind)}
-              >
-                <CurrencyIcon kind={kind} size={16} />
-                <span>{CURRENCY_META[kind].short}</span>
-              </button>
-            ))}
-          </div>
-          <div className="exchange-slot-card">
-            <CurrencyIcon kind={from} size={28} />
-            <div className="exchange-slot-info">
-              <div className="exchange-slot-name">{CURRENCY_META[from].label}</div>
-              <div className="exchange-slot-owned">보유: {fullWallet[from].toLocaleString()}</div>
-            </div>
-            <div className="exchange-slot-amount is-give">
-              -{rate ? (rate.give * safeCount).toLocaleString() : 0}
-            </div>
-          </div>
-        </div>
+        {renderSlot('from')}
 
         <button type="button" className="exchange-swap-btn" onClick={swapSlots} aria-label="교환 방향 바꾸기" title="교환 방향 바꾸기">
           ⇄
         </button>
 
-        <div className="exchange-slot">
-          <div className="exchange-slot-label">받을 재화</div>
-          <div className="exchange-picker" role="group" aria-label="받을 재화 선택">
-            {EXCHANGE_CURRENCIES.map(kind => (
-              <button
-                key={kind}
-                type="button"
-                className={`exchange-pick-btn${to === kind ? ' is-selected' : ''}`}
-                onClick={() => selectTo(kind)}
-              >
-                <CurrencyIcon kind={kind} size={16} />
-                <span>{CURRENCY_META[kind].short}</span>
-              </button>
-            ))}
-          </div>
-          <div className="exchange-slot-card">
-            <CurrencyIcon kind={to} size={28} />
-            <div className="exchange-slot-info">
-              <div className="exchange-slot-name">{CURRENCY_META[to].label}</div>
-              <div className="exchange-slot-owned">보유: {fullWallet[to].toLocaleString()}</div>
-            </div>
-            <div className="exchange-slot-amount is-gain">
-              +{rate ? (rate.receive * safeCount).toLocaleString() : 0}
-            </div>
-          </div>
-        </div>
+        {renderSlot('to')}
       </div>
 
       <div className="exchange-controls">
@@ -228,6 +223,34 @@ export default function CurrencyExchange({ wallet }) {
       </div>
 
       {status && <p className="exchange-status" role="status">{status}</p>}
+
+      {picking && (
+        <div className="exchange-picker-layer" onClick={() => setPicking(null)}>
+          <div
+            className="exchange-picker-popup"
+            role="dialog"
+            aria-label={`${picking === 'from' ? '보낼' : '받을'} 재화 선택`}
+            onClick={e => e.stopPropagation()}
+          >
+            <div className="exchange-picker-title">{picking === 'from' ? '보낼 재화' : '받을 재화'}</div>
+            {EXCHANGE_CURRENCIES.map(kind => {
+              const current = picking === 'from' ? from : to;
+              return (
+                <button
+                  key={kind}
+                  type="button"
+                  className={`exchange-pick-btn${current === kind ? ' is-selected' : ''}`}
+                  onClick={() => pickCurrency(kind)}
+                >
+                  <CurrencyIcon kind={kind} size={20} />
+                  <span className="exchange-pick-name">{CURRENCY_META[kind].label}</span>
+                  <span className="exchange-pick-owned">{fullWallet[kind].toLocaleString()}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

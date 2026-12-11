@@ -143,45 +143,35 @@
   align-items: center;
 }
 
+/* 재화 칸 전체가 버튼이다. 누르면 재화 선택 팝업이 열린다. */
 .exchange-slot {
   display: flex;
   flex-direction: column;
   gap: 8px;
   padding: 10px;
   min-width: 0;
+  font: inherit;
+  text-align: left;
+  color: inherit;
   background: rgba(15, 22, 34, 0.86);
   border: 2px solid #30415d;
+  cursor: pointer;
+}
+
+.exchange-slot:hover,
+.exchange-slot:focus-visible {
+  border-color: #f0c451;
 }
 
 .exchange-slot-label {
+  display: flex;
+  justify-content: space-between;
   font-size: 12px;
   color: #a8b7ce;
 }
 
-.exchange-picker {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 6px;
-}
-
-.exchange-pick-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
-  padding: 6px 2px;
-  font-size: 11px;
-  white-space: nowrap;
-  color: #c2cee0;
-  background: #172233;
-  border: 1px solid #334663;
-  cursor: pointer;
-}
-
-.exchange-pick-btn.is-selected {
-  color: #fff2c4;
-  background: #2b3e5c;
-  border-color: #f0c451;
+.exchange-slot-caret {
+  color: #f6d57a;
 }
 
 .exchange-slot-card {
@@ -194,20 +184,90 @@
 }
 
 .exchange-slot-info {
+  display: flex;
+  flex-direction: column;
   flex: 1;
   min-width: 0;
 }
 
 .exchange-slot-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-size: 13px;
   font-weight: 700;
   white-space: nowrap;
 }
 
 .exchange-slot-owned {
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
   font-size: 11px;
   color: #8b9bb4;
+}
+
+/* 재화 선택 팝업: 교환소 판 위에 겹쳐 뜬다. */
+.exchange-board {
+  position: relative;
+}
+
+.exchange-picker-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  background: rgba(3, 6, 9, 0.72);
+}
+
+.exchange-picker-popup {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: min(280px, 100%);
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 12px;
+  background: #0b1018;
+  border: 2px solid #8a6a3a;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.5);
+}
+
+.exchange-picker-title {
+  font-size: 13px;
+  color: #f6d57a;
+}
+
+.exchange-pick-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  font: inherit;
+  font-size: 13px;
+  white-space: nowrap;
+  color: #c2cee0;
+  background: #172233;
+  border: 1px solid #334663;
+  cursor: pointer;
+}
+
+.exchange-pick-name {
+  flex: 1;
+  text-align: left;
+}
+
+.exchange-pick-owned {
+  font-size: 12px;
+  color: #8b9bb4;
+}
+
+.exchange-pick-btn.is-selected {
+  color: #fff2c4;
+  background: #2b3e5c;
+  border-color: #f0c451;
 }
 
 .exchange-slot-amount {
@@ -270,14 +330,6 @@
   color: #7ee8a2;
 }
 
-@media (max-width: 720px) {
-  .exchange-slots {
-    grid-template-columns: 1fr;
-  }
-  .exchange-swap-btn {
-    justify-self: center;
-  }
-}
 
 /* 교환소 전용 창: 성장 독 창과 별개의 작은 크기. */
 .exchange-backdrop {
@@ -327,6 +379,62 @@
 }
 
 .exchange-window .exchange-board { padding-right: 56px; }
+
+/* 스마트폰 세로: 스크롤 없이 한 화면에 들어가도록 무대·여백을 줄이고 재화 칸은 나란히 둔다. */
+@media (max-width: 560px) {
+  .exchange-backdrop { padding: 8px; }
+  .exchange-window .exchange-board { gap: 10px; padding: 12px; }
+  .exchange-header { padding-right: 44px; }
+  .exchange-subtitle { display: none; }
+  .exchange-stage { --keeper-px: 1px; --counter-face: 20px; min-height: 0; padding-top: 6px; }
+  .exchange-owner-sprite { width: 96px; height: 96px; }
+  .exchange-owner-bubble { margin-bottom: 12px; font-size: 12px; padding: 8px 10px; }
+  .exchange-slots { gap: 6px; }
+  .exchange-slot { gap: 6px; padding: 8px; }
+  .exchange-slot-card { flex-wrap: wrap; gap: 6px; padding: 8px; }
+  .exchange-slot-card > svg { width: 22px; height: 22px; }
+  .exchange-slot-amount { flex-basis: 100%; font-size: 14px; }
+  .exchange-swap-btn { width: 30px; height: 30px; font-size: 15px; }
+  .exchange-controls { gap: 8px; }
+  .exchange-qty-group { order: -1; flex: 1 0 100%; }
+  .exchange-qty-group .meta-px-btn { flex: 1; }
+  .exchange-submit-btn { flex: 1; }
+}
+
+/* 스마트폰 가로(낮은 화면): 무대를 왼쪽, 조작을 오른쪽에 두어 높이를 아낀다. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .exchange-backdrop { padding: 8px; }
+  .exchange-window { width: min(760px, 100%); }
+  .exchange-window .exchange-board {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    grid-template-areas: 'stage header' 'stage slots' 'stage controls' 'stage status';
+    grid-template-rows: auto auto auto 1fr;
+    gap: 8px 12px;
+    padding: 12px;
+  }
+  .exchange-header { grid-area: header; padding-right: 44px; }
+  .exchange-subtitle { display: none; }
+  .exchange-stage {
+    grid-area: stage;
+    --keeper-px: 1px;
+    --counter-face: 20px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    min-height: 0;
+    padding: 8px 8px var(--counter-face);
+  }
+  .exchange-owner-sprite { order: 2; width: 96px; height: 96px; }
+  .exchange-owner-bubble { order: 1; align-self: stretch; margin: 0; font-size: 12px; padding: 8px 10px; }
+  .exchange-owner-bubble::before, .exchange-owner-bubble::after { display: none; }
+  .exchange-slots { grid-area: slots; gap: 6px; }
+  .exchange-slot { gap: 4px; padding: 6px; }
+  .exchange-slot-card { gap: 6px; padding: 6px; }
+  .exchange-controls { grid-area: controls; gap: 6px; }
+  .exchange-status { grid-area: status; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .exchange-scrim, .exchange-backdrop.is-closing .exchange-scrim, .exchange-window, .exchange-owner-sprite { animation: none; }
