@@ -74,7 +74,7 @@ function trailed(ctx,key,angle,radius,w,h,time,reduced,style,paint,paintCurrent=
             paint(pixels,pose.w,pose.h,pose.radius+(next.radius-pose.radius)*f);pixels.restore();
           }
         }
-        if(style.skin)paintSkinTrail(pixels,style.skin,trail.poses,{t:time,angle,radius,w,h},time,style.length);
+        if(style.skin)paintSkinTrail(pixels,style.skin,trail.poses,{t:time,angle,radius,w,h},time,style.length,style.serverNow);
       });
     }
     trail.poses.push({t:time,angle,radius,w,h});
@@ -168,7 +168,7 @@ function paintIgniteEmbers(ctx,w,h,radius,time,seed,skinIgnite){
     const lx=(skinIgnite?skinIgnite.ignitionEdge+r2*.13:(r2-.5)*.8)*w;
     const ly=-radius+(r1-.5)*h*.9;
     const x=m.a*lx+m.c*ly+m.e+Math.sin(time/140+i*2.1)*2*scale;
-    const y=m.b*lx+m.d*ly+m.f-life*26*scale;
+    const y=m.b*lx+m.d*ly+m.f+(skinIgnite?.fall?1:-1)*life*26*scale;
     const size=Math.max(1,Math.round((life<.45?3:2)*scale));
     ctx.globalAlpha=baseAlpha*(1-life)*(life<.1?life*10:1)*.95;
     ctx.fillStyle=embers[Math.min(3,Math.floor(life*4+(i%2)*.5))];
@@ -321,6 +321,7 @@ function blade(ctx,p,time,reduced,paintOverride,currentOverride,own=false,zones)
   const paintCurrent=currentOverride||currentSabre(p,paint,highlight,time,reduced,0,skinIgnite);
   const style=trailStyle(p,time);
   if(own&&type==='sabre'&&drawState.activeSkinId&&drawState.activeSkinId!==SWORDSAINT_SKIN)style.skin=drawState.activeSkinId;
+  if(style.skin)style.serverNow=map.serverNow?map.serverNow():Date.now();
   trailed(ctx,p.id,angle,radius,drawn.sw_w,height,time,reduced||saintRibbon||!!lift,style,paint,paintCurrent);
   if(p.combatState?.rainbow)ctx.restore();
   if(p.combatState?.drill){

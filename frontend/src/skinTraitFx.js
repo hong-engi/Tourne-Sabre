@@ -1,5 +1,5 @@
 // Small in-world indicators for sword-skin traits (docs/SKIN_DESIGN.md).
-const {SKIN_TRAIT_VALS}=require('./skinTraits');
+const {SKIN_TRAIT_VALS,astralPhase}=require('./skinTraits');
 const {playerWeaponFrame}=require('./playerWeaponGeometry');
 
 const TAU=Math.PI*2;
@@ -51,6 +51,16 @@ function drawRoarCrown(ctx,p,headY,time,reduced){
   }
   if(reduced||age>420)return;
   const k=age/420;
+  // Cape flare: two crimson flaps snap out from the shoulders as the roar fires.
+  const open=Math.sin(Math.min(1,k*1.6)*Math.PI);
+  ctx.save();ctx.globalAlpha*=.85*(1-k*.6);ctx.fillStyle='#9b1742';ctx.strokeStyle='#f15c8e';ctx.lineWidth=1.5;
+  [-1,1].forEach(function(side){
+    ctx.beginPath();ctx.moveTo(side*8,headY+12);
+    ctx.quadraticCurveTo(side*(18+14*open),headY+14,side*(16+22*open),headY+34+6*open);
+    ctx.lineTo(side*(10+8*open),headY+40);ctx.quadraticCurveTo(side*10,headY+26,side*6,headY+16);ctx.closePath();
+    ctx.fill();ctx.stroke();
+  });
+  ctx.restore();
   ctx.save();ctx.translate(0,-k*30);
   if(k<.35){ctx.shadowColor='#ff3355';ctx.shadowBlur=14;}
   drawCrown(ctx,s,1-k);
@@ -88,6 +98,7 @@ const SKIN_TRAILS={
   skin_hellfire_obsidian:{band:'40,16,20',edge:'220,38,38',width:.3,embers:true},
   skin_gilded_aegis:{band:'245,203,92',edge:'255,240,190',width:.4},
 };
+const ECLIPSE_TRAIL={band:'200,190,255',edge:'255,255,255',width:.7,stars:true,glow:true};
 function bladeSpan(pose){
   const {tip,hilt}=playerWeaponFrame('sabre',pose.w,pose.h);
   const a=Math.abs(tip-pose.radius),b=Math.abs(hilt-pose.radius);
@@ -95,9 +106,11 @@ function bladeSpan(pose){
 }
 const at=(angle,d)=>({x:-d*Math.sin(angle),y:-d*Math.cos(angle)});
 function hash(n){const x=Math.sin(n*12.9898)*43758.5453;return x-Math.floor(x);}
-function paintSkinTrail(ctx,skin,poses,now,time,life){
-  const look=SKIN_TRAILS[skin];
+function paintSkinTrail(ctx,skin,poses,now,time,life,serverNow){
+  let look=SKIN_TRAILS[skin];
   if(!look||!poses.length)return;
+  // 성운 일식검: the trail flares white-violet through each eclipse.
+  if(skin==='skin_astral_eclipse'&&serverNow&&astralPhase(serverNow).eclipse)look=ECLIPSE_TRAIL;
   const all=poses.concat([now]);
   for(let i=0;i<all.length-1;i++){
     const p0=all[i],p1=all[i+1],age=Math.min(1,(time-p0.t)/life),fade=(1-age)*(1-age);
@@ -114,7 +127,7 @@ function paintSkinTrail(ctx,skin,poses,now,time,life){
     }
     const in0=s0.outer-(s0.outer-s0.inner)*look.width,in1=s1.outer-(s1.outer-s1.inner)*look.width;
     const a=at(p0.angle,in0),b=at(p0.angle,s0.outer),c=at(p1.angle,s1.outer),d=at(p1.angle,in1);
-    ctx.fillStyle=`rgba(${look.band},${(.42*fade).toFixed(3)})`;
+    ctx.fillStyle=`rgba(${look.band},${((look.glow?.7:.42)*fade).toFixed(3)})`;
     ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.lineTo(c.x,c.y);ctx.lineTo(d.x,d.y);ctx.closePath();ctx.fill();
     ctx.strokeStyle=`rgba(${look.edge},${(.7*fade).toFixed(3)})`;ctx.lineWidth=1.5;
     ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(c.x,c.y);ctx.stroke();
@@ -124,7 +137,7 @@ function paintSkinTrail(ctx,skin,poses,now,time,life){
       ctx.save();ctx.translate(q.x,q.y);ctx.rotate(seed+age*4);ctx.fillStyle=`rgba(255,110,150,${fade.toFixed(3)})`;
       ctx.beginPath();ctx.ellipse(0,0,4,2,0,0,TAU);ctx.fill();ctx.restore();
     }
-    if(look.stars&&r<.18){
+    if(look.stars&&r<(look.glow?.4:.18)){
       const q=at(p0.angle,in0+(s0.outer-in0)*hash(seed+1));
       ctx.fillStyle=`rgba(255,248,214,${fade.toFixed(3)})`;ctx.fillRect(q.x-1,q.y-1,2,2);
       if(r<.06){ctx.fillRect(q.x-3,q.y-.5,6,1);ctx.fillRect(q.x-.5,q.y-3,1,6);}

@@ -142,6 +142,7 @@ function install(EnemyArena, ctx) {
       active('stagger',e.staggerUntil);
       active('confusion',e.confuseUntil);
       active('fear',e.fearUntil);
+      active('bell',e.bellUntil);
       active('root',e.rootedUntil);
       active('frozen',e.frozenUntil,e.iceRootUntil);
       active('slow',e.skSlow<1?e.skSlowUntil:0,e.fieldSlowed?now+150:0,e.overheated?e.burnUntil:0);

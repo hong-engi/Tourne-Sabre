@@ -32,6 +32,16 @@ function diamond(ctx, x, y, w, h) {
 }
 
 const GLYPHS = {
+  // 종루의 검 타종: a small gold bell swings over the head instead of the stun stars.
+  bell: ['#d9a441', (ctx, phase) => {
+    ctx.rotate(Math.sin(phase / 160) * .35);
+    ctx.fillStyle = '#1c1a22';
+    ctx.beginPath();
+    ctx.moveTo(-4, -5); ctx.quadraticCurveTo(-4.5, 1, -7, 4); ctx.lineTo(7, 4); ctx.quadraticCurveTo(4.5, 1, 4, -5);
+    ctx.quadraticCurveTo(0, -8, -4, -5); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#d9a441';
+    ctx.beginPath(); ctx.arc(0, 5.5, 1.6, 0, TAU); ctx.fill();
+  }],
   stun: ['#fff1a0', (ctx, phase) => {
     for (let i = 0; i < 3; i++) {
       const a = phase / 240 + i * TAU / 3;
@@ -135,7 +145,7 @@ const GLYPHS = {
   }],
 };
 
-const HEAD = ['stun', 'confusion', 'fear', 'silence', 'redirect', 'vulnerable'];
+const HEAD = ['bell', 'stun', 'confusion', 'fear', 'silence', 'redirect', 'vulnerable'];
 // slow, root and frozen are drawn on the ground (root and frozen also on the body), not as glyphs.
 const FEET = ['exhaust', 'shrink'];
 const LEFT = ['overheat', 'poison'];
@@ -380,7 +390,7 @@ export function drawDebuffEffects(ctx, effects, now, time, reduced, {top, feet, 
   if (!effects && !fieldSlow && !vulnerable) return;
   const has = kind => effects?.[kind] > now;
   const active = kind => {
-    if (kind === 'stun') return has('stun') && !(has('root') && effects.root >= effects.stun);
+    if (kind === 'stun') return has('stun') && !has('bell') && !(has('root') && effects.root >= effects.stun);
     if (kind === 'slow') return !ignoreSlow && (has(kind) || fieldSlow);
     if (kind === 'vulnerable') return vulnerable || has(kind);
     return has(kind);

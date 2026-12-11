@@ -55,7 +55,7 @@ const methods={
     for (const e of this.enemies) {
       if (!(e.hp>0)||e.spawnUntil>now||near(e,player)>v.radius+e.r) continue;
       this.damageEnemy(e,Math.max(1,Math.round(base*v.power)),id,{flags:{aug:'skinBell',fromX:player.x,fromY:player.y}},now);
-      if (e.hp>0) e.stunUntil=Math.max(e.stunUntil||0,now+v.stunMs);
+      if (e.hp>0) {e.stunUntil=Math.max(e.stunUntil||0,now+v.stunMs);e.bellUntil=now+v.stunMs;}
     }
   },
   // Incoming hit on the skin's owner. True blocks the hit.
