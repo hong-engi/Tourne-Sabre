@@ -11,7 +11,7 @@ import {createSkills, activate, skillSnapshot, nextAutoCastCodes, setSkillPause}
 import {reloadIfUpdated} from './updates';
 import {localUnlockMode} from './localUnlockMode';
 import augmentProgress from './augmentProgress';
-import {getCoins, spendCoins, addCoins} from './coins';
+import {getCoins, spendCoins, addCoins, startRunCoinTally, takeRunCoinTally} from './coins';
 const {offerCount,LEARN_PREFIX,SKILLS,SPELLS,RETIRED,stats:rulesStats,normalizeDifficulty,xpForLevel,META}=require('./gameRules');
 const {getMetaState}=require('./metaStore');
 const DEATH_HOLD_MS = DEATH_ANIM_MS + 150;
@@ -166,6 +166,7 @@ const joinRun = async (name, difficulty, tutorial, dps, dpsDraft, resume = null)
   map.onBlast=blast=>addEffect(blast.kind==='pop'?'balloonPop':'bomb',blast,'');
   const startedNow = performance.now();
   runStartedAt = startedNow - (resume ? Math.max(0, Number(resume.survivalMs) || 0) : 0);
+  startRunCoinTally();
   introStartedAt = dps || resume ? 0 : startedNow;
   introHeld = holdNextIntro && !dps && !resume;
   holdNextIntro = false;
@@ -441,6 +442,7 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
           newPersonalBest: scoreEligible && myref.current.saveBest?.(fallen.difficulty, fallen.xp, fallen.id),
           slowFrames: slowFrames && !lowSpecRef.current,
           dps: fallen.dps,
+          coinsEarned: takeRunCoinTally(),
         },
       };
       player = null;
@@ -457,6 +459,7 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
         removal.then(res => {
           if (res && res.runWallet) scene.result.runWallet = res.runWallet;
           if (res && res.recap) scene.result.recap = res.recap;
+          if (res && res.stats) scene.result.stats = res.stats;
         }).catch(() => {}).finally(() => { scene.resultReady = true; });
       }
       onStatus(null, socket.connected, socket.error);

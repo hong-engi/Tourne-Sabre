@@ -1,0 +1,94 @@
+/* 판 끝 결과 창. 기획은 docs/RUN_RESULTS.md. */
+.run-results-open { margin: 0 auto 12px; display: block; }
+.run-results-overlay {
+  position: fixed; inset: 0; z-index: 90; display: grid; place-items: center;
+  padding: calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));
+  background: #050b0fcc;
+}
+.run-results {
+  --px: 3px; --frame: #5b8170;
+  position: relative; display: flex; flex-direction: column;
+  width: min(560px, 100%); max-height: min(88dvh, 820px); overflow-y: auto; overscroll-behavior: contain;
+  padding: 18px 18px 22px; background: #0f1d24; color: #e6f2ec; font-family: var(--font-pixel);
+  box-shadow:
+    0 calc(-1 * var(--px)) 0 var(--frame), 0 var(--px) 0 var(--frame),
+    calc(-1 * var(--px)) 0 0 var(--frame), var(--px) 0 0 var(--frame);
+  scrollbar-color: #5b8170 #0b151a;
+}
+.run-results-close { position: absolute; top: 12px; right: 12px; }
+.run-results-tabs {
+  position: sticky; top: -18px; z-index: 2; display: flex; gap: 4px; margin: -18px -18px 0; padding: 18px 60px 10px 18px;
+  background: linear-gradient(90deg, #5b817088 50%, transparent 0) bottom / 6px 3px repeat-x, #0f1d24;
+}
+.run-results-tab {
+  flex: 1; min-height: 40px; padding: 6px 4px; font: 13px/1.2 var(--font-pixel); color: #a9bdb0;
+  background: #0b171d; border: 1px solid #78978355; cursor: pointer;
+}
+.run-results-tab.is-active { color: #fff3c4; background: #2b3a20; border-color: #c9b46a; }
+.run-results-page { padding-top: 14px; }
+.run-results-empty { margin: 14px 2px; font: 13px var(--font-pixel); color: #8fa597; }
+.run-results-sub { margin: 18px 0 8px; font: 14px var(--font-pixel); color: #c9d9c1; }
+
+.run-results-hero { position: relative; display: grid; justify-items: center; gap: 6px; padding-top: 8px; text-align: center; }
+.run-results .run-results-emblem { position: relative; display: block; width: 72px; height: 60px; margin: 0 auto; }
+.run-results .run-results-emblem img { width: 22px; height: 60px; }
+.run-results-hero h2 { margin: 4px 0 0; font-size: 28px; color: #f1f4dd; text-shadow: 3px 3px 0 #050b0f; }
+.run-results-hero p { margin: 0; font-size: 13px; color: #a9bdb0; }
+.run-results-best { padding: 3px 10px; font-size: 13px; color: #1a1406; background: #f5d27a; }
+
+.run-big-numbers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; }
+.run-big-numbers > div, .run-figure, .run-fun-card {
+  display: grid; gap: 4px; padding: 10px; background: #0b171d; border: 1px solid #78978344; text-align: center;
+}
+.run-big-numbers strong { font-size: 24px; color: #fff3c4; font-variant-numeric: tabular-nums; }
+.run-big-numbers span, .run-figure dt, .run-fun-card small { font-size: 12px; color: #a9bdb0; }
+
+.run-currencies { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.run-currencies li { display: grid; justify-items: center; gap: 4px; padding: 10px 4px; background: #0b171d; border: 1px solid #78978344; }
+.run-currencies li > svg, .run-currencies li > img, .run-currencies li > span:first-child { width: 28px; height: 28px; }
+.run-currencies strong { font-size: 20px; color: #f1f4dd; font-variant-numeric: tabular-nums; }
+.run-currencies span { font-size: 11px; color: #a9bdb0; text-align: center; }
+.run-currencies li.is-zero { opacity: .45; }
+
+.run-killer { display: flex; align-items: center; gap: 12px; padding: 8px; background: #0b171d; border: 1px solid #78978344; }
+.run-killer strong { font-size: 16px; color: #f0a08a; }
+.run-enemy-portrait { display: block; flex: none; image-rendering: pixelated; border: 1px solid #78978344; }
+
+.run-figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin: 0 0 14px; }
+.run-figures + .run-bars, .run-bars + .run-figures { margin-top: 14px; }
+.run-figure dd { margin: 0; font-size: 18px; color: #f1f4dd; font-variant-numeric: tabular-nums; }
+
+.run-bars { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.run-bar { display: flex; align-items: center; gap: 10px; }
+.run-bar-icon { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 32px; height: 32px; }
+.run-bar-icon > * { max-width: 32px; max-height: 32px; }
+.run-bar-icon svg, .run-bar-icon img, .run-bar-icon canvas { width: 32px; height: 32px; image-rendering: pixelated; }
+.run-bar-body { flex: 1; min-width: 0; display: grid; gap: 4px; }
+.run-bar-head { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; }
+.run-bar-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #e6f2ec; }
+.run-bar-num { flex: none; color: #f1f4dd; font-variant-numeric: tabular-nums; }
+.run-bar-num small { color: #a9bdb0; font-size: 11px; }
+.run-bar-track { display: block; height: 9px; background: #0b151a; box-shadow: inset 0 0 0 1px #78978344; }
+.run-bar-fill { display: block; width: var(--w); height: 100%; background: #9fd08a; box-shadow: inset 0 -3px 0 #00000033, inset 0 2px 0 #ffffff33; }
+.run-bars[aria-label="적별 받은 피해"] .run-bar-fill { background: #e08a74; }
+
+.run-fun-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.run-fun-card strong { font-size: 18px; color: #f1f4dd; }
+.run-fun-wide { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; text-align: left; }
+.run-fun-wide > span { display: grid; gap: 2px; font-size: 13px; }
+.run-fun-bosses, .run-fun-spells { display: grid; justify-items: stretch; }
+.run-fun-bosses ul, .run-fun-spells ul { display: grid; gap: 6px; margin: 4px 0 0; padding: 0; list-style: none; }
+.run-fun-bosses li, .run-fun-spells li { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+.run-fun-bosses li > span, .run-fun-spells li > span:nth-child(2) { flex: 1; }
+.run-fun-bosses li strong, .run-fun-spells li strong { font-size: 14px; }
+
+@media (max-width: 420px) {
+  .run-currencies { grid-template-columns: repeat(2, 1fr); }
+  .run-big-numbers strong { font-size: 20px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .run-results-page { animation: popup-rise 160ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+  .run-bar-fill { animation: run-bar-grow 320ms cubic-bezier(0.22, 1, 0.36, 1) backwards; animation-delay: calc(var(--i, 0) * 40ms); }
+}
+@keyframes run-bar-grow { from { width: 0; } }

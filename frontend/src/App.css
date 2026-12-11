@@ -32,8 +32,6 @@ h1 em { font-weight: 400; color: #bdd2a7; }
 .lobby-rules { display: flex; justify-content: space-between; font-size: 8px; color: #8ca196; border-top: 1px solid #6f927533; margin-top: 24px; padding-top: 18px; }
 .lobby-rules b { color: #c1d1b1; margin-right: 6px; font-weight: 400; }
 .run-summary { font-size: 12px; color: #ede7d3; margin: 10px 0 12px; padding: 0; background: none; border: 0; }
-.run-summary.run-recap { margin-top: -6px; opacity: .8; }
-.run-recap-line { display: block; }
 .run-score-save { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 12px; margin-bottom: 12px; color: #d0dfca; font: 12px/1.5 var(--font-pixel); }
 .run-score-save .mode-switch-btn { min-height: 36px; padding-inline: 12px; }
 .lobby-card-entering .run-score-save { display: none; }
@@ -1085,7 +1083,8 @@ h1 em { font-weight: 400; color: #bdd2a7; }
 .lobby-columns:has(> .lobby-card-settings) > .lobby-dock-row,
 .lobby-columns:has(> .lobby-card-settings) > .lobby-side-dock { display: none; }
 /* 버전 표시는 아무 창도 열리지 않은 로비 첫 화면에만 보인다. */
-.game-shell:has(.lobby-card-settings, .lobby-card-morphed, .lobby-card-returning, .lobby-modal-shell, .exchange-backdrop, .review-overlay) .lobby-credits { display: none; }
+.game-shell:has(.lobby-card-settings, .lobby-card-morphed, .lobby-card-returning, .lobby-modal-shell, .exchange-backdrop, .review-overlay) .lobby-credits,
+body:has(> .run-results-overlay) .lobby-credits { display: none; }
 
 /* 일시정지: 탭 내용은 창 안에 바로 놓이고 창 전체가 스크롤된다. 아래 버튼 줄은 창 아래에 붙어 있고, 위 제목과 같은 굵은 점선으로 나뉜다. */
 .pause-menu .pause-memo-augments { box-shadow: none !important; background: none; padding: 4px 0; }

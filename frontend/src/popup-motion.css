@@ -8,7 +8,8 @@
   .augment-overlay-picking .augment-panel,
   .augment-owned-sheet,
   .skill-picker,
-  .tutorial-complete {
+  .tutorial-complete,
+  .run-results {
     animation: popup-unfold 260ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
   }
   /* 살짝 뜨기: 160ms, 4px 올라오며 나타난다. */
@@ -23,7 +24,8 @@
   .review-overlay,
   .grant-notice,
   .skill-picker-overlay,
-  .difficulty-info-backdrop {
+  .difficulty-info-backdrop,
+  .run-results-overlay {
     animation: popup-backdrop-in 200ms ease-out backwards;
   }
 }

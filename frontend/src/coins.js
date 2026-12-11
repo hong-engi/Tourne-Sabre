@@ -108,9 +108,19 @@ function getCoins() {
   return isAlmighty() ? ALMIGHTY_AMOUNT : readCoins();
 }
 
+// 판 동안 얻은 코인 합계(결과 화면용). 판 밖에서는 null이라 세지 않는다.
+let runCoinTally = null;
+function startRunCoinTally() { runCoinTally = 0; }
+function takeRunCoinTally() {
+  const n = runCoinTally || 0;
+  runCoinTally = null;
+  return n;
+}
+
 function addCoins(amount) {
   const add = Math.floor(Number(amount));
   if (!(add > 0)) return readCoins();
+  if (runCoinTally !== null) runCoinTally += add;
   const total = readCoins() + add;
   writeCoins(total, true);
   queueDelta(add);
@@ -165,4 +175,4 @@ function getDeviceId() {
   }
 }
 
-module.exports = {getCoins, addCoins, spendCoins, subscribeCoins, getDeviceId, bindCoinAccount, flushCoins};
+module.exports = {getCoins, addCoins, spendCoins, subscribeCoins, getDeviceId, bindCoinAccount, flushCoins, startRunCoinTally, takeRunCoinTally};

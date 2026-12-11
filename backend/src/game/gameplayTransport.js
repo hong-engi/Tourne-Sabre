@@ -10,6 +10,22 @@ const { BOSSES } = require('./bestiary');
 
 const RECONNECT_GRACE_MS = 8000;
 
+// 판 끝 결과 화면에 보낼 기록(docs/RUN_RESULTS.md). playLog 요약에서 화면에 쓰는 값만 고른다.
+function runStats(summary) {
+  const ach = summary.ach || {};
+  const danger = summary.danger || {};
+  return {
+    durationSec: summary.durationSec, kills: summary.kills, killsPerMin: summary.killsPerMin,
+    damageDealt: summary.damageDealt, avgDps: summary.avgDps, peakDps: summary.peakDps,
+    damageTaken: summary.damageTaken, shieldAbsorbed: summary.shieldAbsorbed, hitsTaken: summary.hitsTaken,
+    healFromAttacks: summary.healFromAttacks, spellsCast: summary.spellsCast || {}, peakThreat: summary.peakThreat,
+    dealtBySource: summary.dealtBySource || {}, killsByType: summary.killsByType || {},
+    bosses: (ach.bossEncounters && ach.bossEncounters.list) || [], projectilesDeflected: ach.projectilesDeflected || 0,
+    variantsKilled: Object.values(ach.variantsKilled || {}).reduce((a, n) => a + (Number(n) || 0), 0),
+    minHpRatio: danger.minHpRatio, lowHpSec: danger.lowHpSec, peakNearby: danger.peakNearby,
+  };
+}
+
 function debugBoss(id, boss) {
   const p = playerdb.get(id);
   if (!p || p.hp <= 0) throw new Error('플레이 중이 아닙니다');
@@ -229,7 +245,8 @@ function attachGameplay(io, { reconnectGraceMs = RECONNECT_GRACE_MS, allowDpsPra
           recap: { takenBySource: { ...(p.runTakenBySource || {}) }, deathSource: p.runDeathSource || null },
         };
       }
-      playLog.end(id, payload && payload.reason === 'quit' ? 'quit' : 'kill');
+      const summary = playLog.end(id, payload && payload.reason === 'quit' ? 'quit' : 'kill');
+      if (result && result.runWallet && summary) result.stats = runStats(summary);
       runtime.removePveArena(id);
       playerdb.removeSync(id);
       if (socket.data.pid === String(id)) socket.data.pid = null;

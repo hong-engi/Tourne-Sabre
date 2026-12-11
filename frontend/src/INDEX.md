@@ -42,6 +42,7 @@
 | [popupMotion.js](popupMotion.js) | 30 | 로비 창·교환소를 카드에서 펼치고 접는 clip-path 프레임(내용물 크기 유지) | `cardRevealFrames` `cardCollapseFrames` |
 | [ReviewModal.js](ReviewModal.js) | 110 | 로비 리뷰 작성 모달(분류·본문·코인 지급) | `ReviewModal` `runSummary` |
 | [RevivePrompt.js](RevivePrompt.js) | 42 | 쓰러졌을 때 코인 부활 선택 창 | `RevivePrompt` |
+| [RunResults.js](RunResults.js) | 291 | 판 끝 결과 창(요약·출처별 준 피해·적별 받은 피해·기록 네 쪽)과 로비 카드의 결과 보기 버튼 | `RunResults` `EnemyPortrait` |
 | [Scoreboard.js](Scoreboard.js) | 108 | 로비 점수판(보드별 최고 기록 표시) | `PixelLeaderboard` `formatDuration` `Scoreboard` |
 | [SettingsMenu.js](SettingsMenu.js) | 627 | 설정 메뉴: 난이도·조작 방식·자동 시전 설정 | `DIFFICULTY_LABELS` `DifficultySelector` `SettingsButton` `AccountResetRow` `LowSpecToggle` `SpellAutoToggle` `TouchMoveSelector` `ModeRecommendation` `SettingsMenu` |
 | [SkillBar.js](SkillBar.js) | 108 | 데스크톱 스킬·주문 바와 보너스 스킬 바 표시 | `slotView` `BonusSkillBar` `SkillBar` |

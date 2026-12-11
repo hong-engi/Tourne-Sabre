@@ -40,58 +40,16 @@ import {SWORDSAINT_SKIN, swordSkinArt} from './swordSkinArt';
 import VersionHistory from './VersionHistory';
 import PixelCloseIcon from './PixelCloseIcon';
 import {dotHealthBands} from './debuffFx';
-import {ENEMY_NAMES} from './enemyNames';
 import './popup-motion.css';
 import useBlankTapEscape from './useBlankTapEscape';
+import RunResults from './RunResults';
 const {offerCount,xpForLevel}=require('./gameRules');
 const {compileMeta,isDifficultyUnlocked}=require('./metaTree');
 const {getWallet, getMetaState, subscribeMeta} = require('./metaStore');
-const RUN_CURRENCY_LABELS = [['shards', '결정'], ['seals', '인장'], ['essences', '정수']];
-function formatRunShards(run) {
-  const wallet = run && run.runWallet;
-  if (!wallet) return '';
-  const parts = RUN_CURRENCY_LABELS.filter(([key]) => wallet[key] > 0).map(([key, label]) => `${label} +${wallet[key]}`);
-  return parts.length ? ` | ${parts.join(' · ')}` : '';
-}
-// 피해 원인 키는 '적종류:공격' 꼴이다. 적 이름으로 묶고 모르는 원인은 기타로 둔다.
-function damageSourceName(key) { return ENEMY_NAMES[String(key).split(':')[0]] || '기타'; }
-export function runRecap(run) {
-  const recap = run && run.recap;
-  if (!recap) return null;
-  const byName = {};
-  let total = 0;
-  Object.keys(recap.takenBySource || {}).forEach(key => {
-    const amount = Number(recap.takenBySource[key]) || 0;
-    if (amount <= 0) return;
-    const name = damageSourceName(key);
-    byName[name] = (byName[name] || 0) + amount;
-    total += amount;
-  });
-  const top = Object.keys(byName).sort((a, b) => byName[b] - byName[a]).slice(0, 3)
-    .map(name => `${name} ${Math.round(byName[name] / total * 100)}%`);
-  const death = !run.quit && recap.deathSource ? damageSourceName(recap.deathSource) : null;
-  if (!top.length && !death) return null;
-  const parts = [];
-  if (death) parts.push(`쓰러뜨린 적: ${death}`);
-  if (top.length) parts.push(`받은 피해: ${top.join(' · ')}`);
-  return parts.join(' | ');
-}
-// 판 끝 요약. App 본문의 분기를 줄이려고(rules-of-hooks 경로 수 오탐) 따로 둔다.
-// 쓰러뜨린 적과 받은 피해는 줄을 나눠 좁은 화면에서도 읽기 쉽게 한다.
-function RunResultSummary({run, shown}) {
+// 판 끝 요약과 결과 창(docs/RUN_RESULTS.md). App 본문의 분기를 줄이려고(rules-of-hooks 경로 수 오탐) 따로 둔다.
+function RunResultSummary({run, shown, emblemSword}) {
   if (!shown || !run) return null;
-  const recap = runRecap(run);
-  return <>
-    <p className="run-summary" role="status">
-      Level {run.lv} | {run.xp}XP
-      {Number.isFinite(run.survivalSeconds) && ` | ${formatClock(run.survivalSeconds)}`}
-      {run.revives > 0 && ` | 부활 ${run.revives}회`}
-      {formatRunShards(run)}
-    </p>
-    {recap && <p className="run-summary run-recap">
-      {recap.split(' | ').map(line => <span key={line} className="run-recap-line">{line}</span>)}
-    </p>}
-  </>;
+  return <RunResults run={run} emblemSword={emblemSword}/>;
 }
 const LOW_SPEC_KEY = 'tourne-sabre-low-spec-mode';
 const CURRENCY_DISPLAY_MS = 1500;
@@ -131,11 +89,6 @@ function PixelReview() {
   </svg>;
 }
 
-function formatClock(seconds) {
-  const minutes = String(Math.floor(seconds / 60)).padStart(2, '0');
-  const remainder = String(seconds % 60).padStart(2, '0');
-  return `${minutes}:${remainder}`;
-}
 
 const CONTROL_KEY = 'tourne-sabre-control-mode';
 function loadControlMode() {
@@ -851,7 +804,7 @@ export default function App({dpsPractice = false}) {
         {showResults ? <>{emblem}<h1 id="lobby-title">Reign Ended</h1></> : (
           <h1 id="lobby-title" className="lobby-wordmark" aria-label="TOURNE SABRE">{emblem}<span>TOURNE SABRE</span></h1>
         )}
-        <RunResultSummary run={lastRun} shown={showResults}/>
+        <RunResultSummary run={lastRun} shown={showResults} emblemSword={emblemSword}/>
         {guestScoreDifficulty && account.canSignIn && <div className="run-score-save">
           <span>다른 기기에서도 최고 점수를 확인하세요.</span>
           <button type="button" className="mode-switch-btn" aria-haspopup="dialog"

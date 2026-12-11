@@ -20,6 +20,15 @@ const round=(v,d=1)=>{const f=10**d;return Math.round((Number(v)||0)*f)/f;};
 const emptyWindow=()=>({dealt:0,hits:0,kills:0,xp:0,taken:0,rawTaken:0,absorbed:0,hitsTaken:0,minHp:Infinity,moveSum:0,moveTicks:0,moved:0});
 const activeMs=(s,now)=>Math.max(0,Math.min(now,s.pausedAt??now)-s.startedAt-s.pausedMs);
 
+// 맞힌 기록의 표시로 피해 출처를 정한다: 증강 > 스킬 > 원소 > 검기 > 검 베기.
+const HIT_ELEMENTS=['smite','lightning','shock','burn','bleed','thorns'];
+function hitSource(h) {
+  if (h.aug) return `aug:${h.aug}`;
+  if (h.skill) return `skill:${h.skill}`;
+  for (const k of HIT_ELEMENTS) if (h[k]) return `el:${k}`;
+  return h.blade?'blade':'sword';
+}
+
 class PlayLogger {
   constructor({dir=process.env.PLAY_LOG_DIR||path.join(__dirname,'../../logs/play'),enabled=process.env.PLAY_LOG!=='0',write}={}) {
     this.dir=dir;this.enabled=enabled;this.sessions=new Map();this.endListeners=[];this.progressListeners=[];
@@ -45,7 +54,7 @@ class PlayLogger {
       pausedAt:player.choosingAugment?now:null,pausedMs:0,lastSampleActiveMs:0,
       samples:[],events:[],window:emptyWindow(),recent:[],lastBurstAt:-Infinity,
       low:null,last:{hp:player.hp,hpmax:player.hpmax,lv:player.lv||1,xp:player.xp||0,augments:[...(player.augments||[])],reviveUsed:!!player.reviveUsed},
-      totals:{dealt:0,hits:0,kills:0,xp:0,taken:0,rawTaken:0,absorbed:0,hitsTaken:0,heal:0,shieldGained:0,spells:{},takenBySource:{},killsByThreat:{}},
+      totals:{dealt:0,hits:0,kills:0,xp:0,taken:0,rawTaken:0,absorbed:0,hitsTaken:0,heal:0,shieldGained:0,spells:{},takenBySource:{},killsByThreat:{},dealtBySource:{},killsByType:{}},
       ach:{bossEncounters:[],activeBoss:null,projectilesDeflected:0,bossGimmickBreaks:0,variantsKilled:{},fieldEventsCleared:0,lastStandTriggers:0,activeContracts:(player.meta&&Array.isArray(player.meta.activeContracts))?player.meta.activeContracts.slice():[],revivesUsed:0,deathSource:null},
       nextProgressAt:now,
       peak:{lv:player.lv||1,threat:1,nearby:0,dps:0},minHpRatio:1,lowHpCount:0,lowHpMs:0,bursts:0,diedAt:null};
@@ -150,6 +159,13 @@ class PlayLogger {
     const t=s.totals;t.dealt+=dealt;t.hits+=hits.length;t.kills+=kills;t.xp+=result.xp||0;
     t.heal+=result.heal||0;t.shieldGained+=result.shieldGained||0;
     if (kills && threatLevel) t.killsByThreat[threatLevel]=(t.killsByThreat[threatLevel]||0)+kills;
+    // 결과 화면용: 준 피해를 출처별로, 처치를 적 종류별로 센다.
+    const bySource=t.dealtBySource||(t.dealtBySource={}),byType=t.killsByType||(t.killsByType={});
+    for (const h of hits) {
+      const key=hitSource(h);bySource[key]=(bySource[key]||0)+h.damage;
+      const type=h.killed&&h.enemyBody&&h.enemyBody.type;
+      if (type) byType[type]=(byType[type]||0)+1;
+    }
   }
   orbXp(id,xp) {
     const s=this.get(id);if (!s || !(xp>0)) return;
@@ -278,9 +294,9 @@ class PlayLogger {
       loadout:s.loadout,spells:s.spells,augments:s.last.augments,
       kills:t.kills,killsPerMin:round(t.kills*60*perSec,2),damageDealt:t.dealt,avgDps:round(t.dealt*perSec),peakDps:round(s.peak.dps),
       damageTaken:t.taken,rawDamageTaken:t.rawTaken,shieldAbsorbed:t.absorbed,hitsTaken:t.hitsTaken,takenPerMin:round(t.taken*60*perSec),
-      takenBySource:t.takenBySource,killsByThreat:t.killsByThreat,healFromAttacks:t.heal,shieldGained:t.shieldGained,spellsCast:t.spells,spellsCastTotal,
+      takenBySource:t.takenBySource,killsByThreat:t.killsByThreat,dealtBySource:t.dealtBySource||{},killsByType:t.killsByType||{},healFromAttacks:t.heal,shieldGained:t.shieldGained,spellsCast:t.spells,spellsCastTotal,
       ach:{
-        bossEncounters:{types:encTypes,minDurationSec:Number.isFinite(minDur)?minDur:999999,noHitCount},
+        bossEncounters:{types:encTypes,minDurationSec:Number.isFinite(minDur)?minDur:999999,noHitCount,list:encs.map(e=>({type:e.type,durationSec:e.durationSec,hitsTaken:e.hitsTaken}))},
         projectilesDeflected:achRaw.projectilesDeflected||0,
         bossGimmickBreaks:achRaw.bossGimmickBreaks||0,
         variantsKilled:achRaw.variantsKilled||{},
