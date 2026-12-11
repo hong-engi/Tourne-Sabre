@@ -74383,7 +74383,7 @@
       }
     ],
     "prompt": "prompts/1019-skeleton-bone-ring-redraw2.txt",
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "1020-brood-crawl-redraw",
@@ -74435,7 +74435,7 @@
       }
     ],
     "prompt": "prompts/1020-brood-crawl-redraw.txt",
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "1021-charger-walk-redraw",
@@ -74487,7 +74487,7 @@
       }
     ],
     "prompt": "prompts/1021-charger-walk-redraw.txt",
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "1022-crab-walk-redraw",
@@ -74539,7 +74539,7 @@
       }
     ],
     "prompt": "prompts/1022-crab-walk-redraw.txt",
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "1023-lantern-open-pulse-redraw2",
@@ -74591,7 +74591,7 @@
       }
     ],
     "prompt": "prompts/1023-lantern-open-pulse-redraw2.txt",
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "1024-swordsaint-wave-trail-redraw2",
@@ -74636,7 +74636,7 @@
       }
     ],
     "prompt": "prompts/1024-swordsaint-wave-trail-redraw2.txt",
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "1025-armor-crimson-knight-thrust-redraw",
@@ -74695,7 +74695,7 @@
       }
     ],
     "prompt": "prompts/1025-armor-crimson-knight-thrust-redraw.txt",
-    "status": "미제작",
+    "status": "원본 수령",
     "redraw_of": "927-armor-crimson-knight-thrust"
   },
   {
@@ -74755,7 +74755,7 @@
       }
     ],
     "prompt": "prompts/1026-armor-crimson-knight-fall-redraw.txt",
-    "status": "미제작",
+    "status": "원본 수령",
     "redraw_of": "928-armor-crimson-knight-fall"
   },
   {
@@ -74815,7 +74815,7 @@
       }
     ],
     "prompt": "prompts/1027-armor-crimson-knight-dash-redraw.txt",
-    "status": "미제작",
+    "status": "원본 수령",
     "redraw_of": "929-armor-crimson-knight-dash"
   },
   {
@@ -74872,7 +74872,7 @@
       }
     ],
     "prompt": "prompts/1028-armor-crimson-knight-hurt-redraw.txt",
-    "status": "미제작",
+    "status": "원본 수령",
     "redraw_of": "930-armor-crimson-knight-hurt"
   },
   {
@@ -74924,7 +74924,7 @@
       }
     ],
     "prompt": "prompts/1029-armor-astral-knight-redraw.txt",
-    "status": "미제작",
+    "status": "원본 수령",
     "redraw_of": "931-armor-astral-knight"
   },
   {
@@ -74984,7 +74984,7 @@
       }
     ],
     "prompt": "prompts/1030-armor-astral-knight-thrust-redraw.txt",
-    "status": "미제작",
+    "status": "원본 수령",
     "redraw_of": "934-armor-astral-knight-thrust"
   },
   {
@@ -75044,7 +75044,7 @@
       }
     ],
     "prompt": "prompts/1031-armor-astral-knight-fall-redraw.txt",
-    "status": "미제작",
+    "status": "원본 수령",
     "redraw_of": "935-armor-astral-knight-fall"
   },
   {
@@ -75104,7 +75104,7 @@
       }
     ],
     "prompt": "prompts/1032-armor-astral-knight-dash-redraw.txt",
-    "status": "미제작",
+    "status": "원본 수령",
     "redraw_of": "936-armor-astral-knight-dash"
   },
   {
@@ -75161,7 +75161,7 @@
       }
     ],
     "prompt": "prompts/1033-armor-astral-knight-hurt-redraw.txt",
-    "status": "미제작",
+    "status": "원본 수령",
     "redraw_of": "937-armor-astral-knight-hurt"
   },
   {
@@ -75221,7 +75221,7 @@
       }
     ],
     "prompt": "prompts/1034-armor-prism-knight-thrust-redraw.txt",
-    "status": "미제작",
+    "status": "원본 수령",
     "redraw_of": "941-armor-prism-knight-thrust"
   },
   {
@@ -75278,7 +75278,7 @@
       }
     ],
     "prompt": "prompts/1035-armor-prism-knight-hurt-redraw.txt",
-    "status": "미제작",
+    "status": "원본 수령",
     "redraw_of": "944-armor-prism-knight-hurt"
   },
   {
@@ -75330,7 +75330,7 @@
       }
     ],
     "prompt": "prompts/1036-armor-hellfire-knight-redraw.txt",
-    "status": "미제작",
+    "status": "원본 수령",
     "redraw_of": "945-armor-hellfire-knight"
   },
   {
@@ -75387,7 +75387,7 @@
       }
     ],
     "prompt": "prompts/1037-armor-hellfire-knight-walk-redraw.txt",
-    "status": "미제작",
+    "status": "원본 수령",
     "redraw_of": "946-armor-hellfire-knight-walk"
   },
   {
@@ -75447,7 +75447,7 @@
       }
     ],
     "prompt": "prompts/1038-armor-hellfire-knight-thrust-redraw.txt",
-    "status": "미제작",
+    "status": "원본 수령",
     "redraw_of": "948-armor-hellfire-knight-thrust"
   },
   {
@@ -75507,7 +75507,7 @@
       }
     ],
     "prompt": "prompts/1039-armor-hellfire-knight-fall-redraw.txt",
-    "status": "미제작",
+    "status": "원본 수령",
     "redraw_of": "949-armor-hellfire-knight-fall"
   },
   {
@@ -75567,7 +75567,7 @@
       }
     ],
     "prompt": "prompts/1040-armor-hellfire-knight-dash-redraw.txt",
-    "status": "미제작",
+    "status": "원본 수령",
     "redraw_of": "950-armor-hellfire-knight-dash"
   },
   {
@@ -75624,7 +75624,7 @@
       }
     ],
     "prompt": "prompts/1041-armor-hellfire-knight-hurt-redraw.txt",
-    "status": "미제작",
+    "status": "원본 수령",
     "redraw_of": "951-armor-hellfire-knight-hurt"
   },
   {
@@ -75676,7 +75676,7 @@
       }
     ],
     "prompt": "prompts/1042-armor-gilded-knight-redraw.txt",
-    "status": "미제작",
+    "status": "원본 수령",
     "redraw_of": "952-armor-gilded-knight"
   },
   {
@@ -75736,7 +75736,7 @@
       }
     ],
     "prompt": "prompts/1043-armor-gilded-knight-thrust-redraw.txt",
-    "status": "미제작",
+    "status": "원본 수령",
     "redraw_of": "955-armor-gilded-knight-thrust"
   },
   {
@@ -75796,7 +75796,7 @@
       }
     ],
     "prompt": "prompts/1044-armor-gilded-knight-fall-redraw.txt",
-    "status": "미제작",
+    "status": "원본 수령",
     "redraw_of": "956-armor-gilded-knight-fall"
   },
   {
@@ -75856,7 +75856,7 @@
       }
     ],
     "prompt": "prompts/1045-armor-gilded-knight-dash-redraw.txt",
-    "status": "미제작",
+    "status": "원본 수령",
     "redraw_of": "957-armor-gilded-knight-dash"
   },
   {
@@ -75913,7 +75913,7 @@
       }
     ],
     "prompt": "prompts/1046-armor-gilded-knight-hurt-redraw.txt",
-    "status": "미제작",
+    "status": "원본 수령",
     "redraw_of": "958-armor-gilded-knight-hurt"
   },
   {
@@ -75962,7 +75962,7 @@
       }
     ],
     "prompt": "prompts/1047-slag-warden-walk-redraw3.txt",
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "1048-vent-keeper-walk-redraw3",
@@ -76010,7 +76010,7 @@
       }
     ],
     "prompt": "prompts/1048-vent-keeper-walk-redraw3.txt",
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "1049-root-binder-walk-redraw3",
@@ -76058,7 +76058,7 @@
       }
     ],
     "prompt": "prompts/1049-root-binder-walk-redraw3.txt",
-    "status": "미제작"
+    "status": "원본 수령"
   },
   {
     "id": "1050-rubble-guard-walk-redraw3",
