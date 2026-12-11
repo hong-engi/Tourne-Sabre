@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tourne-Sabre pixel asset pipeline (effect-image-plan).
+"""ArcBlade pixel asset pipeline (effect-image-plan).
 
 Run from anywhere with any python3; it re-runs itself with an interpreter
 that has Pillow/NumPy/SciPy/OpenCV. IDs may be full ("601-foo") or numeric ("601").

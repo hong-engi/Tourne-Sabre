@@ -10,7 +10,7 @@ description: >
 
 # Game UI/UX
 
-## Tourne-Sabre 연동 참고
+## ArcBlade 연동 참고
 
 - `AGENTS.md` 기준(자동 테스트·서버·브라우저는 사용자 명시 요청 시에만 실행)을 우선합니다.
 - 플레이어에게 보이는 설명·UI 문구는 [docs/DESCRIPTION_STYLE.md](../../../docs/DESCRIPTION_STYLE.md)를 따르며, 조작 안내·힌트 문구는 요청 없이 넣지 않습니다.

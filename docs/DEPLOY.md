@@ -1,6 +1,6 @@
-# Deployment Guide (Tourne-Sabre)
+# Deployment Guide (ArcBlade)
 
-Tourne-Sabre serves the browser game, Lab API, and historical scoreboard from one Node.js service. Normal PvE runs in the browser.
+ArcBlade serves the browser game, Lab API, and historical scoreboard from one Node.js service. Normal PvE runs in the browser.
 
 ## Architecture
 

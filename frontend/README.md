@@ -1,4 +1,4 @@
-# Tourne / Sabre
+# ArcBlade
 
 React canvas arena with server-managed AI opponents. Commands below run from the repository root.
 

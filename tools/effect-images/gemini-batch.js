@@ -52,7 +52,7 @@ const RATE_LIMIT_PATTERNS = [
 
 function printHelp() {
   console.log(`
-Tourne-Sabre Effect Image Plan → Gemini 웹 자동화 스크립트
+ArcBlade Effect Image Plan → Gemini 웹 자동화 스크립트
 
 사용법:
   node tools/effect-images/gemini-batch.js --cdp http://127.0.0.1:9222 [옵션]

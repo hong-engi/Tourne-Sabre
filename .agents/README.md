@@ -1,4 +1,4 @@
-# Tourne-Sabre Agent Customizations
+# ArcBlade Agent Customizations
 
 Project-level Antigravity customizations derived from `AGENTS.md` and `docs/PIXEL_ART_WORKFLOW.md`.
 

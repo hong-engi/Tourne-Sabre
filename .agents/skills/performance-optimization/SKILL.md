@@ -9,7 +9,7 @@ description: >
 
 # Performance optimization
 
-## Tourne-Sabre 연동 참고
+## ArcBlade 연동 참고
 
 - `AGENTS.md` 기준(자동 테스트·서버·브라우저는 사용자 명시 요청 시에만 실행)을 우선합니다.
 - HTML5 Canvas 2D 프런트엔드([frontend/src/INDEX.md](../../../frontend/src/INDEX.md)) 및 Node.js 전투 루프([backend/src/game/INDEX.md](../../../backend/src/game/INDEX.md)) 기준으로 적용합니다.

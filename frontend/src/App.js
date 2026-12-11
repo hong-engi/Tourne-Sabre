@@ -794,7 +794,7 @@ export default function App({dpsPractice = false}) {
     {!active && dpsPractice && <DpsLobby result={lastRun} connected={connected} transportError={transportError} onJoin={joinDps}/>}
     {!active && !dpsPractice && <>
     <div className="lobby-ui" inert={watchingLobbyBattle ? '' : undefined}>
-    <div className={`lobby-layer${showResults ? ' lobby-layer-results' : ''}`}><div className={`lobby-columns${scoreboardOpen ? ' lobby-columns-open' : ''}`} data-lobby-difficulty={difficulty}><section ref={lobbyCard} className={`lobby-card${settingsOpen ? ' lobby-card-settings' : ''}${activeLobbyModal || exchangeOpen ? ' lobby-card-morphed' : closingLobbyModal || exchangeClosing ? ' lobby-card-returning' : ''}`} aria-label={settingsOpen ? '설정' : showResults ? 'Reign Ended' : 'Tourne Sabre'}>
+    <div className={`lobby-layer${showResults ? ' lobby-layer-results' : ''}`}><div className={`lobby-columns${scoreboardOpen ? ' lobby-columns-open' : ''}`} data-lobby-difficulty={difficulty}><section ref={lobbyCard} className={`lobby-card${settingsOpen ? ' lobby-card-settings' : ''}${activeLobbyModal || exchangeOpen ? ' lobby-card-morphed' : closingLobbyModal || exchangeClosing ? ' lobby-card-returning' : ''}`} aria-label={settingsOpen ? '설정' : showResults ? 'Reign Ended' : 'ArcBlade'}>
       {(account.coinsReady || localUnlockMode) && <div className="lobby-currencies" role="group" aria-label="보유 재화">
         <CoinCounter/>
         <ShardCounter/>
@@ -802,7 +802,7 @@ export default function App({dpsPractice = false}) {
       </div>}
       {!settingsOpen && <>
         {showResults ? <>{emblem}<h1 id="lobby-title">Reign Ended</h1></> : (
-          <h1 id="lobby-title" className="lobby-wordmark" aria-label="TOURNE SABRE">{emblem}<span>TOURNE SABRE</span></h1>
+          <h1 id="lobby-title" className="lobby-wordmark" aria-label="ArcBlade">{emblem}<span>ARCBLADE</span></h1>
         )}
         <RunResultSummary run={lastRun} shown={showResults} emblemSword={emblemSword}/>
         {guestScoreDifficulty && account.canSignIn && <div className="run-score-save">

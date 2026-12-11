@@ -1,4 +1,4 @@
-# Tourne-Sabre 증강 총람
+# ArcBlade 증강 총람
 
 작성일: 2026-11-28
 

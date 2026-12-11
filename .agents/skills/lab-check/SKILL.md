@@ -1,11 +1,11 @@
 ---
 name: lab-check
-description: Apply every Tourne-Sabre Lab memo (enemy notes, skill/spell/augment feedback, new ideas, augment idea drafts) and clean up verified completed notes when the user requests /lab-check, $lab-check, or a Lab memo check.
+description: Apply every ArcBlade Lab memo (enemy notes, skill/spell/augment feedback, new ideas, augment idea drafts) and clean up verified completed notes when the user requests /lab-check, $lab-check, or a Lab memo check.
 ---
 
 # Lab check
 
-Work in the Tourne-Sabre checkout containing `ENEMY_NOTES.json`. Read its `AGENTS.md` and `docs/MEMO.md`.
+Work in the ArcBlade checkout containing `ENEMY_NOTES.json`. Read its `AGENTS.md` and `docs/MEMO.md`.
 
 A Lab memo check covers **all four Lab memo sources**, not only enemy notes. Start by running `node tools/memo/pending.js`, which lists every pending item, and report a result for each source (write “0건” for an empty one):
 

@@ -89,7 +89,7 @@ export function DpsPracticeLobby({result, disabled, onJoin}) {
       {log && <p>예열 중 {log.warmup.kills} 처치 · 시작 Lv. {log.build.level} · 위협도 {dps.settings.threat}</p>}
       {result.storageFailed && <p role="alert">브라우저에 저장할 공간이 부족합니다. 이 로그를 내려받을 수 있습니다.</p>}
       {!log && <p role="alert">상세 로그를 받아오지 못했습니다.</p>}
-      {log && <button type="button" className="mode-switch-btn" onClick={() => downloadLogs(log, 'tourne-sabre-dps.json')}>이 로그 내려받기</button>}
+      {log && <button type="button" className="mode-switch-btn" onClick={() => downloadLogs(log, 'arcblade-dps.json')}>이 로그 내려받기</button>}
     </section>}
     <form className="dps-form" onSubmit={join}>
       <p>시작 스킬과 증강을 무작위로 뽑거나 직접 고를 수 있습니다. 피해는 전투 시작 10초 뒤부터 집계합니다.</p>
@@ -102,7 +102,7 @@ export function DpsPracticeLobby({result, disabled, onJoin}) {
     </form>
     {error && <p role="alert">{error}</p>}
     {logs.length > 0 && <button type="button" className="mode-switch-btn"
-      onClick={() => downloadLogs(logs, 'tourne-sabre-dps-logs.json')}>저장된 로그 {logs.length}개 내려받기</button>}
+      onClick={() => downloadLogs(logs, 'arcblade-dps-logs.json')}>저장된 로그 {logs.length}개 내려받기</button>}
   </>;
 }
 

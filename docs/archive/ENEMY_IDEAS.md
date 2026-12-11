@@ -1,4 +1,4 @@
-# Tourne-Sabre 적 아이디어
+# ArcBlade 적 아이디어
 
 상태: **기획 초안** — 수정·구현된 최종본은 [ENEMIES.md](../ENEMIES.md)를 본다.  
 작성일: 2026-11-28

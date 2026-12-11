@@ -10,7 +10,7 @@ description: >
 
 # Game AI architecture
 
-## Tourne-Sabre 연동 참고
+## ArcBlade 연동 참고
 
 - `AGENTS.md` 기준(자동 테스트·서버·브라우저는 사용자 명시 요청 시에만 실행)을 우선합니다.
 - 적 설계·패턴·변칙 개체는 [docs/ENEMIES.md](../../../docs/ENEMIES.md) 및 [enemy-lab-workflow](../enemy-lab-workflow/SKILL.md)를 함께 참고합니다.

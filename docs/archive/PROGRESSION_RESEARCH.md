@@ -1,4 +1,4 @@
-# Tourne-Sabre 경험치·성장·스폰 밸런스 연구 및 진행 로그
+# ArcBlade 경험치·성장·스폰 밸런스 연구 및 진행 로그
 
 작성일: 2026-11-29  
 관련 문서: [PVE_ROADMAP.md](../PVE_ROADMAP.md) · [ENEMIES.md](../ENEMIES.md) · [AGENTS.md](../../AGENTS.md)

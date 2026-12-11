@@ -1,6 +1,6 @@
 # Effect Design Guidelines
 
-Rules for designing and implementing combat, status, and hazard visual effects in Tourne-Sabre.
+Rules for designing and implementing combat, status, and hazard visual effects in ArcBlade.
 
 ## 1. No Generic Border Auras / Outline Rings
 

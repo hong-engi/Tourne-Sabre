@@ -1,4 +1,4 @@
-# Tourne-Sabre 적 도감
+# ArcBlade 적 도감
 
 상태: **구현됨 (플레이테스트 전 수치)**
 작성일: 2026-11-28 · 기존 기획서 [ENEMY_IDEAS.md](archive/ENEMY_IDEAS.md)의 35종을 레드팀 피드백으로 수정해 구현하고, 기존 적 7종과 합쳐 정리한 문서다.

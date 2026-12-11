@@ -60,7 +60,7 @@ const RATE_LIMIT_PATTERNS = [
 
 function printHelp() {
   console.log(`
-Tourne-Sabre Effect Image Plan → ChatGPT 웹 자동화 스크립트
+ArcBlade Effect Image Plan → ChatGPT 웹 자동화 스크립트
 
 사용법:
   node tools/effect-images/chatgpt-batch.js [옵션]

@@ -5,7 +5,7 @@ description: Makes fake-3D rotatable pixel art with sprite stacking. Turns four 
 
 # Sprite stacking
 
-## Tourne-Sabre 연동 참고
+## ArcBlade 연동 참고
 
 - 최종 에셋 저장 경로는 `frontend/src/assets/pixel/`이며, 기존 [pixel-art-workflow](../pixel-art-workflow/SKILL.md)(16색 이하, 디더링 끔, 바이너리 알파) 및 [docs/IMAGE_PROCESSING_WORKFLOW.md](../../../docs/IMAGE_PROCESSING_WORKFLOW.md) 규칙을 따릅니다.
 - ImageGen은 사용자가 명시적으로 요청할 때만 사용합니다.

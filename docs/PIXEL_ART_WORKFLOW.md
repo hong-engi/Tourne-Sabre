@@ -29,10 +29,10 @@ Tourne-Sabre의 기본 제작 순서는 **사용자가 ChatGPT 웹에서 생성�
 - Python 구현 및 스크립트 인자: `/private/tmp/tourne-pixel-fixer-eval/python/`
 - macOS의 `/tmp/tourne-pixel-fixer-eval/`도 같은 위치를 가리킨다.
 
-Fixer는 Tourne-Sabre 저장소 밖의 임시 경로에 설치되어 있다. 사용 전에 `python3 tools/pixel/pixel.py doctor`로 확인하고, 없거나 커밋이 다르면 `python3 tools/pixel/pixel.py setup`으로 검증 커밋을 다시 받는다(의존성까지 설치하려면 `--install-deps`). 다른 위치를 쓰려면 `PIXEL_FIXER` 환경 변수를 지정한다. 효과 이미지 계획 항목의 반복 명령은 [자동화 명령](IMAGE_PROCESSING_WORKFLOW.md#자동화-명령)을 따른다.
+Fixer는 ArcBlade 저장소 밖의 임시 경로에 설치되어 있다. 사용 전에 `python3 tools/pixel/pixel.py doctor`로 확인하고, 없거나 커밋이 다르면 `python3 tools/pixel/pixel.py setup`으로 검증 커밋을 다시 받는다(의존성까지 설치하려면 `--install-deps`). 다른 위치를 쓰려면 `PIXEL_FIXER` 환경 변수를 지정한다. 효과 이미지 계획 항목의 반복 명령은 [자동화 명령](IMAGE_PROCESSING_WORKFLOW.md#자동화-명령)을 따른다.
 
 ```sh
-# Tourne-Sabre 저장소 루트에서 실행
+# ArcBlade 저장소 루트에서 실행
 python3 frontend/art-source/skill-icons/prepare.py /private/tmp/tourne-pixel-fixer-eval/python --only twinBlade
 ```
 

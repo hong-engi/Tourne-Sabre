@@ -2,7 +2,7 @@
 name: pixel-art-workflow
 description: >-
   Use this skill when creating, regenerating, converting, or editing pixel art
-  assets (icons, enemies, pickups, tiles) in Tourne-Sabre.
+  assets (icons, enemies, pickups, tiles) in ArcBlade.
 ---
 
 # Pixel Art Asset Workflow

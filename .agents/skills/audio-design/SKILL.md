@@ -9,7 +9,7 @@ description: >
 
 # Audio design
 
-## Tourne-Sabre 연동 참고
+## ArcBlade 연동 참고
 
 - `AGENTS.md` 기준(자동 테스트·서버·브라우저는 사용자 명시 요청 시에만 실행)을 우선합니다.
 - 이 프로젝트는 브라우저 Web Audio API 기반으로 오디오를 적용합니다.

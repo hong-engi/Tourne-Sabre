@@ -8,7 +8,7 @@ description: >-
 
 # Skill & Augment Feedback Workflow
 
-Follow this procedure when applying user feedback or updating skills, spells, and augments in Tourne-Sabre. Read [docs/LAB.md](../../../docs/LAB.md) first for how the Lab (도감) is built and where its files live.
+Follow this procedure when applying user feedback or updating skills, spells, and augments in ArcBlade. Read [docs/LAB.md](../../../docs/LAB.md) first for how the Lab (도감) is built and where its files live.
 
 스킬·주문·증강 설계 단계에서 무기·투사체·이펙트·아이콘·애니메이션 필요 여부를 확인합니다. 기존 그림이나 국소 수정으로 충분하면 재사용 판단을 기록하고, 부족한 스프라이트는 구현 완료 전에 [공통 체크리스트](../../../docs/IMAGE_PROCESSING_WORKFLOW.md#새-콘텐츠의-스프라이트-등록)에 따라 등록합니다. 사용자가 원본을 제공해 가공을 마칠 때까지 대기 상태로 두며, 명시적 요청 없이 ImageGen을 호출하지 않습니다.
 

@@ -9,7 +9,7 @@ description: >
 
 # Game feel (juice)
 
-## Tourne-Sabre 연동 참고
+## ArcBlade 연동 참고
 
 - `AGENTS.md` 기준(자동 테스트·서버·브라우저는 사용자 명시 요청 시에만 실행)을 우선합니다.
 - 이펙트·연출 구현 시 [docs/EFFECT_DESIGN.md](../../../docs/EFFECT_DESIGN.md)를 함께 참고합니다.
