@@ -488,6 +488,19 @@ function AugmentIconLegend({texts}){
   </section>;
 }
 
+// Touch picks: icon legend and '내 증강' sit in the fixed bottom bar, not in the scrolling list.
+function TouchPickFooter({legend,ownedToggle,children}){
+  const [legendOpen,setLegendOpen]=useState(false);
+  return <div className="augment-confirm-bar">
+    {legendOpen&&legend}
+    {(legend||ownedToggle)&&<div className="augment-footer-tools">
+      {legend&&<button type="button" className="mode-switch-btn augment-legend-toggle" aria-expanded={legendOpen} onClick={()=>setLegendOpen(v=>!v)}>{legendOpen?'아이콘 닫기':'아이콘 보기'}</button>}
+      {ownedToggle}
+    </div>}
+    {children}
+  </div>;
+}
+
 // On touch screens a finger still held from moving lands on a card the moment the picker appears.
 const ARM_MS=700;
 
@@ -636,7 +649,6 @@ export default function AugmentPicker({hud,touchMode,onChoose,onReroll,onChooseS
       </div>
       {!pending&&<button className="augment-close" onClick={onClose}>닫기</button>}
       {onCancelDraft&&<button type="button" className="mode-switch-btn" disabled={busy} onClick={onCancelDraft}>선택 종료</button>}
-      <OwnedAugmentsToggle touchMode={touchMode} pending={pending} requiredPick={requiredPick} count={ownedAugments.length} open={ownedOpen} onToggle={()=>setOwnedOpen(v=>!v)}/>
       {!touchMode&&offerLegend}
       {pending>0&&tier&&!mixed&&!skillOnly&&<span className="augment-tier-badge" aria-label={`${tier.name} 등급`}><PixelGem tier={tier.id}/>{tier.name}{pickerStage==='tiers'&&<TutorialHighlight/>}</span>}
     </header>
@@ -697,13 +709,13 @@ export default function AugmentPicker({hud,touchMode,onChoose,onReroll,onChooseS
           title={used?'다시 뽑기 사용함':'다시 뽑기'} onClick={()=>run(()=>onReroll(index))}><RerollIcon/></button>}
       </div>;
     })}</div>}
-    {touchMode&&choices.length>0&&!freePick&&<div className="augment-confirm-bar">
+    {touchMode&&choices.length>0&&!freePick&&<TouchPickFooter legend={offerLegend}
+      ownedToggle={<OwnedAugmentsToggle touchMode={touchMode} pending={pending} requiredPick={requiredPick} count={ownedAugments.length} open={ownedOpen} onToggle={()=>setOwnedOpen(v=>!v)}/>}>
       <button type="button" className="augment-confirm" disabled={busy||!picked}
         onClick={()=>choose(pickedId)}>{picked?`'${picked.name}' 선택`:'증강을 눌러 고르세요'}
         {guideConfirm&&!busy&&<TutorialHighlight click/>}
       </button>
-    </div>}
-    {touchMode&&offerLegend}
+    </TouchPickFooter>}
     {ownedAugments.length>0&&<OwnedAugments owned={owned} compact={pending>0} augmentProgress={hud.augmentProgress} lostAugments={hud.lostAugments}/>}
     {!pending&&ownedAugments.length>0&&<AugmentIconLegend texts={[...new Set(ownedAugments)].map(id=>find(id)?.description)}/>}
     {!pending&&!ownedAugments.length&&<p className="augment-waiting">레벨이 오를 때마다 증강을 고를 수 있어요.</p>}

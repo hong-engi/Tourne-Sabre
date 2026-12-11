@@ -328,7 +328,11 @@
 .augment-card-clickable:hover:not([aria-disabled="true"]) .augment-hotkey, .augment-card-clickable:focus-visible .augment-hotkey, .augment-card-selected .augment-hotkey { color:var(--ink); background:var(--tier-color); }
 .touch-ui .augment-hotkey { display:none; }
 /* Touch picks need a second tap here: a stray tap on a card only selects it. */
-.augment-confirm-bar { position:sticky; bottom:-12px; z-index:3; display:flex; margin:10px -12px -12px; padding:10px 12px 12px; background:linear-gradient(transparent,#0f1d24 10px); }
+.augment-confirm-bar { position:sticky; bottom:-12px; z-index:3; display:flex; flex-direction:column; gap:8px; margin:10px -12px -12px; padding:16px 12px 12px;
+  background:linear-gradient(90deg,#5b817088 50%,transparent 0) top/6px 3px repeat-x, #0f1d24; }
+.augment-footer-tools { display:flex; gap:8px; }
+.augment-footer-tools > button { flex:1; }
+.augment-confirm-bar > .augment-icon-legend { margin:0; max-height:32vh; overflow-y:auto; }
 .augment-confirm { flex:1; min-height:48px; padding:12px 14px 11px; font-size:15px; font-weight:700; color:var(--ink); background:var(--tier-color,#b7d993); cursor:pointer;
   --frame:#0a1418; --hi:#ffffff55; --lo:#0000004d; }
 .augment-confirm:active:enabled { transform:translateY(var(--px)); }
@@ -530,7 +534,7 @@
   .touch-ui .augment-overlay-picking .augment-panel { width:100%; padding:10px; }
   .touch-ui .augment-overlay-picking .augment-header { margin-bottom:8px; padding-bottom:6px; }
   .touch-ui .augment-overlay-picking .augment-header h2 { margin-bottom:4px; font-size:18px; }
-  .touch-ui .augment-confirm-bar { margin-top:6px; padding-top:6px; }
+  .touch-ui .augment-confirm-bar { margin-top:6px; padding-top:12px; }
   .touch-ui .augment-confirm { min-height:40px; padding:9px 12px 8px; }
 }
 
@@ -541,7 +545,7 @@
 .augment-card-fusion-icon { width:16px; height:16px; }
 
 /* 모바일 증강 선택 중 '내 증강' 목록 */
-.touch-ui .augment-owned-toggle { min-height:44px; padding:0 14px; font-size:13px; }
+.touch-ui .augment-owned-toggle, .touch-ui .augment-legend-toggle { min-height:40px; padding:0 14px; font-size:13px; }
 .augment-owned-sheet { position:absolute; inset:0; z-index:2; display:flex; flex-direction:column; gap:10px; overflow:auto; padding:calc(env(safe-area-inset-top,0px) + 12px) calc(env(safe-area-inset-right,0px) + 12px) calc(env(safe-area-inset-bottom,0px) + 12px) calc(env(safe-area-inset-left,0px) + 12px); background:#0b171cf7; }
 .augment-owned-sheet-head { display:flex; align-items:center; justify-content:space-between; gap:12px; }
 .augment-owned-sheet-head h3 { margin:0; font-size:18px; color:#f1f4dd; }
