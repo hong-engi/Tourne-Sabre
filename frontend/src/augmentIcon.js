@@ -3,6 +3,8 @@ import timeStop from './assets/pixel/augments/224-augment-hud-time-stop.png';
 import elasticArm from './assets/pixel/augments/225-augment-hud-elastic-arm.png';
 import laserPointer from './assets/pixel/augments/226-augment-hud-laser-pointer.png';
 import doomRoulette from './assets/pixel/augments/227-augment-hud-doom-roulette.png';
+import blindRoulette from './assets/pixel/augments/1229-augment-hud-blind-roulette.png';
+import fateFloorRoulette from './assets/pixel/augments/1230-augment-hud-fate-floor-roulette.png';
 import gravityFlip from './assets/pixel/augments/228-augment-hud-gravity-flip.png';
 import gravityToy from './assets/pixel/augments/229-augment-hud-gravity-toy.png';
 import mirrorRoom from './assets/pixel/augments/230-augment-hud-mirror-room.png';
@@ -42,7 +44,7 @@ import balance from './assets/pixel/augments/263-augment-hud-balance.png';
 import bewildered from './assets/pixel/augments/264-augment-hud-bewildered.png';
 import bloodShield from './assets/pixel/augments/265-augment-hud-blood-shield.png';
 import bloodStorm from './assets/pixel/augments/266-augment-hud-blood-storm.png';
-import chaosConcert from './assets/pixel/augments/267-augment-hud-chaos-concert.png';
+import galeResonance from './assets/pixel/augments/267-augment-hud-chaos-concert.png';
 import comboMaster from './assets/pixel/augments/268-augment-hud-combo-master.png';
 import contactCounterBlade from './assets/pixel/augments/269-augment-hud-contact-counter-blade.png';
 import dawnForge from './assets/pixel/augments/270-augment-hud-dawn-forge.png';
@@ -83,20 +85,23 @@ import anomalyTamer from './assets/pixel/skills/decoy.png';
 
 import mirrorGuard from './assets/pixel/skills/mirror-shield.png';
 import smite from './assets/pixel/skills/smite.png';
+import bladeEdgeConvert from './assets/pixel/augments/1292-augment-hud-blade-edge-convert.png';
+import bladeHone from './assets/pixel/augments/1293-augment-hud-blade-hone.png';
 const rules=require('./gameRules');
 
 const augmentArt={
-  timeStop,elasticArm,laserPointer,doomRoulette,gravityFlip,gravityToy,mirrorRoom,hpSwap,
+  timeStop,elasticArm,laserPointer,doomRoulette,blindRoulette,fateFloorRoulette,gravityFlip,gravityToy,mirrorRoom,hpSwap,
   discoBall,elementalist,dragonBreath,randomAugmentTrial,skillRoulette,bossRush,lightspeedSlash,
   suicideSatellite,powerZone,spellSwapper,bossTransform,ringMiniGame,skillCopier,shadowLegion,
   chaosBlade,doubleOrNothing,goldenCoinFlip,casinoRoyale,unlimitedBladeWorks,soulBond,borrowedPower,
   sheath,gearShift,swordChorus,bladeWalk,bowlingBall,diceSword,endlessScabbard,windupClockBlade,
-  workshopHeart,savedMana,balance,bewildered,bloodShield,bloodStorm,chaosConcert,comboMaster,
+  workshopHeart,savedMana,balance,bewildered,bloodShield,bloodStorm,galeResonance,comboMaster,
   contactCounterBlade,dawnForge,deathDomino,doom,elementReverse,
   endlessDance,fourBreaths,glance,grudge,killChain,nearMiss,
   nebula,pacifistCounter,risingFervor,scarCollector,scratchTicket,selfDestruct,
   timeLoop,toughen,turnEconomy,wildCardSpell,oneStrikeKill,reverseChainReset,jackpotOverdrive,
   eraserSword,tightrope,cloneSwap,floorDrawing,stepOffBlade,volleyCast,glassCannonApex,oneShotDuel,brinkRoar,goldenAge,anomalyDevour,anomalyTamer,mirrorGuard,smite,
+  bladeEdgeConvert,bladeHone,
 };
 
 export function augmentIconSrc(id){return augmentArt[id]||null;}

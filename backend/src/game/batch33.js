@@ -80,9 +80,14 @@ const methods={
     if (own.thunderLedger&&e.ledgerBy===id&&e.ledgerUntil>now&&now>=(e.ledgerCd||0)) {
       const v=V.thunderLedger;
       ctx.after.push(landed=>{
-        if (!landed||e.hp<=0||now<(e.ledgerCd||0)) return;
+        if (!landed||now<(e.ledgerCd||0)) return;
         e.ledgerCd=now+v.cooldownMs;
-        this.damageEnemy(e,Math.max(1,Math.round(ctx.base*v.power)),id,{flags:{lightning:true,aug:'thunderLedger'}},now);
+        if (e.hp>0) {
+          this.damageEnemy(e,Math.max(1,Math.round(ctx.base*v.power)),id,{flags:{lightning:true,aug:'thunderLedger'}},now);
+        } else {
+          const r=this.reward(id);
+          if (r) r.hits.push({id:e.id,x:e.x,y:e.y,damage:0,lightning:true,aug:'thunderLedger'});
+        }
       });
     }
     return factor;

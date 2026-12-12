@@ -121,14 +121,14 @@
   "tier": "prismatic",
   "requires": null,
   "vals": {
-   "intervalMs": 3000,
+   "intervalMs": 5000,
    "power": 2,
    "range": 850,
    "width": 52,
    "extendMs": 250,
    "retractMs": 200
   },
-  "text": "3초마다 검이 [text 가장 먼 적을 향해 길게 늘어나며] 닿는 적마다 [atk 200%] 피해를 한 번 주고 돌아옵니다."
+  "text": "5초마다 검이 [text 가장 먼 적을 향해 길게 늘어나며] 닿는 적마다 [atk 200%] 피해를 한 번 주고 돌아옵니다."
  },
  {
   "id": "weaponThief",

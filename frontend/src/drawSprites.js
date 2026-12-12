@@ -109,7 +109,7 @@ import flameJetUrl from './assets/pixel/effects/flame-jet.png';
 import burrowStrikeUrl from './assets/pixel/effects/burrow-strike.png';
 import rhythmBarUrl from './assets/pixel/effects/rhythm-bar.png';
 import resonanceRippleUrl from './assets/pixel/effects/resonance-ripple.png';
-import windWispUrl from './assets/pixel/effects/wind-wisp.png';
+import windWispUrl from './assets/pixel/effects/1260-stormray-wind-wisp-hd.png';
 import seedTrapUrl from './assets/pixel/effects/seed-trap.png';
 import potionSplashUrl from './assets/pixel/effects/potion-splash.png';
 import flameJetAnimationUrl from './assets/pixel/effects/flame-jet-animation.png';
@@ -438,6 +438,9 @@ const NEON_TONES={
   burn:{color:'#ec3c2e',rim:'#ff785f',alpha:.85},
   bloodFuel:{color:'#ff1a3a',rim:'#ff4d63',alpha:1},
   bossBuff:{color:'#ffaa1a',rim:'#ffd36b',alpha:1},
+  casinoGold:{color:'#fff04a',rim:'#fff9a6',alpha:.95},
+  casinoAllIn:{color:'#ff2b6b',rim:'#ff7fa8',alpha:.95},
+  casinoBust:{color:'#ff9a2e',rim:'#ffd166',alpha:.9},
 };
 const BLOOD_NEON=NEON_TONES.bloodFuel.color,IGNITE_NEON='#ff7a2a',AOE_NEON='#7fe8ff';
 function neonBody(ctx,key,tone,x,y,width,height,time,reduced,frame=0,frames=1){
@@ -539,6 +542,7 @@ export function addEffect(type, pos, text = '', born = performance.now()) {
   // Rapid XP rewards can cross several levels; keep one level-up burst active.
   if(type==='levelUp')drawState.effects=drawState.effects.filter(fx=>fx.type!==type||fx.targetId!==pos.id);
   const fx={type,...pos,x:pos.x,y:pos.y,targetId:pos.id,nx:pos.nx||0,ny:pos.ny||0,text,born,seed:Math.random()*TAU};
+  if(fx.r==null&&pos.id!=null){const rendered=renderEnemyById.get(pos.id);if(rendered?.r)fx.r=rendered.r;}
   if(type==='kill'||pos.bladeContact){
     const rendered=renderEnemyById.get(pos.id);
     fx.enemyBody=pos.enemyBody?{...rendered,...pos.enemyBody,variant:pos.enemyBody.variant}:rendered;
@@ -596,13 +600,22 @@ function drawCountdownBar(ctx,x,y,w,fraction){
   ctx.fillStyle='#071018';ctx.fillRect(x,y,w,3);
   ctx.fillStyle='#ffd45a';ctx.fillRect(x,y,w*ratio,3);
 }
+const HEAL_BAR_MS=460;
 function drawHealthFill(ctx,id,x,y,w,h,hp,max,color,time,reduced,dots){
   if(drawState.hideHealthBars||!(max>0))return;
   const health=Math.max(0,Math.min(1,hp/max));
   let trail=healthTrails.get(id);
-  if(!trail||trail.max!==max||time<trail.seen||time-trail.seen>900||health>trail.health){
-    trail={health,from:health,max,at:time,seen:time};
+  if(!trail||time<trail.seen||time-trail.seen>900||Math.abs(max-trail.max)>Math.max(1,trail.max*.5)){
+    trail={health,from:health,max,at:time,seen:time,healFrom:health,healAt:-Infinity};
     healthTrails.set(id,trail);
+  }else{
+    trail.max=max;
+    if(health>trail.health+0.002){
+      const activeHeal=time-(trail.healAt??-Infinity)<HEAL_BAR_MS;
+      trail.healFrom=activeHeal?Math.min(trail.healFrom,trail.health):trail.health;
+      trail.healAt=time;
+      trail.health=health;trail.from=health;trail.at=time;
+    }
   }
   const elapsed=Math.max(0,Math.min(1,(time-trail.at-90)/280));
   const previous=trail.health+(trail.from-trail.health)*(1-elapsed)**3;
@@ -616,6 +629,38 @@ function drawHealthFill(ctx,id,x,y,w,h,hp,max,color,time,reduced,dots){
   for(const band of dotHealthBands(dots,max,health)){
     ctx.fillStyle=band.color;
     ctx.fillRect(x+w*band.start,y,w*band.width,h);
+  }
+  const healAge=time-(trail.healAt??-Infinity);
+  if(healAge>=0&&healAge<HEAL_BAR_MS&&health>trail.healFrom){
+    const p=healAge/HEAL_BAR_MS;
+    const fade=p<.16?p/.16:Math.pow(1-(p-.16)/.84,1.5);
+    const gx=x+w*trail.healFrom,gw=Math.max(2,w*(health-trail.healFrom));
+    ctx.save();
+    ctx.globalCompositeOperation='lighter';
+    ctx.fillStyle=color===PLAYER_HEALTH_COLOR?`rgba(220,255,234,${.82*fade})`:`rgba(255,255,255,${.65*fade})`;
+    ctx.fillRect(gx,y,gw,h);
+    if(!reduced){
+      const tipX=x+w*health,cy=y+h/2,haloR=Math.max(7,h*2.6);
+      const tipGlow=ctx.createRadialGradient(tipX,cy,0,tipX,cy,haloR);
+      tipGlow.addColorStop(0,`rgba(232,255,240,${.85*fade})`);
+      tipGlow.addColorStop(.5,`rgba(116,246,168,${.42*fade})`);
+      tipGlow.addColorStop(1,'rgba(116,246,168,0)');
+      circle(ctx,tipX,cy,haloR,tipGlow);
+      const fillW=w*health;
+      if(fillW>6){
+        ctx.save();
+        ctx.beginPath();ctx.rect(x,y,fillW,h);ctx.clip();
+        const sweepX=x-14+(fillW+28)*p;
+        const sheen=ctx.createLinearGradient(sweepX-12,y,sweepX+12,y);
+        sheen.addColorStop(0,'rgba(220,255,235,0)');
+        sheen.addColorStop(.5,`rgba(238,255,244,${.75*fade})`);
+        sheen.addColorStop(1,'rgba(220,255,235,0)');
+        ctx.fillStyle=sheen;
+        ctx.fillRect(x,y,fillW,h);
+        ctx.restore();
+      }
+    }
+    ctx.restore();
   }
 }
 function combinedDotDamage(enemies){
@@ -660,7 +705,7 @@ function drawEliteHealthFrame(ctx,x,y,w,h){
   if(badge&&badge.complete&&badge.naturalWidth){
     const size=24;
     ctx.imageSmoothingEnabled=false;
-    ctx.drawImage(badge,Math.round(x+w/2-size/2),Math.round(y-17),size,size);
+    ctx.drawImage(badge,Math.round(x+w/2-size/2),Math.round(y+h/2-size/2),size,size);
   }
   ctx.restore();
 }

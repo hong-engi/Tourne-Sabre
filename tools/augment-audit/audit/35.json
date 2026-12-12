@@ -3,21 +3,21 @@
   "id": "prismBoomerang",
   "name": "프리즘 부메랑",
   "tier": "prismatic",
-  "power": 12,
+  "power": 24,
   "target": 25,
-  "gap": -13,
-  "verdict": "weak",
-  "reason": "색 2개 평균 0.83atk×귀환 1.5명=1.25atk/3.6초=0.35atk/s(+6.9), 제어 +2.5 추정, 쿨감 10%(+2.7)"
+  "gap": -1,
+  "verdict": "ok",
+  "reason": "색 도트 70%/초·감전 90% 상향: 색 2개 평균 1.7atk×귀환 1.5명=2.55atk/3.6초(+14.2)+제어 +7 추정+쿨감 10%(+2.7) (2026-12-12 적용)"
  },
  {
   "id": "returnStrike",
   "name": "귀환 일격",
   "tier": "prismatic",
-  "power": 12,
+  "power": 28,
   "target": 25,
-  "gap": -13,
-  "verdict": "weak",
-  "reason": "투척당 약 3적중→다음 검 3타 +52.5%=1.58atk/3.6초=0.44atk/s(+8.8), 쿨감 10%(+2.7)"
+  "gap": 3,
+  "verdict": "ok",
+  "reason": "상한 제거·적중당 +50%×다음 검 3타: 투척당 약 3적중→+150%×3타=4.5atk/3.6초=1.25atk/s(+25), 쿨감 10%(+2.7) (2026-12-12 적용)"
  },
  {
   "id": "crackedEarth",
@@ -183,20 +183,20 @@
   "id": "thousandScars",
   "name": "천 갈래 검흔",
   "tier": "transcendent",
-  "power": 58,
+  "power": 68,
   "target": 50,
-  "gap": 8,
-  "verdict": "ok",
-  "reason": "최대 3명 동시 십자참, 적중 1.8배×줄 피해 1.5배=2.7배→+170%×0.34(4차 십자참 비중 0.34)"
+  "gap": 18,
+  "verdict": "strong",
+  "reason": "최대 3명 동시 십자참·중복 적중 제한 제거(적중 약 2.3배)×줄 피해 1.3배=3.0배→+200%×0.34 (2026-12-12 사용자 지정 1.3배·중복 허용 적용)"
  },
  {
   "id": "embeddedNeedles",
   "name": "박힌 바늘",
   "tier": "gold",
-  "power": 4,
+  "power": 5,
   "target": 15,
-  "gap": -11,
+  "gap": -10,
   "verdict": "weak",
-  "reason": "바늘 약 4.5개 박힘×3초 안 검 적중 50%×atk 15%=0.34atk/3.7초=0.09atk/s(+1.8), 쿨감 7.5%(8.1%×0.26=+2.1)"
+  "reason": "바늘 약 4.5개 박힘×3초 안 검 적중 50%×atk 15%=0.34atk/3.7초=0.09atk/s(+1.8), 쿨감 7.5%(8.1%×0.26=+2.1) [2026-12-12 재채점: needleRain 비중 0.31 반영 4→5]"
  }
 ]

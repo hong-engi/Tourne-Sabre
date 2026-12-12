@@ -1,9 +1,10 @@
 import React, {useEffect, useRef, useState} from 'react';
-import {OwnedAugments, descriptionWithCurrent} from './AugmentPicker';
+import {OwnedAugments, descriptionWithCurrent, DURATION_ICON} from './AugmentPicker';
+import {buffById} from './augmentProgress';
 import {AugmentIcon} from './augmentIcon';
 import SkillIcon from './SkillIcon';
 import SkillStars from './SkillStars';
-import DescriptionText, {DescIcon} from './DescriptionText';
+import DescriptionText, {DescIcon, IconSvg, statColorStyle} from './DescriptionText';
 import {LowSpecToggle, SpellAutoToggle, TouchMoveSelector} from './SettingsMenu';
 import {isMemoShortcut} from './PauseMemo';
 const rules = require('./gameRules');
@@ -19,7 +20,7 @@ function QuitControl({onQuit}) {
   </span>;
 }
 
-const PAUSE_TABS = [['augments', '증강'], ['stats', '능력치'], ['skills', '스킬'], ['settings', '설정']];
+const PAUSE_TABS = [['augments', '증강'], ['stats', '능력치'], ['skills', '스킬/주문'], ['settings', '설정']];
 const signedPercent = v => `${v >= 0 ? '+' : ''}${Math.round(v * 100)}%`;
 const finite = (v, fallback) => Number.isFinite(v) ? v : fallback;
 
@@ -63,33 +64,38 @@ function StatsTab({augments, level, difficulty}) {
   </div>;
 }
 
-function SkillsTab({skills, augments, augmentProgress, skillUpgradeMax}) {
+function SkillsTab({skills, augments, augmentProgress, buffBar, skillUpgradeMax}) {
   if (!skills.length) return <div className="pause-tab-body"><p className="pause-empty">없음</p></div>;
+  const buffMap = buffById(buffBar);
   return <div className="pause-tab-body"><ul className="pause-skill-list">{skills.map(spec => {
     const used = rules.skillUpgrades(augments, spec.id);
     const upgrades = augments.filter((id, i) => augments.indexOf(id) === i)
       .map(id => rules.AUGMENTS.find(a => a.id === id))
       .filter(a => a && rules.upgradeTargets(a).includes(spec.id));
-    const isSpell = rules.SPELLS.some(s => s.id === spec.id);
     const book = [...rules.SKILLS, ...rules.SPELLS].find(s => s.id === spec.id);
     const description = spec.description || (book && book.description) || '';
+    const duration = spec.duration > 0 ? spec.duration : (book && book.duration) || 0;
     return <li key={spec.code || spec.id} className="pause-skill">
       <div className="pause-skill-head">
-        <span className="pause-skill-icon" aria-hidden="true"><SkillIcon id={spec.icon || spec.id} code={spec.code}/></span>
+        <span className="pause-skill-icon-col">
+          <span className="pause-skill-icon" aria-hidden="true"><SkillIcon id={spec.icon || spec.id} code={spec.code}/></span>
+          <SkillStars used={used} max={skillUpgradeMax}/>
+        </span>
         <strong>{spec.name}</strong>
-        <span className="pause-skill-kind">{isSpell ? `주문${spec.key ? ` · ${spec.key}` : ''}` : '스킬'}</span>
-        {spec.cooldown > 0 && <span className="pause-skill-num">재사용 {Math.round(spec.cooldown / 100) / 10}초</span>}
+        {(duration > 0 || spec.cooldown > 0) && <span className="pause-skill-timing">
+          {duration > 0 && <span className="desc-stat desc-stat-duration" title="지속시간"><span className="desc-icon" aria-hidden="true"><IconSvg shape={DURATION_ICON}/></span>{Math.round(duration / 100) / 10}초</span>}
+          {spec.cooldown > 0 && <span className="desc-stat desc-stat-cd" style={statColorStyle('cd')} title="재사용 대기시간"><span className="desc-icon" aria-hidden="true"><DescIcon id="cd"/></span>{Math.round(spec.cooldown / 100) / 10}초</span>}
+        </span>}
         {spec.maxCharges > 1 && <span className="pause-skill-num">충전 {spec.maxCharges}회</span>}
-        <span className="pause-skill-upgrades">강화 {used}/{skillUpgradeMax}{used > 0 && <SkillStars used={used} max={skillUpgradeMax}/>}</span>
       </div>
       {description && <p className="pause-skill-desc"><DescriptionText text={description}/></p>}
       {upgrades.length > 0 && <ul className="pause-skill-augments">{upgrades.map(a =>
-        <li key={a.id}><AugmentIcon id={a.id} name={a.name} tier={a.tier}/><strong>{a.name}</strong> <DescriptionText text={descriptionWithCurrent(a, rules.rank(augments, a.id), augmentProgress)}/></li>)}</ul>}
+        <li key={a.id}><AugmentIcon id={a.id} name={a.name} tier={a.tier}/><strong>{a.name}</strong> <DescriptionText text={descriptionWithCurrent(a, rules.rank(augments, a.id), augmentProgress, buffMap)}/></li>)}</ul>}
     </li>;
   })}</ul></div>;
 }
 
-export default function PauseMenu({onResume, onQuit, onOpenMemo, memoOpen, modeBadge, augments = [], originBlessings = [], augmentProgress, lostAugments, pendingAugments, onChooseAugment, skills = [], level = 1, difficulty, skillUpgradeMax = rules.SKILL_UPGRADE_MAX, lowSpec, onLowSpecChange, lowSpecRecommended, onDismissLowSpecRecommendation, spellAuto, onSpellAutoChange, touchMode, touchMoveMode, onTouchMoveModeChange, children}) {
+export default function PauseMenu({onResume, onQuit, onOpenMemo, memoOpen, modeBadge, augments = [], originBlessings = [], augmentProgress, buffBar, lostAugments, pendingAugments, onChooseAugment, skills = [], level = 1, difficulty, skillUpgradeMax = rules.SKILL_UPGRADE_MAX, lowSpec, onLowSpecChange, lowSpecRecommended, onDismissLowSpecRecommendation, spellAuto, onSpellAutoChange, touchMode, touchMoveMode, onTouchMoveModeChange, children}) {
   const resumeRef = useRef(null);
   const openMemoRef = useRef(onOpenMemo);
   openMemoRef.current = onOpenMemo;
@@ -133,12 +139,12 @@ export default function PauseMenu({onResume, onQuit, onOpenMemo, memoOpen, modeB
             })}</ul>
           </div>}
           <div className="pause-memo-augments">
-            <OwnedAugments owned={augments} augmentProgress={augmentProgress} lostAugments={lostAugments} empty={<p className="pause-empty">없음</p>}/>
+            <OwnedAugments owned={augments} augmentProgress={augmentProgress} buffBar={buffBar} lostAugments={lostAugments} empty={<p className="pause-empty">없음</p>}/>
             {canChoose && <button type="button" className="mode-switch-btn" onClick={onChooseAugment}>증강 선택 ({pendingAugments}회)</button>}
           </div>
         </div>}
         {tab === 'stats' && <StatsTab augments={augments} level={level} difficulty={difficulty}/>}
-        {tab === 'skills' && <SkillsTab skills={skills} augments={augments} augmentProgress={augmentProgress} skillUpgradeMax={skillUpgradeMax}/>}
+        {tab === 'skills' && <SkillsTab skills={skills} augments={augments} augmentProgress={augmentProgress} buffBar={buffBar} skillUpgradeMax={skillUpgradeMax}/>}
         {tab === 'settings' && <div className="pause-tab-body pause-settings">
           <LowSpecToggle enabled={lowSpec} onChange={onLowSpecChange} recommended={lowSpecRecommended} onDismissRecommendation={onDismissLowSpecRecommendation}/>
           <SpellAutoToggle enabled={spellAuto} onChange={onSpellAutoChange}/>

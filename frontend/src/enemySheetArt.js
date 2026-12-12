@@ -70,7 +70,7 @@ import clockJudgeWalkUrl from './assets/pixel/enemies/1056-clock-judge-walk-redr
 import clockJudgeWalkSideUrl from './assets/pixel/enemies/858-clock-judge-walk-side.png';
 import clockJudgeThrustUrl from './assets/pixel/enemies/726-clock-judge-thrust.png';
 import clockJudgeShockwaveUrl from './assets/pixel/enemies/996-clock-judge-shockwave-clean.png';
-import bellowsUrl from './assets/pixel/enemies/206-bellows.png';
+import bellowsUrl from './assets/pixel/enemies/1221-bellows-redesign.png';
 import valveKnightUrl from './assets/pixel/enemies/207-elite-valve-knight.png';
 import scrapCaptainUrl from './assets/pixel/enemies/208-elite-scrap-captain.png';
 import knotstumpUrl from './assets/pixel/enemies/209-knotstump.png';
@@ -96,9 +96,10 @@ import bladedancerUnarmedUrl from './assets/pixel/enemies/991-bladedancer-unarme
 import splitterUrl from './assets/pixel/enemies/619-splitter-crystal-sheet.png';
 import sculptorWalkUrl from './assets/pixel/enemies/909-sculptor-walk.png';
 import sporeShepherdWalkUrl from './assets/pixel/enemies/911-spore-shepherd-walk.png';
-import sabreBladeUrl from './assets/pixel/enemies/711-sabre-blade.png';
+import sabreBladeUrl from './assets/pixel/enemies/1227-sabre-blade-vibrate-redraw.png';
 import marshalGateUrl from './assets/pixel/enemies/712-marshal-gate.png';
 import rubbleWallUrl from './assets/pixel/enemies/992-rubble-wall-clean.png';
+import rollerWheelUrl from './assets/pixel/effects/wheel.png';
 
 import swordsaintCastThrustUrl from './assets/pixel/enemies/743-swordsaint-cast-thrust.png';
 import swordsaintFanSlamUrl from './assets/pixel/enemies/744-swordsaint-fan-slam.png';
@@ -157,8 +158,8 @@ import pendulumWalkUrl from './assets/pixel/enemies/806-pendulum-walk.png';
 import pendulumAxeSweepUrl from './assets/pixel/enemies/807-pendulum-axe-sweep.png';
 import clockhandWalkUrl from './assets/pixel/enemies/808-clockhand-walk.png';
 import clockhandTickSlashUrl from './assets/pixel/enemies/809-clockhand-tick-slash.png';
-import bellowsWalkUrl from './assets/pixel/enemies/810-bellows-walk.png';
-import bellowsFlameBlastUrl from './assets/pixel/enemies/811-bellows-flame-blast.png';
+import bellowsWalkUrl from './assets/pixel/enemies/1224-bellows-walk-side.png';
+import bellowsFlameBlastUrl from './assets/pixel/enemies/1225-bellows-flame-blast-side.png';
 import galewingFlyLoopUrl from './assets/pixel/enemies/812-galewing-fly-loop.png';
 import galewingCrosswindSlashUrl from './assets/pixel/enemies/813-galewing-crosswind-slash.png';
 import railCrawlerCrawlLoopUrl from './assets/pixel/enemies/814-rail-crawler-crawl-loop.png';
@@ -208,6 +209,23 @@ import menderWalkUrl from './assets/pixel/enemies/1017-mender-walk-6f.png';
 import maskerWalkUrl from './assets/pixel/enemies/1061-masker-walk-6f-redraw.png';
 import smithSparkFanUrl from './assets/pixel/enemies/1018-smith-spark-fan.png';
 import chargerWalkUrl from './assets/pixel/enemies/1122-charger-side-walk.png';
+import maestroConductUrl from './assets/pixel/enemies/755-maestro-conduct.png';
+import stormrayDiveSlamUrl from './assets/pixel/enemies/759-stormray-dive-slam.png';
+import windCallerVortexBurstUrl from './assets/pixel/enemies/798-wind-caller-vortex-burst.png';
+import stalkerSprintLungeUrl from './assets/pixel/enemies/823-stalker-sprint-lunge.png';
+import shellbackShellRamUrl from './assets/pixel/enemies/837-shellback-shell-ram.png';
+import bannerRallyWaveUrl from './assets/pixel/enemies/838-banner-rally-wave.png';
+import maskerMaskCastUrl from './assets/pixel/enemies/840-masker-mask-cast.png';
+import fleaDoubleLeapUrl from './assets/pixel/enemies/843-flea-double-leap.png';
+import leechOrbitLungeUrl from './assets/pixel/enemies/848-leech-orbit-lunge.png';
+import gatekeeperMaceSlamUrl from './assets/pixel/enemies/751-gatekeeper-mace-slam.png';
+import gatekeeperShieldRushUrl from './assets/pixel/enemies/752-gatekeeper-shield-rush.png';
+import gatekeeperBMaceSlamUrl from './assets/pixel/enemies/753-gatekeeper-b-mace-slam.png';
+import gatekeeperBShieldRushUrl from './assets/pixel/enemies/754-gatekeeper-b-shield-rush.png';
+import crabChargeSlamUrl from './assets/pixel/enemies/761-crab-charge-slam.png';
+import centipedePlateSlamUrl from './assets/pixel/enemies/1225-centipede-plate-slam-redraw.png';
+import windCallerWalkUrl from './assets/pixel/enemies/1226-wind-caller-walk-redraw.png';
+import spinnerOrbitSlashUrl from './assets/pixel/enemies/1228-spinner-orbit-slash-redraw.png';
 
 export const enemySheetArt={
   gatekeeperMace: {url:gatekeeperMaceUrl,frames:2,duration:360,mode:'once'},
@@ -309,9 +327,10 @@ export const enemySheetArt={
   rootlet: {url:rootletUrl,frames:1,duration:0,mode:'static'},
   galewing: {url:galewingUrl,frames:1,duration:0,mode:'static'},
   railCrawler: {url:railCrawlerUrl,frames:1,duration:0,mode:'static'},
-  sabreBlade: {url:sabreBladeUrl,frames:1,duration:0,mode:'static'},
+  sabreBlade: {url:sabreBladeUrl,frames:4,duration:640,mode:'loop'},
   marshalGate: {url:marshalGateUrl,frames:1,duration:0,mode:'static'},
   rubbleWall: {url:rubbleWallUrl,frames:1,duration:0,mode:'static'},
+  rollerWheel: {url:rollerWheelUrl,frames:1,duration:0,mode:'static'},
   swordsaintCastThrust: {url:swordsaintCastThrustUrl,frames:6,duration:960,mode:'once',sideways:true},
   swordsaintFanSlam: {url:swordsaintFanSlamUrl,frames:6,duration:960,mode:'once'},
   swordsaintRainbowDash: {url:swordsaintRainbowDashUrl,frames:4,duration:640,mode:'once',sideways:true},
@@ -369,7 +388,7 @@ export const enemySheetArt={
   pendulumAxeSweep: {url:pendulumAxeSweepUrl,frames:6,duration:960,mode:'once'},
   clockhandWalk: {url:clockhandWalkUrl,frames:6,duration:720,mode:'loop'},
   clockhandTickSlash: {url:clockhandTickSlashUrl,frames:6,duration:1940,mode:'once',sideways:true},
-  bellowsWalk: {url:bellowsWalkUrl,frames:6,duration:720,mode:'loop'},
+  bellowsWalk: {url:bellowsWalkUrl,frames:6,duration:720,mode:'loop',sideways:true,followMove:true},
   bellowsFlameBlast: {url:bellowsFlameBlastUrl,frames:6,duration:960,mode:'once',sideways:true},
   galewingFlyLoop: {url:galewingFlyLoopUrl,frames:6,duration:900,mode:'loop'},
   galewingCrosswindSlash: {url:galewingCrosswindSlashUrl,frames:6,duration:960,mode:'once'},
@@ -384,7 +403,7 @@ export const enemySheetArt={
   // Threat-3 miniboss: front-facing walk is also its body sheet; charge and fan shot take over during those moves.
   vanguard: {url:vanguardWalkUrl,frames:6,duration:840,mode:'loop'},
   vanguardCharge: {url:vanguardChargeUrl,frames:6,duration:1270,mode:'once',sideways:true},
-  vanguardFanShot: {url:vanguardFanShotUrl,frames:4,duration:520,mode:'once'},
+  vanguardFanShot: {url:vanguardFanShotUrl,frames:4,duration:520,mode:'once',sideways:true,faceLeft:true},
   bomberFuseSwell: {url:bomberFuseSwellUrl,frames:6,duration:960,mode:'once'},
   spitterShotFire: {url:spitterShotFireUrl,frames:6,duration:960,mode:'once',sideways:true},
   splitterCrystalHop: {url:splitterCrystalHopUrl,frames:4,duration:640,mode:'once'},
@@ -421,4 +440,21 @@ export const enemySheetArt={
   menderWalk: {url:menderWalkUrl,frames:6,duration:720,mode:'loop'},
   maskerWalk: {url:maskerWalkUrl,frames:6,duration:720,mode:'loop'},
   smithSparkFan: {url:smithSparkFanUrl,frames:6,duration:800,mode:'once'},
+  maestroConduct: {url:maestroConductUrl,frames:6,duration:900,mode:'once'},
+  stormrayDiveSlam: {url:stormrayDiveSlamUrl,frames:6,duration:900,mode:'once'},
+  windCallerVortexBurst: {url:windCallerVortexBurstUrl,frames:6,duration:840,mode:'once'},
+  stalkerSprintLunge: {url:stalkerSprintLungeUrl,frames:6,duration:480,mode:'loop'},
+  shellbackShellRam: {url:shellbackShellRamUrl,frames:6,duration:840,mode:'once'},
+  bannerRallyWave: {url:bannerRallyWaveUrl,frames:6,duration:960,mode:'loop'},
+  maskerMaskCast: {url:maskerMaskCastUrl,frames:6,duration:780,mode:'once'},
+  fleaDoubleLeap: {url:fleaDoubleLeapUrl,frames:6,duration:780,mode:'once',sideways:true,faceLeft:true},
+  leechOrbitLunge: {url:leechOrbitLungeUrl,frames:6,duration:780,mode:'once',sideways:true},
+  gatekeeperMaceSlam: {url:gatekeeperMaceSlamUrl,frames:6,duration:900,mode:'once'},
+  gatekeeperShieldRush: {url:gatekeeperShieldRushUrl,frames:4,duration:560,mode:'once'},
+  gatekeeperBMaceSlam: {url:gatekeeperBMaceSlamUrl,frames:6,duration:900,mode:'once'},
+  gatekeeperBShieldRush: {url:gatekeeperBShieldRushUrl,frames:4,duration:560,mode:'once'},
+  crabChargeSlam: {url:crabChargeSlamUrl,frames:6,duration:900,mode:'once'},
+  centipedePlateSlam: {url:centipedePlateSlamUrl,frames:6,duration:1400,mode:'once'},
+  windCallerWalk: {url:windCallerWalkUrl,frames:6,duration:720,mode:'loop'},
+  spinnerOrbitSlash: {url:spinnerOrbitSlashUrl,frames:6,duration:720,mode:'loop'},
 };

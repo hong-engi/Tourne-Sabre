@@ -150,16 +150,20 @@ function sheetKey(e,art,now){
       }
       break;
     case 'gatekeeper':case 'gatekeeperB':
-      if(!e.enraged&&e.role!=='guard'&&e.pattern===0&&(ph==='windup'||(ph==='recover'&&aa>=0&&aa<260)))return art+'Mace';
+      if(ph==='guardRush'||ph==='enrageDash')return art+'ShieldRush';
+      if(!e.enraged&&e.role!=='guard'&&e.pattern===0&&(ph==='windup'||(ph==='recover'&&aa>=0&&aa<320)))return art+'MaceSlam';
       break;
     case 'maestro':
       if(ph==='intermission'||((ph==='windup'||ph==='active'||rec)&&e.pattern===2))return 'maestroEncore';
+      if(ph==='windup'||ph==='active'||rec||acted)return 'maestroConduct';
       break;
     case 'stormray':
+      if(ph==='leapUp'||ph==='dive'||(ph==='recover'&&e.pattern===2))return 'stormrayDiveSlam';
       if(ph==='glide'||ph==='windup'||acted)return 'stormrayGlideFeathers';
       return 'stormrayFlyLoop';
     case 'crab':
       if(e.sutureLeft>0)return 'crabShellSuture';
+      if(ph==='charge')return 'crabChargeSlam';
       if(ph==='windup'||rec)return 'crabClawSweep';
       if(moving)return 'crabWalk';
       break;
@@ -167,6 +171,7 @@ function sheetKey(e,art,now){
       if(ph==='run'||ph==='railTurn'||ph==='coil'||ph==='dash')return 'centipedeRailCoil';
       // pattern 3(레일 돌진)도 홀수라 글라스 침 시트가 뜨던 것을 막는다. 예고 중에는 실제로 침을 준비했는지로 고른다.
       if(ph==='windup'?e.glassShot:(acted&&e.pattern===1))return 'centipedeGlassSpit';
+      if(ph==='windup'||acted)return 'centipedePlateSlam';
       break;
     case 'bladedancer':
       if(e.unarmed)return 'bladedancerUnarmed';
@@ -257,11 +262,11 @@ function sheetKey(e,art,now){
       // Standing still uses the sweep sheet's last frame, whose open fist holds the axe.
       return ph==='hunt'&&moving&&!acted?'pendulumWalk':'pendulumAxeSweep';
     case 'clockhand':
-      if(ph==='windup'||ph==='active'||acted)return 'clockhandTickSlash';
+      if(ph==='windup'||ph==='active'||ph==='recover'||e.unarmed||acted)return 'clockhandTickSlash';
       if(moving)return 'clockhandWalk';
       break;
     case 'bellows':
-      if(ph==='windup'||ph==='active'||acted)return 'bellowsFlameBlast';
+      if(ph==='windup'||ph==='active'||ph==='recover'||acted)return 'bellowsFlameBlast';
       if(moving)return 'bellowsWalk';
       break;
     case 'galewing':
@@ -309,10 +314,30 @@ function sheetKey(e,art,now){
       if(ph==='windup'||acted)return 'rollerWheelLaunch';
       break;
     case 'stalker':
+      if(moving&&speedOf(e)>160)return 'stalkerSprintLunge';
       if(moving)return 'stalkerWalk';
       break;
     case 'masker':
+      if(ph==='windup'||acted||(e.maskDashLeft>0&&!(e.maskDashWarnLeft>0)))return 'maskerMaskCast';
       if(moving&&ph==='hunt'&&!(e.maskDashLeft>0&&!(e.maskDashWarnLeft>0)))return 'maskerWalk';
+      break;
+    case 'windCaller':
+      if(ph==='windup'||ph==='recover'||acted)return 'windCallerVortexBurst';
+      return 'windCallerWalk';
+    case 'spinner':
+      if(moving&&walkHeading(e).side)return 'spinnerOrbitSlash';
+      break;
+    case 'shellback':
+      if(ph==='windup'||ph==='active'||ph==='recover')return 'shellbackShellRam';
+      break;
+    case 'banner':
+      if(!moving)return 'bannerRallyWave';
+      break;
+    case 'flea':
+      if((e.leapArc||0)>0||ph==='windup'||(ph==='recover'&&pa<240))return 'fleaDoubleLeap';
+      break;
+    case 'leech':
+      if(ph==='windup'||ph==='lunge'||(ph==='recover'&&pa<260))return 'leechOrbitLunge';
       break;
     case 'salamander':
       if(ph==='windup'||ph==='active'||acted)return 'salamanderFlameBreath';
@@ -395,6 +420,15 @@ function sheetKey(e,art,now){
 }
 
 // Frame for the enemy's sheet, or null to keep mapdraw's own rule.
+function clockhandSwingIndex(e,now){
+  const ph=e.phase;
+  if(ph==='windup')return 0;
+  if(ph!=='active')return null;
+  const pa=phaseAge(e,now),rate=e.variant==='frenzy'||e.secondVariant==='frenzy'?FRENZY_WINDUP:1;
+  const t=pa/rate;
+  if(t>=1240)return null;
+  return t<340?0:t<760?1:2;
+}
 function frameFor(e,art,spec,time,now,reduced,offset){
   if(!spec||spec.frames<2)return null;
   const pa=phaseAge(e,now),aa=actionAge(e,now),acted=aa>=0&&aa<550;
@@ -410,6 +444,16 @@ function frameFor(e,art,spec,time,now,reduced,offset){
   switch(art){
     case 'gatekeeperMace':case 'gatekeeperBMace':case 'magnetSlam':case 'gateMarshalMace':
       return ph==='windup'?0:1;
+    case 'gatekeeperMaceSlam':case 'gatekeeperBMaceSlam':
+      // Frame 5 has a scale jump; play 0-4 cleanly and return to the base sheet afterwards.
+      if(ph==='windup')return reduced?1:pa<220?0:1;
+      return reduced?3:aa<90?2:aa<200?3:4;
+    case 'gatekeeperShieldRush':case 'gatekeeperBShieldRush':
+      // Frame 3 has a scale jump; hold/loop 0-2 cleanly during the rush.
+      return reduced?1:pa<140?0:1+Math.floor((pa-140)/140)%2;
+    case 'crabChargeSlam':
+      // Frame 5 repeats the raised-claw pose; skip it and cycle 0-4->0.
+      return reduced?3:pa<120?0:pa<240?1:pa<380?2:pa<560?3:pa<720?4:0;
     case 'rootBinder':
       if(ph==='windup')return 1;
       if(ph==='rooting')return 2;
@@ -436,15 +480,25 @@ function frameFor(e,art,spec,time,now,reduced,offset){
       if(ph==='active')return reduced||pa>=275?3:2;
       return ph==='recover'&&pa<260&&!reduced?4:5;
     case 'clockhandTickSlash':{
-      if(ph!=='active'||reduced)return onceSheetFrame(e,spec,pa,aa,reduced);
+      if(reduced)return onceSheetFrame(e,spec,pa,aa,reduced);
+      if(ph!=='active'){
+        if(e.unarmed)return 4;
+        if(ph==='recover')return 5;
+        return onceSheetFrame(e,spec,pa,aa,reduced);
+      }
       // The three swings run back to back (THEME_TUNING.clockhand.swingMs); frenzy shortens them like the windup.
-      // Each swing replays the cock-back frame 2, then its strike: 3, 4, 3. Afterwards the arm holds out while the hand is thrown.
+      // Each swing starts cocked back (2) and strikes across (3) while enemySheetPose alternates flip each swing.
       const rate=e.variant==='frenzy'||e.secondVariant==='frenzy'?FRENZY_WINDUP:1;
       const t=pa/rate;
       if(t>=1240)return 4;
       const k=t<340?0:t<760?1:2,from=k===0?0:k===1?340:760,len=[340,420,480][k];
-      return t-from<len*.3?2:k===1?4:3;
+      return t-from<len*.3?2:3;
     }
+    case 'bellowsFlameBlast':
+      if(ph==='windup')return pa<640?0:1;
+      if(ph==='active')return 2;
+      if(ph==='recover')return pa<2200?3:4;
+      return 5;
     case 'rollerWheelLaunch':
       // Crouch, rise, then full stretch right as the real wheel leaves the head. Frenzy shortens the windup.
       if(ph==='windup'&&!reduced){
@@ -516,6 +570,51 @@ function frameFor(e,art,spec,time,now,reduced,offset){
       if(ph==='windup'||ph==='recover')return 1;
       if(ph==='active')return loop([0,2],70);
       return moving?walk(120):1;
+    case 'shellbackShellRam':
+      // Frame 1 is the curled shell ball; stay curled during active ram, then uncurl on recover.
+      if(ph==='windup')return reduced?1:pa<160?0:1;
+      if(ph==='active')return 1;
+      return reduced?5:pa<180?4:5;
+    case 'stalkerSprintLunge':
+      // Frame 1 spreads the front scythes wide; cycle 0,2,3,4,5 cleanly during continuous sprint.
+      return reduced?2:loop([0,2,3,4,5],90);
+    case 'spinnerOrbitSlash':{
+      // F1 faces right, F3 faces left; hold the directional stride longer and use weighted transitions so it doesn't twitch.
+      const h=walkHeading(e);
+      if(reduced)return h.left?3:1;
+      const t=((time+(offset||0))%840+840)%840;
+      if(h.left)return t<280?3:t<440?4:t<700?3:2;
+      return t<280?1:t<440?0:t<700?1:5;
+    }
+    case 'fleaDoubleLeap':{
+      const arc=e.leapArc||0,prev=lastArc.get(e.id);
+      const rising=prev?arc>prev.arc+1e-4||(Math.abs(arc-prev.arc)<1e-4&&prev.rising):true;
+      lastArc.set(e.id,{arc,rising});
+      if(arc>0)return rising?(e.leapCount>1?4:1):2;
+      if(ph==='windup')return 0;
+      return pa<130?3:5;
+    }
+    case 'leechOrbitLunge':
+      if(ph==='windup')return reduced?1:pa<180?0:1;
+      if(ph==='lunge')return reduced?3:pa<120?2:3;
+      return reduced?5:pa<130?4:5;
+    case 'maskerMaskCast':
+      if(ph==='windup')return reduced?1:pa<160?0:1;
+      if(e.maskDashLeft>0&&!(e.maskDashWarnLeft>0))return 3;
+      return reduced?2:aa<160?2:aa<340?4:5;
+    case 'stormrayDiveSlam':
+      if(ph==='leapUp')return reduced?2:pa<200?0:pa<400?1:pa<600?2:3;
+      if(ph==='dive')return 3;
+      return reduced?4:pa<180?4:5;
+    case 'bannerRallyWave':{
+      if(reduced)return 0;
+      const t=((time+(offset||0))%1180+1180)%1180;
+      return t<220?0:t<380?1:t<560?2:t<740?3:t<920?4:5;
+    }
+    case 'windCallerWalk':
+      return loop(SEQ6,moving?120:170);
+    case 'sabreBlade':
+      return loop(SEQ4,spec.duration/spec.frames);
     case 'sickler':
       if(ph==='windup')return 0;
       return moving?walk(120):1;
@@ -893,4 +992,4 @@ function drawEnemyMotionFx(ctx,id,ox,oy,now,layer){
   ctx.restore();
 }
 
-module.exports={sheetKey,frameFor,bodyMotion,applyBodyMotion,trackEnemyMotion,drawEnemyMotionFx,phaseAge,walkSpeed,isWalking,walkHeading,WALK};
+module.exports={sheetKey,frameFor,clockhandSwingIndex,bodyMotion,applyBodyMotion,trackEnemyMotion,drawEnemyMotionFx,phaseAge,walkSpeed,isWalking,walkHeading,WALK};

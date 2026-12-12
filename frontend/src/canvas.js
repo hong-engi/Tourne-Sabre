@@ -2,15 +2,17 @@ import {createIntroLens} from './introLens';
 import {useRef, useEffect} from 'react';
 import {Player} from './object';
 import draw, {resetEffects, addEffect, resumeEffects, drawReviveIris, DEATH_ANIM_MS, arenaZoom} from './mapdraw';
+import {resetRouletteUi, brakeDoomRoulette, isDoomRoulettePaused} from './rouletteOverlay';
 import {lobbyBotMove, lobbyStartPoint, holdLobbyHero} from './lobbyBot';
 import {map} from './map';
-import frameUpdate, {LEVEL_UP_MENU_DELAY,tutorialLessonReady} from './frameUpdater';
+import frameUpdate, {LEVEL_UP_MENU_DELAY,TUTORIAL_CONFIRM_DELAY_MS,tutorialLessonReady} from './frameUpdater';
 import {soloTransport} from './soloTransport';
 import {bindGameInput} from './input';
-import {createSkills, activate, skillSnapshot, nextAutoCastCodes, setSkillPause} from './skills';
+import {createSkills, activate, skillSnapshot, nextAutoCastCodes, setSkillPause, resetChosenCooldowns} from './skills';
 import {reloadIfUpdated} from './updates';
 import {localUnlockMode} from './localUnlockMode';
 import augmentProgress from './augmentProgress';
+import buildBuffBar from './buffBarState';
 import {getCoins, spendCoins, addCoins, startRunCoinTally, takeRunCoinTally} from './coins';
 const {offerCount,LEARN_PREFIX,SKILLS,SPELLS,RETIRED,stats:rulesStats,normalizeDifficulty,xpForLevel,META}=require('./gameRules');
 const {getMetaState}=require('./metaStore');
@@ -158,7 +160,16 @@ const joinRun = async (name, difficulty, tutorial, dps, dpsDraft, resume = null)
   next.manualPaused=!!resume;
   // The arena holds still (server included) until the run-start lens intro has played.
   next.introPaused = !dps && !resume;
-  if (resume) next.revivesUsed = resume.revivesUsed || 0;
+  if (resume) {
+    const savedPlayer = (resume.snapshot && resume.snapshot.player) || {};
+    if (Number.isFinite(Number(savedPlayer.xp))) next.xp = Math.max(0, Number(savedPlayer.xp));
+    if (Number.isFinite(Number(savedPlayer.lv))) next.lv = Math.max(1, Number(savedPlayer.lv));
+    if (Number.isFinite(Number(savedPlayer.x)) && Number.isFinite(Number(savedPlayer.y))) {
+      next.pos.x = Number(savedPlayer.x);
+      next.pos.y = Number(savedPlayer.y);
+    }
+    next.revivesUsed = resume.revivesUsed || 0;
+  }
   await map.addPlayer(next,dps,dpsDraft,resume&&resume.snapshot);
   setJoystickMove(0, 0);
   lastAutoCastAt = {};
@@ -184,6 +195,7 @@ const joinRun = async (name, difficulty, tutorial, dps, dpsDraft, resume = null)
   if (resume) setSkillPause(next,true,performance.now());
   map.setActivePlayer(player);
   resetEffects();
+  resetRouletteUi();
   return next.id;
 };
 
@@ -219,7 +231,9 @@ export async function resumeRun() {
   clearRunResume();
   dismissLobbyBot();
   const p = saved.snapshot.player || {};
-  return joinRun(p.name || '', p.difficulty, false, null, 'manual', saved);
+  const id = await joinRun(p.name || '', p.difficulty, false, null, 'manual', saved);
+  saveRunForResume();
+  return id;
 }
 export function activateSkill(code) {
   if (!player || player.tutorialConfirm) return;
@@ -233,7 +247,7 @@ function castAs(player, code) {
   const spellName=SPELLS.find(spell=>spell.id===cast)?.name;
   if (cast==='blink') {addEffect('blink',from,'');addEffect('blink',player.pos,'');}
   if (cast==='ghost') addEffect('ghost',player.pos,spellName);
-  if (cast==='slam'&&player.mode==='pvp') addEffect('slam',{...from,r:260*((player.augments||[]).includes('wideSlam')?1.2:1)},'');
+  if (cast==='slam'&&player.mode==='pvp') addEffect('slam',{...from,r:192*((player.augments||[]).includes('wideSlam')?1.2:1)},'');
   if (cast==='turret') addEffect('turret',from,'');
   if (cast==='ignite') addEffect('ignite',player.pos,spellName);
   if (cast==='exhaust') addEffect('exhaust',player.pos,spellName);
@@ -241,7 +255,7 @@ function castAs(player, code) {
   if (['heal','barrier','ignite','exhaust'].includes(cast)) {
     const current=player,before=current.hp;
     map.castSpell(current,cast).then(()=>{
-      if (cast==='heal') addEffect('heal',current.pos,spellName);void before;
+      if (cast==='heal') addEffect('heal',{...current.pos,id:current.id},spellName);void before;
       if (cast==='barrier') addEffect('shield',current.pos,spellName);
       if (cast==='ignite') noteTutorialCast(current,cast);
     }).catch(err=>console.warn('Spell:',err.message));
@@ -253,8 +267,10 @@ function noteTutorialCast(current,cast){
   const step=current.augments.length;
   // The knight wraps up the tutorial 5 s after the second merry-go-round.
   if(step===5&&cast==='reverse'&&current.tutorialPhase==='carousel'&&(current.tutorialCarouselCasts||0)<2){
+    const castNow=performance.now();
     current.tutorialCarouselCasts=(current.tutorialCarouselCasts||0)+1;
-    if(current.tutorialCarouselCasts===2)current.tutorialCarouselAt=performance.now();
+    current.tutorialCarouselEvents=[...(current.tutorialCarouselEvents||[]),castNow];
+    if(current.tutorialCarouselCasts===2)current.tutorialCarouselAt=castNow;
   }
   if(TUTORIAL_CASTS[step]===cast&&current.tutorialCast?.step!==step){
     const now=performance.now();
@@ -329,6 +345,11 @@ export function toggleManualPause() {
 export async function chooseAugment(id) {
   if(!player)return;
   const current=player;
+  const before={
+    loadout:[...(current.loadout||[])],
+    spells:[...(current.spells||[])],
+    augments:[...(current.augments||[])],
+  };
   await map.chooseAugment(current,id);
   const pending=current.augments.length<offerCount(current.lv,current.bonusAugments);
   const now=performance.now();
@@ -341,6 +362,7 @@ export async function chooseAugment(id) {
     map.requestSync();
   }
   setSkillPause(current,current.augmentMenuOpen||current.manualPaused,now);
+  resetChosenCooldowns(current,before,id,{skipAbility:guided});
   if(guided&&id===LEARN_PREFIX+'thrust'){
     current.skills.charges=0;
     current.skills.cooldowns.thrust=(current.skills.pauseAt??now)+SKILLS.find(skill=>skill.id==='thrust').cooldown;
@@ -539,6 +561,7 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
         map.reset();
         map.onBlast = blast => addEffect(blast.kind === 'pop' ? 'balloonPop' : 'bomb', blast, '');
         resetEffects();
+  resetRouletteUi();
         map.setActivePlayer(bot);
         lobbyBot = bot;
       } catch (err) {
@@ -590,6 +613,17 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
     };
     const input = bindGameInput(window, () => !!player && !player.revivePrompt && !player.augmentPaused, activateSkill);
     window.addEventListener('blur', clearJoystick);
+    const onRouletteKey = (e) => {
+      if ((e.code === 'Space' || e.key === ' ') && isDoomRoulettePaused()) {
+        e.preventDefault();
+        brakeDoomRoulette(performance.now());
+      }
+    };
+    const onRouletteClick = () => {
+      if (isDoomRoulettePaused()) brakeDoomRoulette(performance.now());
+    };
+    window.addEventListener('keydown', onRouletteKey);
+    canvas.addEventListener('pointerdown', onRouletteClick);
     const resetFrameTracking = () => resetFrameWindow();
     document.addEventListener('visibilitychange', resetFrameTracking);
     window.addEventListener('focus', resetFrameTracking);
@@ -598,14 +632,15 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
     if (resizeObserver) resizeObserver.observe(canvas);
     const status = setInterval(() => {
       const now = performance.now();
-      const elapsed=player?Math.max(0,now-(player.skills.bonusSkillsAt||now)):0;
+      const at = player?.skills?.pauseAt ?? now;
+      const elapsed=player?Math.max(0,at-(player.skills.bonusSkillsAt||at)):0;
       const bonusSkills=player&&Array.isArray(player.skills.bonusSkills)?player.skills.bonusSkills.map(bs=>({...bs,remaining:bs.active?0:Math.max(0,(bs.remaining||0)-elapsed),activeRemaining:bs.active?Math.max(0,(bs.activeRemaining||0)-elapsed):0})):[];
       onStatus(player ? {
         name: player.name, hp: player.hp, hpmax: player.hpmax, dotDamage:player.debuffs?.dotDamage, xp: player.xp, lv: player.lv, hasMoved: !!player.hasMoved,
         skills: skillSnapshot(player, now), bonusSkills, direction: player.skills.direction,
         enemies: map.enemyList.length, bonusAugments:player.bonusAugments||0, augments: [...player.augments],
         originBlessings: player.originBlessings || [],
-        augmentProgress: augmentProgress(player, now), lostAugments: player.lostAugments,
+        augmentProgress: augmentProgress(player, now), buffBar: buildBuffBar(player, bonusSkills, now), lostAugments: player.lostAugments,
         slowFrames: slowFrames && !lowSpecRef.current,
         intro: !reducedMotion.matches && introProgress(now) < 1,
         augmentMenuOpen: player.augmentMenuOpen, augmentLive: !!player.augmentMenuOpen && !player.augmentPaused,
@@ -619,8 +654,8 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
         baseSpellCap: (player.tutorial || player.mode === 'pvp') ? 2 : require('./gameRules').baseSpellCap(undefined, player.augments),
         skillUpgradeMax: (player.tutorial || player.mode === 'pvp') ? 5 : require('./gameRules').skillUpgradeMax(undefined, player.augments),
         tutorialCast: player.tutorialCast?.step,
-        tutorialCarouselCasts: player.tutorialCarouselCasts || 0,
-        tutorialEmberPending: !!player.tutorialEmberAt,
+        tutorialCarouselCasts: (player.tutorialCarouselEvents || []).filter(at => performance.now() - at >= TUTORIAL_CONFIRM_DELAY_MS).length,
+        tutorialEmberPending: !!(player.tutorialEmberAt && player.tutorialCast?.step === 3 && performance.now() - player.tutorialCast.at >= TUTORIAL_CONFIRM_DELAY_MS),
         tutorialPhase: player.tutorialPhase==='basic'&&player.tutorialBasicHit?'basicKill':player.tutorialPhase,
         tutorialConfirm: !!player.tutorialConfirm,
         tutorialResult: player.tutorialConfirm?.text,
@@ -733,6 +768,7 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
           deathScene = null;
           reviveFrame = undefined;
           resetEffects();
+  resetRouletteUi();
           lobbyBlocked = false;
           lobbyRetryAt = time + 600;
         }
@@ -766,6 +802,8 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
       window.removeEventListener('resize', requestResize);
       if (resizeObserver) resizeObserver.disconnect();
       window.removeEventListener('blur', clearJoystick);
+      window.removeEventListener('keydown', onRouletteKey);
+      canvas.removeEventListener('pointerdown', onRouletteClick);
       document.removeEventListener('visibilitychange', resetFrameTracking);
       window.removeEventListener('focus', resetFrameTracking);
       setJoystickMove(0, 0);

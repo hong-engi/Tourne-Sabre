@@ -3,11 +3,11 @@
   "id": "comboIaidoDash",
   "name": "질풍 발도",
   "tier": "prismatic",
-  "power": 12,
+  "power": 11,
   "target": 25,
-  "gap": -13,
+  "gap": -14,
   "verdict": "weak",
-  "reason": "돌진 경로 발도 120%×3명=3.6atk/8초=0.45atk/s(+9), 기절 1.5초 +3(추정)"
+  "reason": "돌진 경로 발도 120%×3명=3.6atk/8초=0.45atk/s(+9), 기절 1.5초 +3(추정) [2026-12-12 재채점: iaido 비중 0.30 반영 12→11]"
  },
  {
   "id": "comboCrossNeedle",
@@ -17,17 +17,17 @@
   "target": 10,
   "gap": -7,
   "verdict": "weak",
-  "reason": "십자참 8초 가정, 바늘 4×25%×1명=1atk→0.125atk/s(+2.5)"
+  "reason": "십자참 8초 가정, 바늘 4×25%×1명=1atk→0.125atk/s(+2.5) [2026-12-12 재채점: needleRain 비중 0.31 유지]"
  },
  {
   "id": "crossNeedleBurst",
   "name": "바늘 교차",
   "tier": "prismatic",
-  "power": 14,
+  "power": 16,
   "target": 25,
-  "gap": -11,
+  "gap": -9,
   "verdict": "weak",
-  "reason": "십자참 8초 가정(쿨감 후 7.2초), 작은 검 4×60%×1.2명=2.9atk→0.4atk/s(+8), 바늘비 보너스 +2(추정), 쿨감 10%(+11%×0.39=+4.3)"
+  "reason": "십자참 8초 가정(쿨감 후 7.2초), 작은 검 4×60%×1.2명=2.9atk→0.4atk/s(+8), 바늘비 보너스 +2(추정), 쿨감 10%(+11%×0.39=+4.3) [2026-12-12 재채점: needleRain 비중 0.31 반영 14→16]"
  },
  {
   "id": "comboBlinkSlam",
@@ -53,11 +53,11 @@
   "id": "comboBoomerangSaw",
   "name": "칼날 회오리 연계",
   "tier": "gold",
-  "power": 8,
+  "power": 7,
   "target": 15,
-  "gap": -7,
+  "gap": -8,
   "verdict": "weak",
-  "reason": "부메랑 6초·톱날과 만날 확률 50% 가정, 회오리 8틱×30%×2명=4.8atk×0.5→0.4atk/s(+8)"
+  "reason": "부메랑 6초·톱날과 만날 확률 50% 가정, 회오리 8틱×30%×2명=4.8atk×0.5→0.4atk/s(+8) [2026-12-12 재채점: sawThrow 비중 0.28 반영 8→7]"
  },
  {
   "id": "comboIaidoSpin",
@@ -67,7 +67,7 @@
   "target": 15,
   "gap": -4,
   "verdict": "weak",
-  "reason": "돌진 끝 사방 발도 150%×3명=4.5atk/8초=0.56atk/s(+11)"
+  "reason": "돌진 끝 사방 발도 150%×3명=4.5atk/8초=0.56atk/s(+11) [2026-12-12 재채점: iaido 비중 0.30 유지]"
  },
  {
   "id": "frostMail",

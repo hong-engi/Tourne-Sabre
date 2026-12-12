@@ -2,6 +2,15 @@ import {Item} from './object';
 import {map} from './map';
 import {addEffect} from './mapdraw';
 import {updateWeapon,addKills,addBloodiedBladeKills,noteBossKill,bladeTouches,chainRefund,executeRefund,setSkillPause,boomerangPoint} from './skills';
+import {
+  startDoomRoulette,
+  onDoomRouletteResult,
+  startBlindRoulette,
+  onBlindRouletteResult,
+  startFateFloorRoulette,
+  onFateFloorResult,
+  isDoomRoulettePaused,
+} from './rouletteOverlay';
 // Extra push when the input opposes the current velocity (see frameUpdate).
 const REVERSE_BOOST=1.5;
 const KILL_ORB_PULL=80,KILL_ORB_REACH_BONUS=8;
@@ -86,7 +95,7 @@ export function gainXp(me,xp,now=performance.now()){
 }
 export function tutorialLessonReady(me,now){
   if(!me.tutorial||me.tutorialFinished)return true;
-  if(me.tutorialConfirm||me.tutorialEmberAt)return false;
+  if(me.tutorialConfirm||me.tutorialConfirmPending||me.tutorialPhasePending||me.tutorialEmberAt)return false;
   const picks=me.augments.length;
   if(!picks)return !me.tutorialPhase||!!me.tutorialFirstKill;
   if(me.tutorialCast?.step!==picks||now-me.tutorialCast.at<2500)return false;
@@ -100,33 +109,76 @@ export function tutorialLessonReady(me,now){
   return picks!==5||now>=(me.skills.until.reverse||0);
 }
 
-export function holdTutorialMessage(me,text,nextPhase){
-  me.tutorialConfirm={text,nextPhase};
-  map.requestSync?.();
-}
-function updateTutorialActions(me,previousAngle,previousBlades,previousPosition,moveSeconds,now){
-  if(!me.tutorialPhase||me.tutorialFinished)return;
-  const phase=me.tutorialPhase,picks=me.augments.length;
-  if(me.tutorialEmberAt&&now>=me.tutorialEmberAt&&!me.tutorialConfirm){
-    me.tutorialEmberAt=0;
-    me.tutorialPhase='level';
+export const TUTORIAL_CONFIRM_DELAY_MS=500;
+export function holdTutorialMessage(me,text,nextPhase,options={}){
+  const {delayMs=TUTORIAL_CONFIRM_DELAY_MS,beforeShow=null,priority=0}=options;
+  if(delayMs<=0){
+    beforeShow?.();
+    me.tutorialConfirmPending=null;
+    me.tutorialConfirm={text,nextPhase};
     map.requestSync?.();
     return;
   }
+  const existing=me.tutorialConfirmPending;
+  if(existing&&priority<=existing.priority)return;
+  me.tutorialConfirmPending={text,nextPhase,remainingMs:delayMs,beforeShow,priority};
+}
+export function holdTutorialPhase(me,key,apply,delayMs=TUTORIAL_CONFIRM_DELAY_MS){
+  if(delayMs<=0){
+    me.tutorialPhasePending=null;
+    apply?.();
+    map.requestSync?.();
+    return;
+  }
+  if(me.tutorialPhasePending?.key===key)return;
+  me.tutorialPhasePending={key,remainingMs:delayMs,apply};
+}
+function updateTutorialActions(me,previousAngle,previousBlades,previousPosition,moveSeconds,dt,now){
+  if(!me.tutorialPhase||me.tutorialFinished)return;
+  if(me.tutorialConfirmPending){
+    me.tutorialConfirmPending.remainingMs-=dt*1000;
+    if(me.tutorialConfirmPending.remainingMs<=1e-6){
+      const pending=me.tutorialConfirmPending;
+      me.tutorialConfirmPending=null;
+      pending.beforeShow?.();
+      me.tutorialConfirm={text:pending.text,nextPhase:pending.nextPhase};
+      map.requestSync?.();
+      return;
+    }
+  }
+  if(me.tutorialPhasePending){
+    me.tutorialPhasePending.remainingMs-=dt*1000;
+    if(me.tutorialPhasePending.remainingMs<=1e-6){
+      const pending=me.tutorialPhasePending;
+      me.tutorialPhasePending=null;
+      pending.apply?.();
+      map.requestSync?.();
+      return;
+    }
+  }
+  const phase=me.tutorialPhase,picks=me.augments.length;
+  if(me.tutorialEmberAt&&now>=me.tutorialEmberAt&&!me.tutorialConfirm){
+    holdTutorialPhase(me,'emberDone',()=>{
+      me.tutorialEmberAt=0;
+      me.tutorialPhase='level';
+    });
+    return;
+  }
   if(phase==='move'){
+    if(me.tutorialPhasePending?.key==='moveDone')return;
     if(!moveSeconds||(me.pos.x===previousPosition.x&&me.pos.y===previousPosition.y))return;
     me.tutorialMoveSeconds=(me.tutorialMoveSeconds||0)+moveSeconds;
     if(me.tutorialMoveSeconds<3)return;
-    const distance=500,r=26;
-    const offset=me.pos.x+distance+r<worldLimit(me.mode)?distance:-distance;
-    me.tutorialMarker={x:me.pos.x+offset,y:me.pos.y,r};
-    me.tutorialPhase='marker';
+    holdTutorialPhase(me,'moveDone',()=>{
+      const distance=500,r=26;
+      const offset=me.pos.x+distance+r<worldLimit(me.mode)?distance:-distance;
+      me.tutorialMarker={x:me.pos.x+offset,y:me.pos.y,r};
+      me.tutorialPhase='marker';
+    });
   }else if(phase==='marker'){
     const marker=me.tutorialMarker;
     if(Math.hypot(me.pos.x-marker.x,me.pos.y-marker.y)<=marker.r+me.r){
-      me.tutorialPhase='intro';
-      me.speed.x=me.speed.y=0;
-      holdTutorialMessage(me,null,'target');
+      holdTutorialMessage(me,null,'target',{beforeShow:()=>{me.tutorialPhase='intro';me.speed.x=me.speed.y=0;}});
     }
   }else if(phase==='target'||phase==='targetPractice'){
     if(!me.tutorialTarget){
@@ -153,11 +205,11 @@ function updateTutorialActions(me,previousAngle,previousBlades,previousPosition,
       addEffect('targetHit',{x:target.x,y:target.y,bladeContact:{...contact,angle:-blade.sw_angle+direction}},'',now);
       target.hitAt=now;
       target.hp--;
-      if(phase==='target')holdTutorialMessage(me,'표적을 맞혔어요!','targetPractice');
+      if(phase==='target')holdTutorialMessage(me,'표적을 맞혔어요!','targetPractice',{priority:1});
       if(!target.hp){
         addEffect('kill',target,'',now);
         me.tutorialMarker=null;
-        holdTutorialMessage(me,'표적을 부쉈어요!','basic');
+        holdTutorialMessage(me,'표적을 부쉈어요!','basic',{priority:2});
       }else{
         me.tutorialMarker={x:target.x-(marker.y-target.y),y:target.y+(marker.x-target.x),r:marker.r};
       }
@@ -173,7 +225,7 @@ function updateTutorialActions(me,previousAngle,previousBlades,previousPosition,
   }else if(phase==='reverse'&&me.tutorialCast?.step===2&&now>=(me.skills.until.reverse||0)){
     // Wait for the reverse spin to finish its turn before pausing on the message.
     holdTutorialMessage(me,'검이 반대로 돌고, 검날이 길어져요.','level');
-  }else if(phase==='igniteSpread'&&me.tutorialSpread){
+  }else if(phase==='igniteSpread'&&me.tutorialSpread&&!me.tutorialSpreadSeenAt){
     me.tutorialSpreadSeenAt=now;
     addEffect('level',me.tutorialSpread,'점화 전염',now);
     holdTutorialMessage(me,'불이 주변 적에게 옮겨붙었어요.','level');
@@ -191,7 +243,28 @@ export function updateAugmentMenu(me,now){
     me.augmentMenuAt=0;
     me.augmentMenuOpen=true;
   }
-  setSkillPause(me,!!(me.augmentMenuOpen||me.manualPaused||me.introPaused||(me.tutorialConfirm&&me.tutorialPhase!=='intro')),now);
+  if (me.skills && Array.isArray(me.skills.rouletteQueue) && me.skills.rouletteQueue.length) {
+    const rq = me.skills.rouletteQueue.splice(0, me.skills.rouletteQueue.length);
+    for (const ev of rq) {
+      if (ev.type === 'doomSpin') {
+        startDoomRoulette(ev.data, now, (spinId) => {
+          me.roulettePause = false;
+          map.resolveRoulette(me.id, spinId);
+          map.requestSync();
+        });
+      } else if (ev.type === 'doomResult') onDoomRouletteResult(ev.data, now);
+      else if (ev.type === 'blindSpin') startBlindRoulette(ev.data, now);
+      else if (ev.type === 'blindResult') onBlindRouletteResult(ev.data, now);
+      else if (ev.type === 'fateSpin') startFateFloorRoulette(ev.data, now);
+      else if (ev.type === 'fateResult') onFateFloorResult(ev.data, me.pos, now);
+    }
+  }
+  const nextRoulettePause = isDoomRoulettePaused();
+  if (!!me.roulettePause !== nextRoulettePause) {
+    me.roulettePause = nextRoulettePause;
+    map.requestSync();
+  }
+  setSkillPause(me,!!(me.augmentMenuOpen||me.manualPaused||me.introPaused||me.roulettePause||(me.tutorialConfirm&&me.tutorialPhase!=='intro')),now);
   return me.augmentPaused;
 }
 export function hitEffect(hit){
@@ -211,7 +284,7 @@ export function hitEffect(hit){
 export function showHeal(me,amount,now=performance.now()){
   if(!(amount>0)||now-(me.skills.lastHealEffectAt??-Infinity)<350)return false;
   me.skills.lastHealEffectAt=now;
-  addEffect('heal',me.pos,'',now);
+  addEffect('heal',{...me.pos,id:me.id},'',now);
   return true;
 }
 export function holdInBossRing(me,ring,from){
@@ -297,7 +370,7 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
   const prevBlades=Array.isArray(me.blades)?me.blades:[];
   const previousAngle=me.sw_angle;
   updateWeapon(me,now,dt,sNow,map.skillZones);
-  updateTutorialActions(me,previousAngle,prevBlades,previousPosition,length>0?dt:0,now);
+  updateTutorialActions(me,previousAngle,prevBlades,previousPosition,length>0?dt:0,dt,now);
   holdInBossRing(me,walls);
   for(const event of me.skills.events.splice(0))addEffect(event.type,event,'');
   if(me.tutorialConfirm){map.sync(me,now);return;}
@@ -328,6 +401,7 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
   map.attackEnemies(me,result=>{
     if(result.originEscapeUntil)me.originEscapeUntil=result.originEscapeUntil;
     me.skinTrait=result.skinTrait||null;
+    me.readyMarks=result.readyMarks||null;
     if(result.augmentProgress)me.augmentProgress=result.augmentProgress;
     me.overdriveRefund=result.overdriveRefund||0;
     me.bloodRallyPool=result.bloodRallyPool||0;
@@ -335,6 +409,7 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
     me.orbitChargeStacks=result.orbitChargeStacks||0;
     result.hits.forEach(hitEffect);
     const resNow=performance.now();
+    if(result.augmentBuffs){me.augmentBuffs=result.augmentBuffs;me.augmentBuffsAt=resNow;}
     applyBookResult(me,result,resNow);
     const sf=result.flags;
     if(sf&&me.skills){
@@ -350,6 +425,7 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
       if(sf.synTitanGiant)me.skills.synTitanGiantUntil=resNow+sf.synTitanGiant;
       if(sf.synWindWard!==undefined)me.skills.synWindWard=!!sf.synWindWard;
       if(sf.synChrono)me.skills.synChronoUntil=resNow+sf.synChrono;
+      if(sf.galeResonance)me.skills.galeResonanceUntil=resNow+sf.galeResonance;
       if(sf.autoHealMs&&me.skills.spellUntil)me.skills.spellUntil.heal=Math.max(me.skills.spellUntil.heal||0,resNow+sf.autoHealMs);
       if(sf.autoBloodFuelMs&&me.skills.spellUntil)me.skills.spellUntil.bloodFuel=Math.max(me.skills.spellUntil.bloodFuel||0,resNow+sf.autoBloodFuelMs);
       if(sf.autoVeilMs&&me.skills.spellUntil)me.skills.spellUntil.bladeVeil=Math.max(me.skills.spellUntil.bladeVeil||0,resNow+sf.autoVeilMs);
@@ -379,12 +455,12 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
     if(me.tutorialPhase&&!me.tutorialFinished){
       if(me.tutorialPhase==='basic'){
         if(kills&&!me.tutorialFirstKill){
-          holdTutorialMessage(me,'적을 쓰러뜨렸어요! 소질이 있으신데요?','basic');
+          holdTutorialMessage(me,'적을 쓰러뜨렸어요! 소질이 있으신데요?','basic',{priority:2,beforeShow:()=>{me.tutorialBasicHit=true;}});
           me.augmentMenuAt=resNow+LEVEL_UP_MENU_DELAY;
-        }else if(count&&!me.tutorialBasicHit){
-          holdTutorialMessage(me,'그거예요!','basic');
+        }else if(count&&!me.tutorialBasicHit&&!me.tutorialBasicHitQueued){
+          me.tutorialBasicHitQueued=true;
+          holdTutorialMessage(me,'그거예요!','basic',{priority:1,beforeShow:()=>{me.tutorialBasicHit=true;}});
         }
-        if(count)me.tutorialBasicHit=true;
       }
       if(kills)me.tutorialFirstKill=true;
     }
@@ -436,7 +512,7 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
     if(['augment','shard','seal','essence'].includes(orb.kind))return map.collectOrb(orb.id);
     if(orb.kind==='weapon'){takeLootWeapon(me,orb.weapon,now);addEffect('pickup',{x:orb.x,y:orb.y},'전리품 무기');return map.collectOrb(orb.id);}
     if(orb.kind==='chest')addEffect('pickup',{x:orb.x,y:orb.y},'상자');
-    else if(orb.heal){addEffect('heal',me.pos,'');addEffect('pickup',{x:orb.x,y:orb.y},'회복');}
+    else if(orb.heal){addEffect('heal',{...me.pos,id:me.id},'');addEffect('pickup',{x:orb.x,y:orb.y},'회복');}
     else{
       if(firstTutorialPickup&&orb.xp>0)me.tutorialFirstPickup=true;
       addEffect('pickup',{x:orb.x,y:orb.y},`+${orb.xp} XP`);gainXp(me,orb.xp,now);

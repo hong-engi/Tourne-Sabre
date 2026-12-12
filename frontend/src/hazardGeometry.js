@@ -91,7 +91,13 @@ function hazardForces(list,x,y,r,elapsed){
     var h=list[i];
     if ((!h.effect&&!h.bounceWall)||h.armIn-late>0||h.left-late<0) continue;
     var radius=h.kind==='ring'?ringRadius(h,late-h.armIn,h.left-h.armIn):0;
-    if (!hazardTouchesBox(h,box,radius)) continue;
+    var activeH=h;
+    if (h.kind==='line'&&h.growMs>0) {
+      var gl=h.length*Math.max(0,Math.min(1,(late-h.armIn)/h.growMs));
+      if (gl<=0) continue;
+      activeH=Object.assign({},h,{length:gl});
+    }
+    if (!hazardTouchesBox(activeH,box,radius)) continue;
     if (h.effect==='slow') slow=Math.min(slow,h.force||.7);
     else if (h.effect==='pull'&&!pulled) {
       // Multiple magnets never add up.

@@ -88,7 +88,7 @@ function createLateBossCombat({phase,stop,aimAt,turnToward,dmg,keepRange,chase,c
         const count=Math.min(max-owned,enraged?4:3);
         for(let i=0;i<count;i++){
           const a=(i+owned)*TAU/max,p=destination(A,e,c.p.x+Math.cos(a)*190,c.p.y+Math.sin(a)*190,16);
-          const l=A.spawnPart(e,'chick',p,now);l.summonerId=e.id;l.hp=l.hpmax=A.bossPartHp(e,24);
+          const l=A.spawnPart(e,'chick',p,now);l.summonerId=e.id;l.hp=l.hpmax=A.bossPartHp(e,36);
           l.windBrood=enraged;
         }
       }
@@ -469,7 +469,7 @@ function createLateBossCombat({phase,stop,aimAt,turnToward,dmg,keepRange,chase,c
     for(let i=-2;i<=2;i++){
       const a=base+i*14*DEG,center=i===0;
       A.addShot(e,{kind:'glass',x:e.x+Math.cos(a)*(e.r+8),y:e.y+Math.sin(a)*(e.r+8),vx:Math.cos(a)*(center?440:390),vy:Math.sin(a)*(center?440:390),r:center?18:11,
-        damage:dmg(A,e,center?20:12,now),until:now+2400,finite:true,swattable:!center});
+        damage:dmg(A,e,center?20:12,now),until:now+2400,finite:true});
     }
   }
   return {stormray,crab,centipede};
@@ -502,7 +502,7 @@ function onLateBossPartKilled(A,parent,part,now,credit){
     if(!parent.hp)A.onKilled(parent,credit,now);
   }
   if(parent.type==='crab'&&part.type==='debris'&&parent.hp<parent.hpmax*.5&&!part.silent){
-    for(let i=0;i<4;i++){const a=i*TAU/4;A.addShot(parent,{kind:'glass',x:part.x,y:part.y,vx:Math.cos(a)*260,vy:Math.sin(a)*260,r:8,damage:A.outgoing(parent,12*(parent.power||1),now),until:now+1500,finite:true,swattable:true});}
+    for(let i=0;i<4;i++){const a=i*TAU/4;A.addShot(parent,{kind:'glass',x:part.x,y:part.y,vx:Math.cos(a)*260,vy:Math.sin(a)*260,r:8,damage:A.outgoing(parent,12*(parent.power||1),now),until:now+1500,finite:true});}
   }
 }
 

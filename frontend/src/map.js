@@ -29,7 +29,7 @@ export function compactPlayerSync(player){
     sw_speed:r2(player.sw_speed),
     moveScale:r2(player.moveScale??1),
     combatState:cs,
-    augmentMenuOpen:!!(player.augmentMenuOpen||player.manualPaused||player.tutorialConfirm||player.introPaused),
+    augmentMenuOpen:!!(player.augmentMenuOpen||player.manualPaused||player.tutorialConfirm||player.introPaused||player.roulettePause),
     tutorialPhase:player.tutorial&&!player.tutorialFinished?player.tutorialPhase:undefined,
     xp:player.xp,
     physicsAck:player.physicsAck,
@@ -79,25 +79,27 @@ export function mergeShots(previous,rows,at,retainMs=0){
     seen.add(row.id);
     const old=known.get(row.id);
     if(isSwordsaintWave(row))row={...row,firstSeenAt:old?.firstSeenAt??at};
+    const spinDownStart=row.spinDownAge!=null?(old?.spinDownStart??(at-row.spinDownAge)):undefined;
+    const withSpinDown=target=>spinDownStart!=null?{...target,spinDownAge:row.spinDownAge,spinDownMs:row.spinDownMs,spinDownStart}:target;
     // The server holds shots still while the room is paused (augment choice).
     // Two polls can land in one server tick, so only a position unchanged
     // for 150ms counts as paused.
-    // A clock hand spins in place at the end of its throw, so its angle has to stand still too.
-    if(old&&row.x===old.sx&&row.y===old.sy&&(row.kind!=='clockhand'||row.spinAngle===old.spinAngle)){
+    // Clock hands and spinning-down wheels spin in place, so their spin state has to stand still too.
+    if(old&&row.x===old.sx&&row.y===old.sy&&(row.kind!=='clockhand'||row.spinAngle===old.spinAngle)&&(row.kind!=='wheel'||row.spinDownAge===old.spinDownAge)){
       if(old.frozen||at-old.st<150)return old.endedAt?{...old,endedAt:undefined}:old;
-      return {...row,sx:row.x,sy:row.y,st:old.st,t:at,frozen:true};
+      return withSpinDown({...row,sx:row.x,sy:row.y,st:old.st,t:at,frozen:true});
     }
     if(old&&!old.frozen&&old.owner===row.owner&&old.vx===row.vx&&old.vy===row.vy){
       const t=(at-old.t)/1000,drift=Math.hypot(old.x+old.vx*t-row.x,old.y+old.vy*t-row.y);
-      if(drift<40)return {...old,...(row.spinAngle!=null?{spinAngle:row.spinAngle}:{}),...(row.kind==='clockhand'?{sizeScale:row.sizeScale,r:row.r,carveT:row.carveT,carveMs:row.carveMs}:{}),sx:row.x,sy:row.y,st:at,endedAt:undefined};
+      if(drift<40)return withSpinDown({...old,...(row.spinAngle!=null?{spinAngle:row.spinAngle}:{}),...(row.kind==='clockhand'?{sizeScale:row.sizeScale,r:row.r}:{}),sx:row.x,sy:row.y,st:at,endedAt:undefined});
     }
     if(old&&!old.frozen&&old.owner===row.owner){
       const cur=shotAt(old,at);
       if(Math.hypot(cur.x-row.x,cur.y-row.y)<90){
-        return {...row,sx:row.x,sy:row.y,st:at,t:at,bx:cur.x,by:cur.y,bvx:old.vx,bvy:old.vy,bt:at};
+        return withSpinDown({...row,sx:row.x,sy:row.y,st:at,t:at,bx:cur.x,by:cur.y,bvx:old.vx,bvy:old.vy,bt:at});
       }
     }
-    return {...row,sx:row.x,sy:row.y,st:at,t:at};
+    return withSpinDown({...row,sx:row.x,sy:row.y,st:at,t:at});
   });
   if(retainMs>0){
     for(const old of previous.list||[]){
@@ -292,6 +294,9 @@ class MapState {
         player.xp=row.dps.xp;
         player.lv=row.lv;
       }
+    }else{
+      if(Number.isFinite(row.xp)&&row.xp>(player.xp||0))player.xp=row.xp;
+      if(Number.isFinite(row.lv)&&row.lv>(player.lv||1))player.lv=row.lv;
     }
     if(row.tutorialFinished)player.tutorialFinished=true;
     if(row.tutorialSpread)player.tutorialSpread=row.tutorialSpread;
@@ -434,6 +439,9 @@ class MapState {
       this.nextSync=now+50;this.lastSyncAt=now;this.urgentSync=false;
       transport.emit('player:sync',{...compactPlayerSync(player),vt:this.viewStamp(now)});
     }
+  }
+  resolveRoulette(id,spinId){
+    if(this.socket&&id)this.socket.emit('roulette:resolve',{id,spinId});
   }
   requestSync(){
     this.urgentSync=true;

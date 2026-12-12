@@ -127,8 +127,16 @@
     {offset: .58, spread: .08, color: '#37343f', alpha: .42},
     {offset: 0, spread: .16, color: '#09080d', alpha: .6},
   ];
+  // Red ribbon for stalker (추격자) at max acceleration.
+  const stalkerLayers = [
+    {offset: 0, spread: 1.4, color: '#9e1c26', alpha: .14},
+    {offset: 0, spread: .95, color: '#e0353f', alpha: .25},
+    {offset: -.64, spread: .105, color: '#ff6b6b', alpha: .75},
+    {offset: .58, spread: .08, color: '#ff8a80', alpha: .72},
+    {offset: 0, spread: .16, color: '#ffe3e3', alpha: .92},
+  ];
 
-  const api = {draw, lifetime, slowLayers, goldLayers, smokeLayers};
+  const api = {draw, lifetime, slowLayers, goldLayers, smokeLayers, stalkerLayers};
   if (typeof module !== 'undefined') module.exports = api;
   else window.ghostTrailFx = api;
 }());

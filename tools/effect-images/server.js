@@ -20,6 +20,10 @@ const MIME_TYPES = {
 const STATIC_FILES = new Map([
   ['/', path.join(__dirname, 'index.html')],
   ['/index.html', path.join(__dirname, 'index.html')],
+  ['/blasts', path.join(__dirname, 'blasts.html')],
+  ['/blasts.html', path.join(__dirname, 'blasts.html')],
+  ['/blastFx.js', path.join(ROOT, 'frontend/src/blastFx.js')],
+  ['/assets/05-bomb-explosion.png', path.join(ROOT, 'frontend/src/assets/pixel/effects/05-bomb-explosion.png')],
   ['/app.js', path.join(__dirname, 'app.js')],
   ['/style.css', path.join(__dirname, 'style.css')],
   ['/plan.md', path.join(ROOT, 'docs', 'EFFECT_IMAGE_PLAN.md')]

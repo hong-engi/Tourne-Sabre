@@ -1,4 +1,5 @@
 import {effectArt} from './effectArt';
+import { drawBlastFx, blastDurationMs } from './blastFx';
 import {map} from './map';
 import { drawBladeHitFlash } from './bladeHitFx';
 import {XP_CLUSTER_ALT, getXpPickup} from './xpPickups';
@@ -79,24 +80,9 @@ function drawAoeAbsorb(ctx,x,y,tx,ty,r,t,seed,reduced){
   if(t>.82){const k=(t-.82)/.18;circle(ctx,tx,ty,14+22*k,null,`rgba(220,250,255,${1-k})`,3*(1-k)+1);}
   ctx.restore();
 }
-// Release: the same circle bursts at the struck enemy, bomber-style blast art
-// recolored to the player's ice blue, with a solid edge at the exact radius.
+// Release: high-resolution ice-blue energy dome burst at the exact hit radius.
 function drawAoeRelease(ctx,x,y,r,elapsed,seed,reduced){
-  const t=elapsed/AOE_RELEASE_MS,grow=1-(1-Math.min(1,t/.3))**3,fade=1-t,rad=r*(.2+.8*grow);
-  ctx.save();
-  if(t<.16){const k=1-t/.16;circle(ctx,x,y,r*.35*(1+.6*(1-k)),`rgba(255,255,255,${.85*k})`);}
-  const glow=ctx.createRadialGradient(x,y,rad*.25,x,y,rad);
-  glow.addColorStop(0,`rgba(${AOE_HERO.join(',')},${.1*fade})`);glow.addColorStop(1,`rgba(${AOE_HERO.join(',')},${.38*fade})`);
-  circle(ctx,x,y,rad,glow);
-  ctx.save();ctx.filter='hue-rotate(175deg) saturate(1.3) brightness(1.3)';
-  paintProcessedEffect(ctx,'bombExplosion',x,y,r*2,elapsed*480/AOE_RELEASE_MS,{left:AOE_RELEASE_MS-elapsed,reduced});
-  ctx.restore();
-  circle(ctx,x,y,rad,null,`rgba(225,250,255,${fade})`,4*fade+1);
-  if(!reduced&&t<.5){
-    const k=1-t/.5;ctx.strokeStyle=`rgba(${AOE_HERO.join(',')},${k})`;ctx.lineWidth=2.5*k+.5;ctx.lineCap='round';
-    for(let i=0;i<10;i++){const a=seed+i/10*TAU;ctx.beginPath();ctx.moveTo(x+Math.cos(a)*rad*.55,y+Math.sin(a)*rad*.55);ctx.lineTo(x+Math.cos(a)*rad*1.08,y+Math.sin(a)*rad*1.08);ctx.stroke();}
-  }
-  ctx.restore();
+  drawBlastFx(ctx,'aoeRelease',x,y,r,elapsed/AOE_RELEASE_MS,seed,reduced);
 }
 const BETRAY_MS=520,GATE_MS=480;
 // 투사체 아군화: the enemy shot flips from red to the player's ice blue with a
@@ -635,31 +621,242 @@ function feedback(ctx,camera,width,height,time,reduced,slamPalette){
   drawState.effects=drawState.effects.filter(fx=>time-fx.born<(fx.type==='levelUp'?LEVEL_UP_DURATION:1000));
   if(drawState.effects.length)paintPixelEffect(ctx,0,0,Math.max(width,height),pixels=>drawFeedback(pixels,camera,width,height,time,reduced,slamPalette));
 }
+const BOMBER_BLAST_KINDS = new Set(['bomber', 'mega', 'fire', 'frost', 'toxic', 'rift']);
+const BLAST_VARIANT_FILTER = {
+  fire: 'saturate(1.4) hue-rotate(-14deg) brightness(1.08)',
+  frost: 'saturate(1.35) hue-rotate(172deg) brightness(1.25)',
+  toxic: 'saturate(1.65) hue-rotate(78deg) brightness(1.08)',
+  rift: 'saturate(1.6) hue-rotate(248deg) brightness(1.12)',
+};
 function drawMonsterBlast(ctx,fx,x,y,elapsed,reduced){
   const dedicated=fx.art==='balloonBomb'&&sprites.balloonBomb?.naturalWidth>0;
-  const key=dedicated?'balloonBomb':'bombExplosion',spec=effectArt[key];
   const r=fx.r||115;
-  const impact=dedicated?1:HAZARD_IMPACT_START.bombExplosion;
-  const duration=spec.duration*(spec.frames-impact)/spec.frames;
-  if(elapsed>=duration)return;
-  const frame=impact+(reduced?0:Math.floor(elapsed/spec.duration*spec.frames));
-  const alpha=Math.max(0,1-elapsed/duration);
-  // Start with the impact frame so the burst reads at the moment the damage starts.
-  const size=r*(dedicated?2.24:3.55);
-  ctx.save();
-  ctx.globalAlpha*=alpha;
-  if(!dedicated&&elapsed<100){
-    const glow=ctx.createRadialGradient(x,y,r*.25,x,y,r);
-    glow.addColorStop(0,`rgba(255,172,94,${.4*(1-elapsed/100)})`);
-    glow.addColorStop(.84,`rgba(255,112,68,${.18*(1-elapsed/100)})`);
-    glow.addColorStop(1,'rgba(255,112,68,0)');
-    circle(ctx,x,y,r,glow);
+  if(dedicated){
+    const spec=effectArt.balloonBomb;
+    const impact=1;
+    const duration=spec.duration*(spec.frames-impact)/spec.frames;
+    if(elapsed>=duration)return;
+    const frame=impact+(reduced?0:Math.floor(elapsed/spec.duration*spec.frames));
+    const alpha=Math.max(0,1-elapsed/duration);
+    ctx.save();
+    ctx.globalAlpha*=alpha;
+    withWeaponVariant(ctx,fx.kind,()=>paintProcessedEffect(ctx,'balloonBomb',x,y,r*2.24,elapsed,{frame,reduced}),false);
+    ctx.restore();
+    return;
   }
-  withWeaponVariant(ctx,fx.kind,()=>paintProcessedEffect(ctx,key,x,y,size,elapsed,{frame,reduced}),false);
+  const duration=blastDurationMs(fx.kind);
+  if(elapsed>=duration)return;
+  const progress=elapsed/duration;
+  const isBomberFamily=!fx.kind||BOMBER_BLAST_KINDS.has(fx.kind);
+  const spec=effectArt.bombExplosion;
+  const impact=HAZARD_IMPACT_START.bombExplosion;
+  const spriteDuration=spec.duration*(spec.frames-impact)/spec.frames;
+  const paintSprite=isBomberFamily&&elapsed<spriteDuration?maxSize=>{
+    const frame=impact+(reduced?0:Math.floor(elapsed/spec.duration*spec.frames));
+    const filter=BLAST_VARIANT_FILTER[fx.kind];
+    if(filter){
+      ctx.save();
+      ctx.filter=filter;
+      paintProcessedEffect(ctx,'bombExplosion',x,y,maxSize,elapsed,{frame,reduced});
+      ctx.restore();
+    }else{
+      withWeaponVariant(ctx,fx.kind,()=>paintProcessedEffect(ctx,'bombExplosion',x,y,maxSize,elapsed,{frame,reduced}),false);
+    }
+  }:null;
+  drawBlastFx(ctx,fx.kind||'bomber',x,y,r,progress,fx.seed||0,reduced,{color:fx.color,paintSprite});
   if(fx.kind==='toxic'&&!reduced){
-    ctx.translate(x,y);drawPoisonFlaskBurst(ctx,1-alpha,r);
+    ctx.save();
+    ctx.globalAlpha*=Math.max(0,1-progress);
+    ctx.translate(x,y);drawPoisonFlaskBurst(ctx,progress,r);
+    ctx.restore();
+  }
+}
+const HEAL_FX_MS=620;
+function resolveHealAnchor(fx){
+  if(fx.targetId!=null){
+    if(drawState.playerAnchor?.id===fx.targetId&&drawState.playerAnchor.pos)return drawState.playerAnchor.pos;
+    for(let i=0;i<(drawState.renderPlayers?.length||0);i++){
+      const p=drawState.renderPlayers[i];
+      if(p._id===fx.targetId&&Number.isFinite(p.x))return p;
+    }
+  }
+  if(drawState.playerAnchor?.pos)return drawState.playerAnchor.pos;
+  return fx;
+}
+function drawHealEffect(ctx,x,y,elapsed,seed,reduced){
+  if(elapsed>=HEAL_FX_MS)return;
+  ctx.save();
+  ctx.globalAlpha=1;
+  // Soft localized vitality glow on the knight's body (no outline ring).
+  if(elapsed<520){
+    const glowT=elapsed/520;
+    const fade=elapsed<90?elapsed/90:Math.pow(Math.max(0,1-(elapsed-90)/430),1.6);
+    const alpha=fade*(reduced?.24:.3);
+    const r=reduced?30:26+glowT*10;
+    const glow=ctx.createRadialGradient(x,y-2,3,x,y-2,r);
+    glow.addColorStop(0,`rgba(218,255,228,${alpha})`);
+    glow.addColorStop(.48,`rgba(110,236,162,${alpha*.58})`);
+    glow.addColorStop(1,'rgba(72,214,132,0)');
+    ctx.save();
+    ctx.globalCompositeOperation='lighter';
+    circle(ctx,x,y-2,r,glow);
+    ctx.restore();
+  }
+  if(reduced){
+    const alpha=Math.max(0,1-elapsed/480);
+    if(alpha>0.02){
+      paintProcessedEffect(ctx,'healingMote',x-12,y-10,16,elapsed,{reduced:true,alpha});
+      paintProcessedEffect(ctx,'healingMote',x+13,y-18,12,elapsed,{reduced:true,alpha:alpha*.85});
+    }
+    ctx.restore();
+    return;
+  }
+  // Gentle rising vitality wisps along the knight's silhouette.
+  ctx.save();
+  ctx.globalCompositeOperation='lighter';
+  ctx.lineCap='round';
+  for(let i=0;i<3;i++){
+    const delay=i*95,dur=340;
+    const age=elapsed-delay;
+    if(age<0||age>=dur)continue;
+    const p=age/dur,ease=1-(1-p)*(1-p);
+    const lane=(i-1)*11+Math.sin(seed*1.7+i*2.4)*4;
+    const wx=x+lane+Math.sin(p*Math.PI*1.3+seed+i*2.1)*3.2;
+    const wy=y+13-ease*33;
+    const len=9+Math.sin(p*Math.PI)*5;
+    const alpha=Math.sin(p*Math.PI)*.52;
+    const grad=ctx.createLinearGradient(wx,wy-len,wx,wy+3);
+    grad.addColorStop(0,'rgba(224,255,234,0)');
+    grad.addColorStop(.35,`rgba(216,255,230,${alpha})`);
+    grad.addColorStop(1,`rgba(96,232,154,0)`);
+    ctx.strokeStyle=grad;
+    ctx.lineWidth=2.2;
+    ctx.beginPath();ctx.moveTo(wx,wy-len);ctx.lineTo(wx,wy+3);ctx.stroke();
+  }
+  // Tiny floating mint/cream light specks.
+  for(let i=0;i<4;i++){
+    const delay=i*75,dur=360;
+    const age=elapsed-delay;
+    if(age<0||age>=dur)continue;
+    const p=age/dur,ease=1-(1-p)*(1-p);
+    const angle=seed+i*1.68;
+    const sx=x+Math.cos(angle)*15+Math.sin(p*Math.PI*1.5+i)*3;
+    const sy=y+8+(i%2)*6-ease*(28+(i%3)*5);
+    const alpha=Math.sin(p*Math.PI)*.85;
+    const sz=i%2===0?2.5:2;
+    ctx.fillStyle=i%2===0?`rgba(226,255,235,${alpha})`:`rgba(124,242,172,${alpha})`;
+    ctx.fillRect(Math.round(sx-sz/2),Math.round(sy-sz/2),sz,sz);
   }
   ctx.restore();
+  // Staggered, organic healingMote sparkles at varied sizes and timings.
+  const motes=[
+    {delay:20,dur:360,baseX:-12,baseY:3,rise:26,size:14},
+    {delay:125,dur:370,baseX:11,baseY:7,rise:30,size:17},
+    {delay:225,dur:360,baseX:0,baseY:-3,rise:24,size:13},
+  ];
+  for(let i=0;i<motes.length;i++){
+    const m=motes[i],age=elapsed-m.delay;
+    if(age<0||age>=m.dur)continue;
+    const p=age/m.dur,ease=1-(1-p)*(1-p);
+    const jitterX=Math.sin(seed*2.3+i*2.1)*4.5;
+    const sway=Math.sin(p*Math.PI*1.4+seed+i*1.9)*3.5;
+    const mx=x+m.baseX+jitterX+sway;
+    const my=y+m.baseY-ease*m.rise;
+    const alpha=p<.18?p/.18:Math.max(0,1-(p-.18)/.82);
+    paintProcessedEffect(ctx,'healingMote',mx,my,m.size,age,{alpha,reduced:false});
+  }
+  ctx.restore();
+}
+function drawVerticalBolt(ctx,x,targetY,elapsed,duration,seed,opts={}){
+  const topY=Math.min(-24,targetY-320),span=Math.max(40,targetY-topY);
+  const fallMs=opts.fallMs??55;
+  const progress=opts.reduced||fallMs<=0?1:Math.min(1,elapsed/fallMs);
+  const endY=topY+span*progress,fade=Math.max(0,1-elapsed/duration);
+  if(fade<=0||endY<=topY)return;
+  const steps=Math.max(5,Math.ceil(span/46)),jitter=opts.jitter??11;
+  const pts=[];
+  for(let i=0;i<=steps;i++){
+    const py=topY+span*(i/steps);
+    const px=i===steps?x:x+Math.sin(seed*9+i*2.1)*jitter;
+    pts.push([px,py]);
+  }
+  const trace=()=>{
+    ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);
+    for(let i=1;i<pts.length;i++){
+      const [px,py]=pts[i],[lx,ly]=pts[i-1];
+      if(py>=endY){
+        const frac=py>ly?(endY-ly)/(py-ly):1;
+        ctx.lineTo(lx+(px-lx)*frac,endY);
+        break;
+      }
+      ctx.lineTo(px,py);
+    }
+    ctx.stroke();
+  };
+  ctx.save();ctx.lineJoin='round';ctx.lineCap='round';
+  ctx.globalAlpha*=Math.min(1,fade*1.35);
+  ctx.strokeStyle=opts.color||'#fff1a8';ctx.lineWidth=(opts.width||4.5)*fade+1.2;trace();
+  ctx.strokeStyle=opts.core||'#ffffff';ctx.lineWidth=Math.max(1,((opts.width||4.5)*.45)*fade);trace();
+  ctx.restore();
+}
+function drawFallingStrikeSprite(ctx,canvasWidth,x,y,elapsed,seed,reduced,spec){
+  const topY=Math.min(-24,y-320),fallMs=spec.fallMs??55;
+  const progress=reduced?1:Math.min(1,elapsed/fallMs);
+  const clipBottom=topY+(y+22-topY)*progress;
+  ctx.save();
+  if(!reduced&&progress<1){
+    ctx.beginPath();ctx.rect(0,topY-10,canvasWidth,clipBottom-(topY-10));ctx.clip();
+  }
+  if(elapsed<spec.boltEndMs){
+    drawVerticalBolt(ctx,x+spec.joinX,y+spec.joinY,elapsed,spec.boltEndMs,seed,{
+      color:spec.color,core:spec.core,width:spec.width||3.8,jitter:spec.jitter||9,fallMs:0,reduced
+    });
+  }
+  paintProcessedEffect(ctx,spec.key,x,y+spec.offsetY,spec.size,elapsed,{left:spec.duration-elapsed,reduced});
+  ctx.restore();
+}
+function drawHealBeamSmite(ctx,x,y,elapsed,reduced,targetR){
+  const duration=380,fallMs=85,r=Math.max(18,targetR||22);
+  const scale=Math.min(7.5,Math.max(2.7,r*.135));
+  const w=64*scale,h=96*scale,landY=y-26*scale;
+  if(reduced){
+    const frame=elapsed<220?2:3,alpha=Math.min(1,(duration-elapsed)/90);
+    if(elapsed<120)paintProcessedEffect(ctx,'heavenSmite',x,landY,w,0,{height:h,frame:0,alpha:1-elapsed/120,reduced:true});
+    paintProcessedEffect(ctx,'heavenSmite',x,landY,w,0,{height:h,frame,alpha,reduced:true});
+    return;
+  }
+  const topY=Math.min(-h*.6-20,y-380);
+  if(elapsed<fallMs){
+    const p=elapsed/fallMs,eased=.2*p+.8*p*p,curY=topY+(landY-topY)*eased;
+    const streakBottom=curY-h*.22;
+    if(streakBottom>topY){
+      ctx.save();ctx.lineCap='butt';
+      ctx.strokeStyle='rgba(255,222,102,.55)';ctx.lineWidth=9*scale;
+      ctx.beginPath();ctx.moveTo(x,topY);ctx.lineTo(x,streakBottom);ctx.stroke();
+      ctx.strokeStyle='rgba(255,252,232,.9)';ctx.lineWidth=3.6*scale;
+      ctx.beginPath();ctx.moveTo(x,topY);ctx.lineTo(x,streakBottom);ctx.stroke();
+      ctx.restore();
+    }
+    paintProcessedEffect(ctx,'heavenSmite',x,curY,w,0,{height:h,frame:0,reduced:false});
+    return;
+  }
+  const after=elapsed-fallMs,remain=duration-fallMs;
+  if(after<95){
+    const fade=1-after/95;
+    ctx.save();ctx.lineCap='butt';
+    ctx.strokeStyle=`rgba(255,222,102,${(.55*fade).toFixed(3)})`;ctx.lineWidth=(10*scale)*fade+2;
+    ctx.beginPath();ctx.moveTo(x,topY);ctx.lineTo(x,y);ctx.stroke();
+    ctx.strokeStyle=`rgba(255,252,232,${(.9*fade).toFixed(3)})`;ctx.lineWidth=(4*scale)*fade+1;
+    ctx.beginPath();ctx.moveTo(x,topY);ctx.lineTo(x,y);ctx.stroke();
+    ctx.restore();
+    paintProcessedEffect(ctx,'heavenSmite',x,landY,w,0,{height:h,frame:0,alpha:fade,reduced:false});
+  }
+  if(after<160){
+    const u=after/160,fade=1-u;
+    circle(ctx,x,y,r*.65+r*1.45*u,null,`rgba(255,232,140,${(.85*fade).toFixed(3)})`,(1.2+scale*.9)*fade+.6);
+  }
+  const frame=after<185?2:3,alpha=Math.min(1,(remain-after)/90);
+  paintProcessedEffect(ctx,'heavenSmite',x,landY,w,0,{height:h,frame,alpha,reduced:false});
 }
 function drawFeedback(ctx,camera,width,height,time,reduced,slamPalette){
   drawState.effects.forEach(fx=>{
@@ -669,16 +866,32 @@ function drawFeedback(ctx,camera,width,height,time,reduced,slamPalette){
     ctx.save();ctx.globalAlpha=Math.max(0,1-t);
     if(fx.type==='shieldBreak'){ctx.globalAlpha=1;drawShieldShatter(ctx,x,y,(fx.r||25)+13,elapsed,fx.born,reduced);}
     const critTransfer=fx.type==='lightning'&&(fx.aug==='critChain'||fx.aug==='overkill');
-    const smite=fx.aug==='eraOfSmite'?['art503',78,220]:['smiteImpact',60,200];
-    const lightning=fx.aug==='thunderLedger'?['thunderLedgerStrike',94,230,-38]:fx.aug==='slotMachine'?['art491',84,200]:fx.aug==='eraOfSmite'?['art503',56,220]:['smiteImpact',44,200];
+    const healBeamSmite=fx.type==='smite'&&fx.aug==='healBeamSmite';
+    const splashSmite=fx.type==='smite'&&fx.aug==='judgmentSmiteSplash';
+    const fallingLightning=fx.type==='lightning'&&(fx.aug==='thunderLedger'||fx.aug==='slotMachine'||fx.aug==='blindRoulette'||fx.aug==='fateFloorRoulette');
+    const smite=healBeamSmite||splashSmite?null:fx.aug==='eraOfSmite'?['art503',78,220]:fx.aug==='judgmentSmite'?['smiteImpact',110,260]:['smiteImpact',60,200];
+    const lightning=fallingLightning?null:fx.aug==='eraOfSmite'?['art503',56,220]:['smiteImpact',44,200];
     if(fx.type==='bomb')drawMonsterBlast(ctx,fx,x,y,elapsed,reduced);
+    if(fx.type==='crit'&&elapsed<320){ctx.save();ctx.globalAlpha=1;drawBlastFx(ctx,'crit',x,y,fx.r||68,elapsed/320,fx.seed||0,reduced);ctx.restore();}
     const fxArt={smite,lightning:critTransfer?null:lightning,
-      critical:['criticalHit',60,200],crit:['bombExplosion',240,380],burn:['localFlame',36,300],blink:['blinkRift',72,360],
+      critical:['criticalHit',60,200],burn:['localFlame',36,300],blink:['blinkRift',72,360],
       highRollerJackpot:['art494',100,650]};
     const art=fxArt[fx.type];
-    // 성광의 창: 빛의 검이 위에서 꽂힌다. 칸 64×96, 칼끝이 (35.5,74)라 끝이 적 중심에 오도록 올려 그린다.
-    if(fx.type==='smite'&&fx.aug==='healBeamSmite'&&elapsed<320)paintProcessedEffect(ctx,'heavenSmite',x,y-26*1.3,64*1.3,elapsed,{height:96*1.3,left:320-elapsed,reduced});
-    if(art&&elapsed<art[2]){
+    // 성광의 창: 빛의 검이 화면 상단 밖에서 빠르게 낙하해 적 중심에 꽂힌다.
+    if(healBeamSmite&&elapsed<380)drawHealBeamSmite(ctx,x,y,elapsed,reduced,fx.r);
+    if(fx.type==='lightning'&&fx.aug==='thunderLedger'&&elapsed<230){
+      drawFallingStrikeSprite(ctx,width,x,y,elapsed,fx.seed||0,reduced,{
+        key:'thunderLedgerStrike',size:94,duration:230,offsetY:-38,joinX:10,joinY:-80,
+        color:'#b996ff',core:'#f3f7ff',width:3.8,boltEndMs:170
+      });
+    }
+    if(fx.type==='lightning'&&(fx.aug==='slotMachine'||fx.aug==='blindRoulette'||fx.aug==='fateFloorRoulette')&&elapsed<200){
+      drawFallingStrikeSprite(ctx,width,x,y,elapsed,fx.seed||0,reduced,{
+        key:'art491',size:84,duration:200,offsetY:-36,joinX:2,joinY:-75,
+        color:'#ffe07a',core:'#fffdf0',width:4.2,boltEndMs:150
+      });
+    }
+    if(art&&elapsed<art[2]&&(fx.type!=='smite'||reduced||elapsed>=35)){
       paintProcessedEffect(ctx,art[0],x,y+(art[3]||0),art[1],elapsed,{left:art[2]-elapsed,reduced});
     }
     if(fx.type==='aoeAbsorb'&&elapsed<AOE_ABSORB_MS){
@@ -690,8 +903,9 @@ function drawFeedback(ctx,camera,width,height,time,reduced,slamPalette){
     if(fx.type==='aoeRelease'&&elapsed<AOE_RELEASE_MS){ctx.save();ctx.globalAlpha=1;drawAoeRelease(ctx,x,y,fx.r||60,elapsed,fx.seed,reduced);ctx.restore();}
     const deflect=fx.type==='deflect'&&elapsed<effectArt.deflectImpact.duration
       &&paintProcessedEffect(ctx,'deflectImpact',x,y,46,elapsed,{angle:fx.seed,reduced});
-    if(fx.type==='heal'&&elapsed<400){
-      for(let i=0;i<(reduced?1:3);i++)paintProcessedEffect(ctx,'healingMote',x+(i-1)*12,y-(reduced?8:elapsed/22)-i*5,20,elapsed,{reduced});
+    if(fx.type==='heal'&&elapsed<HEAL_FX_MS){
+      const anchor=resolveHealAnchor(fx);
+      drawHealEffect(ctx,width/2+anchor.x-camera.x,height/2+anchor.y-camera.y,elapsed,fx.seed||0,reduced);
     }
     if(fx.type==='bleed'&&elapsed<400){
       const variant=Math.floor((fx.seed||0)*17)%4;
@@ -739,6 +953,27 @@ function drawFeedback(ctx,camera,width,height,time,reduced,slamPalette){
     if((fx.type==='impact'||fx.type==='kill')&&fx.aug==='pacifistCounter'&&elapsed<250){
       paintProcessedEffect(ctx,'art426',x,y,48,elapsed,{reduced});
     }
+    if((fx.type==='impact'||fx.type==='kill')&&fx.aug==='painEcho'&&elapsed<300){
+      const t=elapsed/300;
+      if(elapsed<240)paintProcessedEffect(ctx,'art416',x,y,68,elapsed,{angle:0,reduced});
+      ctx.save();
+      ctx.globalAlpha=1-t;
+      // Crimson hit ring + radiating sparks
+      circle(ctx,x,y,10+t*28,null,'#fb7185',2.4*(1-t)+.6);
+      if(fx.echoLast)circle(ctx,x,y,14+t*40,null,'#fde047',2.6*(1-t)+.6);
+      if(!reduced){
+        for(let i=0;i<6;i++){
+          const a=i*Math.PI/3+.25,r1=6+t*18,r2=14+t*26;
+          ctx.strokeStyle=fx.echoLast&&i%2===0?'#fde047':'#fda4af';
+          ctx.lineWidth=2*(1-t)+.5;
+          ctx.beginPath();
+          ctx.moveTo(x+Math.cos(a)*r1,y+Math.sin(a)*r1);
+          ctx.lineTo(x+Math.cos(a)*r2,y+Math.sin(a)*r2);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
     if(fx.type==='resonanceBell'&&elapsed<500){
       ctx.save();ctx.translate(x,y);
       drawResonanceRipple(ctx,{r:fx.r||AUGMENT_VALS.resonanceBell.range,armIn:-elapsed,left:500-elapsed},reduced);
@@ -758,7 +993,7 @@ function drawFeedback(ctx,camera,width,height,time,reduced,slamPalette){
       }
     }
     if(elapsed<360&&fx.r>0){
-      const burstArt={devourerStar:'art412',escape:'art413',timeStop:'art422',selfDestruct:'art424'}[fx.type];
+      const burstArt={devourerStarHit:'art412Hit',escape:'art413',timeStop:'art422',selfDestruct:'art424'}[fx.type];
       if(burstArt)paintProcessedEffect(ctx,burstArt,x,y,fx.r*2,elapsed,{reduced});
     }
     // 망령 군주: 나에게서 적에게 망령 검(영혼 불꽃)이 날아간다.
@@ -828,15 +1063,9 @@ function drawFeedback(ctx,camera,width,height,time,reduced,slamPalette){
         ctx.strokeStyle=`rgba(190,240,255,${1-f})`;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(sx+(x-sx)*Math.max(0,f*1.6-.4),sy+(y-sy)*Math.max(0,f*1.6-.4));ctx.lineTo(hx,hy);ctx.stroke();
         ctx.fillStyle='#e8fbff';ctx.fillRect(hx-2,hy-2,4,4);
       }
-      if(fx.type==='smite'&&elapsed<260){
-        const f=1-elapsed/260;
-        ctx.save();ctx.translate(x,y-130);
-        skillZoneFx.isolated(ctx,pixels=>{
-          pixels.strokeStyle='#fff1a8';pixels.lineWidth=4*f+1;pixels.beginPath();pixels.moveTo(8,-130);
-          for(let i=1;i<6;i++)pixels.lineTo(Math.sin(fx.seed*9+i*2.1)*12,-130+i*52);
-          pixels.stroke();
-        });
-        ctx.restore();
+      if(fx.type==='smite'&&!healBeamSmite&&!splashSmite&&elapsed<260){
+        const judgeBolt=fx.aug==='judgmentSmite';
+        drawVerticalBolt(ctx,x,y,elapsed,260,fx.seed||0,{color:judgeBolt?'#ffe066':'#fff1a8',core:'#ffffff',width:judgeBolt?8:4.5,fallMs:55,reduced});
       }
       if(fx.type==='deflect'&&!deflect&&elapsed<effectArt.deflectImpact.duration){
         if(!paintEffectArt(ctx,'impact',x,y,32,fx.seed,1-elapsed/250)){

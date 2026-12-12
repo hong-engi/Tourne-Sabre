@@ -44,6 +44,10 @@ function touches(z,e){
   if (z.flight&&z.landed&&z.shape==='circle') return Math.hypot(e.x-z.x,e.y-z.y)<=z.r+(e.r||20)+1e-7;
   if (!hazardTouches(zoneShape(z),e.x,e.y,e.r||20,0)) return false;
   if (z.ring) return Math.hypot(e.x-z.x,e.y-z.y)>z.r-z.ring-(e.r||20);
+  if (z.crossW) {
+    const dx=e.x-z.x,dy=e.y-z.y;
+    return Math.min(Math.abs(dx-dy),Math.abs(dx+dy))*Math.SQRT1_2<=z.crossW/2+(e.r||20);
+  }
   if (z.tri) {
     // Equilateral triangle with circumradius z.r and a corner toward z.angle: each edge sits z.r/2 from the centre.
     const dx=e.x-z.x,dy=e.y-z.y;
@@ -55,7 +59,56 @@ function touches(z,e){
   return true;
 }
 
+const SWORD_WIND_SKILLS=new Set([
+  'voidSlash','comboThrustBoomerang','endlessCombo','mirrorRoom','spinBoomerang',
+  'energyRelease','waveShot','clockHands','galeResonance','reverseWindBlade',
+  'retreatGust','stormTrail','crescent','giantCritWave','igniteFlameWave',
+  'centrifugalThrow','returningFlames','phoenix','twinResonanceWave','turretSupportFire',
+  'wallBladeVolley','parryVortexBlade','decoyEchoPuppet','veilBladeBarrage','iaidoSpiritBomb',
+]);
+const SWORD_WIND_TAGS=new Set([
+  'giantCritWave','igniteFlameWave','twinResWave','wallVolley','parryVortex',
+  'decoyEcho','veilBarrage','galeResonance','phoenix','crescent','windBlade',
+]);
+function isSwordWindZone(z){
+  if (!z||z.tag==='swordWindGold'||z.skill==='swordWind') return false;
+  if (SWORD_WIND_SKILLS.has(z.skill)||SWORD_WIND_TAGS.has(z.tag)) return true;
+  if (z.skill==='iaido'&&z.spiritBomb) return true;
+  return z.look==='crescent'||z.look==='windBlade'||z.look==='waveShot'||z.look==='phoenix';
+}
+
 const methods=({QWER,def,H,near,isSummonZone,crossedWall})=>({
+  applySwordWind(z,owner,now){
+    z._swDone=true;
+    if (!owner||!isSwordWindZone(z)) return;
+    const mod=modifiers(owner.augments),tier=mod.synergy&&mod.synergy.swordWind||0;
+    if (tier<2) return;
+    const dmgScale=tier>=4?1.40:1.25,sizeScale=tier>=4?1.30:1.20;
+    z.power=(z.power||0)*dmgScale;
+    if (z.shape==='line') {
+      if (z.w>0) z.w=Math.round(z.w*sizeScale);
+      if (z.len>0) z.len=Math.round(z.len*sizeScale);
+      if (z.travelLeft>0) {
+        z.travelLeft=Math.round(z.travelLeft*sizeScale);
+        if (z.drift>0) z.until=Math.max(z.until,z.armAt+Math.ceil(z.travelLeft/z.drift*1000)+250);
+      }
+    } else if (z.r>0) {
+      z.r=Math.round(z.r*sizeScale);
+    }
+    if (tier<4||!this.attackState) return;
+    const st=this.attackState.get(z.owner),sk=st&&st.sk;
+    if (!sk) return;
+    if (sk._swLastAt===now&&sk._swLastSkill===z.skill) return;
+    sk._swLastAt=now;sk._swLastSkill=z.skill;
+    sk.swordWindCasts=(sk.swordWindCasts||0)+1;
+    if (sk.swordWindCasts%4!==0) return;
+    const foes=this.enemies.filter(e=>e.hp>0&&!(e.spawnUntil>now)&&!(e.invulnUntil>now))
+      .sort((a,b)=>Math.hypot(a.x-owner.x,a.y-owner.y)-Math.hypot(b.x-owner.x,b.y-owner.y));
+    const t=foes[0],ang=t?Math.atan2(t.y-owner.y,t.x-owner.x):(z.angle||0);
+    const dx=Math.cos(ang),dy=Math.sin(ang);
+    const ctx={id:z.owner,player:owner,mod,sk,now,pos:{x:owner.x,y:owner.y},origin:{x:owner.x,y:owner.y},dx,dy,base:z.base||this.skillBase(owner,mod,sk,now)};
+    this.addTravelingLine(ctx,'swordWind',{look:'windBladeGold',length:520,width:110,speed:1250,power:1.6,tag:'swordWindGold'},{aug:true,_swDone:true});
+  },
   boom(owner,skill,at,r,power,now,extra){
     const p=this.playerInfo.get(owner);
     if (!p) return null;
@@ -239,6 +292,7 @@ const methods=({QWER,def,H,near,isSummonZone,crossedWall})=>({
     for (const z of this.zones) {
       if(z.wallNet)continue;
       const owner=byId.get(z.owner);
+      if (!z._swDone) this.applySwordWind(z,owner,now);
       if (z.tag==='miniKing') {this.stepMiniKing(z,owner,now,dt);continue;}
       if (z.sweepOwner) {
         if (!owner||owner.hp<=0||now>=z.until) {z.until=now;continue;}
@@ -313,7 +367,7 @@ const methods=({QWER,def,H,near,isSummonZone,crossedWall})=>({
         continue;
       }
       if(z.bounce&&z.bounce.left>=0&&now>=z.armAt)this.bounceZone(z,now,dt);
-      if(z.flight&&!z.landed){
+      if(z.flight&&!z.landed&&(!z.waitArm||now>=z.armAt)){
         const flight=z.flight,step=Math.min(flight.range-flight.traveled,flight.speed*dt);
         if (!z.mirrored&&flight.pursuit?.hp>0) {
           const dx=flight.pursuit.x-z.x,dy=flight.pursuit.y-z.y,d=Math.hypot(dx,dy);
@@ -344,11 +398,11 @@ const methods=({QWER,def,H,near,isSummonZone,crossedWall})=>({
         if(collided&&hitE&&this.batch25SawBounce(z,hitE,owner,now))continue;
         if(collided||flight.traveled>=flight.range){
           z.landed=true;z.landedAt=now;z.nextAt=now;z.until=now+(flight.landMs??z.landMs??1200);
-          if (z.tag==='bank'||(z.tag==='shard'&&(z.skill==='boomerangSplit'||z.skill==='giantShatter'))) {
+          if (z.tag==='bank'||(z.tag==='shard'&&(z.skill==='boomerangSplit'||z.skill==='giantShatter'||z.skill==='unlimitedBladeWorks'))) {
             if (!hitE) {z.until=now;continue;}
             z.target=hitE;
           }
-          if(z.skill==='satelliteThrow')z.impactAt=now;
+          if(z.skill==='satelliteThrow'||z.skill==='unlimitedBladeWorks')z.impactAt=now;
           if(z.skill==='bombCourier'){
             if (!collided) {z.until=now;continue;}
             z.impactAt=now;
@@ -570,6 +624,7 @@ const methods=({QWER,def,H,near,isSummonZone,crossedWall})=>({
     this.batch33Tick(players,now);
     this.batch35Tick(players,now);
     this.echoTick(now);
+    this.nukeTick(now);
     for (const e of this.enemies) {
       const wp=e.wallPush;
       if (!wp) continue;
@@ -706,9 +761,10 @@ const methods=({QWER,def,H,near,isSummonZone,crossedWall})=>({
         const base=this.skillBase(p,mod,sk,now);
         const dm=this.demoMods(id),dScale=dm?dm.dScale:1,reach=V.devourerStar.range*(dm?dm.rScale:1);
         const hit=this.enemies.filter(e=>!(e.spawnUntil>now)&&!(e.invulnUntil>now)&&e.hp>0&&near(e,p)<reach+e.r).sort((a,b)=>near(a,p)-near(b,p)).slice(0,V.devourerStar.targets);
-        if(hit.length)this.reward(id).hits.push({id:`star-${++this.sequence}`,x:p.x,y:p.y,damage:0,burst:'devourerStar',r:reach});
+        if(hit.length)this.addRenderZone('devourerStar','devourerStar',{x:p.x,y:p.y},now,360,{owner:id,look:'devourerStar',r:reach});
         if (dm&&hit.length&&dm.tier>=6) this.onDemoExplosion(id,p,mod,dm.sk,{x:p.x,y:p.y},Math.round(reach),V.devourerStar.power*dScale,now,null);
         hit.forEach(e=>{
+          this.reward(id).hits.push({id:`starhit-${++this.sequence}`,x:e.x,y:e.y,damage:0,burst:'devourerStarHit',r:34});
           this.damageEnemy(e,Math.round(base*V.devourerStar.power*dScale),id,{flags:{aug:'star'}},now);
           if (dm&&e.hp>0) this.applyDemoHit(e,{owner:id},mod,now);
           if (e.tier!=='boss'&&e.hp>0) {const d=near(e,p)||1;e.pushVx=(e.pushVx||0)+(e.x-p.x)/d*V.devourerStar.push;e.pushVy=(e.pushVy||0)+(e.y-p.y)/d*V.devourerStar.push;}
@@ -795,6 +851,7 @@ const methods=({QWER,def,H,near,isSummonZone,crossedWall})=>({
     if (z.first&&hits.length) list=[hits.sort((a,b)=>Math.hypot(a.x-z.x,a.y-z.y)-Math.hypot(b.x-z.x,b.y-z.y))[0]];
     if (z.target) list=z.target.hp>0&&!(z.target.spawnUntil>now)?[z.target]:[];
     const mod=owner?modifiers(owner.augments):null,state=owner?this.combatState(z.owner,owner.lv||1):null,sk=state?this.sk(state):null;
+    if (z.look==='meteorSword') this.reward(z.owner).hits.push({id:`mslam-${++this.sequence}`,x:z.x,y:z.y,damage:0,burst:'slam',r:z.r});
     if (z.demoDefer&&mod) {z.demoDefer=false;this.onDemoExplosion(z.owner,owner,mod,sk,{x:z.x,y:z.y},z.r,z.power,now,null);}
     if (mod&&mod.own.needleCurtain&&z.skill==='needleRain') {
       for (const s of this.projectiles) {
@@ -861,7 +918,7 @@ const methods=({QWER,def,H,near,isSummonZone,crossedWall})=>({
         const zoneCritOpts=Object.assign(
           {},
           zoneForceCrit?{forceCrit:true}:{},
-          needleCrit?{extraCritChance:V.needleCritVolley.critChance,onCrit:()=>{
+          needleCrit?{extraCritChance:V.needleCritVolley.critChance+(z.needleIndex||0)*V.needleCritVolley.perNeedle,onCrit:()=>{
             if (!sk) return;
             if (!sk.needleCrit||sk.needleCrit.born!==z.born) sk.needleCrit={born:z.born,procs:0};
             if (sk.needleCrit.procs<V.needleCritVolley.maxProcsPerCast) {sk.needleCrit.procs++;sk.refunds.push({id:'needleRain',ms:V.needleCritVolley.refundMs});}
@@ -1043,7 +1100,7 @@ const methods=({QWER,def,H,near,isSummonZone,crossedWall})=>({
       if (mod.own.parryVortexBlade&&(sk.parryVortexProcs||0)<V.parryVortexBlade.maxProcsPerCast) {
         sk.parryVortexProcs=(sk.parryVortexProcs||0)+1;
         const t=list[0],ang=t?Math.atan2(t.y-owner.y,t.x-owner.x):(z.angle||0),shared=new Set(),v=V.parryVortexBlade;
-        for (const k of [-1,0,1]) this.zones.push({id:`z-${++this.sequence}`,owner:z.owner,skill:'parryStance',look:'thrust',tag:'parryVortex',shape:'line',x:owner.x,y:owner.y,angle:ang+k*v.spreadDeg*Math.PI/180,len:v.len,w:v.width,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+240,power:v.power,base:z.base,hitIds:shared,aug:true});
+        for (const k of [-1,0,1]) this.zones.push({id:`z-${++this.sequence}`,owner:z.owner,skill:'parryStance',look:'windBlade',tag:'parryVortex',shape:'line',x:owner.x,y:owner.y,angle:ang+k*v.spreadDeg*Math.PI/180,len:v.len,w:v.width,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+240,power:v.power,base:z.base,hitIds:shared,aug:true});
         this.shaveCooldowns({player:owner,id:z.owner,sk,mod,now},v.otherCdCutMs);
       }
       if (mod.own.comboGiantParry&&!sk.giantParryTriggered) {
@@ -1055,6 +1112,7 @@ const methods=({QWER,def,H,near,isSummonZone,crossedWall})=>({
     if (z.tag==='healRadiantBlade') for (const e of list) e.radiantVulnUntil=Math.max(e.radiantVulnUntil||0,now+V.healRadiantBlades.vulnMs);
     if (z.tag==='veilBarrage') for (const e of list) e.veilBarrageVulnUntil=Math.max(e.veilBarrageVulnUntil||0,now+V.veilBladeBarrage.vulnMs);
     if (z.tag==='eternalSpring') for (const e of list) e.springVulnUntil=Math.max(e.springVulnUntil||0,now+1500);
+    if (z.tag==='galeResonance') for (const e of list) e.galeResVulnUntil=Math.max(e.galeResVulnUntil||0,now+V.galeResonance.vulnMs);
     if (mod&&mod.own.exhaustResonanceBreak) for (const e of list) if (e.hp>0&&e.exhaustUntil>now) {
       e.exhaustResHits=(e.exhaustResHits||0)+1;
       if (e.exhaustResHits>=V.exhaustResonanceBreak.hits&&now>=(e.exhaustResIcd||0)) {

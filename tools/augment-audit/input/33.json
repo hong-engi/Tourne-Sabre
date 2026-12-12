@@ -154,13 +154,13 @@
   "tier": "transcendent",
   "requires": "boomerang",
   "vals": {
-   "bounces": 10,
-   "power": 0.5,
-   "range": 420,
+   "bounces": 12,
+   "power": 1.1,
+   "range": 560,
    "speed": 900,
    "radius": 42
   },
-  "text": "'부메랑'이 [text 최대 거리에서 바로 돌아오지 않고 적과 적 사이를 최대 10번 튕기며] [atk 50%] [text 피해를 줍니다]."
+  "text": "'부메랑'이 [text 최대 거리에서 바로 돌아오지 않고 적과 적 사이를 최대 12번 튕기며] [atk 110%] [text 피해를 줍니다]."
  },
  {
   "id": "giantShatter",

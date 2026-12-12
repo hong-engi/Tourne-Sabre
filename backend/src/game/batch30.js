@@ -207,7 +207,7 @@ const methods={
         const sx=p.x-ux*40-uy*lat,sy=p.y-uy*40+ux*lat,sd=Math.hypot(t.x-sx,t.y-sy)||1;
         const ctx=ctxFor({x:sx,y:sy});
         ctx.dx=(t.x-sx)/sd;ctx.dy=(t.y-sy)/sd;
-        this.addZone(ctx,'unlimitedBladeWorks',{look:'unlimitedBladeWorks',shape:'circle',at:'self',r:v.radius,flight:{range:v.range,speed:v.speed},power:v.power,once:true,tag:'shard'},{aug:true,landMs:200});
+        this.addZone(ctx,'unlimitedBladeWorks',{look:'unlimitedBladeWorks',shape:'circle',at:'self',r:v.radius,delay:300,last:Math.ceil(v.range/v.speed*1000)+300,flight:{range:v.range,speed:v.speed},power:v.power,once:true,tag:'shard'},{aug:true,waitArm:true,landMs:140});
       }
     }
   },

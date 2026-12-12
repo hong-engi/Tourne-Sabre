@@ -13,11 +13,11 @@
   "id": "parryWhiffWave",
   "name": "받아치기 충격파",
   "tier": "silver",
-  "power": 8,
+  "power": 9,
   "target": 10,
-  "gap": -2,
+  "gap": -1,
   "verdict": "ok",
-  "reason": "받아치기 쿨 10초 가정, 평균 2회 막기→80%×1.4×3명=3.4atk/10초=0.34atk/s(+6.7), 쿨감 5%(+5.3%×0.20=+1)"
+  "reason": "받아치기 쿨 10초 가정, 평균 2회 막기→80%×1.4×3명=3.4atk/10초=0.34atk/s(+6.7), 쿨감 5%(+5.3%×0.20=+1) [2026-12-12 재채점: parryStance 비중 0.11 반영 8→9]"
  },
  {
   "id": "headwindReflect",

@@ -6,6 +6,7 @@ const bonus = (label, ratio) => `${label} ${ratio > 0 ? '+' : ''}${percent(ratio
 const stacks = count => `${number.format(count)}스택`;
 const stackBonus = (label, count, perStack) => bonus(label, count * perStack);
 const liveCount = (timers, now) => timers?.filter(until => until > now).length || 0;
+export const formatSeconds = ms => `${Math.max(0.1, Math.ceil(ms / 100) / 10).toFixed(1)}초`;
 
 // Same bit order as DEVOUR_KINDS in backend/src/game/batchAnomaly.js.
 const DEVOUR_NAMES = ['질풍', '광란', '화염', '냉기', '역병', '분열', '그림자', '균열', '방패', '황금', '거대'];
@@ -38,6 +39,43 @@ const serverLabels = {
   bloodCraver: value => `다음 처치 회복량 ${number.format(value)}`,
   oneShotDuel: count => `방어막 ${count}/${V.oneShotDuel.wards}개`,
   wispEscort: count => `도깨비불 ${count}/${V.wispEscort.count}개`,
+  smallWin: v => {
+    const n = typeof v === 'object' ? (v.stacks || 0) : v;
+    const k = typeof v === 'object' ? (v.kills || 0) : 0;
+    return `${stacks(n)} · ${bonus('최대 체력', n * V.smallWin.hp)} · 처치 ${k}/${V.smallWin.kills}`;
+  },
+  healVitalGrowth: ({stacks: n = 0, cap = 8}) =>
+    `${n}/${cap}스택 · ${bonus('최대 체력', n * V.healVitalGrowth.maxHpPerCast)} · ${bonus('주는 피해', n * V.healVitalGrowth.damagePerStack)}`,
+  legendarySword: count => count >= V.legendarySword.kills ? '달성' : `처치 ${number.format(count)}/${V.legendarySword.kills}`,
+  healOverhealFury: ({stacks: n = 0, cap = V.healOverhealFury.maxStacks, rem = 0}, elapsed = 0) => {
+    const left = Math.max(0, rem - elapsed);
+    return n > 0 && left > 0
+      ? `${n}/${cap}스택 · ${bonus('주는 피해', n * V.healOverhealFury.damagePerStack)} · ${bonus('검 회전 속도', n * V.healOverhealFury.spinPerStack)} · 남은 ${formatSeconds(left)}`
+      : `0/${cap}스택`;
+  },
+  ghostPhaseDodge: ({stacks: n = 0, cap = Math.round(V.ghostPhaseDodge.maxBonus / V.ghostPhaseDodge.damagePerPass), rem = 0}, elapsed = 0) => {
+    const left = Math.max(0, rem - elapsed);
+    return n > 0 && left > 0
+      ? `${n}/${cap}스택 · ${bonus('주는 피해', n * V.ghostPhaseDodge.damagePerPass)} · 남은 ${formatSeconds(left)}`
+      : `0/${cap}스택`;
+  },
+  turretOverclock: ({stacks: n = 0, cap = V.turretOverclock.maxStacks}) => n > 0
+    ? `최고 ${n}/${cap}스택 · ${bonus('포탑 피해', n * V.turretOverclock.damagePerStack)} · ${bonus('회전 속도', n * V.turretOverclock.spinPerStack)}`
+    : `0/${cap}스택`,
+  veilOverloadSpin: ({stacks: n = 0, cap = V.veilOverloadSpin.maxStacks}) => n > 0
+    ? `${n}/${cap}스택 · ${bonus('검 회전 속도', n * V.veilOverloadSpin.spinPerBlock)} · ${bonus('검 피해', n * V.veilOverloadSpin.swordPerBlock)}`
+    : `0/${cap}스택`,
+  veilCounterDischarge: ({stacks: n = 0, cap = V.veilCounterDischarge.maxStacks}) => n > 0
+    ? `충전 ${n}/${cap}스택 · 폭발 피해 공격력의 ${percent(n * V.veilCounterDischarge.powerPerStack)}`
+    : `충전 0/${cap}스택`,
+  bloodFuelCrimsonLord: value => `저장 피해 ${number.format(value)}`,
+  overhealShield: ({shield = 0, cap = 0, rem = 0}, elapsed = 0) => {
+    const left = Math.max(0, rem - elapsed);
+    return shield > 0 && left > 0
+      ? `보호막 ${number.format(shield)}/${number.format(cap)} · 남은 ${formatSeconds(left)}`
+      : `보호막 0/${number.format(cap)}`;
+  },
+  giantGem: count => `처치 ${number.format(count)}/${V.giantGem.kills}`,
 };
 
 const localLabels = {
@@ -61,15 +99,64 @@ const localLabels = {
   collectorDream: (s, now, {collected}) => `${bonus('주는 피해', collected * V.collectorDream.damagePer)} · ${bonus('검 회전 속도', collected * V.collectorDream.spinPer)} · ${bonus('이동 속도', collected * V.collectorDream.movePer)}`,
 };
 
+export function buffById(buffBar) {
+  if (!buffBar) return null;
+  if (!Array.isArray(buffBar)) return buffBar;
+  const map = {};
+  for (let i = 0; i < buffBar.length; i++) {
+    const b = buffBar[i];
+    if (b && b.kind === 'augment' && b.id) map[b.id] = b;
+  }
+  return map;
+}
+
+export function mergeAugmentStatus(live, buff) {
+  if (!buff) return live || '';
+  if (live) {
+    if (buff.activeRemaining > 0 && !live.includes('남은 ')) {
+      return `${live} · 남은 ${formatSeconds(buff.activeRemaining)}`;
+    }
+    if (buff.cooldownRemaining > 0 && !live.includes('남은 쿨')) {
+      return `${live} · 남은 쿨 ${formatSeconds(buff.cooldownRemaining)}`;
+    }
+    return live;
+  }
+  const hasStacks = buff.stacks !== null && buff.stacks !== undefined && buff.stacks !== '' && buff.stacks !== 0;
+  const stackText = typeof buff.stacks === 'number' ? stacks(buff.stacks) : String(buff.stacks);
+  const detail = buff.detail ? String(buff.detail).trim() : '';
+  if (buff.activeRemaining > 0) {
+    if (detail) return `${detail} · 남은 ${formatSeconds(buff.activeRemaining)}`;
+    return hasStacks
+      ? `${stackText} · 활성 · 남은 ${formatSeconds(buff.activeRemaining)}`
+      : `활성 · 남은 ${formatSeconds(buff.activeRemaining)}`;
+  }
+  if (buff.cooldownRemaining > 0) {
+    return detail
+      ? `${detail} · 남은 쿨 ${formatSeconds(buff.cooldownRemaining)}`
+      : `남은 쿨 ${formatSeconds(buff.cooldownRemaining)}`;
+  }
+  if (buff.state === 'active') {
+    return detail || (hasStacks ? `${stackText} · 활성` : '활성');
+  }
+  if (buff.state === 'stack' || hasStacks) {
+    return detail || stackText;
+  }
+  return detail || '준비됨';
+}
+
 export default function augmentProgress(player, now) {
   const {skills, augments} = player;
   const mod = modifiers(augments);
   const at = skills.pauseAt ?? now;
+  const elapsed = Math.max(0, at - (player.augmentBuffsAt || at));
   const display = {};
   for (const id of new Set(augments)) {
     if (!mod.own[id]) continue;
     const value = player.augmentProgress?.[id];
-    if (Object.prototype.hasOwnProperty.call(serverLabels, id) && Number.isFinite(value)) display[id] = serverLabels[id](value);
+    const hasServer = Object.prototype.hasOwnProperty.call(serverLabels, id)
+      && value !== undefined && value !== null
+      && (typeof value === 'object' || Number.isFinite(value));
+    if (hasServer) display[id] = serverLabels[id](value, elapsed);
     else if (Object.prototype.hasOwnProperty.call(localLabels, id)) display[id] = localLabels[id](skills, at, mod);
   }
   return display;

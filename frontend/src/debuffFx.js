@@ -1,4 +1,14 @@
+import {effectArt} from './effectArt';
+
 const TAU = Math.PI * 2;
+let exhaustSprite = null;
+function exhaustImage() {
+  if (!exhaustSprite && typeof Image !== 'undefined') {
+    exhaustSprite = new Image();
+    exhaustSprite.src = effectArt.exhaustStatusFeet.url;
+  }
+  return exhaustSprite;
+}
 const DOT_HEALTH_COLORS = {poison:'#bc65ed', burn:'#ff9d47', bleed:'#ff6e86', rot:'#bc65ed', overheat:'#ffbd5e'};
 
 export function dotHealthBands(dots, max, health) {
@@ -106,7 +116,16 @@ const GLYPHS = {
     diamond(ctx, -6, 2, 2.5, 4);
     diamond(ctx, 6, 1, 2.5, 5);
   }],
-  exhaust: ['#b8a5e2', ctx => {
+  exhaust: ['#b8a5e2', (ctx, phase) => {
+    const image = exhaustImage();
+    if (image?.complete && image.naturalWidth) {
+      const {frames, duration} = effectArt.exhaustStatusFeet;
+      const frame = Math.floor((phase % duration) / (duration / frames));
+      ctx.shadowBlur = 0;
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(image, frame * 32, 0, 32, 24, -16, -11, 32, 24);
+      return;
+    }
     line(ctx, -7, -4, -7, 1, -3, 4, 0, 1, 3, 4, 7, 1, 7, -4);
     line(ctx, -3, 5, 0, 2, 3, 5);
   }],

@@ -124,7 +124,7 @@ function LabTouchControls({meRef,onMove}){
 }
 
 // Fullscreen live arena canvas for the single selected enemy at 60fps.
-export const LabStage=React.memo(function LabStage({type,tier,scenes,reduced,cameraMode,showBladeHitboxes,playable,meRef,keysRef,label,hint=DEFAULT_HINT,touchOptions,children}){
+export const LabStage=React.memo(function LabStage({type,tier,scenes,reduced,cameraMode,showBladeHitboxes,playable,meRef,keysRef,label,hint=DEFAULT_HINT,touchOptions,floorPreview='auto',children}){
   const wrapRef=useRef(null);
   const canvasRef=useRef(null);
   const touchMove=useRef({x:0,y:0});
@@ -194,12 +194,12 @@ export const LabStage=React.memo(function LabStage({type,tier,scenes,reduced,cam
           for(const b of me.blades||[])if(!b.visualOnly)me.swordPoses.push(b);
           if(me.swordPoses.length>400)me.swordPoses.splice(0,me.swordPoses.length-400);
           drawLabScene(ctx,entry.scene,{width,height},time,{
-            at:entry.at,zoom,reduced,enemies,player:me,projectiles:entry.projectiles,camera,cameraMode,dt,delay:INTERP_DELAY,showBladeHitboxes,
+            at:entry.at,zoom,reduced,enemies,player:me,projectiles:entry.projectiles,camera,cameraMode,dt,delay:INTERP_DELAY,showBladeHitboxes,floorPreview,
           });
         }else{
           const dummy=entry.dummyMotion.sample(time)[0]||entry.scene.dummy;
           drawLabScene(ctx,entry.scene,{width,height},time,{
-            at:entry.at,zoom,reduced,enemies,dummy,projectiles:entry.projectiles,camera,cameraMode,dt,delay:INTERP_DELAY,showBladeHitboxes,
+            at:entry.at,zoom,reduced,enemies,dummy,projectiles:entry.projectiles,camera,cameraMode,dt,delay:INTERP_DELAY,showBladeHitboxes,floorPreview,
           });
         }
       }else{
@@ -211,7 +211,7 @@ export const LabStage=React.memo(function LabStage({type,tier,scenes,reduced,cam
       cancelAnimationFrame(frame);
       if(ro)ro.disconnect();else window.removeEventListener('resize',resize);
     };
-  },[type,tier,scenes,reduced,cameraMode,showBladeHitboxes,playable,meRef,keysRef]);
+  },[type,tier,scenes,reduced,cameraMode,showBladeHitboxes,playable,meRef,keysRef,floorPreview]);
   return <div className={`lab-stage${touchPlayable?' lab-stage-touch':''}`} ref={wrapRef}>
     <canvas ref={canvasRef} className="lab-stage-canvas" aria-label={label||`${ENEMY_NAMES[type]||type} 실시간 전투`}/>
     {touchPlayable?<LabTouchControls key={type} meRef={meRef} onMove={onMove}/>:playable&&hint&&<div className="lab-controls-hint">{hint}</div>}

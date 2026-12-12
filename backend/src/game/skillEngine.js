@@ -12,6 +12,7 @@ const skillZones=require('./skillZones');
 const skillCombatHooks=require('./skillCombatHooks');
 const skillDefense=require('./skillDefense');
 const skillPeriodicSynergy=require('./skillPeriodicSynergy');
+const {rouletteMethods}=require('./rouletteEngine');
 const QWER=new Set(SKILLS.map(s=>s.id)),ALL=SKILLS.concat(SPELLS),SPELL_IDS=new Set(SPELLS.map(s=>s.id));
 const def=id=>ALL.find(s=>s.id===id);
 const SUMMON_SKILLS=new Set(['turret','allyConvert','miniBossFriend','copyPaste','dogWalk','bombCourier','scarecrowParty','hornetNest','giantCactus','wispEscort','trojanHorse','decoy','tauntFlag','turretBlast','turretSlam','turretLink','turretWell','orb','orbVolley','mirrorWorld','catSpirit','eraOfTurret','allyStake','comboDecoyTurret','warBanner','shadowTrap','invulnBell','mineDefuser','dashSquad']);
@@ -31,6 +32,7 @@ const SK_BLADES={
   mirrorSat:{get power(){return V.mirrorSatellite.power;}},guardSword:{get power(){return V.guardSword.power;}},boomSat:{get power(){return V.boomerangSatellite.power;}},
   scabbard:{get power(){return V.endlessScabbard.power;}},splitSword:{get power(){return V.splitSword.power;}},fragment:{get power(){return V.splitFragments.power;}},
   nebula:{get power(){return V.nebula.power;}},get rainbow(){return {power:V.rainbowKing.bladePower};},heart:{get power(){return V.workshopHeart.power;}},get giantRainbow(){return {power:V.rainbowKing.giantPower};},
+  casinoAllIn:{get power(){return V.casinoRoyale.allInPower;}},
 };
 function crossedWall(w,from,to){
   const a=(from.x-w.cx)*w.nx+(from.y-w.cy)*w.ny;
@@ -78,7 +80,7 @@ const methods={
 // Injected rather than required back, so the modules never depend on this file.
 const shared={QWER,ALL,SPELL_IDS,def,kitFor,H,near,SWORD_LEN,SUMMON_SKILLS,isSummonZone,wardMs,wardOn,crossedWall,BLADE_OWNER,SUMMON_POWER,SK_BLADES};
 function install(Arena){
-  Object.assign(Arena.prototype,methods);
+  Object.assign(Arena.prototype,methods,rouletteMethods);
   for (const part of [skillCasting,skillZones,skillCombatHooks,skillDefense,skillPeriodicSynergy]) part.install(Arena,shared);
 }
 module.exports={install,SUMMON_POWER,SK_BLADES};

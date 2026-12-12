@@ -5,11 +5,11 @@
     "frontend/src/effectArt.js"
   ],
   "summary": {
-    "total": 551,
-    "connected": 426,
+    "total": 741,
+    "connected": 429,
     "by_asset_type": {
-      "effect": 264,
-      "icon": 250,
+      "effect": 306,
+      "icon": 398,
       "weapon": 34,
       "projectile": 3
     }
@@ -41,6 +41,9 @@
       ],
       "sources": [
         "frontend/src/skillZoneFx.js:271"
+      ],
+      "owners": [
+        "rollerWheel"
       ]
     },
     {
@@ -1292,6 +1295,9 @@
       ],
       "sources": [
         "frontend/src/skillZoneFx.js:506"
+      ],
+      "owners": [
+        "rollerWheel"
       ]
     },
     {
@@ -6693,12 +6699,12 @@
       "duration_ms": 360,
       "frame_ms": 90,
       "frame_size": [
-        64,
-        64
+        128,
+        128
       ],
       "sheet_size": [
-        256,
-        64
+        512,
+        128
       ],
       "frames_description": [
         "중심에 은하색의 별가루가 작게 응집",
@@ -10816,7 +10822,7 @@
       "priority": "A",
       "status": "게임 연결 완료 · 빌드 확인",
       "connected": true,
-      "runtime_key": "art660",
+      "runtime_key": null,
       "asset": "frontend/src/assets/pixel/effects/660-twin-cross-finish.png",
       "frames": 4,
       "mode": "once",
@@ -12688,7 +12694,7 @@
       "priority": "B",
       "status": "게임 연결 완료 · 빌드 확인",
       "connected": true,
-      "runtime_key": "art696",
+      "runtime_key": null,
       "asset": "frontend/src/assets/pixel/effects/696-sanctuary-ground.png",
       "frames": 4,
       "mode": "loop",
@@ -12720,7 +12726,7 @@
       "priority": "B",
       "status": "게임 연결 완료 · 빌드 확인",
       "connected": true,
-      "runtime_key": "art697",
+      "runtime_key": null,
       "asset": "frontend/src/assets/pixel/effects/697-time-garden-ground.png",
       "frames": 4,
       "mode": "loop",
@@ -12912,7 +12918,7 @@
       "priority": "B",
       "status": "게임 연결 완료 · 빌드 확인",
       "connected": true,
-      "runtime_key": "art703",
+      "runtime_key": null,
       "asset": "frontend/src/assets/pixel/effects/703-ember-field-loop.png",
       "frames": 4,
       "mode": "loop",
@@ -12944,7 +12950,7 @@
       "priority": "B",
       "status": "게임 연결 완료 · 빌드 확인",
       "connected": true,
-      "runtime_key": "art704",
+      "runtime_key": null,
       "asset": "frontend/src/assets/pixel/effects/704-frost-mail-ground.png",
       "frames": 4,
       "mode": "loop",
@@ -13104,7 +13110,7 @@
       "priority": "B",
       "status": "게임 연결 완료 · 빌드 확인",
       "connected": true,
-      "runtime_key": "art709",
+      "runtime_key": null,
       "asset": "frontend/src/assets/pixel/effects/709-gravity-pull.png",
       "frames": 4,
       "mode": "loop",
@@ -13476,15 +13482,15 @@
       "duration_ms": 0,
       "frame_ms": 0,
       "frame_size": [
-        40,
-        40
+        128,
+        128
       ],
       "sheet_size": [
-        40,
-        40
+        128,
+        128
       ],
       "frames_description": [
-        "스킬 '역회전 베기' 아이콘 1장. 짧은 검 한 자루를 위아래에서 감싸는, 서로 반대 방향으로 도는 두 개의 굵은 휘어진 화살표. 검이 반대로 한 바퀴 휘둘러진다는 뜻. 색감: 산호빛 빨강 화살표, 은백색 칼날."
+        "스킬 '역회전 베기' 아이콘 1장(128×128). 가운데 놓인 용사의 직선 검 한 자루를 중심으로, 서로 엇갈리며 둥글게 휘몰아치는 굵은 이중 검기 호(소용돌이처럼 감기는 두 줄의 날카로운 초승달 베기 궤적). 검이 반대 방향으로 강하게 한 바퀴 휘둘러진다는 뜻. 화살표 머리나 꺾쇠 기호는 절대 그리지 않습니다. 색감: 은백색 직선 검과 금빛 가드, 이중 검기 호는 선명한 산호빛 빨강·주황과 순백 날끝으로 칠합니다."
       ],
       "sources": [
         "frontend/src/SkillIcon.js · ICONS.reverse",
@@ -13505,15 +13511,15 @@
       "duration_ms": 0,
       "frame_ms": 0,
       "frame_size": [
-        40,
-        40
+        128,
+        128
       ],
       "sheet_size": [
-        40,
-        40
+        128,
+        128
       ],
       "frames_description": [
-        "스킬 '거대 검' 아이콘 1장. 대각선으로 놓인 폭 넓은 큰 검 한 자루와, 검 양옆에서 바깥쪽으로 뻗는 확장 화살표 두 개. 검이 커지고 길어진다는 뜻. 색감: 은회색 칼날, 금빛 손잡이·가드·화살표."
+        "스킬 '거대 검' 아이콘 1장(128×128). 화면을 대각선으로 꽉 채울 만큼 압도적으로 굵고 거대한 직선 대검 한 자루와, 칼날 바깥으로 겹쳐 퍼지는 두 겹의 확장 잔상 윤곽(검이 커지는 파동 실루엣). 화살표는 절대 그리지 않습니다. 색감: 묵직한 은백·강철 대검과 금빛 가드, 바깥 확장 잔상 윤곽은 따뜻한 황금빛·연금색으로 칠합니다."
       ],
       "sources": [
         "frontend/src/SkillIcon.js · ICONS.giant",
@@ -13534,12 +13540,12 @@
       "duration_ms": 0,
       "frame_ms": 0,
       "frame_size": [
-        40,
-        40
+        80,
+        80
       ],
       "sheet_size": [
-        40,
-        40
+        80,
+        80
       ],
       "frames_description": [
         "스킬 '회전 가속' 아이콘 1장. 대각선 검 한 자루를 시계 방향으로 둥글게 감싸는 바람 초승달 궤적 두 줄과 짧은 속도선. 검이 빨리 돈다는 뜻. 색감: 시안·청록 궤적, 은백색 칼날."
@@ -13554,7 +13560,7 @@
       "name": "스킬 아이콘 · 찌르기 (새로 그리기)",
       "asset_type": "icon",
       "priority": "A",
-      "status": "적용·검증 완료",
+      "status": "가공 완료",
       "connected": false,
       "runtime_key": null,
       "asset": null,
@@ -13563,12 +13569,12 @@
       "duration_ms": 0,
       "frame_ms": 0,
       "frame_size": [
-        40,
-        40
+        128,
+        128
       ],
       "sheet_size": [
-        40,
-        40
+        128,
+        128
       ],
       "frames_description": [
         "스킬 '찌르기' 아이콘 1장. 오른쪽 위를 향해 곧게 찌르는 폭 넓은 대각선 검, 손잡이 뒤로 뻗는 곧은 잔상 줄기, 칼끝의 충격 별. 색감: 보라·바이올렛 잔상과 충격 별, 은백색 칼날, 크림색 가드."
@@ -13592,12 +13598,12 @@
       "duration_ms": 0,
       "frame_ms": 0,
       "frame_size": [
-        40,
-        40
+        80,
+        80
       ],
       "sheet_size": [
-        40,
-        40
+        80,
+        80
       ],
       "frames_description": [
         "스킬 '쌍검' 아이콘 1장. X자로 교차한 폭 넓은 검 두 자루, 작은 금빛 가드, 교차점의 장미색 포인트. 검이 하나 더 생긴다는 뜻. 색감: 강철 은색 칼날, 장미색 손잡이·포인트, 금빛 가드."
@@ -13612,7 +13618,7 @@
       "name": "스킬 아이콘 · 검 포탑 (새로 그리기)",
       "asset_type": "icon",
       "priority": "A",
-      "status": "적용·검증 완료",
+      "status": "보류 · 우상단 검 끝 캔버스 가장자리 접촉 및 픽셀 밀도 과다(6/10)",
       "connected": false,
       "runtime_key": null,
       "asset": null,
@@ -13621,15 +13627,15 @@
       "duration_ms": 0,
       "frame_ms": 0,
       "frame_size": [
-        40,
-        40
+        128,
+        128
       ],
       "sheet_size": [
-        40,
-        40
+        128,
+        128
       ],
       "frames_description": [
-        "스킬 '검 포탑' 아이콘 1장. 돌 받침대 위에 똑바로 꽂혀 선 검 한 자루와, 검 양옆의 짧은 회전 궤적. 검을 휘두르는 포탑을 세운다는 뜻. 색감: 민트색 궤적, 슬레이트 회색 돌 받침, 은색 칼날, 황동 가드."
+        "스킬 '검 포탑' 아이콘 1장(128×128). 첨부 1의 실제 검 포탑(팔각 회색 금속·금빛 테두리 받침대 + 중앙 축에 달려 비스듬히 뻗은 직선 검)의 모습과 비율을 그대로 따르되, 아이콘으로 한눈에 읽히도록 자잘한 장식을 덜어내고 굵고 선명한 실루엣으로 간단화해 그립니다. 바위·돌덩이나 추가 화살표는 그리지 않습니다. 색감: 첨부 1의 색감 그대로(회색 금속·금빛 테두리·민트 포인트·은백색 직선 검) 깨끗한 단색 면으로 칠합니다."
       ],
       "sources": [
         "frontend/src/SkillIcon.js · ICONS.turret",
@@ -13641,7 +13647,7 @@
       "name": "스킬 아이콘 · 부메랑 (새로 그리기)",
       "asset_type": "icon",
       "priority": "A",
-      "status": "적용·검증 완료",
+      "status": "보류 · 좌측 궤적 캔버스 가장자리 잘림 및 잡점(6/10)",
       "connected": false,
       "runtime_key": null,
       "asset": null,
@@ -13650,15 +13656,15 @@
       "duration_ms": 0,
       "frame_ms": 0,
       "frame_size": [
-        40,
-        40
+        128,
+        128
       ],
       "sheet_size": [
-        40,
-        40
+        128,
+        128
       ],
       "frames_description": [
-        "스킬 '부메랑' 아이콘 1장. 초승달처럼 휘어진 투척용 칼날 하나와, 그 아래에서 되돌아오는 굵은 휘어진 화살표. 던진 검이 돌아온다는 뜻. 색감: 파랑 손잡이·화살표, 은백색 날, 금빛 포인트."
+        "스킬 '부메랑' 아이콘 1장(128×128). 용사의 은백색 직선 검 한 자루가 공중에서 빠르게 회전하며 칼날 주위로 둥근 원형 회전 궤적(초승달 잔상 두 줄)을 만들고, 그 뒤쪽으로 곧게 뻗는 일직선 비행 잔상 선이 이어지는 모습. 화살표나 초승달 집게·낫·쌍날 무기는 절대 그리지 않습니다. 색감: 은백색 직선 검과 금빛 가드, 회전·직선 비행 궤적은 밝은 하늘색과 순백 하이라이트로 칠합니다."
       ],
       "sources": [
         "frontend/src/SkillIcon.js · ICONS.boomerang",
@@ -13679,15 +13685,15 @@
       "duration_ms": 0,
       "frame_ms": 0,
       "frame_size": [
-        40,
-        40
+        128,
+        128
       ],
       "sheet_size": [
-        40,
-        40
+        128,
+        128
       ],
       "frames_description": [
-        "스킬 '내려찍기' 아이콘 1장. 칼끝이 아래로 꽂히는 검 한 자루와, 꽂힌 땅에서 터지는 별 모양 충격과 양옆으로 갈라지는 땅 균열. 색감: 주황·호박색 충격, 갈색 균열, 은색 칼날, 금빛 가드."
+        "스킬 '내려찍기' 아이콘 1장(128×128). 용사의 직선 검 한 자루가 칼끝을 아래로 향한 채 바닥에 강하게 수직으로 꽂혀 있고, 꽂힌 지점에서 좌우로 갈라지는 어두운 땅 균열과 사방으로 퍼져 튀어 오르는 날카로운 충격파·파편 조각. 불꽃이나 용암 같은 화염 폭발은 그리지 않습니다. 색감: 은백색 직선 검과 금빛 가드, 충격파와 파편은 차가운 강철빛 파랑·밝은 빙청색·순백 하이라이트, 바닥 균열은 어두운 돌회색으로 칠합니다."
       ],
       "sources": [
         "frontend/src/SkillIcon.js · ICONS.slam",
@@ -13699,7 +13705,7 @@
       "name": "스킬 아이콘 · 십자참 (새로 그리기)",
       "asset_type": "icon",
       "priority": "A",
-      "status": "적용·검증 완료",
+      "status": "가공 완료",
       "connected": false,
       "runtime_key": null,
       "asset": null,
@@ -13708,12 +13714,12 @@
       "duration_ms": 0,
       "frame_ms": 0,
       "frame_size": [
-        40,
-        40
+        128,
+        128
       ],
       "sheet_size": [
-        40,
-        40
+        128,
+        128
       ],
       "frames_description": [
         "스킬 '십자참' 아이콘 1장. X자로 그어진 두 줄의 빛나는 베기 자국. 교차점이 하얗게 가장 밝고, 주변에 작은 핏방울 조각이 튐. 색감: 진홍·밝은 빨강 베기 자국, 흰 교차점."
@@ -13728,7 +13734,7 @@
       "name": "스킬 아이콘 · 바늘비 (새로 그리기)",
       "asset_type": "icon",
       "priority": "A",
-      "status": "적용·검증 완료",
+      "status": "가공 완료",
       "connected": false,
       "runtime_key": null,
       "asset": null,
@@ -13737,12 +13743,12 @@
       "duration_ms": 0,
       "frame_ms": 0,
       "frame_size": [
-        40,
-        40
+        80,
+        80
       ],
       "sheet_size": [
-        40,
-        40
+        80,
+        80
       ],
       "frames_description": [
         "스킬 '바늘비' 아이콘 1장. 같은 대각선 방향으로 나란히 날아가는 작은 검(바늘) 다섯 개, 각 검 뒤의 짧은 꼬리. 색감: 은백색 칼날, 파랑 꼬리."
@@ -13757,7 +13763,7 @@
       "name": "스킬 아이콘 · 발도 (새로 그리기)",
       "asset_type": "icon",
       "priority": "A",
-      "status": "적용·검증 완료",
+      "status": "보류 · 검·칼집 없이 별빛 섬광만 있어 발도 식별 불가(4/10)",
       "connected": false,
       "runtime_key": null,
       "asset": null,
@@ -13766,15 +13772,15 @@
       "duration_ms": 0,
       "frame_ms": 0,
       "frame_size": [
-        40,
-        40
+        128,
+        128
       ],
       "sheet_size": [
-        40,
-        40
+        128,
+        128
       ],
       "frames_description": [
-        "스킬 '발도' 아이콘 1장. 수평으로 놓인 칼집에서 반쯤 뽑혀 나오는 곧은 칼. 뽑히는 틈에서 붉은 빛이 번쩍임. 색감: 진홍 칼집, 금빛 손잡이 장식, 은색 칼날."
+        "스킬 '발도' 아이콘 1장(128×128). 화면을 대각선으로 한 번에 길게 가르는 굵고 날카로운 일직선 검광 한 줄과, 그 한가운데서 번쩍이는 커다란 4각 별 섬광 하나. 아주 단순하고 강렬한 일섬 실루엣. 칼집·일본도·붉은색·복잡한 배경은 그리지 않습니다. 색감: 순백 코어와 밝은 민트·하늘색 테두리 광채로 깨끗하게 칠합니다."
       ],
       "sources": [
         "frontend/src/SkillIcon.js · ICONS.iaido",
@@ -13786,7 +13792,7 @@
       "name": "스킬 아이콘 · 톱날 투척 (새로 그리기)",
       "asset_type": "icon",
       "priority": "A",
-      "status": "적용·검증 완료",
+      "status": "가공 완료",
       "connected": false,
       "runtime_key": null,
       "asset": null,
@@ -13795,12 +13801,12 @@
       "duration_ms": 0,
       "frame_ms": 0,
       "frame_size": [
-        40,
-        40
+        128,
+        128
       ],
       "sheet_size": [
-        40,
-        40
+        128,
+        128
       ],
       "frames_description": [
         "스킬 '톱날 투척' 아이콘 1장. 가운데 둥근 고리가 있는 원형 톱날 하나와, 톱날 바깥을 도는 회전 궤적. 색감: 은회색 톱날, 주황 고리와 궤적."
@@ -13824,15 +13830,15 @@
       "duration_ms": 0,
       "frame_ms": 0,
       "frame_size": [
-        40,
-        40
+        128,
+        128
       ],
       "sheet_size": [
-        40,
-        40
+        128,
+        128
       ],
       "frames_description": [
-        "스킬 '받아치기' 아이콘 1장. 세로로 곧게 세운 검 한 자루와, 칼날 옆에서 튀는 불꽃 섬광, 되받아치는 짧은 휘어진 화살표. 색감: 은백색 칼날, 금빛 가드, 노랑 불꽃."
+        "스킬 '받아치기' 아이콘 1장(128×128). 세로로 곧게 세워 적의 공격을 막아내는 용사의 직선 검 한 자루와, 칼날 한가운데에서 강하게 부딪혀 사방으로 터지는 굵은 금빛 충격 섬광과 날카로운 불꽃 파편. 화살표는 절대 그리지 않습니다. 색감: 은백색 직선 검과 눈부신 황금색·순백 충격 섬광으로 칠합니다."
       ],
       "sources": [
         "frontend/src/SkillIcon.js · ICONS.parryStance",
@@ -13844,7 +13850,7 @@
       "name": "스킬 아이콘 · 검벽 (새로 그리기)",
       "asset_type": "icon",
       "priority": "A",
-      "status": "적용·검증 완료",
+      "status": "보류 · 검 형상 부재(얼음·바람 기둥) 및 좌측 편향 구도(5/10)",
       "connected": false,
       "runtime_key": null,
       "asset": null,
@@ -13853,15 +13859,15 @@
       "duration_ms": 0,
       "frame_ms": 0,
       "frame_size": [
-        40,
-        40
+        128,
+        128
       ],
       "sheet_size": [
-        40,
-        40
+        128,
+        128
       ],
       "frames_description": [
-        "스킬 '검벽' 아이콘 1장. 칼끝을 아래로 하고 나란히 세로로 꽂혀 벽처럼 선 검 세 자루. 색감: 은회색 칼날, 금빛 손잡이·가드."
+        "스킬 '검벽' 아이콘 1장(128×128). 앞을 가로막고 세로로 굵게 서 있는 반투명한 검기·바람 장벽 띠 하나. 장벽 가운데에 세로로 길게 빛나는 순백 검광 축이 있고, 장벽 표면을 따라 흐르는 날카로운 바람결 줄기와 위로 피어오르는 작은 기운 조각. 땅에 꽂힌 검 세 자루·울타리·방패는 절대 그리지 않습니다. 색감: 빙청색·밝은 하늘색·순백 코어(인게임 검벽 이펙트 색감)로 칠합니다."
       ],
       "sources": [
         "frontend/src/SkillIcon.js · ICONS.swordWall",
@@ -13873,7 +13879,7 @@
       "name": "주문 아이콘 · 돌진 베기 (새로 그리기)",
       "asset_type": "icon",
       "priority": "A",
-      "status": "적용·검증 완료",
+      "status": "가공 완료",
       "connected": false,
       "runtime_key": null,
       "asset": null,
@@ -13882,12 +13888,12 @@
       "duration_ms": 0,
       "frame_ms": 0,
       "frame_size": [
-        40,
-        40
+        80,
+        80
       ],
       "sheet_size": [
-        40,
-        40
+        80,
+        80
       ],
       "frames_description": [
         "주문 '돌진 베기' 아이콘 1장. 오른쪽으로 빠르게 돌진하며 베는 검 한 자루, 검 뒤로 뻗는 불꽃 같은 속도선과 검 아래의 초승달 베기 궤적. 색감: 주황·빨강 속도선과 궤적, 은백색 칼날, 주황 손잡이."
@@ -13902,7 +13908,7 @@
       "name": "주문 아이콘 · 유체화 (새로 그리기)",
       "asset_type": "icon",
       "priority": "A",
-      "status": "적용·검증 완료",
+      "status": "가공 완료",
       "connected": false,
       "runtime_key": null,
       "asset": null,
@@ -13911,12 +13917,12 @@
       "duration_ms": 0,
       "frame_ms": 0,
       "frame_size": [
-        40,
-        40
+        80,
+        80
       ],
       "sheet_size": [
-        40,
-        40
+        80,
+        80
       ],
       "frames_description": [
         "주문 '유체화' 아이콘 1장. 두건을 쓴 유령. 어두운 얼굴 안에 두 눈만 보이고, 몸 아래가 뒤로 흩날리는 꼬리가 되며 작은 입자가 흩어짐. 적을 통과한다는 뜻. 색감: 얼음 파랑·하늘색, 남색 얼굴."
@@ -13931,7 +13937,7 @@
       "name": "주문 아이콘 · 회복 (새로 그리기)",
       "asset_type": "icon",
       "priority": "A",
-      "status": "적용·검증 완료",
+      "status": "가공 완료",
       "connected": false,
       "runtime_key": null,
       "asset": null,
@@ -13940,12 +13946,12 @@
       "duration_ms": 0,
       "frame_ms": 0,
       "frame_size": [
-        40,
-        40
+        80,
+        80
       ],
       "sheet_size": [
-        40,
-        40
+        80,
+        80
       ],
       "frames_description": [
         "주문 '회복' 아이콘 1장. 통통한 하트 한가운데의 굵은 십자, 하트 바깥의 작은 반짝임 두어 개. 색감: 에메랄드 초록 하트, 크림색 십자, 민트 반짝임."
@@ -13960,7 +13966,7 @@
       "name": "주문 아이콘 · 점화 (새로 그리기)",
       "asset_type": "icon",
       "priority": "A",
-      "status": "보류 · 불꽃 색 불일치(6/10)",
+      "status": "가공 완료",
       "connected": false,
       "runtime_key": null,
       "asset": null,
@@ -13969,12 +13975,12 @@
       "duration_ms": 0,
       "frame_ms": 0,
       "frame_size": [
-        40,
-        40
+        80,
+        80
       ],
       "sheet_size": [
-        40,
-        40
+        80,
+        80
       ],
       "frames_description": [
         "주문 '점화' 아이콘 1장. 대각선으로 놓인 검 한 자루와 칼날을 따라 타오르는 큰 불꽃. 색감: 주황·진홍·노랑 불꽃, 크림색 칼날."
@@ -13989,7 +13995,7 @@
       "name": "주문 아이콘 · 탈진 (새로 그리기)",
       "asset_type": "icon",
       "priority": "A",
-      "status": "게임 적용 완료",
+      "status": "적용·검증 완료",
       "connected": false,
       "runtime_key": null,
       "asset": null,
@@ -13998,15 +14004,15 @@
       "duration_ms": 0,
       "frame_ms": 0,
       "frame_size": [
-        40,
-        40
+        128,
+        128
       ],
       "sheet_size": [
-        40,
-        40
+        128,
+        128
       ],
       "frames_description": [
-        "주문 '탈진' 아이콘 1장. 무거운 장화 한 짝과 그 위로 아래를 향하는 겹쳐진 꺾쇠 화살표 두 개. 적이 느려지고 약해진다는 뜻. 색감: 라벤더·짙은 보라."
+        "주문 '탈진' 아이콘 1장(128×128). 무거운 쇠사슬(족쇄 고리)이 묵직하게 감겨 짓누르는 어두운 보라색 장화 한 짝과, 위에서 아래로 무겁게 내려앉는 보라빛 약화 기운 줄기. 화살표나 꺾쇠 기호는 절대 그리지 않습니다. 색감: 짙은 보라·연보라와 어두운 철회색 사슬로 칠합니다(하늘색 쓰지 않음)."
       ],
       "sources": [
         "frontend/src/SkillIcon.js · ICONS.exhaust",
@@ -14018,7 +14024,7 @@
       "name": "주문 아이콘 · 검막 (새로 그리기)",
       "asset_type": "icon",
       "priority": "A",
-      "status": "게임 적용 완료",
+      "status": "보류 · 칼날 대신 보석 구체·별빛만 있어 검막 식별 불가(4/10)",
       "connected": false,
       "runtime_key": null,
       "asset": null,
@@ -14027,15 +14033,15 @@
       "duration_ms": 0,
       "frame_ms": 0,
       "frame_size": [
-        40,
-        40
+        128,
+        128
       ],
       "sheet_size": [
-        40,
-        40
+        128,
+        128
       ],
       "frames_description": [
-        "주문 '검막' 아이콘 1장. 작은 검들이 둥글게 이어 붙은 고리와, 고리 안쪽을 도는 푸른 보호막 궤적, 한가운데의 빛나는 별. 몸을 감싸는 보호막이라는 뜻. 색감: 은색 검 고리, 하늘색 빛, 금빛 포인트."
+        "주문 '검막' 아이콘 1장(128×128). 각진 다면체(수정) 면으로 이루어진 푸른 원형 보호막 구체 하나와, 보호막 안쪽 한가운데서 선명하게 빛나는 순백 4각 별 하나. 검이나 검기 궤적·화살표는 그리지 않습니다. 색감: 짙은 파랑·밝은 빙청색 보호막 면과 순백 테두리 하이라이트, 순백 중앙 4각 별로 칠합니다."
       ],
       "sources": [
         "frontend/src/SkillIcon.js · ICONS.bladeVeil",
@@ -14047,7 +14053,7 @@
       "name": "주문 아이콘 · 인형 소환 (새로 그리기)",
       "asset_type": "icon",
       "priority": "A",
-      "status": "보류 · 과녁 뭉개짐·반짝이 혼입(7/10)",
+      "status": "적용·검증 완료",
       "connected": false,
       "runtime_key": null,
       "asset": null,
@@ -14056,15 +14062,15 @@
       "duration_ms": 0,
       "frame_ms": 0,
       "frame_size": [
-        40,
-        40
+        128,
+        128
       ],
       "sheet_size": [
-        40,
-        40
+        128,
+        128
       ],
       "frames_description": [
-        "주문 '인형 소환' 아이콘 1장. 투구를 쓴 허수아비 인형. 가슴에 과녁 표식, 짚단 몸과 팔, 아래의 나무 기둥. 적이 대신 공격하는 미끼라는 뜻. 색감: 짚 노랑·금색 몸, 회색 투구, 빨간 과녁, 갈색 기둥."
+        "주문 '인형 소환' 아이콘 1장(128×128). 용사(기사)를 흉내 내 만든 훈련용 봉제·허수아비 인형 정면 모습. 약간 헐렁한 회색 철 투구, 따뜻한 베이지·황토색 천과 짚단 몸통, 양옆으로 벌린 짧은 팔, 가슴 한가운데의 선명한 붉은 과녁(또는 붉은 십자 표식), 아래를 받치는 짧은 나무 기둥. 하늘색·푸른 빛·별 반짝임은 절대 넣지 않습니다. 색감: 회색 철 투구, 따뜻한 베이지·황토·갈색 천과 나무, 선명한 붉은 가슴 표식. 하늘색 계열은 전혀 쓰지 않습니다."
       ],
       "sources": [
         "frontend/src/SkillIcon.js · ICONS.decoy",
@@ -14079,7 +14085,7 @@
       "name": "주문 아이콘 · 피의 연료 (새로 그리기)",
       "asset_type": "icon",
       "priority": "A",
-      "status": "원본 수령",
+      "status": "가공 완료",
       "connected": false,
       "runtime_key": null,
       "asset": null,
@@ -14088,12 +14094,12 @@
       "duration_ms": 0,
       "frame_ms": 0,
       "frame_size": [
-        40,
-        40
+        80,
+        80
       ],
       "sheet_size": [
-        40,
-        40
+        80,
+        80
       ],
       "frames_description": [
         "주문 '피의 연료' 아이콘 1장. 커다란 핏방울 모양 안에서 타오르는 불꽃. 피를 연료로 힘을 얻는다는 뜻. 색감: 진홍 핏방울, 주황·노랑 불꽃."
@@ -16944,6 +16950,5660 @@
       "sources": [
         "frontend/src/MetaTreeModal.js · nebula-fortune",
         "frontend/src/metaArt.js · META_NEBULA_SPIRALS.fortune"
+      ]
+    },
+    {
+      "id": "1217-stigma-unlock-diff-superhard-gold",
+      "name": "성흔 로고 · 슈퍼하드 해금 (도전 성운 황금색)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        64,
+        64
+      ],
+      "frames_description": [
+        "도전 성운 '슈퍼하드 해금 (도전 성운 황금색)' 64×64 원형 픽셀 아트 1장. 날카로운 뿔이 돋아난 위압적인 황금빛 악마 투구(또는 해골 투구)와 두 눈에서 번쩍이는 밝은 황금·백금빛 안광."
+      ],
+      "sources": [
+        "frontend/src/metaTree.js · unlock_diff_superhard",
+        "frontend/src/metaArt.js · META_NODE_ICONS.unlock_diff_superhard"
+      ]
+    },
+    {
+      "id": "1218-stigma-unlock-diff-hell-gold",
+      "name": "성흔 로고 · 지옥 해금 (도전 성운 황금색)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        64,
+        64
+      ],
+      "frames_description": [
+        "도전 성운 '지옥 해금 (도전 성운 황금색)' 64×64 원형 픽셀 아트 1장. 불타오르는 거대한 황금빛 왕관 악마 두개골(지옥 군주의 형상)과 양옆으로 뻗은 굵은 황금 불꽃 뿔."
+      ],
+      "sources": [
+        "frontend/src/metaTree.js · unlock_diff_hell",
+        "frontend/src/metaArt.js · META_NODE_ICONS.unlock_diff_hell"
+      ]
+    },
+    {
+      "id": "1219-stigma-unlock-contracts-gold",
+      "name": "성흔 로고 · 고난도 계약 해금 (도전 성운 황금색)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        64,
+        64
+      ],
+      "frames_description": [
+        "도전 성운 '고난도 계약 해금 (도전 성운 황금색)' 64×64 원형 픽셀 아트 1장. 붉은 호박색 밀랍 인장이 찍힌 펼쳐진 황금빛 고대 계약 두루마리와 그 위를 가로지르는 밝은 황금 룬 사슬."
+      ],
+      "sources": [
+        "frontend/src/metaTree.js · unlock_contracts",
+        "frontend/src/metaArt.js · META_NODE_ICONS.unlock_contracts"
+      ]
+    },
+    {
+      "id": "1221-orbit-blade-wave-hd",
+      "name": "궤도 검기 / 파동 발사 / 혼돈의 합주 · 고해상도 전진 검기 (HD)",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 4,
+      "mode": "once",
+      "duration_ms": 360,
+      "frame_ms": 90,
+      "frame_size": [
+        256,
+        192
+      ],
+      "sheet_size": [
+        1024,
+        192
+      ],
+      "frames_description": [
+        "오른쪽을 향한 선명한 청백색·하늘색 대형 초승달 검기의 앞날이 강하게 빛나며 형성됨.",
+        "초승달 검기가 활짝 펼쳐지며 뒤쪽으로 겹겹이 갈라지는 짙은 푸른 검기 자락과 미세한 스파크가 따라붙음.",
+        "검기가 전진하며 앞날이 가장 굵고 날카롭게 뻗고, 끝부분에서 두 갈래 검기 결이 힘차게 갈라짐.",
+        "사거리 끝에서 검기 자락이 가늘게 흩어지며 얇은 횡방향 청백 잔광 조각만 남음."
+      ],
+      "sources": [
+        "frontend/src/effectArt.js · art403",
+        "frontend/src/skillZoneFx.js · waveShot / voidSlash"
+      ]
+    },
+    {
+      "id": "1223-self-destruct-burst-hd",
+      "name": "자폭 버튼 · 고해상도 광역 자폭 (HD)",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 4,
+      "mode": "once",
+      "duration_ms": 420,
+      "frame_ms": 105,
+      "frame_size": [
+        256,
+        256
+      ],
+      "sheet_size": [
+        1024,
+        256
+      ],
+      "frames_description": [
+        "중심을 향해 붉은 열기와 파편이 급격히 응축되며 중심핵이 뜨겁게 빛남.",
+        "중심이 백열에 가까운 밝은 노란·흰 빛으로 크게 터지며 방사형 화염 돌기와 충격파가 뻗어 나감.",
+        "굵은 적주황 폭염 덩어리와 짙은 연기 고리, 날카로운 불꽃 파편이 외곽까지 넓게 벌어짐.",
+        "넓게 흩어진 어두운 잿불 조각과 옅어진 연기 덩어리가 흩어지며 소멸함."
+      ],
+      "sources": [
+        "frontend/src/effectArt.js · art424",
+        "frontend/src/drawEffects.js · selfDestruct (range 900)"
+      ]
+    },
+    {
+      "id": "1224-blade-tempest-swirl-hd",
+      "name": "칼바람 회오리 · 고해상도 검풍 소용돌이 (HD)",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 6,
+      "mode": "loop",
+      "duration_ms": 540,
+      "frame_ms": 90,
+      "frame_size": [
+        256,
+        256
+      ],
+      "sheet_size": [
+        1536,
+        256
+      ],
+      "frames_description": [
+        "청백색·아이스블루 검풍 호 여러 줄과 작은 검기 조각이 중심(128,128)을 감싸며 시계 방향으로 회전 시작.",
+        "검풍 호가 60도 회전하고 바깥쪽 바람결이 길어지며 검 조각들이 궤도를 따라 이동.",
+        "검풍 호 끝이 날카롭게 갈라지며 바깥으로 뻗고 안쪽 소용돌이 결이 선명해짐.",
+        "호가 180도 돌아 반대쪽 호가 두꺼워지고 검기 파편의 위치가 자연스럽게 순환.",
+        "호가 240도 회전하며 겹쳐진 바람 띠의 강약이 바뀌고 빠른 회전감이 살아남.",
+        "호가 300도 위치에 도달해 1번 프레임으로 끊김 없이 이어지도록 각도와 간격을 맞춤."
+      ],
+      "sources": [
+        "frontend/src/effectArt.js · bladeTempest",
+        "frontend/src/skillZoneFx.js · bladeTempest (range 760)"
+      ]
+    },
+    {
+      "id": "1225-gravity-pull-hd",
+      "name": "중력 반전·중력 검신 · 고해상도 흡인 흐름 (HD)",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 4,
+      "mode": "loop",
+      "duration_ms": 400,
+      "frame_ms": 100,
+      "frame_size": [
+        256,
+        256
+      ],
+      "sheet_size": [
+        1024,
+        256
+      ],
+      "frames_description": [
+        "외곽 둘레에서 차가운 보라빛 굴절 조각과 돌가루 묶음이 나타나 중심을 향해 움직이기 시작함.",
+        "조각과 돌가루들이 안쪽으로 빠르게 빨려들며 뒤로 날카로운 보라·청백색 속도 잔상이 길어짐.",
+        "흐름이 중심 가까이 모이며 굽은 중력 왜곡 결이 진해지고, 바깥둘레에서 새 조각이 생겨남.",
+        "중심 근처 조각들이 작은 픽셀로 수렴해 사라지고 바깥 새 흐름이 1번 프레임과 자연스럽게 이어짐."
+      ],
+      "sources": [
+        "frontend/src/effectArt.js · art709",
+        "frontend/src/skillZoneFx.js · gravityGod (range 760)"
+      ]
+    },
+    {
+      "id": "1226-mountain-fissure-trail-hd",
+      "name": "산을 쪼개는 자 / 대지 가르기 발도 · 고해상도 지면 균열 (HD)",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 4,
+      "mode": "once",
+      "duration_ms": 480,
+      "frame_ms": 120,
+      "frame_size": [
+        288,
+        96
+      ],
+      "sheet_size": [
+        1152,
+        96
+      ],
+      "frames_description": [
+        "왼쪽에서 시작한 날카롭고 어두운 지면 균열이 오른쪽으로 빠르게 갈라지며 작은 암편이 튀어 오름.",
+        "균열이 오른쪽 끝까지 깊게 뻗으며 갈라진 틈 사이로 어두운 심연과 날카로운 황토·회색 암편이 양옆으로 들림.",
+        "균열이 가장 넓게 벌어지고 양옆 지면에 잔갈래 금, 굵은 암석 조각, 낮은 흙먼지 결이 선명하게 깔림.",
+        "흙먼지가 가라앉고 흩어진 작은 암편과 짙은 지면 균열 흔적이 옅어지며 남음."
+      ],
+      "sources": [
+        "frontend/src/effectArt.js · art419",
+        "frontend/src/skillZoneFx.js · earthSplitIaido (len 1400)"
+      ]
+    },
+    {
+      "id": "1227-chrono-field-loop-hd",
+      "name": "시간 왜곡 · 고해상도 체력 저하 감속장 (HD)",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 4,
+      "mode": "loop",
+      "duration_ms": 520,
+      "frame_ms": 130,
+      "frame_size": [
+        256,
+        256
+      ],
+      "sheet_size": [
+        1024,
+        256
+      ],
+      "frames_description": [
+        "원형 가장자리에 정밀한 보라빛 시계 눈금 조각과 굽은 시곗바늘 파편이 차분하게 빛남.",
+        "시곗바늘 조각과 시간 문양이 미세하게 시계 방향으로 밀리며 중심 쪽으로 짧은 청백 잔상이 생김.",
+        "청백 잔상과 시간 왜곡 물결이 한 단계 더 굽어지며 눈금 끝부분이 번갈아 밝아짐.",
+        "잔상이 잦아들고 눈금·바늘 조각이 1번 프레임 위치로 자연스럽게 이어질 자세로 정리됨."
+      ],
+      "sources": [
+        "frontend/src/effectArt.js · art391",
+        "frontend/src/drawActors.js · chrono (radius 380)"
+      ]
+    },
+    {
+      "id": "1228-infinite-thrust-hd",
+      "name": "사거리 무한 찌르기 · 고해상도 긴 검의 전개 (HD)",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 4,
+      "mode": "once",
+      "duration_ms": 300,
+      "frame_ms": 75,
+      "frame_size": [
+        384,
+        48
+      ],
+      "sheet_size": [
+        1536,
+        48
+      ],
+      "frames_description": [
+        "왼쪽 시작점에서 날카로운 흰색·청백색 칼끝 섬광과 압축된 찌르기 광선이 빠르게 뻗기 시작함.",
+        "칼끝이 오른쪽으로 길게 전진하며 뒤로 가늘고 곧은 백청색 검날과 미세한 바람 가름 결이 이어짐.",
+        "오른쪽 끝까지 최대 길이로 꿰뚫은 선명하고 날카로운 검날 광선과 강렬한 칼끝 섬광이 정점에 달함.",
+        "지나간 직선 경로 안에서 검날 중심선이 가늘어지며 얇은 청백 잔광과 스파크가 흩어지며 사라짐."
+      ],
+      "sources": [
+        "frontend/src/effectArt.js · art461",
+        "frontend/src/skillZoneFx.js · infiniteThrust (len 1600)"
+      ]
+    },
+    {
+      "id": "1229-ally-stake-pulse-hd",
+      "name": "아군 말뚝 · 고해상도 말뚝과 파동 (HD)",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 4,
+      "mode": "loop",
+      "duration_ms": 600,
+      "frame_ms": 150,
+      "frame_size": [
+        128,
+        160
+      ],
+      "sheet_size": [
+        512,
+        160
+      ],
+      "frames_description": [
+        "바닥 중앙에 박힌 묵직한 목재 말뚝과 정교한 구릿빛 금속 띠, 깎인 나뭇결이 또렷하게 보임.",
+        "구릿빛 금속 띠 안쪽 홈과 말뚝 상단에 따뜻한 노란·금빛 마법 빛이 켜지며 은은하게 번짐.",
+        "말뚝 주변과 끝에서 선명한 금빛 빛 입자 여러 개가 떠올랐다가 부드럽게 흩어짐.",
+        "금빛 맥동이 서서히 잦아들며 1번 프레임의 차분한 목재·구리 톤으로 매끄럽게 복귀함."
+      ],
+      "sources": [
+        "frontend/src/effectArt.js · art407",
+        "frontend/src/skillZoneFx.js · allyStake (radius 170)"
+      ],
+      "owners": [
+        "stake"
+      ]
+    },
+    {
+      "id": "1230-prism-king-nova-hd",
+      "name": "일곱 빛의 검왕 · 고해상도 일곱 빛 폭발 (HD)",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 4,
+      "mode": "once",
+      "duration_ms": 400,
+      "frame_ms": 100,
+      "frame_size": [
+        256,
+        256
+      ],
+      "sheet_size": [
+        1024,
+        256
+      ],
+      "frames_description": [
+        "중앙에 눈부신 흰색 교차 검격이 응축되며 각진 프리즘 광선 조각들이 어긋나게 번쩍임.",
+        "일곱 무지개 색(빨강·주황·노랑·초록·하늘·파랑·보라 계열, 시트 전체 16색 이내)의 날카로운 프리즘 검편이 방사형으로 강하게 터져 나감.",
+        "검편과 각진 수정 파편이 외곽까지 넓게 퍼지며 사이사이로 선명한 다색 불씨와 광선 결이 밀려남.",
+        "최외곽에 흩어진 작은 프리즘 수정 파편과 얇은 빛 조각만 남아 사라짐."
+      ],
+      "sources": [
+        "frontend/src/effectArt.js · art411",
+        "frontend/src/skillZoneFx.js · rainbowKing (novaRadius 320)"
+      ]
+    },
+    {
+      "id": "1237-casino-royale-slot",
+      "name": "카지노 로얄 · 단일 슬롯 릴",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": false,
+      "runtime_key": "casinoRoyaleSlot",
+      "asset": "frontend/src/assets/pixel/effects/1237-casino-royale-slot.png",
+      "frames": 6,
+      "mode": "variants",
+      "duration_ms": 1200,
+      "frame_ms": 200,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        384,
+        64
+      ],
+      "frames_description": [
+        "황금 타임: 황금 슬롯 창 안에 눈부시게 빛나는 황금 동전 심볼.",
+        "올인 광풍: 황금 슬롯 창 안에 진홍·마젠타 광채의 교차 쌍검과 카지노 칩 심볼.",
+        "블랙잭 처형: 황금 슬롯 창 안에 밝은 청록 테두리의 흑요석 스페이드 심볼.",
+        "파산 위기: 황금 슬롯 창 안에 강렬한 붉은 X 심볼.",
+        "럭키 777: 황금 슬롯 창 안에 화려하게 빛나는 황금 777 잭팟 심볼.",
+        "회전 중: 황금 슬롯 창 안에서 위아래로 고속 회전하는 세로 잔상 릴."
+      ],
+      "sources": [
+        "backend/src/game/batch29.js",
+        "frontend/src/skillZoneFx.js"
+      ]
+    },
+    {
+      "id": "1232-campfire-healing-hd",
+      "name": "모닥불 · 고해상도 회복 모닥불 (HD)",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 4,
+      "mode": "loop",
+      "duration_ms": 560,
+      "frame_ms": 140,
+      "frame_size": [
+        128,
+        160
+      ],
+      "sheet_size": [
+        512,
+        160
+      ],
+      "frames_description": [
+        "바닥 중앙에 묵직하게 교차된 장작들과 작은 돌받침 위에서 주황·노란 불꽃이 고르게 타오름.",
+        "불꽃 끝이 오른쪽으로 자연스럽게 일렁이며 밝은 노란 불씨 두세 개가 위로 떠오름.",
+        "노란 중심 불꽃이 왼쪽으로 흔들리며 붉은 바깥 불길이 힘차게 피어오름.",
+        "불꽃이 살짝 낮아지고 불씨가 사라지며 1번 프레임 자세로 매끄럽게 이어짐."
+      ],
+      "sources": [
+        "frontend/src/effectArt.js · art406",
+        "frontend/src/skillZoneFx.js · campfire (radius 150)"
+      ]
+    },
+    {
+      "id": "1233-moon-blade-crescent-hd",
+      "name": "달의 검 · 고해상도 보름달 검풍 (HD)",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 6,
+      "mode": "loop",
+      "duration_ms": 600,
+      "frame_ms": 100,
+      "frame_size": [
+        192,
+        192
+      ],
+      "sheet_size": [
+        1152,
+        192
+      ],
+      "frames_description": [
+        "중심이 비어 있고 네 방향 둘레에 날카로운 은백색 초승달 검풍 조각이 균형 있게 배치됨.",
+        "각 검풍 조각의 날끝이 시계 방향으로 길게 뻗으며 은은한 달빛 잔광이 따라붙음.",
+        "날끝 가장자리에 선명한 금빛 단면과 미세한 별빛 점광이 생겨남.",
+        "가장 굵은 검풍 몸통과 금빛 단면이 조각 가운데로 흐르며 최대 선명도에 달함.",
+        "금빛 단면이 잦아들고 얇은 은백 날끝이 안쪽으로 우아하게 굽어듦.",
+        "각 조각이 짧아지며 1번 프레임 위치와 형태로 끊김 없이 이어짐."
+      ],
+      "sources": [
+        "frontend/src/effectArt.js · moonBlade",
+        "frontend/src/skillZoneFx.js · moonBlade (radius 200)"
+      ]
+    },
+    {
+      "id": "1234-smite-impact-hd",
+      "name": "벼락·연쇄 번개 · 고해상도 착탄 충격파 (HD)",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 4,
+      "mode": "once",
+      "duration_ms": 200,
+      "frame_ms": 50,
+      "frame_size": [
+        160,
+        160
+      ],
+      "sheet_size": [
+        640,
+        160
+      ],
+      "frames_description": [
+        "중심(80,80)에 강렬한 백청색 전기 불씨가 응축되며 짧은 스파크가 튐.",
+        "중심에서 날카롭게 꺾인 여러 갈래 번개 가지와 전격 파문이 사방으로 뻗어 나감.",
+        "가장 밝고 예리한 백색·하늘색 전격 가지와 바닥 충격 스파크가 외곽까지 터지며 정점에 달함.",
+        "번개 가지가 끊어지며 작은 청백 전기 조각과 옅은 잔광 점만 남아 사라짐."
+      ],
+      "sources": [
+        "frontend/src/effectArt.js · smiteImpact",
+        "frontend/src/skillZoneFx.js · smite / heavenSmite (150~270px)"
+      ]
+    },
+    {
+      "id": "1235-shard-mail-rupture-hd",
+      "name": "파편 갑주 · 고해상도 갑주 파편 방출 (HD)",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 4,
+      "mode": "once",
+      "duration_ms": 360,
+      "frame_ms": 90,
+      "frame_size": [
+        256,
+        256
+      ],
+      "sheet_size": [
+        1024,
+        256
+      ],
+      "frames_description": [
+        "은청색 강철 갑주 윤곽에 밝은 청백색 균열이 사방으로 깊게 벌어지며 압력이 터지기 직전.",
+        "날카롭게 휜 은청 강철 갑주 조각과 작은 금속 파편 여러 개가 방사형 섬광과 함께 바깥으로 강하게 튐.",
+        "강철 조각들이 공중에서 뒤집히며 어두운 강철 뒷면과 밝은 단면 빛을 드러내며 외곽으로 퍼짐.",
+        "가장자리에 흩어진 작은 금속 파편과 얇은 청백 스파크 점만 남아 사라짐."
+      ],
+      "sources": [
+        "frontend/src/effectArt.js · art390",
+        "frontend/src/skillZoneFx.js · shardMail (radius 260)"
+      ]
+    },
+    {
+      "id": "1236-corpse-chain-burst-hd",
+      "name": "시체 폭발 / 연쇄 폭발 · 고해상도 처치 연쇄 폭발 (HD)",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 4,
+      "mode": "once",
+      "duration_ms": 360,
+      "frame_ms": 90,
+      "frame_size": [
+        256,
+        256
+      ],
+      "sheet_size": [
+        1024,
+        256
+      ],
+      "frames_description": [
+        "바닥 중심에 짙은 자주·보랏빛 불씨와 어두운 기운이 급격히 뭉치며 중심이 밝아짐.",
+        "눈부신 흰 중심 섬광과 함께 선명한 자주·보랏빛 폭발 덩어리와 방사형 화염 결이 크게 터짐.",
+        "굵은 검보라 연기 고리가 외곽으로 벌어지며 사이사이로 밝은 자주빛 불씨 조각이 튀어 나감.",
+        "바깥쪽에 듬성듬성 남은 어두운 잿불 조각과 옅은 검보라 연기 끝만 남아 사라짐."
+      ],
+      "sources": [
+        "frontend/src/effectArt.js · art387",
+        "frontend/src/drawEffects.js · corpseChain (250~500px+)"
+      ]
+    },
+    {
+      "id": "1237-critical-mass-detonation-hd",
+      "name": "임계 질량 · 고해상도 커지는 연쇄 폭발 (HD)",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 4,
+      "mode": "once",
+      "duration_ms": 220,
+      "frame_ms": 55,
+      "frame_size": [
+        256,
+        256
+      ],
+      "sheet_size": [
+        1024,
+        256
+      ],
+      "frames_description": [
+        "발동 순간 판정 원 전체를 채우는 강렬한 중심 섬광과 날카로운 방사형 충격파·에너지 파편 폭발.",
+        "크기와 중심을 유지하며 중심 백열이 잦아들고 짙은 에너지 잔광과 파편 결이 외곽으로 퍼짐.",
+        "충격파 외곽 고리가 끊어지며 뜨거운 잔광 조각과 불꽃 파편 일부만 남음.",
+        "판정 범위 안쪽에서 마지막 미세한 잔광 점과 연기 조각이 깔끔하게 소멸함."
+      ],
+      "sources": [
+        "frontend/src/effectArt.js · criticalMassBlast",
+        "frontend/src/drawEffects.js · criticalMass (250~500px+)"
+      ]
+    },
+    {
+      "id": "1238-star-devour-burst-hd",
+      "name": "별빛 폭발 · 고해상도 별빛 터뜨림 (HD)",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 4,
+      "mode": "once",
+      "duration_ms": 360,
+      "frame_ms": 90,
+      "frame_size": [
+        256,
+        256
+      ],
+      "sheet_size": [
+        1024,
+        256
+      ],
+      "frames_description": [
+        "중심에 깊은 남색·은하빛 별가루와 작은 별빛 조각이 소용돌이치며 응집함.",
+        "별 핵이 눈부신 청백색 십자·방사 섬광으로 강하게 번뜩이며 충격 빛이 터짐.",
+        "연분홍·청록·백청빛 별빛 파편과 성운 결이 외곽까지 불균등하고 화려하게 퍼져 나감.",
+        "별빛 섬광이 꺼지고 외곽에 드문 남색·연청 별가루 점만 남아 사라짐."
+      ],
+      "sources": [
+        "frontend/src/effectArt.js · art412",
+        "frontend/src/drawEffects.js · devourerStar (range 240)"
+      ]
+    },
+    {
+      "id": "1239-gravity-collapse-burst-hd",
+      "name": "중심 붕괴 / 중력 우물 · 고해상도 중력장 소멸 폭발 (HD)",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 4,
+      "mode": "once",
+      "duration_ms": 360,
+      "frame_ms": 90,
+      "frame_size": [
+        256,
+        256
+      ],
+      "sheet_size": [
+        1024,
+        256
+      ],
+      "frames_description": [
+        "외곽의 돌가루와 보라빛 에너지 부스러기가 중심(128,128)을 향해 강한 역소용돌이로 빨려듦.",
+        "모든 에너지가 중심의 강렬한 푸른 보라·백청 핵점으로 극한까지 수축하며 공간이 일그러짐.",
+        "붕괴 반동으로 어두운 광물 파편과 날카로운 청보라 중력 충격파가 사방 외곽으로 낮게 터져 나감.",
+        "바깥쪽에 짧은 청보라 빛 조각과 미세한 돌가루 점만 남아 사라짐."
+      ],
+      "sources": [
+        "frontend/src/effectArt.js · art388",
+        "frontend/src/drawEffects.js · gravityWell collapse (r 240)"
+      ]
+    },
+    {
+      "id": "1240-floor-drawing-fill-hd",
+      "name": "바닥 그림 · 고해상도 닫힌 경로 타격 (HD)",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 4,
+      "mode": "once",
+      "duration_ms": 500,
+      "frame_ms": 125,
+      "frame_size": [
+        256,
+        256
+      ],
+      "sheet_size": [
+        1024,
+        256
+      ],
+      "frames_description": [
+        "닫힌 바닥 영역 전체에 선명한 청백색 발광 격자·마법 결 패턴과 가는 경계 점광이 일제히 점등됨.",
+        "발광 패턴과 경계 빛이 같은 크기를 유지하며 가장 밝은 백청빛으로 정점에 도달해 타격감을 줌.",
+        "형태와 격자 구조는 유지된 채 내부 발광이 서서히 어두워지고 외곽 점광만 뚜렷하게 남음.",
+        "격자 선과 경계 빛이 가늘게 끊어지며 작은 청백 잔광 점으로 소멸함."
+      ],
+      "sources": [
+        "frontend/src/effectArt.js · art467",
+        "frontend/src/skillZoneFx.js · floorDrawing (maxRadius 340)"
+      ]
+    },
+    {
+      "id": "1241-gravity-core-hd",
+      "name": "중력 우물 · 고해상도 중심부 (HD)",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 4,
+      "mode": "loop",
+      "duration_ms": 400,
+      "frame_ms": 100,
+      "frame_size": [
+        256,
+        256
+      ],
+      "sheet_size": [
+        1024,
+        256
+      ],
+      "frames_description": [
+        "중심 중력 핵 둘레에 세 개의 열린 보라·청백 나선 조각이 균형 잡힌 곡률로 자리함.",
+        "각 나선 조각의 안쪽 끝이 핵을 향해 한층 강하게 휘어지며 회전감이 살아남.",
+        "휘어진 밝은 에너지 결이 나선 조각의 중간으로 흐르며 바깥 꼬리가 가늘고 짧아짐.",
+        "회전이 한 주기를 채워 1번 프레임의 기본 곡률과 위치로 끊김 없이 이어짐."
+      ],
+      "sources": [
+        "frontend/src/effectArt.js · gravityCore",
+        "frontend/src/skillZoneFx.js · gravityWell (r 240 -> 432px)"
+      ]
+    },
+    {
+      "id": "1242-dragon-breath-cone-hd",
+      "name": "드래곤 브레스 · 고해상도 브레스 불꽃 (HD)",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 4,
+      "mode": "loop",
+      "duration_ms": 440,
+      "frame_ms": 110,
+      "frame_size": [
+        288,
+        192
+      ],
+      "sheet_size": [
+        1152,
+        192
+      ],
+      "frames_description": [
+        "왼쪽 시작점에서 오른쪽으로 세 갈래 이상 굵은 주황·노란 화염 줄기가 부채꼴로 힘차게 뿜어짐.",
+        "백열에 가까운 흰·노란 고열 중심이 앞쪽으로 밀려나며 오른쪽 불꽃 끝이 넓게 펼쳐짐.",
+        "바깥쪽 짙은 적색·주황 불꽃 끝이 거칠게 갈라지며 뜨거운 불씨와 화염 조각이 떨어져 나감.",
+        "주 화염 흐름은 유지된 채 끝단 불씨가 짧아지며 1번 프레임과 자연스럽게 이어짐."
+      ],
+      "sources": [
+        "frontend/src/effectArt.js · art423",
+        "frontend/src/skillZoneFx.js · dragonBreath (len 360, h 413)"
+      ]
+    },
+    {
+      "id": "1224-arcblade-title-logo",
+      "name": "타이틀 로고 · ArcBlade 픽셀 워드마크 (중앙 수직 대검 + 검기 호)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        320,
+        160
+      ],
+      "sheet_size": [
+        320,
+        160
+      ],
+      "frames_description": [
+        "320x160 16색 픽셀 아트 ArcBlade 타이틀 로고 1장. 중앙 B 위아래로 관통하는 수직 대검과 하늘색 검기 호."
+      ],
+      "sources": [
+        "frontend/src/App.js · lobby-wordmark",
+        "frontend/src/App.css · .lobby-wordmark-logo"
+      ]
+    },
+    {
+      "id": "1243-escape-repulse-hd",
+      "name": "피할 자리 · 고해상도 긴급 밀쳐내기 (HD)",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 4,
+      "mode": "once",
+      "duration_ms": 360,
+      "frame_ms": 90,
+      "frame_size": [
+        192,
+        192
+      ],
+      "sheet_size": [
+        768,
+        192
+      ],
+      "frames_description": [
+        "빈 중앙 둘레에 날카로운 흰색·연청 압축 공기 결이 팽팽하게 모임.",
+        "깨진 청백색 바람 띠와 날카로운 기류 조각이 사방 바깥으로 힘차게 터져 나감.",
+        "바람 띠가 외곽으로 넓어지며 가벼운 바닥 먼지 조각과 미세한 기류 선이 멀어짐.",
+        "외곽에 옅은 납작 먼지 조각과 얇은 청백 바람 끝만 남아 사라짐."
+      ],
+      "sources": [
+        "frontend/src/effectArt.js · art413",
+        "frontend/src/drawEffects.js · escape (radius 200)"
+      ]
+    },
+    {
+      "id": "1244-aftershock-earth-fracture-hd",
+      "name": "여진 / 지각 붕괴 · 고해상도 지면 파열 (HD)",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 4,
+      "mode": "once",
+      "duration_ms": 360,
+      "frame_ms": 90,
+      "frame_size": [
+        192,
+        192
+      ],
+      "sheet_size": [
+        768,
+        192
+      ],
+      "frames_description": [
+        "중앙에 날카로운 황토색·어두운 쐐기 균열이 번쩍이며 지면이 갈라지기 시작함.",
+        "균열이 세 갈래 이상 깊게 뻗고 갈라진 틈 양옆으로 묵직한 암편이 들려 올라감.",
+        "저층 흙먼지 덩어리가 가장자리로 퍼지고 튀어 오른 암석 파편들이 사방으로 떨어짐.",
+        "바닥에 남은 잔자갈과 옅은 먼지 덩어리, 어두운 금만 남아 사라짐."
+      ],
+      "sources": [
+        "frontend/src/effectArt.js · art386",
+        "frontend/src/drawEffects.js · aftershock (r 170)"
+      ]
+    },
+    {
+      "id": "1245-ember-field-loop-hd",
+      "name": "잿불 꽃 · 고해상도 바닥 잿불 장판 (HD)",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 4,
+      "mode": "loop",
+      "duration_ms": 960,
+      "frame_ms": 240,
+      "frame_size": [
+        256,
+        256
+      ],
+      "sheet_size": [
+        1024,
+        256
+      ],
+      "frames_description": [
+        "어두운 숯 조각과 균열 틈새 곳곳에 적갈색 잿불 불씨가 차분하고 낮게 붙어 있음.",
+        "한쪽 숯 틈의 주황·노란 불씨가 숨 쉬듯 잠깐 밝게 타오르며 작은 불꽃 점이 튐.",
+        "반대편 숯 틈 불씨가 밝아지고 먼저 켜졌던 쪽 불씨는 짙은 적갈색으로 작아짐.",
+        "전체 불씨가 기본 밝기로 고르게 줄어들어 1번 프레임과 끊김 없이 이어짐."
+      ],
+      "sources": [
+        "frontend/src/effectArt.js · art703",
+        "frontend/src/skillZoneFx.js · emberBloom (radius 250)"
+      ]
+    },
+    {
+      "id": "1246-invuln-bell-ring-hd",
+      "name": "무적의 종 · 고해상도 검 접촉 공명 (HD)",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 4,
+      "mode": "once",
+      "duration_ms": 350,
+      "frame_ms": 88,
+      "frame_size": [
+        256,
+        256
+      ],
+      "sheet_size": [
+        1024,
+        256
+      ],
+      "frames_description": [
+        "종과 검이 닿는 순간 전 범위가 드러나는 선명한 백금·금빛 공명 충격 자국과 방사형 울림 결.",
+        "밝은 금빛 공명 조각과 얇고 예리한 이중 가장자리 파문이 뚜렷하게 빛남.",
+        "같은 자리에서 중심이 차분해지며 따뜻한 황동·금빛 잔향 호가 남음.",
+        "가장자리와 종 주위에서 얇은 금빛 잔광 조각이 낮아지며 소멸함."
+      ],
+      "sources": [
+        "frontend/src/effectArt.js · art465",
+        "frontend/src/skillZoneFx.js · invulnBell (radius 260)"
+      ],
+      "owners": [
+        "bell"
+      ]
+    },
+    {
+      "id": "1247-power-zone-glyphs-hd",
+      "name": "파워 존 · 고해상도 강화 장판 (HD)",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 4,
+      "mode": "loop",
+      "duration_ms": 720,
+      "frame_ms": 180,
+      "frame_size": [
+        192,
+        192
+      ],
+      "sheet_size": [
+        768,
+        192
+      ],
+      "frames_description": [
+        "장판 가장자리 둘레에 낮은 붉은 불씨 세 묶음과 은은한 적금색 바닥 문양이 놓임.",
+        "불씨 위에서 굵고 날카로운 금빛·주황 강화 빛 조각이 짧고 힘차게 솟아오름.",
+        "강화 빛이 비스듬한 금빛 불꽃 조각과 작은 스파크로 갈라지며 흐트러짐.",
+        "잔점이 사라지고 가장자리에서 처음의 붉은 불씨 묶음이 다시 피어오르며 이어짐."
+      ],
+      "sources": [
+        "frontend/src/effectArt.js · art409",
+        "frontend/src/skillZoneFx.js · powerZone (radius 170)"
+      ]
+    },
+    {
+      "id": "1248-reverse-orbit-shockwave-hd",
+      "name": "반전 궤도 · 고해상도 회전 반전 충격파 (HD)",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 4,
+      "mode": "once",
+      "duration_ms": 320,
+      "frame_ms": 80,
+      "frame_size": [
+        192,
+        192
+      ],
+      "sheet_size": [
+        768,
+        192
+      ],
+      "frames_description": [
+        "중심 둘레를 시계 방향으로 빠르게 도는 예리한 청백 검기 호 세 줄.",
+        "세 호가 급정거하며 끝부분이 반대 방향으로 날카롭게 꺾이고 밝은 흰 섬광이 번쩍임.",
+        "반시계 방향으로 꺾인 청백 검기 호 세 줄이 바깥쪽 충격 고리와 함께 넓게 퍼져 나감.",
+        "외곽에서 충격 고리와 검기 호가 가늘게 끊어진 잔광 조각만 남아 사라짐."
+      ],
+      "sources": [
+        "frontend/src/effectArt.js · art383",
+        "frontend/src/skillZoneFx.js · reverseOrbit (r 170)"
+      ]
+    },
+    {
+      "id": "1249-combo-master-burst-hd",
+      "name": "콤보 마스터 · 고해상도 3종 타격 폭발 (HD)",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 5,
+      "mode": "once",
+      "duration_ms": 360,
+      "frame_ms": 72,
+      "frame_size": [
+        160,
+        160
+      ],
+      "sheet_size": [
+        800,
+        160
+      ],
+      "frames_description": [
+        "세 방향에서 중앙으로 날카롭게 날아드는 세 갈래 빛줄기(검 청백, 스킬 금빛, 주문 보라).",
+        "세 갈래 빛이 중앙(80,80)에서 맞부딪히며 눈부신 흰 중심 섬광이 번쩍임.",
+        "청백·금빛·보라 3색이 엇갈린 예리한 별 모양 폭발이 셀 2/3 크기까지 강하게 터짐.",
+        "3색 에너지 고리와 날카로운 파편이 셀 가장자리 가까이까지 넓게 퍼져 나감.",
+        "외곽에 흩어지는 작은 3색 빛 조각과 스파크 점만 남아 사라짐."
+      ],
+      "sources": [
+        "frontend/src/effectArt.js · art384",
+        "frontend/src/skillZoneFx.js · comboMaster (r 170)"
+      ]
+    },
+    {
+      "id": "1250-time-garden-ground-hd",
+      "name": "시간 정원 · 고해상도 감속·쿨감 장판 (HD)",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 4,
+      "mode": "loop",
+      "duration_ms": 1200,
+      "frame_ms": 300,
+      "frame_size": [
+        256,
+        256
+      ],
+      "sheet_size": [
+        1024,
+        256
+      ],
+      "frames_description": [
+        "바닥 원형 둘레에 정교한 시계 조각과 은청·연녹 서리 덩굴 잎이 차분하게 깔린 기본 상태.",
+        "한쪽 시계 조각에 밝은 청백빛이 켜지고 인접한 서리 덩굴 잎 끝에 영롱한 빛이 붙음.",
+        "같은 둘레의 다음 시계 조각과 잎 끝으로 빛이 옮겨 가며 먼저 켜진 곳은 은은해짐.",
+        "빛이 원래의 차분한 밝기로 돌아오며 1번 프레임과 끊김 없이 이어짐."
+      ],
+      "sources": [
+        "frontend/src/effectArt.js · art697",
+        "frontend/src/skillZoneFx.js · timeGarden (r 220)"
+      ]
+    },
+    {
+      "id": "1251-doom-reserve-impact-hd",
+      "name": "파국 예약 · 고해상도 예약된 폭발 (HD)",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 4,
+      "mode": "once",
+      "duration_ms": 260,
+      "frame_ms": 65,
+      "frame_size": [
+        256,
+        256
+      ],
+      "sheet_size": [
+        1024,
+        256
+      ],
+      "frames_description": [
+        "예약된 파국이 터지는 순간 판정 원 전체를 채우는 강렬한 중심 섬광과 날카로운 방사형 충격 파열.",
+        "크기와 중심을 유지하며 중심 백열이 짙은 잔광과 흩어지는 파편 결로 바뀜.",
+        "충격 윤곽이 끊어지며 뜨겁게 남은 일부 잔광 조각과 잿불 파편만 남음.",
+        "같은 판정 범위 안쪽에서 마지막 미세한 잔광 점들이 깔끔하게 사라짐."
+      ],
+      "sources": [
+        "frontend/src/effectArt.js · art515",
+        "frontend/src/skillZoneFx.js · doomReserve (radius 240)"
+      ]
+    },
+    {
+      "id": "1252-blink-landing-surge-hd",
+      "name": "착지 충격 · 고해상도 돌격 도착 충격 (HD)",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "원본 수령 (재생성 필요)",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 4,
+      "mode": "once",
+      "duration_ms": 360,
+      "frame_ms": 90,
+      "frame_size": [
+        192,
+        192
+      ],
+      "sheet_size": [
+        384,
+        384
+      ],
+      "frames_description": [
+        "순간이동 착지 직전 중심으로 빠르게 수렴하는 청백색 짧은 잔광 결.",
+        "바닥을 강하게 내려찍는 눈부신 흰색·청백 납작 섬광과 원형 충격파.",
+        "낮게 퍼져 나가는 날카로운 청색·하늘빛 쐐기 파편과 방사형 바닥 먼지.",
+        "외곽에 서로 떨어져 흩어지는 작은 청백 스파크와 먼지 조각만 남아 사라짐."
+      ],
+      "sources": [
+        "frontend/src/effectArt.js · art389",
+        "frontend/src/drawEffects.js · blinkStrike (radius 140)"
+      ]
+    },
+    {
+      "id": "1254-dimensional-portal-hd",
+      "name": "차원 방패 / 차원문 · 고해상도 포털 소용돌이 (HD)",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 4,
+      "mode": "loop",
+      "duration_ms": 400,
+      "frame_ms": 100,
+      "frame_size": [
+        192,
+        192
+      ],
+      "sheet_size": [
+        768,
+        192
+      ],
+      "frames_description": [
+        "청록·보라색 나선 호들이 기본 각도에서 깊은 남보라 중심 핵을 정교하게 감쌈.",
+        "나선 호들이 시계 방향으로 회전하며 바깥의 작은 청록 차원 조각들이 안으로 빨려듦.",
+        "호가 한 단계 더 회전하고 중심 핵의 밝은 청록·백청 테두리가 선명하게 빛남.",
+        "호가 다음 각도로 돌아 1번 프레임의 위치와 곡률로 자연스럽게 이어짐."
+      ],
+      "sources": [
+        "frontend/src/effectArt.js · dimensionalPortal",
+        "frontend/src/skillZoneFx.js · dimShield (r 130 -> 287px)"
+      ]
+    },
+    {
+      "id": "1255-blade-resonance-burst-hd",
+      "name": "검의 공명 · 고해상도 공명 폭발 (HD)",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 5,
+      "mode": "once",
+      "duration_ms": 350,
+      "frame_ms": 70,
+      "frame_size": [
+        160,
+        160
+      ],
+      "sheet_size": [
+        800,
+        160
+      ],
+      "frames_description": [
+        "중앙(80,80)에 두 검이 엇갈려 부딪힌 모양의 예리하고 가는 청백 빛 X가 나타남.",
+        "X 섬광이 밝게 번쩍이며 첫 번째 청백 공명 물결 고리가 셀 1/3 크기까지 퍼짐.",
+        "두 번째 공명 고리가 중심에서 새로 생기고 첫 고리는 셀 2/3까지 넓어지며 겹고리 공명을 이룸.",
+        "두 겹의 공명 고리가 셀 가장자리 근처까지 퍼지고 중앙 X 섬광은 사라짐.",
+        "외곽에 끊어진 얇은 청백 고리 조각과 미세한 빛 점만 남아 사라짐."
+      ],
+      "sources": [
+        "frontend/src/effectArt.js · art381",
+        "frontend/src/skillZoneFx.js · bladeResonance (r 140 -> 280px)"
+      ]
+    },
+    {
+      "id": "1257-sanctuary-ground-hd",
+      "name": "수호 성역 · 고해상도 회복·방어 장판 (HD)",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 4,
+      "mode": "loop",
+      "duration_ms": 1200,
+      "frame_ms": 300,
+      "frame_size": [
+        192,
+        192
+      ],
+      "sheet_size": [
+        768,
+        192
+      ],
+      "frames_description": [
+        "가장자리에 정교한 여섯 개의 수호 룬과 작은 청백 빛 조각이 차분하게 보이는 기본 상태.",
+        "서로 마주 보는 룬 두 쌍에 맑은 연녹색·에메랄드 빛이 부드럽게 켜짐.",
+        "빛이 이웃한 룬들로 이어지며 청백색 픽셀 점광이 짧고 영롱하게 밝아짐.",
+        "룬 자리와 외형은 고정된 채 밝기가 기본 상태로 돌아가 1번 프레임과 이어짐."
+      ],
+      "sources": [
+        "frontend/src/effectArt.js · art696",
+        "frontend/src/skillZoneFx.js · sanctuary (r 160 -> 357px)"
+      ]
+    },
+    {
+      "id": "1258-frost-mail-ground-hd",
+      "name": "서리 갑주 · 고해상도 냉기 장판 (HD)",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 4,
+      "mode": "loop",
+      "duration_ms": 800,
+      "frame_ms": 200,
+      "frame_size": [
+        192,
+        192
+      ],
+      "sheet_size": [
+        768,
+        192
+      ],
+      "frames_description": [
+        "원형 둘레에 각진 낮은 얼음 결정과 작은 빙청 냉기 조각이 고르게 흩어져 있음.",
+        "한쪽 얼음 결정 끝부분에 선명한 백청·빙청색 서리 빛이 뾰족하게 자라남.",
+        "반대쪽 얼음 결정에 밝은 서리 빛이 옮겨 붙고 먼저 빛난 쪽은 차분히 가라앉음.",
+        "빛이 사그라들며 모든 결정이 1번 프레임의 기본 실루엣으로 매끄럽게 돌아감."
+      ],
+      "sources": [
+        "frontend/src/effectArt.js · art704",
+        "frontend/src/skillZoneFx.js · frostMail (r 150 -> 335px)"
+      ]
+    },
+    {
+      "id": "1259-turret-teleport-streak-hd",
+      "name": "포탑 텔포 · 고해상도 이동 경로 잔광 (HD)",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "원본 수령 (재생성 필요)",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 4,
+      "mode": "once",
+      "duration_ms": 280,
+      "frame_ms": 70,
+      "frame_size": [
+        256,
+        64
+      ],
+      "sheet_size": [
+        256,
+        256
+      ],
+      "frames_description": [
+        "왼쪽 출발점에서 예리한 청록·흰색 빛줄기가 셀 길이의 1/3까지 빠르게 뻗어 나감.",
+        "빛줄기가 오른쪽 끝까지 시원하게 닿고 그 위로 날렵한 청백 검 모양 잔상 3개가 겹쳐 나타남.",
+        "빛줄기가 가늘어지며 검 모양 잔상들이 날카로운 청록·백색 빛 조각으로 부서짐.",
+        "지나간 직선 경로를 따라 미세한 청록 빛 점과 스파크 몇 개만 남아 사라짐."
+      ],
+      "sources": [
+        "frontend/src/effectArt.js · art378",
+        "frontend/src/skillZoneFx.js · turretTeleport (range 480)"
+      ]
+    },
+    {
+      "id": "1238-casino-royale-slot-v2",
+      "name": "카지노 로얄 · 단일 슬롯 릴 v2 (밝은 배경 · 가로형)",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": false,
+      "runtime_key": "casinoRoyaleSlot",
+      "asset": "frontend/src/assets/pixel/effects/1238-casino-royale-slot-v2.png",
+      "frames": 6,
+      "mode": "variants",
+      "duration_ms": 1200,
+      "frame_ms": 200,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        384,
+        64
+      ],
+      "frames_description": [
+        "황금 타임: 밝은 크림색 릴 위에 선명한 황금 동전 심볼.",
+        "올인 광풍: 밝은 크림색 릴 위에 진홍·황금 교차 쌍검과 카지노 칩 심볼.",
+        "블랙잭 처형: 밝은 크림색 릴 위에 진한 흑요석 스페이드 심볼과 청록빛 하이라이트.",
+        "파산 위기: 밝은 크림색 릴 위에 굵고 선명한 빨간색 X 심볼.",
+        "럭키 777: 밝은 크림색 릴 위에 굵은 진홍-황금 777 잭팟 심볼과 별 반짝임.",
+        "회전 중: 밝은 크림색 릴 위에서 위아래로 고속 회전하는 세로 잔상."
+      ],
+      "sources": [
+        "backend/src/game/batch29.js",
+        "frontend/src/skillZoneFx.js"
+      ]
+    },
+    {
+      "id": "1239-casino-slot-frame",
+      "name": "카지노 로얄 · 빈 단일 슬롯 창 프레임",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": true,
+      "runtime_key": "casinoSlotFrame",
+      "asset": "frontend/src/assets/pixel/effects/1239-casino-slot-frame.png",
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 2400,
+      "frame_ms": 2400,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        64,
+        64
+      ],
+      "frames_description": [
+        "밝은 크림색 릴 바탕이 비어 있는 5:4 가로형 VIP 황금 단일 슬롯 창 프레임."
+      ],
+      "sources": [
+        "frontend/src/skillZoneFx.js"
+      ]
+    },
+    {
+      "id": "1240-casino-slot-symbols",
+      "name": "카지노 로얄 · 슬롯 5종 로고 심볼",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": true,
+      "runtime_key": "casinoSlotSymbols",
+      "asset": "frontend/src/assets/pixel/effects/1240-casino-slot-symbols.png",
+      "frames": 5,
+      "mode": "variants",
+      "duration_ms": 2400,
+      "frame_ms": 480,
+      "frame_size": [
+        48,
+        48
+      ],
+      "sheet_size": [
+        240,
+        48
+      ],
+      "frames_description": [
+        "황금 타임: 반짝이는 황금 동전 심볼.",
+        "올인 광풍: 진홍·황금 교차 쌍검과 카지노 칩 심볼.",
+        "블랙잭 처형: 흑요석 검정 스페이드 심볼.",
+        "파산 위기: 굵고 선명한 빨간색 X 심볼.",
+        "럭키 777: 굵고 화려한 진홍-황금 777 잭팟 심볼."
+      ],
+      "sources": [
+        "frontend/src/skillZoneFx.js"
+      ]
+    },
+    {
+      "id": "1279-blink-landing-surge-hd-v2",
+      "name": "착지 충격 · 고해상도 돌격 도착 충격 (HD 재제작)",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 4,
+      "mode": "once",
+      "duration_ms": 360,
+      "frame_ms": 90,
+      "frame_size": [
+        192,
+        192
+      ],
+      "sheet_size": [
+        768,
+        192
+      ],
+      "frames_description": [
+        "순간이동 착지 직전 중심(96,96)으로 빠르게 수렴하는 청백색 짧은 잔광 결.",
+        "바닥을 강하게 내려찍는 눈부신 흰색·청백 원형 섬광과 짧은 충격파.",
+        "낮게 퍼져 나가는 날카로운 청색·하늘빛 방사형 쐐기 파편과 바닥 먼지.",
+        "외곽에 서로 떨어져 흩어지는 작은 청백 스파크와 먼지 조각만 남아 사라짐."
+      ],
+      "sources": [
+        "frontend/src/effectArt.js · art389",
+        "frontend/src/drawEffects.js · blinkStrike (radius 140)"
+      ]
+    },
+    {
+      "id": "1280-turret-teleport-streak-hd-v2",
+      "name": "포탑 텔포 · 고해상도 이동 경로 잔광 (HD 재제작)",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 4,
+      "mode": "once",
+      "duration_ms": 280,
+      "frame_ms": 70,
+      "frame_size": [
+        256,
+        64
+      ],
+      "sheet_size": [
+        1024,
+        64
+      ],
+      "frames_description": [
+        "1행(맨 위): 왼쪽 출발점에서 예리한 청록·흰색 빛줄기가 가로 길이의 1/3까지 빠르게 뻗어 나감.",
+        "2행(둘째): 빛줄기가 오른쪽 끝까지 닿고 그 위로 날렵한 청백 검 모양 잔상 3개가 겹쳐 나타남.",
+        "3행(셋째): 빛줄기가 가늘어지며 검 모양 잔상들이 날카로운 청록·백색 빛 조각으로 부서짐.",
+        "4행(맨 아래): 지나간 직선 경로를 따라 선명한 청록·백색 빛 점과 작은 잔광 조각 6~8개가 고르게 남아 사라짐."
+      ],
+      "sources": [
+        "frontend/src/effectArt.js · art378",
+        "frontend/src/skillZoneFx.js · turretTeleport (range 480)"
+      ]
+    },
+    {
+      "id": "1283-synergy-hud-glitch-echo",
+      "name": "시너지 버프 아이콘 · 글리치 잔상 (변칙 4)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "원본 수령",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(32x32). 어긋난 픽셀 잔상을 남기며 겹쳐진 빛나는 검 실루엣과 보라색 디지털 글리치 번개."
+      ],
+      "sources": [
+        "backend/src/game/synergyExtra.js (glitchEcho)",
+        "frontend/src/AugmentBuffBar.js (SYNERGY_ART)"
+      ]
+    },
+    {
+      "id": "1284-synergy-hud-reality-glitch",
+      "name": "시너지 버프 아이콘 · 현실 글리치 (변칙 9)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "원본 수령",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(32x32). 금이 가며 왜곡된 육각형 현실 균열 중심에 빛나는 보라색 오류 파동과 깨진 픽셀 조각."
+      ],
+      "sources": [
+        "backend/src/game/synergyExtra.js (realityGlitch)",
+        "frontend/src/AugmentBuffBar.js (SYNERGY_ART)"
+      ]
+    },
+    {
+      "id": "1285-synergy-hud-cartoon-fever",
+      "name": "시너지 버프 아이콘 · 만화 피버 (만화 9)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "원본 수령",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(32x32). 폭죽 불꽃과 만화식 번쩍임(스타버스트)이 터지는 유쾌한 주황·황금 별 폭탄 엠블럼."
+      ],
+      "sources": [
+        "backend/src/game/synergyExtra.js (cartoonFever)",
+        "frontend/src/AugmentBuffBar.js (SYNERGY_ART)"
+      ]
+    },
+    {
+      "id": "1286-synergy-hud-resonance-overdrive",
+      "name": "시너지 버프 아이콘 · 공명 폭주 (검 공명 9)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "원본 수령",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(32x32). 중심 빛나는 보석 주위로 공명 파동과 세 자루의 날카로운 하늘빛 검기가 방사형으로 뻗는 문양."
+      ],
+      "sources": [
+        "backend/src/game/synergyExtra.js (resonanceOverdrive)",
+        "frontend/src/AugmentBuffBar.js (SYNERGY_ART)"
+      ]
+    },
+    {
+      "id": "1287-synergy-hud-summon-frenzy",
+      "name": "시너지 버프 아이콘 · 총공격 호령 (소환사 9)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "원본 수령",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(32x32). 소환 마법진 위로 치켜든 지휘 뿔피리(또는 군기)와 붉고 보랏빛 광폭화 오라."
+      ],
+      "sources": [
+        "backend/src/game/synergyExtra.js (summonFrenzy)",
+        "frontend/src/AugmentBuffBar.js (SYNERGY_ART)"
+      ]
+    },
+    {
+      "id": "1288-synergy-hud-spin-overdrive",
+      "name": "시너지 버프 아이콘 · 폭풍의 화신 (회전광 9)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "원본 수령",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(32x32). 고속 회전하는 쌍칼날이 민트빛 원형 회오리 바람을 일으키는 날카로운 소용돌이 엠블럼."
+      ],
+      "sources": [
+        "backend/src/game/synergyExtra.js (spinOverdrive)",
+        "frontend/src/AugmentBuffBar.js (SYNERGY_ART)"
+      ]
+    },
+    {
+      "id": "1289-synergy-hud-titan-giant",
+      "name": "시너지 버프 아이콘 · 거신의 강림 (거신 9)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "원본 수령",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(32x32). 황금빛 기운을 두른 웅장한 초거대 대검이 아래로 내리꽂히는 묵직한 거신 문양."
+      ],
+      "sources": [
+        "backend/src/game/synergyExtra.js (titanGiant)",
+        "frontend/src/AugmentBuffBar.js (SYNERGY_ART)"
+      ]
+    },
+    {
+      "id": "1290-synergy-hud-dom-bind",
+      "name": "시너지 버프 아이콘 · 절대 지배 (지배자 9)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "원본 수령",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(32x32). 교차된 보랏빛 속박 사슬이 중심의 빛나는 왕관(또는 눈동자)을 감싸 제압하는 문양."
+      ],
+      "sources": [
+        "backend/src/game/synergyExtra.js (domBind)",
+        "frontend/src/AugmentBuffBar.js (SYNERGY_ART)"
+      ]
+    },
+    {
+      "id": "1291-synergy-hud-iron-charge",
+      "name": "시너지 버프 아이콘 · 철벽 충전 (결의 4)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "원본 수령",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(32x32). 견고한 강철 방패 중앙에 빛나는 에메랄드 에너지 코어와 방어 파동 테두리가 감도는 문양."
+      ],
+      "sources": [
+        "backend/src/game/synergyExtra.js (ironCharge)",
+        "frontend/src/AugmentBuffBar.js (SYNERGY_ART)"
+      ]
+    },
+    {
+      "id": "1292-augment-hud-blade-edge-convert",
+      "name": "증강 버프 아이콘 · 응축된 칼날 (bladeEdgeConvert)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "원본 수령",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 긴 검기가 한 점으로 압축되어 눈부시게 빛나는 고밀도 크리스탈 검날."
+      ],
+      "sources": [
+        "frontend/src/augments.js (bladeEdgeConvert)",
+        "frontend/src/augmentIcon.js (bladeEdgeConvert)"
+      ]
+    },
+    {
+      "id": "1293-augment-hud-blade-hone",
+      "name": "증강 버프 아이콘 · 칼날 연마 (bladeHone)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "원본 수령",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 숫돌 위로 검날이 스치며 밝은 주황 불꽃이 튀는 연마 문양."
+      ],
+      "sources": [
+        "frontend/src/augments.js (bladeHone)",
+        "frontend/src/augmentIcon.js (bladeHone)"
+      ]
+    },
+    {
+      "id": "1294-augment-hud-bloodied-blade",
+      "name": "증강 버프 아이콘 · 피 묻은 칼날 (bloodiedBlade)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 날카로운 검끝에 선명한 붉은 피방울이 맺혀 흐르는 단검."
+      ],
+      "sources": [
+        "frontend/src/augments.js (bloodiedBlade)",
+        "frontend/src/augmentIcon.js (bloodiedBlade)"
+      ]
+    },
+    {
+      "id": "1295-augment-hud-boss-punch",
+      "name": "증강 버프 아이콘 · 보스 원펀맨 (bossPunch)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 폭발하는 충격파와 함께 정면으로 내지르는 황금빛 권투 글러브 주먹."
+      ],
+      "sources": [
+        "frontend/src/augments.js (bossPunch)",
+        "frontend/src/augmentIcon.js (bossPunch)"
+      ]
+    },
+    {
+      "id": "1296-augment-hud-collector-dream",
+      "name": "증강 버프 아이콘 · 수집가의 꿈 (collectorDream)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 빛나는 카드와 보석이 넘쳐흐르는 열린 보물상자."
+      ],
+      "sources": [
+        "frontend/src/augments.js (collectorDream)",
+        "frontend/src/augmentIcon.js (collectorDream)"
+      ]
+    },
+    {
+      "id": "1297-augment-hud-creator-gift",
+      "name": "증강 버프 아이콘 · 제작자의 선물 (creatorGift)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 은빛 리본이 묶인 빛나는 선물 상자와 주위 작은 별빛."
+      ],
+      "sources": [
+        "frontend/src/augments.js (creatorGift)",
+        "frontend/src/augmentIcon.js (creatorGift)"
+      ]
+    },
+    {
+      "id": "1298-augment-hud-giant-evolution",
+      "name": "증강 버프 아이콘 · 거인화 3단 변신 (giantEvolution)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 작은 형체에서 거대한 거인으로 3단계 커지는 실루엣과 상승 오라."
+      ],
+      "sources": [
+        "frontend/src/augments.js (giantEvolution)",
+        "frontend/src/augmentIcon.js (giantEvolution)"
+      ]
+    },
+    {
+      "id": "1299-augment-hud-gold-supremacy",
+      "name": "증강 버프 아이콘 · 황금 만능주의 (goldSupremacy)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 눈부시게 반짝이는 황금 경험치 구슬과 수북한 금화 더미."
+      ],
+      "sources": [
+        "frontend/src/augments.js (goldSupremacy)",
+        "frontend/src/augmentIcon.js (goldSupremacy)"
+      ]
+    },
+    {
+      "id": "1300-augment-hud-heal-vital-growth",
+      "name": "증강 버프 아이콘 · 생명의 뿌리 (healVitalGrowth)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 빛나는 생명 코어에서 뻗어나가며 돋아나는 에메랄드 뿌리와 새싹."
+      ],
+      "sources": [
+        "frontend/src/augments.js (healVitalGrowth)",
+        "frontend/src/augmentIcon.js (healVitalGrowth)"
+      ]
+    },
+    {
+      "id": "1301-augment-hud-legendary-sword",
+      "name": "증강 버프 아이콘 · 전설의 검 (legendarySword)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 성스러운 황금 후광과 날개 장식을 두른 거대한 전설의 성검."
+      ],
+      "sources": [
+        "frontend/src/augments.js (legendarySword)",
+        "frontend/src/augmentIcon.js (legendarySword)"
+      ]
+    },
+    {
+      "id": "1302-augment-hud-small-win",
+      "name": "증강 버프 아이콘 · 작은 승리 (smallWin)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 붉은 하트 보석을 감싼 반짝이는 작은 황금 월계관 트로피."
+      ],
+      "sources": [
+        "frontend/src/augments.js (smallWin)",
+        "frontend/src/augmentIcon.js (smallWin)"
+      ]
+    },
+    {
+      "id": "1303-augment-hud-oath",
+      "name": "증강 버프 아이콘 · 불굴의 맹세 (oath)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 불타오르는 황금 심장과 부러지지 않는 맹세의 검이 교차한 불사 문양."
+      ],
+      "sources": [
+        "frontend/src/augments.js (oath)",
+        "frontend/src/augmentIcon.js (oath)"
+      ]
+    },
+    {
+      "id": "1304-augment-hud-guardian-spirit",
+      "name": "증강 버프 아이콘 · 수호령 (guardianSpirit)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 푸른 영혼 빛을 두르고 두 날개로 감싸는 빛나는 수호 정령 문양."
+      ],
+      "sources": [
+        "frontend/src/augments.js (guardianSpirit)",
+        "frontend/src/augmentIcon.js (guardianSpirit)"
+      ]
+    },
+    {
+      "id": "1305-augment-hud-magical-girl",
+      "name": "증강 버프 아이콘 · 마법소녀 변신 (magicalGirl)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 빛나는 하트 보석과 별 날개가 달린 마법 요술봉 엠블럼."
+      ],
+      "sources": [
+        "frontend/src/augments.js (magicalGirl)",
+        "frontend/src/augmentIcon.js (magicalGirl)"
+      ]
+    },
+    {
+      "id": "1306-augment-hud-life-anchor",
+      "name": "증강 버프 아이콘 · 생명의 닻 (lifeAnchor)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 에메랄드 생명 광채가 감도는 묵직한 황금빛 배 닻."
+      ],
+      "sources": [
+        "frontend/src/augments.js (lifeAnchor)",
+        "frontend/src/augmentIcon.js (lifeAnchor)"
+      ]
+    },
+    {
+      "id": "1307-augment-hud-king-of-brink",
+      "name": "증강 버프 아이콘 · 벼랑의 왕 (kingOfBrink)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 붉은 번개가 솟구치는 부서진 황금 왕관 문양."
+      ],
+      "sources": [
+        "frontend/src/augments.js (kingOfBrink)",
+        "frontend/src/augmentIcon.js (kingOfBrink)"
+      ]
+    },
+    {
+      "id": "1308-augment-hud-heal-auto-trigger",
+      "name": "증강 버프 아이콘 · 자동 구급 (healAutoTrigger)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 빛나는 에메랄드 십자가가 새겨진 구급 하트 방패."
+      ],
+      "sources": [
+        "frontend/src/augments.js (healAutoTrigger)",
+        "frontend/src/augmentIcon.js (healAutoTrigger)"
+      ]
+    },
+    {
+      "id": "1309-augment-hud-ghost-auto-phase",
+      "name": "증강 버프 아이콘 · 위기 유체화 (ghostAutoPhase)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 보랏빛 잔상을 남기며 허공을 스쳐 지나가는 유령 날개 실루엣."
+      ],
+      "sources": [
+        "frontend/src/augments.js (ghostAutoPhase)",
+        "frontend/src/augmentIcon.js (ghostAutoPhase)"
+      ]
+    },
+    {
+      "id": "1310-augment-hud-blood-fuel-emergency",
+      "name": "증강 버프 아이콘 · 긴급 수혈 (bloodFuelEmergencyTransfusion)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 붉은 에너지가 차오르는 빛나는 혈액 플라스크와 번개 문양."
+      ],
+      "sources": [
+        "frontend/src/augments.js (bloodFuelEmergencyTransfusion)",
+        "frontend/src/augmentIcon.js (bloodFuelEmergencyTransfusion)"
+      ]
+    },
+    {
+      "id": "1311-augment-hud-veil-auto-aegis",
+      "name": "증강 버프 아이콘 · 자동 검막 (veilAutoAegis)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 원형 에너지 결계 속에서 빛나는 교차 검 방어막."
+      ],
+      "sources": [
+        "frontend/src/augments.js (veilAutoAegis)",
+        "frontend/src/augmentIcon.js (veilAutoAegis)"
+      ]
+    },
+    {
+      "id": "1312-augment-hud-escape",
+      "name": "증강 버프 아이콘 · 피할 자리 (escape)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 강한 충격파 고리로 사방을 밀쳐내는 반발 에너지 폭발 문양."
+      ],
+      "sources": [
+        "frontend/src/augments.js (escape)",
+        "frontend/src/augmentIcon.js (escape)"
+      ]
+    },
+    {
+      "id": "1313-augment-hud-exhaust-auto-ward",
+      "name": "증강 버프 아이콘 · 반사 탈진 (exhaustAutoWard)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 보라색 쇠사슬이 감겨 적의 힘을 억제하는 방어 부적 문양."
+      ],
+      "sources": [
+        "frontend/src/augments.js (exhaustAutoWard)",
+        "frontend/src/augmentIcon.js (exhaustAutoWard)"
+      ]
+    },
+    {
+      "id": "1314-augment-hud-guardian-aura",
+      "name": "증강 버프 아이콘 · 수호의 기운 (guardianAura)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 따뜻한 황금빛 후광이 감도는 단단한 라운드 방어막."
+      ],
+      "sources": [
+        "frontend/src/augments.js (guardianAura)",
+        "frontend/src/augmentIcon.js (guardianAura)"
+      ]
+    },
+    {
+      "id": "1315-augment-hud-frost-mail",
+      "name": "증강 버프 아이콘 · 서리 갑주 (frostMail)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 날카로운 얼음 결정으로 이루어진 푸른 서리 갑옷 흉갑."
+      ],
+      "sources": [
+        "frontend/src/augments.js (frostMail)",
+        "frontend/src/augmentIcon.js (frostMail)"
+      ]
+    },
+    {
+      "id": "1316-augment-hud-shield-dump",
+      "name": "증강 버프 아이콘 · 보호막 몰빵 (shieldDump)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 두껍게 겹쳐진 육각형 에너지 방벽이 폭발적으로 빛나는 방패."
+      ],
+      "sources": [
+        "frontend/src/augments.js (shieldDump)",
+        "frontend/src/augmentIcon.js (shieldDump)"
+      ]
+    },
+    {
+      "id": "1317-augment-hud-mini-shield",
+      "name": "증강 버프 아이콘 · 미니 방패 (miniShield)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 서로 맞물려 회전하는 두 개의 작고 단단한 원형 버클러 방패."
+      ],
+      "sources": [
+        "frontend/src/augments.js (miniShield)",
+        "frontend/src/augmentIcon.js (miniShield)"
+      ]
+    },
+    {
+      "id": "1318-augment-hud-phase-error",
+      "name": "증강 버프 아이콘 · 위상 오차 (phaseError)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 청록과 마젠타로 어긋나게 갈라진 글리치 회피 실루엣."
+      ],
+      "sources": [
+        "frontend/src/augments.js (phaseError)",
+        "frontend/src/augmentIcon.js (phaseError)"
+      ]
+    },
+    {
+      "id": "1319-augment-hud-glitch-step",
+      "name": "증강 버프 아이콘 · 글리치 스텝 (glitchStep)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 디지털 노이즈 잔상을 끌며 빠르게 질주하는 부츠와 번개."
+      ],
+      "sources": [
+        "frontend/src/augments.js (glitchStep)",
+        "frontend/src/augmentIcon.js (glitchStep)"
+      ]
+    },
+    {
+      "id": "1320-augment-hud-aoe-absorb",
+      "name": "증강 버프 아이콘 · 광역 흡수 (aoeAbsorb)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 사방의 붉은 충격파를 중앙의 빛나는 보라빛 코어로 빨아들이는 소용돌이."
+      ],
+      "sources": [
+        "frontend/src/augments.js (aoeAbsorb)",
+        "frontend/src/augmentIcon.js (aoeAbsorb)"
+      ]
+    },
+    {
+      "id": "1321-exhaust-status-feet",
+      "name": "탈진 상태 표시 · 적 발밑 (현재 W 글리프 교체)",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 연결 완료 · 빌드 확인",
+      "connected": true,
+      "runtime_key": "exhaustStatusFeet",
+      "asset": "frontend/src/assets/pixel/effects/1321-exhaust-status-feet.png",
+      "frames": 4,
+      "mode": "loop",
+      "duration_ms": 640,
+      "frame_ms": 160,
+      "frame_size": [
+        32,
+        24
+      ],
+      "sheet_size": [
+        128,
+        24
+      ],
+      "frames_description": [
+        "1: 발밑 중앙에 납작하게 깔린 연보라 기운 덩어리. 가운데가 아래로 축 처진 얕은 V자 곡선 두 갈래, 양 끝 아래에 작은 방울이 맺힘",
+        "2: 같은 위치·윤곽. 방울이 조금 늘어지며 아래로 내려감, 안쪽 밝은 점이 한 칸 이동",
+        "3: 방울이 떨어져 셀 아래쪽에서 작게 흩어짐, 윗부분은 다시 살짝 처짐",
+        "4: 흩어진 방울이 사라지고 1번 프레임 모양으로 자연스럽게 돌아가는 중간 상태"
+      ],
+      "sources": [
+        "frontend/src/debuffFx.js (GLYPHS.exhaust, FEET)",
+        "backend/src/game/enemySnapshot.js (debuffs.exhaust)"
+      ]
+    },
+    {
+      "id": "1321-augment-hud-accel-zone",
+      "name": "증강 버프 아이콘 · 가속 구역 (accelZone)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 빛나는 원형 마법진 위에 회전하는 시계 톱니와 가속 화살표."
+      ],
+      "sources": [
+        "frontend/src/augments.js (accelZone)",
+        "frontend/src/augmentIcon.js (accelZone)"
+      ]
+    },
+    {
+      "id": "1322-augment-hud-heal-crisis-boost",
+      "name": "증강 버프 아이콘 · 위기 처방 (healCrisisBoost)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 붉은 경고 빛 속에서 에메랄드 십자가 방패가 단단히 빛나는 문양."
+      ],
+      "sources": [
+        "frontend/src/augments.js (healCrisisBoost)",
+        "frontend/src/augmentIcon.js (healCrisisBoost)"
+      ]
+    },
+    {
+      "id": "1323-augment-hud-crit-rhythm-cross",
+      "name": "증강 버프 아이콘 · 치명의 리듬 (critRhythmCross)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 십자 검기 교차점에서 황금 치명타 스파크가 터지는 문양."
+      ],
+      "sources": [
+        "frontend/src/augments.js (critRhythmCross)",
+        "frontend/src/augmentIcon.js (critRhythmCross)"
+      ]
+    },
+    {
+      "id": "1324-augment-hud-blood-fuel-overfill",
+      "name": "증강 버프 아이콘 · 선혈 방벽 (bloodFuelOverfill)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 넘쳐흐르는 진홍 혈액 에너지가 단단한 붉은 보호막 돔을 이루는 문양."
+      ],
+      "sources": [
+        "frontend/src/augments.js (bloodFuelOverfill)",
+        "frontend/src/augmentIcon.js (bloodFuelOverfill)"
+      ]
+    },
+    {
+      "id": "1325-augment-hud-ghost-wisp-barrier",
+      "name": "증강 버프 아이콘 · 유령 장막 (ghostWispBarrier)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 푸른 도깨비불 세 개가 감싸 도는 반투명 유령 결계 방패."
+      ],
+      "sources": [
+        "frontend/src/augments.js (ghostWispBarrier)",
+        "frontend/src/augmentIcon.js (ghostWispBarrier)"
+      ]
+    },
+    {
+      "id": "1326-augment-hud-exhaust-siphon-speed",
+      "name": "증강 버프 아이콘 · 기력 탈취 (exhaustSiphonSpeed)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 보랏빛 소용돌이 기운을 빨아들이며 질주하는 번개 날개."
+      ],
+      "sources": [
+        "frontend/src/augments.js (exhaustSiphonSpeed)",
+        "frontend/src/augmentIcon.js (exhaustSiphonSpeed)"
+      ]
+    },
+    {
+      "id": "1327-augment-hud-heal-overheal-fury",
+      "name": "증강 버프 아이콘 · 넘쳐나는 생기 (healOverhealFury)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 에메랄드 생명 불꽃이 폭주하며 위로 솟구치는 하트 오라."
+      ],
+      "sources": [
+        "frontend/src/augments.js (healOverhealFury)",
+        "frontend/src/augmentIcon.js (healOverhealFury)"
+      ]
+    },
+    {
+      "id": "1328-augment-hud-parry-crit-counter",
+      "name": "증강 버프 아이콘 · 일섬 받아치기 (parryCritCounter)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 강렬한 황금 섬광을 튕겨내며 베어 가르는 예리한 카운터 검날."
+      ],
+      "sources": [
+        "frontend/src/augments.js (parryCritCounter)",
+        "frontend/src/augmentIcon.js (parryCritCounter)"
+      ]
+    },
+    {
+      "id": "1329-augment-hud-second-dawn",
+      "name": "증강 버프 아이콘 · 두 번째 새벽 (secondDawn)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 방패 너머로 떠오르는 눈부신 아침 태양과 황금 날개 빛줄기."
+      ],
+      "sources": [
+        "frontend/src/augments.js (secondDawn)",
+        "frontend/src/augmentIcon.js (secondDawn)"
+      ]
+    },
+    {
+      "id": "1330-augment-hud-elastic-hinge",
+      "name": "증강 버프 아이콘 · 변칙 공명 (elasticHinge)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 네온 빛으로 진동하는 탄성 스프링과 회전 공명 고리."
+      ],
+      "sources": [
+        "frontend/src/augments.js (elasticHinge)",
+        "frontend/src/augmentIcon.js (elasticHinge)"
+      ]
+    },
+    {
+      "id": "1331-augment-hud-accel-shield-spin",
+      "name": "증강 버프 아이콘 · 회전 방벽 (accelShieldSpin)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 고속 회전하는 바람 칼날 고리가 방패 주위를 감싸는 문양."
+      ],
+      "sources": [
+        "frontend/src/augments.js (accelShieldSpin)",
+        "frontend/src/augmentIcon.js (accelShieldSpin)"
+      ]
+    },
+    {
+      "id": "1332-augment-hud-ghost-crit-ambush",
+      "name": "증강 버프 아이콘 · 유령 습격 (ghostCritAmbush)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 어둠 속에서 번뜩이는 보랏빛 유령 눈동자와 치명 단검 일섬."
+      ],
+      "sources": [
+        "frontend/src/augments.js (ghostCritAmbush)",
+        "frontend/src/augmentIcon.js (ghostCritAmbush)"
+      ]
+    },
+    {
+      "id": "1333-augment-hud-lingering-twin",
+      "name": "증강 버프 아이콘 · 남은 검 (lingeringTwin)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 푸른 잔상 빛을 끌며 홀로 회전하는 쌍둥이 환영 검."
+      ],
+      "sources": [
+        "frontend/src/augments.js (lingeringTwin)",
+        "frontend/src/augmentIcon.js (lingeringTwin)"
+      ]
+    },
+    {
+      "id": "1334-augment-hud-chain-rush",
+      "name": "증강 버프 아이콘 · 연쇄 돌입 (chainRush)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 연속으로 이어지는 두 줄기 황금 돌진 화살표와 섬광."
+      ],
+      "sources": [
+        "frontend/src/augments.js (chainRush)",
+        "frontend/src/augmentIcon.js (chainRush)"
+      ]
+    },
+    {
+      "id": "1335-augment-hud-heal-bullet-purge",
+      "name": "증강 버프 아이콘 · 정화 장막 (healBulletPurge)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 날아오는 탄환을 빛으로 지워내는 에메랄드 정화 파동 방패."
+      ],
+      "sources": [
+        "frontend/src/augments.js (healBulletPurge)",
+        "frontend/src/augmentIcon.js (healBulletPurge)"
+      ]
+    },
+    {
+      "id": "1336-augment-hud-combo-blade-veil-blink",
+      "name": "증강 버프 아이콘 · 검막 돌격 (comboBladeVeilBlink)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 회전 검막을 두른 채 전방으로 돌진하는 푸른 방패 화살."
+      ],
+      "sources": [
+        "frontend/src/augments.js (comboBladeVeilBlink)",
+        "frontend/src/augmentIcon.js (comboBladeVeilBlink)"
+      ]
+    },
+    {
+      "id": "1337-augment-hud-crit-streak",
+      "name": "증강 버프 아이콘 · 연속 치명 (critStreak)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 연달아 터지는 쌍둥이 붉은 번개 치명타 별빛 문양."
+      ],
+      "sources": [
+        "frontend/src/augments.js (critStreak)",
+        "frontend/src/augmentIcon.js (critStreak)"
+      ]
+    },
+    {
+      "id": "1338-augment-hud-ghost-phase-dodge",
+      "name": "증강 버프 아이콘 · 반투명 회피 (ghostPhaseDodge)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 투사체가 유령 실루엣을 그대로 통과해 지나가는 회피 문양."
+      ],
+      "sources": [
+        "frontend/src/augments.js (ghostPhaseDodge)",
+        "frontend/src/augmentIcon.js (ghostPhaseDodge)"
+      ]
+    },
+    {
+      "id": "1339-augment-hud-wall-passage",
+      "name": "증강 버프 아이콘 · 칼날 통로 (wallPassage)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 빛나는 검벽 문을 가르며 강화되어 튀어나오는 거대한 검날."
+      ],
+      "sources": [
+        "frontend/src/augments.js (wallPassage)",
+        "frontend/src/augmentIcon.js (wallPassage)"
+      ]
+    },
+    {
+      "id": "1340-augment-hud-heal-to-harm",
+      "name": "증강 버프 아이콘 · 회복의 반대편 (healToHarm)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 에메랄드 치유 십자가가 진홍 검날로 반전되는 대비 문양."
+      ],
+      "sources": [
+        "frontend/src/augments.js (healToHarm)",
+        "frontend/src/augmentIcon.js (healToHarm)"
+      ]
+    },
+    {
+      "id": "1341-augment-hud-mini-boss-friend",
+      "name": "증강 버프 아이콘 · 보스 친구 (miniBossFriend)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 작은 황금 왕관을 쓴 귀여운 미니 보스 골렘 실루엣."
+      ],
+      "sources": [
+        "frontend/src/augments.js (miniBossFriend)",
+        "frontend/src/augmentIcon.js (miniBossFriend)"
+      ]
+    },
+    {
+      "id": "1342-augment-hud-blood-spell-cast",
+      "name": "증강 버프 아이콘 · 선혈의 시전 (bloodSpellCast)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 붉은 피방울이 회전 화살표와 함께 빛나는 쿨타임 초기화 문양."
+      ],
+      "sources": [
+        "frontend/src/augments.js (bloodSpellCast)",
+        "frontend/src/augmentIcon.js (bloodSpellCast)"
+      ]
+    },
+    {
+      "id": "1343-augment-hud-time-garden",
+      "name": "증강 버프 아이콘 · 시간 정원 (timeGarden)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 빛나는 모래시계 주위로 청록 시간 고리가 감도는 문양."
+      ],
+      "sources": [
+        "frontend/src/augments.js (timeGarden)",
+        "frontend/src/augmentIcon.js (timeGarden)"
+      ]
+    },
+    {
+      "id": "1344-augment-hud-kings-march",
+      "name": "증강 버프 아이콘 · 검왕의 행진 (kingsMarch)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 황금 왕관 아래 다섯 자루의 빛나는 검이 부채꼴로 정렬된 문양."
+      ],
+      "sources": [
+        "frontend/src/augments.js (kingsMarch)",
+        "frontend/src/augmentIcon.js (kingsMarch)"
+      ]
+    },
+    {
+      "id": "1345-augment-hud-ufo-abduct",
+      "name": "증강 버프 아이콘 · UFO 납치 (ufoAbduct)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 초록 광선을 아래로 쏘아 올리는 은빛 비행접시 UFO."
+      ],
+      "sources": [
+        "frontend/src/augments.js (ufoAbduct)",
+        "frontend/src/augmentIcon.js (ufoAbduct)"
+      ]
+    },
+    {
+      "id": "1346-augment-hud-gravity-well",
+      "name": "증강 버프 아이콘 · 중력 우물 (gravityWell)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 주변을 중심으로 끌어당기는 짙은 보랏빛 중력 소용돌이."
+      ],
+      "sources": [
+        "frontend/src/augments.js (gravityWell)",
+        "frontend/src/augmentIcon.js (gravityWell)"
+      ]
+    },
+    {
+      "id": "1347-augment-hud-weapon-thief",
+      "name": "증강 버프 아이콘 · 무기 도둑 (weaponThief)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 보랏빛 그림자 손이 거대한 황금 대검을 낚아채는 문양."
+      ],
+      "sources": [
+        "frontend/src/augments.js (weaponThief)",
+        "frontend/src/augmentIcon.js (weaponThief)"
+      ]
+    },
+    {
+      "id": "1348-augment-hud-buff-roulette",
+      "name": "증강 버프 아이콘 · 랜덤 버프 룰렛 (buffRoulette)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 화려한 빨강·노랑·초록 칸이 나뉜 회전 룰렛 휠."
+      ],
+      "sources": [
+        "frontend/src/augments.js (buffRoulette)",
+        "frontend/src/augmentIcon.js (buffRoulette)"
+      ]
+    },
+    {
+      "id": "1349-augment-hud-prey-mark",
+      "name": "증강 버프 아이콘 · 사냥감 표식 (preyMark)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 붉게 빛나는 예리한 십자 조준경 표식과 발톱 자국."
+      ],
+      "sources": [
+        "frontend/src/augments.js (preyMark)",
+        "frontend/src/augmentIcon.js (preyMark)"
+      ]
+    },
+    {
+      "id": "1350-augment-hud-enemy-infighting",
+      "name": "증강 버프 아이콘 · 적 내분 (enemyInfighting)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 보랏빛 혼란 소용돌이 속에서 서로 부딪히는 두 붉은 화살표."
+      ],
+      "sources": [
+        "frontend/src/augments.js (enemyInfighting)",
+        "frontend/src/augmentIcon.js (enemyInfighting)"
+      ]
+    },
+    {
+      "id": "1351-augment-hud-era-of-wall",
+      "name": "증강 버프 아이콘 · 검벽의 시대 (eraOfWall)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 여러 자루의 검이 나란히 꽂혀 단단한 장벽을 이루는 문양."
+      ],
+      "sources": [
+        "frontend/src/augments.js (eraOfWall)",
+        "frontend/src/augmentIcon.js (eraOfWall)"
+      ]
+    },
+    {
+      "id": "1352-augment-hud-gravity-target",
+      "name": "증강 버프 아이콘 · 끌어당길 자리 (gravityTarget)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 조준점 중앙으로 집중되는 푸른 중력 파동 고리."
+      ],
+      "sources": [
+        "frontend/src/augments.js (gravityTarget)",
+        "frontend/src/augmentIcon.js (gravityTarget)"
+      ]
+    },
+    {
+      "id": "1353-augment-hud-first-beat",
+      "name": "증강 버프 아이콘 · 첫 박자 (firstBeat)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 눈부신 황금 섬광이 터지는 첫 번째 음표와 날카로운 검날."
+      ],
+      "sources": [
+        "frontend/src/augments.js (firstBeat)",
+        "frontend/src/augmentIcon.js (firstBeat)"
+      ]
+    },
+    {
+      "id": "1354-augment-hud-doom-reserve",
+      "name": "증강 버프 아이콘 · 파국 예약 (doomReserve)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 붉은 해골 문양 위에 시한폭탄 시계 바늘이 돌아가는 표식."
+      ],
+      "sources": [
+        "frontend/src/augments.js (doomReserve)",
+        "frontend/src/augmentIcon.js (doomReserve)"
+      ]
+    },
+    {
+      "id": "1355-augment-hud-blood-seal",
+      "name": "증강 버프 아이콘 · 혈인 (bloodSeal)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 붉은 피빛 마법진이 선명하게 각인된 봉인 인장."
+      ],
+      "sources": [
+        "frontend/src/augments.js (bloodSeal)",
+        "frontend/src/augmentIcon.js (bloodSeal)"
+      ]
+    },
+    {
+      "id": "1356-augment-hud-echo-art",
+      "name": "증강 버프 아이콘 · 메아리 검술 (echoArt)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 푸른 잔상을 겹겹이 남기며 메아리치는 이중 검기 파동."
+      ],
+      "sources": [
+        "frontend/src/augments.js (echoArt)",
+        "frontend/src/augmentIcon.js (echoArt)"
+      ]
+    },
+    {
+      "id": "1357-augment-hud-glitch-clone",
+      "name": "증강 버프 아이콘 · 오류 복제 (glitchClone)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 청록과 마젠타로 이중 분할된 글리치 분신 검 실루엣."
+      ],
+      "sources": [
+        "frontend/src/augments.js (glitchClone)",
+        "frontend/src/augmentIcon.js (glitchClone)"
+      ]
+    },
+    {
+      "id": "1358-augment-hud-all-round-slash",
+      "name": "증강 버프 아이콘 · 사방 베기 (allRoundSlash)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 360도 사방으로 폭발하듯 퍼져 나가는 하얀 회전 검기 고리."
+      ],
+      "sources": [
+        "frontend/src/augments.js (allRoundSlash)",
+        "frontend/src/augmentIcon.js (allRoundSlash)"
+      ]
+    },
+    {
+      "id": "1359-augment-hud-meteor-fall",
+      "name": "증강 버프 아이콘 · 유성 낙하 (meteorFall)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 불타는 꼬리를 끌며 대각선으로 떨어지는 거대한 화염 운석."
+      ],
+      "sources": [
+        "frontend/src/augments.js (meteorFall)",
+        "frontend/src/augmentIcon.js (meteorFall)"
+      ]
+    },
+    {
+      "id": "1360-augment-hud-infinite-thrust",
+      "name": "증강 버프 아이콘 · 사거리 무한 찌르기 (infiniteThrust)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 끝없이 길게 뻗어 나가는 눈부신 직선 창검 섬광."
+      ],
+      "sources": [
+        "frontend/src/augments.js (infiniteThrust)",
+        "frontend/src/augmentIcon.js (infiniteThrust)"
+      ]
+    },
+    {
+      "id": "1361-augment-hud-passive-reverse",
+      "name": "증강 버프 아이콘 · 자동 역회전 (passiveReverse)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 반대 방향으로 강하게 휘돌아 베는 청록 역회전 화살표 검기."
+      ],
+      "sources": [
+        "frontend/src/augments.js (passiveReverse)",
+        "frontend/src/augmentIcon.js (passiveReverse)"
+      ]
+    },
+    {
+      "id": "1362-augment-hud-riposte",
+      "name": "증강 버프 아이콘 · 반격 (riposte)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 방패에 튕겨 나온 불꽃과 함께 찌르는 날카로운 반격 검날."
+      ],
+      "sources": [
+        "frontend/src/augments.js (riposte)",
+        "frontend/src/augmentIcon.js (riposte)"
+      ]
+    },
+    {
+      "id": "1363-augment-hud-bomb-courier",
+      "name": "증강 버프 아이콘 · 폭탄 배달부 (bombCourier)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 심지에 불이 붙어 타오르는 동그란 폭탄과 날개 문양."
+      ],
+      "sources": [
+        "frontend/src/augments.js (bombCourier)",
+        "frontend/src/augmentIcon.js (bombCourier)"
+      ]
+    },
+    {
+      "id": "1364-augment-hud-trap-reversal",
+      "name": "증강 버프 아이콘 · 함정 역이용 (trapReversal)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 가시 덫을 밟고 푸른 보호막으로 튕겨내는 반전 문양."
+      ],
+      "sources": [
+        "frontend/src/augments.js (trapReversal)",
+        "frontend/src/augmentIcon.js (trapReversal)"
+      ]
+    },
+    {
+      "id": "1365-augment-hud-era-of-iaido",
+      "name": "증강 버프 아이콘 · 발도의 시대 (eraOfIaido)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 검집에서 번개처럼 뽑혀 가로로 일직선 베는 은빛 발도 섬광."
+      ],
+      "sources": [
+        "frontend/src/augments.js (eraOfIaido)",
+        "frontend/src/augmentIcon.js (eraOfIaido)"
+      ]
+    },
+    {
+      "id": "1366-augment-hud-eye-of-typhoon",
+      "name": "증강 버프 아이콘 · 태풍의 중심 (eyeOfTyphoon)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 강력한 소용돌이 바람을 일으키는 푸른 태풍 눈 문양."
+      ],
+      "sources": [
+        "frontend/src/augments.js (eyeOfTyphoon)",
+        "frontend/src/augmentIcon.js (eyeOfTyphoon)"
+      ]
+    },
+    {
+      "id": "1367-augment-hud-mark-chain-leap",
+      "name": "증강 버프 아이콘 · 표식 연속 도약 (markChainLeap)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 표식을 향해 번개처럼 지그재그 도약하는 황금 화살표."
+      ],
+      "sources": [
+        "frontend/src/augments.js (markChainLeap)",
+        "frontend/src/augmentIcon.js (markChainLeap)"
+      ]
+    },
+    {
+      "id": "1368-augment-hud-code-echo",
+      "name": "증강 버프 아이콘 · 잔상 오류 (codeEcho)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 네온 녹색 디지털 코드 잔상을 남기는 글리치 검기."
+      ],
+      "sources": [
+        "frontend/src/augments.js (codeEcho)",
+        "frontend/src/augmentIcon.js (codeEcho)"
+      ]
+    },
+    {
+      "id": "1369-augment-hud-straight-lunge",
+      "name": "증강 버프 아이콘 · 직선 궤적 (straightLunge)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 붉은 추진 불꽃을 내뿜으며 정면으로 찌르는 직선 검날."
+      ],
+      "sources": [
+        "frontend/src/augments.js (straightLunge)",
+        "frontend/src/augmentIcon.js (straightLunge)"
+      ]
+    },
+    {
+      "id": "1370-augment-hud-boomerang-satellite",
+      "name": "증강 버프 아이콘 · 부메랑 위성 (boomerangSatellite)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 궤도를 그리며 날아가는 황금빛 초승달 부메랑 칼날."
+      ],
+      "sources": [
+        "frontend/src/augments.js (boomerangSatellite)",
+        "frontend/src/augmentIcon.js (boomerangSatellite)"
+      ]
+    },
+    {
+      "id": "1371-augment-hud-mercury-blade",
+      "name": "증강 버프 아이콘 · 수은 검 (mercuryBlade)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 액체 금속처럼 물결치며 늘어나고 줄어드는 은빛 수은 검날."
+      ],
+      "sources": [
+        "frontend/src/augments.js (mercuryBlade)",
+        "frontend/src/augmentIcon.js (mercuryBlade)"
+      ]
+    },
+    {
+      "id": "1372-augment-hud-black-hole-tip",
+      "name": "증강 버프 아이콘 · 블랙홀 칼끝 (blackHoleTip)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 검끝에서 모든 것을 빨아들이는 보랏빛 블랙홀 구슬."
+      ],
+      "sources": [
+        "frontend/src/augments.js (blackHoleTip)",
+        "frontend/src/augmentIcon.js (blackHoleTip)"
+      ]
+    },
+    {
+      "id": "1373-augment-hud-hornet-nest",
+      "name": "증강 버프 아이콘 · 벌집 건드리기 (hornetNest)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 노란 육각형 벌집과 사납게 날아오르는 말벌 실루엣."
+      ],
+      "sources": [
+        "frontend/src/augments.js (hornetNest)",
+        "frontend/src/augmentIcon.js (hornetNest)"
+      ]
+    },
+    {
+      "id": "1374-augment-hud-turret-teleport",
+      "name": "증강 버프 아이콘 · 포탑 텔포 (turretTeleport)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 청록 순간이동 고리 위에 놓인 소형 에너지 포탑."
+      ],
+      "sources": [
+        "frontend/src/augments.js (turretTeleport)",
+        "frontend/src/augmentIcon.js (turretTeleport)"
+      ]
+    },
+    {
+      "id": "1375-augment-hud-heaven-smite",
+      "name": "증강 버프 아이콘 · 천벌 (heavenSmite)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 하늘에서 수직으로 내리꽂히는 눈부신 황금 심판의 대검과 번개."
+      ],
+      "sources": [
+        "frontend/src/augments.js (heavenSmite)",
+        "frontend/src/augmentIcon.js (heavenSmite)"
+      ]
+    },
+    {
+      "id": "1376-augment-hud-worm-march",
+      "name": "증강 버프 아이콘 · 지렁이 대행진 (wormMarch)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 땅을 뚫고 솟아오르는 붉은 마디 거대 지렁이 실루엣."
+      ],
+      "sources": [
+        "frontend/src/augments.js (wormMarch)",
+        "frontend/src/augmentIcon.js (wormMarch)"
+      ]
+    },
+    {
+      "id": "1377-augment-hud-era-of-cross",
+      "name": "증강 버프 아이콘 · 교차점 (eraOfCross)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 강렬한 X자 황금 교차 검기가 번쩍이는 문양."
+      ],
+      "sources": [
+        "frontend/src/augments.js (eraOfCross)",
+        "frontend/src/augmentIcon.js (eraOfCross)"
+      ]
+    },
+    {
+      "id": "1378-augment-hud-blade-corridor",
+      "name": "증강 버프 아이콘 · 검의 회랑 (bladeCorridor)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 양옆으로 끝없이 늘어선 빛나는 검들의 회랑 아치 문양."
+      ],
+      "sources": [
+        "frontend/src/augments.js (bladeCorridor)",
+        "frontend/src/augmentIcon.js (bladeCorridor)"
+      ]
+    },
+    {
+      "id": "1379-augment-hud-needle-reload",
+      "name": "증강 버프 아이콘 · 바늘비 재장전 (needleReload)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 회전 재장전 화살표 안에 모인 날카로운 은빛 바늘 다발."
+      ],
+      "sources": [
+        "frontend/src/augments.js (needleReload)",
+        "frontend/src/augmentIcon.js (needleReload)"
+      ]
+    },
+    {
+      "id": "1380-augment-hud-thorn-cloak",
+      "name": "증강 버프 아이콘 · 보복 포화 (thornCloak)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 부채꼴로 사방에 흩뿌려지는 날카로운 붉은 가시 단검 다발."
+      ],
+      "sources": [
+        "frontend/src/augments.js (thornCloak)",
+        "frontend/src/augmentIcon.js (thornCloak)"
+      ]
+    },
+    {
+      "id": "1381-augment-hud-decisive-hit",
+      "name": "증강 버프 아이콘 · 확정된 일격 (decisiveHit)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 눈부신 붉은 십자 별빛이 터지는 치명 일격 검날."
+      ],
+      "sources": [
+        "frontend/src/augments.js (decisiveHit)",
+        "frontend/src/augmentIcon.js (decisiveHit)"
+      ]
+    },
+    {
+      "id": "1382-augment-hud-friction-heat",
+      "name": "증강 버프 아이콘 · 마찰열 (frictionHeat)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 빨갛게 달아올라 불꽃을 뿜는 과열된 회전 검날."
+      ],
+      "sources": [
+        "frontend/src/augments.js (frictionHeat)",
+        "frontend/src/augmentIcon.js (frictionHeat)"
+      ]
+    },
+    {
+      "id": "1383-augment-hud-reflux-blade",
+      "name": "증강 버프 아이콘 · 역류하는 칼날 (refluxBlade)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 시간을 되감듯 반대 방향으로 휘감기는 푸른 역류 검기."
+      ],
+      "sources": [
+        "frontend/src/augments.js (refluxBlade)",
+        "frontend/src/augmentIcon.js (refluxBlade)"
+      ]
+    },
+    {
+      "id": "1384-augment-hud-resonance-bell",
+      "name": "증강 버프 아이콘 · 공명 종소리 (resonanceBell)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 황금빛 음파 고리를 사방으로 울려 퍼뜨리는 고대 황금 종."
+      ],
+      "sources": [
+        "frontend/src/augments.js (resonanceBell)",
+        "frontend/src/augmentIcon.js (resonanceBell)"
+      ],
+      "owners": [
+        "bell"
+      ]
+    },
+    {
+      "id": "1385-augment-hud-cat-punch",
+      "name": "증강 버프 아이콘 · 고양이 펀치 (catPunch)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 분홍 발바닥 패드가 선명한 귀엽고 묵직한 고양이 앞발 펀치."
+      ],
+      "sources": [
+        "frontend/src/augments.js (catPunch)",
+        "frontend/src/augmentIcon.js (catPunch)"
+      ]
+    },
+    {
+      "id": "1386-augment-hud-glass-sword",
+      "name": "증강 버프 아이콘 · 유리 검 (glassSword)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 투명하게 빛나며 조각이 흩날리는 날카로운 크리스탈 유리 검."
+      ],
+      "sources": [
+        "frontend/src/augments.js (glassSword)",
+        "frontend/src/augmentIcon.js (glassSword)"
+      ]
+    },
+    {
+      "id": "1387-augment-hud-lucky-seven",
+      "name": "증강 버프 아이콘 · 행운의 숫자 7 (luckySeven)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 네잎클로버와 빛나는 황금 별이 감싼 행운의 잭팟 엠블럼."
+      ],
+      "sources": [
+        "frontend/src/augments.js (luckySeven)",
+        "frontend/src/augmentIcon.js (luckySeven)"
+      ]
+    },
+    {
+      "id": "1388-augment-hud-rainbow-king",
+      "name": "증강 버프 아이콘 · 일곱 빛의 검왕 (rainbowKing)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 일곱 빛깔 무지개 아우라를 두른 왕관과 성검 문양."
+      ],
+      "sources": [
+        "frontend/src/augments.js (rainbowKing)",
+        "frontend/src/augmentIcon.js (rainbowKing)"
+      ]
+    },
+    {
+      "id": "1389-augment-hud-tip-watch",
+      "name": "증강 버프 아이콘 · 끝을 보는 자 (tipWatch)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 검끝 한 점에 집중되어 반짝이는 정밀 표적 조준점."
+      ],
+      "sources": [
+        "frontend/src/augments.js (tipWatch)",
+        "frontend/src/augmentIcon.js (tipWatch)"
+      ]
+    },
+    {
+      "id": "1390-augment-hud-energy-release",
+      "name": "증강 버프 아이콘 · 에너지 방출 (energyRelease)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 중앙 코어에서 8방향으로 뻗어 나가는 눈부신 푸른 검파 폭발."
+      ],
+      "sources": [
+        "frontend/src/augments.js (energyRelease)",
+        "frontend/src/augmentIcon.js (energyRelease)"
+      ]
+    },
+    {
+      "id": "1391-augment-hud-slot-machine",
+      "name": "증강 버프 아이콘 · 슬롯머신 (slotMachine)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 세 칸의 황금 릴과 빨간 레버가 달린 클래식 슬롯머신."
+      ],
+      "sources": [
+        "frontend/src/augments.js (slotMachine)",
+        "frontend/src/augmentIcon.js (slotMachine)"
+      ]
+    },
+    {
+      "id": "1392-augment-hud-battle-rhythm",
+      "name": "증강 버프 아이콘 · 전투의 리듬 (battleRhythm)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 타오르는 주황빛 파형과 함께 뛰는 리듬 메트로놈 문양."
+      ],
+      "sources": [
+        "frontend/src/augments.js (battleRhythm)",
+        "frontend/src/augmentIcon.js (battleRhythm)"
+      ]
+    },
+    {
+      "id": "1393-augment-hud-giant-gem",
+      "name": "증강 버프 아이콘 · 거대 보석 (giantGem)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 눈부신 광채를 뿜는 커다란 다면체 에메랄드·시안 보석."
+      ],
+      "sources": [
+        "frontend/src/augments.js (giantGem)",
+        "frontend/src/augmentIcon.js (giantGem)"
+      ]
+    },
+    {
+      "id": "1394-augment-hud-giant-seismic-hits",
+      "name": "증강 버프 아이콘 · 거신의 진동 (giantSeismicHits)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 거대한 대검이 바닥을 내리쳐 갈라지는 황금 지진 충격파."
+      ],
+      "sources": [
+        "frontend/src/augments.js (giantSeismicHits)",
+        "frontend/src/augmentIcon.js (giantSeismicHits)"
+      ]
+    },
+    {
+      "id": "1395-augment-hud-twin-resonance-wave",
+      "name": "증강 버프 아이콘 · 쌍검 공명진 (twinResonanceWave)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 교차한 두 자루의 쌍검에서 울려 퍼지는 푸른 공명 파동."
+      ],
+      "sources": [
+        "frontend/src/augments.js (twinResonanceWave)",
+        "frontend/src/augmentIcon.js (twinResonanceWave)"
+      ]
+    },
+    {
+      "id": "1396-augment-hud-combo-accel-cross",
+      "name": "증강 버프 아이콘 · 고속 십자참 (comboAccelCross)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 초고속 바람 잔상과 함께 그어지는 날카로운 십자 검기."
+      ],
+      "sources": [
+        "frontend/src/augments.js (comboAccelCross)",
+        "frontend/src/augmentIcon.js (comboAccelCross)"
+      ]
+    },
+    {
+      "id": "1397-augment-hud-bloodlust",
+      "name": "증강 버프 아이콘 · 피의 갈증 (bloodlust)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 붉은 안광과 함께 소용돌이치는 짙은 핏빛 갈증 오라."
+      ],
+      "sources": [
+        "frontend/src/augments.js (bloodlust)",
+        "frontend/src/augmentIcon.js (bloodlust)"
+      ]
+    },
+    {
+      "id": "1398-augment-hud-combo-rhythm",
+      "name": "증강 버프 아이콘 · 연타 리듬 (comboRhythm)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 연속으로 겹쳐 찍히는 세 줄기 빠른 노란 타격 섬광."
+      ],
+      "sources": [
+        "frontend/src/augments.js (comboRhythm)",
+        "frontend/src/augmentIcon.js (comboRhythm)"
+      ]
+    },
+    {
+      "id": "1399-augment-hud-blade-extend",
+      "name": "증강 버프 아이콘 · 칼날 연장술 (bladeExtend)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 끝부분이 밝은 청록빛으로 길게 늘어나는 연장 검날."
+      ],
+      "sources": [
+        "frontend/src/augments.js (bladeExtend)",
+        "frontend/src/augmentIcon.js (bladeExtend)"
+      ]
+    },
+    {
+      "id": "1400-augment-hud-shot-absorb-blade",
+      "name": "증강 버프 아이콘 · 투사체 흡수 검 (shotAbsorbBlade)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 날아온 탄환을 검날이 빨아들이며 빛나는 에너지 흡수 검."
+      ],
+      "sources": [
+        "frontend/src/augments.js (shotAbsorbBlade)",
+        "frontend/src/augmentIcon.js (shotAbsorbBlade)"
+      ]
+    },
+    {
+      "id": "1401-augment-hud-zigzag-run",
+      "name": "증강 버프 아이콘 · 지그재그 달리기 (zigzagRun)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 날카롭게 꺾이며 질주하는 번개 모양 지그재그 발자국 궤적."
+      ],
+      "sources": [
+        "frontend/src/augments.js (zigzagRun)",
+        "frontend/src/augmentIcon.js (zigzagRun)"
+      ]
+    },
+    {
+      "id": "1402-augment-hud-circle-move",
+      "name": "증강 버프 아이콘 · 원형 무빙 (circleMove)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 고속으로 원을 그리며 도는 청록빛 원형 궤도 화살표."
+      ],
+      "sources": [
+        "frontend/src/augments.js (circleMove)",
+        "frontend/src/augmentIcon.js (circleMove)"
+      ]
+    },
+    {
+      "id": "1403-augment-hud-fidget-spinner",
+      "name": "증강 버프 아이콘 · 피젯 스피너 (fidgetSpinner)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 강렬한 회전 잔상을 뿜으며 고속 회전하는 세 날 피젯 스피너."
+      ],
+      "sources": [
+        "frontend/src/augments.js (fidgetSpinner)",
+        "frontend/src/augmentIcon.js (fidgetSpinner)"
+      ],
+      "owners": [
+        "spinner"
+      ]
+    },
+    {
+      "id": "1404-augment-hud-accel-pedal",
+      "name": "증강 버프 아이콘 · 가속 페달 (accelPedal)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 붉은 게이지가 끝까지 치솟는 고속 속도계와 페달 문양."
+      ],
+      "sources": [
+        "frontend/src/augments.js (accelPedal)",
+        "frontend/src/augmentIcon.js (accelPedal)"
+      ]
+    },
+    {
+      "id": "1405-augment-hud-top",
+      "name": "증강 버프 아이콘 · 팽이 (top)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 중심축에서 황금빛 바람을 일으키며 회전하는 팽이."
+      ],
+      "sources": [
+        "frontend/src/augments.js (top)",
+        "frontend/src/augmentIcon.js (top)"
+      ]
+    },
+    {
+      "id": "1406-augment-hud-snowball-sword",
+      "name": "증강 버프 아이콘 · 눈덩이 검 (snowballSword)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 차가운 눈덩이가 뭉쳐 점점 커지는 서리 낀 검날."
+      ],
+      "sources": [
+        "frontend/src/augments.js (snowballSword)",
+        "frontend/src/augmentIcon.js (snowballSword)"
+      ]
+    },
+    {
+      "id": "1407-augment-hud-antenna-blade",
+      "name": "증강 버프 아이콘 · 확장식 안테나 검 (antennaBlade)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 마디마다 펼쳐지며 길어지는 은빛 망원 안테나 검날."
+      ],
+      "sources": [
+        "frontend/src/augments.js (antennaBlade)",
+        "frontend/src/augmentIcon.js (antennaBlade)"
+      ]
+    },
+    {
+      "id": "1408-augment-hud-sustained-fire",
+      "name": "증강 버프 아이콘 · 지속 화력 (sustainedFire)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 표적을 향해 끊임없이 집중되는 주황빛 화염 탄막 화살."
+      ],
+      "sources": [
+        "frontend/src/augments.js (sustainedFire)",
+        "frontend/src/augmentIcon.js (sustainedFire)"
+      ]
+    },
+    {
+      "id": "1409-augment-hud-persistent-aim",
+      "name": "증강 버프 아이콘 · 끈질긴 노림수 (persistentAim)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 점점 붉게 달아오르며 초점을 좁히는 정밀 저격 조준경."
+      ],
+      "sources": [
+        "frontend/src/augments.js (persistentAim)",
+        "frontend/src/augmentIcon.js (persistentAim)"
+      ]
+    },
+    {
+      "id": "1410-augment-hud-blood-fuel-overdrive",
+      "name": "증강 버프 아이콘 · 피의 연료 폭주 (bloodFuelOverdrive)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 붉은 연료 게이지가 폭발하듯 넘쳐오르는 과부하 심장 엔진."
+      ],
+      "sources": [
+        "frontend/src/augments.js (bloodFuelOverdrive)",
+        "frontend/src/augmentIcon.js (bloodFuelOverdrive)"
+      ]
+    },
+    {
+      "id": "1411-augment-hud-growing-twin-blades",
+      "name": "증강 버프 아이콘 · 불어나는 칼날 (growingTwinBlades)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 한 자루에서 세 자루로 증식하며 펼쳐지는 푸른 빛 쌍검."
+      ],
+      "sources": [
+        "frontend/src/augments.js (growingTwinBlades)",
+        "frontend/src/augmentIcon.js (growingTwinBlades)"
+      ]
+    },
+    {
+      "id": "1412-augment-hud-parry-rage",
+      "name": "증강 버프 아이콘 · 쌓이는 분노 (parryRage)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 붉은 화염이 솟구치는 갈라진 분노의 방패와 검 문양."
+      ],
+      "sources": [
+        "frontend/src/augments.js (parryRage)",
+        "frontend/src/augmentIcon.js (parryRage)"
+      ]
+    },
+    {
+      "id": "1413-augment-hud-damage-piggy-bank",
+      "name": "증강 버프 아이콘 · 피해량 저금통 (damagePiggyBank)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 황금 동전이 가득 차서 반짝이는 통통한 분홍·황금 돼지 저금통."
+      ],
+      "sources": [
+        "frontend/src/augments.js (damagePiggyBank)",
+        "frontend/src/augmentIcon.js (damagePiggyBank)"
+      ]
+    },
+    {
+      "id": "1414-augment-hud-shock-absorb",
+      "name": "증강 버프 아이콘 · 충격 흡수기 (shockAbsorb)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 외부 충격을 안으로 흡수해 축적하는 푸른 에너지 코일 스프링."
+      ],
+      "sources": [
+        "frontend/src/augments.js (shockAbsorb)",
+        "frontend/src/augmentIcon.js (shockAbsorb)"
+      ]
+    },
+    {
+      "id": "1415-augment-hud-shield-retort",
+      "name": "증강 버프 아이콘 · 깨진 보호막 반격 (shieldRetort)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 산산조각 나며 날카로운 파편을 밖으로 뿜어내는 푸른 방패."
+      ],
+      "sources": [
+        "frontend/src/augments.js (shieldRetort)",
+        "frontend/src/augmentIcon.js (shieldRetort)"
+      ]
+    },
+    {
+      "id": "1416-augment-hud-parry-payback",
+      "name": "증강 버프 아이콘 · 되갚음 (parryPayback)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 되돌아가는 황금 반사 화살표와 빛나는 카운터 방패."
+      ],
+      "sources": [
+        "frontend/src/augments.js (parryPayback)",
+        "frontend/src/augmentIcon.js (parryPayback)"
+      ]
+    },
+    {
+      "id": "1417-augment-hud-blood-craver",
+      "name": "증강 버프 아이콘 · 피의 갈망자 (bloodCraver)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 붉은 피방울을 끌어당기는 날카로운 송곳니와 진홍 성배."
+      ],
+      "sources": [
+        "frontend/src/augments.js (bloodCraver)",
+        "frontend/src/augmentIcon.js (bloodCraver)"
+      ]
+    },
+    {
+      "id": "1418-augment-hud-death-auction",
+      "name": "증강 버프 아이콘 · 죽음의 경매 (deathAuction)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 보랏빛 영혼 불꽃이 감도는 황금 경매 망치와 해골 저울."
+      ],
+      "sources": [
+        "frontend/src/augments.js (deathAuction)",
+        "frontend/src/augmentIcon.js (deathAuction)"
+      ]
+    },
+    {
+      "id": "1419-augment-hud-wisp-escort",
+      "name": "증강 버프 아이콘 · 도깨비불 호위 (wispEscort)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 둥글게 호위하며 떠다니는 다섯 개의 빛나는 푸른 도깨비불."
+      ],
+      "sources": [
+        "frontend/src/augments.js (wispEscort)",
+        "frontend/src/augmentIcon.js (wispEscort)"
+      ]
+    },
+    {
+      "id": "1420-augment-hud-return-strike",
+      "name": "증강 버프 아이콘 · 귀환 일격 (returnStrike)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 돌아오는 궤적 끝에 강렬한 황금 폭발을 일으키는 귀환 검날."
+      ],
+      "sources": [
+        "frontend/src/augments.js (returnStrike)",
+        "frontend/src/augmentIcon.js (returnStrike)"
+      ]
+    },
+    {
+      "id": "1421-augment-hud-reverse",
+      "name": "증강 버프 아이콘 · 역류 (reverse)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 강렬한 푸른 소용돌이로 흐름을 뒤집는 이중 반전 검기."
+      ],
+      "sources": [
+        "frontend/src/augments.js (reverse)",
+        "frontend/src/augmentIcon.js (reverse)"
+      ]
+    },
+    {
+      "id": "1422-augment-hud-slow-reverse",
+      "name": "증강 버프 아이콘 · 둔화 역전 (slowReverse)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 얼음 사슬을 끊고 역으로 푸른 서리 파동을 되쏘는 문양."
+      ],
+      "sources": [
+        "frontend/src/augments.js (slowReverse)",
+        "frontend/src/augmentIcon.js (slowReverse)"
+      ]
+    },
+    {
+      "id": "1423-augment-hud-accel-overload",
+      "name": "증강 버프 아이콘 · 가속 과부하 (accelOverload)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 전기가 튀며 폭발 직전까지 충전된 노란 과부하 터빈 코어."
+      ],
+      "sources": [
+        "frontend/src/augments.js (accelOverload)",
+        "frontend/src/augmentIcon.js (accelOverload)"
+      ]
+    },
+    {
+      "id": "1424-augment-hud-mainspring",
+      "name": "증강 버프 아이콘 · 태엽 감기 (mainspring)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 팽팽하게 감겨 황금빛으로 빛나는 시계 태엽 스프링과 열쇠."
+      ],
+      "sources": [
+        "frontend/src/augments.js (mainspring)",
+        "frontend/src/augmentIcon.js (mainspring)"
+      ]
+    },
+    {
+      "id": "1425-augment-hud-overflowing-cup",
+      "name": "증강 버프 아이콘 · 넘치는 잔 (overflowingCup)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 빛나는 진홍·황금 생명수가 가득 차고 넘쳐흐르는 성배 잔."
+      ],
+      "sources": [
+        "frontend/src/augments.js (overflowingCup)",
+        "frontend/src/augmentIcon.js (overflowingCup)"
+      ]
+    },
+    {
+      "id": "1426-augment-hud-blood-fuel-crimson-lord",
+      "name": "증강 버프 아이콘 · 선혈의 화신 (bloodFuelCrimsonLord)",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "미제작",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "정지 아이콘 1프레임(30x30 축소 표시용 고대비 2D 아이콘). 진홍빛 왕관과 불타는 피의 날개를 펼친 군주 문양."
+      ],
+      "sources": [
+        "frontend/src/augments.js (bloodFuelCrimsonLord)",
+        "frontend/src/augmentIcon.js (bloodFuelCrimsonLord)"
       ]
     }
   ]

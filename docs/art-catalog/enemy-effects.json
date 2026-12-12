@@ -5,12 +5,13 @@
     "frontend/src/effectArt.js"
   ],
   "summary": {
-    "total": 111,
+    "total": 137,
     "connected": 100,
     "by_asset_type": {
-      "effect": 94,
+      "effect": 119,
       "projectile": 6,
-      "weapon": 11
+      "weapon": 11,
+      "sprite": 1
     }
   },
   "effects": [
@@ -114,6 +115,7 @@
         "backend/src/game/bestiary.js:649"
       ],
       "owners": [
+        "rollerWheel",
         "stake",
         "warden"
       ]
@@ -3916,6 +3918,926 @@
       ],
       "owners": [
         "swordsaint"
+      ]
+    },
+    {
+      "id": "1220-decoy-sprite",
+      "name": "소환물 스프라이트 · 인형 소환 인게임 인형 (새로 그리기)",
+      "asset_type": "sprite",
+      "priority": "A",
+      "status": "적용·검증 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        36,
+        48
+      ],
+      "sheet_size": [
+        36,
+        48
+      ],
+      "frames_description": [
+        "인형 소환 실제 인게임 정면 전신 스프라이트 1장(36×48). 회색 철 투구, 따뜻한 베이지·황토색 천/짚단 몸통, 짧은 양팔, 가슴의 붉은 과녁(십자 표식), 짧은 나무 기둥 받침. 하늘색 없음."
+      ],
+      "sources": [
+        "frontend/src/assets/pixel/decoy.png",
+        "frontend/src/drawEnemies.js"
+      ],
+      "owners": [
+        "decoy"
+      ]
+    },
+    {
+      "id": "1222-resonance-bell-wave-hd",
+      "name": "공명 종소리 · 고해상도 광역 종소리 공명 (HD)",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 4,
+      "mode": "once",
+      "duration_ms": 440,
+      "frame_ms": 110,
+      "frame_size": [
+        256,
+        256
+      ],
+      "sheet_size": [
+        1024,
+        256
+      ],
+      "frames_description": [
+        "중심에서 묵직한 황동·금빛 울림이 응축되며 짧은 원형 파문과 밝은 충격 결이 일어남.",
+        "황동빛·백금빛 공명 파문이 사방으로 힘차게 번지며 겹겹의 굽은 음파 호가 형성됨.",
+        "넓게 퍼진 다층 금빛 파문이 셀 외곽 가까이까지 확장되며 파문 사이에 미세한 공명 입자가 흩날림.",
+        "바깥쪽 얇은 금빛 음파 조각과 잔향이 가늘게 끊어지며 사라짐."
+      ],
+      "sources": [
+        "frontend/src/effectArt.js · art402",
+        "frontend/src/drawEffects.js · resonanceBell (range 900)"
+      ],
+      "owners": [
+        "bell"
+      ]
+    },
+    {
+      "id": "1231-gatekeeper-crack-hd",
+      "name": "수문장 · 고해상도 지면 균열 조각 (HD)",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 4,
+      "mode": "once",
+      "duration_ms": 480,
+      "frame_ms": 120,
+      "frame_size": [
+        256,
+        128
+      ],
+      "sheet_size": [
+        1024,
+        128
+      ],
+      "frames_description": [
+        "중앙 가로 축을 따라 날카롭고 가는 청백색 균열 선이 번쩍이며 지면에 금이 감.",
+        "균열이 깊어지며 주변의 묵직한 회색 암석 가장자리가 양옆으로 벌어지고 잔금이 뻗음.",
+        "가장 크게 갈라진 청백빛 틈과 날카로운 옆 균열, 들려 올라온 암석 파편들이 정점에 달함.",
+        "틈의 청백 잔광이 좁아지며 식어 가고 부서진 암석 조각과 어두운 금만 남음."
+      ],
+      "sources": [
+        "frontend/src/effectArt.js · gatekeeperCrack",
+        "frontend/src/drawHazards.js · gatekeeperCrack (line len=210, w=140)"
+      ],
+      "owners": [
+        "gatekeeper"
+      ]
+    },
+    {
+      "id": "1253-bomb-explosion-hd",
+      "name": "폭탄병·폭탄광 · 고해상도 공용 화염 폭발 (HD)",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 6,
+      "mode": "once",
+      "duration_ms": 480,
+      "frame_ms": 80,
+      "frame_size": [
+        192,
+        192
+      ],
+      "sheet_size": [
+        1152,
+        192
+      ],
+      "frames_description": [
+        "중심에 작고 강렬한 백색 접촉 섬광과 짧은 노란 불꽃 돌기가 번쩍임.",
+        "밝은 노란색·백열의 두껍고 묵직한 중심 화염 덩어리가 빠르게 팽창함.",
+        "선명한 주황·노란 화염 덩어리가 바깥으로 힘차게 벌어지며 짙은 연기 테두리가 생김.",
+        "가장 큰 폭발 형태가 여러 갈래 화염 줄기와 짙은 연기 고리로 갈라지며 정점에 달함.",
+        "중심이 비워지고 외곽에 적주황 화염 조각과 어두운 연기 덩어리가 흩어짐.",
+        "소수의 작은 붉은 잿불과 미세한 연기 점만 남음(완전히 빈 프레임 금지)."
+      ],
+      "sources": [
+        "frontend/src/effectArt.js · bombExplosion",
+        "frontend/src/drawEffects.js · bomber / bombMania (310px)"
+      ],
+      "owners": [
+        "bomber"
+      ]
+    },
+    {
+      "id": "1256-tempest-suction-hd",
+      "name": "태풍 · 고해상도 회전 가속 흡인 (HD)",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 4,
+      "mode": "loop",
+      "duration_ms": 720,
+      "frame_ms": 180,
+      "frame_size": [
+        192,
+        192
+      ],
+      "sheet_size": [
+        768,
+        192
+      ],
+      "frames_description": [
+        "선명한 청록·청백 바람 자락 세 갈래가 바깥 둘레에 날카롭게 나타남.",
+        "바람 자락 끝이 시계 방향으로 회전하며 중심을 향해 강하게 굽어듦.",
+        "소용돌이가 안쪽으로 좁아지며 가벼운 바닥 먼지 조각들이 바람결에 감겨 듦.",
+        "안쪽 자락이 중심에서 사라지는 동안 바깥 둘레에 새 바람 자락이 나타나 1번과 이어짐."
+      ],
+      "sources": [
+        "frontend/src/effectArt.js · art394",
+        "frontend/src/drawEnemies.js · tempestSuction (260~320px)"
+      ]
+    },
+    {
+      "id": "1260-stormray-wind-wisp-hd",
+      "name": "폭풍 가오리 · 고해상도 바람 스파크 가닥 (HD)",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        160,
+        64
+      ],
+      "sheet_size": [
+        160,
+        64
+      ],
+      "frames_description": [
+        "왼쪽에서 오른쪽으로 날렵하게 흐르며 끝이 갈라지는 청백·하늘빛 바람 가닥 정적 스프라이트 1장."
+      ],
+      "sources": [
+        "frontend/src/drawSprites.js · windWisp",
+        "frontend/src/drawHazards.js · stormray wind (r 190~400)"
+      ],
+      "owners": [
+        "stormray"
+      ]
+    },
+    {
+      "id": "1261-stormray-wind-current-hd",
+      "name": "폭풍 가오리 · 고해상도 폭풍 기류 (HD)",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 4,
+      "mode": "loop",
+      "duration_ms": 400,
+      "frame_ms": 100,
+      "frame_size": [
+        224,
+        128
+      ],
+      "sheet_size": [
+        896,
+        128
+      ],
+      "frames_description": [
+        "중앙 왼쪽에서 시작해 오른쪽으로 휘어 뻗는 날렵한 청백 바람 가닥.",
+        "앞끝이 오른쪽을 향해 뾰족하게 길어지며 얇은 보조 기류선이 따라붙음.",
+        "두 번째 바람 가닥이 낮게 굽어 흐르고 첫 줄기 끝이 두 갈래로 날카롭게 갈라짐.",
+        "앞쪽 기류 조각이 흩어지며 왼쪽 낮은 곳에 새 바람 가닥이 생겨 1번과 이어짐."
+      ],
+      "sources": [
+        "frontend/src/effectArt.js · stormWindCurrent",
+        "frontend/src/drawHazards.js · stormray wind (260×193)"
+      ],
+      "owners": [
+        "stormray"
+      ]
+    },
+    {
+      "id": "1262-magnet-slam-hd",
+      "name": "자석 골렘 · 고해상도 양팔 내려치기 (HD)",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 4,
+      "mode": "once",
+      "duration_ms": 220,
+      "frame_ms": 55,
+      "frame_size": [
+        192,
+        192
+      ],
+      "sheet_size": [
+        768,
+        192
+      ],
+      "frames_description": [
+        "중앙에 강렬한 청록·백청 자석 섬광과 짧은 방사형 바닥 균열이 찍힘.",
+        "바닥이 깊게 갈라지며 굵은 철조각과 자력 스파크가 사방으로 들려 오름.",
+        "날카로운 철조각·돌조각과 청록 충격 결이 원 가장자리까지 넓게 퍼져 나감.",
+        "바닥에 남은 검은 쇳가루, 작은 돌조각, 어두운 균열 흔적만 남아 사라짐."
+      ],
+      "sources": [
+        "frontend/src/effectArt.js · magnetSlam",
+        "frontend/src/drawHazards.js · magnetSlam (333×333)"
+      ],
+      "owners": [
+        "magnet"
+      ]
+    },
+    {
+      "id": "1263-gatekeeper-twin-resonance-hd",
+      "name": "쌍둥이 수문장 · 고해상도 쌍둥이 공명파 (HD)",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 6,
+      "mode": "once",
+      "duration_ms": 200,
+      "frame_ms": 33,
+      "frame_size": [
+        224,
+        96
+      ],
+      "sheet_size": [
+        1344,
+        96
+      ],
+      "frames_description": [
+        "중앙 가로 축 양쪽에서 청백·적금 두 색의 가늘고 날카로운 공명 빛이 모임.",
+        "두 색의 예리한 톱니 파형이 중앙 축에서 강하게 맞물리며 스파크가 튐.",
+        "가운데에 가장 밝고 단단한 백청·금빛 공명 띠가 일직선으로 완성됨.",
+        "중앙 띠에서 짧은 금속성 진동 파문과 파편이 위아래 옆으로 퍼짐.",
+        "큰 띠가 끊기며 두 색의 날카로운 공명 파편으로 갈라져 흩어짐.",
+        "중앙 가로 축에 가느다란 잔광 흔적 한 줄만 남아 사라짐."
+      ],
+      "sources": [
+        "frontend/src/effectArt.js · gateTwinResonance",
+        "frontend/src/drawHazards.js · gateTwinResonance (h=125px)"
+      ],
+      "owners": [
+        "gatekeeper"
+      ]
+    },
+    {
+      "id": "1264-lantern-tentacle-burst-hd",
+      "name": "등불 해파리 · 고해상도 열림 촉수 폭발 (HD)",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 4,
+      "mode": "once",
+      "duration_ms": 240,
+      "frame_ms": 60,
+      "frame_size": [
+        192,
+        192
+      ],
+      "sheet_size": [
+        768,
+        192
+      ],
+      "frames_description": [
+        "중앙에서 유연하고 짧은 촉수 여섯 가닥이 방사형으로 돋아나기 시작함.",
+        "촉수 여섯 가닥이 원 가장자리 가까이까지 길게 뻗으며 끝부분이 밝은 노란빛으로 빛남.",
+        "촉수가 바깥쪽에서 곡선으로 휘감기며 수많은 작은 노란 빛 알갱이가 사방으로 흩어짐.",
+        "촉수가 안쪽으로 오그라들며 사라지고 외곽에 밝은 빛 알갱이 점들만 남음."
+      ],
+      "sources": [
+        "frontend/src/effectArt.js · lanternTentacles",
+        "frontend/src/drawHazards.js · lanternTentacles (290×290)"
+      ],
+      "owners": [
+        "lantern"
+      ]
+    },
+    {
+      "id": "1265-crab-bombard-impact-hd",
+      "name": "이동성채 소라게 · 고해상도 대포 폭격 착탄 (HD)",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 5,
+      "mode": "once",
+      "duration_ms": 280,
+      "frame_ms": 56,
+      "frame_size": [
+        160,
+        160
+      ],
+      "sheet_size": [
+        800,
+        160
+      ],
+      "frames_description": [
+        "포탄이 바닥에 박히는 순간 강렬한 백황·주황 중앙 섬광이 번쩍임.",
+        "화염과 시원한 청백 물보라가 뒤섞인 묵직한 폭발이 원형으로 터져 나감.",
+        "부서진 조개 껍데기·돌 파편과 굵은 물방울이 원 가장자리까지 사방으로 튐.",
+        "물방울과 흰 포연이 바깥으로 흩어지며 서서히 옅어짐.",
+        "바닥에 젖은 작은 물웅덩이 자국과 미세한 모래·껍데기 조각만 남음."
+      ],
+      "sources": [
+        "frontend/src/effectArt.js · crabBombard",
+        "frontend/src/drawHazards.js · crabBombard (280×280)"
+      ],
+      "owners": [
+        "crab"
+      ]
+    },
+    {
+      "id": "1266-skeleton-bone-shockwave-hd",
+      "name": "재조립 해골 · 고해상도 뼈 충격파 (HD)",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 4,
+      "mode": "once",
+      "duration_ms": 260,
+      "frame_ms": 65,
+      "frame_size": [
+        256,
+        256
+      ],
+      "sheet_size": [
+        1024,
+        256
+      ],
+      "frames_description": [
+        "중심 둘레에 날카로운 뼛조각과 짙은 붉은 먼지가 작은 고리로 응축됨.",
+        "뼛조각들이 방사형으로 튀어 오르며 붉은 충격 먼지 고리가 중간 반경까지 팽창함.",
+        "붉은 먼지 고리와 흩날리는 뼛조각들이 가장 바깥 반경까지 넓게 펼쳐지며 정점에 달함.",
+        "붉은 먼지 고리가 끊어져 흩어지고 외곽에 작은 뼛조각 몇 개만 남아 사라짐."
+      ],
+      "sources": [
+        "frontend/src/effectArt.js · skeletonShockwave",
+        "frontend/src/drawHazards.js · skeletonShockwave (414×414)"
+      ],
+      "owners": [
+        "skeleton"
+      ]
+    },
+    {
+      "id": "1267-magnet-pull-hd",
+      "name": "자석 골렘·쌍둥이 수문장 · 고해상도 자력 끌기 부채꼴 (HD)",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 4,
+      "mode": "loop",
+      "duration_ms": 480,
+      "frame_ms": 120,
+      "frame_size": [
+        256,
+        128
+      ],
+      "sheet_size": [
+        1024,
+        128
+      ],
+      "frames_description": [
+        "오른쪽 넓은 부채꼴에서 왼쪽 시전자 쪽으로 휘어 모이는 선명한 청록·백청 자력선 세 줄.",
+        "자력선의 밝은 파동 무늬가 왼쪽 흡인점을 향해 한 단계 매끄럽게 흘러 들어감.",
+        "작은 검은·은빛 쇳가루 점들과 미세 스파크가 자력선을 따라 왼쪽으로 빠르게 끌려감.",
+        "자력선과 쇳가루 흐름이 1번 프레임의 위치와 밀도로 끊김 없이 순환함."
+      ],
+      "sources": [
+        "frontend/src/effectArt.js · magnetPull",
+        "frontend/src/drawHazards.js · magnetPull (cone w=410px)"
+      ],
+      "owners": [
+        "magnet"
+      ]
+    },
+    {
+      "id": "1268-gatekeeper-shield-charge-hd",
+      "name": "쌍둥이 수문장 · 고해상도 방패 돌진 궤적 (HD)",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 4,
+      "mode": "loop",
+      "duration_ms": 320,
+      "frame_ms": 80,
+      "frame_size": [
+        192,
+        144
+      ],
+      "sheet_size": [
+        768,
+        144
+      ],
+      "frames_description": [
+        "묵직한 방패가 지나간 바닥에 선명한 청백색 긁힘 두 줄과 파인 홈이 길게 이어짐.",
+        "두 긁힘 줄 사이에서 부서진 회색 돌가루와 작은 파편이 뒤쪽으로 강하게 튐.",
+        "앞쪽 긁힘 끝에 짧고 날카로운 청백 방패 잔상 테두리가 번쩍이며 속도감을 더함.",
+        "돌가루와 긁힘 결이 뒤로 흘러 1번 프레임과 끊김 없이 이어짐."
+      ],
+      "sources": [
+        "frontend/src/effectArt.js · gatekeeperCharge",
+        "frontend/src/drawHazards.js · gatekeeperCharge (h=199px)"
+      ],
+      "owners": [
+        "gatekeeper"
+      ]
+    },
+    {
+      "id": "1269-gatekeeper-slam-hd",
+      "name": "수문장 · 고해상도 내려찍기 중심 파열 (HD)",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 4,
+      "mode": "once",
+      "duration_ms": 160,
+      "frame_ms": 40,
+      "frame_size": [
+        192,
+        192
+      ],
+      "sheet_size": [
+        768,
+        192
+      ],
+      "frames_description": [
+        "중심에 날카로운 청백색 접촉 섬광과 짧은 방사형 바닥 균열이 찍힘.",
+        "중앙 바닥이 깊게 갈라지며 묵직한 회색 돌조각들이 들려 올라옴.",
+        "굵은 돌조각 다섯 개와 청백 충격 결이 원 가장자리까지 가장 넓게 벌어짐.",
+        "바닥에 남은 작은 돌조각과 어두운 균열, 짧은 청백 잔광만 남아 사라짐."
+      ],
+      "sources": [
+        "frontend/src/effectArt.js · gatekeeperSlam",
+        "frontend/src/drawHazards.js · gatekeeperSlam (260×260)"
+      ],
+      "owners": [
+        "gatekeeper"
+      ]
+    },
+    {
+      "id": "1270-forge-slam-hd",
+      "name": "용광로 대포 · 고해상도 모루 강타 파열 (HD)",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 6,
+      "mode": "once",
+      "duration_ms": 150,
+      "frame_ms": 25,
+      "frame_size": [
+        192,
+        192
+      ],
+      "sheet_size": [
+        1152,
+        192
+      ],
+      "frames_description": [
+        "중앙에 눈부신 백황색 접촉점이 강하게 찍히며 짧은 불꽃이 튐.",
+        "중심에서 뜨거운 주황 용융 틈이 방사형으로 날카롭게 갈라짐.",
+        "검붉은 슬래그 덩어리 세 개와 밝은 용융 불꽃이 접점 위로 솟아오름.",
+        "큰 슬래그 조각들이 바깥쪽으로 강하게 갈라지며 뜨거운 주황 불씨가 사방으로 튐.",
+        "흩어진 작은 슬래그 파편 끝에 짧은 주황 잔광과 잿불이 남음.",
+        "얼룩 없이 깔끔하게 식어 가는 짧은 주황 파편 몇 개만 남음."
+      ],
+      "sources": [
+        "frontend/src/effectArt.js · forgeSlamAnimation",
+        "frontend/src/drawHazards.js · forgeSlam (220~260px)"
+      ],
+      "owners": [
+        "forge"
+      ]
+    },
+    {
+      "id": "1271-maestro-intermission-pulse-hd",
+      "name": "잔향 악단장 · 고해상도 막간 환영 출현 파동 (HD)",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 4,
+      "mode": "once",
+      "duration_ms": 150,
+      "frame_ms": 38,
+      "frame_size": [
+        192,
+        192
+      ],
+      "sheet_size": [
+        768,
+        192
+      ],
+      "frames_description": [
+        "중앙에 날카롭고 짧은 자주·백분홍빛 절단선이 번쩍이며 공간을 가름.",
+        "절단선 양옆으로 우아한 보라·자주빛 연무 두 장이 바깥쪽으로 활짝 젖혀짐.",
+        "아래쪽이 비워지며 위쪽·양옆 연무가 얇은 파동 조각과 잔향으로 분리됨.",
+        "왼쪽과 오른쪽 바깥에 작은 자주빛 잔광 조각만 남아 사라짐."
+      ],
+      "sources": [
+        "frontend/src/effectArt.js · maestroIntermission",
+        "frontend/src/drawHazards.js · maestroIntermission (290×290)"
+      ],
+      "owners": [
+        "maestro"
+      ]
+    },
+    {
+      "id": "1272-stormray-dive-impact-hd",
+      "name": "폭풍 가오리 · 고해상도 도약 낙하 착지 (HD)",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 6,
+      "mode": "once",
+      "duration_ms": 180,
+      "frame_ms": 30,
+      "frame_size": [
+        160,
+        128
+      ],
+      "sheet_size": [
+        960,
+        128
+      ],
+      "frames_description": [
+        "중앙에 얇고 예리한 백청색 공기 압력 쐐기가 지면에 닿음.",
+        "압력 쐐기 밑부분이 좌우로 힘차게 벌어지며 충격 결이 생김.",
+        "중앙이 강하게 밝아지고 양쪽 바깥으로 날카로운 청백 바람 호가 튐.",
+        "가운데가 열리고 좌우 바람 잔상 호가 가장자리 가까이 더 멀어짐.",
+        "양쪽의 바람 호가 짧은 청백 점과 기류 조각으로 끊어짐.",
+        "지면에 낮고 짧은 바람 가닥 하나와 미세한 먼지만 남음."
+      ],
+      "sources": [
+        "frontend/src/effectArt.js · stormDiveImpact",
+        "frontend/src/drawHazards.js · stormDiveImpact (247×247)"
+      ],
+      "owners": [
+        "stormray"
+      ]
+    },
+    {
+      "id": "1273-stormray-glide-shear-hd",
+      "name": "폭풍 가오리 · 고해상도 활공 칼바람 (HD)",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "원본 수령 (재생성 필요)",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 6,
+      "mode": "loop",
+      "duration_ms": 480,
+      "frame_ms": 80,
+      "frame_size": [
+        264,
+        120
+      ],
+      "sheet_size": [
+        528,
+        360
+      ],
+      "frames_description": [
+        "오른쪽 중앙에서 날카롭고 가는 청백 칼바람 선 두 개가 갈라지며 시작함.",
+        "두 줄기가 왼쪽으로 길게 뻗어 나가고 바깥쪽 끝이 면도날처럼 가늘어짐.",
+        "오른쪽 앞부분이 밝게 빛나고 뒤쪽의 두 줄기 칼바람이 가장 길고 선명해짐.",
+        "뒷부분이 바람결에 휘어지며 두 선 사이의 빈 공간이 자연스럽게 넓어짐.",
+        "왼쪽 끝에서 칼바람 조각 두 개가 끊어져 뒤로 떨어져 나감.",
+        "오른쪽에 가는 새 칼바람 줄기 두 개가 돌아와 1번 프레임과 이어짐."
+      ],
+      "sources": [
+        "frontend/src/effectArt.js · stormGlideShear",
+        "frontend/src/drawHazards.js · stormGlideShear (h=151px)"
+      ],
+      "owners": [
+        "stormray"
+      ]
+    },
+    {
+      "id": "1274-forge-flame-line-hd",
+      "name": "용광로 대포·풀무 대장장이 · 고해상도 지면 화염선 (HD)",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "원본 수령 (재생성 필요)",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 4,
+      "mode": "loop",
+      "duration_ms": 240,
+      "frame_ms": 60,
+      "frame_size": [
+        256,
+        64
+      ],
+      "sheet_size": [
+        256,
+        256
+      ],
+      "frames_description": [
+        "뜨거운 바닥 불씨 줄기 위로 선명한 주황·노란 불꽃 덩어리 세 가닥이 타오름.",
+        "가운데 밝은 불꽃이 오른쪽으로 굽어 흐르고 양쪽 불꽃은 낮아지며 불씨가 튐.",
+        "양쪽 불꽃이 크게 솟아오르고 가운데는 어두운 잿불 틈으로 잠깐 갈라짐.",
+        "불꽃들이 고르게 낮아지며 1번 프레임의 흐름과 끊김 없이 이어짐."
+      ],
+      "sources": [
+        "frontend/src/effectArt.js · forgeFlameAnimation",
+        "frontend/src/drawHazards.js · forgeFlame (3.0x~4.5x)"
+      ],
+      "owners": [
+        "forge"
+      ]
+    },
+    {
+      "id": "1275-forge-steam-vent-hd",
+      "name": "용광로 대포 · 고해상도 과열 증기 배출 (HD)",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 6,
+      "mode": "loop",
+      "duration_ms": 400,
+      "frame_ms": 67,
+      "frame_size": [
+        192,
+        112
+      ],
+      "sheet_size": [
+        1152,
+        112
+      ],
+      "frames_description": [
+        "왼쪽 좁은 분사구에 강하게 압축된 밝은 백색 증기 매듭이 맺힘.",
+        "고압 증기가 오른쪽으로 뿜어지며 가느다란 두 줄기의 끝이 갈라짐.",
+        "오른쪽 바깥쪽에서 굵고 밝은 증기 덩어리가 부채꼴 앞쪽을 꽉 채움.",
+        "앞쪽 증기 덩어리가 위아래 두 갈래 소용돌이로 말리고 안쪽에 여백이 열림.",
+        "먼쪽 증기 덩어리 사이가 갈라지며 왼쪽 분사구에서 다음 압축 줄기가 솟음.",
+        "앞쪽 증기가 흩어지며 왼쪽에 작은 압축 매듭이 돌아와 1번 프레임과 이어짐."
+      ],
+      "sources": [
+        "frontend/src/effectArt.js · forgeSteamVent",
+        "frontend/src/drawHazards.js · forgeSteamVent (cone 2.5x~3.5x)"
+      ],
+      "owners": [
+        "forge"
+      ]
+    },
+    {
+      "id": "1276-swordsaint-giant-thrust-hd",
+      "name": "종루의 검성 · 고해상도 거대 검 찌르기 (HD)",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 6,
+      "mode": "once",
+      "duration_ms": 230,
+      "frame_ms": 38,
+      "frame_size": [
+        288,
+        72
+      ],
+      "sheet_size": [
+        1728,
+        72
+      ],
+      "frames_description": [
+        "왼쪽 시작점에 눈부신 백금·보라 집속광이 날카롭게 맺힘.",
+        "오른쪽을 향해 매우 예리한 백금·황금 직선 찌르기 광선이 길게 뻗음.",
+        "오른쪽 끝에 얇고 강렬한 십자·쐐기형 백금 섬광이 터지며 정점에 달함.",
+        "칼이 멈춘 끝에서 가는 황금빛 중심선이 서서히 잦아듦.",
+        "검광 둘레의 검보라·황금 속도선이 날카로운 조각으로 끊어지며 흩어짐.",
+        "중앙 축에 아주 가는 황금·보라 잔광 흔적 하나만 남음."
+      ],
+      "sources": [
+        "frontend/src/effectArt.js · saintThrust",
+        "frontend/src/drawEnemies.js · saintThrust (2.5x~3.5x)"
+      ],
+      "owners": [
+        "swordsaint"
+      ]
+    },
+    {
+      "id": "1277-rootcrown-shockwave-hd",
+      "name": "뿌리 왕관 · 고해상도 근접 충격파 (HD)",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 6,
+      "mode": "once",
+      "duration_ms": 420,
+      "frame_ms": 70,
+      "frame_size": [
+        256,
+        256
+      ],
+      "sheet_size": [
+        1536,
+        256
+      ],
+      "frames_description": [
+        "중심의 흙이 강하게 눌리며 어두운 원형 함몰과 짧은 균열이 생김.",
+        "중심에서 갈라진 흙덩이와 억센 어두운 뿌리 가닥이 반경 절반까지 빠르게 뻗어 나감.",
+        "가장 큰 정점 순간. 방사형으로 뒤집힌 흙과 솟구친 뿌리들이 중심부터 원 끝까지 꽉 채움.",
+        "굵은 흙덩이가 바깥으로 밀려나고 안쪽 바닥에도 깊게 갈라진 균열이 선명하게 남음.",
+        "솟았던 뿌리가 가라앉고 어두운 지면 균열과 잔흙만 원 전체에 남음.",
+        "바닥 균열이 옅어지며 작은 흙 조각과 잔뿌리 흔적이 드문드문 남음."
+      ],
+      "sources": [
+        "frontend/src/effectArt.js · rootShockwaveAnimation",
+        "frontend/src/drawHazards.js · rootShockwave (458×458)"
+      ],
+      "owners": [
+        "rootcrown"
+      ]
+    },
+    {
+      "id": "1278-crab-claw-charge-hd",
+      "name": "이동성채 소라게 · 고해상도 집게 돌진 궤적 (HD)",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 4,
+      "mode": "loop",
+      "duration_ms": 320,
+      "frame_ms": 80,
+      "frame_size": [
+        192,
+        144
+      ],
+      "sheet_size": [
+        768,
+        144
+      ],
+      "frames_description": [
+        "거대한 집게가 끌고 지나간 바닥에 깊게 파인 자국 두 줄과 어두운 젖은 모래가 길게 이어짐.",
+        "파인 자국 사이와 양옆에서 젖은 모래 덩어리와 청백 물방울이 뒤쪽으로 강하게 튐.",
+        "자국 가장자리에서 부서진 작은 조개 껍데기 조각과 거품 물보라가 흩어짐.",
+        "모래와 물방울 흐름이 뒤로 이어지며 1번 프레임과 끊김 없이 순환함."
+      ],
+      "sources": [
+        "frontend/src/effectArt.js · crabCharge",
+        "frontend/src/drawHazards.js · crabCharge (h=154px)"
+      ],
+      "owners": [
+        "crab"
+      ]
+    },
+    {
+      "id": "1281-stormray-glide-shear-hd-v2",
+      "name": "폭풍 가오리 · 고해상도 활공 칼바람 (HD 재제작)",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 6,
+      "mode": "loop",
+      "duration_ms": 480,
+      "frame_ms": 80,
+      "frame_size": [
+        264,
+        120
+      ],
+      "sheet_size": [
+        1584,
+        120
+      ],
+      "frames_description": [
+        "1번(좌상): 오른쪽 중앙에서 날카롭고 가는 청백 칼바람 선 두 개가 갈라지며 시작함.",
+        "2번(우상): 두 줄기가 왼쪽으로 길게 뻗어 나가고 바깥쪽 끝이 면도날처럼 가늘어짐.",
+        "3번(좌중): 오른쪽 앞부분이 밝게 빛나고 뒤쪽의 두 줄기 칼바람이 가장 길고 선명해짐.",
+        "4번(우중): 뒷부분이 바람결에 살짝 휘어지며 두 선 사이의 빈 공간이 자연스럽게 넓어짐.",
+        "5번(좌하): 왼쪽 끝에서 칼바람 조각 두 개가 끊어져 뒤로 떨어져 나감.",
+        "6번(우하): 오른쪽에 가는 새 칼바람 줄기 두 개가 돌아와 1번 프레임과 이어짐."
+      ],
+      "sources": [
+        "frontend/src/effectArt.js · stormGlideShear",
+        "frontend/src/drawHazards.js · stormGlideShear (h=151px)"
+      ],
+      "owners": [
+        "stormray"
+      ]
+    },
+    {
+      "id": "1282-forge-flame-line-hd-v2",
+      "name": "용광로 대포·풀무 대장장이 · 고해상도 지면 화염선 (HD 재제작)",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "가공 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 4,
+      "mode": "loop",
+      "duration_ms": 240,
+      "frame_ms": 60,
+      "frame_size": [
+        256,
+        64
+      ],
+      "sheet_size": [
+        1024,
+        64
+      ],
+      "frames_description": [
+        "1행(맨 위): 어두운 숯 불씨 줄기 위로 정밀한 주황·백황 화염 덩어리 세 가닥이 활활 타오름.",
+        "2행(둘째): 가운데 밝은 화염이 오른쪽으로 굽어 흐르고 양쪽 불꽃은 낮아지며 작은 불씨가 튐.",
+        "3행(셋째): 양쪽 화염이 크게 솟아오르고 가운데는 어두운 숯 틈과 불씨로 잠깐 갈라짐.",
+        "4행(맨 아래): 전체 화염이 고르게 낮아지며 1행의 흐름과 끊김 없이 이어짐."
+      ],
+      "sources": [
+        "frontend/src/effectArt.js · forgeFlameAnimation",
+        "frontend/src/drawHazards.js · forgeFlame (3.0x~4.5x)"
+      ],
+      "owners": [
+        "forge"
       ]
     }
   ]

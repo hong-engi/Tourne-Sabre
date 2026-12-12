@@ -1,4 +1,5 @@
 const { spawnSync } = require('node:child_process');
+const crypto = require('node:crypto');
 const fs = require('node:fs');
 const { constants } = require('node:os');
 const path = require('node:path');
@@ -6,6 +7,106 @@ const { stripVTControlCharacters } = require('node:util');
 
 const ROOT = path.resolve(__dirname, '..');
 const LOGS = path.join(ROOT, 'output', 'run-logs');
+const SLEEP_ARRAY = new Int32Array(new SharedArrayBuffer(4));
+const LOCK_POLL_MS = 500;
+const LOCK_STALE_MS = 15 * 60 * 1000;
+const LOCK_PARSE_GRACE_MS = 5000;
+
+function sleepSync(ms) {
+  Atomics.wait(SLEEP_ARRAY, 0, 0, ms);
+}
+
+function isProcessAlive(pid) {
+  if (!Number.isInteger(pid) || pid <= 0) return false;
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (error) {
+    return error.code === 'EPERM';
+  }
+}
+
+function readLockInfo(lockPath) {
+  try {
+    const stat = fs.statSync(lockPath);
+    const raw = fs.readFileSync(lockPath, 'utf8').trim();
+    if (!raw) return { stat, info: null };
+    try {
+      return { stat, info: JSON.parse(raw) };
+    } catch {
+      return { stat, info: null };
+    }
+  } catch (error) {
+    if (error.code === 'ENOENT') return null;
+    throw error;
+  }
+}
+
+function isLockStale(entry) {
+  if (!entry) return false;
+  const ageMs = Date.now() - entry.stat.mtimeMs;
+  if (ageMs > LOCK_STALE_MS) return true;
+  if (!entry.info) return ageMs > LOCK_PARSE_GRACE_MS;
+  return !isProcessAlive(entry.info.pid);
+}
+
+function withFileLock(name, fn) {
+  fs.mkdirSync(LOGS, { recursive: true, mode: 0o700 });
+  const lockPath = path.join(LOGS, `.${name}.lock`);
+  const token = crypto.randomBytes(8).toString('hex');
+  const payload = JSON.stringify({ pid: process.pid, token, startedAt: new Date().toISOString() }) + '\n';
+  let notified = false;
+  let lastStaleIno = null;
+
+  while (true) {
+    try {
+      const fd = fs.openSync(lockPath, 'wx', 0o600);
+      try {
+        fs.writeSync(fd, payload);
+      } finally {
+        fs.closeSync(fd);
+      }
+      break;
+    } catch (error) {
+      if (error.code !== 'EEXIST') throw error;
+      const entry = readLockInfo(lockPath);
+      if (!entry) continue;
+      if (isLockStale(entry)) {
+        if (lastStaleIno === entry.stat.ino) {
+          try {
+            fs.unlinkSync(lockPath);
+          } catch (unlinkError) {
+            if (unlinkError.code !== 'ENOENT') throw unlinkError;
+          }
+          lastStaleIno = null;
+          continue;
+        }
+        lastStaleIno = entry.stat.ino;
+      } else {
+        lastStaleIno = null;
+        if (!notified) {
+          const owner = entry.info?.pid ? `pid ${entry.info.pid}` : '다른 프로세스';
+          console.error(`[${name}] 다른 빌드가 진행 중이어서 대기합니다 (${owner})`);
+          notified = true;
+        }
+      }
+      sleepSync(LOCK_POLL_MS);
+    }
+  }
+
+  try {
+    return fn();
+  } finally {
+    const current = readLockInfo(lockPath);
+    if (current?.info?.token === token) {
+      try {
+        fs.unlinkSync(lockPath);
+      } catch (error) {
+        if (error.code !== 'ENOENT') throw error;
+      }
+    }
+  }
+}
 
 function readLog(fd, position, size) {
   const buffer = Buffer.alloc(size);
@@ -45,13 +146,15 @@ function runLogged(label, command, args, options = {}) {
 }
 
 function buildFrontend(root = ROOT) {
-  const env = { ...process.env };
-  const nodeOptions = env.NODE_OPTIONS || '';
-  const legacyProvider = '--openssl-legacy-provider';
-  if (!nodeOptions.split(/\s+/).includes(legacyProvider)) {
-    env.NODE_OPTIONS = `${nodeOptions} ${legacyProvider}`.trim();
-  }
-  return runLogged('frontend-build', 'npm', ['run', 'build'], { cwd: path.join(root, 'frontend'), env });
+  return withFileLock('frontend-build', () => {
+    const env = { ...process.env };
+    const nodeOptions = env.NODE_OPTIONS || '';
+    const legacyProvider = '--openssl-legacy-provider';
+    if (!nodeOptions.split(/\s+/).includes(legacyProvider)) {
+      env.NODE_OPTIONS = `${nodeOptions} ${legacyProvider}`.trim();
+    }
+    return runLogged('frontend-build', 'npm', ['run', 'build'], { cwd: path.join(root, 'frontend'), env });
+  });
 }
 
 if (require.main === module) {

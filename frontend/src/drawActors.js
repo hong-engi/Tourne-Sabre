@@ -25,6 +25,74 @@ const {paintBellGauge,drawSkinBody,paintSkinTrail}=require('./skinTraitFx');
 const {modifiers,AUGMENT_VALS,SPELLS,prismBoomerangColors}=require('./gameRules');
 const {CROSS_SCAR_SWING}=require('./skillBook');
 
+const readyMarkStates=new Map();
+const RED_PIXEL_CIRCLE=[
+  [0,1,1,1,0],
+  [1,2,2,2,1],
+  [1,2,3,2,1],
+  [1,2,2,2,1],
+  [0,1,1,1,0],
+];
+const RED_PIXEL_PALETTE=['','#be123c','#ff3b5c','#ffd6de'];
+function drawSonicBlastMark(ctx){
+  const px=2,half=(RED_PIXEL_CIRCLE.length*px)/2;
+  ctx.fillStyle='#24060d';
+  ctx.fillRect(-half-1,-half+px,RED_PIXEL_CIRCLE.length*px+2,RED_PIXEL_CIRCLE.length*px-px*2+2);
+  ctx.fillRect(-half+px,-half-1,RED_PIXEL_CIRCLE.length*px-px*2+2,RED_PIXEL_CIRCLE.length*px+2);
+  for(let y=0;y<RED_PIXEL_CIRCLE.length;y++){
+    for(let x=0;x<RED_PIXEL_CIRCLE[y].length;x++){
+      const c=RED_PIXEL_CIRCLE[y][x];
+      if(!c)continue;
+      ctx.fillStyle=RED_PIXEL_PALETTE[c];
+      ctx.fillRect(Math.round(-half+x*px),Math.round(-half+y*px),px,px);
+    }
+  }
+}
+// Ordered slot definitions for independent, stackable orbiting augment ready marks.
+const READY_MARK_DEFS=[
+  {id:'sonicBlast',draw:drawSonicBlastMark},
+];
+function drawReadyMarks(ctx,p,time,reduced){
+  const marks=p.readyMarks;
+  if(!marks)return;
+  let state=readyMarkStates.get(p.id);
+  if(!state){state={};readyMarkStates.set(p.id,state);}
+  const visible=[];
+  for(const def of READY_MARK_DEFS){
+    const has=Object.prototype.hasOwnProperty.call(marks,def.id);
+    if(!has){delete state[def.id];continue;}
+    const ready=!!marks[def.id];
+    let entry=state[def.id];
+    if(!entry){entry={ready,at:ready?-1e9:time};state[def.id]=entry;}
+    else if(entry.ready!==ready){entry.ready=ready;entry.at=time;}
+    const age=time-entry.at;
+    if(ready){
+      const t=reduced?1:Math.min(1,age/220);
+      const ease=1-Math.pow(1-t,3);
+      visible.push({def,alpha:ease,scale:.65+.35*ease,radiusFrac:ease});
+    }else if(!reduced&&age<140){
+      const k=age/140;
+      visible.push({def,alpha:1-k,scale:1+.25*k,radiusFrac:1});
+    }
+  }
+  if(!visible.length)return;
+  const orbitR=(p.r||25)+12;
+  const baseAngle=reduced?-Math.PI/2:time/450;
+  for(let i=0;i<visible.length;i++){
+    const {def,alpha,scale,radiusFrac}=visible[i];
+    const angle=baseAngle+(i*TAU)/visible.length;
+    const r=orbitR*radiusFrac;
+    const x=Math.round(Math.cos(angle)*r);
+    const y=Math.round(Math.sin(angle)*r);
+    ctx.save();
+    ctx.globalAlpha*=alpha;
+    ctx.translate(x,y);
+    if(scale!==1)ctx.scale(scale,scale);
+    def.draw(ctx,time,reduced);
+    ctx.restore();
+  }
+}
+
 // 시간 왜곡: the slowing field around a low-health owner.
 function drawChronoField(ctx,p,x,y,time,reduced){
   if(!p||!(p.hp>0)||p.hp>(p.hpmax||100)*AUGMENT_VALS.chrono.hpBelow||!modifiers(p.augments).chrono)return;
@@ -112,7 +180,7 @@ function trailed(ctx,key,angle,radius,w,h,time,reduced,style,paint,paintCurrent=
   }
   ctx.save();ctx.rotate(-angle);paintCurrent(ctx,w,h,radius);ctx.restore();
 }
-const SKINNED_CUT_LOOKS=new Set(['iaido','iaidoTrail','crossScar','scarEcho','wallNet','needleRain','needleFlight']);
+const SKINNED_CUT_LOOKS=new Set(['iaido','iaidoTrail','crossScar','scarEcho','twinCross','wallNet','needleRain','needleFlight']);
 const SWORDSAINT_SABRE_ROWS=[0,16,40,64];
 const SWORDSAINT_RIBBON_MS=235;
 const swordSaintRibbonLayers=[
@@ -210,7 +278,8 @@ function paintIgniteEmbers(ctx,w,h,radius,time,seed,skinIgnite){
 function currentSabre(p,paint,highlight=false,time=0,reduced=false,seed=0,skinIgnite){
   const ignite=!highlight&&!!p.combatState?.ignite;
   const orbitStacks=!highlight?Math.min(3,Math.max(0,p.orbitChargeStacks||0)):0;
-  const color=highlight?'#9cecff':p.combatState?.bloodFuel?BLOOD_NEON:ignite?(skinIgnite?.glow||IGNITE_NEON):p.combatState?.aoeStore?AOE_NEON:null;
+  const casinoBlade=(p.combatState?.casinoRule==='gold'||p.combatState?.casinoRule==='jackpot777')?'#fff04a':p.combatState?.casinoRule==='blackjack'?'#2ef2c9':null;
+  const color=highlight?'#9cecff':p.combatState?.bloodFuel?BLOOD_NEON:ignite?(skinIgnite?.glow||IGNITE_NEON):casinoBlade|| (p.combatState?.aoeStore?AOE_NEON:null);
   if(!color&&!orbitStacks)return paint;
   return (ctx,w,h,radius)=>{
     if(orbitStacks>0){
@@ -258,7 +327,7 @@ function drawPlayerBladeBounds(ctx,player,x,y){
   ctx.save();
   ctx.strokeStyle='#a3f4ff';ctx.lineWidth=1.5;
   const main=player.iaidoLift?(player.blades||[]).find(b=>b.blade==='main')||player:player;
-  if(!player.combatState?.mainHidden)draw(main,mainWeaponType(player.combatState?.rps,player.combatState?.glassCrack!=null));
+  if(!player.combatState?.mainHidden)draw(main,mainWeaponType(player.combatState?.rps,player.combatState?.glassCrack!=null,!!player.combatState?.discoBall));
   for(const pose of player.blades||[]){
     if(pose.blade==='main'||pose.visualOnly)continue;
     const type=playerWeaponType(pose.blade,pose,player.r,own);
@@ -279,6 +348,34 @@ function paintGreatsword(ctx,w,h,radius){
   if(!paintProcessedEffect(ctx,'rpsGreatsword',0,-radius,width,0,{height})){
     sprite(ctx,'rpsWeapon',-h/2,-radius-h/2,h,h,1,effectArt.rpsWeapon.frames);
   }
+}
+function paintDiscoBall(frame=0,time=0,reduced=false){
+  return (ctx,w,h,radius)=>{
+    const key='discoBallWeapon',image=sprites[key],spec=effectArt[key];
+    const {width,height}=playerWeaponFrame('discoBall',w,h);
+    const r=Math.min(width,height)*0.44;
+    if(!reduced){
+      const hue=(time*0.06)%360,hue2=(hue+140)%360;
+      ctx.save();
+      const glow=ctx.createRadialGradient(0,-radius,r*0.3,0,-radius,r*1.65);
+      glow.addColorStop(0,`hsla(${hue},78%,76%,0.32)`);
+      glow.addColorStop(0.55,`hsla(${hue2},72%,65%,0.16)`);
+      glow.addColorStop(1,`hsla(${hue},70%,60%,0)`);
+      ctx.fillStyle=glow;
+      ctx.beginPath();ctx.arc(0,-radius,r*1.65,0,TAU);ctx.fill();
+      ctx.restore();
+    }
+    if(image?.complete&&image.naturalWidth&&spec){
+      sprite(ctx,key,-width/2,-radius-height/2,width,height,frame,spec.frames);
+    }else{
+      ctx.save();
+      ctx.fillStyle='#cbd5e1';ctx.strokeStyle='#1e293b';ctx.lineWidth=2;
+      ctx.beginPath();ctx.arc(0,-radius,r,0,Math.PI*2);ctx.fill();ctx.stroke();
+      ctx.fillStyle='#f472b6';ctx.fillRect(-r*0.4,-radius-r*0.3,r*0.3,r*0.3);
+      ctx.fillStyle='#38bdf8';ctx.fillRect(r*0.1,-radius+r*0.1,r*0.3,r*0.3);
+      ctx.restore();
+    }
+  };
 }
 const playerWeaponPainters={
   sabre:paintSabre,
@@ -348,7 +445,7 @@ function blade(ctx,p,time,reduced,paintOverride,currentOverride,own=false,zones)
     return;
   }
   const glassCrack=p.combatState?.glassCrack;
-  const type=mainWeaponType(p.combatState?.rps,glassCrack!=null);
+  const type=mainWeaponType(p.combatState?.rps,glassCrack!=null,!!p.combatState?.discoBall);
   const lift=own&&p.iaidoLift;
   const saintRibbon=own&&p.skills&&drawState.activeSkinId===SWORDSAINT_SKIN&&type==='sabre'&&!reduced&&!lift;
   const drawn=p.fixedFacing?p:smoothBladePose(p.id,p,type,time);
@@ -367,7 +464,8 @@ function blade(ctx,p,time,reduced,paintOverride,currentOverride,own=false,zones)
   if(saintRibbon)drawSwordSaintRibbon(ctx,p.id,p.pos,{...drawn,sw_angle:angle,sw_h:height},radius,time);
   else if(own)swordSaintRibbons.delete(p.id);
   if(p.combatState?.rainbow){const hue=Math.round(((time/8)%360)/15)*15%360;ctx.save();ctx.filter=`hue-rotate(${hue}deg) saturate(2.2) brightness(1.2)`;}
-  const paint=paintOverride||(type==='glassSword'?(glassSwordPainters[glassCrack]||paintSabre):playerWeaponPainters[type]);
+  const discoFrame=type==='discoBall'&&!reduced&&effectArt.discoBallWeapon?Math.floor(time/120)%effectArt.discoBallWeapon.frames:0;
+  const paint=paintOverride||(type==='discoBall'?paintDiscoBall(discoFrame,time,reduced):type==='glassSword'?(glassSwordPainters[glassCrack]||paintSabre):playerWeaponPainters[type]);
   const highlight=p.tutorialPhase==='intro'&&!!p.tutorialConfirm;
   const skinIgnite=own&&type==='sabre'?activeSwordEffects().ignite:undefined;
   const paintCurrent=currentOverride||currentSabre(p,paint,highlight,time,reduced,0,skinIgnite);
@@ -384,10 +482,50 @@ function blade(ctx,p,time,reduced,paintOverride,currentOverride,own=false,zones)
     ctx.restore();
   }
   if(p.combatState?.tipGlow)paintTip(ctx,angle,radius,drawn.sw_w,height,reduced,paint,type);
+  if(p.combatState?.laserPointer&&!lift)paintLaserPointer(ctx,angle,radius,drawn.sw_w,height,type,time,reduced);
   if(own&&type==='sabre'&&!lift&&p.skinTrait?.skin===SWORDSAINT_SKIN)paintBellGauge(ctx,p,angle,radius,drawn.sw_w,height,reduced,paint,type,time);
   const springStacks=p.combatState?.springStacks||0,springActive=p.combatState?.springActive||0;
   if((springStacks>0||springActive>0)&&!lift)paintMainspringHilt(ctx,p.id,angle,radius,drawn.sw_w,height,type,springStacks,springActive,time,reduced);
   else if(springActive<=0)springUnwinds.delete(p.id);
+  paintReverseSpark(ctx,p,angle,radius,drawn.sw_w,height,type,time,reduced||!!lift);
+}
+const reverseSparks=new Map();
+const REVERSE_SPARK_MS=300;
+// 역회전 베기 시작 직후 검 끝에서 튀는 픽셀 정사각형 불티.
+function paintReverseSpark(ctx,p,angle,radius,w,h,type,time,reduced){
+  const whirl=!!p.combatState?.whirl;
+  let state=reverseSparks.get(p.id);
+  if(whirl&&(!state||!state.active)){
+    state={t:time,active:true,angle,radius,w,h,type,dir:p.skills?.direction??1};
+    reverseSparks.set(p.id,state);
+  }else if(!whirl&&state){
+    state.active=false;
+    if(time-state.t>=REVERSE_SPARK_MS)reverseSparks.delete(p.id);
+  }
+  if(reduced||!state)return;
+  const elapsed=time-state.t;
+  if(elapsed<0||elapsed>=REVERSE_SPARK_MS)return;
+  const k=elapsed/REVERSE_SPARK_MS;
+  const side=state.dir>=0?1:-1;
+  const {tip}=playerWeaponFrame(state.type,state.w,state.h);
+  const sparks=[
+    {x:16,y:-26,s:9,col:'#ff6a1a'},
+    {x:30,y:-8,s:8,col:'#ff3b14'},
+    {x:22,y:18,s:9,col:'#ffb020'},
+    {x:6,y:-36,s:7,col:'#fff4cc'},
+    {x:-12,y:-20,s:8,col:'#ff6a1a'},
+  ];
+  ctx.save();
+  ctx.rotate(-state.angle);
+  ctx.translate(0,tip-state.radius);
+  ctx.globalAlpha=1-k;
+  for(const sp of sparks){
+    const px=Math.round(side*sp.x*(.35+k*1.15));
+    const py=Math.round(sp.y*(.35+k*1.15));
+    ctx.fillStyle=sp.col;
+    ctx.fillRect(px-sp.s/2,py-sp.s/2,sp.s,sp.s);
+  }
+  ctx.restore();
 }
 const springUnwinds=new Map();
 function paintMainspringHilt(ctx,pid,angle,radius,w,h,type,stacks,active,time,reduced){
@@ -451,6 +589,120 @@ function paintTip(ctx,angle,radius,w,h,reduced,paint=paintSabre,type='sabre'){
   ctx.filter='sepia(1) saturate(4) hue-rotate(145deg) brightness(1.4)';
   if(glow){ctx.shadowColor='#32caff';ctx.shadowBlur=glow;}
   paint(ctx,w,h,radius);
+  ctx.restore();
+}
+function laserHash(n){
+  const x=Math.sin(n*127.1+311.7)*43758.5453;
+  return x-Math.floor(x);
+}
+function laserNoise(t){
+  const i=Math.floor(t),f=t-i,u=f*f*(3-2*f);
+  return laserHash(i)*(1-u)+laserHash(i+1)*u;
+}
+function paintLaserPointer(ctx,angle,radius,w,h,type,time,reduced){
+  const {len,width}=AUGMENT_VALS.laserPointer;
+  const {tip}=playerWeaponFrame(type,w,h);
+  const tipY=tip-radius,endY=tipY-len;
+  let scale=1,alpha=1,crackle=0,sparkSeed=0;
+  if(!reduced){
+    // Non-periodic multi-scale noise: organic thinning/swelling + irregular crackling dips/spikes.
+    const drift=laserNoise(time/185)*.62+laserNoise(time/67+19.3)*.38;
+    const b=Math.floor(time/46),r=laserHash(b+7.1);
+    const fine=laserHash(Math.floor(time/23)+41.7);
+    scale=.45+drift*.72;
+    if(r>.9){
+      // Brief voltage dropout: beam thins sharply and flickers.
+      scale=.22+fine*.18;
+      alpha=.55+fine*.35;
+      crackle=.75;
+    }else if(r>.72){
+      // Irregular crackle surge: jittery width + electric arc sparks.
+      scale*=.85+fine*.42;
+      crackle=.45+fine*.55;
+    }
+    sparkSeed=b;
+  }
+  ctx.save();
+  ctx.rotate(-angle);
+  ctx.globalCompositeOperation='lighter';
+  ctx.lineCap='round';
+  const outerGrad=ctx.createLinearGradient(0,tipY,0,endY);
+  outerGrad.addColorStop(0,`rgba(255,48,92,${.36*alpha})`);
+  outerGrad.addColorStop(.15,`rgba(255,56,104,${.24*alpha})`);
+  outerGrad.addColorStop(.86,`rgba(255,48,92,${.14*alpha})`);
+  outerGrad.addColorStop(1,'rgba(255,48,92,0)');
+  ctx.strokeStyle=outerGrad;
+  ctx.lineWidth=Math.max(3,width*.72*scale);
+  ctx.beginPath();ctx.moveTo(0,tipY);ctx.lineTo(0,endY);ctx.stroke();
+  const bodyGrad=ctx.createLinearGradient(0,tipY,0,endY);
+  bodyGrad.addColorStop(0,`rgba(255,88,128,${.94*alpha})`);
+  bodyGrad.addColorStop(.88,`rgba(255,68,110,${.82*alpha})`);
+  bodyGrad.addColorStop(1,'rgba(255,68,110,0)');
+  ctx.strokeStyle=bodyGrad;
+  ctx.lineWidth=Math.max(1.5,width*.28*scale);
+  ctx.beginPath();ctx.moveTo(0,tipY);ctx.lineTo(0,endY);ctx.stroke();
+  const coreGrad=ctx.createLinearGradient(0,tipY,0,endY);
+  coreGrad.addColorStop(0,`rgba(255,252,253,${.98*alpha})`);
+  coreGrad.addColorStop(.9,`rgba(255,232,238,${.9*alpha})`);
+  coreGrad.addColorStop(1,'rgba(255,232,238,0)');
+  ctx.strokeStyle=coreGrad;
+  ctx.lineWidth=Math.max(1.2,width*.11*Math.max(.55,scale));
+  ctx.beginPath();ctx.moveTo(0,tipY);ctx.lineTo(0,endY);ctx.stroke();
+  if(!reduced){
+    ctx.lineWidth=Math.max(1.2,width*.085*Math.max(.6,scale));
+    for(let i=0;i<3;i++){
+      const spd=1.15+laserHash(i*13+3)*.45;
+      const d=(time*spd+laserHash(i*29+5)*len)%len;
+      const seg=Math.min(28+laserHash(sparkSeed+i*11)*26,len-d);
+      const a=Math.sin((d/len)*Math.PI)*.72*alpha;
+      if(a>.04&&seg>4){
+        ctx.strokeStyle=`rgba(255,255,255,${a})`;
+        ctx.beginPath();ctx.moveTo(0,tipY-d);ctx.lineTo(0,tipY-d-seg);ctx.stroke();
+      }
+    }
+    if(crackle>0){
+      // Jagged micro-crackle arcs snapping along random stretches of the beam.
+      const arcs=crackle>.7?3:2;
+      for(let k=0;k<arcs;k++){
+        const start=14+laserHash(sparkSeed*7+k*17)*(len*.55);
+        const span=38+laserHash(sparkSeed*11+k*23)*72;
+        const knots=5;
+        ctx.strokeStyle=`rgba(255,220,235,${.55+crackle*.38})`;
+        ctx.lineWidth=1.1+crackle*.9;
+        ctx.beginPath();
+        ctx.moveTo(0,tipY-start);
+        for(let j=1;j<knots;j++){
+          const jy=tipY-start-span*(j/knots);
+          const jx=(laserHash(sparkSeed*31+k*43+j*13)-.5)*(6+crackle*9);
+          ctx.lineTo(jx,jy);
+        }
+        ctx.lineTo(0,tipY-start-span);
+        ctx.stroke();
+      }
+      // Small emitter crackle sparks flicking out from the blade tip.
+      for(let s=0;s<3;s++){
+        const sa=-Math.PI/2+(laserHash(sparkSeed*19+s*37)-.5)*2.1;
+        const sr=7+laserHash(sparkSeed*23+s*41)*(10+crackle*8);
+        ctx.strokeStyle=`rgba(255,230,240,${.6+crackle*.35})`;
+        ctx.lineWidth=1.2;
+        ctx.beginPath();
+        ctx.moveTo(0,tipY);
+        ctx.lineTo(Math.cos(sa)*sr,tipY+Math.sin(sa)*sr);
+        ctx.stroke();
+      }
+    }
+  }
+  const flareR=Math.max(5,(9.5+crackle*3.5)*Math.max(.55,scale));
+  const flareGrad=ctx.createRadialGradient(0,tipY,0,0,tipY,flareR);
+  flareGrad.addColorStop(0,`rgba(255,255,255,${.98*alpha})`);
+  flareGrad.addColorStop(.35,`rgba(255,120,150,${.72*alpha})`);
+  flareGrad.addColorStop(1,'rgba(255,48,92,0)');
+  ctx.fillStyle=flareGrad;
+  ctx.beginPath();ctx.arc(0,tipY,flareR,0,TAU);ctx.fill();
+  const wing=(8.5+crackle*5)*Math.max(.5,scale);
+  ctx.strokeStyle=`rgba(255,240,245,${.88*alpha})`;
+  ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(-wing,tipY);ctx.lineTo(wing,tipY);ctx.stroke();
   ctx.restore();
 }
 const EXTRA_BLADE_ENTER_MS=100;
@@ -884,6 +1136,12 @@ function paintActorProtection(ctx,p,own,time,reduced,{invuln,shieldEnd,shieldNow
     ctx.strokeStyle='#60a5facc';ctx.lineWidth=2;
     for(let i=0;i<3;i++){ctx.beginPath();ctx.arc(0,0,p.r+16,a+i*TAU/3,a+i*TAU/3+0.7);ctx.stroke();}
   }
+  if(own&&p.combatState?.galeResonance){
+    const a=reduced?0:time/220;
+    circle(ctx,0,0,p.r+14,'#22d3ee1f','#67e8f999',1.5);
+    ctx.strokeStyle='#a5f3fcee';ctx.lineWidth=2.5;
+    for(let i=0;i<3;i++){ctx.beginPath();ctx.arc(0,0,p.r+19,a+i*TAU/3,a+i*TAU/3+0.85);ctx.stroke();}
+  }
   if(shieldNow>0)drawShieldBubble(ctx,p.r+13,time,reduced,{left:shieldEnd===undefined?Infinity:shieldEnd-time});
   if(own){
     skillZoneFx.isolated(ctx,pixels=>{
@@ -932,7 +1190,6 @@ function actor(ctx, p, own, x, y, time, reduced, {debuffs=p.debuffs, debuffNow, 
   const height = p.r * 2 + 12;
   const width = own ? height * .75 : height * .8125;
   const variantFrame=variantEnemy?drawVariantBack(ctx,variantEnemy,time,reduced):null;
-  ctx.fillStyle = '#07101899'; ctx.fillRect(-width / 2 + 3, height / 2 - 3, width - 6, 9);
   const flashed = !reduced && ((hurtAge !== null && hurtAge < 50) || drawState.effects.some(fx => ['impact','kill'].includes(fx.type) && time-fx.born<150 && (fx.targetId===p.id || Math.hypot(fx.x-p.pos.x,fx.y-p.pos.y)<p.r)));
   const statusTime=debuffNow??sNow;
   const bossBuff=own?(p.bossBuffUntil||0)>sNow:!!p.bossBuff;
@@ -950,7 +1207,8 @@ function actor(ctx, p, own, x, y, time, reduced, {debuffs=p.debuffs, debuffNow, 
   else if(VARIANT_FILTER[variantEnemy?.variant])ctx.filter=VARIANT_FILTER[variantEnemy.variant];
   else if(own&&knightArmorTint(drawState.activeArmorId))ctx.filter=knightArmorTint(drawState.activeArmorId);
   // One body glow at a time, most urgent state first.
-  const tone=stealthed?'stealth':ghost?'ghost':poisoned?'poison':burning?'burn':own&&p.combatState?.bloodFuel?'bloodFuel':bossBuff?'bossBuff':null;
+  const casinoTone=own&&(p.combatState?.casinoRule==='gold'||p.combatState?.casinoRule==='jackpot777')?'casinoGold':own&&p.combatState?.casinoRule==='allIn'?'casinoAllIn':own&&p.combatState?.casinoRule==='bust'?'casinoBust':null;
+  const tone=stealthed?'stealth':ghost?'ghost':poisoned?'poison':burning?'burn':own&&p.combatState?.bloodFuel?'bloodFuel':casinoTone||(bossBuff?'bossBuff':null);
   ctx.save();
   if(own&&!reduced&&p.combatState?.whirl&&p.augments?.includes('merryGoRound')){
     ctx.rotate(-(p.sw_angle-(p.skills?.reverseFrom??p.sw_angle)));
@@ -978,6 +1236,7 @@ function actor(ctx, p, own, x, y, time, reduced, {debuffs=p.debuffs, debuffNow, 
   const shieldNow=shieldEnd===undefined||shieldEnd>time?p.shield||0:0;
   drawActorProtection(ctx,p,own,time,reduced,{invulnLeft,shieldEnd,shieldNow});
   if(own&&!stealthed&&p.skinTrait)drawSkinBody(ctx,p,-height/2+4,time,reduced);
+  if(own&&!stealthed&&!p.lobby&&p.readyMarks)drawReadyMarks(ctx,p,time,reduced);
   // Ignite's glow and rising embers are scoped to each current blade; trails stay sharp.
   if(own&&!stealthed){dashArc(ctx,p);extraBlades(ctx,p,time,reduced);}
   if(stealthed){
@@ -1048,19 +1307,38 @@ function actor(ctx, p, own, x, y, time, reduced, {debuffs=p.debuffs, debuffNow, 
   ctx.restore();
 }
 const PRISM_BOOMERANG_COLORS=['#ff5a4a','#ff9a3a','#ffe14a','#7fe3ff','#5b78ff','#c46bff'];
-// 프리즘 부메랑: on the way back the boomerang carries a two-colour halo.
-function paintPrismBoomerang(ctx,c,time,reduced){
-  const pair=prismBoomerangColors(c.turn),r=Math.max(20,(c.sw_h||60)*.95),spin=reduced?0:time/140;
-  ctx.save();
-  ctx.lineCap='round';
-  for(let i=0;i<2;i++){
-    const a=spin+i*Math.PI;
-    ctx.globalAlpha=.55;ctx.strokeStyle=PRISM_BOOMERANG_COLORS[pair[i]];ctx.lineWidth=7;
-    ctx.beginPath();ctx.arc(0,0,r,a,a+Math.PI*.8);ctx.stroke();
-    ctx.globalAlpha=.9;ctx.strokeStyle='#ffffff';ctx.lineWidth=1.5;
-    ctx.beginPath();ctx.arc(0,0,r,a+.15,a+Math.PI*.65);ctx.stroke();
-  }
-  ctx.restore();
+// 프리즘 부메랑: tints the boomerang blade itself in its two chosen prism colors.
+function paintPrismBoomerangBlade(base,pair,returning){
+  const c0=PRISM_BOOMERANG_COLORS[pair[0]]||'#ff5a4a';
+  const c1=PRISM_BOOMERANG_COLORS[pair[1]]||'#7fe3ff';
+  return (ctx,w,h,radius)=>{
+    base(ctx,w,h,radius);
+    ctx.save();
+    const top=-radius-h*.5,bot=-radius+h*.5,hw=Math.max(4,w*.56);
+    const grad=ctx.createLinearGradient(0,bot,0,top);
+    grad.addColorStop(0,c0);
+    grad.addColorStop(0.45,c0);
+    grad.addColorStop(0.55,c1);
+    grad.addColorStop(1,c1);
+    ctx.beginPath();
+    ctx.moveTo(0,top-2);
+    ctx.lineTo(hw,top+h*.22);
+    ctx.lineTo(hw*.82,bot);
+    ctx.lineTo(-hw*.82,bot);
+    ctx.lineTo(-hw,top+h*.22);
+    ctx.closePath();
+    ctx.globalAlpha=returning?.72:.56;
+    ctx.fillStyle=grad;
+    ctx.shadowColor=c1;
+    ctx.shadowBlur=returning?12:7;
+    ctx.fill();
+    ctx.globalCompositeOperation='lighter';
+    ctx.globalAlpha=returning?.6:.42;
+    ctx.strokeStyle=grad;
+    ctx.lineWidth=2;
+    ctx.stroke();
+    ctx.restore();
+  };
 }
 const WILD_BOOMERANG_FILTER={gold:'sepia(1) saturate(6) hue-rotate(-12deg) brightness(1.5)',giant:'hue-rotate(185deg) saturate(3.2) brightness(1.15)',dud:'grayscale(1) brightness(.6) contrast(.9)'};
 const WILD_BOOMERANG_MARK={
@@ -1193,7 +1471,6 @@ function drawDetachedBlades(ctx,me,origin,size,time,reduced){
       }
     }
     if(c.blade==='boomerang'&&c.phase==='back'){
-      if((me.augments||[]).includes('prismBoomerang'))paintPrismBoomerang(ctx,c,time,reduced);
       if((me.augments||[]).includes('boomerangMagnet'))paintProcessedEffect(ctx,'art664',0,0,180,time,{reduced});
     }
     const type=playerWeaponType(c.blade,c,me.r,augments);
@@ -1202,7 +1479,9 @@ function drawDetachedBlades(ctx,me,origin,size,time,reduced){
     if(saintRibbon)drawSwordSaintRibbon(ctx,key,c,c,radius,time);
     else swordSaintRibbons.delete(key);
     const basePaint=playerWeaponPainters[type]||paintSabre;
-    const paint=c.wild&&WILD_BOOMERANG_MARK[c.wild]?paintWildBoomerang(basePaint,c.wild):basePaint;
+    const prismActive=c.blade==='boomerang'&&(me.augments||[]).includes('prismBoomerang');
+    const tintedPaint=prismActive?paintPrismBoomerangBlade(basePaint,prismBoomerangColors(c.turn),c.phase==='back'):basePaint;
+    const paint=c.wild&&WILD_BOOMERANG_MARK[c.wild]?paintWildBoomerang(tintedPaint,c.wild):tintedPaint;
     if(c.wild&&WILD_BOOMERANG_FILTER[c.wild])ctx.filter=WILD_BOOMERANG_FILTER[c.wild];
     if(me.skills?.returnCatchAt && time - me.skills.returnCatchAt < 300){
       paintProcessedEffect(ctx,'art665',0,0,72,time-me.skills.returnCatchAt,{reduced});

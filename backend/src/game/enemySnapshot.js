@@ -18,7 +18,7 @@ const SERVER_ONLY=new Set(['fieldEventId','stuckAt','detourUntil','detourDir','d
   'sutureDamage','sutureHits','featherSecondWarnAt','featherIndices','secondNoteAngle','turretWarnAt','enragePattern',
   'forgeAct','forgeCd','forgeLast','beamHazard','beamSecond','beamLocked','lockLeft','chargeLeft','chargeSecond','chargeV','chargeStep','chargeHazard','chargePrevX','chargePrevY','trailLeft','ventHazards','purgeSweep','shotAngle',
   'scrapWindupAt','isSplit','shotPlans','bankHitId','bankAngle','bankObsId','bankObsAt','splitStreak',
-  'bellBeats','houndAccelTime','sabreBlades','pulseUntil','variantChain','_blitzCleared','ringWaveId','goldenFeverChild']);
+  'bellBeats','houndAccelTime','sabreBlades','pulseUntil','variantChain','_blitzCleared','ringWaveId','goldenFeverChild','painEcho']);
 // Two decimals are plenty on screen and halve the size of every float.
 const wire=v=>typeof v==='number'&&!Number.isInteger(v)?Math.round(v*100)/100:v;
 const wireMotion=new WeakMap();
@@ -40,7 +40,7 @@ const zoneLook=z=>{
   return z.look;
 };
 function install(EnemyArena, ctx) {
-  const {BOMB_FUSE_MS,ELEMENTAL_VARIANTS,MITE_HOP_MS,SPLITTER_HOP_MS,bomberRadius,spinnerBlade,spitterCharged}=ctx;
+  const {BOMB_FUSE_MS,ELEMENTAL_VARIANTS,MITE_HOP_MS,SPLITTER_HOP_MS,STALKER_MAX_EXTRA,bomberRadius,spinnerBlade,spitterCharged}=ctx;
   Object.assign(EnemyArena.prototype, {
     snapshot(now=this.lastTime??0) {return this.enemies.map(e => {
       const row={};
@@ -48,6 +48,7 @@ function install(EnemyArena, ctx) {
       for (const k in e) if (!SERVER_ONLY.has(k)&&e[k]!==false&&e[k]!=null) row[k]=wire(e[k]);
       if(!(e.spawnUntil>now)){delete row.spawnAt;delete row.spawnUntil;}
       if (e.type==='spitter'&&spitterCharged(e)) row.charged=true;
+      if (e.type==='stalker'&&e.ramp>0) row.rampRatio=wire(Math.min(1,e.ramp/STALKER_MAX_EXTRA));
       if (e.variant==='shield'||e.secondVariant==='shield') row.shieldAngle=wire(e.shieldAngle??e.facing??0);
       // The charger's endpoint draws the windup arrow and the lane during the dash.
       if (e.phase!=='windup'&&e.phase!=='charge') {delete row.chargeEndX;delete row.chargeEndY;}
@@ -61,6 +62,7 @@ function install(EnemyArena, ctx) {
         if(e.seal.born!=null)row.sealAt=e.seal.born;
       }
       if(e.chargeUntil>now)row.electrifiedUntil=e.chargeUntil;
+      if(e.ledgerUntil>now){row.ledgerUntil=e.ledgerUntil;if(e.ledgerCd>now)row.ledgerCd=e.ledgerCd;}
       if(e.bodyActionAt!=null&&now-e.bodyActionAt>550)delete row.bodyActionAt;
       if(!(e.bodyWindupUntil>now))delete row.bodyWindupUntil;
       if(!(e.execMarkUntil>now))delete row.execMarkUntil;
@@ -150,7 +152,7 @@ function install(EnemyArena, ctx) {
       active('burn',e.burnUntil,e.tamedBurnUntil);
       active('overheat',e.overheated?e.burnUntil:0);
       active('bleed',e.bleedUntil);
-      active('vulnerable',e.exposeUntil,e.exposedUntil,e.vulnerableUntil,e.dominatedUntil,e.clashUntil,e.superconductUntil,e.vacuumUntil,e.sweptUntil,e.hookedUntil,e.absZeroUntil,e.riposteMarkUntil,e.execMarkUntil,e.b35vulnUntil,e.b35sancUntil);
+      active('vulnerable',e.exposeUntil,e.exposedUntil,e.vulnerableUntil,e.dominatedUntil,e.clashUntil,e.superconductUntil,e.vacuumUntil,e.sweptUntil,e.hookedUntil,e.absZeroUntil,e.riposteMarkUntil,e.execMarkUntil,e.b35vulnUntil,e.b35sancUntil,e.galeResVulnUntil);
       active('shock',e.shockUntil);
       active('shrink',e.shrinkUntil,e.anomalyShrinkUntil);
       active('silence',e.silenceCd);
@@ -167,6 +169,16 @@ function install(EnemyArena, ctx) {
       if(e.embedded?.length){
         const embedded=e.embedded.filter(t=>t>now).length;
         if(embedded)row.embedded=embedded;
+      }
+      if(e.painEcho&&(e.painEcho.echoes.length||now<(e.painEcho.plungeAt||0)+260)){
+        row.painEcho={
+          total:e.painEcho.total,
+          done:e.painEcho.done,
+          nextAt:e.painEcho.echoes.length?e.painEcho.echoes[0].at:0,
+          born:e.painEcho.born,
+          plungeIdx:e.painEcho.plungeIdx,
+          plungeAt:e.painEcho.plungeAt,
+        };
       }
       const staggerStarts=[];
       if(e.guardBrokenUntil>now&&Number.isFinite(e.guardBrokenAt))staggerStarts.push(e.guardBrokenAt);
@@ -228,24 +240,24 @@ function install(EnemyArena, ctx) {
         :null;
       const variantCores=(this.variantCores||[]).filter(c=>now<c.until).map(c=>({id:c.id,x:wire(c.x),y:wire(c.y),kind:c.kind,axis:c.axis,remainMs:Math.max(0,Math.round(c.until-now))}));
       return {enemies:this.snapshot(now),
-        projectiles:this.projectiles.map(({id,owner,x,y,vx,vy,r,kind,sourceType,sourceId,slow,sizeScale,red,swattable,spinAngle,spinMs,turnStart,turnAim,turnMs,vfx,aug,scar,carveAt,returnStart})=>({id,owner,...(vfx?{vfx}:{}),...(aug==='recycleShot'?{art:aug}:{}),x:wire(x),y:wire(y),vx:wire(vx*(slow||1)),vy:wire(vy*(slow||1)),r,spinAngle,...(spinMs?{spinMs:Math.round(spinMs)}:{}),...(turnStart!=null?{turnAim:Math.round(turnAim*1000)/1000,turnT:Math.round(now-turnStart),turnMs}:{}),...(kind==='clockhand'&&scar&&now>=carveAt?{carveT:Math.round(now-carveAt),carveMs:Math.round(returnStart!=null?returnStart-carveAt:scar.arc*spinMs)}:{}),...(sizeScale?{sizeScale}:{}),...(red?{red:true}:{}),...(owner==='enemy'&&swattable?{swattable:true}:{}),
+        projectiles:this.projectiles.map(({id,owner,x,y,vx,vy,r,kind,sourceType,sourceId,slow,sizeScale,red,swattable,spinAngle,spinMs,turnStart,turnAim,turnMs,vfx,aug,spinDownAt,stopAt})=>({id,owner,...(vfx?{vfx}:{}),...(aug==='recycleShot'?{art:aug}:{}),x:wire(x),y:wire(y),vx:wire(vx*(slow||1)),vy:wire(vy*(slow||1)),r,spinAngle,...(spinMs?{spinMs:Math.round(spinMs)}:{}),...(turnStart!=null?{turnAim:Math.round(turnAim*1000)/1000,turnT:Math.round(now-turnStart),turnMs}:{}),...(kind==='wheel'&&spinDownAt?{spinDownAge:Math.max(0,Math.round(now-spinDownAt)),spinDownMs:Math.max(1,Math.round((stopAt||spinDownAt+3000)-spinDownAt))}:{}),...(sizeScale?{sizeScale}:{}),...(red?{red:true}:{}),...(owner==='enemy'&&swattable?{swattable:true}:{}),
           kind:kind||(sourceType==='spitter:shot'?'spit':undefined),...(kind==='sabreWave'&&sourceType?{sourceType}:{}),...(owner==='player'&&sourceId!=null?{by:String(sourceId)}:{})})),
         // Hazard timing is relative (ms from now) so clients need no clock sync.
         hazards:this.hazards.map(h=>compactObj({id:h.id,anchorId:h.followActive?h.sourceId:undefined,endId:h.endId,kind:h.kind,x:h.x,y:h.y,r:h.r,angle:h.angle,length:h.length,width:h.width,spread:h.spread,
-          from:h.from,to:h.to,growFrom:h.growFrom,band:h.band,sizeScale:h.sizeScale,gapAngle:h.gapAngle,gapSize:h.gapSize,gapCount:h.gapCount>1?h.gapCount:undefined,showIn:h.showAt>now?Math.round(h.showAt-now):undefined,armIn:Math.round(h.armAt-now),left:Math.round(h.until-now),total:Math.round(h.armAt-h.born),fx:h.fx,vfx:h.vfx,trail:h.trail,
-          harmful:h.damage>0||!!h.statusOnly||!!h.telegraph&&!h.rest,rest:h.rest,bar:!!h.bar,arrow:!!h.arrow,roundEnds:h.roundEnds||undefined,sweep:!!h.sweep,sweepReverse:h.sweepReverse||undefined,redSabre:h.redSabre||undefined,bladeArt:h.bladeArt||(h.redSabre?h.sourceType:undefined),bomb:!!h.bomb,flask:h.flask||undefined,growMs:h.growMs||undefined,blast:!!h.blast,fromX:h.fromX,fromY:h.fromY,effect:h.effect,force:h.force,onePush:h.onePush,bounceWall:h.bounceWall||undefined,art:h.art,order:h.order,style:h.style??(h.fire?'fire':h.poison?'poison':h.frost?'frost':h.wind?'wind':h.trap?'trap':h.echo?'echo':h.chain?'chain':h.marker?'marker':null)})),
-        blasts:this.blasts.map(({id,x,y,r,kind,art})=>compactObj({id,x,y,r,kind,art})),threat:this.threatPreview(now),
+          from:h.from,to:h.to,growFrom:h.growFrom,band:h.band,sizeScale:h.sizeScale,gapAngle:h.gapAngle,gapSize:h.gapSize,gapCount:h.gapCount>1?h.gapCount:undefined,showIn:h.showAt>now?Math.round(h.showAt-now):undefined,armIn:Math.round(h.armAt-now),left:Math.round(h.until-now),total:Math.round(h.armAt-h.born),coolAge:h.cooledAt!=null?Math.max(0,Math.round(now-h.cooledAt)):undefined,fx:h.fx,vfx:h.vfx,trail:h.trail,
+          harmful:h.damage>0||!!h.statusOnly||!!h.telegraph&&!h.rest,rest:h.rest,bar:!!h.bar,arrow:!!h.arrow,roundEnds:h.roundEnds||undefined,sweep:!!h.sweep,sweepReverse:h.sweepReverse||undefined,noConeStroke:h.noConeStroke||undefined,redSabre:h.redSabre||undefined,bladeArt:h.bladeArt||(h.redSabre?h.sourceType:undefined),bomb:!!h.bomb,flask:h.flask||undefined,growMs:h.growMs||undefined,blast:!!h.blast,fromX:h.fromX,fromY:h.fromY,effect:h.effect,force:h.force,onePush:h.onePush,bounceWall:h.bounceWall||undefined,art:h.art,order:h.order,style:h.style??(h.fire?'fire':h.poison?'poison':h.frost?'frost':h.wind?'wind':h.trap?'trap':h.echo?'echo':h.chain?'chain':h.marker?'marker':null)})),
+        blasts:this.blasts.map(({id,x,y,r,kind,art,color})=>compactObj({id,x,y,r,kind,art,color})),threat:this.threatPreview(now),
         // Player skill areas, drawn in the owner's colours (timing relative).
         tamedVariants:this.tamedVariantRows(now),
         skillZones:this.zones.filter(z=>!z.hideScarStroke&&(!z.needleFlight||z.travelLeft!==undefined||z.echo)&&!((z.followOwner||z.autoAim)&&now<z.armAt&&!z.warn&&!z.echo)
           &&(z.power>0||z.fx||z.status||z.pull||z.sanctum||z.banner||z.portal||z.crack||(z.look==='concaveMirror'&&z.until>now))).map(z=>{const row=compactObj({id:z.id,owner:z.owner,skill:z.skill,look:zoneLook(z),kind:z.shape,x:z.x,y:z.y,r:z.r,ring:z.ring,angle:z.angle??(z.flight&&z.dirX!=null?Math.atan2(z.dirY,z.dirX):undefined),length:z.len,width:z.w,spread:z.spread,
           age:Math.round(now-z.born),every:z.every,tag:z.tag,ticks:z.look==='gale'?V.reverseGale.ticks:undefined,bladeAngle:z.bladeAngle,spinDirection:z.spinDirection,armIn:Math.round(z.armAt-now),left:Math.round(z.until-now),warn:!!z.warn,support:!!(z.sanctum||z.banner),red:!!z.red,
-          mine:!!z.mine,moving:!!(z.flight&&!z.landed),impactAge:z.impactAt!=null?Math.max(0,Math.round(now-z.impactAt)):undefined,umbrella:z.umbrellaUntil>now?1:undefined,outline:z.outline,corpseType:z.corpseType,horizonCut:z.horizonCut,sheath:z.sheath,specialNeedle:z.specialNeedle||undefined,
+          mine:!!z.mine,moving:!!(z.flight&&!z.landed&&(!z.waitArm||now>=z.armAt)),impactAge:z.impactAt!=null?Math.max(0,Math.round(now-z.impactAt)):undefined,umbrella:z.umbrellaUntil>now?1:undefined,outline:z.outline,corpseType:z.corpseType,horizonCut:z.horizonCut,sheath:z.sheath,specialNeedle:z.specialNeedle||undefined,
           iaidoAim:z.iaidoAim&&!z.copy,
           scarSweep:z.scarSweep,scarReverse:z.scarReverse,crossStrokes:z.crossStrokes,crossSwing:z.copy?undefined:z.crossSwing,
-          echo:z.echo||null,follow:(z.follow||z.followOwner&&now>=z.armAt)&&!z.drift&&!z.flight?1:undefined,...(z.echo||z.look==='lob'?{castX:z.castX,castY:z.castY}:{})});if(z.echo)row.echoLead=!!z.echoLead;const speed=z.flight&&!z.landed?z.flight.speed:z.drift;if(speed&&z.dirX!=null&&!row.follow){row.vx=wire(z.dirX*speed/1000);row.vy=wire(z.dirY*speed/1000);if(z.flight&&!z.landed)row.moveLeft=Math.round((z.flight.range-z.flight.traveled)/speed*1000);else if(z.travelLeft!==undefined){row.moveLeft=Math.round(z.travelLeft/speed*1000);}}else if(!row.follow){const m=wireVelocity(z,z.x,z.y,now);if(m){row.vx=wire(m.vx);row.vy=wire(m.vy);}}return row;})
+          echo:z.echo||null,attachEnemyId:z.attachEnemyId!=null?z.attachEnemyId:undefined,follow:(z.follow||z.followOwner&&now>=z.armAt)&&!z.drift&&!z.flight?1:undefined,...(z.echo||z.look==='lob'?{castX:z.castX,castY:z.castY}:{})});if(z.echo)row.echoLead=!!z.echoLead;const speed=z.flight&&!z.landed&&(!z.waitArm||now>=z.armAt)?z.flight.speed:z.drift;if(speed&&z.dirX!=null&&!row.follow){row.vx=wire(z.dirX*speed/1000);row.vy=wire(z.dirY*speed/1000);if(z.flight&&!z.landed)row.moveLeft=Math.round((z.flight.range-z.flight.traveled)/speed*1000);else if(z.travelLeft!==undefined){row.moveLeft=Math.round(z.travelLeft/speed*1000);}}else if(!row.follow){const m=wireVelocity(z,z.x,z.y,now);if(m){row.vx=wire(m.vx);row.vy=wire(m.vy);}}return row;})
           .concat((this.boulders||[]).map((b,i)=>{const v=V.giantBoulder;return {id:`boulder-${b.id||i}`,owner:b.owner,skill:'giantBoulder',look:'boulderRoll',kind:'circle',tag:'giantBoulder',renderOnly:1,x:wire(b.x),y:wire(b.y),r:v.radius,moving:1,vx:wire(b.dx*v.speed/1000),vy:wire(b.dy*v.speed/1000),age:Math.max(0,Math.round(now-(b.born||now))),left:Math.max(0,Math.round((v.range-b.traveled)/v.speed*1000))};}))
-          .concat((this.renderZones||[]).filter(z=>z.until>now).map(z=>compactObj({id:z.id,owner:z.owner,skill:z.skill,look:zoneLook(z),kind:z.kind||'circle',tag:z.tag,renderOnly:1,x:z.x,y:z.y,r:z.r,angle:z.angle,age:Math.max(0,Math.round(now-z.born)),armIn:z.armAt==null?undefined:Math.round(z.armAt-now),left:Math.max(0,Math.round(z.until-now)),variant:z.variant,follow:z.follow?1:undefined})))
+          .concat((this.renderZones||[]).filter(z=>z.until>now).map(z=>compactObj({id:z.id,owner:z.owner,skill:z.skill,look:zoneLook(z),kind:z.kind||'circle',tag:z.tag,renderOnly:1,x:z.x,y:z.y,r:z.r,angle:z.angle,length:z.length,width:z.width,age:Math.max(0,Math.round(now-z.born)),armIn:z.armAt==null?undefined:Math.round(z.armAt-now),left:Math.max(0,Math.round(z.until-now)),variant:z.variant,follow:z.follow?1:undefined})))
           .concat([...this.attackState.entries()].flatMap(([owner,state])=>{
             const sk=state.sk,anchor=sk&&sk.anchor,rows=[];
             if(anchor&&anchor.until>now)rows.push({id:`anchor-${owner}`,owner,skill:'lifeAnchor',look:'lifeAnchor',kind:'circle',x:anchor.x,y:anchor.y,r:24,
@@ -274,6 +286,18 @@ function install(EnemyArena, ctx) {
             if(orbRow)rows.push(orbRow);
             if(mod.tempest&&p.skillState?.fast)rows.push({id:`tempest-${owner}`,owner,skill:'tempest',look:'tempestSuction',
               kind:'circle',renderOnly:1,follow:1,x:p.x,y:p.y,r:300,ring:190,armIn:0,left:250});
+            if(sk?.bumperActive)rows.push({id:`bumper-${owner}`,owner,skill:'doomRoulette',look:'lightspeedSlash',
+              kind:'circle',renderOnly:1,follow:1,x:p.x,y:p.y,r:(p.r||25)+28,armIn:0,left:250});
+            if(sk?.casino?.rule==='bust'&&sk.casino.until>now)rows.push({id:`casino-bust-${owner}`,owner,skill:'casinoRoyale',look:'casinoBustTimer',
+              kind:'circle',renderOnly:1,follow:1,x:p.x,y:p.y,r:V.casinoRoyale.bustSurviveRadius,armIn:0,left:Math.max(0,Math.round(sk.casino.until-now))});
+            if(sk?.gravityCollapse&&sk.gravityCollapse.until>now)rows.push({id:`grav-${owner}`,owner,skill:'doomRoulette',look:'gravityWell',
+              kind:'circle',renderOnly:1,x:sk.gravityCollapse.x,y:sk.gravityCollapse.y,r:320,armIn:0,left:Math.max(0,Math.round(sk.gravityCollapse.until-now))});
+            if(sk?.blindWheels?.length){
+              for(const wh of sk.blindWheels){
+                if(wh.until>now)rows.push({id:wh.id,owner,skill:'blindRoulette',look:'blindWheelProj',
+                  kind:'circle',renderOnly:1,x:wire(wh.x),y:wire(wh.y),r:wh.r,angle:wire(wh.angle||0),armIn:0,left:Math.max(0,Math.round(wh.until-now))});
+              }
+            }
             return rows;
           })),
         walls:this.walls.map(w=>{const row=compactObj({id:w.id,owner:w.owner,x:w.x,y:w.y,ox:w.ox,oy:w.oy,off:w.off,emergeMs:w.emergeMs,fullLen:w.fullLen,angle:w.angle,length:w.len,width:w.w,left:Math.round(w.until-now),age:Math.round(now-(w.born??now)),burn:!!w.burn,launched:w.launched,

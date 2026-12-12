@@ -112,7 +112,7 @@ const ENEMY_BODY_SCALE={
   marshalGate:[.52,.76],masker:[.46,.80],mender:[.45,.82],mite:[.64,.64],mortarHermit:[.68,.74],
   pendulum:[.44,.76],pillar:[.58,.58],plateStriker:[.72,.56],railCrawler:[.64,.64],railRavager:[.53,.53],
   resobell:[.56,.80],roller:[.55,.55],rootBinder:[.46,.74],rootcrown:[.68,.76],rootlet:[.62,.70],
-  rubbleGuard:[.64,.64],rubbleWall:[.72,.46],sabreBlade:[.34,.82],sabreSentinel:[.45,.52],salamander:[.58,.58],
+  rubbleGuard:[.64,.64],rubbleWall:[.72,.46],rollerWheel:[.76,.76],sabreBlade:[.34,.82],sabreSentinel:[.45,.52],salamander:[.58,.58],
   sapling:[.44,.76],scrapCaptain:[.56,.60],scrapper:[.54,.80],sculptor:[.64,.72],seeder:[.54,.58],
   segment:[.60,.60],shellback:[.70,.70],shotbug:[.68,.68],shroom:[.64,.78],sickler:[.62,.78],
   skeleton:[.56,.70],slagWarden:[.72,.68],smith:[.60,.65],snail:[.62,.60],spinner:[.46,.63],

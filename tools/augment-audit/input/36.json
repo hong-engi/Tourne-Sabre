@@ -86,7 +86,6 @@
   "vals": {
    "extraNeedles": 5,
    "arcDeg": 90,
-   "power": 0.5,
    "cooldownCut": 0.075
   },
   "text": "'바늘비'의 바늘이 5개 늘어나고 [text 앞쪽 90도 부채꼴로 한꺼번에 쏩니다]. 바늘에 닿은 [text 적 투사체를 막습니다].\n[cd -7.5%]"

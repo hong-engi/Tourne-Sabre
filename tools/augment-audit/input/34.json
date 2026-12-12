@@ -56,7 +56,8 @@
   "vals": {
    "power": 0.6,
    "len": 320,
-   "width": 50,
+   "width": 100,
+   "speed": 1100,
    "cooldownCut": 0.075
   },
   "text": "'역회전 베기'가 [text 한 바퀴 돌 때마다 검이 향한 네 방향으로 차례로 검풍을 날려] 닿은 적에게 [atk 60%] 피해를 줍니다.\n[cd -7.5%]"
@@ -129,16 +130,16 @@
  },
  {
   "id": "shadowTwinBlade",
-  "name": "그림자 쌍검",
+  "name": "젓가락",
   "tier": "gold",
   "requires": "twinBlade",
   "vals": {
    "delayMs": 300,
    "windowMs": 1000,
-   "damage": 1.13,
+   "damage": 1,
    "cooldownCut": 0.075
   },
-  "text": "'쌍검'의 추가 검이 다른 검을 0.3초 늦게 따라갑니다. 다른 검에 맞은 적을 [text 1초 안에 다시 맞히면 확정 치명타]로 [sword 1.13배] 피해를 줍니다.\n[cd -7.5%]"
+  "text": "'쌍검'의 추가 검이 다른 검을 0.3초 늦게 따라갑니다. 다른 검에 맞은 적을 [text 1초 안에 다시 맞히면 확정 치명타]가 됩니다.\n[cd -7.5%]"
  },
  {
   "id": "growingTwinBlades",
@@ -193,11 +194,11 @@
   "tier": "transcendent",
   "requires": "twinBlade",
   "vals": {
-   "durationMs": 4000,
+   "durationAddMs": 2000,
    "mult": 2,
-   "power": 0.5
+   "power": 1
   },
-  "text": "'쌍검'의 지속시간이 4초가 되고, 쌍검을 켠 동안 [text 가진 모든 검이 2배로 늘어납니다]. 늘어난 검은 각각 [atk 50%] 피해를 줍니다."
+  "text": "'쌍검'의 지속시간이 [text 2초 늘어나고], 쌍검을 켠 동안 [text 가진 모든 검이 2배로 늘어납니다]."
  },
  {
   "id": "decoyTurret",
@@ -246,7 +247,7 @@
   "vals": {
    "bounces": 3,
    "power": 0.53,
-   "range": 340,
+   "range": 450,
    "speed": 840,
    "radius": 42,
    "cooldownCut": 0.075

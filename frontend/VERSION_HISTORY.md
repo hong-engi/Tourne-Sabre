@@ -2,6 +2,325 @@
 
 ## 미출시
 
+## v0.10.21.89
+
+- 슈퍼하드 로비 로고 불길을 난이도 버튼 윗변 불길 띠 그림(같은 픽셀·3프레임)을 로고 위쪽 가장자리마다 그대로 세운 모양으로 교체하고, 불씨도 버튼과 같은 무늬·속도로 로고 위 띠 영역에서만 피어오르게 변경(지옥 불씨도 같은 방식)
+
+## v0.10.21.88
+
+- 슈퍼하드·지옥 로비 로고의 불씨를 로고 둘레 네모 영역에 따로 떠 있던 무늬 대신, 로고 윤곽의 불꽃 끝에서 튀어 올라 흔들리며 식어 사라지는 12프레임 불씨로 변경
+
+## v0.10.21.87
+
+- HD 차원문(`1254-dimensional-portal-hd.png`) 2·3·4번 프레임의 검은 코어 중심(`(94.18, 97.40)` / `(95.65, 96.54)` / `(97.82, 93.57)`)과 보라·하늘 날개 각도가 서로 어긋나 회전 시 보라색 날개가 앞뒤로 흔들리는 원인을 측정으로 확인하고, 가장 균형 잡힌 5날개 3번 프레임을 정중앙(`(95.65, 95.54)`)으로 보정해 단일 프레임 연속 회전(`frames: 1, duration: 0, mode: 'static'`)으로 변경했습니다(`1254-dimensional-portal-hd.png`, `effectArt.js`).
+
+## v0.10.21.86
+
+- 슈퍼하드 로비 로고 불길을 지옥식 털 같은 윤곽 불길 대신 버튼 윗변처럼 로고 위쪽 가장자리에 띄엄띄엄 선 불꽃(세 크기, 곧게·좌우로 흔들리는 세 프레임을 엇갈려 재생)으로 변경
+
+## v0.10.21.85
+
+- 상단 증강 버프바 Phase 2B 완료: 2초+ 지속 버프(A3 20종), 3초+ 주기·긴 쿨타임(A2 40종), 스택·충전·N회 카운터(A4 46종) 총 106종 증강의 서버·클라이언트 상태 수집을 연결하고(`augmentBuffs.js`, `buffBarState.js`), 30×30 고대비 2D 아이콘 106종(`1321`~`1426`)을 Web UI에 등록했습니다.
+
+## v0.10.21.84
+
+- 지옥 로비 로고 윤곽 불길 그림의 가장자리에 사각 붉은 테두리가 생기던 문제를 수정(캔버스 바깥을 로고로 잘못 판정하던 생성 스크립트 버그)
+
+## v0.10.21.83
+
+- 기사(플레이어·다른 플레이어)와 회전 검사 발밑에 그리던 어두운 그림자 막대를 제거했습니다(`drawActors.js`).
+
+## v0.10.21.82
+
+- HD 차원문 스프라이트(`1254-dimensional-portal-hd.png`)를 `processed/` 원본에서 5날개로 통일된 2·3·4번 프레임(`576×192`, `frames: 3, duration: 300, mode: 'loop'`)으로 잘라 교체했습니다(`1254-dimensional-portal-hd.png`, `effectArt.js`).
+
+## v0.10.21.81
+
+- 로비 로고에 난이도 버튼과 같은 불길 이펙트를 로고 윤곽을 따라 적용: 슈퍼하드는 위쪽 가장자리마다 불꽃이 솟고 불씨가 오르며, 지옥은 검붉은 불길이 윤곽 네 방향을 감싸고 불씨가 오름(윤곽 불길 3프레임은 `tools/title-logo-fire.py`로 생성). 하드는 금빛 네온 테두리 맥박과 광택 유지
+
+## v0.10.21.80
+
+- `effectArt.js`가 실제로 참조하는 HD 차원문 스프라이트(`1254-dimensional-portal-hd.png`)에서 2·3·4번(5날개) 프레임을 제거하고 4날개 대칭인 1번 프레임(`192×192`, `frames: 1, duration: 0, mode: 'static'`)만 남겨 연속 회전하도록 수정했으며, 잘못 잘랐던 `81-dimensional-portal.png`는 원래대로 복구했습니다(`1254-dimensional-portal-hd.png`, `81-dimensional-portal.png`, `effectArt.js`).
+
+## v0.10.21.79
+
+- 차원문 스프라이트(`81-dimensional-portal.png`)에서 5날개가 섞인 3·4번 프레임을 제거해 4날개 1·2번 프레임(`128×64`, `frames: 2`, `duration: 200`)만 남김으로써 연속 회전 시 날개 개수가 튀지 않도록 수정했습니다(`81-dimensional-portal.png`, `effectArt.js`).
+
+## v0.10.21.78
+
+- 차원문(`portalGate`)이 활성화되어 있는 동안 끊김 없는 `z.age` 기준으로 일정 속도로 회전(`ctx.rotate(age/420)`)하고 스프라이트 프레임도 계속 흐르도록 수정했으며, 처음 생성될 때와 재사용 대기 후 다시 준비될 때 모두 오버슈트 확대(`1.08`/`1.18` → `1.0`)하며 커지도록 조정했습니다(`skillZoneFx.js`).
+
+## v0.10.21.77
+
+- 하드·슈퍼하드·지옥 로비 로고의 불길 띠·불씨를 걷어내고, 로고 외곽선에 난이도 색 1px 네온 테두리를 두른 뒤 바깥 광채가 맥박치며 가끔 짧게 떨리도록 변경(지옥은 더 빠르게)
+
+## v0.10.21.76
+
+- 생성 완료된 영구 스택 증강 아이콘 2종(`bladeEdgeConvert` · `1292`, `bladeHone` · `1293`) 원본을 픽셀 변환 없이 [augmentIcon.js](frontend/src/augmentIcon.js)에 연결했습니다.
+
+## v0.10.21.75
+
+- `카지노 로얄` 설명창의 `{detail=...}` 아이콘 버튼에 `럭키 777 (7%)`을 포함해 5종 모두 슬롯 로고 시트(`1240-casino-slot-symbols.png`)로 연결했습니다(`DescriptionText.js`).
+
+## v0.10.21.74
+
+- 차원문(`portalGate`) 통과 후 재사용 대기시간(`2000ms`) 동안 `0.35`배로 축소된 상태를 유지하다가, 다시 준비되는 시점에 `1.1`배로 살짝 탄력 있게 커진 뒤 `1.0`배로 복귀하도록 변경했습니다(`skillZoneFx.js`).
+
+## v0.10.21.73
+
+- `칼날 비`(`bladeFall`)의 꽂힌 검 유지 시간을 `3초`(`durationMs: 3000`)로 늘리고, 같은 적에게 다시 꽂히면 기존 검을 교체하며 적이 죽으면 사라지도록 정리했습니다. 또한 꽂혀 있는 동안 적에게 `40%` 둔화(`slow: 0.6`)를 부여하도록 변경하고 설명 문구를 갱신했습니다(`gameRules.js`, `skillPeriodicSynergy.js`, `drawEnemies.js`).
+
+## v0.10.21.72
+
+- 적·플레이어 발밑의 `탈진` 상태 표시(연보라 W 선 글리프)를 Web UI로 생성한 전용 픽셀 이펙트 `1321-exhaust-status-feet`(32×24, 4프레임 640ms 반복, 축 처진 연보라 기운에서 방울이 떨어짐)로 교체했습니다. 이미지를 불러오기 전에는 기존 글리프를 그립니다(`debuffFx.js`, `effectArt.js`).
+
+## v0.10.21.71
+
+- `카지노 로얄` 슬롯 이펙트 지속 시간을 2배(1200ms → 2400ms, 회전 1150ms·3바퀴 + 정지 1250ms)로 늘렸습니다(`batch29.js`, `effectArt.js`, `skillZoneFx.js`).
+
+## v0.10.21.70
+
+- `칼날 비`(`bladeFall`) 검이 적에게 꽂힌 뒤 적이 이동하면 그 적을 따라 함께 움직이도록 `attachEnemyId`를 전달·직렬화·추적하고, 지속 시간을 `420ms`로 늘렸습니다(`skillPeriodicSynergy.js`, `enemySnapshot.js`, `drawEnemies.js`).
+
+## v0.10.21.69
+
+- 차원문(`portalGate`)을 통과해 들어오거나 나갈 때 양쪽 포탈 존에 `impactAt`을 기록하고, `360ms` 동안 포탈 전체(심연 그라데이션·스프라이트·중심 코어)가 `0.35`배까지 잠시 축소되었다가 원래 크기로 복귀하도록 수정했습니다(`skillPeriodicSynergy.js`, `skillZoneFx.js`).
+
+## v0.10.21.68
+
+- 상단 증강 버프바 Phase 2B A1으로 부활·치명 방어·긴급 자동 방어·보호막 증강 18종(`oath`, `guardianSpirit`, `magicalGirl`, `lifeAnchor`, `kingOfBrink`, `healAutoTrigger`, `ghostAutoPhase`, `bloodFuelEmergencyTransfusion`, `veilAutoAegis`, `escape`, `exhaustAutoWard`, `guardianAura`, `frostMail`, `shieldDump`, `miniShield`, `phaseError`, `glitchStep`, `aoeAbsorb`)의 상태 수집을 연결하고(`augmentBuffs.js`, `buffBarState.js`), 30×30 고대비 아이콘 18종(`1303`~`1320`)을 Web UI에 등록했습니다.
+
+## v0.10.21.67
+
+- 상단 증강 버프바의 시너지 보너스 아이콘 9종(`1283`~`1291`) 원본을 픽셀 변환 없이 [AugmentBuffBar.js](frontend/src/AugmentBuffBar.js)에 연결해 시너지 11종 전체 전용 아이콘을 적용했습니다.
+
+## v0.10.21.66
+
+- 슈퍼하드·지옥 로비 로고의 불길 띠·불씨 이펙트를 로고에 맞춤: 로고 5장이 세로로 쌓여 래퍼가 커지던 `inline-block` 충돌을 `display: grid`로 바로잡고, 불길 띠는 글자 윗선·불씨는 그 위에 배치
+
+## v0.10.21.65
+
+- `고통의 메아리`에서 검 타격 등으로 메아리가 즉시 발동할 때도 방금 발동한 칼 표식이 머리 위에서 적 중앙을 향해 궤적을 그리며 내리꽂히는 모션(`plungeIdx`, `plungeAt`)을 유지·재생하도록 개선했습니다(`enemyCombat.js`, `enemySnapshot.js`, `enemies.js`, `drawEnemies.js`).
+
+## v0.10.21.64
+
+- `시너지` 탭(`SynergyLab.js`)의 포함 증강 목록을 기본으로 펼쳐 두고, 각 증강 칩을 클릭해 개별 장착/해제하거나 `비우기`·세트 프리셋으로 조합을 바로 바꿔 훈련장에서 테스트할 수 있게 개선했습니다(`EnemyLab.css`).
+
+## v0.10.21.63
+
+- 로비 제목 로고 이펙트: 하드는 금빛 광택이 로고 모양을 따라 훑고 지나가며 은은한 금빛 광채가 숨 쉬듯 번지고, 슈퍼하드는 열기 번짐이 일렁이고 불씨가 로고 위로 솟으며 주황 광택이 지나간다(모션 줄이기 설정에서는 정지)
+
+## v0.10.21.62
+
+- 일시정지 화면(`PauseMenu` 증강/스킬 탭)과 증강 선택 화면(`OwnedAugments`, `AugmentCard`)에서 `hud.buffBar`와 `hud.augmentProgress`를 병합 표시해 쿨타임·지속시간·주기·스택 증강의 현재 상태가 빠짐없이 보이도록 연결했습니다(`augmentProgress.js`, `AugmentPicker.js`, `PauseMenu.js`, `App.js`).
+- `augmentProgress`에 누락되어 있던 영구·동적 스택/충전 증강 11종(`smallWin`, `healVitalGrowth`, `legendarySword`, `healOverhealFury`, `ghostPhaseDodge`, `turretOverclock`, `veilOverloadSpin`, `veilCounterDischarge`, `bloodFuelCrimsonLord`, `overhealShield`, `giantGem`)을 추가했습니다(`backend/src/game/augmentProgress.js`, `frontend/src/augmentProgress.js`).
+- 일시정지 중에도 `buffBar`와 `bonusSkills`의 남은 쿨타임·지속시간이 계속 줄어들던 문제를 `skills.pauseAt` 기준으로 동결하도록 수정했습니다(`buffBarState.js`, `canvas.js`).
+
+## v0.10.21.61
+
+- 상단 증강 버프바 Phase 2A로 영구·누적 스택 증강 11종(`bladeEdgeConvert`, `bladeHone`, `bloodiedBlade`, `bossPunch`, `collectorDream`, `creatorGift`, `giantEvolution`, `goldSupremacy`, `healVitalGrowth`, `legendarySword`, `smallWin`)의 서버·클라이언트 상태 수집을 연결하고(`augmentBuffs.js`, `buffBarState.js`), 전용 32×32 픽셀 아이콘 11종(`1292`~`1302`)을 이미지 Web UI에 등록했습니다.
+
+## v0.10.21.60
+
+- 차원문 폭발 이펙트(`portal`)의 보라색 방사형 그라데이션이 실제 피해 반경(`r = blastRadius = 170`)과 일치하도록 초기 확장 반경(`r*0.88` → `r`)과 외곽 알파 감쇠 지점(`0.72` / `0.92` / `1.0`)을 조정했습니다(`skillZoneFx.js`).
+
+## v0.10.21.59
+
+- `용광로 대포·풀무 대장장이`의 고해상도 지면 화염선(`1282-forge-flame-line-hd-v2`)을 측면 불꽃에서 정면 탑다운(바로 위에서 내려다본 4:1 비율) 루프 화염선으로 교체하고, 실제 불투명 높이(`ch: 44`)에 맞춰 표시 크기를 조정했습니다(`1282-forge-flame-line-hd-v2.png`, `drawHazards.js`).
+
+## v0.10.21.58
+
+- `칼날 비`(`bladeFall`)가 몬스터 앞(전경 레이어)에 그려지도록 변경하고(`drawEnemies.js`), 낙하 속도를 `80ms`에서 `35ms`로 빠르게 조정하며 떨어지는 동안에는 잘리지 않은 온전한 검이 보이다가 적 중앙에 꽂히는 순간에만 아래쪽(뾰족한 반쪽)을 자르도록 수정했습니다(`skillZoneFx.js`).
+
+## v0.10.21.57
+
+- 몬스터 Lab(`EnemyLab`) 상단에 `바닥 발판` 선택기를 추가해 8개 보스 챕터의 일반 필드 타일과 보스 방 아레나를 실시간 전투장에서 직접 밟고 확인할 수 있도록 개선했습니다(`EnemyLab.js`, `LabStage.js`, `mapdraw.js`).
+
+## v0.10.21.56
+
+- 로비에서 난이도를 바꿀 때 `ArcBlade` 타이틀 로고 팔레트도 테두리·입장 버튼과 동일하게 `0.5s ease`로 서서히 크로스페이드 전환되도록 변경했습니다(`App.js`, `App.css`).
+
+## v0.10.21.55
+
+- `고통의 메아리`를 칼 표식 5개·개당 피해 9%·자동 간격 2초로 조정하고, 표식이 떠 있는 적을 내 검(`info.sword`)으로 직접 타격할 때도 남은 메아리 1개가 즉시 박히도록(남은 표식 간격은 2초로 재정렬) 변경했습니다(`gameRules.js`, `enemyCombat.js`, `drawEnemies.js`, `AUGMENT.md`).
+
+## v0.10.21.54
+
+- `급소 바늘`(`needleCritVolley`)을 상향해 바늘비 발사 순번마다 치명타 확률이 8%씩 누적(기본 8% + 발당 8%, 5발 기준 8%→16%→24%→32%→40%)되도록 변경하고 설명 문구를 갱신했습니다(`skillBook.js`, `skillCasting.js`, `skillZones.js`).
+
+## v0.10.21.53
+
+- 도감 Lab(`?lab`)에 **시너지** 탭(`SynergyLab.js`)을 추가했습니다(`EnemyLab.js`, `CodexLab.js`, `codexScenario.js`). 각 시너지의 단계별 효과·가중치·포함 증강 목록을 보고 `2/4/6/9`세트 버튼을 눌러 라이브 훈련장에서 바로 동작과 이펙트를 관찰할 수 있습니다.
+
+## v0.10.21.52
+
+- `고통의 메아리` 머리 위 3번째 칼 표식을 금색(`#fef08a`·`#f59e0b`)으로 구분하고, 3개 칼 표식 전체 크기를 1.2배 확대했습니다(`drawEnemies.js`).
+
+## v0.10.21.51
+
+- 신규 `2/4` 미니 시너지 `검바람`(`swordWind`)을 추가했습니다(`synergies.js`, `skillZones.js`, `skillZoneFx.js`). 검풍·검기 계열 증강 25종에 적용되며(`offerWeights: [1.5]`), 2세트에서 피해 +25%·폭·사거리 +20%, 4세트에서 피해 +40%·폭·사거리 +30% 및 검풍·검기 4회 발동마다 가장 가까운 적 방향으로 공격력 160%의 금빛 관통 검풍(`windBladeGold`)을 날립니다.
+
+## v0.10.21.50
+
+- 시각 검수 보류됐던 대형 이펙트 4종(`1279` 착지 충격, `1280` 포탑 텔포 잔광, `1281` 폭풍 가오리 활공 칼바람, `1282` 용광로 지면 화염선)을 고해상도 재제작·가공해 게임에 적용하고 `drawHazards.js`의 `LINE_BAND_ART` 치수를 보정했습니다(`effectArt.js`, `drawHazards.js`).
+
+## v0.10.21.49
+
+- 상단 중앙 증강·시너지 버프바(Phase 1)를 도입했습니다(`AugmentBuffBar.js`, `buffBarState.js`, `augmentBuffs.js`). 기존 우하단 증강 HUD와 스킬바 위 시너지 보너스 바를 상단 중앙으로 통합하고, 실시간 쿨타임·지속시간 스윕·스택 배지·호버 툴팁을 표시합니다. 시너지 보너스 누락 아이콘 9종을 이미지 Web UI(`1283`~`1291`)에 등록했습니다.
+
+## v0.10.21.48
+
+- `생명의 닻`(`lifeAnchor`) 증강을 폐기 처리해 선택지에 등장하지 않도록 변경했습니다(`gameRules.js`, `AUGMENT.md`).
+
+## v0.10.21.47
+
+- `고통의 메아리` 마지막 타격 기절 처리에서 존재하지 않는 `this.modsFor`를 호출해 기절이 적용되지 않던 버그를 `this.modOf`로 수정했습니다(`enemyCombat.js`).
+
+## v0.10.21.46
+
+- 도감 Lab 훈련장에서 `적 무리` 옵션을 해제하면 일반 적이 0마리로 스폰·리스폰되지 않도록 수정하고(보스 옵션 단독 테스트 가능), 백엔드 `cleanSetup`의 `pack` 하한을 `0`으로 허용했습니다(`CodexLab.js`, `lab.js`).
+
+## v0.10.21.45
+
+- `반격 검풍진`(`parryVortexBlade`)의 투사체 이펙트를 검풍(`windBlade`)으로 변경하고, `불사조 검무`(`phoenix`)·`되돌아오는 불꽃`(`returningFlames`)을 불꽃 색상의 검풍 이펙트로 교체했으며, `폭풍의 궤적`(`stormTrail`) 장판이 1초간 크기를 유지한 뒤 남은 시간 동안 스케일 축소 없이 원형 외곽부터 줄어들도록 수정했습니다(`skillZones.js`, `skillZoneFx.js`).
+
+## v0.10.21.44
+
+- 화면에서 크게 확대되며 화질이 저하되던 대형 이펙트 54종(플레이어 스킬·주문·증강 37종, 적·보스 해저드 17종)을 실제 표시 범위에 맞춘 고해상도(128~384px 셀) 픽셀 스프라이트로 교체하고 `drawHazards.js`의 `LINE_BAND_ART`·`SHEET_FX` 치수를 보정했습니다(`effectArt.js`, `drawSprites.js`, `drawHazards.js`).
+
+## v0.10.21.43
+
+- 치명타 발동형인데 상시 치명타 확률 보너스가 없던 증강 3종에 치명타 확률(`allChance`)을 추가하고 설명 문구를 갱신했습니다: `빙결 쇄빙`(`frostShatter`, 실버) +10%, `칼끝의 극의`(`tipMastery`, 골드) +15%, `공명 위성`(`resonanceSatellite`, 프리즘·밸런스 조정) +10%(`gameRules.js`).
+
+## v0.10.21.42
+
+- `고통의 메아리` 머리 위 칼 표식 3개의 색상을 통일하고, 박히기 직전 중앙 방향으로 회전하며 살짝 들렸다가 내리꽂히는 모션과 적중 타격 이펙트(`art416`+충격 링·스파크)를 보강했습니다(`drawEnemies.js`, `drawEffects.js`).
+
+## v0.10.21.41
+
+- `별빛 폭발`(`devourerStar`) 적 타격 이펙트(`devourerStarHit`, `art412Hit`)의 표시 반경을 일반 타격 이펙트 크기인 `r: 34`(화면 지름 `68px`)로 줄였습니다(`skillZones.js`).
+
+## v0.10.21.40
+
+- `카지노 로얄` 슬롯 연출을 빈 황금 슬롯 창(`1239-casino-slot-frame.png`)과 5종 독립 로고 시트(`1240-casino-slot-symbols.png`: 황금 시계·쌍검 칩·스페이드·X·777)로 분리하고, 창 내부 클리핑 위에서 실제로 세로 스크롤·감속·오버슈트 정지하는 릴 애니메이션으로 교체했습니다(`effectArt.js`, `skillZoneFx.js`).
+
+## v0.10.21.39
+
+- 로비에서 난이도(쉬움·일반·하드·슈퍼하드·지옥)를 바꿀 때 `ArcBlade` 타이틀 로고도 각 난이도 테마 색상에 맞춘 16색 팔레트 스왑 이미지로 자동 전환되도록 구현했습니다(`App.js`, `pixel-ui.css`, `arcblade-title-logo-{easy,hard,super-hard,hell}.png`).
+
+## v0.10.21.38
+
+- 차원문 폭발 이펙트(`portal`)에서 테두리선과 회전 호 선을 모두 제거하고, 부드럽게 퍼지는 보라색 방사형 확장 그라데이션만 남겼습니다(`skillZoneFx.js`).
+
+## v0.10.21.37
+
+- 로비 타이틀 로고(`arcblade-title-logo.png`)의 청록 계열 팔레트를 아이스 하늘색 톤으로 보정하고, 손잡이를 올리며 끊겨 있던 칼날 오른쪽 파란 검기 호의 빈 공간을 자연스럽게 이어 메웠습니다.
+
+## v0.10.21.36
+
+- 차원문(`portal`, `portalGate`, `echoMark`)의 검정 심연 그라데이션 범위를 스프라이트 날개가 회전하는 외곽(`r*1.24`)까지 넓혀 바깥으로 갈수록 자연스럽게 투명해지도록 조정하고, 겹쳐 보이던 외곽 실선 링을 제거했습니다(`skillZoneFx.js`).
+
+## v0.10.21.35
+
+- `카지노 로얄` 단일 슬롯 릴 스프라이트를 밝은 크림색 릴 배경과 가로로 안정적인 5:4 슬롯 창 비율의 `1238-casino-royale-slot-v2.png`로 교체했습니다(`effectArt.js`).
+
+## v0.10.21.34
+
+- 로비 타이틀 로고(`arcblade-title-logo.png`)의 불필요한 투명 여백을 잘라내고(`239×139`) 카드 내부 너비에 100% 맞춰 비율대로 높이도 함께 키워 꽉 차게 표시되도록 조정했습니다(`App.js`, `App.css`).
+
+## v0.10.21.33
+
+- 로비 기본(일반 난이도) 테두리·강조색·입장 버튼·난이도 라벨 색상을 하늘색으로, 쉬움 난이도를 초록색으로 서로 맞바꿨습니다(`pixel-ui.css`).
+
+## v0.10.21.32
+
+- `칼날 비`(`bladeFall`) 이펙트의 예고 모션(`warn`), 원형 범위 표시, 자체 하늘색 도형 검을 제거하고 실제 검 스프라이트(`paintBlade`/`sabre`)가 적 중앙으로 바로 내려찍혀 날의 뾰족한 반쪽이 박힌 채 잘리도록 변경했습니다(`skillPeriodicSynergy.js`, `skillZoneFx.js`).
+
+## v0.10.21.31
+
+- 차원문(`portal`, `portalGate`) 및 같은 그리기 함수를 쓰는 `echoMark` 이펙트 아래에 어두운 검정~짙은 보라 심연 그라데이션을 깔고, 중심부에 검은 코어와 외곽 어두운 링을 더해 선풍기날처럼 보이던 느낌을 차원문답게 보강했습니다(`skillZoneFx.js`).
+
+## v0.10.21.30
+
+- `차원 방패`(`dimShield`) 증강을 폐기 목록(`RETIRED`)에 추가해 선택지에서 제외했습니다(`gameRules.js`, `docs/AUGMENT.md`).
+
+## v0.10.21.29
+
+- `십자 검흔의 시대`(`eraOfCross`) 증강에 치명타 확률 +15%(`allChance: 0.15`) 효과를 추가하고 설명 문구를 갱신했습니다(`gameRules.js`).
+
+## v0.10.21.28
+
+- `음파 공격`(`sonicBlast`)을 `스킬 기폭`으로 개명해 `폭파광`(`demolitionist`) 시너지에 편입하고, 폭발 이펙트가 플레이어를 따라다니도록(`follow: true`) 변경했으며, 재사용 대기시간이 끝나 발동 준비가 되었을 때 기사 몸에서 페이드인하며 빠져나와 주위를 도는 붉은색 픽셀 원 표식(`readyMarks`)을 표시하도록 추가했습니다(`gameRules.js`, `synergies.js`, `batch17.js`, `enemyCombat.js`, `skillCasts.js`, `frameUpdater.js`, `drawActors.js`).
+
+## v0.10.21.27
+
+- `고통의 메아리`(`painEcho`)를 개편해 적에게 피해를 주면 머리 위에 칼 표식 3개가 즉시 뜨고 1초 간격으로 하나씩 박히며 메아리 피해를 주도록 변경했습니다. 진행 중에 다시 맞히면 남은 칼에 피해가 합산되며, 마지막 3번째 칼이 박히면 보스를 포함해 1초 동안 기절시킵니다(`gameRules.js`, `enemyCombat.js`, `enemySnapshot.js`, `enemies.js`, `drawEnemies.js`, `drawEffects.js`).
+
+## v0.10.21.26
+
+- 8개 보스 챕터의 일반 필드 타일(`1232`~`1246`, `128×128×4`)과 보스 전장 바닥 타일(`1233`~`1247`, `64×64×6`)을 v2 픽셀 아트 시트로 교체하고, 아레나 팔레트 동기화·장식 타일 배치 개선·중앙 대형 문양 오버레이(`drawArenaOverlay`)를 적용했습니다(`terrainArt.js`, `arenaArt.js`).
+
+## v0.10.21.25
+
+- `별빛 폭발`(`devourerStar`)의 플레이어 중심 커다란 폭발(`art412`)을 `renderZones` 바닥 레이어로 옮겨 플레이어 아래에 그려지도록 수정하고, 맞은 적 타격 이펙트(`devourerStarHit`, `art412Hit`)의 표시 반경을 `r >= 56`으로 키워 시인성을 높였습니다(`skillZones.js`, `skillZoneFx.js`, `drawEffects.js`).
+
+## v0.10.21.24
+
+- 메인 로비 타이틀 위의 교차 검 엠블럼을 제거하고, 게임 시작(`ENTER THE ARENA`) 시 장착한 검 스킨 2자루가 양옆에서 날아와 버튼 중앙에서 교차 충돌하도록 진입 연출을 변경했습니다(`App.js`, `App.css`, `textbox.js`).
+
+## v0.10.21.23
+
+- `카지노 로얄`에 초희귀 `럭키 777`(7%, 행운 적용 — 황금 타임+올인 광풍을 받는 피해 증가 없이 동시 발동)을 추가하고, 매 7초 전환 연출을 전용 단일 슬롯 릴 스프라이트(`1237-casino-royale-slot.png`, 6프레임 회전→정지 바운스)로 교체했습니다(`gameRules.js`, `batch29.js`, `skillCasts.js`, `skillZoneFx.js`, `effectArt.js`, `drawActors.js`, `mapdraw.js`).
+
+## v0.10.21.22
+
+- 로비 타이틀 텍스트를 신규 픽셀 아트 워드마크 로고(`arcblade-title-logo.png`, `1224-arcblade-title-logo`, `320×160` 16색)로 교체했습니다(`App.js`, `App.css`).
+
+## v0.10.21.21
+
+- Lab(도감) 훈련장에서 `되돌아오는 불꽃`(`returningFlames`)에 선행 증강 `불사조 검무`(`phoenix`)가 장착되지 않던 문제를 수정하고, `needsAugment`/`needsAll`을 가진 모든 증강이 Lab 훈련장에서 선행 증강을 자동으로 함께 장착하도록 개선했습니다(`codexScenario.js`).
+
+## v0.10.21.20
+
+- 초월 증강 `별빛 폭발`(`devourerStar`) 발동 시 플레이어 중심 커다란 폭발(`r = reach`)에는 새로 생성·가공한 `128×128` `412-augment-star-devour-burst`(`art412`)를 출력하고, 피격된 각 적 위치에는 기존 `64×64` 스프라이트(`412-augment-star-devour-hit`, `art412Hit`)가 타격 이펙트로 함께 터지도록 분리·연결했습니다(`skillZones.js`, `effectArt.js`, `drawEffects.js`).
+
+## v0.10.21.19
+
+- `임계 질량`(`criticalMass`)을 `핵폭발 연쇄`와 차별화해 `연쇄 폭발` 5회 발동마다 반경 2.2배, 공격력 300%의 임계 대폭발(`criticalMassBlast`)과 강한 밀침·1.2초 기절을 일으키도록 개편했습니다(`gameRules.js`, `enemyCombat.js`, `AUGMENT.md`).
+- `핵폭발 연쇄`(`nukeChain`)가 적 사망 후 0.6초 지연 뒤에 폭발하도록 변경해 연쇄 폭발의 흐름이 또렷하게 보이도록 개선했습니다(`gameRules.js`, `enemyCombat.js`, `skillZones.js`, `AUGMENT.md`).
+
+## v0.10.21.18
+
+- 기존 초월 증강 `혼돈의 합주`(`chaosConcert`, T-08)를 삭제하고 `검풍 공명`(`galeResonance`, T-08)으로 재디자인했습니다(`skillBook.js`, `skillCasting.js`, `skillZones.js`, `enemyCombat.js`, `enemySnapshot.js`, `drawActors.js`, `AUGMENT.md`).
+- 스킬을 쓸 때마다 가장 가까운 적 방향으로 날아가는 대형 관통 검풍(`art403`, 공격력 180%, 0.4초 내부 쿨다운)을 발사하고, 피격된 적에게 3초간 받는 피해 +25% 취약 디버프, 시전자에게 3초간 주는 피해 +25% 버프와 시안색 회전 오라를 부여합니다.
+
+## v0.10.21.17
+
+- 공용 폭탄병 폭발 스프라이트(`05-bomb-explosion.png`)를 그대로 확대해 사용하던 폭발 이펙트들을 화면 해상도 기반의 고해상도 벡터·파티클 연출(`blastFx.js`)로 재구축해 반경이 커져도 화질이 떨어지지 않도록 개선했습니다(닫힌 원형 테두리/동그라미 도형 없이 성광·파편·불규칙 폭발 실루엣·스파크로 구성).
+- 폭탄병·배럴·지뢰·포격 계열은 기존 폭탄병 코어 질감을 유지한 채 고해상도 충격파·연기·파편 파츠로 보강했고, 유성/용광로, 치명 폭발·치명 시너지, 광역 흡수 방출, 급제동, 간발의 간파(민트 색상 스냅샷 전달 복구), 교점 폭발, 처치 연쇄 반응, 생명의 닻 폭발, 파멸/블라인드/운명의 발판 룰렛 폭발(서버 만료 타임스탬프 `at` 누락 수정 포함)은 각각 컨셉에 맞는 전용 연출로 분리했습니다(`blastFx.js`, `drawEffects.js`, `drawHazards.js`, `skillZoneFx.js`, `enemySnapshot.js`, `rouletteEngine.js`).
+
+## v0.10.21.16
+
+- `운석 내려찍기`(`meteorSlam`)의 이름을 `낙우검술`로 바꾸고 설명을 거대한 검 6자루 낙하에 맞게 수정했습니다(`skillBook.js`, `AUGMENT.md`).
+- `낙우검술`의 검 낙하가 `내려찍기` 지면 이펙트(500ms)가 끝난 뒤 시작되도록 지연을 조정하고(`batch24.js`), 예고/착지 점선·실선 원 표시를 제거한 뒤(`skillZoneFx.js`) 각 검이 꽂힐 때마다 해당 위치에 `내려찍기` 지면 이펙트가 나오도록 변경했습니다(`skillZones.js`).
+
+## v0.10.21.15
+
+- 초월 증강 `뇌전 장부`(`thunderLedger`) 표식이 남은 적을 직접 타격해 처치할 때 `e.hp <= 0` 조건으로 낙뢰 이펙트가 생략되던 문제를 수정해, 처치 시에도 해당 위치에 번개 이펙트가 떨어지도록 변경했습니다(`batch33.js`).
+
+## v0.10.21.14
+
+- `음파 공격`(`sonicBlast`)을 `skillCasts.js`의 `CAST_HOOKS`에 추가해 Lab과 실전 모두에서 Q(`reverse`) 외에 W·E·R 등 다른 클래식 스킬 시전 시에도 음파 파동이 정상 발동하도록 수정했습니다(`skillCasts.js`).
+
+## v0.10.21.13
+
+- 초월 증강 `별빛 폭발`(`devourerStar`)의 `412-augment-star-devour-burst`(`art412`)를 `128×128`(시트 `512×128`) 규격으로 새 원본 생성 및 재가공해 화질을 개선하고, 플레이어 중심 큰 원 대신 피격된 적 각각의 위치에서 적 크기 비례(`r >= 64`)로 터지는 타격 이펙트로 전환했습니다(`skillZones.js`, `412-augment-star-devour-burst.png`, `manifest.json`).
+
+## v0.10.21.12
+
+- 초월 증강 `카지노 로얄`의 `황금 타임` 적중 시 `reward.drops`가 `undefined`여서 `TypeError`로 데미지가 들어가지 않던 버그를 수정해 `dropOrb`로 경험치 결정을 떨어뜨리고, `reward()`에도 `drops: []`를 초기화했습니다(`batch29.js`, `enemyCombat.js`).
+- `파산 위기` 종료 대폭발(`casinoBustBlast`)이 96px 스프라이트(`art497`)를 반경 340px로 확대해 흐리게 보이던 문제를 해결하기 위해 화면 해상도 기반의 고해상도 황금 충격파·광선·섬광 벡터 이펙트로 교체했습니다(`skillZoneFx.js`).
+
 ## v0.9.0
 
 - 신규 생성 원본 12건 중 검수 9점 이상을 통과한 7건(`1100` 역회전 베기·`1101` 거대 검·`1107` 내려찍기·`1112` 받아치기·`1118` 탈진·`1120` 인형 소환 아이콘 128×128 및 `1220` 인형 스프라이트 36×48)을 워터마크 정리 및 16색 픽셀 가공 후 게임 에셋에 적용했습니다.

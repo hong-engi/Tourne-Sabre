@@ -49,7 +49,37 @@
 .lab-detail-nav{display:contents}
 .lab-edge-nav .lab-icon{width:20px;height:20px}
 .lab button:focus-visible,.lab input:focus-visible,.lab select:focus-visible,.lab textarea:focus-visible{outline:2px solid #c4eca6;outline-offset:2px}
-.lab-error{background:#3a1a18;border:1px solid #8a3a30;color:#ffd0c4;padding:10px 12px;border-radius:6px}
+.syn-lab-total{font-size:13px;color:rgba(218,228,236,.72);margin-left:auto}
+.syn-lab-grid-card{text-align:left;border-left:3px solid var(--syn-color,#8fa59a);display:flex;flex-direction:column;gap:8px}
+.syn-lab-grid-head{display:flex;align-items:center;gap:10px}
+.syn-lab-icon{width:28px;height:28px;object-fit:contain;flex-shrink:0}
+.syn-lab-grid-title{display:flex;flex-direction:column;gap:2px}
+.syn-lab-grid-title span{font-size:12px;color:rgba(218,228,236,.68)}
+.syn-lab-grid-sum{margin:0;font-size:12px;color:rgba(218,228,236,.84)}
+.syn-lab-grid-effs{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px 10px;font-size:12px;color:rgba(218,228,236,.72)}
+.syn-lab-grid-effs b{color:var(--syn-color,#8fa59a);margin-right:3px}
+.syn-lab-detail{display:flex;flex-direction:column;gap:8px;padding:8px 16px 0;max-height:36vh;overflow-y:auto;flex-shrink:0}
+.syn-lab-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:rgba(15,20,28,.85);border:1px solid rgba(255,255,255,.1);border-left:4px solid var(--syn-color,#8fa59a);border-radius:10px}
+.syn-lab-head{display:flex;align-items:center;gap:10px}
+.syn-lab-head strong{display:block;font-size:16px}
+.syn-lab-summary{font-size:12px;color:rgba(218,228,236,.72)}
+.syn-lab-tier-btns{display:flex;flex-wrap:wrap;gap:6px}
+.syn-lab-tier-btns .lab-ghost.on{background:rgba(255,255,255,.18);border-color:var(--syn-color,#8fa59a);color:#fff}
+.syn-lab-effects{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px}
+.syn-lab-eff{display:flex;gap:10px;align-items:flex-start;padding:8px 12px;border-radius:8px;background:rgba(15,20,28,.65);border:1px solid rgba(255,255,255,.08);font-size:12px;line-height:1.45;cursor:pointer;opacity:.62}
+.syn-lab-eff.on{opacity:1;border-color:rgba(255,255,255,.28);background:rgba(24,32,44,.9)}
+.syn-lab-eff-num{min-width:22px;height:22px;border-radius:999px;background:rgba(255,255,255,.12);display:inline-flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0}
+.syn-lab-cards{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px;background:rgba(12,16,22,.78);border:1px solid rgba(255,255,255,.08);border-radius:8px}
+.syn-lab-card{display:inline-flex;align-items:center;border-radius:6px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);font-size:12px;color:#e5eef6;overflow:hidden}
+.syn-lab-card.on{background:rgba(125,211,252,.18);border-color:rgba(125,211,252,.6);color:#fff}
+.syn-lab-card-btn{display:inline-flex;align-items:center;gap:6px;padding:4px 8px;background:none;border:0;color:inherit;font:inherit;cursor:pointer}
+.syn-lab-card-btn:hover{background:rgba(255,255,255,.08)}
+.syn-lab-card-link{padding:4px 6px;color:rgba(218,228,236,.55);text-decoration:none;border-left:1px solid rgba(255,255,255,.08);font-size:11px}
+.syn-lab-card-link:hover{color:#fff;background:rgba(255,255,255,.1)}
+.syn-lab-card-tier{font-size:11px;opacity:.75}
+.syn-lab-card small{font-size:11px;color:rgba(218,228,236,.6)}
+.lab-error{
+background:#3a1a18;border:1px solid #8a3a30;color:#ffd0c4;padding:10px 12px;border-radius:6px}
 .lab-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(244px,1fr));gap:12px}
 .lab-grid li{content-visibility:auto;contain-intrinsic-size:244px 228px}
 .lab-grid.hidden{display:none}
@@ -86,6 +116,7 @@
 .lab-name-editor input{min-width:0;width:clamp(110px,35vw,240px);box-sizing:border-box;padding:5px 8px;border:1px solid #4a5643;border-radius:4px;background:#12160f;color:#e4e9df;font:inherit}
 .lab-modal-controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
 .lab-modal-controls select{background:#13232b;color:#c9d4cc;border:1px solid #22363f;border-radius:6px;padding:5px 8px;font:inherit;font-size:13px;cursor:pointer}
+.lab-modal-controls .lab-search{min-width:0;width:clamp(140px,16vw,200px);cursor:pointer}
 .lab-nav{display:flex;gap:4px}
 .lab-close{background:#13232b;border:1px solid #22363f;border-radius:6px;color:#e4e9df;font-size:22px;line-height:1;cursor:pointer;padding:2px 10px}
 .lab-close:hover{border-color:#c4eca6;color:#c4eca6}

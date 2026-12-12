@@ -1,4 +1,5 @@
 import {effectArt} from './effectArt';
+import { drawBlastFx } from './blastFx';
 import {enemyWeaponArt} from './enemyWeaponArt';
 import {map} from './map';
 import {HAZARD_FRAME_COUNTS,hazardFrame} from './hazardAnimation';
@@ -248,18 +249,18 @@ function drawSlashScar(ctx,h,reduced){
 // Scaling by opaque height matches the drawn art directly to h.width without
 // background boxes or squashed multi-tile repetition.
 const LINE_BAND_ART={
-  gatekeeperCrack:{cw:53,ch:14,fadeMs:220,singleUpTo:2.2},
-  forgeFlameAnimation:{cw:58,ch:10,fadeMs:120},
+  gatekeeperCrack:{cw:246,ch:81,fadeMs:220,singleUpTo:2.2},
+  forgeFlameAnimation:{cw:236,ch:44,fadeMs:120},
   forgeFlame:{cw:62,ch:12,fadeMs:120},
   rootStrandAnimation:{cw:56,ch:9,fadeMs:220},
   rootStrand:{cw:62,ch:10,fadeMs:220},
   rootWaveAnimation:{cw:210,ch:38,fadeMs:220},
   glassLine:{cw:58,ch:6,fadeMs:220},
-  gateTwinResonance:{cw:40,ch:10,fadeMs:120},
+  gateTwinResonance:{cw:214,ch:72,fadeMs:120},
   maestroMarchBeat:{cw:33,ch:6,fadeMs:120,maxHeightRatio:3.5},
-  stormGlideShear:{cw:76,ch:18,fadeMs:220},
-  gatekeeperCharge:{cw:56,ch:14,fadeMs:120},
-  crabCharge:{cw:58,ch:20,fadeMs:120},
+  stormGlideShear:{cw:246,ch:46,fadeMs:220},
+  gatekeeperCharge:{cw:180,ch:80,fadeMs:120},
+  crabCharge:{cw:186,ch:84,fadeMs:120},
   plateStrike:{cw:55,ch:53,fadeMs:120},
   valveShieldSlam:{cw:80,ch:25,fadeMs:120,single:true},
   houndBite:{cw:38,ch:24,fadeMs:120,single:true,offset:.65},
@@ -404,8 +405,7 @@ function drawHazardArt(ctx,h,reduced){
     return drawLineBandSprite(ctx,key,h,frame,frames,fade);
   }
   ctx.save();ctx.globalAlpha=fade;
-  // 스프라이트만 그린다. 범위 원·테두리를 덧그리던 것은 뺐다(함정은 원 안으로만 자른다).
-  if(trap){hazardShape(ctx,h,0);ctx.clip();}
+  // 스프라이트만 그린다. 범위 원·테두리와 클리핑을 뺐다.
   ctx.rotate(h.angle||0);
   if(bog)ctx.filter='grayscale(1) sepia(1) saturate(4) hue-rotate(302deg) brightness(1.45)';
   if(trap){
@@ -484,17 +484,20 @@ function drawGateChain(ctx,h,time,reduced){
 // `burn` the frames a round-ended trail loops (`burnMs` each), leaving out the jet frames of a blast,
 // `silent` a damaging hazard whose animation comes from a paired visual hazard.
 const SHEET_FX={
-  forgeFlameBand:{shape:'band',peak:44,fade:true,still:3,crop:true,burn:[3,4,5,6],burnMs:350},
+  forgeFlameBand:{shape:'band',peak:44,fade:true,still:3,crop:true,burn:[3,4,5,6],burnMs:350,tailFade:1.0,retractMs:650},
+  bellowsSuction:{shape:'cone',peak:88,apex:21,reach:106,noClip:true},
+  bellowsFireCone:{shape:'cone',peak:86,apex:11,reach:116},
+  bellowsFlameBand:{shape:'band',peak:34,fade:true,crop:true,noFlip:true,muzzleTaper:true,growMs:320},
   smithHammerSlam:{shape:'circle',peak:96,lead:2,silent:true},
   smithLavaCrack:{shape:'band',peak:28,hold:4,holdN:2,growMs:260},
   // The roller's lingering trail: smouldering cracks only, so it never reads as the launch jet.
-  rollerScorch:{shape:'band',peak:30,fade:true,crop:true,still:1,burn:[1,2,1,6],burnMs:320},
+  rollerScorch:{shape:'band',peak:30,fade:true,crop:true,still:1,burn:[1,2,1,6],burnMs:320,tailFade:0.75,retractMs:1800,pixelErode:true},
   smithSteamVent:{shape:'cone',peak:110,apex:5,reach:125,hold:3,holdN:3},
   rootWaveAnimation:{shape:'band',peak:42,lead:2},
   rootcrownBog:{shape:'circle',peak:106,fade:true,still:2},
   rootcrownSeedTrap:{shape:'circle',peak:76,fade:true},
   rootPathBurst:{shape:'circle',peak:75,lead:2,silent:true},
-  rootShockwaveAnimation:{shape:'circle',peak:132,lead:2,silent:true},
+  rootShockwaveAnimation:{shape:'circle',peak:249,lead:2,silent:true},
   rootcrownStrand:{shape:'band',peak:25,fade:true,still:2},
   sporeBurstAnimation:{shape:'circle',peak:104,lead:2,silent:true},
   rootKnotRegrowth:{shape:'circle',peak:60,lead:2,silent:true},
@@ -516,13 +519,47 @@ function sheetFrame(c,spec,age,left,reduced){
   }
   return Math.min(n-1,Math.floor(age/spec.duration*n));
 }
+let bandMaskCanvas=null;
+function getBandMaskCanvas(w,h){
+  if(typeof document==='undefined')return null;
+  if(!bandMaskCanvas)bandMaskCanvas=document.createElement('canvas');
+  const cw=Math.max(1,Math.ceil(w)),ch=Math.max(1,Math.ceil(h));
+  if(bandMaskCanvas.width<cw)bandMaskCanvas.width=cw;
+  if(bandMaskCanvas.height<ch)bandMaskCanvas.height=ch;
+  return bandMaskCanvas;
+}
+function hazardSeed(id){
+  if(typeof id==='number')return id|0;
+  let s=2166136261;
+  const str=String(id||'');
+  for(let i=0;i<str.length;i++)s=Math.imul(s^str.charCodeAt(i),16777619);
+  return s|0;
+}
+function erodeBandPixels(octx,drawW,drawH,bandW,progress,seed){
+  if(progress<=0)return;
+  if(progress>=1){octx.clearRect(0,0,drawW,drawH);return;}
+  const cell=4,cy=drawH/2,halfW=Math.max(1,bandW/2);
+  const cols=Math.ceil(drawW/cell),rows=Math.ceil(drawH/cell);
+  for(let gy=0;gy<rows;gy++){
+    const ny=Math.min(1,Math.abs((gy+.5)*cell-cy)/halfW);
+    const edgeKeep=(1-ny)*.22;
+    const rowHash=Math.imul(gy+1,668265263)^seed;
+    for(let gx=0;gx<cols;gx++){
+      const h=Math.imul(Math.imul(gx+1,374761393)^rowHash,1274126177);
+      const noise=((h^(h>>>15))>>>0)/4294967296;
+      const nx=((gx+.5)*cell)/Math.max(1,drawW);
+      const keep=nx*.52+edgeKeep+noise*.26;
+      if(progress>keep)octx.clearRect(gx*cell,gy*cell,cell,cell);
+    }
+  }
+}
 function drawSheetFx(ctx,h,key,visual,reduced){
   const c=SHEET_FX[key],spec=effectArt[key],image=sprites[key];
   if(!c||!spec||!image?.complete||!image.naturalWidth)return false;
   if(c.silent&&!visual)return true;
   const fw=image.naturalWidth/spec.frames,fh=image.naturalHeight;
   const frame=c.burn&&h.roundEnds&&!reduced?c.burn[Math.floor(Math.max(0,-h.armIn)/c.burnMs)%c.burn.length]:sheetFrame(c,spec,-h.armIn,h.left,reduced);
-  const alpha=c.fade?Math.max(0,Math.min(1,h.left/150)):1;
+  const alpha=c.retractMs&&h.roundEnds?1:c.fade?Math.max(0,Math.min(1,h.left/150)):1;
   if(c.shape==='circle'){
     const size=2*h.r*fw/c.peak;
     paintProcessedEffect(ctx,key,0,0,size,0,{frame,alpha,height:size*fh/fw});
@@ -531,10 +568,92 @@ function drawSheetFx(ctx,h,key,visual,reduced){
     const count=Math.max(1,c.crop?Math.ceil(h.length/tile):Math.round(h.length/tile)),span=c.crop?tile:h.length/count;
     const grow=c.growMs&&!reduced?Math.min(1,Math.max(0.08,(-h.armIn)/c.growMs)):1;
     const visLen=h.length*grow;
+    if(c.tailFade&&h.roundEnds){
+      const drawW=Math.max(1,Math.ceil(h.length)),drawH=Math.max(1,Math.ceil(Math.max(h.width,height)));
+      const oc=getBandMaskCanvas(drawW,drawH);
+      if(oc){
+        const octx=oc.getContext('2d');
+        octx.save();
+        octx.setTransform(1,0,0,1,0,0);
+        octx.globalCompositeOperation='source-over';
+        octx.globalAlpha=1;
+        octx.imageSmoothingEnabled=false;
+        octx.clearRect(0,0,drawW,drawH);
+        const cap=h.width/2,cy=drawH/2;
+        octx.beginPath();
+        octx.arc(cap,cy,cap,Math.PI/2,Math.PI*1.5);
+        octx.arc(Math.max(cap,h.length-cap),cy,cap,-Math.PI/2,Math.PI/2);
+        octx.closePath();
+        octx.clip();
+        for(let i=0;i<count;i++){
+          octx.save();octx.translate((i+.5)*span,cy);
+          if(i%2&&!c.noFlip)octx.scale(-1,1);
+          paintProcessedEffect(octx,key,0,0,span,0,{frame,alpha:1,height});
+          octx.restore();
+        }
+        if(c.pixelErode){
+          const retractP=c.retractMs&&h.left<c.retractMs?1-Math.max(0,h.left)/c.retractMs:0;
+          if(retractP>0)erodeBandPixels(octx,drawW,drawH,h.width,retractP,hazardSeed(h.id));
+        }else{
+          const fadeLen=Math.min(drawW*0.6,h.width*c.tailFade);
+          if(fadeLen>1){
+            const p=c.retractMs&&h.left<c.retractMs?1-Math.max(0,h.left)/c.retractMs:0;
+            const end=fadeLen+p*drawW,start=end-fadeLen;
+            octx.globalCompositeOperation='destination-in';
+            const grad=octx.createLinearGradient(start,0,end,0);
+            grad.addColorStop(0,'rgba(0,0,0,0)');
+            grad.addColorStop(1,'rgba(0,0,0,1)');
+            octx.fillStyle=grad;
+            octx.fillRect(0,0,drawW,drawH);
+          }
+        }
+        octx.restore();
+        ctx.save();
+        ctx.rotate(h.angle||0);
+        ctx.globalAlpha*=alpha;
+        ctx.drawImage(oc,0,0,drawW,drawH,0,-drawH/2,drawW,drawH);
+        ctx.restore();
+        if(key==='rollerScorch'&&h.coolAge!=null&&h.coolAge<550&&sprites.forgeFlameBand?.complete){
+          const flameAlpha=Math.max(0,1-h.coolAge/550);
+          if(flameAlpha>0.01){
+            ctx.save();
+            ctx.globalAlpha*=flameAlpha;
+            drawSheetFx(ctx,h,'forgeFlameBand',visual,reduced);
+            ctx.restore();
+          }
+        }
+        return true;
+      }
+    }
     ctx.save();
     if(h.roundEnds){hazardShape(ctx,h,0);ctx.clip();}
     ctx.rotate(h.angle||0);
-    if(c.crop&&!h.roundEnds){ctx.beginPath();ctx.rect(0,-height,h.length,height*2);ctx.clip();}
+    if(c.muzzleTaper){
+      // Scale vertical slices near the nozzle so the whole flame (core + rim) flares out as a real cone.
+      const drawLen=grow<1?visLen:h.length;
+      const m=Math.min(drawLen,Math.min(h.length*0.4,52)),step=2,minScale=0.3;
+      const prevAlpha=ctx.globalAlpha;
+      ctx.globalAlpha=prevAlpha*alpha;
+      for(let x=0;x<m;x+=step){
+        const w=Math.min(step,m-x),t=Math.min(1,(x+w*0.5)/Math.min(h.length*0.4,52));
+        const sy=minScale+(1-minScale)*t,dh=height*sy;
+        const u=((x%tile)+tile)%tile,sx=frame*fw+(u/tile)*fw;
+        const sw=Math.max(0.5,Math.min(fw-(u/tile)*fw,(w/tile)*fw));
+        ctx.drawImage(image,sx,0,sw,fh,x,-dh/2,w+0.5,dh);
+      }
+      ctx.globalAlpha=prevAlpha;
+      if(drawLen>m){
+        ctx.beginPath();ctx.rect(m,-height,drawLen-m,height*2);ctx.clip();
+        for(let i=0;i<count;i++){
+          ctx.save();ctx.translate((i+.5)*span,0);
+          if(i%2&&!c.noFlip)ctx.scale(-1,1);
+          paintProcessedEffect(ctx,key,0,0,span,0,{frame,alpha,height});
+          ctx.restore();
+        }
+      }
+      ctx.restore();
+      return true;
+    }else if(c.crop&&!h.roundEnds){ctx.beginPath();ctx.rect(0,-height,h.length,height*2);ctx.clip();}
     else if(grow<1){ctx.beginPath();ctx.rect(-8,-height,visLen+8,height*2);ctx.clip();}
     if(c.growMs){
       // Molten origin burst at caster's feet so the fissure clearly erupts from smith
@@ -545,14 +664,14 @@ function drawSheetFx(ctx,h,key,visual,reduced){
     }
     for(let i=0;i<count;i++){
       ctx.save();ctx.translate((i+.5)*span,0);
-      if(i%2)ctx.scale(-1,1);
+      if(i%2&&!c.noFlip)ctx.scale(-1,1);
       paintProcessedEffect(ctx,key,0,0,span,0,{frame,alpha,height});
       ctx.restore();
     }
     ctx.restore();
   }else{
     const run=c.reach-c.apex,scaleX=h.length/run,scaleY=scaleX*Math.tan(h.spread/2)*run/(c.peak/2);
-    ctx.save();hazardShape(ctx,h,0);ctx.clip();ctx.rotate(h.angle||0);
+    ctx.save();ctx.rotate(h.angle||0);
     paintProcessedEffect(ctx,key,(fw/2-c.apex)*scaleX,0,fw*scaleX,0,{frame,alpha,height:fh*scaleY});
     ctx.restore();
   }
@@ -566,7 +685,7 @@ function drawBossHazardEffect(ctx,h,tint,reduced,sharedEdge){
   if(h.kind==='circle'&&(key==='pillarMud'||key==='plateStrike')){
     // The perimeter is about 28 px from centre in the mud frames and 26 in the plate frames.
     const artRadius=key==='pillarMud'?28:26;
-    ctx.save();hazardShape(ctx,h,0);ctx.clip();
+    ctx.save();
     const drawn=paintProcessedEffect(ctx,key,0,0,h.r*64/artRadius,age,opts);
     ctx.restore();
     return drawn;
@@ -586,12 +705,12 @@ function drawBossHazardEffect(ctx,h,tint,reduced,sharedEdge){
   // A valveSteam puff can be a circle hazard with no length/spread; it falls through to the generic circle art.
   if(key==='magnetPull'||(key==='valveSteam'&&h.kind!=='circle')){
     const width=h.length*1.08, offset=width*(.5-3/96);
-    ctx.save();ctx.clip();
+    ctx.save();
     paintProcessedEffect(ctx,key,Math.cos(angle)*offset,Math.sin(angle)*offset,width,age,
       {...opts,height:2*h.length*Math.sin(h.spread/2)});
     ctx.restore();
   }else if(h.kind==='cone'){
-    ctx.save();ctx.clip();
+    ctx.save();
     for(const k of [-.24,0,.24]){
       const direction=angle+k*h.spread,length=h.length*(k===0?1:.85);
       paintProcessedEffect(ctx,key,Math.cos(direction)*length*.46,Math.sin(direction)*length*.46,length,age,
@@ -625,6 +744,13 @@ function drawBossHazardEffect(ctx,h,tint,reduced,sharedEdge){
     // The plate art is a horizontal band; cross two of them so the debris
     // covers the round hit area instead of a strip through it.
     for(const turn of [0,Math.PI/2])paintProcessedEffect(ctx,key,0,0,h.r*2.1,age,{...opts,angle:angle+turn});
+  }else if(key==='bombExplosion'&&h.kind==='circle'){
+    const frame=hazardEffectFrame(key,effectArt[key],age,opts);
+    const total=Math.max(1,(h.left??0)+age);
+    drawBlastFx(ctx,'bomber',0,0,h.r,Math.min(1,Math.max(0,age/total)),h.id||0,reduced,{
+      paintSprite:maxSize=>paintProcessedEffect(ctx,key,0,0,maxSize,age,{...opts,frame})
+    });
+    return true;
   }else{
     const frame=hazardEffectFrame(key,effectArt[key],age,opts);
     // 고리 위험(해골 충격파)은 r가 없으므로 지금 퍼진 반지름으로 크기를 잡는다.
@@ -719,15 +845,12 @@ function weaponPresence(h,progress){
   const tail=Math.max(0,Math.min(1,(1-progress)/WEAPON_FADE_SHARE));
   return {alpha:.35+.65*tail,extend:1,cock:0};
 }
-// The clockhand keeps its hand out from the first windup to the throw: it never leans out of the fan or fades.
-function clockhandPresence(h,presence){
-  return h.armIn>0?{...presence,cock:0}:{alpha:1,extend:1,cock:0};
+// The clockhand keeps its hand out during its swings and the throw turn without fading.
+function clockhandPresence(){
+  return {alpha:1,extend:1,cock:0};
 }
 function bladeProgress(h,time){
-  if(h.armIn>0){
-    // The clockhand winds back along the swing it is about to make, so its tip follows the edge of the fan.
-    return h.bladeArt==='clockhand'?Math.max(0,Math.min(1,h.armIn/Math.max(1,h.total||h.armIn))):0;
-  }
+  if(h.armIn>0)return 0;
   return h.id==null?Math.max(0,Math.min(1,-h.armIn/Math.max(1,h.left-h.armIn))):smoothBladeProgress(h,time);
 }
 // Scales the weapon along its length from the hilt end (closest to the wielder).
@@ -740,7 +863,7 @@ function drawHazardBlade(ctx,h,bladeType,time,reduced,showBladeHitboxes){
   const warning=h.armIn>0;
   const progress=bladeProgress(h,time);
   const blade=hazardBladePose(h,progress),drawn=weaponPresence(h,progress);
-  const presence=bladeType==='clockhand'?clockhandPresence(h,drawn):drawn;
+  const presence=bladeType==='clockhand'?clockhandPresence():drawn;
   if(presence.alpha<=.01)return;
   if(!warning&&bladeType==='bladedancer'&&h.kind==='cone'){
     // The wake covers only the ring the sword passes through.
@@ -875,19 +998,21 @@ function drawHazardArea(ctx,h,{warning,radius,tint,element,saintSlam,time,reduce
       pixels.strokeStyle='rgba(255,222,187,.9)';pixels.lineWidth=3;pixels.stroke();
     });
   }else if(h.style==='fire'&&h.kind==='cone'){
-    const fade=Math.min(1,Math.max(0,h.left/700)),pulse=reduced?.5:.5+.5*Math.sin(time/75);
+    const fade=Math.min(1,Math.max(0,h.left/220)),pulse=reduced?.5:.5+.5*Math.sin(time/75);
     // Once armed the fire pours out of the mouth (the cone's tip) over 350ms.
     const grow=reduced||h.armIn>0?1:Math.min(1,-h.armIn/350),eased=1-(1-grow)*(1-grow);
     const rad=Math.max(1,h.length*eased),halfSp=h.spread*.5;
     const grad=ctx.createRadialGradient(0,0,rad*.05,0,0,rad);
-    grad.addColorStop(0,`rgba(255,240,160,${(.48+.1*pulse)*fade})`);
-    grad.addColorStop(.45,`rgba(255,130,45,${(.32+.08*pulse)*fade})`);
-    grad.addColorStop(.85,`rgba(220,60,20,${(.16+.05*pulse)*fade})`);
+    grad.addColorStop(0,`rgba(255,240,160,${(.26+.06*pulse)*fade})`);
+    grad.addColorStop(.45,`rgba(255,130,45,${(.18+.04*pulse)*fade})`);
+    grad.addColorStop(.85,`rgba(220,60,20,${(.10+.03*pulse)*fade})`);
     grad.addColorStop(1,'rgba(180,35,15,0)');
     hazardShape(ctx,{...h,length:rad},radius);ctx.fillStyle=grad;ctx.fill();
     // The flame front animates independently of the active damage boundary.
-    hazardShape(ctx,h,radius);
-    ctx.strokeStyle=`rgba(255,189,124,${.62+.3*fade})`;ctx.lineWidth=2;ctx.stroke();
+    if(!h.noConeStroke){
+      hazardShape(ctx,h,radius);
+      ctx.strokeStyle=`rgba(255,189,124,${.62+.3*fade})`;ctx.lineWidth=2;ctx.stroke();
+    }
     ctx.save();ctx.rotate(h.angle);
     for(let layer=0;layer<3;layer++){
       ctx.beginPath();ctx.moveTo(0,0);
@@ -897,7 +1022,7 @@ function drawHazardArea(ctx,h,{warning,radius,tint,element,saintSlam,time,reduce
         const reach=rad*(1-layer*.18)*flow;
         ctx.lineTo(Math.cos(angle)*reach,Math.sin(angle)*reach);
       }
-      ctx.closePath();ctx.fillStyle=['rgba(238,73,24,.24)','rgba(255,148,45,.3)','rgba(255,229,137,.4)'][layer];
+      ctx.closePath();ctx.fillStyle=['rgba(238,73,24,.12)','rgba(255,148,45,.16)','rgba(255,229,137,.22)'][layer];
       ctx.globalAlpha=fade;ctx.fill();
     }
     ctx.restore();
@@ -908,7 +1033,7 @@ function drawHazardArea(ctx,h,{warning,radius,tint,element,saintSlam,time,reduce
         const cyc=reduced?(i+.5)/3:((time/620+seed*.13+i*.17)%1);
         const a=h.angle+((i%5)-2)*halfSp*.38*Math.min(1,.4+cyc);
         const d=rad*(.08+cyc*.82);
-        paintProcessedEffect(ctx,'localFlame',Math.cos(a)*d,Math.sin(a)*d-6,18+cyc*18,time+i*70+seed*7,{reduced,alpha:(1-cyc*.7)*.9*fade});
+        paintProcessedEffect(ctx,'localFlame',Math.cos(a)*d,Math.sin(a)*d-6,18+cyc*18,time+i*70+seed*7,{reduced,alpha:(1-cyc*.65)*.55*fade});
       }
     }
   }else if(h.style==='fire'&&h.kind==='circle'){
@@ -1253,17 +1378,21 @@ function wardenHandPoint(e,time,reduced){
   const [px,py]=pose?.key==='enemy-sheet:wardenChainWhip'?(WARDEN_WHIP_HANDS[pose.frame]||WARDEN_WHIP_HANDS[3]):[42,41];
   return {x:e.x+(px-28)/32*drawn*(flip?-1:1),y:e.y+(py-32)/32*drawn};
 }
-function drawHazards(ctx,me,size,time,reduced,source=map.hazards,showBladeHitboxes=false){
+function drawHazards(ctx,me,size,time,reduced,source=map.hazards,showBladeHitboxes=false,over=false){
   const elapsed=Math.max(0,time-(source.at??time));
   const hazards=source.list||[];
   const viewX=size.width/2-me.pos.x,viewY=size.height/2-me.pos.y;
-  drawFrostTrail(ctx,hazards,size,viewX,viewY,elapsed);
-  drawFireTrail(ctx,hazards,size,viewX,viewY,elapsed,time,reduced);
-  // Many overlapping fire circles draw fewer flames each.
-  let fireCircles=0;
-  for(let i=0;i<hazards.length;i++){const h=hazards[i];if(h.style==='fire'&&h.kind==='circle'&&h.armIn<=elapsed&&!isActiveFireTrail(h,elapsed))fireCircles++;}
-  fireTrailCrowded=fireCircles>FIRE_TRAIL_FULL_FLAMES;
+  if(!over){
+    drawFrostTrail(ctx,hazards,size,viewX,viewY,elapsed);
+    drawFireTrail(ctx,hazards,size,viewX,viewY,elapsed,time,reduced);
+    // Many overlapping fire circles draw fewer flames each.
+    let fireCircles=0;
+    for(let i=0;i<hazards.length;i++){const h=hazards[i];if(h.style==='fire'&&h.kind==='circle'&&h.armIn<=elapsed&&!isActiveFireTrail(h,elapsed))fireCircles++;}
+    fireTrailCrowded=fireCircles>FIRE_TRAIL_FULL_FLAMES;
+  }
   for(const raw of hazards){
+    const isBellowsOver=raw.fx==='bellowsFlameBand'||raw.fx==='bellowsSuction'||raw.fx==='bellowsFireCone';
+    if(over!==isBellowsOver)continue;
     if(raw.showIn>elapsed||isActiveFrostTrail(raw,elapsed)||isActiveFireTrail(raw,elapsed))continue;
     const h={...raw,art:BOSS_HAZARD_ART[raw.art]||raw.art,armIn:raw.armIn-elapsed,left:raw.left-elapsed};
     if(h.left<0)continue;
@@ -1301,28 +1430,13 @@ function drawHazards(ctx,me,size,time,reduced,source=map.hazards,showBladeHitbox
       paintPixelEffect(ctx,0,0,reach,pixels=>drawCombatEffect(pixels,h,reduced));
       ctx.restore();continue;
     }
-    if(!warning&&h.art==='clockScar'&&h.kind==='ring'){
-      paintPixelEffect(ctx,0,0,reach,pixels=>{
-        const fade=Math.min(1,h.left/900);
-        const glow=element||'255,150,100';
-        hazardShape(pixels,h,radius);
-        pixels.fillStyle=`rgba(${glow},${.18*fade})`;pixels.fill();
-        pixels.strokeStyle=`rgba(${glow},${.75*fade})`;pixels.lineWidth=1.8;pixels.stroke();
-        pixels.clip();
-        // The sheet has two facing arcs on a 50 px centerline, top and bottom. The quarter turn puts them left and right: ( ).
-        paintProcessedEffect(pixels,'clockScar',0,0,radius*112/50,-h.armIn,
-          {reduced,angle:h.angle+Math.PI/2,alpha:fade});
-      });
-      if(element)drawHazardVariantFx(ctx,h,false,time,reduced,radius);
-      ctx.restore();continue;
-    }
     if(bladeType){
       // growFrom marks the three swings. Only the first swing has a warning fan; subsequent swings have no telegraph.
       if(bladeType==='clockhand'&&h.growFrom&&warning){
         paintPixelEffect(ctx,0,0,reach,pixels=>drawClockhandFan(pixels,h,null,time,element));
       }
-      // The judge still holds its sword during the warning, so the thrust blade appears only once it strikes.
-      if(!warning||bladeType!=='clockJudge')drawHazardBlade(ctx,h,bladeType,time,reduced,showBladeHitboxes);
+      // The judge and clockhand still hold their weapon during the warning, so the hazard blade appears only once they strike.
+      if(!warning||(bladeType!=='clockJudge'&&bladeType!=='clockhand'))drawHazardBlade(ctx,h,bladeType,time,reduced,showBladeHitboxes);
       if(!warning||bladeType==='clockhand'){ctx.restore();continue;}
     }
     if(!warning&&h.art==='chain'&&h.kind==='line'){
@@ -1338,6 +1452,7 @@ function drawHazards(ctx,me,size,time,reduced,source=map.hazards,showBladeHitbox
       if(element)drawHazardVariantFx(ctx,h,warning,time,reduced,radius);
       ctx.restore();continue;
     }
+    if(warning&&h.noConeStroke){ctx.restore();continue;}
     const area=(target)=>drawHazardArea(target,h,{warning,radius,tint,element,saintSlam,time,reduced});
     const sourceDistance=h.bomb&&Number.isFinite(h.fromX)&&Number.isFinite(h.fromY)?Math.hypot(h.fromX-h.x,h.fromY-h.y):0;
     const areaReach=h.bomb?Math.max(reach,sourceDistance+120):reach;
@@ -1373,7 +1488,7 @@ function drawHazards(ctx,me,size,time,reduced,source=map.hazards,showBladeHitbox
       ctx.restore();
     }
     // Direction cues for movement fields.
-    if(((h.effect==='wind'&&h.art!=='galeWind')||(h.effect==='pull'&&!warning))&&!reduced){
+    if(((h.effect==='wind'&&h.art!=='galeWind')||(h.effect==='pull'&&!warning&&h.fx!=='bellowsSuction'))&&!reduced){
       ctx.strokeStyle=`rgba(${tint},.75)`;ctx.lineWidth=2;
       for(let i=0;i<4;i++){
         const f=(time/600+i/4)%1;ctx.save();

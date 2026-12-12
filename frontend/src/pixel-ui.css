@@ -457,7 +457,7 @@ h1 em { font-style: normal; }
 .lobby-difficulty-item { position: relative; display: inline-flex; flex: 1 1 0; min-width: 0; }
 /* 난이도 설명 말풍선: 호버(터치는 누른 버튼) 위에 겹쳐 띄워 입장 버튼을 가리지 않고 카드 크기도 바꾸지 않는다. */
 .lobby-difficulty-note {
-  --frame: var(--difficulty-frame, #82d9ba); --px: 2px; --difficulty-note-shift: 0px;
+  --frame: var(--difficulty-frame, #8fc8f4); --px: 2px; --difficulty-note-shift: 0px;
   position: absolute; z-index: 30; bottom: calc(100% + 12px); left: 50%;
   transform: translateX(calc(-50% + var(--difficulty-note-shift)));
   display: inline-flex; align-items: center; gap: 8px;
@@ -518,8 +518,8 @@ h1 em { font-style: normal; }
 }
 .difficulty-info-table thead th:first-child,
 .difficulty-info-table tbody th { text-align: left; color: #c4d7cd; font-weight: 400; }
-.difficulty-info-table thead th[data-difficulty='easy'] { color: #a9d8fb; }
-.difficulty-info-table thead th[data-difficulty='normal'] { color: #82d9ba; }
+.difficulty-info-table thead th[data-difficulty='easy'] { color: #82d9ba; }
+.difficulty-info-table thead th[data-difficulty='normal'] { color: #a9d8fb; }
 .difficulty-info-table thead th[data-difficulty='hard'] { color: #f3d28a; }
 .difficulty-info-table thead th[data-difficulty='super-hard'] { color: #ff9a3d; }
 .difficulty-info-table thead th[data-difficulty='hell'] { color: #ff5c4d; }
@@ -534,78 +534,129 @@ h1 em { font-style: normal; }
 .lobby-card-entering .lobby-difficulty { display: none; }
 /* 로비의 카드·하단 메뉴·순위표·순위표 손잡이 테두리가 고른 난이도의 색을 따른다(일반은 원래 색, 다른 난이도는 순위표도 카드 색).
    색 변수를 <color>로 등록해 난이도를 바꿀 때 테두리·강조색이 서서히 바뀐다. */
-@property --lobby-frame { syntax: '<color>'; inherits: true; initial-value: #5f8a72; }
-@property --lobby-accent { syntax: '<color>'; inherits: true; initial-value: #b7d993; }
+@property --lobby-frame { syntax: '<color>'; inherits: true; initial-value: #5f86a8; }
+@property --lobby-accent { syntax: '<color>'; inherits: true; initial-value: #a9d8fb; }
 @property --lobby-board-accent { syntax: '<color>'; inherits: true; initial-value: #eacb79; }
-@property --lobby-board-frame { syntax: '<color>'; inherits: true; initial-value: #5f8a72; }
-@property --lobby-dock-frame { syntax: '<color>'; inherits: true; initial-value: #77968e; }
+@property --lobby-board-frame { syntax: '<color>'; inherits: true; initial-value: #5f86a8; }
+@property --lobby-dock-frame { syntax: '<color>'; inherits: true; initial-value: #7f9fbd; }
 .lobby-columns {
-  --lobby-frame: #5f8a72; --lobby-accent: #b7d993; --lobby-board-accent: #eacb79; --lobby-board-frame: #5f8a72; --lobby-dock-frame: #77968e;
+  --lobby-frame: #5f86a8; --lobby-accent: #a9d8fb; --lobby-board-accent: #eacb79; --lobby-board-frame: #5f86a8; --lobby-dock-frame: #7f9fbd;
   transition: --lobby-frame .5s ease, --lobby-accent .5s ease, --lobby-board-accent .5s ease, --lobby-board-frame .5s ease, --lobby-dock-frame .5s ease;
 }
-.lobby-columns[data-lobby-difficulty='easy'] { --lobby-frame: #5f86a8; --lobby-accent: #a9d8fb; --lobby-board-frame: #5f86a8; --lobby-board-accent: #a9d8fb; --lobby-dock-frame: #7f9fbd; }
+.lobby-columns[data-lobby-difficulty='easy'] { --lobby-frame: #5f8a72; --lobby-accent: #b7d993; --lobby-board-frame: #5f8a72; --lobby-board-accent: #b7d993; --lobby-dock-frame: #77968e; }
 .lobby-columns[data-lobby-difficulty='hard'] { --lobby-frame: #9a8044; --lobby-accent: #f3d28a; --lobby-board-frame: #9a8044; --lobby-board-accent: #f3d28a; --lobby-dock-frame: #b09a66; }
 .lobby-columns[data-lobby-difficulty='super-hard'] { --lobby-frame: #b5561e; --lobby-accent: #ff9a3d; --lobby-board-frame: #b5561e; --lobby-board-accent: #ff9a3d; --lobby-dock-frame: #c27a4a; }
 .lobby-columns[data-lobby-difficulty='hell'] { --lobby-frame: #8a1f24; --lobby-accent: #ff4a3d; --lobby-board-frame: #8a1f24; --lobby-board-accent: #ff4a3d; --lobby-dock-frame: #a24046; }
-.lobby-columns .lobby-card { --frame: var(--lobby-frame); --card-accent: var(--lobby-accent); }
-.lobby-columns .lobby-dock { --frame: var(--lobby-dock-frame); }
-.lobby-columns .scoreboard {
-  --frame: var(--lobby-board-frame);
-  background: linear-gradient(var(--lobby-board-accent), var(--lobby-board-accent)) top / 100% 3px no-repeat, #101d23;
+/* 로비 로고 이펙트
+   하드: 1px 금빛 네온 테두리가 맥박치고, 금빛 광택이 로고 모양을 따라 훑고 지나간다.
+   슈퍼하드: 난이도 버튼처럼 로고 윤곽의 위쪽 가장자리마다 불꽃이 솟고 불씨가 오른다.
+   지옥: 난이도 버튼 지옥불처럼 로고 윤곽 네 방향을 검붉은 불길이 감싸고 불씨가 오른다.
+   윤곽 불길 그림(세로 3프레임)은 tools/title-logo-fire.py로 만든다. */
+.lobby-wordmark-stack { position: relative; }
+.lobby-wordmark-stack::before, .lobby-wordmark-stack::after {
+  content: ''; position: absolute; pointer-events: none; opacity: 0; transition: opacity .5s ease;
+}
+.lobby-columns[data-lobby-difficulty='hard'] .lobby-wordmark-logo.is-active {
+  --logo-edge: #f3d28a; --logo-neon: #f3c45a;
+  filter: drop-shadow(1px 0 0 var(--logo-edge)) drop-shadow(-1px 0 0 var(--logo-edge)) drop-shadow(0 1px 0 var(--logo-edge)) drop-shadow(0 -1px 0 var(--logo-edge)) drop-shadow(0 0 5px var(--logo-neon));
+}
+.lobby-columns[data-lobby-difficulty='hard'] .lobby-wordmark-stack::before {
+  inset: 0; opacity: 1;
+  background: linear-gradient(105deg, transparent 46%, #fff3c0cc 50%, transparent 54%) 85% 0 / 300% 100% no-repeat;
+  -webkit-mask: url('./assets/pixel/arcblade-title-logo-hard.png') center / 100% 100% no-repeat; mask: url('./assets/pixel/arcblade-title-logo-hard.png') center / 100% 100% no-repeat;
+}
+.lobby-columns[data-lobby-difficulty='super-hard'] .lobby-wordmark-logo.is-active { filter: drop-shadow(0 0 6px #ff6a1888); }
+.lobby-columns[data-lobby-difficulty='hell'] .lobby-wordmark-logo.is-active { filter: drop-shadow(0 0 8px #ff2424aa); }
+/* 윤곽 불길 */
+.lobby-columns:is([data-lobby-difficulty='super-hard'], [data-lobby-difficulty='hell']) .lobby-wordmark-stack::after {
+  left: -6.695%; top: -11.511%; width: 113.389%; height: 123.022%; z-index: 1; opacity: 1; image-rendering: pixelated;
+  background: url('./assets/pixel/arcblade-title-logo-super-hard-fire.png') 0 0 / 100% 300% no-repeat;
+}
+.lobby-columns[data-lobby-difficulty='hell'] .lobby-wordmark-stack::after { background-image: url('./assets/pixel/arcblade-title-logo-hell-fire.png'); }
+/* 불씨: 버튼과 같은 무늬·속도로 오르되, 로고 위쪽 가장자리 바로 위 띠(마스크)에서만 보여 불길에서 피어오른다. */
+.lobby-columns:is([data-lobby-difficulty='super-hard'], [data-lobby-difficulty='hell']) .lobby-wordmark-stack::before {
+  left: -6.695%; top: -11.511%; width: 113.389%; height: 123.022%; z-index: 1; opacity: 1;
+  background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='173' height='120' viewBox='0 0 173 120' shape-rendering='crispEdges'><path fill='%23ff8c3a' d='M82 19h3v3h-3zM12 9h3v3h-3zM129 27h2v2h-2zM57 80h1v1h-1z'/><path fill='%23ffd36b' d='M101 83h3v3h-3zM93 74h3v3h-3zM14 116h3v3h-3zM160 74h3v3h-3zM107 18h1v1h-1z'/><path fill='%23ffb54e' d='M137 12h1v1h-1zM108 7h1v1h-1zM149 50h3v3h-3z'/><path fill='%23ffe28a' d='M111 53h2v2h-2zM17 30h3v3h-3zM23 70h2v2h-2zM11 71h2v2h-2zM34 37h2v2h-2zM146 39h1v1h-1z'/></svg>") 0 0 / 173px 120px repeat, url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='229' height='90' viewBox='0 0 229 90' shape-rendering='crispEdges'><path fill='%23ffb54e' d='M193 43h3v3h-3zM87 88h1v1h-1zM204 58h1v1h-1z'/><path fill='%23ffe28a' d='M38 62h1v1h-1zM171 9h2v2h-2zM195 71h2v2h-2z'/><path fill='%23ffd36b' d='M107 5h2v2h-2zM146 40h2v2h-2zM89 76h2v2h-2zM127 74h1v1h-1z'/><path fill='%23ff8c3a' d='M17 11h2v2h-2z'/></svg>") 61px 37px / 229px 90px repeat;
+  -webkit-mask: url('./assets/pixel/arcblade-title-logo-super-hard-ember-mask.png') 0 0 / 100% 100% no-repeat; mask: url('./assets/pixel/arcblade-title-logo-super-hard-ember-mask.png') 0 0 / 100% 100% no-repeat;
+}
+.lobby-columns[data-lobby-difficulty='hell'] .lobby-wordmark-stack::before {
+  background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='173' height='120' viewBox='0 0 173 120' shape-rendering='crispEdges'><path fill='%23d81c22' d='M82 19h3v3h-3zM12 9h3v3h-3zM129 27h2v2h-2zM57 80h1v1h-1z'/><path fill='%23ff7048' d='M101 83h3v3h-3zM93 74h3v3h-3zM14 116h3v3h-3zM160 74h3v3h-3zM107 18h1v1h-1z'/><path fill='%23ff4a2a' d='M137 12h1v1h-1zM108 7h1v1h-1zM149 50h3v3h-3z'/><path fill='%23ffc09a' d='M111 53h2v2h-2zM17 30h3v3h-3zM23 70h2v2h-2zM11 71h2v2h-2zM34 37h2v2h-2zM146 39h1v1h-1z'/></svg>") 0 0 / 173px 120px repeat, url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='229' height='90' viewBox='0 0 229 90' shape-rendering='crispEdges'><path fill='%23ff4a2a' d='M193 43h3v3h-3zM87 88h1v1h-1zM204 58h1v1h-1z'/><path fill='%23ffc09a' d='M38 62h1v1h-1zM171 9h2v2h-2zM195 71h2v2h-2z'/><path fill='%23ff7048' d='M107 5h2v2h-2zM146 40h2v2h-2zM89 76h2v2h-2zM127 74h1v1h-1z'/><path fill='%23d81c22' d='M17 11h2v2h-2z'/></svg>") 61px 37px / 229px 90px repeat;
+  -webkit-mask-image: url('./assets/pixel/arcblade-title-logo-hell-ember-mask.png'); mask-image: url('./assets/pixel/arcblade-title-logo-hell-ember-mask.png');
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lobby-columns[data-lobby-difficulty='hard'] .lobby-wordmark-stack::before { animation: logo-glint 5s steps(16, end) infinite; }
+  .lobby-columns[data-lobby-difficulty='hard'] .lobby-wordmark-logo.is-active { animation: logo-neon 3s ease-in-out infinite; }
+  .lobby-columns[data-lobby-difficulty='super-hard'] .lobby-wordmark-stack::after { animation: logo-fire .42s steps(1, end) infinite; }
+  .lobby-columns[data-lobby-difficulty='hell'] .lobby-wordmark-stack::after { animation: logo-fire .3s steps(1, end) infinite; }
+  .lobby-columns:is([data-lobby-difficulty='super-hard'], [data-lobby-difficulty='hell']) .lobby-wordmark-stack::before { animation: difficulty-ember-rise 4s steps(30) infinite; }
+}
+@keyframes logo-glint {
+  0% { background-position: 85% 0; }
+  40%, 100% { background-position: 15% 0; }
+}
+@keyframes logo-neon {
+  0%, 100% { filter: drop-shadow(1px 0 0 var(--logo-edge)) drop-shadow(-1px 0 0 var(--logo-edge)) drop-shadow(0 1px 0 var(--logo-edge)) drop-shadow(0 -1px 0 var(--logo-edge)) drop-shadow(0 0 3px var(--logo-neon)); }
+  50% { filter: drop-shadow(1px 0 0 var(--logo-edge)) drop-shadow(-1px 0 0 var(--logo-edge)) drop-shadow(0 1px 0 var(--logo-edge)) drop-shadow(0 -1px 0 var(--logo-edge)) drop-shadow(0 0 9px var(--logo-neon)); }
+}
+/* 윤곽 불길 3프레임을 번갈아 보여 일렁인다. */
+@keyframes logo-fire {
+  0% { background-position: 0 0; }
+  33.3% { background-position: 0 50%; }
+  66.6% { background-position: 0 100%; }
 }
 /* 로비 제목: 슈퍼하드는 글자가 불타고(속이 일렁이는 불길, 위로 솟는 불꽃과 불씨), 지옥은 핏빛으로 불타며 치직거린다. */
-.lobby-columns:is([data-lobby-difficulty='super-hard'], [data-lobby-difficulty='hell']) .lobby-wordmark > span:not(.lobby-emblem) {
+.lobby-columns:is([data-lobby-difficulty='super-hard'], [data-lobby-difficulty='hell']) .lobby-wordmark > span:not(.lobby-emblem, .lobby-wordmark-stack) {
   position: relative; display: inline-block; isolation: isolate;
   color: transparent; -webkit-background-clip: text; background-clip: text;
   background: linear-gradient(to top, #d9401f 0 28%, #ff7a2a 28% 52%, #ffb54e 52% 76%, #ffe28a 76%) 0 0 / 100% 200%;
   -webkit-background-clip: text; background-clip: text;
   filter: drop-shadow(0 2px 0 #5a1f14) drop-shadow(0 0 6px #ff6a2a99);
 }
-.lobby-columns[data-lobby-difficulty='hell'] .lobby-wordmark > span:not(.lobby-emblem) {
+.lobby-columns[data-lobby-difficulty='hell'] .lobby-wordmark > span:not(.lobby-emblem, .lobby-wordmark-stack) {
   background-image: linear-gradient(to top, #8a0c12 0 30%, #d81c22 30% 55%, #ff5a3a 55% 80%, #ffb08a 80%);
   -webkit-background-clip: text; background-clip: text;
   filter: drop-shadow(0 2px 0 #24040a) drop-shadow(0 0 8px #e0202acc);
 }
-.lobby-columns:is([data-lobby-difficulty='super-hard'], [data-lobby-difficulty='hell']) .lobby-wordmark > span:not(.lobby-emblem)::before,
-.lobby-columns:is([data-lobby-difficulty='super-hard'], [data-lobby-difficulty='hell']) .lobby-wordmark > span:not(.lobby-emblem)::after {
+.lobby-columns:is([data-lobby-difficulty='super-hard'], [data-lobby-difficulty='hell']) .lobby-wordmark > span:not(.lobby-emblem, .lobby-wordmark-stack)::before,
+.lobby-columns:is([data-lobby-difficulty='super-hard'], [data-lobby-difficulty='hell']) .lobby-wordmark > span:not(.lobby-emblem, .lobby-wordmark-stack)::after {
   content: ''; position: absolute; pointer-events: none; z-index: -1;
 }
 /* 글자 위 테두리에 얹혀 솟는 불꽃 띠 */
-.lobby-columns:is([data-lobby-difficulty='super-hard'], [data-lobby-difficulty='hell']) .lobby-wordmark > span:not(.lobby-emblem)::before {
+.lobby-columns:is([data-lobby-difficulty='super-hard'], [data-lobby-difficulty='hell']) .lobby-wordmark > span:not(.lobby-emblem, .lobby-wordmark-stack)::before {
   left: -4px; right: -4px; bottom: calc(100% - 3px); height: 10px;
   background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='122' height='30' viewBox='0 0 61 15' shape-rendering='crispEdges'><path fill='%23d9401f' d='M47 0h1v1h-1zM1 1h1v1h-1zM9 1h1v1h-1zM16 1h1v1h-1zM44 1h1v1h-1zM54 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM8 2h1v1h-1zM10 2h1v1h-1zM25 2h1v1h-1zM34 2h1v1h-1zM39 2h1v1h-1zM43 2h1v1h-1zM45 2h1v1h-1zM47 2h1v1h-1zM49 2h1v1h-1zM53 2h1v1h-1zM55 2h1v1h-1zM0 3h1v1h-1zM4 3h1v1h-1zM7 3h1v1h-1zM11 3h1v1h-1zM16 3h1v1h-1zM18 3h1v1h-1zM24 3h1v1h-1zM26 3h1v1h-1zM42 3h1v1h-1zM46 3h2v1h-2zM49 3h1v1h-1zM53 3h1v1h-1zM57 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM6 4h2v1h-2zM11 4h6v1h-6zM18 4h6v1h-6zM27 4h6v1h-6zM34 4h6v1h-6zM41 4h2v1h-2zM46 4h2v1h-2zM49 4h5v1h-5zM57 4h1v1h-1zM59 4h1v1h-1zM43 5h1v1h-1zM47 5h1v1h-1zM54 5h1v1h-1zM2 6h1v1h-1zM8 6h1v1h-1zM24 6h1v1h-1zM42 6h1v1h-1zM44 6h1v1h-1zM53 6h1v1h-1zM55 6h1v1h-1zM1 7h1v1h-1zM3 7h1v1h-1zM7 7h1v1h-1zM9 7h1v1h-1zM23 7h1v1h-1zM25 7h1v1h-1zM33 7h1v1h-1zM39 7h1v1h-1zM42 7h1v1h-1zM46 7h2v1h-2zM49 7h1v1h-1zM53 7h1v1h-1zM57 7h1v1h-1zM0 8h1v1h-1zM4 8h1v1h-1zM7 8h1v1h-1zM11 8h1v1h-1zM18 8h1v1h-1zM23 8h1v1h-1zM27 8h1v1h-1zM42 8h1v1h-1zM46 8h2v1h-2zM49 8h1v1h-1zM53 8h1v1h-1zM57 8h1v1h-1zM0 9h1v1h-1zM4 9h1v1h-1zM6 9h2v1h-2zM11 9h2v1h-2zM14 9h1v1h-1zM17 9h1v1h-1zM19 9h2v1h-2zM22 9h2v1h-2zM27 9h6v1h-6zM34 9h2v1h-2zM37 9h3v1h-3zM41 9h2v1h-2zM46 9h2v1h-2zM49 9h5v1h-5zM57 9h4v1h-4zM26 10h1v1h-1zM9 11h1v1h-1zM25 11h1v1h-1zM27 11h1v1h-1zM43 11h1v1h-1zM55 11h1v1h-1zM2 12h1v1h-1zM8 12h1v1h-1zM10 12h1v1h-1zM23 12h1v1h-1zM27 12h1v1h-1zM32 12h1v1h-1zM40 12h1v1h-1zM42 12h1v1h-1zM44 12h1v1h-1zM49 12h1v1h-1zM54 12h1v1h-1zM56 12h1v1h-1zM1 13h1v1h-1zM3 13h1v1h-1zM7 13h1v1h-1zM11 13h1v1h-1zM17 13h1v1h-1zM23 13h1v1h-1zM27 13h1v1h-1zM42 13h1v1h-1zM46 13h1v1h-1zM53 13h1v1h-1zM57 13h1v1h-1zM0 14h1v1h-1zM4 14h4v1h-4zM11 14h6v1h-6zM18 14h2v1h-2zM21 14h3v1h-3zM27 14h3v1h-3zM31 14h2v1h-2zM34 14h1v1h-1zM38 14h2v1h-2zM41 14h2v1h-2zM46 14h2v1h-2zM49 14h5v1h-5zM57 14h4v1h-4z'/><path fill='%23ff8c3a' d='M47 1h1v1h-1zM1 2h1v1h-1zM9 2h1v1h-1zM16 2h1v1h-1zM44 2h1v1h-1zM54 2h1v1h-1zM1 3h1v1h-1zM3 3h1v1h-1zM8 3h1v1h-1zM10 3h1v1h-1zM43 3h1v1h-1zM45 3h1v1h-1zM54 3h1v1h-1zM56 3h1v1h-1zM1 4h1v1h-1zM3 4h1v1h-1zM5 4h1v1h-1zM8 4h1v1h-1zM10 4h1v1h-1zM24 4h1v1h-1zM26 4h1v1h-1zM43 4h1v1h-1zM45 4h1v1h-1zM54 4h1v1h-1zM56 4h1v1h-1zM58 4h1v1h-1zM60 4h1v1h-1zM43 6h1v1h-1zM47 6h1v1h-1zM54 6h1v1h-1zM2 7h1v1h-1zM8 7h1v1h-1zM24 7h1v1h-1zM43 7h1v1h-1zM45 7h1v1h-1zM54 7h1v1h-1zM56 7h1v1h-1zM1 8h1v1h-1zM3 8h1v1h-1zM8 8h1v1h-1zM10 8h1v1h-1zM24 8h1v1h-1zM26 8h1v1h-1zM43 8h1v1h-1zM45 8h1v1h-1zM54 8h1v1h-1zM56 8h1v1h-1zM1 9h1v1h-1zM3 9h1v1h-1zM5 9h1v1h-1zM8 9h1v1h-1zM10 9h1v1h-1zM13 9h1v1h-1zM15 9h2v1h-2zM21 9h1v1h-1zM24 9h1v1h-1zM26 9h1v1h-1zM36 9h1v1h-1zM43 9h1v1h-1zM45 9h1v1h-1zM54 9h1v1h-1zM56 9h1v1h-1zM26 11h1v1h-1zM9 12h1v1h-1zM24 12h1v1h-1zM26 12h1v1h-1zM43 12h1v1h-1zM55 12h1v1h-1zM8 13h1v1h-1zM10 13h1v1h-1zM24 13h1v1h-1zM26 13h1v1h-1zM43 13h1v1h-1zM45 13h1v1h-1zM54 13h1v1h-1zM56 13h1v1h-1zM1 14h1v1h-1zM3 14h1v1h-1zM8 14h1v1h-1zM10 14h1v1h-1zM20 14h1v1h-1zM24 14h1v1h-1zM26 14h1v1h-1zM30 14h1v1h-1zM35 14h3v1h-3zM43 14h1v1h-1zM45 14h1v1h-1zM54 14h1v1h-1zM56 14h1v1h-1z'/><path fill='%23ffe28a' d='M48 2h1v1h-1zM2 3h1v1h-1zM9 3h1v1h-1zM17 3h1v1h-1zM25 3h1v1h-1zM34 3h1v1h-1zM39 3h1v1h-1zM44 3h1v1h-1zM48 3h1v1h-1zM55 3h1v1h-1zM2 4h1v1h-1zM9 4h1v1h-1zM17 4h1v1h-1zM25 4h1v1h-1zM33 4h1v1h-1zM40 4h1v1h-1zM44 4h1v1h-1zM48 4h1v1h-1zM55 4h1v1h-1zM44 7h1v1h-1zM48 7h1v1h-1zM55 7h1v1h-1zM2 8h1v1h-1zM9 8h1v1h-1zM25 8h1v1h-1zM33 8h1v1h-1zM39 8h1v1h-1zM44 8h1v1h-1zM48 8h1v1h-1zM55 8h1v1h-1zM2 9h1v1h-1zM9 9h1v1h-1zM18 9h1v1h-1zM25 9h1v1h-1zM33 9h1v1h-1zM40 9h1v1h-1zM44 9h1v1h-1zM48 9h1v1h-1zM55 9h1v1h-1zM25 12h1v1h-1zM2 13h1v1h-1zM9 13h1v1h-1zM25 13h1v1h-1zM32 13h1v1h-1zM40 13h1v1h-1zM44 13h1v1h-1zM49 13h1v1h-1zM55 13h1v1h-1zM2 14h1v1h-1zM9 14h1v1h-1zM17 14h1v1h-1zM25 14h1v1h-1zM33 14h1v1h-1zM40 14h1v1h-1zM44 14h1v1h-1zM48 14h1v1h-1zM55 14h1v1h-1z'/><path fill='%23ffd36b' d='M13 0h1v1h-1zM0 1h1v1h-1zM24 5h1v1h-1zM39 6h1v1h-1zM4 10h1v1h-1zM12 11h1v1h-1z'/></svg>") 0 0 / 122px 30px repeat-x;
 }
-.lobby-columns[data-lobby-difficulty='hell'] .lobby-wordmark > span:not(.lobby-emblem)::before {
+.lobby-columns[data-lobby-difficulty='hell'] .lobby-wordmark > span:not(.lobby-emblem, .lobby-wordmark-stack)::before {
   background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='122' height='30' viewBox='0 0 61 15' shape-rendering='crispEdges'><path fill='%235c0610' d='M47 0h1v1h-1zM1 1h1v1h-1zM9 1h1v1h-1zM16 1h1v1h-1zM44 1h1v1h-1zM54 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM8 2h1v1h-1zM10 2h1v1h-1zM25 2h1v1h-1zM34 2h1v1h-1zM39 2h1v1h-1zM43 2h1v1h-1zM45 2h1v1h-1zM47 2h1v1h-1zM49 2h1v1h-1zM53 2h1v1h-1zM55 2h1v1h-1zM0 3h1v1h-1zM4 3h1v1h-1zM7 3h1v1h-1zM11 3h1v1h-1zM16 3h1v1h-1zM18 3h1v1h-1zM24 3h1v1h-1zM26 3h1v1h-1zM42 3h1v1h-1zM46 3h2v1h-2zM49 3h1v1h-1zM53 3h1v1h-1zM57 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM6 4h2v1h-2zM11 4h6v1h-6zM18 4h6v1h-6zM27 4h6v1h-6zM34 4h6v1h-6zM41 4h2v1h-2zM46 4h2v1h-2zM49 4h5v1h-5zM57 4h1v1h-1zM59 4h1v1h-1zM43 5h1v1h-1zM47 5h1v1h-1zM54 5h1v1h-1zM2 6h1v1h-1zM8 6h1v1h-1zM24 6h1v1h-1zM42 6h1v1h-1zM44 6h1v1h-1zM53 6h1v1h-1zM55 6h1v1h-1zM1 7h1v1h-1zM3 7h1v1h-1zM7 7h1v1h-1zM9 7h1v1h-1zM23 7h1v1h-1zM25 7h1v1h-1zM33 7h1v1h-1zM39 7h1v1h-1zM42 7h1v1h-1zM46 7h2v1h-2zM49 7h1v1h-1zM53 7h1v1h-1zM57 7h1v1h-1zM0 8h1v1h-1zM4 8h1v1h-1zM7 8h1v1h-1zM11 8h1v1h-1zM18 8h1v1h-1zM23 8h1v1h-1zM27 8h1v1h-1zM42 8h1v1h-1zM46 8h2v1h-2zM49 8h1v1h-1zM53 8h1v1h-1zM57 8h1v1h-1zM0 9h1v1h-1zM4 9h1v1h-1zM6 9h2v1h-2zM11 9h2v1h-2zM14 9h1v1h-1zM17 9h1v1h-1zM19 9h2v1h-2zM22 9h2v1h-2zM27 9h6v1h-6zM34 9h2v1h-2zM37 9h3v1h-3zM41 9h2v1h-2zM46 9h2v1h-2zM49 9h5v1h-5zM57 9h4v1h-4zM26 10h1v1h-1zM9 11h1v1h-1zM25 11h1v1h-1zM27 11h1v1h-1zM43 11h1v1h-1zM55 11h1v1h-1zM2 12h1v1h-1zM8 12h1v1h-1zM10 12h1v1h-1zM23 12h1v1h-1zM27 12h1v1h-1zM32 12h1v1h-1zM40 12h1v1h-1zM42 12h1v1h-1zM44 12h1v1h-1zM49 12h1v1h-1zM54 12h1v1h-1zM56 12h1v1h-1zM1 13h1v1h-1zM3 13h1v1h-1zM7 13h1v1h-1zM11 13h1v1h-1zM17 13h1v1h-1zM23 13h1v1h-1zM27 13h1v1h-1zM42 13h1v1h-1zM46 13h1v1h-1zM53 13h1v1h-1zM57 13h1v1h-1zM0 14h1v1h-1zM4 14h4v1h-4zM11 14h6v1h-6zM18 14h2v1h-2zM21 14h3v1h-3zM27 14h3v1h-3zM31 14h2v1h-2zM34 14h1v1h-1zM38 14h2v1h-2zM41 14h2v1h-2zM46 14h2v1h-2zM49 14h5v1h-5zM57 14h4v1h-4z'/><path fill='%23d81c22' d='M47 1h1v1h-1zM1 2h1v1h-1zM9 2h1v1h-1zM16 2h1v1h-1zM44 2h1v1h-1zM54 2h1v1h-1zM1 3h1v1h-1zM3 3h1v1h-1zM8 3h1v1h-1zM10 3h1v1h-1zM43 3h1v1h-1zM45 3h1v1h-1zM54 3h1v1h-1zM56 3h1v1h-1zM1 4h1v1h-1zM3 4h1v1h-1zM5 4h1v1h-1zM8 4h1v1h-1zM10 4h1v1h-1zM24 4h1v1h-1zM26 4h1v1h-1zM43 4h1v1h-1zM45 4h1v1h-1zM54 4h1v1h-1zM56 4h1v1h-1zM58 4h1v1h-1zM60 4h1v1h-1zM43 6h1v1h-1zM47 6h1v1h-1zM54 6h1v1h-1zM2 7h1v1h-1zM8 7h1v1h-1zM24 7h1v1h-1zM43 7h1v1h-1zM45 7h1v1h-1zM54 7h1v1h-1zM56 7h1v1h-1zM1 8h1v1h-1zM3 8h1v1h-1zM8 8h1v1h-1zM10 8h1v1h-1zM24 8h1v1h-1zM26 8h1v1h-1zM43 8h1v1h-1zM45 8h1v1h-1zM54 8h1v1h-1zM56 8h1v1h-1zM1 9h1v1h-1zM3 9h1v1h-1zM5 9h1v1h-1zM8 9h1v1h-1zM10 9h1v1h-1zM13 9h1v1h-1zM15 9h2v1h-2zM21 9h1v1h-1zM24 9h1v1h-1zM26 9h1v1h-1zM36 9h1v1h-1zM43 9h1v1h-1zM45 9h1v1h-1zM54 9h1v1h-1zM56 9h1v1h-1zM26 11h1v1h-1zM9 12h1v1h-1zM24 12h1v1h-1zM26 12h1v1h-1zM43 12h1v1h-1zM55 12h1v1h-1zM8 13h1v1h-1zM10 13h1v1h-1zM24 13h1v1h-1zM26 13h1v1h-1zM43 13h1v1h-1zM45 13h1v1h-1zM54 13h1v1h-1zM56 13h1v1h-1zM1 14h1v1h-1zM3 14h1v1h-1zM8 14h1v1h-1zM10 14h1v1h-1zM20 14h1v1h-1zM24 14h1v1h-1zM26 14h1v1h-1zM30 14h1v1h-1zM35 14h3v1h-3zM43 14h1v1h-1zM45 14h1v1h-1zM54 14h1v1h-1zM56 14h1v1h-1z'/><path fill='%23ff7048' d='M48 2h1v1h-1zM2 3h1v1h-1zM9 3h1v1h-1zM17 3h1v1h-1zM25 3h1v1h-1zM34 3h1v1h-1zM39 3h1v1h-1zM44 3h1v1h-1zM48 3h1v1h-1zM55 3h1v1h-1zM2 4h1v1h-1zM9 4h1v1h-1zM17 4h1v1h-1zM25 4h1v1h-1zM33 4h1v1h-1zM40 4h1v1h-1zM44 4h1v1h-1zM48 4h1v1h-1zM55 4h1v1h-1zM44 7h1v1h-1zM48 7h1v1h-1zM55 7h1v1h-1zM2 8h1v1h-1zM9 8h1v1h-1zM25 8h1v1h-1zM33 8h1v1h-1zM39 8h1v1h-1zM44 8h1v1h-1zM48 8h1v1h-1zM55 8h1v1h-1zM2 9h1v1h-1zM9 9h1v1h-1zM18 9h1v1h-1zM25 9h1v1h-1zM33 9h1v1h-1zM40 9h1v1h-1zM44 9h1v1h-1zM48 9h1v1h-1zM55 9h1v1h-1zM25 12h1v1h-1zM2 13h1v1h-1zM9 13h1v1h-1zM25 13h1v1h-1zM32 13h1v1h-1zM40 13h1v1h-1zM44 13h1v1h-1zM49 13h1v1h-1zM55 13h1v1h-1zM2 14h1v1h-1zM9 14h1v1h-1zM17 14h1v1h-1zM25 14h1v1h-1zM33 14h1v1h-1zM40 14h1v1h-1zM44 14h1v1h-1zM48 14h1v1h-1zM55 14h1v1h-1z'/><path fill='%23ffc09a' d='M13 0h1v1h-1zM0 1h1v1h-1zM24 5h1v1h-1zM39 6h1v1h-1zM4 10h1v1h-1zM12 11h1v1h-1z'/></svg>");
 }
 /* 글자 위로 솟아오르는 불씨 */
-.lobby-columns:is([data-lobby-difficulty='super-hard'], [data-lobby-difficulty='hell']) .lobby-wordmark > span:not(.lobby-emblem)::after {
+.lobby-columns:is([data-lobby-difficulty='super-hard'], [data-lobby-difficulty='hell']) .lobby-wordmark > span:not(.lobby-emblem, .lobby-wordmark-stack)::after {
   left: -6px; right: -6px; top: -26px; bottom: 40%;
   background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='173' height='120' viewBox='0 0 173 120' shape-rendering='crispEdges'><path fill='%23ff8c3a' d='M82 19h3v3h-3zM12 9h3v3h-3zM129 27h2v2h-2zM57 80h1v1h-1z'/><path fill='%23ffd36b' d='M101 83h3v3h-3zM93 74h3v3h-3zM14 116h3v3h-3zM160 74h3v3h-3zM107 18h1v1h-1z'/><path fill='%23ffb54e' d='M137 12h1v1h-1zM108 7h1v1h-1zM149 50h3v3h-3z'/><path fill='%23ffe28a' d='M111 53h2v2h-2zM17 30h3v3h-3zM23 70h2v2h-2zM11 71h2v2h-2zM34 37h2v2h-2zM146 39h1v1h-1z'/></svg>") 0 0 / 173px 120px repeat, url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='229' height='90' viewBox='0 0 229 90' shape-rendering='crispEdges'><path fill='%23ffb54e' d='M193 43h3v3h-3zM87 88h1v1h-1zM204 58h1v1h-1z'/><path fill='%23ffe28a' d='M38 62h1v1h-1zM171 9h2v2h-2zM195 71h2v2h-2z'/><path fill='%23ffd36b' d='M107 5h2v2h-2zM146 40h2v2h-2zM89 76h2v2h-2zM127 74h1v1h-1z'/><path fill='%23ff8c3a' d='M17 11h2v2h-2z'/></svg>") 61px 37px / 229px 90px repeat;
   -webkit-mask-image: linear-gradient(to top, #000 30%, transparent); mask-image: linear-gradient(to top, #000 30%, transparent);
 }
-.lobby-columns[data-lobby-difficulty='hell'] .lobby-wordmark > span:not(.lobby-emblem)::after {
+.lobby-columns[data-lobby-difficulty='hell'] .lobby-wordmark > span:not(.lobby-emblem, .lobby-wordmark-stack)::after {
   background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='240' viewBox='0 0 90 120' shape-rendering='crispEdges'><path fill='%23fff2d6' d='M30 37h1v1h-1zM69 8h1v1h-1zM47 38h1v1h-1zM60 37h1v1h-1zM8 38h1v1h-1zM1 30h1v1h-1zM33 35h1v1h-1zM29 52h1v1h-1zM60 74h1v1h-1zM70 70h1v1h-1zM50 49h1v1h-1zM29 49h1v1h-1zM66 64h1v1h-1zM1 44h1v1h-1zM20 117h1v1h-1zM5 99h1v1h-1zM3 97h1v1h-1zM60 118h1v1h-1zM49 107h1v1h-1zM50 116h1v1h-1zM56 88h1v1h-1z'/><path fill='%23ff7048' d='M46 6h1v1h-1zM4 8h1v1h-1zM63 13h1v1h-1zM33 27h1v1h-1zM80 19h1v1h-1zM53 32h1v1h-1zM49 36h1v1h-1zM44 74h1v1h-1zM74 66h1v1h-1zM74 54h1v1h-1zM43 41h1v1h-1zM35 78h1v1h-1zM85 50h1v1h-1zM89 60h1v1h-1zM69 116h1v1h-1zM72 86h1v1h-1zM83 93h1v1h-1zM81 116h1v1h-1zM34 98h1v1h-1zM15 84h1v1h-1zM61 110h1v1h-1z'/></svg>") 0 0 / 180px 240px repeat, url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='173' height='120' viewBox='0 0 173 120' shape-rendering='crispEdges'><path fill='%23d81c22' d='M82 19h3v3h-3zM12 9h3v3h-3zM129 27h2v2h-2zM57 80h1v1h-1z'/><path fill='%23ff7048' d='M101 83h3v3h-3zM93 74h3v3h-3zM14 116h3v3h-3zM160 74h3v3h-3zM107 18h1v1h-1z'/><path fill='%23ff4a2a' d='M137 12h1v1h-1zM108 7h1v1h-1zM149 50h3v3h-3z'/><path fill='%23ffc09a' d='M111 53h2v2h-2zM17 30h3v3h-3zM23 70h2v2h-2zM11 71h2v2h-2zM34 37h2v2h-2zM146 39h1v1h-1z'/></svg>") 0 0 / 173px 120px repeat, url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='229' height='90' viewBox='0 0 229 90' shape-rendering='crispEdges'><path fill='%23ff4a2a' d='M193 43h3v3h-3zM87 88h1v1h-1zM204 58h1v1h-1z'/><path fill='%23ffc09a' d='M38 62h1v1h-1zM171 9h2v2h-2zM195 71h2v2h-2z'/><path fill='%23ff7048' d='M107 5h2v2h-2zM146 40h2v2h-2zM89 76h2v2h-2zM127 74h1v1h-1z'/><path fill='%23d81c22' d='M17 11h2v2h-2z'/></svg>") 61px 37px / 229px 90px repeat;
   -webkit-mask-image: none; mask-image: none;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .lobby-columns:is([data-lobby-difficulty='super-hard'], [data-lobby-difficulty='hell']) .lobby-wordmark > span:not(.lobby-emblem) {
+  .lobby-columns:is([data-lobby-difficulty='super-hard'], [data-lobby-difficulty='hell']) .lobby-wordmark > span:not(.lobby-emblem, .lobby-wordmark-stack) {
     animation: title-burn .6s steps(1, end) infinite;
   }
-  .lobby-columns:is([data-lobby-difficulty='super-hard'], [data-lobby-difficulty='hell']) .lobby-wordmark > span:not(.lobby-emblem)::before {
+  .lobby-columns:is([data-lobby-difficulty='super-hard'], [data-lobby-difficulty='hell']) .lobby-wordmark > span:not(.lobby-emblem, .lobby-wordmark-stack)::before {
     animation: difficulty-flame-flicker .42s steps(3) infinite;
   }
-  .lobby-columns[data-lobby-difficulty='super-hard'] .lobby-wordmark > span:not(.lobby-emblem)::after {
+  .lobby-columns[data-lobby-difficulty='super-hard'] .lobby-wordmark > span:not(.lobby-emblem, .lobby-wordmark-stack)::after {
     animation: difficulty-ember-rise 4s steps(30) infinite;
   }
   /* 지옥: 불길에 더해 글자가 불규칙하게 튀고 번쩍이며 불티가 치직 튄다. */
-  .lobby-columns[data-lobby-difficulty='hell'] .lobby-wordmark > span:not(.lobby-emblem) {
+  .lobby-columns[data-lobby-difficulty='hell'] .lobby-wordmark > span:not(.lobby-emblem, .lobby-wordmark-stack) {
     animation: title-burn .45s steps(1, end) infinite, title-crackle 13.7s steps(1, end) infinite;
   }
-  .lobby-columns[data-lobby-difficulty='hell'] .lobby-wordmark > span:not(.lobby-emblem)::before {
+  .lobby-columns[data-lobby-difficulty='hell'] .lobby-wordmark > span:not(.lobby-emblem, .lobby-wordmark-stack)::before {
     animation: difficulty-flame-flicker .3s steps(3) infinite;
   }
-  .lobby-columns[data-lobby-difficulty='hell'] .lobby-wordmark > span:not(.lobby-emblem)::after {
+  .lobby-columns[data-lobby-difficulty='hell'] .lobby-wordmark > span:not(.lobby-emblem, .lobby-wordmark-stack)::after {
     animation: title-sizzle .27s steps(1, end) infinite, title-sizzle-embers 4s steps(30) infinite;
   }
 }
@@ -651,19 +702,19 @@ h1 em { font-style: normal; }
 .scoreboard-personal[data-difficulty] .scoreboard-you { background: var(--difficulty-frame); }
 /* 입장 버튼: 모든 난이도가 같은 세 단 그라데이션을 등록된 색 변수로 칠해, 난이도를 바꾸면 바탕·글자·테두리가 서서히 바뀐다.
    호버는 --entry-hover로 따로 빠르게 섞는다. */
-@property --entry-lo { syntax: '<color>'; inherits: false; initial-value: #d0e8af; }
-@property --entry-mid { syntax: '<color>'; inherits: false; initial-value: #d0e8af; }
-@property --entry-top { syntax: '<color>'; inherits: false; initial-value: #d0e8af; }
-@property --entry-lo-h { syntax: '<color>'; inherits: false; initial-value: #e0f3c7; }
-@property --entry-mid-h { syntax: '<color>'; inherits: false; initial-value: #e0f3c7; }
-@property --entry-top-h { syntax: '<color>'; inherits: false; initial-value: #e0f3c7; }
-@property --entry-frame { syntax: '<color>'; inherits: false; initial-value: #8fb36d; }
-@property --entry-frame-h { syntax: '<color>'; inherits: false; initial-value: #d0e8af; }
-@property --entry-ink { syntax: '<color>'; inherits: false; initial-value: #1b3224; }
-@property --entry-shade { syntax: '<color>'; inherits: false; initial-value: #3d6a2a88; }
+@property --entry-lo { syntax: '<color>'; inherits: false; initial-value: #a9d8fb; }
+@property --entry-mid { syntax: '<color>'; inherits: false; initial-value: #a9d8fb; }
+@property --entry-top { syntax: '<color>'; inherits: false; initial-value: #a9d8fb; }
+@property --entry-lo-h { syntax: '<color>'; inherits: false; initial-value: #c4e6ff; }
+@property --entry-mid-h { syntax: '<color>'; inherits: false; initial-value: #c4e6ff; }
+@property --entry-top-h { syntax: '<color>'; inherits: false; initial-value: #c4e6ff; }
+@property --entry-frame { syntax: '<color>'; inherits: false; initial-value: #6aa9da; }
+@property --entry-frame-h { syntax: '<color>'; inherits: false; initial-value: #c4e6ff; }
+@property --entry-ink { syntax: '<color>'; inherits: false; initial-value: #10283c; }
+@property --entry-shade { syntax: '<color>'; inherits: false; initial-value: #2a5a8a88; }
 @property --entry-hover { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
 .join-form .arena-entry-button, .join-form .arena-entry-button:hover:enabled {
-  --entry-lo: #d0e8af; --entry-mid: #d0e8af; --entry-top: #d0e8af; --entry-lo-h: #e0f3c7; --entry-mid-h: #e0f3c7; --entry-top-h: #e0f3c7; --entry-frame: #8fb36d; --entry-frame-h: #d0e8af; --entry-ink: #1b3224; --entry-shade: #3d6a2a88;
+  --entry-lo: #a9d8fb; --entry-mid: #a9d8fb; --entry-top: #a9d8fb; --entry-lo-h: #c4e6ff; --entry-mid-h: #c4e6ff; --entry-top-h: #c4e6ff; --entry-frame: #6aa9da; --entry-frame-h: #c4e6ff; --entry-ink: #10283c; --entry-shade: #2a5a8a88;
   /* 그라데이션 안의 var() 대체값에 0%를 넣으면 압축 과정에서 단위가 빠진다. */
   --entry-hover: 0%;
   --frame: color-mix(in srgb, var(--entry-frame), var(--entry-frame-h) var(--entry-hover)); --lo: var(--entry-shade);
@@ -673,7 +724,7 @@ h1 em { font-style: normal; }
   transition: --entry-lo .5s ease, --entry-mid .5s ease, --entry-top .5s ease, --entry-lo-h .5s ease, --entry-mid-h .5s ease, --entry-top-h .5s ease, --entry-frame .5s ease, --entry-frame-h .5s ease, --entry-ink .5s ease, --entry-shade .5s ease, --entry-hover .15s ease, text-shadow .5s ease, transform .15s;
 }
 .join-form .arena-entry-button:hover:enabled { --entry-hover: 100%; }
-.join-form .arena-entry-button[data-difficulty='easy'], .join-form .arena-entry-button[data-difficulty='easy']:hover:enabled { --entry-lo: #a9d8fb; --entry-mid: #a9d8fb; --entry-top: #a9d8fb; --entry-lo-h: #c4e6ff; --entry-mid-h: #c4e6ff; --entry-top-h: #c4e6ff; --entry-frame: #6aa9da; --entry-frame-h: #c4e6ff; --entry-ink: #10283c; --entry-shade: #2a5a8a88; }
+.join-form .arena-entry-button[data-difficulty='easy'], .join-form .arena-entry-button[data-difficulty='easy']:hover:enabled { --entry-lo: #d0e8af; --entry-mid: #d0e8af; --entry-top: #d0e8af; --entry-lo-h: #e0f3c7; --entry-mid-h: #e0f3c7; --entry-top-h: #e0f3c7; --entry-frame: #8fb36d; --entry-frame-h: #d0e8af; --entry-ink: #1b3224; --entry-shade: #3d6a2a88; }
 .join-form .arena-entry-button[data-difficulty='hard'], .join-form .arena-entry-button[data-difficulty='hard']:hover:enabled { --entry-lo: #f3d28a; --entry-mid: #f3d28a; --entry-top: #f3d28a; --entry-lo-h: #f9e2a9; --entry-mid-h: #f9e2a9; --entry-top-h: #f9e2a9; --entry-frame: #c99c45; --entry-frame-h: #f9e2a9; --entry-ink: #3a2a0c; --entry-shade: #7a561a88; }
 .join-form .arena-entry-button[data-difficulty='super-hard'], .join-form .arena-entry-button[data-difficulty='super-hard']:hover:enabled { --entry-lo: #f2711c; --entry-mid: #c84a12; --entry-top: #8c2c0c; --entry-lo-h: #ff8a32; --entry-mid-h: #de5a18; --entry-top-h: #a6360f; --entry-frame: #ff8a3a; --entry-frame-h: #ffc07a; --entry-ink: #fff4dc; --entry-shade: #4a1404aa; }
 .join-form .arena-entry-button[data-difficulty='hell'], .join-form .arena-entry-button[data-difficulty='hell']:hover:enabled { --entry-lo: #c41e22; --entry-mid: #841216; --entry-top: #4a0a0e; --entry-lo-h: #e2302a; --entry-mid-h: #a3181c; --entry-top-h: #5e0d12; --entry-frame: #d8262b; --entry-frame-h: #ff6b5c; --entry-ink: #ffe4d6; --entry-shade: #3a050888; }
@@ -713,8 +764,8 @@ h1 em { font-style: normal; }
 }
 
 /* ---------- difficulty labels ---------- */
-[data-difficulty='easy'] { --difficulty-frame: #8fc8f4; --difficulty-ink: #c1e5ff; --difficulty-bg: #152a3a; }
-[data-difficulty='normal'] { --difficulty-frame: #82d9ba; --difficulty-ink: #a8f0d4; --difficulty-bg: #142c28; }
+[data-difficulty='easy'] { --difficulty-frame: #82d9ba; --difficulty-ink: #a8f0d4; --difficulty-bg: #142c28; }
+[data-difficulty='normal'] { --difficulty-frame: #8fc8f4; --difficulty-ink: #c1e5ff; --difficulty-bg: #152a3a; }
 [data-difficulty='hard'] { --difficulty-frame: #f0c66e; --difficulty-ink: #ffe2a0; --difficulty-bg: #322612; }
 [data-difficulty='super-hard'] { --difficulty-frame: #ff8a3a; --difficulty-ink: #ffd2a0; --difficulty-bg: #3a1a0c; }
 [data-difficulty='hell'] { --difficulty-frame: #e0302c; --difficulty-ink: #ffb0a0; --difficulty-bg: #2c0b0e; }

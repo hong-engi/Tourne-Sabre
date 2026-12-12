@@ -16,7 +16,7 @@ import {createCodeTracker, formatAmount} from './almighty';
 import {LOCAL_UNLOCK_WORD, canUseLocalUnlockMode, localUnlockMode, toggleLocalUnlockMode} from './localUnlockMode';
 import SkillBar from './SkillBar';
 import ThreatHud from './ThreatHud';
-import {AugmentHud} from './augmentIcon';
+import AugmentBuffBar from './AugmentBuffBar';
 import TouchControls, {loadTouchMoveMode, TOUCH_MOVE_KEY, useDetectedTouch} from './TouchControls';
 import Scoreboard, {PixelLeaderboard} from './Scoreboard';
 import Minimap from './Minimap';
@@ -36,6 +36,11 @@ import {readPersonalBest} from './personalBest';
 import AccountPanel, {AccountSettingsRow, useAccount} from './AccountPanel';
 import sabreSprite from './assets/pixel/sabre.png';
 import swordsaintSwordSprite from './assets/pixel/weapons/307-swordsaint-sword.png';
+import arcbladeTitleLogo from './assets/pixel/arcblade-title-logo.png';
+import arcbladeTitleLogoEasy from './assets/pixel/arcblade-title-logo-easy.png';
+import arcbladeTitleLogoHard from './assets/pixel/arcblade-title-logo-hard.png';
+import arcbladeTitleLogoSuperHard from './assets/pixel/arcblade-title-logo-super-hard.png';
+import arcbladeTitleLogoHell from './assets/pixel/arcblade-title-logo-hell.png';
 import {SWORDSAINT_SKIN, swordSkinArt} from './swordSkinArt';
 import VersionHistory from './VersionHistory';
 import PixelCloseIcon from './PixelCloseIcon';
@@ -52,6 +57,13 @@ function RunResultSummary({run, shown, emblemSword}) {
   return <RunResults run={run} emblemSword={emblemSword}/>;
 }
 const LOW_SPEC_KEY = 'arcblade-low-spec-mode';
+const TITLE_LOGOS = [
+  ['easy', arcbladeTitleLogoEasy],
+  ['normal', arcbladeTitleLogo],
+  ['hard', arcbladeTitleLogoHard],
+  ['super-hard', arcbladeTitleLogoSuperHard],
+  ['hell', arcbladeTitleLogoHell],
+];
 const CURRENCY_DISPLAY_MS = 1500;
 const COMBAT_CURRENCIES = [
   {key: 'coins', label: '코인', Icon: CoinIcon},
@@ -194,13 +206,31 @@ function PersonalBestBanner({hudShown, active}) {
 function CombatVitals({hud, level, xpFloor, xpNext, xpProgress, recordNotice}) {
   const hpFraction = Math.max(0, Math.min(1, hud.hp / Math.max(1, hud.hpmax)));
   const dotBands = dotHealthBands(hud.dotDamage, hud.hpmax, hpFraction);
+  const prevHpRef = useRef({hp: hud.hp, hpmax: hud.hpmax, frac: hpFraction, at: 0});
+  const [healFx, setHealFx] = useState(null);
+  useEffect(() => {
+    const prev = prevHpRef.current;
+    const now = performance.now();
+    const reset = prev.hp <= 0 || hud.hp <= 0 || hud.hpmax <= 0 || Math.abs(hud.hpmax - prev.hpmax) > Math.max(1, prev.hpmax * 0.5);
+    if (reset || hud.hp < prev.hp) {
+      prevHpRef.current = {hp: hud.hp, hpmax: hud.hpmax, frac: hpFraction, at: prev.at};
+      return;
+    }
+    if (hud.hp > prev.hp + 0.5 && hpFraction > prev.frac + 0.002 && now - prev.at >= 320) {
+      setHealFx(cur => ({id: (cur?.id || 0) + 1, from: prev.frac, to: hpFraction}));
+      prevHpRef.current = {hp: hud.hp, hpmax: hud.hpmax, frac: hpFraction, at: now};
+    }
+  }, [hud.hp, hud.hpmax, hpFraction]);
   return <div className="vitals">
     <div className="vital-bar health-track" role="progressbar" aria-label="Health" aria-valuenow={Math.max(0,Math.ceil(hud.hp))} aria-valuemin={0} aria-valuemax={Math.ceil(hud.hpmax)}>
       <span className="health-layers" style={{'--health-fraction':hpFraction}} aria-hidden="true">
         <span className="health-loss"/>
         <span className="health-fill"/>
         {dotBands.map(({kind,start,width,color})=><span key={kind} className="health-dot" style={{left:`${start*100}%`,width:`${width*100}%`,backgroundColor:color}}/>)}
+        {healFx && <span key={`g${healFx.id}`} className="health-gain" style={{'--heal-from':healFx.from,'--heal-to':healFx.to}}/>}
+        {healFx && <span key={`s${healFx.id}`} className="health-heal-sweep"/>}
       </span>
+      {healFx && <span key={`h${healFx.id}`} className="health-heal-halo" aria-hidden="true"/>}
       <span className="vital-text"><span>체력</span><span>{Math.max(0,Math.ceil(hud.hp))} / {Math.ceil(hud.hpmax)}</span></span>
     </div>
     <div className={`vital-bar experience-track${recordNotice ? ' experience-track-record' : ''}`} role="progressbar" aria-label="Experience" aria-valuenow={hud.xp} aria-valuemin={xpFloor} aria-valuemax={xpNext} aria-valuetext={`레벨 ${level}, 다음 레벨까지 ${xpNext - hud.xp} 경험치`}>
@@ -802,7 +832,14 @@ export default function App({dpsPractice = false}) {
       </div>}
       {!settingsOpen && <>
         {showResults ? <>{emblem}<h1 id="lobby-title">Reign Ended</h1></> : (
-          <h1 id="lobby-title" className="lobby-wordmark" aria-label="ArcBlade">{emblem}<span>ARCBLADE</span></h1>
+          <h1 id="lobby-title" className="lobby-wordmark" aria-label="ArcBlade">
+            <span className="lobby-wordmark-stack">
+              {TITLE_LOGOS.map(([key, src]) => (
+                <img key={key} className={`lobby-wordmark-logo pixel-sprite${difficulty === key ? ' is-active' : ''}`}
+                  src={src} width="239" height="139" alt={key === 'normal' ? 'ArcBlade' : ''} aria-hidden={key === 'normal' ? undefined : true}/>
+              ))}
+            </span>
+          </h1>
         )}
         <RunResultSummary run={lastRun} shown={showResults} emblemSword={emblemSword}/>
         {guestScoreDifficulty && account.canSignIn && <div className="run-score-save">
@@ -814,7 +851,7 @@ export default function App({dpsPractice = false}) {
         {localUnlockMode && <p className="mode-badge">로컬 전체 해금 · 기록 미반영</p>}
         <DifficultySelector difficulty={difficulty} unlockedDifficulties={meta.unlockedDifficulties} onChange={setDifficulty}/>
       </>}
-      <Textbox nickname={nickname} disabled={!connected} difficulty={difficulty} emblemRef={lobbyEmblem} firstTutorial={!tutorialCompleted && !localUnlockMode} onJoin={joinRun} onEnteringChange={setEntering}
+      <Textbox nickname={nickname} disabled={!connected} difficulty={difficulty} emblemRef={lobbyEmblem} emblemSword={emblemSword} firstTutorial={!tutorialCompleted && !localUnlockMode} onJoin={joinRun} onEnteringChange={setEntering}
         renderSettings={settingsOpen ? tutorialAction => <SettingsMenu key={account.id} onBack={() => changeLobbyView(false)}
           recommendations={recommendations} onDismissRecommendation={dismissRecommendation}
           lowSpec={lowSpec} onLowSpecChange={setLowSpec} controlMode={touchMode ? 'touch' : 'keyboard'} onControlModeChange={setControlMode}
@@ -877,10 +914,11 @@ export default function App({dpsPractice = false}) {
       {!hud.dps && !hud.tutorialRun && <CombatCurrencyNotice/>}
     </div>}
 
+    {showCombatHud && <AugmentBuffBar buffs={hud.buffBar} augmentProgress={hud.augmentProgress} paused={controlsPaused}/>}
+
     {showCombatHud && touchMode && <TouchControls skills={hud.skills} augments={hud.augments} autoCast={autoCast} paused={controlsPaused} movePaused={controlsPaused} moveMode={touchMoveMode} onMove={onJoystickMove} onActivate={activateSkill} highlightCooldown={highlightCooldown}/>}
     {showCombatHud && <div className="combat-hud">
       {!touchMode && <SkillBar skills={hud.skills} augments={hud.augments} bonusSkills={hud.bonusSkills} autoCast={autoCast} paused={controlsPaused} onActivate={activateSkill} highlightCooldown={highlightCooldown} spellCap={hud.baseSpellCap} skillUpgradeMax={hud.skillUpgradeMax}/>}
-      <AugmentHud augments={hud.augments}/>
       <section className="experience-dock" aria-label="체력 및 경험치 상태">
         {touchMode && hud.threat && <ThreatHud threat={hud.threat} touch/>}
         <CombatVitals hud={hud} level={level} xpFloor={xpFloor} xpNext={xpNext} xpProgress={xpProgress} recordNotice={recordNotice}/>
@@ -896,7 +934,7 @@ export default function App({dpsPractice = false}) {
         modeBadge={hud.tutorialRun || localUnlockMode ? <span className="mode-badge">기록 미반영</span> :
           !hud.dps && DIFFICULTY_LABELS[hud.difficulty] &&
           <span className="mode-badge" data-difficulty={hud.difficulty}>{DIFFICULTY_LABELS[hud.difficulty]} 모드</span>}
-        augmentProgress={hud.augmentProgress} lostAugments={hud.lostAugments} pendingAugments={pending} onChooseAugment={openPauseAugments}
+        augmentProgress={hud.augmentProgress} buffBar={hud.buffBar} lostAugments={hud.lostAugments} pendingAugments={pending} onChooseAugment={openPauseAugments}
         skills={hud.skills||[]} level={hud.lv||1} difficulty={hud.difficulty} skillUpgradeMax={hud.skillUpgradeMax||undefined}
         lowSpec={lowSpec} onLowSpecChange={setLowSpec} lowSpecRecommended={Boolean(hud.slowFrames && !lowSpec && !dismissed.includes('lowSpec'))}
         onDismissLowSpecRecommendation={() => dismissRecommendation('lowSpec')}

@@ -163,9 +163,9 @@
   "vals": {
    "cooldownCut": 0.05,
    "durationMs": 3000,
-   "movement": 1.5
+   "movement": 1.25
   },
-  "text": "'찌르기'를 쓰면 [text 3초 동안] [speed 1.5배] 빨라집니다. 찌르기의 [cd 5%] 감소합니다."
+  "text": "'찌르기'를 쓰면 [text 3초 동안] [speed 1.25배] 빨라집니다. 찌르기의 [cd 5%] 감소합니다."
  },
  {
   "id": "pursuitDash",

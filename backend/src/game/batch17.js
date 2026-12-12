@@ -22,9 +22,12 @@ const methods={
       sk.pendingHeal=(sk.pendingHeal||0)+Math.round((theirs-mine)*H(p));
     });
     if (own.discoBall) timed('discoBall',V.discoBall.intervalMs,ctx=>{
-      const v=V.discoBall;
-      sk.discoTurn=(sk.discoTurn||0)+.4;
-      for (let k=0;k<v.rays;k++) this.addZone(ctx,'discoBall',{look:'discoBall',shape:'line',at:'self',len:v.len,w:v.width,power:v.power,angle:sk.discoTurn+k*Math.PI*2/v.rays,once:true,tag:'disco',status:{stun:v.stunMs}});
+      const v=V.discoBall,a=p.sw_angle,len=Math.ceil(rules.worldLimit(this.mode)*3);
+      if (Number.isFinite(a)) {
+        const reach=(p.r||25)+(p.sw_r||0);
+        ctx.pos={x:p.x-Math.sin(a)*reach,y:p.y-Math.cos(a)*reach};
+      }
+      for (let k=0;k<v.rays;k++) this.addZone(ctx,'discoBall',{look:'discoBall',shape:'line',at:'self',len,w:v.width,power:v.power,angle:this.random()*Math.PI*2,once:true,tag:'disco',status:{stun:v.stunMs}});
     });
     if (own.giantBoulder) timed('giantBoulder',V.giantBoulder.intervalMs,()=>{
       const v=V.giantBoulder,a=this.random()*Math.PI*2,lim=rules.worldLimit(this.mode)-v.radius;
@@ -214,7 +217,7 @@ const methods={
     if (!isQ||ctx.copy) return;
     if (own.sonicBlast&&this.icd(sk,'sonicBlast',V.sonicBlast.icdMs,now)) {
       const v=V.sonicBlast;
-      this.boom(id,'sonicBlast',{x:player.x,y:player.y},v.radius,v.power,now,{look:'sonicBlast',tag:'sonic',status:{slow:[v.slow,v.slowMs]}});
+      this.boom(id,'sonicBlast',{x:player.x,y:player.y},v.radius,v.power,now,{look:'sonicBlast',tag:'sonic',follow:true,status:{slow:[v.slow,v.slowMs]}});
     }
     if (own.accelZone) {
       sk.flags.garden={x:player.x,y:player.y,r:V.accelZone.radius,ms:V.accelZone.durationMs,rate:V.accelZone.rate};

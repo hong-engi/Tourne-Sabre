@@ -33,8 +33,8 @@
 
 ## 커밋·배포·세션
 
-- 수정을 마칠 때마다 `frontend/VERSION_HISTORY.md`의 `## 미출시`에 한 줄(`- [단계] 내용`)을 남기고, 버전은 이 기록으로 올린다([규칙](docs/DEVELOPMENT.md#게임-버전-판정과-갱신) 0번).
+- 게임에 반영되는 수정을 하나 마칠 때마다 `frontend/VERSION_HISTORY.md` 맨 위에 새 `## v<표시-버전>` 항목을 추가해 최소 `0.0.0.1` 이상 올리고 `npm run version:sync --prefix frontend`로 동기화한다([규칙](docs/DEVELOPMENT.md#게임-버전-판정과-갱신) 0번). 여러 수정을 한 버전에 묶거나 `## 미출시`에 쌓아두지 않는다.
 - 커밋·푸시 전에 [게임 버전 판정과 갱신](docs/DEVELOPMENT.md#게임-버전-판정과-갱신)을 따른다. 미세 조정은 네 번째 숫자(리비전), 작은 수정은 패치를 자동으로 올린다. 큰 변경이나 출시 단계 전환은 사용자에게 목표 버전을 확인한 뒤 진행한다.
 - `main`에서 작업한다. 새 브랜치는 사용자 허락을 받아 만든다. 큰 변경(기능, 밸런스, Lab 메모 반영, 여러 파일에 걸친 수정)은 완료하면 커밋하고 `node scripts/run-logged.js push-main`으로 푸시한다. 테스트 실패 시 푸시 전에 먼저 알린다. [커밋 전 확인과 보고](docs/DEVELOPMENT.md#커밋과-pr)를 따른다.
 - 자격 증명을 커밋하거나 추적 중인 `backend/node_modules/`를 수정하지 않는다. 사용자가 배포를 요청한 경우에만 `node scripts/deploy.js`로 `release`를 갱신한다. 배포 장애 요청은 위 점검 절차로 바로 확인한다.
-- `AGENTS.md`와 `.claude/` 설정은 사용자 요청 시에만 수정한다. 로그·세션 전환·압축은 필요할 때 [세션과 로그](docs/DEVELOPMENT.md#세션과-로그)를 참고한다.
+- `AGENTS.md`와 `.claude/` 설정은 사용자 요청 시에만 수정한다. 로그·세션 전환·압축·작업 보류("pending에 넣어줘/처리해줘" → 루트 `PENDING.md`에 진행 중 항목 추가)는 [세션과 로그](docs/DEVELOPMENT.md#세션과-로그)를 따른다.

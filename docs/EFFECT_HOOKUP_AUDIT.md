@@ -347,7 +347,7 @@
 | gameRules.js | `deathDomino` | 죽음의 도미노 | 피해 숫자·기본 타격만(설명에 별도 그림 약속 없음) |
 | gameRules.js | `heavenSmite` | 천벌 | 그림 연결 확인(존·이펙트·hit 플래그 또는 화면 코드) |
 | gameRules.js | `doomRoulette` | 파멸의 룰렛 | 피해 숫자·기본 타격만(설명에 별도 그림 약속 없음) |
-| gameRules.js | `painEcho` | 고통의 메아리 | 수치·패시브(그릴 것 없음) |
+| gameRules.js | `painEcho` | 고통의 메아리 | 그림 연결 확인(적 머리 위 칼 표식 3개·박힘 타격 이펙트) |
 | gameRules.js | `bossPunch` | 보스 원펀맨 | 피해 숫자·기본 타격만(설명에 별도 그림 약속 없음) |
 | gameRules.js | `bloodStorm` | 피의 폭풍 | 수치·패시브(그릴 것 없음) |
 | gameRules.js | `cooldownDecor` | 졸음 쿨타임 | 수치·패시브(그릴 것 없음) |

@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11151c">
+  <title>벡터 폭발 미리보기 — 효과 이미지 제작실</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0f141b;
+      --panel: #171e29;
+      --line: #273244;
+      --text: #e6edf7;
+      --muted: #8fa1b9;
+      --accent: #66d9ff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 20px;
+      background: rgba(15, 20, 27, 0.94);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(8px);
+    }
+    .title-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .back-link {
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 13px;
+      padding: 6px 10px;
+      border: 1px solid rgba(102, 217, 255, 0.35);
+      border-radius: 6px;
+    }
+    .back-link:hover { background: rgba(102, 217, 255, 0.12); }
+    h1 { margin: 0; font-size: 17px; }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .controls label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    button {
+      background: #232d3d;
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    button:hover { border-color: var(--accent); }
+    main {
+      padding: 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+    .card:hover { border-color: var(--accent); }
+    .stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background:
+        radial-gradient(circle at center, #1b2433 0%, #10151d 75%),
+        #10151d;
+      border-bottom: 1px solid var(--line);
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .meta {
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .meta-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .meta strong { font-size: 14px; color: var(--text); }
+    .meta code { font-size: 11px; color: var(--accent); }
+    .meta span { font-size: 12px; color: var(--muted); line-height: 1.4; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title-group">
+      <a class="back-link" href="/">← 효과 이미지 제작실</a>
+      <h1>벡터 폭발 미리보기 (blastFx.js · 22종)</h1>
+    </div>
+    <div class="controls">
+      <label>반경 <input id="radius-slider" type="range" min="40" max="140" value="95"> <span id="radius-val">95px</span></label>
+      <label><input id="toggle-bomber-core" type="checkbox" checked> 폭탄병 코어 스프라이트 합성</label>
+      <label><input id="toggle-reduced" type="checkbox"> 움직임 감소(reduced)</label>
+      <button id="toggle-pause" type="button">일시정지</button>
+    </div>
+  </header>
+  <main id="grid"></main>
+
+  <script type="module">
+    import { drawBlastFx, blastDurationMs } from '/blastFx.js';
+
+    const ITEMS = [
+      { kind: 'bomber', name: '기본 폭탄병', desc: '자폭병 · 포격장 · 소라게 · 배럴 · 지뢰 · 포탑 · 위성' },
+      { kind: 'mega', name: '폭파광 9셋 (대형)', desc: 'demolitionist 9셋 대형 폭발' },
+      { kind: 'fire', name: '화염 변종 폭탄병', desc: 'fire 변종 폭탄병' },
+      { kind: 'frost', name: '냉기 변종 폭탄병', desc: 'frost 변종 폭탄병' },
+      { kind: 'toxic', name: '독성 변종 폭탄병', desc: 'toxic 변종 폭탄병' },
+      { kind: 'rift', name: '균열 변종 폭탄병', desc: 'rift 변종 폭탄병' },
+      { kind: 'meteor', name: '유성 · 용광로 폭발', desc: '유성 낙하 · 메테오 스텝 · 여명의 용광로 · 남겨진 열기' },
+      { kind: 'crit', name: '치명 폭발', desc: '치명 폭발 · 크리티컬 잭팟 · 치명 9셋 · 연쇄 치명 폭발' },
+      { kind: 'aoeRelease', name: '광역 흡수 방출', desc: 'aoeAbsorb 적 방출 폭발' },
+      { kind: 'emergencyBrake', name: '급제동', desc: 'emergencyBrake 감속 충격파' },
+      { kind: 'graze', name: '간발의 간파', desc: 'b2_telegraph_graze 민트 회피 폭발' },
+      { kind: 'crossBurst', name: '교점 폭발 · 결속', desc: 'crossBurst · crossGravitySnap' },
+      { kind: 'killChain', name: '처치 연쇄 반응', desc: 'killChain 처치 연쇄 폭발' },
+      { kind: 'anchorBlast', name: '생명의 닻 폭발', desc: 'anchorBlast 수호 폭발' },
+      { kind: 'gravityCollapse', name: '파멸 룰렛: 중력 붕괴', desc: 'gravityCollapse 수축 후 파열' },
+      { kind: 'bumperRam', name: '파멸 룰렛: 범퍼 충돌', desc: 'bumperRam 골드 탄성 폭발' },
+      { kind: 'bumperPop', name: '파멸 룰렛: 범퍼 팝', desc: 'bumperPop 마젠타 탄성 폭발' },
+      { kind: 'doomExplosion', name: '파멸 룰렛: 파멸 폭발', desc: 'doomExplosion 초대형 심판 폭발' },
+      { kind: 'blindShatter', name: '블라인드 룰렛: 파쇄', desc: 'blindShatter 유리/수정 파편' },
+      { kind: 'blindHealPush', name: '블라인드 룰렛: 회복 밀치기', desc: 'blindHealPush 에메랄드-골드 파동' },
+      { kind: 'rouletteBolt', name: '룰렛: 번개탄', desc: 'rouletteBolt 금빛 전기 방전' },
+      { kind: 'blindDarkness', name: '블라인드 룰렛: 암흑', desc: 'blindDarkness 보라 어둠 파동' },
+      { kind: 'fateJackpot', name: '운명의 발판: 잭팟', desc: 'fateJackpot 찬란한 황금 성광' },
+      { kind: 'fateBlast', name: '운명의 발판: 폭발', desc: 'fateBlast 주홍-황금 폭발' },
+      { kind: 'fateFreeze', name: '운명의 발판: 빙결', desc: 'fateFreeze 서리 육각 결정' },
+    ];
+
+    const BOMBER_KINDS = new Set(['bomber', 'mega', 'fire', 'frost', 'toxic', 'rift']);
+    const BLAST_VARIANT_FILTER = {
+      fire: 'saturate(1.4) hue-rotate(-14deg) brightness(1.08)',
+      frost: 'saturate(1.35) hue-rotate(172deg) brightness(1.25)',
+      toxic: 'saturate(1.65) hue-rotate(78deg) brightness(1.08)',
+      rift: 'saturate(1.6) hue-rotate(248deg) brightness(1.12)',
+    };
+    const bombImg = new Image();
+    bombImg.src = '/assets/05-bomb-explosion.png';
+
+    const grid = document.getElementById('grid');
+    const radiusSlider = document.getElementById('radius-slider');
+    const radiusVal = document.getElementById('radius-val');
+    const coreToggle = document.getElementById('toggle-bomber-core');
+    const reducedToggle = document.getElementById('toggle-reduced');
+    const pauseBtn = document.getElementById('toggle-pause');
+
+    let paused = false;
+    let baseRadius = Number(radiusSlider.value);
+
+    radiusSlider.addEventListener('input', () => {
+      baseRadius = Number(radiusSlider.value);
+      radiusVal.textContent = `${baseRadius}px`;
+    });
+    pauseBtn.addEventListener('click', () => {
+      paused = !paused;
+      pauseBtn.textContent = paused ? '재생' : '일시정지';
+    });
+
+    const cards = ITEMS.map((item, idx) => {
+      const card = document.createElement('article');
+      card.className = 'card';
+      card.title = '클릭하면 처음부터 다시 재생합니다';
+      const stage = document.createElement('div');
+      stage.className = 'stage';
+      const canvas = document.createElement('canvas');
+      stage.appendChild(canvas);
+
+      const meta = document.createElement('div');
+      meta.className = 'meta';
+      meta.innerHTML = `
+        <div class="meta-top"><strong>${item.name}</strong><code>${item.kind}</code></div>
+        <span>${item.desc}</span>
+      `;
+      card.appendChild(stage);
+      card.appendChild(meta);
+      grid.appendChild(card);
+
+      const state = { item, canvas, seed: (idx + 1) * 1.37, offset: (idx * 170) % 900 };
+      card.addEventListener('click', () => {
+        state.offset = -performance.now();
+      });
+      return state;
+    });
+
+    function paintBomberSprite(ctx, cx, cy, maxSize, progress, kind) {
+      if (!bombImg.complete || !bombImg.naturalWidth) return;
+      const frame = 3 + Math.min(2, Math.floor(progress * 3));
+      const sx = frame * 64;
+      ctx.save();
+      if (BLAST_VARIANT_FILTER[kind]) ctx.filter = BLAST_VARIANT_FILTER[kind];
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(bombImg, sx, 0, 64, 64, cx - maxSize / 2, cy - maxSize / 2, maxSize, maxSize);
+      ctx.restore();
+    }
+
+    let lastNow = performance.now();
+    let simTime = 0;
+
+    function tick(now) {
+      const dt = now - lastNow;
+      lastNow = now;
+      if (!paused) simTime += dt;
+
+      const dpr = window.devicePixelRatio || 1;
+      const useCore = coreToggle.checked;
+      const reduced = reducedToggle.checked;
+
+      for (const entry of cards) {
+        const { item, canvas, seed } = entry;
+        const rect = canvas.getBoundingClientRect();
+        const w = Math.max(120, Math.round(rect.width * dpr));
+        const h = Math.max(120, Math.round(rect.height * dpr));
+        if (canvas.width !== w || canvas.height !== h) {
+          canvas.width = w;
+          canvas.height = h;
+        }
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, rect.width, rect.height);
+
+        const dur = blastDurationMs(item.kind);
+        const cycle = dur + 480;
+        const elapsed = ((simTime + entry.offset) % cycle + cycle) % cycle;
+        if (elapsed < dur) {
+          const progress = elapsed / dur;
+          const cx = rect.width / 2;
+          const cy = rect.height / 2;
+          const opts = useCore && BOMBER_KINDS.has(item.kind)
+            ? { paintSprite: maxSize => paintBomberSprite(ctx, cx, cy, maxSize, progress, item.kind) }
+            : null;
+          drawBlastFx(ctx, item.kind, cx, cy, baseRadius, progress, seed, reduced, opts);
+        }
+      }
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>

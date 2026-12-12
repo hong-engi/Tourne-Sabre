@@ -8,7 +8,7 @@ const ORIGINAL={
   reverse:{classicReverse:true,spin:[-20/3,300],fx:[]}, giant:{length:[1.6,3000],fx:[]}, accel:{spin:[1.5,3000],fx:[]},
   thrust:{fx:[L({look:'plain',len:230,w:40})]}, dash:{move:{kind:'dash',dist:320,ms:260},fx:[{t:'hit',look:'plain',shape:'cone',at:'dest',len:150,spread:1.6}]},
   twinBlade:{twin:true,fx:[]}, turret:{turret:true,fx:[]}, boomerang:{fx:[L({look:'plain',len:300,w:50}),L({look:'plain',len:300,w:50,delay:450})]},
-  slam:{fx:[O({look:'outline',r:260,status:{slow:[.5,3000]}})]}, blink:{move:{kind:'dash',dist:320,ms:260},fx:[{t:'hit',look:'plain',shape:'cone',at:'dest',len:150,spread:1.6}]}, ghost:{speed:[1.45,6000],phase:6000,ghostTrail:true,fx:[]},
+  slam:{fx:[O({look:'outline',r:192,status:{slow:[.5,3000]}})]}, blink:{move:{kind:'dash',dist:320,ms:260},fx:[{t:'hit',look:'plain',shape:'cone',at:'dest',len:150,spread:1.6}]}, ghost:{speed:[1.45,6000],phase:6000,ghostTrail:true,fx:[]},
   heal:{fx:[{t:'heal'}]}, barrier:{fx:[{t:'shield'}]}, exhaust:{fx:[O({look:'plain',r:200,power:0,status:{slow:[.4,3000]}})]},
   smite:{fx:[{t:'hit',look:'plain',shape:'circle',at:'nearest',r:60}]}, ignite:{fire:true,fx:[]},
 };
@@ -52,7 +52,7 @@ function catalog(r,options={}){
     }
     if(a.id==='crackedEarth')return {previewSkill:'slam',fx:{fx:ORIGINAL.slam.fx.concat(O({look:'crackedEarth',r:sv.radius,power:0,last:sv.durationMs,tag:'crack'}))}};
     if(a.id==='slamFreeze')return {previewSkill:'slam',fx:{fx:ORIGINAL.slam.fx.concat(O({look:'freezeWave',r:slamR,power:0,status:{root:sv.rootMs,slow:[sv.slow,sv.slowMs]},tag:'freeze'}))}};
-    if(a.id==='quakeLine')return {previewSkill:'slam',fx:{fx:ORIGINAL.slam.fx.concat(Array.from({length:sv.count},(_,i)=>O({look:'quakeLine',at:'point',off:(i+1)*sv.step,r:sv.radius,delay:(i+1)*sv.delayStepMs,power:sv.power})))}};
+    if(a.id==='quakeLine')return {previewSkill:'slam',fx:{fx:ORIGINAL.slam.fx.concat(Array.from({length:sv.count},(_,i)=>O({look:'outline',at:'point',off:(i+1)*sv.step,r:sv.radius,delay:(i+1)*sv.delayStepMs,power:sv.power})))}};
     if(a.id==='reboundSlam')return {previewSkill:'slam',fx:{fx:ORIGINAL.slam.fx.concat(O({look:'reboundSlam',r:sv.radius,delay:sv.delayMs,power:sv.power}))}};
     if(a.id==='fallingSlamBlades')return {previewSkill:'slam',fx:{fx:ORIGINAL.slam.fx.concat(Array.from({length:sv.count},(_,i)=>O({look:'meteor',at:'self',side:(i-(sv.count-1)/2)*sv.areaRadius*.7,r:sv.radius,delay:sv.delayMs,power:sv.power,warn:true,tag:'meteor'})))}};
     if(a.id==='wideSlam')return {previewSkill:'slam',fx:{fx:ORIGINAL.slam.fx.map(f=>Object.assign({},f,{r:Math.round(f.r*(1+sv.radius))}))}};

@@ -300,7 +300,7 @@ const methods={
   // After the hit landed: lightning marks the enemy for the current link.
   batch22Hit(e,credit,mod,info,now){
     const f=info.flags||{};
-    if (mod.own.smiteStun&&f.smite&&!f.aug&&e.hp>0&&!e.part) {e.stunUntil=Math.max(e.stunUntil||0,now+(e.tier?V.smiteStun.bossMs:Math.round(V.smiteStun.stunMs*this.domScale(credit,mod))));this.markDom(e,credit,e.stunUntil,mod);}
+    if (mod.own.smiteStun&&f.smite&&(!f.aug||f.aug==='judgmentSmiteSplash')&&e.hp>0&&!e.part) {e.stunUntil=Math.max(e.stunUntil||0,now+(e.tier?V.smiteStun.bossMs:Math.round(V.smiteStun.stunMs*this.domScale(credit,mod))));this.markDom(e,credit,e.stunUntil,mod);}
     if (!mod.own.currentLink||!credit||!(e.hp>0)||!(f.lightning||f.smite)||f.aug==='currentLink') return;
     e.shockUntil=now+V.currentLink.shockMs;e.shockBy=credit;
   },

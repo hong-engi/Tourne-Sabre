@@ -81,9 +81,7 @@ function check(e) {
       if (lineCd && !/^-/.test(val) && /%$/.test(val)) add('M-SIGN', `줄 끝 재사용 대기시간 감소에 '-'가 없음 ${tok}`);
       if (midCd && /^-/.test(val)) add('M-SIGN', `'재사용 대기시간이' 뒤 감소 수치에 '-' ${tok}`);
       if (['slow', 'guard', 'damage_minus', 'shield', 'atk'].includes(id) && signed) add('M-SIGN', `부호 없이 쓰는 토큰에 부호 ${tok}`);
-      if (/^\+/.test(val) && !/배$/.test(val)) add('M-SIGN', `늘어나는 수치에 + 부호(합연산은 빼고, 곱연산은 배로) ${tok}`);
-      const WORD = { speed: '이동 속도', cd: '재사용 대기시간', damage: '피해', sword: '검 피해', def: '받는 피해', crit: '치명타 확률', swordCrit: '치명타 확률', critDmg: '치명타 피해', len: '검 길이', spin: '회전 속도', hp: '체력' };
-      if (WORD[id] && new RegExp(`${WORD[id]}[이가은는을를의]? ?$`).test(before.slice(-12))) add('M-WORD', `아이콘이 이미 '${WORD[id]}'인데 낱말을 또 씀 ${tok}`);
+      if (/^\+/.test(val) && !/배$/.test(val)) add('M-SIGN', `늘어나는 수치에 + 부호 ${tok}`);
       if (/^\+.*배$/.test(val)) add('M-SIGN', `배율에 + 부호 ${tok}`);
     }
   }

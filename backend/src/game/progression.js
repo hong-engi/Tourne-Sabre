@@ -61,6 +61,7 @@ function playerRecord(p, debuffs) {
   return {
     _id: p._id,
     lv: p.lv,
+    xp: p.xp || 0,
     hp: p.hp,
     hpmax: p.hpmax,
     shield: p.shield,
@@ -905,7 +906,7 @@ function applyAttackOutcome(id, result, now = Date.now()) {
   }
   if ((result.shield || result.shieldAdd) && p.hp > 0) {
     const active = p.shieldUntil > now ? p.shield || 0 : 0;
-    const cap = Math.round((p.hpmax || 100) * 0.6);
+    const cap = Math.round((p.hpmax || 100) * (result.shieldCap || 0.6));
     p.shield = Math.min(cap, Math.max(active, result.shield || 0) + (result.shieldAdd || 0));
     p.shieldUntil = Math.max(p.shieldUntil || 0, now + (result.shieldMs || (active ? 0 : 2000)));
   }

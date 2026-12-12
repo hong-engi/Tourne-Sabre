@@ -159,6 +159,11 @@ function spawnPlan(level,players=1,mode='pvp'){
 function install(EnemyArena, ctx) {
   const {TYPES,clampWorld}=ctx;
   Object.assign(EnemyArena.prototype, {
+    scatterPos(x,y,minR=8,maxR=28,pad=12) {
+      const a=this.random()*Math.PI*2;
+      const d=minR+this.random()*Math.max(0,maxR-minR);
+      return {x:Math.round(clampWorld(x+Math.cos(a)*d,this.mode,pad)),y:Math.round(clampWorld(y+Math.sin(a)*d,this.mode,pad))};
+    },
     dropOrb(x,y,xp,tierBonus=0) {
       if (!(xp>0)) return null;
       if (this.orbs.length>=250) {
@@ -192,7 +197,8 @@ function install(EnemyArena, ctx) {
     dropLootWeapon(e,killer,mod,now) {
       if (!killer||e.tier!=='elite'||e.part||this.orbs.length>=260) return;
       if (!mod.own.lootArsenal&&this.random()>=LOOT_WEAPON.dropChance) return;
-      this.orbs.push({id:`lw-${++this.sequence}`,kind:'weapon',weapon:lootWeaponOf(e.type),owner:String(killer._id),x:Math.round(e.x),y:Math.round(e.y),r:16,xp:0,born:now});
+      const at=this.scatterPos(e.x,e.y,10,Math.min(52,Math.max(28,(e.r||16)+12)),16);
+      this.orbs.push({id:`lw-${++this.sequence}`,kind:'weapon',weapon:lootWeaponOf(e.type),owner:String(killer._id),x:at.x,y:at.y,r:16,xp:0,born:now});
     },
     takeLootWeapon(pid,weapon) {
       const now=this.lastTime??Date.now(),st=this.attackState.get(String(pid)),sk=st&&st.sk;
@@ -282,14 +288,22 @@ function install(EnemyArena, ctx) {
         jackpot=true;
       }
 
+      const baseAng=this.random()*Math.PI*2;
+      const maxSpread=Math.min(56,Math.max(28,(e.r||16)+14));
+      const posFor=(slot,r)=>{
+        const ang=baseAng+slot*(Math.PI*2/3)+(this.random()-0.5)*0.7;
+        const d=12+this.random()*Math.max(8,maxSpread-12);
+        return {x:Math.round(clampWorld(e.x+Math.cos(ang)*d,this.mode,r)),y:Math.round(clampWorld(e.y+Math.sin(ang)*d,this.mode,r))};
+      };
       if (shards>0) {
+        const sr=jackpot?16:12,p=posFor(0,sr);
         this.orbs.push({
           id:`sh-${++this.sequence}`,
           kind:'shard',
           owner:String(killer._id),
-          x:Math.round(e.x),
-          y:Math.round(e.y),
-          r:jackpot?16:12,
+          x:p.x,
+          y:p.y,
+          r:sr,
           xp:0,
           amount:shards,
           jackpot,
@@ -298,12 +312,13 @@ function install(EnemyArena, ctx) {
         });
       }
       if (seals>0) {
+        const p=posFor(1,13);
         this.orbs.push({
           id:`sl-${++this.sequence}`,
           kind:'seal',
           owner:String(killer._id),
-          x:Math.round(e.x+14),
-          y:Math.round(e.y-8),
+          x:p.x,
+          y:p.y,
           r:13,
           xp:0,
           amount:seals,
@@ -312,12 +327,13 @@ function install(EnemyArena, ctx) {
         });
       }
       if (essences>0) {
+        const p=posFor(2,13);
         this.orbs.push({
           id:`es-${++this.sequence}`,
           kind:'essence',
           owner:String(killer._id),
-          x:Math.round(e.x-14),
-          y:Math.round(e.y-8),
+          x:p.x,
+          y:p.y,
           r:13,
           xp:0,
           amount:essences,

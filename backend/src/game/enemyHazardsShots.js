@@ -11,7 +11,7 @@ const {SWING_SNAP,swingsWeapon,sweepShare,bladeHazardType,hazardBladePose,shotBl
 const AOE_BURST_MS=300;
 // Scrap roller wheels lay a burning strip under themselves as they roll.
 const WHEEL_STRIP_MS=3000,WHEEL_STRIP_WIDTH=52,WHEEL_STRIP_TICK=3;
-const WHEEL_SLOW_MS=1500,WHEEL_SLOW_FACTOR=.6;
+const WHEEL_SLOW_MS=1500,WHEEL_SLOW_FACTOR=.6,WHEEL_SPIN_DOWN_MS=3000;
 // 속박(root:true hazards): the player is held almost in place once per hazard.
 const ROOT_MS=800,ROOT_FACTOR=.1;
 function hazardBladeSweep(hazard,from,to) {
@@ -148,6 +148,11 @@ function install(EnemyArena, ctx) {
         if (r<=0) return false;
         h={...h,r};
       }
+      if (h.kind==='line'&&h.growMs>0) {
+        const length=h.length*Math.max(0,Math.min(1,(now-h.armAt)/h.growMs));
+        if (length<=0) return false;
+        h={...h,length};
+      }
       const radius=h.kind==='ring'?geometry.ringRadius(h,now-h.armAt,h.until-h.armAt):0;
       return box?geometry.hazardTouchesBox(h,box,radius):geometry.hazardTouches(h,x,y,r,radius);
     },
@@ -171,26 +176,6 @@ function install(EnemyArena, ctx) {
         h.scarMark.gapSize=Math.PI*2-arc;
         h.scarMark.until=now+lastMs;
       }
-    },
-    // At the far end of its throw the clock hand stops, and both tips cut the ground only as far as they have turned.
-    // A stun ends the cut early. A killed owner's hand is dropped in stepProjectiles, so the mark ends there too.
-    carveClockScar(s,now){
-      const left=Math.max(0,Math.min(1,(s.carveAt-now)/s.settleMs));
-      s.vx=s.outVx*left;s.vy=s.outVy*left;
-      if (now<s.carveAt) return;
-      const {lastMs,arc:full,mark}=s.scar,stunned=this.byId(s.sourceId)?.stunUntil>now;
-      const arc=Math.min(full,(now-s.carveAt)/s.spinMs);
-      if (arc>0&&!stunned) {
-        if (!s.scarMark) {
-          // The outer edge is the circle the hand draws, so a giant owner must not scale it again.
-          const mid=shotBladePose(s).length/2-mark.band/2;
-          s.scarMark=this.addHazard({...this.shotSource(s),big:false},{...mark,from:mid,to:mid,x:s.x,y:s.y,armAt:now,until:now+lastMs});
-        }
-        s.scarMark.gapAngle=(arc-full)/2+Math.PI/2;
-        s.scarMark.gapSize=Math.PI-arc;
-        s.scarMark.until=now+lastMs;
-      }
-      if (arc>=full||stunned) {s.returnStart=now;s.outVx=0;s.outVy=0;}
     },
     stepHazards(players,now,dt=0){
       const damage=[];
@@ -525,23 +510,26 @@ function install(EnemyArena, ctx) {
         s.slow=slow;
         // Ease through zero velocity when the boomerang starts its return, then curve smoothly toward its owner.
         if((s.kind==='sickle'||s.kind==='clockhand')&&s.returnAt&&now>=s.returnAt){
-          if(s.kind==='sickle')s.returnStart=s.returnAt;
+          s.returnStart=s.returnAt;
           s.returnAt=0;s.outVx=s.vx;s.outVy=s.vy;s.outSpeed=Math.hypot(s.vx,s.vy)||340;
         }
         if(s.kind==='clockhand'){
-          if(!this.byId(s.sourceId)){s.until=0;continue;}
+          const src=this.byId(s.sourceId);
+          if(!src){s.until=0;continue;}
           let grow=s.maxScale;
           if(s.returnAt){
             const span=Math.max(1,s.returnAt-(s.launchedAt??s.returnAt));
             const p=Math.min(1,Math.max(0,(now-(s.launchedAt??now))/span));
             grow=1+(s.maxScale-1)*p;
-          }else if(s.returnStart!=null){
-            const p=Math.min(1,Math.max(0,(now-s.returnStart)/(s.outMs||700)));
-            grow=s.maxScale-(s.maxScale-1)*p;
+          }else if(s.returning){
+            const d=Math.hypot(src.x-s.x,src.y-s.y);
+            if(s.returnDist==null)s.returnDist=Math.max(1,d);
+            const p=1-Math.min(1,Math.max(0,d/s.returnDist));
+            const endScale=s.returnScale??.42;
+            grow=s.maxScale-(s.maxScale-endScale)*p;
           }
           s.sizeScale=s.baseScale*grow;
           s.r=s.baseR*s.sizeScale;
-          if(!s.returnAt&&s.returnStart==null)this.carveClockScar(s,now);
         }
         if(s.returnStart!=null){
           const t=Math.min(1,Math.max(0,(now-s.returnStart)/300)),k=t*t*(3-2*t);
@@ -566,7 +554,8 @@ function install(EnemyArena, ctx) {
           }
           if(s.returning&&src){
             const d=Math.hypot(src.x-s.x,src.y-s.y),step=Math.hypot(s.vx,s.vy)*dt*slow;
-            if(d<=Math.max(10,step*0.75)){s.until=0;src.unarmed=false;continue;}
+            const catchR=s.kind==='clockhand'?Math.max(24,step*0.75):Math.max(10,step*0.75);
+            if(d<=catchR){s.until=0;src.unarmed=false;continue;}
           }
         }
         if (s.owner==='enemy'&&s.homing>0&&players.length&&now>=(s.homingAt??-Infinity)&&now<(s.homingUntil??Infinity)) {
@@ -607,9 +596,9 @@ function install(EnemyArena, ctx) {
           const moved=this.advanceShot(s.x,s.y,s.vx,s.vy,s.r,dt*slow,now,wallRule);
           s.x=moved.x;s.y=moved.y;s.vx=moved.vx;s.vy=moved.vy;
           for (const c of moved.contacts) {
-            if (!c.bounced) {if (s.bounceLava) this.bounceLavaAt(s,c,now,true);s.until=0;break;}
+            if (!c.bounced) {if (s.bounceLava) this.bounceLavaAt(s,c,now,true);if (s.strip?.fx==='forgeFlameBand') {s.strip.fx='rollerScorch';s.strip.cooledAt=now;}s.until=0;break;}
             s.hitIds=[];
-            if (wallRule.wheel) {this.wheelStrip(s,now,c);this.startWheelPass(s,c.x,c.y);continue;}
+            if (wallRule.wheel) {this.wheelStrip(s,now,c);this.startWheelPass(s,c.x,c.y,now);continue;}
             s.bouncesLeft--;
             if (s.bounceLava) this.bounceLavaAt(s,c,now);
           }
@@ -618,11 +607,12 @@ function install(EnemyArena, ctx) {
         if (s.kind==='wheel'&&s.owner==='enemy') this.wheelStrip(s,now);
         if (mirrors.size&&s.owner==='player'&&!s.mirrored&&mirrors.has(String(s.sourceId))) this.mirrorShot(s);
         if (s.rollDrag) {
-          const drag=Math.exp((s.launchAt?-8:-1.5)*dt);s.vx*=drag;s.vy*=drag;
+          const drag=Math.exp((s.launchAt||s.spinDownAt?-8:-1.5)*dt);s.vx*=drag;s.vy*=drag;
         }
         // A roller wheel pauses, telegraphs a new arrow toward the nearest player, and rolls again.
         if (s.owner==='enemy'&&s.pauseAt&&now>=s.pauseAt) {
           s.pauseAt=0;
+          if (s.strip?.fx==='forgeFlameBand') {s.strip.fx='rollerScorch';s.strip.cooledAt=now;}
           const target=players.reduce((best,p)=>Math.hypot(p.x-s.x,p.y-s.y)<Math.hypot(best.x-s.x,best.y-s.y)?p:best);
           const dx=target.x-s.x,dy=target.y-s.y,d=Math.hypot(dx,dy)||1;
           s.reaimX=dx/d;s.reaimY=dy/d;
@@ -633,22 +623,40 @@ function install(EnemyArena, ctx) {
           s.telegraphHazard.x=s.x;s.telegraphHazard.y=s.y;
         }
         if (s.owner==='enemy'&&s.launchAt&&now>=s.launchAt) {
-          s.launchAt=0;s.telegraphHazard=null;s.vx=s.reaimX*380;s.vy=s.reaimY*380;s.hitIds=[];this.startWheelPass(s,s.x,s.y);
+          s.launchAt=0;s.telegraphHazard=null;s.vx=s.reaimX*380;s.vy=s.reaimY*380;s.hitIds=[];this.startWheelPass(s,s.x,s.y,now);
           s.rollsLeft=(s.rollsLeft||1)-1;
           if (s.rollsLeft>0) s.pauseAt=now+700;
-          else s.until=Math.min(s.until,now+800);
+          else {s.restAt=now+800;s.until=now+WHEEL_SPIN_DOWN_MS+1000;}
+        }
+        if (s.owner==='enemy'&&s.restAt&&now>=s.restAt) {
+          s.restAt=0;
+          s.spinDownAt=now;
+          s.stopAt=now+WHEEL_SPIN_DOWN_MS;
+          s.until=s.stopAt+100;
+          if (s.strip?.fx==='forgeFlameBand') {s.strip.fx='rollerScorch';s.strip.cooledAt=now;}
+          s.strip=null;s.passX=null;
+        }
+        if (s.owner==='enemy'&&s.stopAt&&now>=s.stopAt) {
+          s.stopAt=0;
+          if (Math.abs(s.x)<3000&&Math.abs(s.y)<3000) {
+            const parent=this.byId(s.sourceId)||{id:s.sourceId,level:s.sourceLevel??this.threatLevel,power:s.variantPower||1};
+            const obs=this.spawnPart(parent,'rollerWheel',{x:s.x,y:s.y},now);
+            obs.keepAfterParent=true;
+            obs.spawnAt=0;obs.spawnUntil=0;obs.spawnReadyAt=0;
+          }
+          s.until=0;continue;
         }
         // Pillars and debris stop enemy shots (debris takes damage from blocked cannonballs/shots).
         if(s.kind==='sickle')s.spinAngle=(now/80)%(Math.PI*2);
         if(s.kind==='clockhand')s.spinAngle=s.spinFrom+(now-s.launchedAt)/s.spinMs;
         const blade=shotBladePose(s);
         const travel=blade&&s.kind!=='sickle'&&s.kind!=='clockhand'?(s.x-prevX)*Math.cos(blade.heading)+(s.y-prevY)*Math.sin(blade.heading):0;
-        const prop=s.kind==='cannonball'?'breakwater':s.swattable&&s.kind==='spark'?'iron':s.swattable&&s.kind==='glass'?'cocoon':null;
+        const prop=s.kind==='cannonball'?'breakwater':s.kind==='spark'?'iron':s.kind==='glass'&&s.r<15?'cocoon':null;
         const hitTime=(target,radius)=>firstCircleHit(prevX,prevY,s.x,s.y,target.x,target.y,radius+s.r);
         const touches=(target,radius)=>blade?bladeTouches(blade,target.x,target.y,radius,travel):
           prop?hitTime(target,radius)!==null:Math.hypot(target.x-s.x,target.y-s.y)<radius+s.r;
         const playerHitTime=box=>firstCircleBoxHit(prevX,prevY,s.x,s.y,s.r,box);
-        const blocker=s.owner==='enemy'&&this.projectileBlocker(prop,shotBlockers,touches,hitTime,players,playerHitTime);
+        const blocker=s.owner==='enemy'&&s.kind!=='wheel'&&this.projectileBlocker(prop,shotBlockers,touches,hitTime,players,playerHitTime);
         if (blocker) {
           if(blocker.type==='debris'){
             const amount=s.kind==='cannonball'?blocker.hp:Math.max(1,Math.round(s.damage||10));
@@ -729,7 +737,11 @@ function install(EnemyArena, ctx) {
           if (s.aimedParry&&s.hitIds.length>=s.aimedParry) s.until=0;
         }
       }
-      this.projectiles=this.projectiles.filter(s=>now<s.until&&Math.abs(s.x)<3000&&Math.abs(s.y)<3000);
+      this.projectiles=this.projectiles.filter(s=>{
+        const keep=now<s.until&&Math.abs(s.x)<3000&&Math.abs(s.y)<3000;
+        if (!keep&&s.kind==='wheel'&&s.owner==='enemy'&&s.strip?.fx==='forgeFlameBand') {s.strip.fx='rollerScorch';s.strip.cooledAt=now;}
+        return keep;
+      });
       const orbEvents=this.stepOrbs(players,dt,now);
       const resolved=this.decoyDamage(damage,now);
       return orbEvents.length?resolved.concat(orbEvents):resolved;
@@ -758,12 +770,12 @@ function install(EnemyArena, ctx) {
         if (rolled<1) return;
         const src=this.shotSource(s),angle=Math.atan2(dy,dx);
         s.strip=this.addHazard(src,{kind:'line',x:s.passX-dx/rolled*s.r,y:s.passY-dy/rolled*s.r,angle,length:rolled+s.r*2,width:WHEEL_STRIP_WIDTH,armAt:now,until:now+WHEEL_STRIP_MS,
-          damage:this.outgoing(src,WHEEL_STRIP_TICK*(src.power||1),now),tick:true,tickMs:400,dot:true,fire:true,art:'forgeFlame',fx:'rollerScorch',fixedLength:true,roundEnds:true});
+          damage:this.outgoing(src,WHEEL_STRIP_TICK*(src.power||1),now),tick:true,tickMs:400,dot:true,fire:true,art:'forgeFlame',fx:'forgeFlameBand',fixedLength:true,roundEnds:true});
       } else if (s.strip.until>=now) {
         s.strip.length=rolled+s.r*2;s.strip.until=now+WHEEL_STRIP_MS;
       }
     },
-    startWheelPass(s,x,y){s.passX=x;s.passY=y;s.strip=null;},
+    startWheelPass(s,x,y,now=this.lastTime??0){if (s.strip?.fx==='forgeFlameBand') {s.strip.fx='rollerScorch';s.strip.cooledAt=now;}s.passX=x;s.passY=y;s.strip=null;},
   });
 }
 module.exports = {install};

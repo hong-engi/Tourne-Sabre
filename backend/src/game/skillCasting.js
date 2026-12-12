@@ -211,7 +211,9 @@ const methods=({QWER,SPELL_IDS,def,kitFor,H,near,SWORD_LEN,BLADE_OWNER,SK_BLADES
     if (f.t==='hit') {
       const sweep=f.skate&&!ctx.source&&!ctx.copy;
       if (skill==='needleRain'&&f.look==='needleRain'&&f.shape==='line'&&f.at==='self') {
-        const needle=this.addZone(ctx,skill,f,{followOwner:!ctx.source&&!ctx.copy});
+        const needleIndex=ctx.needleIndex||0;
+        ctx.needleIndex=needleIndex+1;
+        const needle=this.addZone(ctx,skill,f,{followOwner:!ctx.source&&!ctx.copy,needleIndex});
         if (mod.own.returningNeedles) (ctx.needleShots||(ctx.needleShots=[])).push(needle);
         return needle;
       }
@@ -706,12 +708,8 @@ const methods=({QWER,SPELL_IDS,def,kitFor,H,near,SWORD_LEN,BLADE_OWNER,SK_BLADES
     if (skill==='thrust'&&own.phoenix) for (const k of [-1,0,1])
       add('phoenix',{look:'phoenix',shape:'line',at:'self',len:V.phoenix.length,w:V.phoenix.width,angle:k*V.phoenix.spread*Math.PI/180,power:V.phoenix.power,status:{burn:[V.phoenix.burn,V.phoenix.burnMs]},tag:'phoenix'});
     if (skill==='thrust'&&own.thrustLanceClear) {
-      const len=Math.round(def('thrust').distance*mod.reach),a=Math.atan2(ctx.dy,ctx.dx);
+      const len=Math.round(def('thrust').distance*mod.reach);
       add('thrust',{look:'thrust',shape:'line',at:'self',len,w:rules.PLAYER_BASE.swWidth,angle:Math.PI,power:def('thrust').damageScale*mod.pierce*V.thrustLanceClear.backPowerScale,tag:'thrustBack'});
-      const h1={kind:'line',x:ctx.pos.x,y:ctx.pos.y,angle:a,length:len,width:60},h2={kind:'line',x:ctx.pos.x,y:ctx.pos.y,angle:a+Math.PI,length:len,width:60};
-      let cleared=0;
-      for (const s of this.projectiles) if (s.owner==='enemy'&&s.until>now&&!s.unblockable&&(hazardTouches(h1,s.x,s.y,s.r||8,0)||hazardTouches(h2,s.x,s.y,s.r||8,0))) {this.clearShot(s,ctx.id,now);cleared++;}
-      if (cleared>0) this.giveShield(ctx,V.thrustLanceClear.shield*H(ctx.player),V.thrustLanceClear.shieldMs,'thrustLanceClear');
     }
   },
   spawnMiniCross(ownerId,x,y,base,scale,now,tag){
@@ -979,13 +977,15 @@ const methods=({QWER,SPELL_IDS,def,kitFor,H,near,SWORD_LEN,BLADE_OWNER,SK_BLADES
       sk.buffs.push({dmg:dance.damage,steal:0,until:now+dance.durationMs});sk.refunds.push({allSkills:true,ms:dance.refundMs});sk.flags.dance=dance.durationMs;
       cooldownSync.applyServerRefunds(ctx.state,sk,player,mod,now,rules,V);
     }
-    if (turn('chaosConcert',V.chaosConcert.skills)) {
-      const concert=V.chaosConcert;
-      for (let k=0;k<concert.rays;k++) {
-        const a=k*Math.PI/3;
-        this.zones.push({id:`z-${++this.sequence}`,owner:ctx.id,skill:'chaosConcert',look:'chaosConcert',shape:'line',x:ctx.pos.x,y:ctx.pos.y,angle:a,len:concert.length,w:concert.width,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+300,power:concert.power,base:ctx.base,hitIds:new Set(),aug:true});
-      }
-      this.giveShield(ctx,concert.shield*H(player),concert.shieldMs);sk.buffs.push({dmg:concert.damage,steal:0,until:now+concert.buffMs});
+    if (own.galeResonance&&!ctx.copy&&!ctx.source&&!ctx.echo&&this.icd(sk,'galeResonance',V.galeResonance.icdMs,now)) {
+      const g=V.galeResonance;
+      let dx=ctx.dx||1,dy=ctx.dy||0;
+      const nearEnemy=this.enemies.filter(e=>!(e.spawnUntil>now)&&!(e.invulnUntil>now)&&e.hp>0&&Math.hypot(e.x-ctx.pos.x,e.y-ctx.pos.y)<=1200).sort((a,b)=>Math.hypot(a.x-ctx.pos.x,a.y-ctx.pos.y)-Math.hypot(b.x-ctx.pos.x,b.y-ctx.pos.y))[0];
+      if (nearEnemy) {const d=Math.hypot(nearEnemy.x-ctx.pos.x,nearEnemy.y-ctx.pos.y);if (d>1){dx=(nearEnemy.x-ctx.pos.x)/d;dy=(nearEnemy.y-ctx.pos.y)/d;}}
+      const ang=Math.atan2(dy,dx);
+      this.addTravelingLine(ctx,'galeResonance',{look:'waveShot',length:g.length,width:g.width,speed:g.speed,power:g.power,tag:'galeResonance'},{angle:ang,dirX:dx,dirY:dy,aug:true});
+      sk.buffs.push({dmg:g.damage,steal:0,until:now+g.buffMs});
+      sk.flags.galeResonance=g.buffMs;
     }
     void spec;
   },

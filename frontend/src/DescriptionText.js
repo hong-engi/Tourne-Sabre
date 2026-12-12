@@ -1,6 +1,15 @@
 import React from 'react';
 import ICON_BADGES from './iconBadges.json';
+import casinoRuleSprite from './assets/pixel/effects/1240-casino-slot-symbols.png';
 const rules = require('./gameRules');
+
+const DETAIL_ICON_FRAMES = {
+  '황금 타임': 0,
+  '올인 광풍': 1,
+  '블랙잭 처형': 2,
+  '파산 위기': 3,
+  '럭키 777 (7%)': 4,
+};
 
 export { ICON_BADGES };
 
@@ -31,24 +40,6 @@ const nounLabel = icon => NOUN_LABEL[icon.id] || icon.label;
 
 const TOKEN_RE = /(\{detail=(?:[^{}]|\{[a-zA-Z0-9_]+(?:=[^{}]*)?\})+\}|\(\{[a-zA-Z0-9_]+(?:=[^}]*)?\}\)|\{\([a-zA-Z0-9_]+(?:=[^)]*)?\)\}|\{[a-zA-Z0-9_]+(?:=[^}]*)?\})/g;
 
-export const ICON_PATHS = {
-  atk: { vb: '3 0 10 16', w: 10, h: 16, d: 'M7 1h2v1H7zM6 2h4v8H6zM3 10h10v2H3zM7 12h2v2H7zM6 14h4v1H6z' },
-  sword: { vb: '1 0 14 16', w: 14, h: 16, d: 'M12 1h2v3h-2zM10 4h2v2h-2zM8 6h2v2H8zM6 8h2v2H6zM4 10h2v2H4zM2 12h2v2H2z' },
-  damage: { vb: '1 0 14 16', w: 14, h: 16, d: 'M7 1h2v2H7zM2 2h1v1H2zM13 2h1v1H13zM3 3h1v1H3zM6 3h4v1H6zM12 3h1v1H12zM3 4h10v1H3zM4 5h8v1H4zM2 6h12v1H2zM1 7h14v2H1zM2 9h12v1H2zM4 10h8v1H4zM3 11h10v1H3zM3 12h1v1H3zM6 12h4v1H6zM12 12h1v1H12zM2 13h1v1H2zM7 13h2v2H7zM13 13h1v1H13z' },
-  hp: { vb: '1 0 14 16', w: 14, h: 16, d: 'M3 2h3v1H3zM10 2h3v1h-3zM2 3h5v1H2zM9 3h5v1H9zM1 4h14v3H1zM2 7h12v2H2zM3 9h10v1H3zM4 10h8v1H4zM5 11h6v1H5zM6 12h4v1H6zM7 13h2v1H7z' },
-  shield: { vb: '2 0 12 16', w: 12, h: 16, d: 'M2 1h12v7H2zM3 8h10v2H3zM4 10h8v2H4zM5 12h6v1H5zM6 13h4v1H6zM7 14h2v1H7z' },
-  guard: { vb: '1 0 14 16', w: 14, h: 16, d: 'M3 2h3v2H3zM10 2h3v2h-3zM1 4h5v4H1zM10 4h5v4h-5zM5 5h6v3H5zM4 8h8v5H4zM3 13h10v2H3z' },
-  def: { vb: '1 0 14 16', w: 14, h: 16, d: 'M7 1h2v1H7zM5 2h6v1H5zM4 3h2v1H4zM7 3h2v1H7zM10 3h2v1H10zM3 4h1v1H3zM7 4h2v1H7zM12 4h1v1H12zM2 5h2v1H2zM12 5h2v1H12zM2 6h1v1H2zM13 6h1v1H13zM1 7h4v1H1zM11 7h4v1H11zM1 8h4v1H1zM11 8h4v1H11zM2 9h1v1H2zM13 9h1v1H13zM2 10h2v1H2zM12 10h2v1H12zM3 11h1v1H3zM7 11h2v1H7zM12 11h1v1H12zM4 12h2v1H4zM7 12h2v1H7zM10 12h2v1H10zM5 13h6v1H5zM7 14h2v1H7z' },
-  cd: { vb: '1 0 14 16', w: 14, h: 16, d: 'M5 1h6v2H5zM3 2h2v2H3zM11 2h2v2h-2zM2 3h2v2H2zM12 3h2v2h-2zM1 5h2v6H1zM13 5h2v6h-2zM2 11h2v2H2zM12 11h2v2h-2zM3 12h2v2H3zM11 12h2v2h-2zM5 13h6v2H5zM7 4h2v5H7zM9 7h3v2H9z' },
-  crit: { vb: '1 0 14 16', w: 14, h: 16, d: 'M7 1h2v2H7zM6 3h4v2H6zM5 5h6v1H5zM3 6h10v1H3zM1 7h14v2H1zM3 9h10v1H3zM5 10h6v1H5zM6 11h4v2H6zM7 13h2v2H7z' },
-  critDmg: { vb: '1 0 14 16', w: 14, h: 16, d: 'M7 1h2v3H7zM2 2h2v2H2zM12 2h2v2h-2zM4 4h2v2H4zM10 4h2v2h-2zM6 5h4v6H6zM1 7h5v2H1zM10 7h5v2h-5zM4 10h2v2H4zM10 10h2v2h-2zM2 12h2v2H2zM12 12h2v2h-2zM7 12h2v3H7z' },
-  speed: { vb: '3 0 10 16', w: 10, h: 16, d: 'M8 1h4v2H8zM7 3h4v2H7zM5 5h5v2H5zM3 7h10v2H3zM6 9h5v2H6zM5 11h4v2H5zM4 13h4v2H4z' },
-  slow: { vb: '1 0 14 16', w: 14, h: 16, d: 'M7 1h2v14H7zM1 7h14v2H1zM5 2h6v1H5zM5 13h6v1H5zM2 5h1v6H2zM13 5h1v6h-1zM4 4h2v2H4zM10 4h2v2h-2zM4 10h2v2H4zM10 10h2v2h-2z' },
-  spin: { vb: '1 0 14 16', w: 14, h: 16, d: 'M5 1h6v2H5zM3 2h2v2H3zM11 2h2v1h-2zM9 3h5v2H9zM2 4h2v1H2zM1 5h2v6H1zM2 11h2v2H2zM3 12h2v2H3zM5 13h6v2H5zM11 12h2v2h-2zM12 10h2v2h-2z' },
-  range: { vb: '2 0 12 16', w: 12, h: 16, d: 'M5 2h6v1H5zM3 3h2v1H3zM11 3h2v1h-2zM2 4h1v8H2zM13 4h1v8h-1zM3 12h2v1H3zM11 12h2v1h-2zM5 13h6v1H5zM7 7h2v2H7z' },
-  len: { vb: '1 0 14 16', w: 14, h: 16, d: 'M1 4h2v8H1zM13 4h2v8h-2zM5 5h2v2H5zM9 5h2v2H9zM3 7h10v2H3zM5 9h2v2H5zM9 9h2v2H9z' },
-};
-
 const RECT_RE = /M(-?\d+) (-?\d+)h(\d+)v(\d+)(?:H-?\d+|h-?\d+)z/g;
 
 export function pathCells(d) {
@@ -78,22 +69,15 @@ export function cellsPath(cells) {
   return runs.map(r => `M${r.x} ${r.y}h${r.w}v${r.h}H${r.x}z`).join('');
 }
 
-// iconBadges.json (drawn in the Lab 아이콘 tab): `cut` removes base pixels for this icon only, `layers` are painted on top.
+// iconBadges.json (drawn in the Lab 아이콘 tab): all icon pixels are stored as colored layers.
 export function badgedShape(id, badge = ICON_BADGES[id]) {
-  const base = ICON_PATHS[(badge && badge.base) || id];
-  if (!base) return null;
   const layers = (badge && badge.layers) || [];
-  const cut = badge && badge.cut;
-  if (!layers.length && !cut) return base;
-  let d = base.d;
-  if (cut) {
-    const gone = new Set(pathCells(cut).map(([x, y]) => `${x},${y}`));
-    d = cellsPath(pathCells(base.d).filter(([x, y]) => !gone.has(`${x},${y}`)));
-  }
-  let x0 = Number(base.vb.split(' ')[0]);
-  let x1 = x0 + base.w;
+  if (!layers.length) return { vb: '1 0 14 16', w: 14, h: 16, layers: [] };
+  let x0 = Infinity;
+  let x1 = -Infinity;
   for (const layer of layers) for (const [x] of pathCells(layer.d)) { x0 = Math.min(x0, x); x1 = Math.max(x1, x + 1); }
-  return { ...base, d, vb: `${x0} 0 ${x1 - x0} 16`, w: x1 - x0, layers };
+  if (!Number.isFinite(x0)) return { vb: '1 0 14 16', w: 14, h: 16, layers: [] };
+  return { vb: `${x0} 0 ${x1 - x0} 16`, w: x1 - x0, h: 16, layers };
 }
 
 export const statColorStyle = id => (ICON_BADGES[id] && ICON_BADGES[id].color ? { color: ICON_BADGES[id].color } : undefined);
@@ -102,7 +86,7 @@ export function IconSvg({ shape }) {
   if (!shape) return null;
   return (
     <svg viewBox={shape.vb} width={shape.w} height={shape.h} shapeRendering="crispEdges" aria-hidden="true" focusable="false">
-      <path fill="currentColor" d={shape.d} />
+      {shape.d && <path fill="currentColor" d={shape.d} />}
       {shape.layers?.map((layer, i) => <path key={i} fill={layer.fill} d={layer.d} />)}
     </svg>
   );
@@ -334,17 +318,23 @@ function renderDescriptionLine(text, interactiveDetails) {
     const parsed = parseToken(part);
     if (!parsed) return renderQuoted(part, idx);
     if (parsed.detail) {
-      return <span key={idx} className="desc-effect" data-tip={parsed.detail} data-tip-desc={parsed.val}
+      const iconFrame = DETAIL_ICON_FRAMES[parsed.detail];
+      const hasIcon = iconFrame != null;
+      return <span key={idx} className={hasIcon ? 'desc-effect-icon-btn' : 'desc-effect'} data-tip={parsed.detail} data-tip-desc={parsed.val}
         data-effect-detail={interactiveDetails ? '' : undefined}
         role={interactiveDetails ? 'button' : undefined} tabIndex={interactiveDetails ? 0 : undefined}
-        aria-label={interactiveDetails ? `${parsed.detail}. ${plainDescription(parsed.val)}` : undefined}
+        aria-label={interactiveDetails ? `${parsed.detail}. ${plainDescription(parsed.val)}` : parsed.detail}
         onClick={interactiveDetails ? e => e.stopPropagation() : undefined}
         onKeyDown={interactiveDetails ? e => {
           if (e.key !== 'Enter' && e.key !== ' ') return;
           e.preventDefault();
           e.stopPropagation();
           e.currentTarget.click();
-        } : undefined}>{parsed.detail}</span>;
+        } : undefined}>
+        {hasIcon
+          ? <span className="desc-effect-sprite" aria-hidden="true" style={{ backgroundImage: `url(${casinoRuleSprite})`, backgroundSize: '500% 100%', backgroundPosition: `${(iconFrame / 4) * 100}% 0` }} />
+          : parsed.detail}
+      </span>;
     }
     if (parsed.textOnly) {
       return (

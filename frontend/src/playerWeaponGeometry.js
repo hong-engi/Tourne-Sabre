@@ -10,14 +10,15 @@ Object.keys(bounds).forEach(type=>{
   weaponRows[type]={tip,hilt};
 });
 
-function mainWeaponType(rps,glass=false) {
+function mainWeaponType(rps,glass=false,disco=false) {
+  if (disco) return 'discoBall';
   if (rps===0) return 'hammer';
   if (rps===1) return 'greatsword';
   return glass?'glassSword':'sabre';
 }
 
 function playerWeaponType(id,pose,r,own,rps) {
-  if (id==='main') return mainWeaponType(rps,own.glassSword);
+  if (id==='main') return mainWeaponType(rps,own.glassSword,own.discoBall);
   const local=id.slice(id.lastIndexOf('/')+1);
   if (/^(orb-|sk-(heart|bodyBlade)-)/.test(local)) return null;
   if (local.startsWith('sk-holyCross-')) return 'holySword';
@@ -59,6 +60,7 @@ function sabreRowY(row,{sourceRows,rows}) {
 
 // Playtest: the hammer head read as too small to land hits; drawing and hit area share this frame.
 const HAMMER_SCALE=1.2;
+const DISCO_BALL_SCALE=.6;
 function playerWeaponFrame(type,width,height) {
   const w=bounds[type].size[0],h=bounds[type].size[1];
   const {tip,hilt}=weaponRows[type];
@@ -68,6 +70,7 @@ function playerWeaponFrame(type,width,height) {
   }
   let scale=height/h;
   if (type==='hammer') scale*=HAMMER_SCALE;
+  if (type==='discoBall') scale*=DISCO_BALL_SCALE;
   if (type==='greatsword') scale=height*.875/(hilt-tip);
   if (type==='shieldSatellite'||type==='shuriken') scale=Math.min(height,width*2)/Math.max(w,h);
   return {width:w*scale,height:h*scale,tip:(tip-h/2)*scale,hilt:(hilt-h/2)*scale};

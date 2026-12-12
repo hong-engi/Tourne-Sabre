@@ -3,7 +3,9 @@ const rules=require('../../../frontend/src/gameRules');
 const {hazardTouches}=require('../../../frontend/src/hazardGeometry');
 const V=rules.AUGMENT_VALS;
 const SERVER_KEYS=['embedded','carvedHits'];
-const SLAM_RADIUS=rules.SKILLS.find(s=>s.id==='slam').radius;
+const SLAM_DEF=rules.SKILLS.find(s=>s.id==='slam');
+const SLAM_RADIUS=SLAM_DEF.radius;
+const SLAM_POWER=SLAM_DEF.power;
 const regularFoe=e=>e.hp>0&&!e.tier&&!e.part&&!e.parentId&&!e.fixed&&e.type!=='segment';
 const onZone=(z,e)=>hazardTouches({kind:z.shape==='ring'?'circle':z.shape,x:z.x,y:z.y,r:z.r,angle:z.angle,length:z.len,width:z.w,spread:z.spread},e.x,e.y,e.r||20,0);
 
@@ -65,10 +67,20 @@ const methods={
     }
     if (own.quakeLine) {
       const v=V.quakeLine;
-      for (let i=1;i<=v.count;i++) add('quakeLine',{look:'quakeLine',shape:'circle',at:'point',off:i*v.step,r:v.radius,delay:i*v.delayStepMs,power:v.power,warn:true,tag:'quake'});
+      const aimLen=Math.hypot(aim.x,aim.y)||1,ax=aim.x/aimLen,ay=aim.y/aimLen;
+      for (let i=1;i<=v.count;i++) {
+        const tx=at.x+ax*i*v.step,ty=at.y+ay*i*v.step;
+        (sk.later||(sk.later=[])).push({at:now+i*v.delayStepMs,run:t=>{
+          const p=this.playerInfo.get(id);
+          if (!p||!(p.hp>0)) return;
+          const curState=this.combatState(id,p.lv||1),curMod=rules.modifiers(p.augments),curSk=this.sk(curState);
+          this.burst(p,curState,curMod,this.skillBase(p,curMod,curSk,t),{kind:'slam',x:tx,y:ty},t,{scale:v.power/SLAM_POWER,radius:v.radius,noLand:true});
+        }});
+      }
     }
     if (own.fallingSlamBlades) drop('fallingSlamBlades',V.fallingSlamBlades,()=>V.fallingSlamBlades.delayMs);
-    if (own.meteorSlam) drop('meteorSlam',V.meteorSlam,i=>300+i*V.meteorSlam.staggerMs,'meteorSword');
+    // Start the 300ms sword fall after the 500ms ground-slam effect finishes.
+    if (own.meteorSlam) drop('meteorSlam',V.meteorSlam,i=>800+i*V.meteorSlam.staggerMs,'meteorSword');
     if (own.doubleTremor) {
       const v=V.doubleTremor;
       add('doubleTremor',{look:'doubleTremor',shape:'circle',at:'self',r:Math.round(SLAM_RADIUS*v.radiusScale*k),delay:v.delayMs,power:v.power,warn:true,tag:'tremor'});
@@ -135,12 +147,10 @@ const methods={
       .sort((a,b)=>Math.hypot(a.x-pos.x,a.y-pos.y)-Math.hypot(b.x-pos.x,b.y-pos.y)).slice(0,v.targets);
     if (!targets.length) return scar(fx);
     ctx._crossCenters=targets.map(t=>({x:t.x,y:t.y}));
-    const baseCount=fx.filter(f=>f.t==='hit'&&f.tag!=='scarEcho').length||2;
-    const cap={counts:new Map(),max:baseCount};
     for (const t of targets) {
       ctx._nearestPoint={x:t.x,y:t.y};
       for (const f of scar(fx)) if (f.t==='hit') {
-        this.addZone(ctx,skill,Object.assign({},f,{power:f.power*v.damageScale}),f.tag==='scarEcho'?undefined:{cap});
+        this.addZone(ctx,skill,Object.assign({},f,{power:f.power*v.damageScale}));
       }
     }
     ctx._nearestPoint={x:targets[0].x,y:targets[0].y};

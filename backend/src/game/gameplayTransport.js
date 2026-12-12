@@ -6,6 +6,7 @@ const { playLog } = require('./playLog');
 const dpsPractice = require('./dpsPractice');
 const runResume = require('./runResume');
 const rules = require('../../../frontend/src/gameRules');
+const cooldownSync = require('./cooldownSync');
 const { BOSSES } = require('./bestiary');
 
 const RECONNECT_GRACE_MS = 8000;
@@ -17,12 +18,29 @@ function runStats(summary) {
   return {
     durationSec: summary.durationSec, kills: summary.kills, killsPerMin: summary.killsPerMin,
     damageDealt: summary.damageDealt, avgDps: summary.avgDps, peakDps: summary.peakDps,
-    damageTaken: summary.damageTaken, shieldAbsorbed: summary.shieldAbsorbed, hitsTaken: summary.hitsTaken,
+    damageTaken: summary.damageTaken, shieldAbsorbed: summary.shieldAbsorbed, shieldGained: summary.shieldGained || 0, mitigatedDamage: summary.mitigatedDamage || 0, hitsTaken: summary.hitsTaken,
     healFromAttacks: summary.healFromAttacks, spellsCast: summary.spellsCast || {}, peakThreat: summary.peakThreat,
     dealtBySource: summary.dealtBySource || {}, killsByType: summary.killsByType || {},
     bosses: (ach.bossEncounters && ach.bossEncounters.list) || [], projectilesDeflected: ach.projectilesDeflected || 0,
     variantsKilled: Object.values(ach.variantsKilled || {}).reduce((a, n) => a + (Number(n) || 0), 0),
-    minHpRatio: danger.minHpRatio, lowHpSec: danger.lowHpSec, peakNearby: danger.peakNearby,
+    minHpRatio: danger.minHpRatio, lowHpSec: danger.lowHpSec, peakNearby: danger.peakNearby, burstDangerCount: danger.bursts || 0,
+    maxHit: summary.maxHit || null, bestMultiKill: summary.bestMultiKill || null,
+    closeCalls: summary.closeCalls || { count: 0 }, totalMovedPx: summary.totalMovedPx || 0,
+    worstHit: summary.worstHit || null, nemesis: summary.nemesis || null,
+    highTierAugs: summary.highTierAugs || null, afterRevive: summary.afterRevive || null,
+    stillRatio: summary.stillRatio || 0, favoriteSkillAug: summary.favoriteSkillAug || null,
+    topSynergies: summary.topSynergies || null, xpSplit: summary.xpSplit || null,
+    peakSpeed: summary.peakSpeed || 0, slowedSec: summary.slowedSec || 0, sprintSec: summary.sprintSec || 0,
+    fastestLevelSec: summary.fastestLevelSec ?? null, lv8Sec: summary.lv8Sec ?? null,
+    critStats: summary.critStats || null, longestNoHitSec: summary.longestNoHitSec || 0,
+    comboAugs: summary.comboAugs || null, atkGrowth: summary.atkGrowth || null,
+    maxSingleAttackHits: summary.maxSingleAttackHits || null, nearDeathKills: summary.nearDeathKills || 0,
+    peakThreatSec: summary.peakThreatSec || 0, arenaPositioning: summary.arenaPositioning || null,
+    highRiskAugs: summary.highRiskAugs || null, hottestThreat: summary.hottestThreat || null,
+    biggestOverkill: summary.biggestOverkill || null, unusedSpells: summary.unusedSpells || null,
+    turningPointAug: summary.turningPointAug || null, dpsInflation: summary.dpsInflation || null,
+    peakShotsNear: summary.peakShotsNear || null, lastTenSec: summary.lastTenSec || null,
+    peakNearbyTypes: summary.peakNearbyTypes || null, deathReceipt: summary.deathReceipt || null,
   };
 }
 
@@ -220,6 +238,16 @@ function attachGameplay(io, { reconnectGraceMs = RECONNECT_GRACE_MS, allowDpsPra
         arena.healEvent(p, heal, Date.now());
       } else if (orb) playLog.orbXp(pid, orb.xp);
     });
+    socket.on('roulette:resolve', (payload, ack) => {
+      const id = payload && payload.id;
+      if (!id) { if (typeof ack === 'function') ack({ ok: false }); return; }
+      const p = playerdb.get(id);
+      const arena = runtime.arenaFor(id);
+      const res = p && arena && typeof arena.resolveDoomRoulette === 'function'
+        ? arena.resolveDoomRoulette(p, payload.spinId, Date.now())
+        : null;
+      if (typeof ack === 'function') ack({ ok: !!res, result: res });
+    });
     socket.on('player:kill', (payload, ack) => {
       const id = payload && (payload.id || payload);
       if (!id) return;
@@ -267,7 +295,21 @@ function attachGameplay(io, { reconnectGraceMs = RECONNECT_GRACE_MS, allowDpsPra
     socket.on('augment:choose', (payload, ack) => {
       try {
         if (payload && payload.player) progression.syncSync(payload.player);
+        const prev = playerdb.get(payload.id);
+        const before = prev ? {
+          loadout: [...(prev.loadout || [])],
+          spells: [...(prev.spells || [])],
+          augments: [...(prev.augments || [])],
+        } : {};
         const row = progression.chooseSync(payload.id, payload.augment);
+        const arena = runtime.arenaFor(payload.id);
+        if (arena && typeof arena.combatState === 'function' && row) {
+          const state = arena.combatState(row._id);
+          const sk = state && state.skillState;
+          const mod = rules.modifiers(row.augments || []);
+          const skipAbility = !!(row.tutorial && !row.tutorialFinished);
+          cooldownSync.resetChosenCooldowns(state, sk, row, mod, before, payload.augment, Date.now(), rules, rules.AUGMENT_VALS, { skipAbility });
+        }
         if (typeof ack === 'function') ack({ ok: true, row: progression.playerRecord(row) });
       } catch (err) {
         if (typeof ack === 'function') ack({ ok: false, error: err.message });

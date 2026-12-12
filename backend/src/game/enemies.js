@@ -38,13 +38,13 @@ const STALKER_RANGE=520,STALKER_RAMP_RATE=60,STALKER_MAX_EXTRA=400,STALKER_MAX_S
 const SPLITTER_HOP_MS=1050,SPLITTER_DRAG=1.5,SPLITTER_BURST=5.4;
 const MITE_HOP_MS=380,MITE_DRAG=4.2,MITE_BURST=2.2;
 const TYPES = {
-  spinner:  {r:24,hp:50,speed:200, xp:24,contact:13,unlock:2,mass:1.0},
-  charger:  {r:45,hp:41,speed:50, xp:30,contact:13,unlock:1,mass:1.8},
-  stalker:  {r:17,hp:24,speed:150,xp:18,contact:9, unlock:1,mass:.65},
-  bomber:   {r:20,hp:20,speed:265,xp:18,contact:0, unlock:6,mass:.8},
-  spitter:  {r:21,hp:34,speed:72, xp:24,contact:8, unlock:1,mass:.9},
-  splitter: {r:30,hp:41,speed:48, xp:24,contact:12,unlock:13,mass:1.8,splitXp:8},
-  mite:     {r:13,hp:10,speed:185,xp:0, contact:6, unlock:Infinity,mass:.5},
+  spinner:  {r:24,hp:75,speed:200, xp:24,contact:13,unlock:2,mass:1.0},
+  charger:  {r:45,hp:62,speed:50, xp:30,contact:13,unlock:1,mass:1.8},
+  stalker:  {r:17,hp:36,speed:150,xp:18,contact:9, unlock:1,mass:.65},
+  bomber:   {r:20,hp:30,speed:265,xp:18,contact:0, unlock:6,mass:.8},
+  spitter:  {r:21,hp:51,speed:72, xp:24,contact:8, unlock:1,mass:.9},
+  splitter: {r:30,hp:62,speed:48, xp:24,contact:12,unlock:13,mass:1.8,splitXp:8},
+  mite:     {r:13,hp:15,speed:185,xp:0, contact:6, unlock:Infinity,mass:.5},
   ...bestiary.SPECS,
 };
 const spellDefs=Object.fromEntries(SPELLS.map(s=>[s.id,s]));
@@ -186,10 +186,15 @@ class EnemyArena {
       const enemyTimeFields=new Set(['nextShot','nextHop',...bestiary.TIME_FIELDS]);
       this.enemies.forEach(e=>{
         for (const k of Object.keys(e)) if (typeof e[k]==='number'&&e[k]>0&&(enemyTimeFields.has(k)||/(Until|At|Tick)$/.test(k))) e[k]+=shift;
+        if (e.painEcho) {
+          e.painEcho.born+=shift;
+          if (e.painEcho.plungeAt) e.painEcho.plungeAt+=shift;
+          for (const item of e.painEcho.echoes) item.at+=shift;
+        }
         e.vx=0;e.vy=0;e.angularVelocity=0;
       });
       this.projectiles.forEach(s=>{
-        for(const k of ['until','returnAt','recallAt','landAt','pauseAt','launchAt','homingAt','homingUntil','lastLavaAt'])if(s[k])s[k]+=shift;
+        for(const k of ['until','returnAt','recallAt','landAt','pauseAt','launchAt','restAt','spinDownAt','stopAt','homingAt','homingUntil','lastLavaAt'])if(s[k])s[k]+=shift;
       });
       this.hazards.forEach(h=>{h.armAt+=shift;h.until+=shift;h.born+=shift;if(h.showAt!=null)h.showAt+=shift;});
       // Skill zones (wind blades, ember fields, ...) keep their own clocks; hold them too.
@@ -475,6 +480,14 @@ class EnemyArena {
         if (e.phase==='recover'&&e.phaseUntil>now) e.phaseUntil+=lag;
       }
       const stunned=e.stunUntil>now;
+      const blinded=e.blindUntil>now;
+      if (blinded) {
+        const push=dt*1000+40;
+        if (e.nextAttack>now) e.nextAttack+=push;else e.nextAttack=now+250;
+        if (e.nextShot>now) e.nextShot+=push;else e.nextShot=now+250;
+        if (e.nextSpecial>now) e.nextSpecial+=push;else e.nextSpecial=now+250;
+        this.cancelDash(e,now);
+      }
       if (e.type!=='swordsaint') {e.angularVelocity=e.type==='spinner'?(stunned?0:bestiary.THEME_TUNING.spinner.spin*slow):2.7*slow;e.angle+=dt*e.angularVelocity;}
       const spec=TYPES[e.type],ctx={p,dx,dy,dist,nx,ny,base,now,dt,players,slow,bossArena};
       // Leash: stragglers left far behind (off screen) jump back to a spot
@@ -496,6 +509,7 @@ class EnemyArena {
       const variantDrives=primaryDrives||secondaryDrives;
       if (e.hp<=0) return;
       if(stunned){e.vx=0;e.vy=0;}
+      else if (blinded&&!e.part&&!spec.fixed) {const ba=(e.blindAngle!=null?e.blindAngle:(e.blindAngle=this.random()*Math.PI*2));e.vx=Math.cos(ba)*base*0.45;e.vy=Math.sin(ba)*base*0.45;}
       else if (variantDrives) {}
       else if (e.confuseUntil>now&&!e.tier&&!e.part&&!spec.fixed) {e.vx=Math.cos(e.confuseAngle||0)*base;e.vy=Math.sin(e.confuseAngle||0)*base;}
       else if (spec.fixed) {
@@ -664,7 +678,7 @@ class EnemyArena {
       const plateKnock=e.plate>0?(1-(contracts.CONTRACT_FX.steelArmor.knockResist||0)):1;
       const pushStep=(1-decay)/PUSH_DRAG*(arena?arena.knock:1)*pushScale*plateKnock;
       if(e.type==='segment'){e.pushVx=0;e.pushVy=0;return;}
-      if(e.type==='bomber'&&e.phase==='fuse'){
+      if((e.type==='bomber'&&e.phase==='fuse')||(e.type==='bellows'&&e.flameAnchorUntil>now)){
         e.vx=0;e.vy=0;e.pushVx=0;e.pushVy=0;
       }else if(e.type==='charger'&&e.phase==='charge'){
         if(e.chargeElapsed==null){e.chargeElapsed=0;e.chargeFromX=e.x;e.chargeFromY=e.y;}
@@ -786,11 +800,43 @@ class EnemyArena {
         if (precise&&killed) refund=Math.max(refund,V.xD03.refund);
         return killed;
       };
-      let primaryKilled;
+      let primaryKilled=false;
       if (judge) {
-        const jv=V.judgmentSmite;
-        primaryKilled=strike(target,full*jv.power,p);
-        for (const e of targets.slice(1,jv.maxTargets)) strike(e,full*jv.power,p);
+        const jv=V.judgmentSmite,sk=this.sk(state);
+        const dropJudgmentBolt=(cx,cy,strikeTime,strikePower,strikeBonus,primaryTarget)=>{
+          this.reward(id).hits.push({id:`jsm-${++this.sequence}`,x:cx,y:cy,damage:0,smite:true,shockwave:true,aug:'judgmentSmite',r:jv.radius});
+          const aoeTargets=this.enemies.filter(e=>!(e.spawnUntil>strikeTime)&&!(e.invulnUntil>strikeTime)&&e.hp>0&&!e.part&&Math.hypot(e.x-cx,e.y-cy)<jv.radius+e.r);
+          let targetKilled=false;
+          for (const e of aoeTargets) {
+            const wasAlive=e.hp>0;
+            const landed=this.damageEnemy(e,Math.max(1,Math.round(strikePower*strikeBonus(e))),id,{flags:{smite:true,aug:'judgmentSmiteSplash',fromX:cx,fromY:cy}},strikeTime);
+            const killed=wasAlive&&landed>0&&e.hp<=0;
+            if (precise&&killed) refund=Math.max(refund,V.xD03.refund);
+            if (primaryTarget&&e===primaryTarget&&killed) targetKilled=true;
+          }
+          return targetKilled;
+        };
+        primaryKilled=dropJudgmentBolt(target.x,target.y,now,full*jv.power,bonus,target);
+        for (let i=1;i<jv.count;i++) {
+          (sk.later||(sk.later=[])).push({at:now+i*jv.staggerMs,run:t=>{
+            const curP=this.playerInfo.get(id);
+            if (!curP||!(curP.hp>0)) return;
+            const curMod=modifiers(curP.augments),curPrecise=curMod.own.xD03;
+            const curBase=stats(curP.lv||1,curP.augments,curP.difficulty,curP.mode==='pvp').damage*curMod.damageScale;
+            const curFull=curBase*v.power,curBonus=e=>curPrecise&&big(e)?V.xD03.damage:1;
+            const pool=this.enemies.filter(e=>!(e.spawnUntil>t)&&!(e.invulnUntil>t)&&e.hp>0&&!e.part&&Math.hypot(e.x-curP.x,e.y-curP.y)<jv.range+e.r)
+              .sort((a,b)=>(curPrecise?(b.tier==='elite'||b.tier==='boss')-(a.tier==='elite'||a.tier==='boss'):0)||Math.hypot(a.x-curP.x,a.y-curP.y)-Math.hypot(b.x-curP.x,b.y-curP.y));
+            let cx,cy;
+            if (pool.length) {
+              const pick=pool[Math.floor(this.random()*Math.min(pool.length,6))];
+              cx=pick.x;cy=pick.y;
+            } else {
+              const a=this.random()*Math.PI*2,d=80+this.random()*180;
+              cx=curP.x+Math.cos(a)*d;cy=curP.y+Math.sin(a)*d;
+            }
+            dropJudgmentBolt(cx,cy,t,curFull*jv.power,curBonus,null);
+          }});
+        }
       } else {
         const forks=this.enemies.filter(e=>e!==target&&!(e.spawnUntil>now)&&!(e.invulnUntil>now)&&e.hp>0&&Math.hypot(e.x-target.x,e.y-target.y)<v.forkRadius+e.r)
           .sort((a,b)=>Math.hypot(a.x-target.x,a.y-target.y)-Math.hypot(b.x-target.x,b.y-target.y)).slice(0,v.forks);
@@ -862,6 +908,7 @@ class EnemyArena {
 const coreCtx = {
   TYPES, worldEdge, clampWorld, ATTACK_KNOCKBACK, REWIND_MS, PVP_BOSS_EVERY_MS, PVE_BOSS_REST_MS,
   BOMB_DAMAGE, BOMB_KNOCKBACK, BOMB_FUSE_MS, SPLITTER_HOP_MS, MITE_HOP_MS, DASH_PHASES,
+  STALKER_MAX_EXTRA,
   ELEMENTAL_VARIANTS, bomberRadius, spinnerBlade, spitterCharged, orbIndex,
 };
 installSnapshot(EnemyArena, coreCtx);

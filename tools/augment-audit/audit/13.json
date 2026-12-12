@@ -93,11 +93,11 @@
   "id": "elasticArm",
   "name": "고무고무 팔",
   "tier": "prismatic",
-  "power": 40,
+  "power": 24,
   "target": 25,
-  "gap": 15,
-  "verdict": "strong",
-  "reason": "3초마다 가장 먼 적까지 직선 공200%×약3명=6atk→2atk/s×20=+40"
+  "gap": -1,
+  "verdict": "ok",
+  "reason": "5초마다 가장 먼 적까지 직선 공200%×약3명=6atk→1.2atk/s×20=+24 (2026-12-12 적용)"
  },
  {
   "id": "weaponThief",

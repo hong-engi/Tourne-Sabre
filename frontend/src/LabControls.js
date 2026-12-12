@@ -86,10 +86,10 @@ export function LabToggle({icon,label,checked,onChange}){
   </label>;
 }
 
-export function LabSearch({label,...props}){
+export function LabSearch({label,inputRef,...props}){
   return <div className="lab-search-field">
     <LabIcon name="search"/>
-    <input className="lab-search" type="search" aria-label={label} {...props}/>
+    <input ref={inputRef} className="lab-search" type="search" aria-label={label} {...props}/>
   </div>;
 }
 

@@ -132,14 +132,16 @@
   "requires": "boomerang",
   "vals": {
    "everyMs": 250,
-   "power": 0.45,
+   "power": 0.75,
    "width": 28,
-   "slow": 0.7,
+   "slow": 0.6,
    "slowMs": 1000,
    "maxLinks": 1,
+   "rangeScale": 2,
+   "durationScale": 1.5,
    "cooldownCut": 0.1
   },
-  "text": "'부메랑'이 날아가는 동안 [text 나와 부메랑 사이에 검실이 이어져], 닿은 적에게 0.25초마다 [atk 45%] 피해를 주고 1초 동안 [slow 30%] 느리게 합니다.\n[cd -10%]"
+  "text": "'부메랑'의 [text 비행 거리가 2배로 늘고] 날아가는 동안 [text 나와 부메랑 사이에 검실이 이어져], 닿은 적에게 0.25초마다 [atk 75%] 피해를 주고 1초 동안 [slow 40%] 느리게 합니다.\n[cd -10%]"
  },
  {
   "id": "thrustRipOut",
@@ -161,12 +163,12 @@
   "tier": "prismatic",
   "requires": "thrust",
   "vals": {
-   "backPowerScale": 1,
-   "shield": 0.08,
-   "shieldMs": 3000,
+   "backPowerScale": 1.5,
+   "blastPower": 1.2,
+   "blastRadius": 140,
    "cooldownCut": 0.1
   },
-  "text": "'찌르기'가 [text 앞뒤 양방향으로 동시에 나가며] 경로의 적 투사체를 지웁니다. [text 투사체를 1개 이상 지우면] 3초 동안 [shield 8%]를 얻습니다.\n[cd -10%]"
+  "text": "'찌르기'가 [text 앞뒤 양방향으로 나가며](뒤쪽 [damage 1.5배]) 적을 맞히면 경로 끝에 [atk 120%] 충격파를 일으킵니다.\n[cd -10%]"
  },
  {
   "id": "turretOverclock",

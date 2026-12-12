@@ -6,7 +6,22 @@
 //       <dir>/index.jsonl                    (one summary line per run)
 const fs=require('fs');
 const path=require('path');
-const {stats}=require('../../../frontend/src/gameRules');
+const {stats,AUGMENTS,COMBOS,activeSynergies}=require('../../../frontend/src/gameRules');
+const AUGMENT_TIER=Object.create(null);
+const AUGMENT_BY_ID=Object.create(null);
+if (Array.isArray(AUGMENTS)) {
+  for (const a of AUGMENTS) if (a && a.id) {AUGMENT_TIER[a.id]=a.tier;AUGMENT_BY_ID[a.id]=a;}
+}
+const COMBO_IDS=new Set((Array.isArray(COMBOS)?COMBOS:[]).map(c=>c&&c.id).filter(Boolean));
+const HIGH_RISK_IDS=new Set([
+  'glassCannon','glassCannonApex','allIn','oneShotDuel','bloodAltar','vitalSplit','shieldDump',
+  'invisibleGiantBlade','debt','riskyGamble','invertedControls','cooldownDecor','disarm',
+  'singleFocus','savedMana','speedrunMode','brobdingnag','endlessLevelUp','cursedDice',
+  'casinoRoyale','gamblerSword','xpGamble','critInversion','tableFlip',
+]);
+function augmentTier(id) {
+  return AUGMENT_TIER[id] || AUGMENT_TIER[String(id).replace(/\d+$/,'')] || null;
+}
 
 const SAMPLE_MS=1000;
 const ACHIEVEMENT_PROGRESS_MS=200;
@@ -55,9 +70,15 @@ class PlayLogger {
       pausedAt:player.choosingAugment?now:null,pausedMs:0,lastSampleActiveMs:0,
       samples:[],events:[],window:emptyWindow(),recent:[],lastBurstAt:-Infinity,
       low:null,last:{hp:player.hp,hpmax:player.hpmax,lv:player.lv||1,xp:player.xp||0,augments:[...(player.augments||[])],reviveUsed:!!player.reviveUsed},
-      totals:{dealt:0,hits:0,kills:0,xp:0,taken:0,rawTaken:0,absorbed:0,hitsTaken:0,heal:0,shieldGained:0,spells:{},takenBySource:{},killsByThreat:{},dealtBySource:{},killsByType:{}},
+      totals:{dealt:0,hits:0,kills:0,xp:0,attackXp:0,orbXp:0,crits:0,superCrits:0,taken:0,rawTaken:0,absorbed:0,mitigated:0,hitsTaken:0,heal:0,shieldGained:0,moved:0,spells:{},takenBySource:{},killsByThreat:{},dealtBySource:{},killsByType:{},enemyHitsByType:{}},
       ach:{bossEncounters:[],activeBoss:null,projectilesDeflected:0,bossGimmickBreaks:0,variantsKilled:{},fieldEventsCleared:0,lastStandTriggers:0,activeContracts:(player.meta&&Array.isArray(player.meta.activeContracts))?player.meta.activeContracts.slice():[],revivesUsed:0,deathSource:null},
       nextProgressAt:now,
+      maxHit:null,recentKills:[],bestMultiKill:null,closeCalls:0,worstHit:null,firstReviveActiveMs:null,bossesAfterRevive:0,
+      startAtk:Math.round((stats(player.lv||1,player.augments,player.difficulty,player.mode==='pvp').damage)||0),
+      activeTicks:0,stillTicks:0,centerTicks:0,outerTicks:0,lastTickActiveMs:0,peakSpeed:0,slowedMs:0,sprintMs:0,
+      lastLvUpMs:0,fastestLevelSec:null,lv8Sec:null,lastHitActiveMs:0,longestNoHitMs:0,
+      maxSingleAttackHits:null,nearDeathKills:0,threatMs:{},biggestOverkill:null,
+      peakShotsNear:null,peakNearbyTypes:null,deathFeed:[],deathReceipt:null,
       peak:{lv:player.lv||1,threat:1,nearby:0,dps:0},minHpRatio:1,lowHpCount:0,lowHpMs:0,bursts:0,diedAt:null};
     this.sessions.set(id,s);
     this.event(s,now,'start',{loadout:s.loadout,spells:s.spells,hp:player.hp,hpmax:player.hpmax});
@@ -89,18 +110,46 @@ class PlayLogger {
       const s=this.get(p._id)||this.start(p,now);
       if (!s) continue;
       s.window.minHp=Math.min(s.window.minHp,p.hp);
+      const tickElapsed=activeMs(s,now);
       if (s.pausedAt===null) {
-        s.window.moveSum+=Number.isFinite(p.moveScale)?p.moveScale:1;s.window.moveTicks++;
+        const ms=Number.isFinite(p.moveScale)?p.moveScale:1;
+        s.window.moveSum+=ms;s.window.moveTicks++;
+        const dt=(tickElapsed-s.lastTickActiveMs)/1000;
         // Teleports (boss arena entry, respawn) are not movement.
         const step=s.lastPos?Math.hypot(p.x-s.lastPos.x,p.y-s.lastPos.y):0;
-        if (step<200) s.window.moved+=step;
+        if (s.lastPos) {
+          s.activeTicks++;
+          if (step<1) s.stillTicks++;
+        }
+        if (Math.hypot(p.x||0,p.y||0)<1100) s.centerTicks++; else s.outerTicks++;
+        if (step<200) {
+          s.window.moved+=step;s.totals.moved+=step;
+          if (s.lastPos && dt>=0.02) {
+            const spd=step/dt;
+            if (spd<=2500 && spd>s.peakSpeed) s.peakSpeed=spd;
+          }
+        }
+        if (dt>0 && dt<2) {
+          if (ms<0.9) s.slowedMs+=dt*1000;
+          if (ms>=1.2) s.sprintMs+=dt*1000;
+          const tl=threat.level||1;
+          s.threatMs[tl]=(s.threatMs[tl]||0)+dt*1000;
+        }
       }
+      s.lastTickActiveMs=tickElapsed;
       s.lastPos={x:p.x,y:p.y};
       if (p.mode==='pvp') s.visitedPvp=true;
       s.loadout=p.loadout||s.loadout;
       s.spells=p.spells||s.spells;
       this.watchHealth(s,p,now);
-      if (p.lv>s.last.lv) this.event(s,now,'levelUp',{lv:p.lv,threat:threat.level});
+      if (p.lv>s.last.lv) {
+        const lvGain=p.lv-s.last.lv;
+        const gapSec=round((tickElapsed-s.lastLvUpMs)/1000/lvGain);
+        if (s.last.lv>=1 && gapSec>0 && (s.fastestLevelSec===null || gapSec<s.fastestLevelSec)) s.fastestLevelSec=gapSec;
+        if (s.lv8Sec===null && p.lv>=8) s.lv8Sec=round(tickElapsed/1000);
+        s.lastLvUpMs=tickElapsed;
+        this.event(s,now,'levelUp',{lv:p.lv,threat:threat.level});
+      }
       if ((p.augments||[]).length>s.last.augments.length) {
         for (const a of (p.augments||[]).slice(s.last.augments.length)) this.event(s,now,'augment',{augment:a,lv:p.lv});
       }
@@ -123,6 +172,7 @@ class PlayLogger {
   }
   closeLow(s,now,how,p) {
     const ms=activeMs(s,now)-s.low.since;s.lowHpMs+=ms;
+    if (how==='recovered') s.closeCalls=(s.closeCalls||0)+1;
     this.event(s,now,how==='recovered'?'recovered':'dangerEnd',{kind:'lowHp',durationSec:round(ms/1000),minHp:s.low.minHp,minRatio:round(s.low.minRatio,2),hp:p?.hp});
     s.low=null;
   }
@@ -132,7 +182,12 @@ class PlayLogger {
     for (const e of arena.enemies) if (e.hp>0 && Math.hypot(e.x-p.x,e.y-p.y)<NEARBY_RADIUS) {nearby++;near[e.type]=(near[e.type]||0)+1;}
     for (const sh of arena.projectiles) if (sh.owner==='enemy' && Math.hypot(sh.x-p.x,sh.y-p.y)<NEARBY_RADIUS) shotsNear++;
     const dps=sec>0?w.dealt/sec:0;
-    s.peak.nearby=Math.max(s.peak.nearby,nearby);s.peak.dps=Math.max(s.peak.dps,dps);
+    if (nearby>s.peak.nearby) {
+      s.peak.nearby=nearby;
+      s.peakNearbyTypes=Object.keys(near).sort((a,b)=>near[b]-near[a]).slice(0,3).map(type=>({type,count:near[type]}));
+    }
+    if (shotsNear>(s.peakShotsNear?s.peakShotsNear.count:0)) s.peakShotsNear={count:shotsNear,atSec:round(elapsed/1000)};
+    s.peak.dps=Math.max(s.peak.dps,dps);
     s.samples.push({
       t:round(elapsed/1000),at:new Date(now).toISOString(),
       lv:p.lv||1,xp:p.xp||0,hp:p.hp,hpmax:p.hpmax,minHp:Number.isFinite(w.minHp)?Math.min(w.minHp,p.hp):p.hp,
@@ -157,12 +212,37 @@ class PlayLogger {
     }
     const dealt=hits.reduce((a,h)=>a+h.damage,0),kills=hits.filter(h=>h.killed).length;
     s.window.dealt+=dealt;s.window.hits+=hits.length;s.window.kills+=kills;s.window.xp+=result.xp||0;
-    const t=s.totals;t.dealt+=dealt;t.hits+=hits.length;t.kills+=kills;t.xp+=result.xp||0;
+    const t=s.totals;t.dealt+=dealt;t.hits+=hits.length;t.kills+=kills;t.xp+=result.xp||0;t.attackXp=(t.attackXp||0)+(result.xp||0);
     t.heal+=result.heal||0;t.shieldGained+=result.shieldGained||0;
+    if (hits.length>=5 && hits.length>(s.maxSingleAttackHits?s.maxSingleAttackHits.count:0)) {
+      const h0=hits[0];
+      s.maxSingleAttackHits={count:hits.length,source:(h0.logSplit&&h0.logSplit.length)?h0.logSplit[0][0]:hitSource(h0)};
+    }
+    if (kills>0 && s.last.hpmax>0 && s.last.hp>0 && (s.last.hp/s.last.hpmax)<=0.10) s.nearDeathKills=(s.nearDeathKills||0)+kills;
     if (kills && threatLevel) t.killsByThreat[threatLevel]=(t.killsByThreat[threatLevel]||0)+kills;
+    if (kills>0) {
+      const elapsed=activeMs(s,now);
+      s.recentKills.push({at:elapsed,count:kills});
+      while (s.recentKills.length && elapsed-s.recentKills[0].at>1000) s.recentKills.shift();
+      let wk=0;
+      for (let i=0;i<s.recentKills.length;i++) wk+=s.recentKills[i].count;
+      if (wk>(s.bestMultiKill?s.bestMultiKill.count:0)) s.bestMultiKill={count:wk,atSec:round(elapsed/1000)};
+    }
     // 결과 화면용: 준 피해를 출처별로, 처치를 적 종류별로 센다.
     const bySource=t.dealtBySource||(t.dealtBySource={}),byType=t.killsByType||(t.killsByType={});
     for (const h of hits) {
+      if (h.crit) t.crits=(t.crits||0)+1;
+      if (h.superCrit) t.superCrits=(t.superCrits||0)+1;
+      const src=(h.logSplit&&h.logSplit.length)?h.logSplit[0][0]:hitSource(h);
+      if (h.damage>(s.maxHit?s.maxHit.damage:0)) {
+        s.maxHit={damage:Math.round(h.damage),source:src};
+      }
+      if (h.killed && h.preHp>0 && h.damage>=h.preHp*3 && h.damage>=100) {
+        const over=Math.round(h.damage-h.preHp);
+        if (over>(s.biggestOverkill?s.biggestOverkill.overkill:0)) {
+          s.biggestOverkill={damage:Math.round(h.damage),preHp:Math.round(h.preHp),overkill:over,enemyType:(h.enemyBody&&h.enemyBody.type)||null,source:src};
+        }
+      }
       if (h.logSplit && h.logSplit.length) {
         let left=h.damage;
         for (let i=0;i<h.logSplit.length;i++) {
@@ -180,7 +260,7 @@ class PlayLogger {
   }
   orbXp(id,xp) {
     const s=this.get(id);if (!s || !(xp>0)) return;
-    s.window.xp+=xp;s.totals.xp+=xp;
+    s.window.xp+=xp;s.totals.xp+=xp;s.totals.orbXp=(s.totals.orbXp||0)+xp;
   }
   // One resolved damage event: before/after come from progression.damage().
   damage(id,{source='unknown',raw=0,before,after}={},now=Date.now()) {
@@ -190,10 +270,24 @@ class PlayLogger {
     const w=s.window,t=s.totals;
     w.taken+=lost;w.rawTaken+=raw;w.absorbed+=absorbed;w.hitsTaken++;w.minHp=Math.min(w.minHp,after.hp);
     t.taken+=lost;t.rawTaken+=raw;t.absorbed+=absorbed;t.hitsTaken++;
+    t.mitigated=(t.mitigated||0)+Math.max(0,(Number(raw)||0)-lost-absorbed);
     t.takenBySource[source]=(t.takenBySource[source]||0)+lost;
+    const srcType=String(source||'').split(':')[0];
+    if (srcType && srcType!=='unknown') {
+      if (!t.enemyHitsByType) t.enemyHitsByType={};
+      t.enemyHitsByType[srcType]=(t.enemyHitsByType[srcType]||0)+1;
+      if (lost>(s.worstHit?s.worstHit.damage:0)) s.worstHit={damage:Math.round(lost),source};
+    }
     const hpmax=before.hpmax||s.last.hpmax||100;
     // Burst: a big share of max HP lost within a few seconds.
     const elapsed=activeMs(s,now);
+    const noHitGap=elapsed-(s.lastHitActiveMs||0);
+    if (noHitGap>(s.longestNoHitMs||0)) s.longestNoHitMs=noHitGap;
+    s.lastHitActiveMs=elapsed;
+    if (lost>0) {
+      s.deathFeed.push({at:elapsed,source,damage:Math.round(lost)});
+      while (s.deathFeed.length && elapsed-s.deathFeed[0].at>3000) s.deathFeed.shift();
+    }
     s.recent.push({at:elapsed,lost});s.recent=s.recent.filter(r=>elapsed-r.at<=BURST_WINDOW_MS);
     const burst=s.recent.reduce((a,r)=>a+r.lost,0);
     if (burst>=hpmax*BURST_SHARE && elapsed-s.lastBurstAt>BURST_WINDOW_MS) {
@@ -211,6 +305,7 @@ class PlayLogger {
     if (s.ach && s.ach.activeBoss && lost>0) s.ach.activeBoss.hitsTaken++;
     if (after.hp<=0 && s.diedAt===null) {
       s.diedAt=now;
+      if (s.deathFeed && s.deathFeed.length>=2) s.deathReceipt=s.deathFeed.slice(-4).map(r=>({source:r.source,damage:r.damage}));
       if (s.ach && !s.ach.deathSource) s.ach.deathSource=source;
       this.event(s,now,'death',{source,raw,lv:s.last.lv,hpmax});
     }
@@ -222,6 +317,7 @@ class PlayLogger {
   boss(id,now=Date.now(),bossType) {
     const s=this.get(id);if (!s) return;
     s.bosses++;
+    if (s.firstReviveActiveMs!==null) s.bossesAfterRevive=(s.bossesAfterRevive||0)+1;
     if (s.ach) {
       const ab=s.ach.activeBoss;
       const dur=ab?Math.max(0,round((activeMs(s,now)-ab.startedAt)/1000,1)):999;
@@ -248,9 +344,12 @@ class PlayLogger {
     const s=this.get(id);if (!s || !s.ach) return;
     s.ach.lastStandTriggers++;
   }
-  noteCoinRevive(id) {
+  noteCoinRevive(id,now=Date.now()) {
     const s=this.get(id);if (!s || !s.ach) return;
     s.ach.revivesUsed++;
+    if (s.firstReviveActiveMs===null) s.firstReviveActiveMs=activeMs(s,now);
+    if (s.low) this.closeLow(s,now,'dangerEnd');
+    s.diedAt=null;
   }
   // Listener gets the summary of every finished run that was long enough to log.
   onEnd(fn) {if (typeof fn==='function') this.endListeners.push(fn);}
@@ -300,12 +399,130 @@ class PlayLogger {
     const sc=t.spells||{};
     let spellsCastTotal=0;
     for (const k of Object.keys(sc)) spellsCastTotal+=Number(sc[k])||0;
+    let nemesis=null;
+    const hitsByType=t.enemyHitsByType||{};
+    for (const k of Object.keys(hitsByType)) {
+      const cnt=hitsByType[k]||0;
+      if (cnt>=3 && (!nemesis || cnt>nemesis.hits)) nemesis={type:k,hits:cnt};
+    }
+    let transcendent=0,prismatic=0;
+    const reqCounts=Object.create(null);
+    const comboAugs=[],highRiskAugs=[];
+    const seenCombo=new Set(),seenRisk=new Set();
+    for (const augId of (s.last.augments||[])) {
+      const tier=augmentTier(augId);
+      if (tier==='transcendent') transcendent++;
+      else if (tier==='prismatic') prismatic++;
+      const def=AUGMENT_BY_ID[augId];
+      if (def && def.requires) reqCounts[def.requires]=(reqCounts[def.requires]||0)+1;
+      if ((COMBO_IDS.has(augId) || (def && def.requiresAll)) && !seenCombo.has(augId)) {
+        seenCombo.add(augId);
+        comboAugs.push((def && def.name) || augId);
+      }
+      if (HIGH_RISK_IDS.has(augId) && !seenRisk.has(augId)) {
+        seenRisk.add(augId);
+        highRiskAugs.push((def && def.name) || augId);
+      }
+    }
+    let favoriteSkillAug=null;
+    for (const k of Object.keys(reqCounts)) {
+      if (reqCounts[k]>=2 && (!favoriteSkillAug || reqCounts[k]>favoriteSkillAug.count)) favoriteSkillAug={id:k,count:reqCounts[k]};
+    }
+    const synList=typeof activeSynergies==='function'?activeSynergies(s.last.augments||[]):[];
+    const topSynergies=synList.filter(x=>x&&x.count>=2).slice(0,2).map(x=>({id:x.synergy.id,name:x.synergy.name,count:x.count,tier:x.tier}));
+    const attackXp=t.attackXp||0,orbXpVal=t.orbXp||0;
+    const xpSplit=(attackXp>0 && orbXpVal>0)
+      ? {huntPct:Math.round((attackXp/(attackXp+orbXpVal))*100),orbPct:100-Math.round((attackXp/(attackXp+orbXpVal))*100)}
+      : null;
+    const critStats=(t.crits>=5 && t.hits>0)
+      ? {crits:t.crits,superCrits:t.superCrits||0,rate:Math.round((t.crits/t.hits)*100)}
+      : null;
+    const endGap=activeMs(s,endedAt)-(s.lastHitActiveMs||0);
+    const longestNoHitSec=round(Math.max(s.longestNoHitMs||0,endGap)/1000);
+    const endAtk=Math.round((stats(s.last.lv||1,s.last.augments,s.difficulty,s.mode==='pvp').damage)||0);
+    const atkGrowth=(s.startAtk>0 && endAtk>s.startAtk)?{start:s.startAtk,end:endAtk,ratio:round(endAtk/s.startAtk,1)}:null;
+    const posTotal=(s.centerTicks||0)+(s.outerTicks||0);
+    const centerPct=posTotal>=20?Math.round(((s.centerTicks||0)/posTotal)*100):null;
+    const arenaPositioning=centerPct!==null?{centerPct,outerPct:100-centerPct}:null;
+    let hottestThreat=null;
+    const kbt=t.killsByThreat||{};
+    for (const k of Object.keys(kbt)) {
+      const cnt=kbt[k]||0;
+      if (cnt>=5 && (!hottestThreat || cnt>hottestThreat.kills)) hottestThreat={threat:Number(k),kills:cnt};
+    }
+    const unusedSpells=(s.spells||[]).filter(id=>id && !(sc[id]>0));
+    let turningPointAug=null;
+    if (sec>=40 && s.samples.length>=20) {
+      for (const ev of s.events) {
+        if (ev.type!=='augment' || !ev.augment || ev.t<20 || sec-ev.t<20) continue;
+        let bSum=0,bCnt=0,aSum=0,aCnt=0;
+        for (const smp of s.samples) {
+          if (smp.t>=ev.t-20 && smp.t<ev.t) {bSum+=smp.dealt||0;bCnt++;}
+          else if (smp.t>ev.t && smp.t<=ev.t+20) {aSum+=smp.dealt||0;aCnt++;}
+        }
+        if (bCnt>=5 && aCnt>=5) {
+          const bDps=bSum/bCnt,aDps=aSum/aCnt;
+          if (bDps>=5 && aDps>bDps) {
+            const gainPct=Math.round(((aDps-bDps)/bDps)*100);
+            if (gainPct>=30 && (!turningPointAug || gainPct>turningPointAug.gainPct)) {
+              const def=AUGMENT_BY_ID[ev.augment];
+              turningPointAug={id:ev.augment,name:(def&&def.name)||ev.augment,gainPct};
+            }
+          }
+        }
+      }
+    }
+    let dpsInflation=null;
+    if (sec>=120 && s.samples.length>=20) {
+      let sDealt=0,sCnt=0,eDealt=0,eCnt=0;
+      for (const smp of s.samples) {
+        if (smp.t<=60) {sDealt+=smp.dealt||0;sCnt++;}
+        if (smp.t>=sec-60) {eDealt+=smp.dealt||0;eCnt++;}
+      }
+      const startDps=sCnt>0?sDealt/sCnt:0,endDps=eCnt>0?eDealt/eCnt:0;
+      if (startDps>=5 && endDps>0) dpsInflation={startDps:Math.round(startDps),endDps:Math.round(endDps),ratio:round(endDps/startDps,1)};
+    }
+    let last10Kills=s.window.kills||0,last10Dmg=s.window.dealt||0;
+    for (let i=s.samples.length-1;i>=0;i--) {
+      if (s.samples[i].t<sec-10) break;
+      last10Kills+=s.samples[i].kills||0;
+      last10Dmg+=s.samples[i].dealt||0;
+    }
+    const lastTenSec=(last10Kills>=3 || last10Dmg>=200)?{kills:last10Kills,damage:Math.round(last10Dmg)}:null;
+    const stillRatio=s.activeTicks>=20?Math.round(((s.stillTicks||0)/s.activeTicks)*100):0;
+    const peakThreatSec=s.peak.threat>=2?round(((s.threatMs&&s.threatMs[s.peak.threat])||0)/1000):0;
+    const deathReceipt=(s.diedAt!==null && reason!=='quit' && s.deathReceipt && s.deathReceipt.length>=2)?s.deathReceipt:null;
+    const highTierAugs=(transcendent>0||prismatic>0)?{transcendent,prismatic}:null;
+    const revivesUsed=achRaw.revivesUsed||0;
+    const afterReviveSec=(revivesUsed>0 && s.firstReviveActiveMs!==null)
+      ?Math.max(0,round((activeMs(s,endedAt)-s.firstReviveActiveMs)/1000))
+      :0;
+    const afterRevive=(revivesUsed>0 && afterReviveSec>0)
+      ?{revives:revivesUsed,survivalSec:afterReviveSec,bosses:s.bossesAfterRevive||0}
+      :null;
     return {id:s.id,runId:`${s.startedAt}_${String(s.id).slice(0,8)}`,name:s.name,mode:s.mode,difficulty:s.difficulty,visitedPvp:s.visitedPvp,bosses:s.bosses,reason,startedAt:new Date(s.startedAt).toISOString(),endedAt:new Date(endedAt).toISOString(),
       durationSec:round(sec),died:s.diedAt!==null,memos:s.memos||0,finalLv:s.last.lv,finalXp:s.last.xp,peakLv:s.peak.lv,peakThreat:s.peak.threat,
       loadout:s.loadout,spells:s.spells,augments:s.last.augments,
       kills:t.kills,killsPerMin:round(t.kills*60*perSec,2),damageDealt:t.dealt,avgDps:round(t.dealt*perSec),peakDps:round(s.peak.dps),
-      damageTaken:t.taken,rawDamageTaken:t.rawTaken,shieldAbsorbed:t.absorbed,hitsTaken:t.hitsTaken,takenPerMin:round(t.taken*60*perSec),
+      damageTaken:t.taken,rawDamageTaken:t.rawTaken,shieldAbsorbed:t.absorbed,mitigatedDamage:Math.round(t.mitigated||0),hitsTaken:t.hitsTaken,takenPerMin:round(t.taken*60*perSec),
       takenBySource:t.takenBySource,killsByThreat:t.killsByThreat,dealtBySource:t.dealtBySource||{},killsByType:t.killsByType||{},healFromAttacks:t.heal,shieldGained:t.shieldGained,spellsCast:t.spells,spellsCastTotal,
+      maxHit:s.maxHit&&s.maxHit.damage>0?s.maxHit:null,
+      bestMultiKill:s.bestMultiKill&&s.bestMultiKill.count>0?s.bestMultiKill:null,
+      closeCalls:{count:s.closeCalls||0},
+      totalMovedPx:Math.round(t.moved||0),
+      worstHit:s.worstHit&&s.worstHit.damage>0?s.worstHit:null,
+      nemesis,highTierAugs,afterRevive,
+      stillRatio,favoriteSkillAug,topSynergies:topSynergies.length?topSynergies:null,xpSplit,
+      peakSpeed:Math.round(s.peakSpeed||0),slowedSec:round((s.slowedMs||0)/1000),sprintSec:round((s.sprintMs||0)/1000),
+      fastestLevelSec:s.fastestLevelSec,lv8Sec:s.lv8Sec,critStats,longestNoHitSec,
+      comboAugs:comboAugs.length?comboAugs:null,atkGrowth,maxSingleAttackHits:s.maxSingleAttackHits||null,
+      nearDeathKills:s.nearDeathKills||0,peakThreatSec,arenaPositioning,
+      highRiskAugs:highRiskAugs.length?highRiskAugs:null,hottestThreat,
+      biggestOverkill:s.biggestOverkill||null,unusedSpells:unusedSpells.length?unusedSpells:null,
+      turningPointAug,dpsInflation,
+      peakShotsNear:s.peakShotsNear&&s.peakShotsNear.count>=5?s.peakShotsNear:null,
+      lastTenSec,peakNearbyTypes:s.peakNearbyTypes&&s.peakNearbyTypes.length?s.peakNearbyTypes:null,
+      deathReceipt,
       ach:{
         bossEncounters:{types:encTypes,minDurationSec:Number.isFinite(minDur)?minDur:999999,noHitCount,list:encs.map(e=>({type:e.type,durationSec:e.durationSec,hitsTaken:e.hitsTaken}))},
         projectilesDeflected:achRaw.projectilesDeflected||0,

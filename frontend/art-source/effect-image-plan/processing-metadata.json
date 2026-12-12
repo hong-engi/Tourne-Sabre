@@ -40034,115 +40034,356 @@
     "runtime_connected": true
   },
   "412-augment-star-devour-burst": {
-    "force_step": 7.0,
+    "force_step": 8.25,
     "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
     "target_anchor": [
-      32.0,
-      32.0
+      64.0,
+      64.0
     ],
     "frames": [
       {
         "source_anchor": [
-          322.0,
-          319.5
+          644.0,
+          508.0
         ],
         "source_crop": [
-          98,
-          96,
-          546,
-          544
+          116,
+          -20,
+          1172,
+          1036
         ],
         "fixer": {
-          "cols": 64,
-          "rows": 64,
-          "step_x": 7.0,
-          "step_y": 7.0,
+          "cols": 128,
+          "rows": 128,
+          "step_x": 8.25,
+          "step_y": 8.25,
           "consensus": "forced",
           "confidence": "medium",
           "detect_s": 0.0,
-          "recon_s": 1.385
+          "recon_s": 1.597
         }
       },
       {
         "source_anchor": [
-          315.0,
-          319.5
+          384.0,
+          508.0
         ],
         "source_crop": [
-          91,
-          96,
-          539,
-          544
+          -144,
+          -20,
+          912,
+          1036
         ],
         "fixer": {
-          "cols": 64,
-          "rows": 64,
-          "step_x": 7.0,
-          "step_y": 7.0,
+          "cols": 128,
+          "rows": 128,
+          "step_x": 8.25,
+          "step_y": 8.25,
           "consensus": "forced",
           "confidence": "medium",
           "detect_s": 0.0,
-          "recon_s": 1.158
+          "recon_s": 1.491
         }
       },
       {
         "source_anchor": [
-          316.0,
-          306.5
+          644.0,
+          280.0
         ],
         "source_crop": [
-          92,
-          82,
-          540,
-          530
+          116,
+          -248,
+          1172,
+          808
         ],
         "fixer": {
-          "cols": 64,
-          "rows": 64,
-          "step_x": 7.0,
-          "step_y": 7.0,
+          "cols": 128,
+          "rows": 128,
+          "step_x": 8.25,
+          "step_y": 8.25,
           "consensus": "forced",
           "confidence": "medium",
           "detect_s": 0.0,
-          "recon_s": 0.698
+          "recon_s": 1.626
         }
       },
       {
         "source_anchor": [
-          302.5,
-          306.5
+          412.0,
+          280.0
         ],
         "source_crop": [
-          78,
-          82,
-          526,
-          530
+          -116,
+          -248,
+          940,
+          808
         ],
         "fixer": {
-          "cols": 64,
-          "rows": 64,
-          "step_x": 7.0,
-          "step_y": 7.0,
+          "cols": 128,
+          "rows": 128,
+          "step_x": 8.25,
+          "step_y": 8.25,
           "consensus": "forced",
           "confidence": "medium",
           "detect_s": 0.0,
-          "recon_s": 0.326
+          "recon_s": 0.845
         }
       }
     ],
-    "edits": [],
+    "edits": [
+      {
+        "frame": 2,
+        "xy": [
+          81,
+          84
+        ],
+        "before": [
+          22,
+          28,
+          66,
+          255
+        ],
+        "after": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "reason": "고립 잡음 제거"
+      },
+      {
+        "frame": 2,
+        "xy": [
+          63,
+          88
+        ],
+        "before": [
+          22,
+          28,
+          66,
+          255
+        ],
+        "after": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "reason": "고립 잡음 제거"
+      },
+      {
+        "frame": 3,
+        "xy": [
+          72,
+          31
+        ],
+        "before": [
+          5,
+          12,
+          28,
+          255
+        ],
+        "after": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "reason": "고립 잡음 제거"
+      },
+      {
+        "frame": 3,
+        "xy": [
+          47,
+          48
+        ],
+        "before": [
+          5,
+          12,
+          28,
+          255
+        ],
+        "after": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "reason": "고립 잡음 제거"
+      },
+      {
+        "frame": 3,
+        "xy": [
+          88,
+          48
+        ],
+        "before": [
+          5,
+          12,
+          28,
+          255
+        ],
+        "after": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "reason": "고립 잡음 제거"
+      },
+      {
+        "frame": 3,
+        "xy": [
+          55,
+          49
+        ],
+        "before": [
+          22,
+          28,
+          66,
+          255
+        ],
+        "after": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "reason": "고립 잡음 제거"
+      },
+      {
+        "frame": 3,
+        "xy": [
+          42,
+          54
+        ],
+        "before": [
+          5,
+          12,
+          28,
+          255
+        ],
+        "after": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "reason": "고립 잡음 제거"
+      },
+      {
+        "frame": 3,
+        "xy": [
+          79,
+          61
+        ],
+        "before": [
+          22,
+          28,
+          66,
+          255
+        ],
+        "after": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "reason": "고립 잡음 제거"
+      },
+      {
+        "frame": 3,
+        "xy": [
+          69,
+          64
+        ],
+        "before": [
+          22,
+          28,
+          66,
+          255
+        ],
+        "after": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "reason": "고립 잡음 제거"
+      },
+      {
+        "frame": 3,
+        "xy": [
+          45,
+          76
+        ],
+        "before": [
+          5,
+          12,
+          28,
+          255
+        ],
+        "after": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "reason": "고립 잡음 제거"
+      },
+      {
+        "frame": 3,
+        "xy": [
+          52,
+          76
+        ],
+        "before": [
+          5,
+          12,
+          28,
+          255
+        ],
+        "after": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "reason": "고립 잡음 제거"
+      },
+      {
+        "frame": 3,
+        "xy": [
+          48,
+          91
+        ],
+        "before": [
+          22,
+          28,
+          66,
+          255
+        ],
+        "after": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "reason": "고립 잡음 제거"
+      }
+    ],
     "frame_size": [
-      64,
-      64
+      128,
+      128
     ],
     "frames_count": 4,
     "colors": 16,
     "sheet_size": [
-      256,
-      64
+      512,
+      128
     ],
     "mode": "once",
-    "runtime_connected": true
+    "runtime_connected": false
   },
   "413-augment-escape-repulse": {
     "force_step": 9.5,
@@ -122241,6 +122482,3239 @@
       48
     ],
     "mode": "static",
+    "runtime_connected": false
+  },
+  "1237-casino-royale-slot": {
+    "force_step": 11.25,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      32.0,
+      32.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          416.0,
+          411.5
+        ],
+        "source_crop": [
+          56,
+          52,
+          776,
+          772
+        ],
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 11.25,
+          "step_y": 11.25,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.945
+        }
+      },
+      {
+        "source_anchor": [
+          416.0,
+          411.5
+        ],
+        "source_crop": [
+          56,
+          52,
+          776,
+          772
+        ],
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 11.25,
+          "step_y": 11.25,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 1.114
+        }
+      },
+      {
+        "source_anchor": [
+          416.0,
+          411.5
+        ],
+        "source_crop": [
+          56,
+          52,
+          776,
+          772
+        ],
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 11.25,
+          "step_y": 11.25,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.982
+        }
+      },
+      {
+        "source_anchor": [
+          416.0,
+          399.5
+        ],
+        "source_crop": [
+          56,
+          40,
+          776,
+          760
+        ],
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 11.25,
+          "step_y": 11.25,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 1.073
+        }
+      },
+      {
+        "source_anchor": [
+          416.0,
+          399.5
+        ],
+        "source_crop": [
+          56,
+          40,
+          776,
+          760
+        ],
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 11.25,
+          "step_y": 11.25,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 1.171
+        }
+      },
+      {
+        "source_anchor": [
+          416.0,
+          399.5
+        ],
+        "source_crop": [
+          56,
+          40,
+          776,
+          760
+        ],
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 11.25,
+          "step_y": 11.25,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 1.014
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames_count": 6,
+    "colors": 16,
+    "sheet_size": [
+      384,
+      64
+    ],
+    "mode": "variants",
+    "runtime_connected": false
+  },
+  "1232-swordsaint-field-tiles-v2": {
+    "frames": [
+      {
+        "source_crop": [
+          0,
+          0,
+          1024,
+          1024
+        ],
+        "force_step": 8.0,
+        "fixer": {
+          "cols": 128,
+          "rows": 128,
+          "step_x": 8.0,
+          "step_y": 8.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.973
+        }
+      },
+      {
+        "source_crop": [
+          1024,
+          0,
+          2048,
+          1024
+        ],
+        "force_step": 8.0,
+        "fixer": {
+          "cols": 128,
+          "rows": 128,
+          "step_x": 8.0,
+          "step_y": 8.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.635
+        }
+      },
+      {
+        "source_crop": [
+          0,
+          1024,
+          1024,
+          2048
+        ],
+        "force_step": 8.0,
+        "fixer": {
+          "cols": 128,
+          "rows": 128,
+          "step_x": 8.0,
+          "step_y": 8.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.642
+        }
+      },
+      {
+        "source_crop": [
+          1024,
+          1024,
+          2048,
+          2048
+        ],
+        "force_step": 8.0,
+        "fixer": {
+          "cols": 128,
+          "rows": 128,
+          "step_x": 8.0,
+          "step_y": 8.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.705
+        }
+      }
+    ],
+    "step_reason": "원본의 고정 타일 격자 전체를 정사각 픽셀로 복원",
+    "edits": [
+      {
+        "reason": "타일 연결부 3px의 명암을 공통 가장자리에 맞추고 외곽 1px을 일치시킴"
+      }
+    ],
+    "frame_size": [
+      128,
+      128
+    ],
+    "frames_count": 4,
+    "colors": 13,
+    "sheet_size": [
+      512,
+      128
+    ],
+    "mode": "variants",
+    "runtime_connected": false
+  },
+  "1233-swordsaint-arena-tiles-v2": {
+    "frames": [
+      {
+        "source_crop": [
+          0,
+          0,
+          384,
+          384
+        ],
+        "force_step": 6.0,
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 6.0,
+          "step_y": 6.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.202
+        }
+      },
+      {
+        "source_crop": [
+          384,
+          0,
+          768,
+          384
+        ],
+        "force_step": 6.0,
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 6.0,
+          "step_y": 6.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.229
+        }
+      },
+      {
+        "source_crop": [
+          768,
+          0,
+          1152,
+          384
+        ],
+        "force_step": 6.0,
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 6.0,
+          "step_y": 6.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.154
+        }
+      },
+      {
+        "source_crop": [
+          0,
+          384,
+          384,
+          768
+        ],
+        "force_step": 6.0,
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 6.0,
+          "step_y": 6.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.174
+        }
+      },
+      {
+        "source_crop": [
+          384,
+          384,
+          768,
+          768
+        ],
+        "force_step": 6.0,
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 6.0,
+          "step_y": 6.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.254
+        }
+      },
+      {
+        "source_crop": [
+          768,
+          384,
+          1152,
+          768
+        ],
+        "force_step": 6.0,
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 6.0,
+          "step_y": 6.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.184
+        }
+      }
+    ],
+    "step_reason": "원본의 고정 타일 격자 전체를 정사각 픽셀로 복원",
+    "edits": [
+      {
+        "reason": "타일 연결부 3px의 명암을 공통 가장자리에 맞추고 외곽 1px을 일치시킴"
+      }
+    ],
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames_count": 6,
+    "colors": 13,
+    "sheet_size": [
+      384,
+      64
+    ],
+    "mode": "variants",
+    "runtime_connected": false
+  },
+  "1234-forge-field-tiles-v2": {
+    "frames": [
+      {
+        "source_crop": [
+          0,
+          0,
+          1024,
+          1024
+        ],
+        "force_step": 8.0,
+        "fixer": {
+          "cols": 128,
+          "rows": 128,
+          "step_x": 8.0,
+          "step_y": 8.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.569
+        }
+      },
+      {
+        "source_crop": [
+          1024,
+          0,
+          2048,
+          1024
+        ],
+        "force_step": 8.0,
+        "fixer": {
+          "cols": 128,
+          "rows": 128,
+          "step_x": 8.0,
+          "step_y": 8.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.588
+        }
+      },
+      {
+        "source_crop": [
+          0,
+          1024,
+          1024,
+          2048
+        ],
+        "force_step": 8.0,
+        "fixer": {
+          "cols": 128,
+          "rows": 128,
+          "step_x": 8.0,
+          "step_y": 8.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.607
+        }
+      },
+      {
+        "source_crop": [
+          1024,
+          1024,
+          2048,
+          2048
+        ],
+        "force_step": 8.0,
+        "fixer": {
+          "cols": 128,
+          "rows": 128,
+          "step_x": 8.0,
+          "step_y": 8.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.551
+        }
+      }
+    ],
+    "step_reason": "원본의 고정 타일 격자 전체를 정사각 픽셀로 복원",
+    "edits": [
+      {
+        "reason": "타일 연결부 3px의 명암을 공통 가장자리에 맞추고 외곽 1px을 일치시킴"
+      }
+    ],
+    "frame_size": [
+      128,
+      128
+    ],
+    "frames_count": 4,
+    "colors": 11,
+    "sheet_size": [
+      512,
+      128
+    ],
+    "mode": "variants",
+    "runtime_connected": false
+  },
+  "1235-forge-arena-tiles-v2": {
+    "frames": [
+      {
+        "source_crop": [
+          0,
+          0,
+          832,
+          832
+        ],
+        "force_step": 13.0,
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 13.0,
+          "step_y": 13.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.394
+        }
+      },
+      {
+        "source_crop": [
+          832,
+          0,
+          1664,
+          832
+        ],
+        "force_step": 13.0,
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 13.0,
+          "step_y": 13.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.404
+        }
+      },
+      {
+        "source_crop": [
+          1664,
+          0,
+          2496,
+          832
+        ],
+        "force_step": 13.0,
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 13.0,
+          "step_y": 13.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.466
+        }
+      },
+      {
+        "source_crop": [
+          0,
+          832,
+          832,
+          1664
+        ],
+        "force_step": 13.0,
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 13.0,
+          "step_y": 13.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.402
+        }
+      },
+      {
+        "source_crop": [
+          832,
+          832,
+          1664,
+          1664
+        ],
+        "force_step": 13.0,
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 13.0,
+          "step_y": 13.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.561
+        }
+      },
+      {
+        "source_crop": [
+          1664,
+          832,
+          2496,
+          1664
+        ],
+        "force_step": 13.0,
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 13.0,
+          "step_y": 13.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.606
+        }
+      }
+    ],
+    "step_reason": "원본의 고정 타일 격자 전체를 정사각 픽셀로 복원",
+    "edits": [
+      {
+        "reason": "타일 연결부 3px의 명암을 공통 가장자리에 맞추고 외곽 1px을 일치시킴"
+      }
+    ],
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames_count": 6,
+    "colors": 16,
+    "sheet_size": [
+      384,
+      64
+    ],
+    "mode": "variants",
+    "runtime_connected": false
+  },
+  "1236-rootcrown-field-tiles-v2": {
+    "frames": [
+      {
+        "source_crop": [
+          0,
+          0,
+          1024,
+          1024
+        ],
+        "force_step": 8.0,
+        "fixer": {
+          "cols": 128,
+          "rows": 128,
+          "step_x": 8.0,
+          "step_y": 8.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.622
+        }
+      },
+      {
+        "source_crop": [
+          1024,
+          0,
+          2048,
+          1024
+        ],
+        "force_step": 8.0,
+        "fixer": {
+          "cols": 128,
+          "rows": 128,
+          "step_x": 8.0,
+          "step_y": 8.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.67
+        }
+      },
+      {
+        "source_crop": [
+          0,
+          1024,
+          1024,
+          2048
+        ],
+        "force_step": 8.0,
+        "fixer": {
+          "cols": 128,
+          "rows": 128,
+          "step_x": 8.0,
+          "step_y": 8.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.672
+        }
+      },
+      {
+        "source_crop": [
+          1024,
+          1024,
+          2048,
+          2048
+        ],
+        "force_step": 8.0,
+        "fixer": {
+          "cols": 128,
+          "rows": 128,
+          "step_x": 8.0,
+          "step_y": 8.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.6
+        }
+      }
+    ],
+    "step_reason": "원본의 고정 타일 격자 전체를 정사각 픽셀로 복원",
+    "edits": [
+      {
+        "reason": "타일 연결부 3px의 명암을 공통 가장자리에 맞추고 외곽 1px을 일치시킴"
+      }
+    ],
+    "frame_size": [
+      128,
+      128
+    ],
+    "frames_count": 4,
+    "colors": 13,
+    "sheet_size": [
+      512,
+      128
+    ],
+    "mode": "variants",
+    "runtime_connected": false
+  },
+  "1237-rootcrown-arena-tiles-v2": {
+    "frames": [
+      {
+        "source_crop": [
+          0,
+          0,
+          384,
+          384
+        ],
+        "force_step": 6.0,
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 6.0,
+          "step_y": 6.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.197
+        }
+      },
+      {
+        "source_crop": [
+          384,
+          0,
+          768,
+          384
+        ],
+        "force_step": 6.0,
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 6.0,
+          "step_y": 6.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.186
+        }
+      },
+      {
+        "source_crop": [
+          768,
+          0,
+          1152,
+          384
+        ],
+        "force_step": 6.0,
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 6.0,
+          "step_y": 6.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.206
+        }
+      },
+      {
+        "source_crop": [
+          0,
+          384,
+          384,
+          768
+        ],
+        "force_step": 6.0,
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 6.0,
+          "step_y": 6.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.206
+        }
+      },
+      {
+        "source_crop": [
+          384,
+          384,
+          768,
+          768
+        ],
+        "force_step": 6.0,
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 6.0,
+          "step_y": 6.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.246
+        }
+      },
+      {
+        "source_crop": [
+          768,
+          384,
+          1152,
+          768
+        ],
+        "force_step": 6.0,
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 6.0,
+          "step_y": 6.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.284
+        }
+      }
+    ],
+    "step_reason": "원본의 고정 타일 격자 전체를 정사각 픽셀로 복원",
+    "edits": [
+      {
+        "reason": "타일 연결부 3px의 명암을 공통 가장자리에 맞추고 외곽 1px을 일치시킴"
+      }
+    ],
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames_count": 6,
+    "colors": 16,
+    "sheet_size": [
+      384,
+      64
+    ],
+    "mode": "variants",
+    "runtime_connected": false
+  },
+  "1238-gatekeeper-field-tiles-v2": {
+    "frames": [
+      {
+        "source_crop": [
+          0,
+          0,
+          1024,
+          1024
+        ],
+        "force_step": 8.0,
+        "fixer": {
+          "cols": 128,
+          "rows": 128,
+          "step_x": 8.0,
+          "step_y": 8.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.636
+        }
+      },
+      {
+        "source_crop": [
+          1024,
+          0,
+          2048,
+          1024
+        ],
+        "force_step": 8.0,
+        "fixer": {
+          "cols": 128,
+          "rows": 128,
+          "step_x": 8.0,
+          "step_y": 8.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.649
+        }
+      },
+      {
+        "source_crop": [
+          0,
+          1024,
+          1024,
+          2048
+        ],
+        "force_step": 8.0,
+        "fixer": {
+          "cols": 128,
+          "rows": 128,
+          "step_x": 8.0,
+          "step_y": 8.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.579
+        }
+      },
+      {
+        "source_crop": [
+          1024,
+          1024,
+          2048,
+          2048
+        ],
+        "force_step": 8.0,
+        "fixer": {
+          "cols": 128,
+          "rows": 128,
+          "step_x": 8.0,
+          "step_y": 8.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.75
+        }
+      }
+    ],
+    "step_reason": "원본의 고정 타일 격자 전체를 정사각 픽셀로 복원",
+    "edits": [
+      {
+        "reason": "타일 연결부 3px의 명암을 공통 가장자리에 맞추고 외곽 1px을 일치시킴"
+      }
+    ],
+    "frame_size": [
+      128,
+      128
+    ],
+    "frames_count": 4,
+    "colors": 15,
+    "sheet_size": [
+      512,
+      128
+    ],
+    "mode": "variants",
+    "runtime_connected": false
+  },
+  "1239-gatekeeper-arena-tiles-v2": {
+    "frames": [
+      {
+        "source_crop": [
+          0,
+          0,
+          832,
+          832
+        ],
+        "force_step": 13.0,
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 13.0,
+          "step_y": 13.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.548
+        }
+      },
+      {
+        "source_crop": [
+          832,
+          0,
+          1664,
+          832
+        ],
+        "force_step": 13.0,
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 13.0,
+          "step_y": 13.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.441
+        }
+      },
+      {
+        "source_crop": [
+          1664,
+          0,
+          2496,
+          832
+        ],
+        "force_step": 13.0,
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 13.0,
+          "step_y": 13.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.437
+        }
+      },
+      {
+        "source_crop": [
+          0,
+          832,
+          832,
+          1664
+        ],
+        "force_step": 13.0,
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 13.0,
+          "step_y": 13.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.481
+        }
+      },
+      {
+        "source_crop": [
+          832,
+          832,
+          1664,
+          1664
+        ],
+        "force_step": 13.0,
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 13.0,
+          "step_y": 13.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.517
+        }
+      },
+      {
+        "source_crop": [
+          1664,
+          832,
+          2496,
+          1664
+        ],
+        "force_step": 13.0,
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 13.0,
+          "step_y": 13.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.591
+        }
+      }
+    ],
+    "step_reason": "원본의 고정 타일 격자 전체를 정사각 픽셀로 복원",
+    "edits": [
+      {
+        "reason": "타일 연결부 3px의 명암을 공통 가장자리에 맞추고 외곽 1px을 일치시킴"
+      }
+    ],
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames_count": 6,
+    "colors": 15,
+    "sheet_size": [
+      384,
+      64
+    ],
+    "mode": "variants",
+    "runtime_connected": false
+  },
+  "1240-maestro-field-tiles-v2": {
+    "frames": [
+      {
+        "source_crop": [
+          0,
+          0,
+          512,
+          512
+        ],
+        "force_step": 4.0,
+        "fixer": {
+          "cols": 128,
+          "rows": 128,
+          "step_x": 4.0,
+          "step_y": 4.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.24
+        }
+      },
+      {
+        "source_crop": [
+          512,
+          0,
+          1024,
+          512
+        ],
+        "force_step": 4.0,
+        "fixer": {
+          "cols": 128,
+          "rows": 128,
+          "step_x": 4.0,
+          "step_y": 4.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.226
+        }
+      },
+      {
+        "source_crop": [
+          0,
+          512,
+          512,
+          1024
+        ],
+        "force_step": 4.0,
+        "fixer": {
+          "cols": 128,
+          "rows": 128,
+          "step_x": 4.0,
+          "step_y": 4.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.254
+        }
+      },
+      {
+        "source_crop": [
+          512,
+          512,
+          1024,
+          1024
+        ],
+        "force_step": 4.0,
+        "fixer": {
+          "cols": 128,
+          "rows": 128,
+          "step_x": 4.0,
+          "step_y": 4.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.229
+        }
+      }
+    ],
+    "step_reason": "원본의 고정 타일 격자 전체를 정사각 픽셀로 복원",
+    "edits": [
+      {
+        "reason": "타일 연결부 3px의 명암을 공통 가장자리에 맞추고 외곽 1px을 일치시킴"
+      }
+    ],
+    "frame_size": [
+      128,
+      128
+    ],
+    "frames_count": 4,
+    "colors": 14,
+    "sheet_size": [
+      512,
+      128
+    ],
+    "mode": "variants",
+    "runtime_connected": false
+  },
+  "1241-maestro-arena-tiles-v2": {
+    "frames": [
+      {
+        "source_crop": [
+          0,
+          0,
+          832,
+          832
+        ],
+        "force_step": 13.0,
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 13.0,
+          "step_y": 13.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.431
+        }
+      },
+      {
+        "source_crop": [
+          832,
+          0,
+          1664,
+          832
+        ],
+        "force_step": 13.0,
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 13.0,
+          "step_y": 13.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.525
+        }
+      },
+      {
+        "source_crop": [
+          1664,
+          0,
+          2496,
+          832
+        ],
+        "force_step": 13.0,
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 13.0,
+          "step_y": 13.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.477
+        }
+      },
+      {
+        "source_crop": [
+          0,
+          832,
+          832,
+          1664
+        ],
+        "force_step": 13.0,
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 13.0,
+          "step_y": 13.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.431
+        }
+      },
+      {
+        "source_crop": [
+          832,
+          832,
+          1664,
+          1664
+        ],
+        "force_step": 13.0,
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 13.0,
+          "step_y": 13.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.568
+        }
+      },
+      {
+        "source_crop": [
+          1664,
+          832,
+          2496,
+          1664
+        ],
+        "force_step": 13.0,
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 13.0,
+          "step_y": 13.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.462
+        }
+      }
+    ],
+    "step_reason": "원본의 고정 타일 격자 전체를 정사각 픽셀로 복원",
+    "edits": [
+      {
+        "reason": "타일 연결부 3px의 명암을 공통 가장자리에 맞추고 외곽 1px을 일치시킴"
+      }
+    ],
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames_count": 6,
+    "colors": 13,
+    "sheet_size": [
+      384,
+      64
+    ],
+    "mode": "variants",
+    "runtime_connected": false
+  },
+  "1242-stormray-field-tiles-v2": {
+    "frames": [
+      {
+        "source_crop": [
+          0,
+          0,
+          512,
+          512
+        ],
+        "force_step": 4.0,
+        "fixer": {
+          "cols": 128,
+          "rows": 128,
+          "step_x": 4.0,
+          "step_y": 4.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.238
+        }
+      },
+      {
+        "source_crop": [
+          512,
+          0,
+          1024,
+          512
+        ],
+        "force_step": 4.0,
+        "fixer": {
+          "cols": 128,
+          "rows": 128,
+          "step_x": 4.0,
+          "step_y": 4.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.271
+        }
+      },
+      {
+        "source_crop": [
+          0,
+          512,
+          512,
+          1024
+        ],
+        "force_step": 4.0,
+        "fixer": {
+          "cols": 128,
+          "rows": 128,
+          "step_x": 4.0,
+          "step_y": 4.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.325
+        }
+      },
+      {
+        "source_crop": [
+          512,
+          512,
+          1024,
+          1024
+        ],
+        "force_step": 4.0,
+        "fixer": {
+          "cols": 128,
+          "rows": 128,
+          "step_x": 4.0,
+          "step_y": 4.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.245
+        }
+      }
+    ],
+    "step_reason": "원본의 고정 타일 격자 전체를 정사각 픽셀로 복원",
+    "edits": [
+      {
+        "reason": "타일 연결부 3px의 명암을 공통 가장자리에 맞추고 외곽 1px을 일치시킴"
+      }
+    ],
+    "frame_size": [
+      128,
+      128
+    ],
+    "frames_count": 4,
+    "colors": 12,
+    "sheet_size": [
+      512,
+      128
+    ],
+    "mode": "variants",
+    "runtime_connected": false
+  },
+  "1243-stormray-arena-tiles-v2": {
+    "frames": [
+      {
+        "source_crop": [
+          0,
+          0,
+          832,
+          832
+        ],
+        "force_step": 13.0,
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 13.0,
+          "step_y": 13.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.433
+        }
+      },
+      {
+        "source_crop": [
+          832,
+          0,
+          1664,
+          832
+        ],
+        "force_step": 13.0,
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 13.0,
+          "step_y": 13.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.46
+        }
+      },
+      {
+        "source_crop": [
+          1664,
+          0,
+          2496,
+          832
+        ],
+        "force_step": 13.0,
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 13.0,
+          "step_y": 13.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.454
+        }
+      },
+      {
+        "source_crop": [
+          0,
+          832,
+          832,
+          1664
+        ],
+        "force_step": 13.0,
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 13.0,
+          "step_y": 13.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.502
+        }
+      },
+      {
+        "source_crop": [
+          832,
+          832,
+          1664,
+          1664
+        ],
+        "force_step": 13.0,
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 13.0,
+          "step_y": 13.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.557
+        }
+      },
+      {
+        "source_crop": [
+          1664,
+          832,
+          2496,
+          1664
+        ],
+        "force_step": 13.0,
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 13.0,
+          "step_y": 13.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.431
+        }
+      }
+    ],
+    "step_reason": "원본의 고정 타일 격자 전체를 정사각 픽셀로 복원",
+    "edits": [
+      {
+        "reason": "타일 연결부 3px의 명암을 공통 가장자리에 맞추고 외곽 1px을 일치시킴"
+      }
+    ],
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames_count": 6,
+    "colors": 13,
+    "sheet_size": [
+      384,
+      64
+    ],
+    "mode": "variants",
+    "runtime_connected": false
+  },
+  "1244-crab-field-tiles-v2": {
+    "frames": [
+      {
+        "source_crop": [
+          0,
+          0,
+          1024,
+          1024
+        ],
+        "force_step": 8.0,
+        "fixer": {
+          "cols": 128,
+          "rows": 128,
+          "step_x": 8.0,
+          "step_y": 8.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.632
+        }
+      },
+      {
+        "source_crop": [
+          1024,
+          0,
+          2048,
+          1024
+        ],
+        "force_step": 8.0,
+        "fixer": {
+          "cols": 128,
+          "rows": 128,
+          "step_x": 8.0,
+          "step_y": 8.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.631
+        }
+      },
+      {
+        "source_crop": [
+          0,
+          1024,
+          1024,
+          2048
+        ],
+        "force_step": 8.0,
+        "fixer": {
+          "cols": 128,
+          "rows": 128,
+          "step_x": 8.0,
+          "step_y": 8.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 1.04
+        }
+      },
+      {
+        "source_crop": [
+          1024,
+          1024,
+          2048,
+          2048
+        ],
+        "force_step": 8.0,
+        "fixer": {
+          "cols": 128,
+          "rows": 128,
+          "step_x": 8.0,
+          "step_y": 8.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.668
+        }
+      }
+    ],
+    "step_reason": "원본의 고정 타일 격자 전체를 정사각 픽셀로 복원",
+    "edits": [
+      {
+        "reason": "타일 연결부 3px의 명암을 공통 가장자리에 맞추고 외곽 1px을 일치시킴"
+      }
+    ],
+    "frame_size": [
+      128,
+      128
+    ],
+    "frames_count": 4,
+    "colors": 15,
+    "sheet_size": [
+      512,
+      128
+    ],
+    "mode": "variants",
+    "runtime_connected": false
+  },
+  "1245-crab-arena-tiles-v2": {
+    "frames": [
+      {
+        "source_crop": [
+          0,
+          0,
+          384,
+          384
+        ],
+        "force_step": 6.0,
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 6.0,
+          "step_y": 6.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.184
+        }
+      },
+      {
+        "source_crop": [
+          384,
+          0,
+          768,
+          384
+        ],
+        "force_step": 6.0,
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 6.0,
+          "step_y": 6.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.219
+        }
+      },
+      {
+        "source_crop": [
+          768,
+          0,
+          1152,
+          384
+        ],
+        "force_step": 6.0,
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 6.0,
+          "step_y": 6.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.181
+        }
+      },
+      {
+        "source_crop": [
+          0,
+          384,
+          384,
+          768
+        ],
+        "force_step": 6.0,
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 6.0,
+          "step_y": 6.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.155
+        }
+      },
+      {
+        "source_crop": [
+          384,
+          384,
+          768,
+          768
+        ],
+        "force_step": 6.0,
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 6.0,
+          "step_y": 6.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.205
+        }
+      },
+      {
+        "source_crop": [
+          768,
+          384,
+          1152,
+          768
+        ],
+        "force_step": 6.0,
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 6.0,
+          "step_y": 6.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.207
+        }
+      }
+    ],
+    "step_reason": "원본의 고정 타일 격자 전체를 정사각 픽셀로 복원",
+    "edits": [
+      {
+        "reason": "타일 연결부 3px의 명암을 공통 가장자리에 맞추고 외곽 1px을 일치시킴"
+      }
+    ],
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames_count": 6,
+    "colors": 14,
+    "sheet_size": [
+      384,
+      64
+    ],
+    "mode": "variants",
+    "runtime_connected": false
+  },
+  "1246-centipede-field-tiles-v2": {
+    "frames": [
+      {
+        "source_crop": [
+          0,
+          0,
+          1024,
+          1024
+        ],
+        "force_step": 8.0,
+        "fixer": {
+          "cols": 128,
+          "rows": 128,
+          "step_x": 8.0,
+          "step_y": 8.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.769
+        }
+      },
+      {
+        "source_crop": [
+          1024,
+          0,
+          2048,
+          1024
+        ],
+        "force_step": 8.0,
+        "fixer": {
+          "cols": 128,
+          "rows": 128,
+          "step_x": 8.0,
+          "step_y": 8.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.54
+        }
+      },
+      {
+        "source_crop": [
+          0,
+          1024,
+          1024,
+          2048
+        ],
+        "force_step": 8.0,
+        "fixer": {
+          "cols": 128,
+          "rows": 128,
+          "step_x": 8.0,
+          "step_y": 8.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.569
+        }
+      },
+      {
+        "source_crop": [
+          1024,
+          1024,
+          2048,
+          2048
+        ],
+        "force_step": 8.0,
+        "fixer": {
+          "cols": 128,
+          "rows": 128,
+          "step_x": 8.0,
+          "step_y": 8.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.518
+        }
+      }
+    ],
+    "step_reason": "원본의 고정 타일 격자 전체를 정사각 픽셀로 복원",
+    "edits": [
+      {
+        "reason": "타일 연결부 3px의 명암을 공통 가장자리에 맞추고 외곽 1px을 일치시킴"
+      }
+    ],
+    "frame_size": [
+      128,
+      128
+    ],
+    "frames_count": 4,
+    "colors": 11,
+    "sheet_size": [
+      512,
+      128
+    ],
+    "mode": "variants",
+    "runtime_connected": false
+  },
+  "1247-centipede-arena-tiles-v2": {
+    "frames": [
+      {
+        "source_crop": [
+          0,
+          0,
+          384,
+          384
+        ],
+        "force_step": 6.0,
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 6.0,
+          "step_y": 6.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.217
+        }
+      },
+      {
+        "source_crop": [
+          384,
+          0,
+          768,
+          384
+        ],
+        "force_step": 6.0,
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 6.0,
+          "step_y": 6.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.253
+        }
+      },
+      {
+        "source_crop": [
+          768,
+          0,
+          1152,
+          384
+        ],
+        "force_step": 6.0,
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 6.0,
+          "step_y": 6.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.186
+        }
+      },
+      {
+        "source_crop": [
+          0,
+          384,
+          384,
+          768
+        ],
+        "force_step": 6.0,
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 6.0,
+          "step_y": 6.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.25
+        }
+      },
+      {
+        "source_crop": [
+          384,
+          384,
+          768,
+          768
+        ],
+        "force_step": 6.0,
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 6.0,
+          "step_y": 6.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.267
+        }
+      },
+      {
+        "source_crop": [
+          768,
+          384,
+          1152,
+          768
+        ],
+        "force_step": 6.0,
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 6.0,
+          "step_y": 6.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.232
+        }
+      }
+    ],
+    "step_reason": "원본의 고정 타일 격자 전체를 정사각 픽셀로 복원",
+    "edits": [
+      {
+        "reason": "타일 연결부 3px의 명암을 공통 가장자리에 맞추고 외곽 1px을 일치시킴"
+      }
+    ],
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames_count": 6,
+    "colors": 15,
+    "sheet_size": [
+      384,
+      64
+    ],
+    "mode": "variants",
+    "runtime_connected": false
+  },
+  "1238-casino-royale-slot-v2": {
+    "force_step": 12.5,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      32.0,
+      32.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          416.0,
+          348.0
+        ],
+        "source_crop": [
+          16,
+          -52,
+          816,
+          748
+        ],
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 12.5,
+          "step_y": 12.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 1.001
+        }
+      },
+      {
+        "source_anchor": [
+          416.0,
+          348.0
+        ],
+        "source_crop": [
+          16,
+          -52,
+          816,
+          748
+        ],
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 12.5,
+          "step_y": 12.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.927
+        }
+      },
+      {
+        "source_anchor": [
+          416.0,
+          348.0
+        ],
+        "source_crop": [
+          16,
+          -52,
+          816,
+          748
+        ],
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 12.5,
+          "step_y": 12.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.851
+        }
+      },
+      {
+        "source_anchor": [
+          416.0,
+          299.0
+        ],
+        "source_crop": [
+          16,
+          -101,
+          816,
+          699
+        ],
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 12.5,
+          "step_y": 12.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.841
+        }
+      },
+      {
+        "source_anchor": [
+          416.0,
+          299.0
+        ],
+        "source_crop": [
+          16,
+          -101,
+          816,
+          699
+        ],
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 12.5,
+          "step_y": 12.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 1.073
+        }
+      },
+      {
+        "source_anchor": [
+          416.0,
+          299.0
+        ],
+        "source_crop": [
+          16,
+          -101,
+          816,
+          699
+        ],
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 12.5,
+          "step_y": 12.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 1.285
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames_count": 6,
+    "colors": 16,
+    "sheet_size": [
+      384,
+      64
+    ],
+    "mode": "variants",
+    "runtime_connected": false
+  },
+  "1239-casino-slot-frame": {
+    "force_step": 26.25,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      32.0,
+      32.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          1024.0,
+          853.5
+        ],
+        "source_crop": [
+          184,
+          14,
+          1864,
+          1694
+        ],
+        "fixer": {
+          "cols": 64,
+          "rows": 64,
+          "step_x": 26.25,
+          "step_y": 26.25,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 4.076
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames_count": 1,
+    "colors": 13,
+    "sheet_size": [
+      64,
+      64
+    ],
+    "mode": "static",
+    "runtime_connected": false
+  },
+  "1240-casino-slot-symbols": {
+    "force_step": 5.0,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      24.0,
+      24.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          128.0,
+          128.5
+        ],
+        "source_crop": [
+          8,
+          8,
+          248,
+          248
+        ],
+        "fixer": {
+          "cols": 48,
+          "rows": 48,
+          "step_x": 5.0,
+          "step_y": 5.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.745
+        }
+      },
+      {
+        "source_anchor": [
+          128.0,
+          128.0
+        ],
+        "source_crop": [
+          8,
+          8,
+          248,
+          248
+        ],
+        "fixer": {
+          "cols": 48,
+          "rows": 48,
+          "step_x": 5.0,
+          "step_y": 5.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 1.176
+        }
+      },
+      {
+        "source_anchor": [
+          128.0,
+          129.5
+        ],
+        "source_crop": [
+          8,
+          10,
+          248,
+          250
+        ],
+        "fixer": {
+          "cols": 48,
+          "rows": 48,
+          "step_x": 5.0,
+          "step_y": 5.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.68
+        }
+      },
+      {
+        "source_anchor": [
+          128.0,
+          129.0
+        ],
+        "source_crop": [
+          8,
+          9,
+          248,
+          249
+        ],
+        "fixer": {
+          "cols": 48,
+          "rows": 48,
+          "step_x": 5.0,
+          "step_y": 5.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.65
+        }
+      },
+      {
+        "source_anchor": [
+          128.0,
+          129.0
+        ],
+        "source_crop": [
+          8,
+          9,
+          248,
+          249
+        ],
+        "fixer": {
+          "cols": 48,
+          "rows": 48,
+          "step_x": 5.0,
+          "step_y": 5.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 1.411
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      48,
+      48
+    ],
+    "frames_count": 5,
+    "colors": 16,
+    "sheet_size": [
+      240,
+      48
+    ],
+    "mode": "variants",
+    "runtime_connected": false
+  },
+  "1275-forge-steam-vent-hd": {
+    "force_step": 5.5,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      96.0,
+      56.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          337.0,
+          307.5
+        ],
+        "source_crop": [
+          -191,
+          0,
+          865,
+          616
+        ],
+        "fixer": {
+          "cols": 192,
+          "rows": 112,
+          "step_x": 5.5,
+          "step_y": 5.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.873
+        }
+      },
+      {
+        "source_anchor": [
+          434.5,
+          303.5
+        ],
+        "source_crop": [
+          -94,
+          -4,
+          962,
+          612
+        ],
+        "fixer": {
+          "cols": 192,
+          "rows": 112,
+          "step_x": 5.5,
+          "step_y": 5.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.822
+        }
+      },
+      {
+        "source_anchor": [
+          522.5,
+          289.5
+        ],
+        "source_crop": [
+          -6,
+          -18,
+          1050,
+          598
+        ],
+        "fixer": {
+          "cols": 192,
+          "rows": 112,
+          "step_x": 5.5,
+          "step_y": 5.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.805
+        }
+      },
+      {
+        "source_anchor": [
+          514.5,
+          285.5
+        ],
+        "source_crop": [
+          -14,
+          -22,
+          1042,
+          594
+        ],
+        "fixer": {
+          "cols": 192,
+          "rows": 112,
+          "step_x": 5.5,
+          "step_y": 5.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.951
+        }
+      },
+      {
+        "source_anchor": [
+          526.5,
+          279.0
+        ],
+        "source_crop": [
+          -2,
+          -29,
+          1054,
+          587
+        ],
+        "fixer": {
+          "cols": 192,
+          "rows": 112,
+          "step_x": 5.5,
+          "step_y": 5.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 1.142
+        }
+      },
+      {
+        "source_anchor": [
+          501.5,
+          275.0
+        ],
+        "source_crop": [
+          -26,
+          -33,
+          1030,
+          583
+        ],
+        "fixer": {
+          "cols": 192,
+          "rows": 112,
+          "step_x": 5.5,
+          "step_y": 5.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.688
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      192,
+      112
+    ],
+    "frames_count": 6,
+    "colors": 16,
+    "sheet_size": [
+      1152,
+      112
+    ],
+    "mode": "loop",
+    "runtime_connected": false
+  },
+  "1276-swordsaint-giant-thrust-hd": {
+    "force_step": 3.0,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      144.0,
+      36.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          117.0,
+          92.5
+        ],
+        "source_crop": [
+          -315,
+          -16,
+          549,
+          200
+        ],
+        "fixer": {
+          "cols": 288,
+          "rows": 72,
+          "step_x": 3.0,
+          "step_y": 3.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.843
+        }
+      },
+      {
+        "source_anchor": [
+          324.0,
+          92.5
+        ],
+        "source_crop": [
+          -108,
+          -16,
+          756,
+          200
+        ],
+        "fixer": {
+          "cols": 288,
+          "rows": 72,
+          "step_x": 3.0,
+          "step_y": 3.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.829
+        }
+      },
+      {
+        "source_anchor": [
+          444.5,
+          94.0
+        ],
+        "source_crop": [
+          12,
+          -14,
+          876,
+          202
+        ],
+        "fixer": {
+          "cols": 288,
+          "rows": 72,
+          "step_x": 3.0,
+          "step_y": 3.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.89
+        }
+      },
+      {
+        "source_anchor": [
+          424.5,
+          94.0
+        ],
+        "source_crop": [
+          -8,
+          -14,
+          856,
+          202
+        ],
+        "fixer": {
+          "cols": 288,
+          "rows": 72,
+          "step_x": 3.0,
+          "step_y": 3.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.938
+        }
+      },
+      {
+        "source_anchor": [
+          451.0,
+          46.0
+        ],
+        "source_crop": [
+          19,
+          -62,
+          883,
+          154
+        ],
+        "fixer": {
+          "cols": 288,
+          "rows": 72,
+          "step_x": 3.0,
+          "step_y": 3.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.829
+        }
+      },
+      {
+        "source_anchor": [
+          395.0,
+          46.0
+        ],
+        "source_crop": [
+          -37,
+          -62,
+          827,
+          154
+        ],
+        "fixer": {
+          "cols": 288,
+          "rows": 72,
+          "step_x": 3.0,
+          "step_y": 3.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.679
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      288,
+      72
+    ],
+    "frames_count": 6,
+    "colors": 16,
+    "sheet_size": [
+      1728,
+      72
+    ],
+    "mode": "once",
+    "runtime_connected": false
+  },
+  "1277-rootcrown-shockwave-hd": {
+    "force_step": 3.0,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      128.0,
+      128.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          416.5,
+          420.0
+        ],
+        "source_crop": [
+          32,
+          36,
+          800,
+          804
+        ],
+        "fixer": {
+          "cols": 256,
+          "rows": 256,
+          "step_x": 3.0,
+          "step_y": 3.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.56
+        }
+      },
+      {
+        "source_anchor": [
+          410.0,
+          420.0
+        ],
+        "source_crop": [
+          26,
+          36,
+          794,
+          804
+        ],
+        "fixer": {
+          "cols": 256,
+          "rows": 256,
+          "step_x": 3.0,
+          "step_y": 3.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.781
+        }
+      },
+      {
+        "source_anchor": [
+          411.0,
+          420.0
+        ],
+        "source_crop": [
+          27,
+          36,
+          795,
+          804
+        ],
+        "fixer": {
+          "cols": 256,
+          "rows": 256,
+          "step_x": 3.0,
+          "step_y": 3.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.68
+        }
+      },
+      {
+        "source_anchor": [
+          424.5,
+          414.0
+        ],
+        "source_crop": [
+          40,
+          30,
+          808,
+          798
+        ],
+        "fixer": {
+          "cols": 256,
+          "rows": 256,
+          "step_x": 3.0,
+          "step_y": 3.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.737
+        }
+      },
+      {
+        "source_anchor": [
+          420.5,
+          414.0
+        ],
+        "source_crop": [
+          36,
+          30,
+          804,
+          798
+        ],
+        "fixer": {
+          "cols": 256,
+          "rows": 256,
+          "step_x": 3.0,
+          "step_y": 3.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.779
+        }
+      },
+      {
+        "source_anchor": [
+          416.5,
+          414.0
+        ],
+        "source_crop": [
+          32,
+          30,
+          800,
+          798
+        ],
+        "fixer": {
+          "cols": 256,
+          "rows": 256,
+          "step_x": 3.0,
+          "step_y": 3.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.581
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      256,
+      256
+    ],
+    "frames_count": 6,
+    "colors": 16,
+    "sheet_size": [
+      1536,
+      256
+    ],
+    "mode": "once",
+    "runtime_connected": false
+  },
+  "1278-crab-claw-charge-hd": {
+    "force_step": 5.75,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      96.0,
+      72.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          588.5,
+          443.0
+        ],
+        "source_crop": [
+          36,
+          29,
+          1140,
+          857
+        ],
+        "fixer": {
+          "cols": 192,
+          "rows": 144,
+          "step_x": 5.75,
+          "step_y": 5.75,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 1.461
+        }
+      },
+      {
+        "source_anchor": [
+          575.0,
+          429.0
+        ],
+        "source_crop": [
+          23,
+          15,
+          1127,
+          843
+        ],
+        "fixer": {
+          "cols": 192,
+          "rows": 144,
+          "step_x": 5.75,
+          "step_y": 5.75,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 1.503
+        }
+      },
+      {
+        "source_anchor": [
+          607.0,
+          452.0
+        ],
+        "source_crop": [
+          55,
+          38,
+          1159,
+          866
+        ],
+        "fixer": {
+          "cols": 192,
+          "rows": 144,
+          "step_x": 5.75,
+          "step_y": 5.75,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 1.449
+        }
+      },
+      {
+        "source_anchor": [
+          588.5,
+          443.0
+        ],
+        "source_crop": [
+          36,
+          29,
+          1140,
+          857
+        ],
+        "fixer": {
+          "cols": 192,
+          "rows": 144,
+          "step_x": 5.75,
+          "step_y": 5.75,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 1.213
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      192,
+      144
+    ],
+    "frames_count": 4,
+    "colors": 16,
+    "sheet_size": [
+      768,
+      144
+    ],
+    "mode": "loop",
+    "runtime_connected": false
+  },
+  "1280-turret-teleport-streak-hd-v2": {
+    "force_step": 4.0,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      128.0,
+      32.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          212.0,
+          128.0
+        ],
+        "source_crop": [
+          -300,
+          0,
+          724,
+          256
+        ],
+        "fixer": {
+          "cols": 256,
+          "rows": 64,
+          "step_x": 4.0,
+          "step_y": 4.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.645
+        }
+      },
+      {
+        "source_anchor": [
+          504.0,
+          128.0
+        ],
+        "source_crop": [
+          -8,
+          0,
+          1016,
+          256
+        ],
+        "fixer": {
+          "cols": 256,
+          "rows": 64,
+          "step_x": 4.0,
+          "step_y": 4.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.624
+        }
+      },
+      {
+        "source_anchor": [
+          496.0,
+          128.0
+        ],
+        "source_crop": [
+          -16,
+          0,
+          1008,
+          256
+        ],
+        "fixer": {
+          "cols": 256,
+          "rows": 64,
+          "step_x": 4.0,
+          "step_y": 4.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.625
+        }
+      },
+      {
+        "source_anchor": [
+          510.0,
+          128.0
+        ],
+        "source_crop": [
+          -2,
+          0,
+          1022,
+          256
+        ],
+        "fixer": {
+          "cols": 256,
+          "rows": 64,
+          "step_x": 4.0,
+          "step_y": 4.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.608
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      256,
+      64
+    ],
+    "frames_count": 4,
+    "colors": 15,
+    "sheet_size": [
+      1024,
+      64
+    ],
+    "mode": "once",
+    "runtime_connected": false
+  },
+  "1282-forge-flame-line-hd-v2": {
+    "force_step": 4.0,
+    "step_reason": "탑다운 화염선 재제작 원본의 실제 4개 띠 영역(워터마크 제외)을 기준으로 4배 등방 축소·중앙 정렬",
+    "target_anchor": [
+      128,
+      32
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          512,
+          119.5
+        ],
+        "source_crop": [
+          0,
+          35,
+          1024,
+          205
+        ],
+        "method": "4x4_premultiplied_box_global_mediancut_16"
+      },
+      {
+        "source_anchor": [
+          512,
+          315.0
+        ],
+        "source_crop": [
+          0,
+          227,
+          1024,
+          404
+        ],
+        "method": "4x4_premultiplied_box_global_mediancut_16"
+      },
+      {
+        "source_anchor": [
+          512,
+          519.5
+        ],
+        "source_crop": [
+          0,
+          436,
+          1024,
+          604
+        ],
+        "method": "4x4_premultiplied_box_global_mediancut_16"
+      },
+      {
+        "source_anchor": [
+          512,
+          725.5
+        ],
+        "source_crop": [
+          0,
+          652,
+          1024,
+          800
+        ],
+        "method": "4x4_premultiplied_box_global_mediancut_16"
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      256,
+      64
+    ],
+    "frames_count": 4,
+    "colors": 16,
+    "sheet_size": [
+      1024,
+      64
+    ],
+    "mode": "loop",
+    "runtime_connected": true
+  },
+  "1321-exhaust-status-feet": {
+    "force_step": 7.5,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      16.0,
+      12.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          128.0,
+          134.0
+        ],
+        "source_crop": [
+          8,
+          44,
+          248,
+          224
+        ],
+        "fixer": {
+          "cols": 32,
+          "rows": 24,
+          "step_x": 7.5,
+          "step_y": 7.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.356
+        }
+      },
+      {
+        "source_anchor": [
+          128.0,
+          144.0
+        ],
+        "source_crop": [
+          8,
+          54,
+          248,
+          234
+        ],
+        "fixer": {
+          "cols": 32,
+          "rows": 24,
+          "step_x": 7.5,
+          "step_y": 7.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.326
+        }
+      },
+      {
+        "source_anchor": [
+          128.0,
+          156.0
+        ],
+        "source_crop": [
+          8,
+          66,
+          248,
+          246
+        ],
+        "fixer": {
+          "cols": 32,
+          "rows": 24,
+          "step_x": 7.5,
+          "step_y": 7.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.305
+        }
+      },
+      {
+        "source_anchor": [
+          128.0,
+          134.0
+        ],
+        "source_crop": [
+          8,
+          44,
+          248,
+          224
+        ],
+        "fixer": {
+          "cols": 32,
+          "rows": 24,
+          "step_x": 7.5,
+          "step_y": 7.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.422
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      32,
+      24
+    ],
+    "frames_count": 4,
+    "colors": 16,
+    "sheet_size": [
+      128,
+      24
+    ],
+    "mode": "loop",
     "runtime_connected": false
   }
 }

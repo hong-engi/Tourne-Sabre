@@ -95,11 +95,11 @@ const methods={
       sk.rebound31=new Set();
     }
     if (skill==='thrust'&&own.thousandSpears) {
-      const v=V.thousandSpears,seen=new Set();
+      const v=V.thousandSpears,w=Math.max(10,Math.round(44*(v.widthScale||1))),stunMs=def('thrust').stunMs||1000;
       for (let i=0;i<v.count;i++) {
         const k=i-(v.count-1)/2;
         if (k===0) continue;
-        add('thousandSpears',{look:'thrust',shape:'line',at:'self',len:Math.round(THRUST_LEN*mod.reach),w:44,angle:k*v.spreadDeg*Math.PI/180,delay:120,last:350,power:def('thrust').damageScale*mod.pierce*v.damageScale,once:true,tag:'spear'},{hitIds:seen});
+        add('thousandSpears',{look:'thrust',shape:'line',at:'self',len:Math.round(THRUST_LEN*mod.reach),w,angle:k*v.spreadDeg*Math.PI/180,delay:120,last:350,power:def('thrust').damageScale*mod.pierce*v.damageScale,status:{stun:stunMs},once:true,tag:'spear'});
       }
     }
     if (skill==='blink'&&own.windPath) {
@@ -195,7 +195,7 @@ const methods={
       }
       if (own.rethrust&&ctx.token!==undefined&&!(sk.rethrust31&&sk.rethrust31.token===ctx.token)) {
         sk.rethrust31={token:ctx.token};
-        this.batch31Rethrust(id,sk,-Math.sin(ctx.angle),-Math.cos(ctx.angle),0,now);
+        this.batch31Rethrust(id,sk,e.id,e.x,e.y,0,now);
       }
     }
     if (skill.dash&&own.flashSlash&&!(e.flashUntil>now)) {
@@ -207,7 +207,7 @@ const methods={
     }
     return factor;
   },
-  batch31Rethrust(id,sk,dx,dy,n,now){
+  batch31Rethrust(id,sk,fromId,fromX,fromY,n,now){
     const v=V.rethrust;
     if (n>=v.maxExtra) return;
     (sk.later||(sk.later=[])).push({at:now+v.delayMs,run:t=>{
@@ -215,9 +215,23 @@ const methods={
       if (!p||!(p.hp>0)) return;
       const m=modifiers(p.augments);
       if (!m.own.rethrust) return;
-      const len=Math.round(THRUST_LEN*m.reach);
-      this.addZone(this.ctxAt(p,id,sk,m,t,{x:p.x,y:p.y},dx,dy),'rethrust',{look:'thrust',shape:'line',at:'self',len,w:v.width,last:350,power:def('thrust').damageScale*m.pierce*v.power,tag:'rethrust'},{aug:true});
-      if (lineHasEnemy(this,p,dx,dy,len,v.width)) this.batch31Rethrust(id,sk,dx,dy,n+1,t);
+      let target=null,best=Infinity;
+      for (const o of this.enemies) {
+        if (!(o.hp>0)||o.part||o.id===fromId||o.spawnUntil>t||o.invulnUntil>t) continue;
+        const d=Math.hypot(o.x-fromX,o.y-fromY);
+        if (d<best) {best=d;target=o;}
+      }
+      if (!target) return;
+      const dx=target.x-fromX,dy=target.y-fromY,dist=Math.hypot(dx,dy)||1,ux=dx/dist,uy=dy/dist;
+      const len=Math.max(120,Math.round(dist+(target.r||20)+32));
+      const power=def('thrust').damageScale*m.pierce*v.power;
+      const base=this.skillBase(p,m,sk,t);
+      const hitIds=new Set([target.id]);
+      this.addZone(this.ctxAt(p,id,sk,m,t,{x:fromX,y:fromY},ux,uy),'rethrust',{look:'thrust',shape:'line',at:'self',len,w:v.width,last:260,power,tag:'rethrust'},{aug:true,hitIds});
+      this.damageEnemy(target,Math.max(1,Math.round(base*power)),id,{flags:{skill:'thrust',aug:'rethrust'}},t);
+      const stunMs=def('thrust').stunMs||1000;
+      if (target.hp>0) target.stunUntil=Math.max(target.stunUntil||0,t+stunMs);
+      this.batch31Rethrust(id,sk,target.id,target.x,target.y,n+1,t);
     }});
   },
   batch31Attack(player,id,mod,state,blades,now){

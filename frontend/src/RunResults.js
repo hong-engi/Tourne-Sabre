@@ -39,6 +39,35 @@ function findAugment(id) {
   return rules.AUGMENTS.find(a => a.id === id) || rules.AUGMENTS.find(a => a.id === String(id).replace(/\d+$/, ''));
 }
 
+function closeCallCount(stats) {
+  if (!stats || stats.closeCalls === undefined || stats.closeCalls === null) return 0;
+  return typeof stats.closeCalls === 'object' ? (Number(stats.closeCalls.count) || 0) : (Number(stats.closeCalls) || 0);
+}
+
+function computeRunTitle(run, stats) {
+  if (!run || !run.stats) return null;
+  const bosses = stats.bosses || [];
+  const noHit = bosses.filter(b => b.hitsTaken === 0).length;
+  const closeCalls = closeCallCount(stats);
+  if (noHit >= 2) return '완벽주의 보스 학살자';
+  if (noHit >= 1) return '무결점 보스 사냥꾼';
+  if (stats.afterRevive && (stats.afterRevive.bosses >= 1 || stats.afterRevive.survivalSec >= 120)) return '불굴의 역전 검사';
+  if (stats.highTierAugs && stats.highTierAugs.transcendent >= 2) return '초월을 품은 검객';
+  if (stats.bestMultiKill && stats.bestMultiKill.count >= 12) return '1초의 학살자';
+  if (closeCalls >= 3) return '죽음의 문턱에서 돌아온 자';
+  if (stats.maxHit && stats.maxHit.damage >= 5000) return '일격필살의 달인';
+  if (stats.projectilesDeflected >= 30) return '탄막을 가르는 자';
+  if ((stats.shieldAbsorbed || 0) + (stats.mitigatedDamage || 0) >= 3000) return '철벽의 수호자';
+  if (stats.totalMovedPx >= 40000) return '전장의 마라토너';
+  if (stats.bestMultiKill && stats.bestMultiKill.count >= 5) return '순간 섬멸자';
+  if (closeCalls >= 1) return '벼랑 끝 생존자';
+  if ((stats.kills || 0) >= 300) return '폭풍의 검무';
+  if (bosses.length >= 1) return '보스 사냥꾼';
+  if ((run.survivalSeconds || 0) >= 300) return '끈질긴 생존자';
+  if ((stats.kills || 0) >= 50) return '전장의 검객';
+  return '검을 든 도전자';
+}
+
 // 출처 키(aug:id, skill:id, el:burn, blade, sword)를 이름과 아이콘으로 바꾼다. 같은 이름은 한 줄로 합친다.
 function sourceView(key) {
   const at = key.indexOf(':');
@@ -134,6 +163,7 @@ function SummaryPage({run, emblemSword}) {
   const stats = run.stats || {};
   const wallet = run.runWallet || {};
   const death = !run.quit && run.recap && run.recap.deathSource ? enemyType(run.recap.deathSource) : null;
+  const runTitle = computeRunTitle(run, stats);
   const meta = [`${num(run.xp)} XP`, DIFFICULTY_LABELS[run.difficulty]].concat(run.revives > 0 ? [`부활 ${run.revives}회`] : []).filter(Boolean);
   const currencies = [
     ['coins', '코인', CoinIcon, run.coinsEarned], ['shards', '에메랄드 결정', PixelShardIcon, wallet.shards],
@@ -146,6 +176,7 @@ function SummaryPage({run, emblemSword}) {
       </span>
       <h2>Reign Ended</h2>
       {run.newPersonalBest && <span className="run-results-best">신기록</span>}
+      {runTitle && <span className="run-results-ribbon">{runTitle}</span>}
       <p>{meta.join(' · ')}</p>
       {!run.stats && <p className="run-results-note">이 판은 이전 버전에서 끝나 자세한 기록이 없어요</p>}
     </div>
@@ -198,6 +229,7 @@ function TakenPage({run, stats}) {
     <Figures items={[
       {label: '받은 피해 합계', value: num(stats.damageTaken === undefined ? total : stats.damageTaken)},
       {label: '보호막으로 막음', value: stats.shieldAbsorbed > 0 ? num(stats.shieldAbsorbed) : undefined},
+      {label: '방어·감쇄', value: stats.mitigatedDamage > 0 ? num(stats.mitigatedDamage) : undefined},
       {label: '흡혈 회복', value: stats.healFromAttacks > 0 ? num(stats.healFromAttacks) : undefined},
       {label: '최저 체력', value: minHp},
       {label: '체력 30% 미만', value: stats.lowHpSec > 0 ? clock(stats.lowHpSec) : undefined},
@@ -206,38 +238,359 @@ function TakenPage({run, stats}) {
   </>;
 }
 
-function FunPage({stats}) {
+const MELEE_SOURCES = new Set([
+  'sword', 'skill:thrust', 'skill:reverse', 'skill:giant', 'skill:accel',
+  'skill:blink', 'skill:twinBlade', 'skill:iaido', 'skill:parryStance',
+]);
+const BOSS_TYPES = new Set([
+  'gatekeeper', 'swordsaint', 'rootcrown', 'forge', 'stormray', 'maestro', 'crab', 'centipede', 'boss',
+]);
+const FUN_PAGE_SIZE = 5;
+
+function hashSeed(str) {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a |= 0;
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function deterministicShuffle(items, seedStr) {
+  const arr = items.slice();
+  const rand = mulberry32(hashSeed(seedStr || '0'));
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    const tmp = arr[i];
+    arr[i] = arr[j];
+    arr[j] = tmp;
+  }
+  return arr;
+}
+
+function abilityName(id) {
+  const found = ABILITIES.find(s => s.id === id);
+  return found ? found.name : id;
+}
+
+function analyzeDealt(stats) {
+  const dealtMap = stats.dealtBySource || {};
+  let total = 0, melee = 0, dot = 0, topKey = null, topVal = 0, nonZeroCount = 0;
+  for (const k of Object.keys(dealtMap)) {
+    const v = Number(dealtMap[k]) || 0;
+    if (v <= 0) continue;
+    nonZeroCount++;
+    total += v;
+    if (MELEE_SOURCES.has(k)) melee += v;
+    if (k === 'el:burn' || k === 'el:bleed') dot += v;
+    if (v > topVal) { topVal = v; topKey = k; }
+  }
+  return {
+    total,
+    meleePct: total > 0 ? Math.round((melee / total) * 100) : 0,
+    dotPct: total > 0 ? Math.round((dot / total) * 100) : 0,
+    dotDmg: Math.round(dot),
+    topKey,
+    topPct: total > 0 ? Math.round((topVal / total) * 100) : 0,
+    sourceCount: nonZeroCount,
+  };
+}
+
+function computePlaystyleTags(run, stats, dealtInfo) {
+  const tags = [];
+  const push = tag => { if (tag && tags.indexOf(tag) < 0 && tags.length < 3) tags.push(tag); };
+  const bosses = stats.bosses || [];
+  const noHit = bosses.filter(b => b.hitsTaken === 0).length;
+  const closeCalls = closeCallCount(stats);
+  const blocked = (Number(stats.shieldAbsorbed) || 0) + (Number(stats.mitigatedDamage) || 0);
+  if (stats.stillRatio >= 30) push('말뚝 장인');
+  else if (stats.totalMovedPx >= 35000) push('마라톤 카이팅');
+  else if (stats.sprintSec >= 20) push('질주 본능');
+  if (stats.highRiskAugs && stats.highRiskAugs.length > 0) push('유리 대포');
+  if (noHit >= 1) push('무결점 사냥꾼');
+  else if (bosses.length >= 2) push('보스 헌터');
+  if (closeCalls >= 2 || (stats.nearDeathKills || 0) >= 2) push('딸피 장인');
+  if (stats.critStats && stats.critStats.rate >= 45) push('치명 광신도');
+  if (dealtInfo.total > 0) {
+    if (dealtInfo.dotPct >= 20) push('지속 피해꾼');
+    else if (dealtInfo.meleePct >= 75) push('근접 검술');
+    else if (dealtInfo.meleePct <= 35) push('원거리 장인');
+  }
+  if (blocked >= 2500) push('철벽 방어');
+  if (stats.projectilesDeflected >= 20) push('탄막 분쇄자');
+  if (stats.comboAugs && stats.comboAugs.length >= 2) push('융합 설계자');
+  if (dealtInfo.topPct >= 60) push('외길 검객');
+  else if (dealtInfo.sourceCount >= 5 && dealtInfo.topPct <= 25) push('백화점 빌드');
+  if (stats.arenaPositioning) {
+    if (stats.arenaPositioning.centerPct >= 70) push('중앙 점령자');
+    else if (stats.arenaPositioning.outerPct >= 70) push('외곽 순찰자');
+  }
+  if (stats.topSynergies && stats.topSynergies.some(s => s.tier >= 4)) push('시너지 수집가');
+  if (stats.maxHit && stats.maxHit.damage >= 3000) push('일격필살');
+  if (tags.length === 0) {
+    if ((stats.kills || 0) >= 100) push('전장의 검객');
+    if ((run.survivalSeconds || 0) >= 180) push('끈질긴 생존');
+    if (tags.length === 0) push('검의 도전자');
+  }
+  return tags;
+}
+
+function FunPage({run, stats}) {
+  const seedKey = runKey(run);
+  const [batch, setBatch] = useState(0);
+  useEffect(() => { setBatch(0); }, [seedKey]);
+
+  const runTitle = computeRunTitle(run, stats);
+  const dealtInfo = analyzeDealt(stats);
+  const playstyleTags = computePlaystyleTags(run, stats, dealtInfo);
+
   const kills = stats.killsByType || {};
-  const favorite = Object.keys(kills).sort((a, b) => kills[b] - kills[a])[0];
+  const favorite = Object.keys(kills).filter(k => kills[k] > 0).sort((a, b) => kills[b] - kills[a])[0];
+  const maxHitView = stats.maxHit && stats.maxHit.damage > 0 ? sourceView(stats.maxHit.source || 'sword') : null;
+  const worstType = stats.worstHit && stats.worstHit.damage > 0 ? enemyType(stats.worstHit.source) : null;
+  const nemesis = stats.nemesis && stats.nemesis.hits >= 3 ? stats.nemesis : null;
   const bosses = stats.bosses || [];
   const spells = Object.keys(stats.spellsCast || {}).filter(id => stats.spellsCast[id] > 0);
   const noHit = bosses.filter(b => b.hitsTaken === 0).length;
-  const plain = [
-    ['분당 처치', stats.killsPerMin > 0 ? stats.killsPerMin : null],
-    ['튕겨낸 투사체', stats.projectilesDeflected > 0 ? num(stats.projectilesDeflected) : null],
-    ['최고 위협 단계', stats.peakThreat > 0 ? stats.peakThreat : null],
-    ['한 번에 둘러싼 적', stats.peakNearby > 0 ? `${num(stats.peakNearby)}마리` : null],
-    ['변종 처치', stats.variantsKilled > 0 ? `${num(stats.variantsKilled)}마리` : null],
-    ['받은 공격', stats.hitsTaken > 0 ? `${num(stats.hitsTaken)}번` : null],
-  ].filter(([, value]) => value !== null);
-  if (!favorite && !bosses.length && !spells.length && !plain.length) return <p className="run-results-empty">없음</p>;
-  return <div className="run-fun-grid">
-    {favorite && <div className="run-fun-card run-fun-wide">
+  const closeCalls = closeCallCount(stats);
+  const htParts = [];
+  if (stats.highTierAugs) {
+    if (stats.highTierAugs.transcendent > 0) htParts.push(`초월 ${num(stats.highTierAugs.transcendent)}`);
+    if (stats.highTierAugs.prismatic > 0) htParts.push(`자수정 ${num(stats.highTierAugs.prismatic)}`);
+  }
+  const ar = stats.afterRevive;
+  const reviveText = ar && ar.survivalSec > 0
+    ? `+${clock(ar.survivalSec)}${ar.bosses > 0 ? ` · 보스 ${num(ar.bosses)}` : ''}`
+    : null;
+
+  // Client-derived Phase 2 metrics
+  const shieldEff = (stats.shieldGained >= 100 && stats.shieldAbsorbed > 0)
+    ? Math.min(100, Math.round((stats.shieldAbsorbed / stats.shieldGained) * 100))
+    : null;
+  const bossTimeSec = bosses.reduce((a, b) => a + (Number(b.durationSec) || 0), 0);
+  const totalSec = Number(run.survivalSeconds) || Number(stats.durationSec) || 0;
+  const bossTimePct = (bossTimeSec > 0 && totalSec > 0) ? Math.min(100, Math.round((bossTimeSec / totalSec) * 100)) : 0;
+
+  const bossTypeSet = new Set(BOSS_TYPES);
+  for (const b of bosses) if (b && b.type) bossTypeSet.add(b.type);
+  const takenMap = (run.recap && run.recap.takenBySource) || {};
+  let bossTaken = 0, mobTaken = 0;
+  for (const k of Object.keys(takenMap)) {
+    const v = Number(takenMap[k]) || 0;
+    if (v <= 0) continue;
+    const t = enemyType(k);
+    if (t && bossTypeSet.has(t)) bossTaken += v;
+    else mobTaken += v;
+  }
+  const totalTakenForSplit = bossTaken + mobTaken;
+  const bossTakenPct = (bossTaken > 0 && totalTakenForSplit > 0) ? Math.round((bossTaken / totalTakenForSplit) * 100) : null;
+
+  let oneTrickLabel = null, oneTrickValue = null;
+  if (dealtInfo.total > 0) {
+    if (dealtInfo.topPct >= 60 && dealtInfo.topKey) {
+      oneTrickLabel = '외길 검객';
+      oneTrickValue = `${sourceView(dealtInfo.topKey).name} ${dealtInfo.topPct}%`;
+    } else if (dealtInfo.sourceCount >= 5 && dealtInfo.topPct <= 25) {
+      oneTrickLabel = '백화점 빌드';
+      oneTrickValue = `${dealtInfo.sourceCount}종 분산 (최대 ${dealtInfo.topPct}%)`;
+    }
+  }
+
+  // Build candidate pool of all eligible fun cards
+  const pool = [];
+  const addPlain = (key, label, value, danger = false) => {
+    if (value === null || value === undefined) return;
+    pool.push({
+      key,
+      node: <div key={key} className="run-fun-card">
+        <small>{label}</small>
+        <strong className={danger ? 'is-danger' : undefined}>{value}</strong>
+      </div>,
+    });
+  };
+  const addWide = (key, node) => pool.push({ key, node });
+
+  // Existing + Phase 1 rich cards
+  if (maxHitView) {
+    addWide('maxHit', <div key="maxHit" className="run-fun-card run-fun-wide">
+      <span className="run-fun-icon" aria-hidden="true">{maxHitView.icon}</span>
+      <span><small>최고의 한 방</small><strong>{num(stats.maxHit.damage)}</strong> {maxHitView.name}</span>
+    </div>);
+  }
+  if (favorite) {
+    addWide('favorite', <div key="favorite" className="run-fun-card run-fun-wide">
       <EnemyPortrait type={favorite} size={48}/>
       <span><small>가장 많이 잡은 적</small><strong>{enemyName(favorite)}</strong> {num(kills[favorite])}마리</span>
-    </div>}
-    {bosses.length > 0 && <div className="run-fun-card run-fun-wide run-fun-bosses">
+    </div>);
+  }
+  if (worstType) {
+    addWide('worstHit', <div key="worstHit" className="run-fun-card run-fun-wide">
+      <EnemyPortrait type={worstType} size={44}/>
+      <span><small>가장 아팠던 한 방</small><strong className="is-danger">{num(stats.worstHit.damage)}</strong> {enemyName(worstType)}</span>
+    </div>);
+  }
+  if (nemesis) {
+    addWide('nemesis', <div key="nemesis" className="run-fun-card run-fun-wide">
+      <EnemyPortrait type={nemesis.type} size={44}/>
+      <span><small>제일 얄미운 숙적</small><strong className="is-danger">{enemyName(nemesis.type)}</strong> {num(nemesis.hits)}번 피격</span>
+    </div>);
+  }
+  if (bosses.length > 0) {
+    addWide('bosses', <div key="bosses" className="run-fun-card run-fun-wide run-fun-bosses">
       <small>잡은 보스{noHit > 0 ? ` · 맞지 않고 잡음 ${noHit}` : ''}</small>
       <ul>{bosses.map((boss, i) => <li key={`${boss.type}-${i}`}>
         <EnemyPortrait type={boss.type} size={40}/><span>{enemyName(boss.type)}</span><strong>{clock(boss.durationSec)}</strong>
       </li>)}</ul>
-    </div>}
-    {spells.length > 0 && <div className="run-fun-card run-fun-wide run-fun-spells">
+    </div>);
+  }
+  if (spells.length > 0) {
+    addWide('spells', <div key="spells" className="run-fun-card run-fun-wide run-fun-spells">
       <small>주문 시전</small>
       <ul>{spells.map(id => <li key={id}><span className="run-bar-icon" aria-hidden="true"><SkillIcon id={id}/></span>
-        <span>{(ABILITIES.find(s => s.id === id) || {}).name || id}</span><strong>{num(stats.spellsCast[id])}번</strong></li>)}</ul>
+        <span>{abilityName(id)}</span><strong>{num(stats.spellsCast[id])}번</strong></li>)}</ul>
+    </div>);
+  }
+
+  // Phase 2 rich cards
+  if (stats.biggestOverkill && stats.biggestOverkill.damage > 0) {
+    const ok = stats.biggestOverkill;
+    const okView = sourceView(ok.source || 'sword');
+    addWide('biggestOverkill', <div key="biggestOverkill" className="run-fun-card run-fun-wide">
+      {ok.enemyType ? <EnemyPortrait type={ok.enemyType} size={44}/> : <span className="run-fun-icon" aria-hidden="true">{okView.icon}</span>}
+      <span><small>최대 과잉 살상</small><strong>{num(ok.damage)} 피해</strong> 남은 HP {num(ok.preHp)} ({ok.enemyType ? enemyName(ok.enemyType) : okView.name})</span>
+    </div>);
+  }
+  if (stats.turningPointAug && stats.turningPointAug.gainPct >= 30) {
+    const tp = stats.turningPointAug;
+    addWide('turningPointAug', <div key="turningPointAug" className="run-fun-card run-fun-wide">
+      <span className="run-fun-icon" aria-hidden="true"><AugmentIcon id={tp.id}/></span>
+      <span><small>화력 전환점 증강</small><strong>{tp.name}</strong> 획득 후 DPS +{num(tp.gainPct)}%</span>
+    </div>);
+  }
+  if (stats.favoriteSkillAug && stats.favoriteSkillAug.count >= 2) {
+    const fav = stats.favoriteSkillAug;
+    addWide('favoriteSkillAug', <div key="favoriteSkillAug" className="run-fun-card run-fun-wide">
+      <span className="run-fun-icon" aria-hidden="true"><SkillIcon id={fav.id}/></span>
+      <span><small>최애 스킬 몰빵</small><strong>{abilityName(fav.id)}</strong> 전용 증강 {num(fav.count)}개</span>
+    </div>);
+  }
+  if (stats.maxSingleAttackHits && stats.maxSingleAttackHits.count >= 5) {
+    const ms = stats.maxSingleAttackHits;
+    const msView = sourceView(ms.source || 'sword');
+    addWide('maxSingleAttackHits', <div key="maxSingleAttackHits" className="run-fun-card run-fun-wide">
+      <span className="run-fun-icon" aria-hidden="true">{msView.icon}</span>
+      <span><small>한 번에 최다 적중</small><strong>{num(ms.count)}명 동시 타격</strong> {msView.name}</span>
+    </div>);
+  }
+  if (stats.comboAugs && stats.comboAugs.length > 0) {
+    addWide('comboAugs', <div key="comboAugs" className="run-fun-card run-fun-wide">
+      <span><small>완성한 융합 증강 ({num(stats.comboAugs.length)}개)</small><strong>{stats.comboAugs.join(' · ')}</strong></span>
+    </div>);
+  }
+  if (stats.highRiskAugs && stats.highRiskAugs.length > 0) {
+    addWide('highRiskAugs', <div key="highRiskAugs" className="run-fun-card run-fun-wide">
+      <span><small>하이리스크 도전</small><strong className="is-danger">{stats.highRiskAugs.join(' · ')}</strong></span>
+    </div>);
+  }
+  if (stats.peakNearbyTypes && stats.peakNearbyTypes.length > 0 && stats.peakNearby >= 5) {
+    const desc = stats.peakNearbyTypes.map(item => `${enemyName(item.type)} ${num(item.count)}`).join(' · ');
+    addWide('peakNearbyTypes', <div key="peakNearbyTypes" className="run-fun-card run-fun-wide">
+      <EnemyPortrait type={stats.peakNearbyTypes[0].type} size={44}/>
+      <span><small>최다 포위 순간 구성</small><strong>{num(stats.peakNearby)}마리 포위</strong> {desc}</span>
+    </div>);
+  }
+  if (stats.deathReceipt && stats.deathReceipt.length >= 2 && !run.quit) {
+    addWide('deathReceipt', <div key="deathReceipt" className="run-fun-card run-fun-wide run-fun-receipt">
+      <small>사망 영수증 (최후 3초)</small>
+      <ul>{stats.deathReceipt.map((item, i) => {
+        const t = enemyType(item.source);
+        return <li key={`${item.source}-${i}`}>
+          <span>{t ? enemyName(t) : item.source}</span>
+          <strong className="is-danger">-{num(item.damage)}</strong>
+        </li>;
+      })}</ul>
+    </div>);
+  }
+
+  // Existing + Phase 1 plain cards
+  addPlain('bestMultiKill', '1초 최다 처치', stats.bestMultiKill && stats.bestMultiKill.count >= 3 ? `${num(stats.bestMultiKill.count)}마리 (${clock(stats.bestMultiKill.atSec)})` : null);
+  addPlain('closeCalls', '딸피 생환', closeCalls > 0 ? `${num(closeCalls)}회` : null);
+  addPlain('highTierAugs', '고등급 증강 수확', htParts.length ? htParts.join(' · ') : null);
+  addPlain('afterRevive', '부활 뒤 역전극', reviveText);
+  addPlain('totalMovedPx', '총 이동 거리', stats.totalMovedPx > 0 ? `${num(stats.totalMovedPx)}px` : null);
+  addPlain('killsPerMin', '분당 처치', stats.killsPerMin > 0 ? stats.killsPerMin : null);
+  addPlain('projectilesDeflected', '튕겨낸 투사체', stats.projectilesDeflected > 0 ? num(stats.projectilesDeflected) : null);
+  addPlain('peakThreat', '최고 위협 단계', stats.peakThreat > 0 ? stats.peakThreat : null);
+  addPlain('peakNearby', '한 번에 둘러싼 적', stats.peakNearby > 0 ? `${num(stats.peakNearby)}마리` : null);
+  addPlain('variantsKilled', '변종 처치', stats.variantsKilled > 0 ? `${num(stats.variantsKilled)}마리` : null);
+  addPlain('hitsTaken', '받은 공격', stats.hitsTaken > 0 ? `${num(stats.hitsTaken)}번` : null);
+
+  // Phase 2 plain cards
+  addPlain('burstDangerCount', '폭딜 위기 (3초 35%+)', stats.burstDangerCount > 0 ? `${num(stats.burstDangerCount)}회` : null, true);
+  addPlain('stillRatio', stats.stillRatio >= 30 ? '말뚝 장인 (정지 비율)' : '제자리 전투 비율', stats.stillRatio >= 10 ? `${stats.stillRatio}%` : null);
+  addPlain('topSynergies', '핵심 시너지', stats.topSynergies && stats.topSynergies.length ? stats.topSynergies.map(s => `${s.name} ${s.count}`).join(' · ') : null);
+  addPlain('xpSplit', '경험치 출처', stats.xpSplit && stats.xpSplit.huntPct > 0 && stats.xpSplit.orbPct > 0 ? `사냥 ${stats.xpSplit.huntPct}% · 구슬 ${stats.xpSplit.orbPct}%` : null);
+  addPlain('peakSpeed', '순간 최고 속도', stats.peakSpeed > 520 ? `${num(stats.peakSpeed)}px/s` : null);
+  addPlain('slowedSec', '둔화 당한 시간', stats.slowedSec >= 3 ? clock(stats.slowedSec) : null);
+  addPlain('sprintSec', '질주한 시간', stats.sprintSec >= 5 ? clock(stats.sprintSec) : null);
+  addPlain('fastestLevelSec', '최속 레벨업', stats.fastestLevelSec > 0 ? `${stats.fastestLevelSec}초${stats.lv8Sec ? ` · Lv8 ${clock(stats.lv8Sec)}` : ''}` : null);
+  addPlain('critStats', '치명타 기록', stats.critStats && stats.critStats.crits >= 5 ? `${num(stats.critStats.crits)}회 (${stats.critStats.rate}%)${stats.critStats.superCrits > 0 ? ` · 초 ${num(stats.critStats.superCrits)}` : ''}` : null);
+  addPlain('dotShare', '화상·출혈 비중', dealtInfo.dotPct >= 5 && dealtInfo.dotDmg > 0 ? `${dealtInfo.dotPct}% (${num(dealtInfo.dotDmg)})` : null);
+  addPlain('longestNoHitSec', '최장 무피격 생존', stats.longestNoHitSec >= 15 ? clock(stats.longestNoHitSec) : null);
+  addPlain('shieldEfficiency', '보호막 활용 효율', shieldEff !== null && shieldEff > 0 ? `${shieldEff}%` : null);
+  addPlain('atkGrowth', '기본 공격력 성장', stats.atkGrowth && stats.atkGrowth.end > stats.atkGrowth.start ? `${num(stats.atkGrowth.start)} → ${num(stats.atkGrowth.end)} (${stats.atkGrowth.ratio}배)` : null);
+  addPlain('nearDeathKills', '빈사 상태 처치 (HP 10%↓)', stats.nearDeathKills >= 1 ? `${num(stats.nearDeathKills)}마리` : null);
+  addPlain('peakThreatSec', '최고 위협 버틴 시간', stats.peakThreat >= 2 && stats.peakThreatSec >= 5 ? `위협 ${stats.peakThreat} · ${clock(stats.peakThreatSec)}` : null);
+  addPlain('meleeVsRanged', '근접 vs 원거리·기타', dealtInfo.total > 0 && dealtInfo.meleePct > 0 && dealtInfo.meleePct < 100 ? `근접 ${dealtInfo.meleePct}% · 기타 ${100 - dealtInfo.meleePct}%` : null);
+  addPlain('arenaPositioning', '전장 선호 위치', stats.arenaPositioning && stats.arenaPositioning.centerPct > 0 && stats.arenaPositioning.outerPct > 0 && (totalSec >= 30 || Math.abs(stats.arenaPositioning.centerPct - 50) >= 20) ? `중앙 ${stats.arenaPositioning.centerPct}% · 외곽 ${stats.arenaPositioning.outerPct}%` : null);
+  addPlain('hottestThreat', '가장 뜨거웠던 위협', stats.hottestThreat && stats.hottestThreat.kills >= 5 ? `위협 ${stats.hottestThreat.threat} (${num(stats.hottestThreat.kills)}처치)` : null);
+  addPlain('unusedSpells', '아껴둔 주문', totalSec >= 30 && stats.unusedSpells && stats.unusedSpells.length ? stats.unusedSpells.map(abilityName).join(', ') : null);
+  addPlain('dpsInflation', '초반 vs 후반 DPS', stats.dpsInflation && stats.dpsInflation.endDps > 0 ? `${num(stats.dpsInflation.startDps)} → ${num(stats.dpsInflation.endDps)} (${stats.dpsInflation.ratio}배)` : null);
+  addPlain('peakShotsNear', '최다 탄막 밀집', stats.peakShotsNear && stats.peakShotsNear.count >= 5 ? `${num(stats.peakShotsNear.count)}발 (${clock(stats.peakShotsNear.atSec)})` : null);
+  const last10Parts = [];
+  if (stats.lastTenSec) {
+    if (stats.lastTenSec.kills > 0) last10Parts.push(`${num(stats.lastTenSec.kills)}처치`);
+    if (stats.lastTenSec.damage > 0) last10Parts.push(`${num(stats.lastTenSec.damage)} 피해`);
+  }
+  addPlain('lastTenSec', '최후 10초 스퍼트', last10Parts.length ? last10Parts.join(' · ') : null);
+  addPlain('oneTrickShare', oneTrickLabel || '딜 비중', oneTrickValue);
+  addPlain('bossTimeShare', '보스전 소요 시간', bossTimeSec > 0 ? `${clock(bossTimeSec)}${bossTimePct > 0 ? ` (${bossTimePct}%)` : ''}` : null);
+  addPlain('bossVsMobTaken', '보스 vs 일반 피격', bossTakenPct !== null && bossTakenPct > 0 && bossTakenPct < 100 ? `보스 ${bossTakenPct}% · 일반 ${100 - bossTakenPct}%` : null);
+
+  if (!runTitle && !pool.length) {
+    return <p className="run-results-empty">없음</p>;
+  }
+
+  const shuffled = deterministicShuffle(pool, seedKey);
+  const totalPages = Math.max(1, Math.ceil(shuffled.length / FUN_PAGE_SIZE));
+  const pageIdx = batch % totalPages;
+  const visible = shuffled.slice(pageIdx * FUN_PAGE_SIZE, (pageIdx + 1) * FUN_PAGE_SIZE);
+
+  return <div className="run-fun-grid">
+    {runTitle && <div className="run-fun-card run-fun-wide run-fun-title">
+      <small>오늘의 칭호</small>
+      <strong>{runTitle}</strong>
+      {playstyleTags.length > 0 && <div className="run-fun-tags" aria-label="전투 성향 태그">
+        {playstyleTags.map(tag => <span key={tag} className="run-fun-tag">#{tag}</span>)}
+      </div>}
     </div>}
-    {plain.map(([label, value]) => <div key={label} className="run-fun-card"><small>{label}</small><strong>{value}</strong></div>)}
+    {visible.map(item => item.node)}
+    {shuffled.length > FUN_PAGE_SIZE && <button
+      type="button"
+      className="run-fun-more"
+      onClick={() => setBatch(b => (b + 1) % totalPages)}
+    >다른 기록 보기 ({pageIdx + 1}/{totalPages})</button>}
   </div>;
 }
 
@@ -277,7 +630,7 @@ function ResultsWindow({run, emblemSword, onClose}) {
   let body = <SummaryPage run={run} emblemSword={emblemSword}/>;
   if (page === 'dealt') body = <DealtPage stats={stats}/>;
   if (page === 'taken') body = <TakenPage run={run} stats={stats}/>;
-  if (page === 'fun') body = <FunPage stats={stats}/>;
+  if (page === 'fun') body = <FunPage run={run} stats={stats}/>;
   const onPointerDown = event => { swipe.current = {x: event.clientX, y: event.clientY}; };
   const onPointerUp = event => {
     const start = swipe.current;

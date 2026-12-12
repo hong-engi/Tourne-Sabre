@@ -133,7 +133,7 @@ export function castBook(player,id,now){
 // Report casts of the original abilities so server-side augment hooks run,
 // and handle their recasts (X-R02 turret recall).
 // Only augments that react to casts need these reports.
-const CAST_HOOKS=['slamFreeze','xW01','xE02','xR02','tempest','magnetLeap','chainRush','xD01','timeShell','fortress','hookStep','afterimage','retreatGust','beatWalk','turretWell','stormTrail','phoenix','fillGap','fourBreaths','endlessDance','chaosConcert','echoArt','timeSplitter','heatLeft','sheath','dawnForge','tipWatch','moveShot','manaLoop','doubleCast','bodyBash','lastCharge','skillAmp','skillEcho','singleFocus','energyRelease','savedMana','reverseGale','reverseKnockStun','giantPulse','accelBurst','thrustPierce','dashFlame','twinCross','twinCrossBlast','turretBlast','turretSlam','turretLink','boomerangOrbit','boomerangMagnet','boomerangCatch','boomerangSplit','wallBank','wallChase','perfectTiming','mirrorWorld','shockAbsorb','skillCopy','wizard','volleyCast','meteorSlam','ghostRampage','twinOrbitDetour','decoyTurret','throwTurret','turretSupportFire','timeLoop','dashCancel','comboThrustBoomerang','skillEchoMark','boomerangHover','comboBoomerangSaw','skillChainBurst','reverseChainReset','reverseRewind','earthPlant','giantSlayerBlade','centrifugalThrow','emergencyBrake','thousandSpears','giantShatter','turretTeleport','wildBoomerang','crackedEarth','quakeLine','fallingSlamBlades','doubleTremor','ghostSlipstream','comboHealBlink','comboGhostBlink','ghostBreath','healDurationExtend','burningWeakness'];
+const CAST_HOOKS=['slamFreeze','xW01','xE02','xR02','tempest','magnetLeap','chainRush','xD01','timeShell','fortress','hookStep','afterimage','retreatGust','beatWalk','turretWell','stormTrail','phoenix','fillGap','fourBreaths','endlessDance','galeResonance','echoArt','timeSplitter','heatLeft','sheath','dawnForge','tipWatch','moveShot','manaLoop','doubleCast','bodyBash','lastCharge','skillAmp','skillEcho','singleFocus','energyRelease','savedMana','reverseGale','reverseKnockStun','giantPulse','accelBurst','thrustPierce','dashFlame','twinCross','twinCrossBlast','turretBlast','turretSlam','turretLink','boomerangOrbit','boomerangMagnet','boomerangCatch','boomerangSplit','wallBank','wallChase','perfectTiming','mirrorWorld','shockAbsorb','skillCopy','wizard','volleyCast','meteorSlam','ghostRampage','twinOrbitDetour','decoyTurret','throwTurret','turretSupportFire','timeLoop','dashCancel','comboThrustBoomerang','skillEchoMark','boomerangHover','comboBoomerangSaw','skillChainBurst','reverseChainReset','reverseRewind','earthPlant','giantSlayerBlade','centrifugalThrow','emergencyBrake','thousandSpears','giantShatter','turretTeleport','wildBoomerang','crackedEarth','quakeLine','fallingSlamBlades','doubleTremor','ghostSlipstream','comboHealBlink','comboGhostBlink','ghostBreath','healDurationExtend','burningWeakness','sonicBlast'];
 export function castClassic(player,id,now,from,lastCharge,passiveReverse){
   if(id==='reverse'){
     const s=player.skills;
@@ -429,6 +429,7 @@ export function applyBookResult(player,result,now){
   if(Array.isArray(result.orbs))s.orbsUp=result.orbs;
   if(result.mini&&Array.isArray(result.mini.up))s.mini={up:result.mini.up,a:result.mini.a,sz:result.mini.sz,at:now};
   if(typeof result.ward==='boolean')s.wardReady=result.ward;
+  if(result.readyMarks!==undefined)player.readyMarks=result.readyMarks||null;
   const f=result.flags||{};
   if(result.wallPassageMs)b.wallPassageUntil=now+result.wallPassageMs;
   if(f.nebula)b.nebulaUntil=now+f.nebula;
@@ -588,11 +589,13 @@ export function applyBookResult(player,result,now){
   if(f.casinoRoyale){
     b.buffs=b.buffs.filter(x=>!x.casino);
     delete b.blades.casinoAllIn;
-    if(f.casinoRoyale.rule==='allIn'){
+    s.casinoRule=f.casinoRoyale.rule;
+    s.casinoUntil=now+f.casinoRoyale.ms;
+    if(f.casinoRoyale.rule==='allIn'||f.casinoRoyale.rule==='jackpot777'){
       b.buffs.push({spin:V.casinoRoyale.allInSpin,until:now+f.casinoRoyale.ms,casino:true});
-      b.blades.casinoAllIn={count:V.casinoRoyale.allInBlades,r:105,w:24,h:54,power:0.6,until:now+f.casinoRoyale.ms,speed:2.5,angle:0};
+      b.blades.casinoAllIn={count:V.casinoRoyale.allInBlades,r:105,w:24,h:54,power:V.casinoRoyale.allInPower,until:now+f.casinoRoyale.ms,speed:2.5,angle:0};
     }else if(f.casinoRoyale.rule==='bust'){
-      b.buffs.push({length:1-V.casinoRoyale.bustLengthCut,until:now+f.casinoRoyale.ms,casino:true});
+      b.buffs.push({speed:1+V.casinoRoyale.bustSpeed,until:now+f.casinoRoyale.ms,casino:true});
     }
   }
   if(f.bluffGuard&&!f.bluffGuard.ok)b.buffs.push({speed:1+V.bluffGuard.speed,until:now+f.bluffGuard.ms});
@@ -608,9 +611,24 @@ export function applyBookResult(player,result,now){
     if(spell)s.spellUntil[spell.id]=Math.max(s.spellUntil[spell.id]||0,now+spell.duration);
   }
   if(f.slotMachine)gFx.push({kind:'slot',data:f.slotMachine,until:now+1500});
+  const rq=s.rouletteQueue||(s.rouletteQueue=[]);
+  if(f.doomRouletteSpin)rq.push({type:'doomSpin',data:f.doomRouletteSpin});
+  if(f.doomRouletteResult)rq.push({type:'doomResult',data:f.doomRouletteResult});
+  if(f.blindRouletteSpin)rq.push({type:'blindSpin',data:f.blindRouletteSpin});
+  if(f.blindRouletteResult)rq.push({type:'blindResult',data:f.blindRouletteResult});
+  if(f.fateFloorSpin)rq.push({type:'fateSpin',data:f.fateFloorSpin});
+  if(f.fateFloorResult)rq.push({type:'fateResult',data:f.fateFloorResult});
+  if(f.bumperCar){
+    b.buffs=b.buffs.filter(x=>!x.bumperCar);
+    if(f.bumperCar.active)b.buffs.push({speed:f.bumperCar.speed||2,until:now+1500,bumperCar:true});
+  }
+  if(f.doomFrenzy){
+    b.buffs=b.buffs.filter(x=>!x.doomFrenzy);
+    b.buffs.push({spin:V.doomRoulette.frenzySpin||1.6,until:now+f.doomFrenzy,doomFrenzy:true});
+  }
   if(f.cursedDice)gFx.push({kind:'d20',roll:f.cursedDice.roll,until:now+1400});
   if(f.goldenCoinFlip)gFx.push({kind:'coin',mode:f.goldenCoinFlip.mode,until:now+1300});
-  if(f.casinoRoyale)gFx.push({kind:'card',rule:f.casinoRoyale.rule,until:now+1400});
+  if(f.casinoSurvive)gFx.push({kind:'casinoSurvive',until:now+1200});
   if(f.synFateDice)gFx.push({kind:'dice',roll:f.synFateDice.roll,until:now+1500});
   if(f.jackpot777)gFx.push({kind:'777',x:f.jackpot777.x,y:f.jackpot777.y,until:now+1100});
   if(gFx.length>12)s.gambleFx=gFx.filter(x=>x.until>now).slice(-12);

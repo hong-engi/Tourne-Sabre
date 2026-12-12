@@ -241,3 +241,27 @@ test('nextAutoCastCodes holds giant for accel when accel is almost ready, and ca
   p.skills.cooldowns.accel = now + AUTO_SYNC_WAIT_MS * 2;
   expect(nextAutoCastCodes(p, {}, now)).toContain(codeOf('giant'));
 });
+
+test('nextAutoCastCodes syncs twinBlade and giant on cooldown and range', () => {
+  const p = new Player('hero');
+  p.loadout = ['giant', 'twinBlade'];
+  p.skills = createSkills();
+  const now = 50000;
+  const codeOf = id => skillSnapshot(p, now).find(s => s.id === id).code;
+  const blade = (p.r || 0) + (p.sw_r || 0) + (p.sw_h || 0);
+  const giantReach = (p.r || 0) + (p.sw_r || 0) + (p.sw_h || 0) * 1.3 + 40;
+  // Between giantReach and twinBlade reach (blade + 120): both wait so they trigger together.
+  setWorld([{x: p.pos.x + giantReach + 10, y: p.pos.y, r: 0, hp: 10}]);
+  expect(nextAutoCastCodes(p, {}, now)).toEqual([]);
+  // Once inside both ranges, both cast on the same tick.
+  setWorld([{x: p.pos.x + Math.min(giantReach, blade + 120) - 10, y: p.pos.y, r: 0, hp: 10}]);
+  expect(nextAutoCastCodes(p, {}, now)).toEqual([codeOf('giant'), codeOf('twinBlade')]);
+  // One holds while the other is within AUTO_SYNC_WAIT_MS of coming off cooldown.
+  p.skills.cooldowns.giant = now + AUTO_SYNC_WAIT_MS - 500;
+  expect(nextAutoCastCodes(p, {}, now)).not.toContain(codeOf('twinBlade'));
+  // Casts immediately if the partner is already active to overlap duration.
+  delete p.skills.cooldowns.giant;
+  p.skills.until.giant = now + 4000;
+  expect(nextAutoCastCodes(p, {}, now)).toContain(codeOf('twinBlade'));
+  setWorld([]);
+});

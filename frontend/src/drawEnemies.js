@@ -16,7 +16,7 @@ import {
 import {
   ELEMENT_TINT, WEAPON_VARIANT_GLOW, paintSpinnerSword, paintSaintSword, SPINNER_BLADE,
   drawOrbitBladeBounds, withWeaponVariant, variantWeaponPainter, drawWeaponVariantFx,
-  SPRITE_SIZE, CLOCKHAND_BODY_DROP, PENDULUM_BODY_LIFT, PENDULUM_SHEET_SCALE, enemySpriteExtent, FACED, UPRIGHT_ENEMIES,
+  SPRITE_SIZE, PENDULUM_BODY_LIFT, PENDULUM_SHEET_SCALE, enemySpriteExtent, FACED, UPRIGHT_ENEMIES,
   enemyPose, enemyArtKey, SICKLER_HANDS, enemySheetPose, shouldFlipUpright,
   VARIANT_FILTER, DRUM_COLORS, spitterTint, chargedSpitterFilter, variantSeed,
   drawVariantBack, drawSwiftGhosts, drawSplitHalves, drawSplitSeam, drawVariantFront,
@@ -29,6 +29,31 @@ import {
 const {draw:drawReverseAfterimage,silhouette:drawSabreSilhouette}=require('./reverseAfterimage');
 const skillZoneFx=require('./skillZoneFx');
 const {orbitalBladePose}=require('./enemyWeaponGeometry');
+const stalkerTrails=new Map();
+function drawStalkerRibbon(ctx,e,time,reduced){
+  if(e.type!=='stalker')return;
+  const ratio=Math.max(0,Math.min(1,e.rampRatio||0));
+  let entry=stalkerTrails.get(e.id);
+  if(ratio>0&&!reduced&&Math.hypot(e.vx||0,e.vy||0)>10){
+    if(!entry){entry={points:[],ratio:0};stalkerTrails.set(e.id,entry);}
+    const pts=entry.points;
+    const last=pts[pts.length-1],gap=last?Math.hypot(e.x-last.x,e.y-last.y):Infinity;
+    if(gap>110)pts.length=0;
+    if(gap>=4)pts.push({x:e.x,y:e.y,t:time});
+    entry.ratio=ratio;
+  }
+  if(!entry)return;
+  const pts=entry.points;
+  while(pts.length&&time-pts[0].t>=ghostTrailFx.lifetime)pts.shift();
+  if(pts.length){
+    const k=ratio>0?ratio:entry.ratio;
+    const width=enemySpriteExtent(enemyArtKey(e),e.r)/1.4*(.45+.55*k);
+    ctx.save();
+    ctx.globalAlpha*=Math.pow(k,1.25);
+    ghostTrailFx.draw(ctx,pts,time,-e.x,-e.y,width,ghostTrailFx.stalkerLayers);
+    ctx.restore();
+  }else stalkerTrails.delete(e.id);
+}
 // Sideways correction per frame of 830-roller-wheel-launch.png (36x56 frames), in source pixels.
 const ROLLER_HUB_SHIFT=[0,-1,-2,-2,0,0];
 const {applyBodyMotion,trackEnemyMotion,drawEnemyMotionFx,phaseAge:enemyPhaseAge,walkSpeed}=require('./enemyMotion');
@@ -71,11 +96,20 @@ function drawSkillZones(ctx,me,size,time,reduced,source=map.skillZones,hero=me,f
   const sz=source||{list:[]},elapsed=Math.max(0,time-(sz.at||time));
   const screen=(x,y)=>[size.width/2+x-me.pos.x,size.height/2+y-me.pos.y];
   for(const raw of sz.list||[]){
-    if((raw.look==='miniKing')!==foreground)continue;
+    const isFg=raw.look==='miniKing'||raw.look==='bladeFall';
+    if(isFg!==foreground)continue;
+    if(raw.look==='laserPointer'&&followAnchor(raw.owner,hero,me))continue;
     const z={...raw,age:(raw.age||0)+elapsed,armIn:raw.armIn-elapsed,left:raw.left-elapsed};
     if(z.left<0)continue;
     if(raw.impactAge!=null&&['miniKing','allyStake','shadowSoul','eraOfTurret'].includes(z.look))z.impactAge=raw.impactAge+elapsed;
     if(z.vx||z.vy){const moveElapsed=raw.armIn>0?Math.max(0,elapsed-raw.armIn):elapsed;const ahead=Math.min(moveElapsed,150,z.moveLeft!=null?Math.max(0,z.moveLeft):150);z.x+=(z.vx||0)*ahead;z.y+=(z.vy||0)*ahead;}
+    if(z.attachEnemyId!=null){
+      const enemies=drawState.lastEnemyList||drawState.renderEnemies||[];
+      let found=null;
+      for(let i=0;i<enemies.length;i++){const e=enemies[i];if(e&&String(e.id)===String(z.attachEnemyId)){found=e;break;}}
+      if(!found)continue;
+      z.x=found.x;z.y=found.y;
+    }
     if(z.follow){
       // Caster-attached fields (서리 갑주, 칼날비, 깃발…) ride the knight as
       // drawn, not the server's last snapshot: the local hero is the
@@ -83,7 +117,18 @@ function drawSkillZones(ctx,me,size,time,reduced,source=map.skillZones,hero=me,f
       const anchor=followAnchor(z.owner,hero,me);
       if(anchor){z.x=anchor.x;z.y=anchor.y;}
     }
-    if(foreground){
+    if(z.look==='discoBall'){
+      let owner=null;
+      for(const p of [hero,me])if(p&&p.pos&&p.id===z.owner){owner=p;break;}
+      if(!owner)for(let i=0;i<drawState.renderPlayers.length;i++){const p=drawState.renderPlayers[i];if(p._id===z.owner&&Number.isFinite(p.x)){owner=p;break;}}
+      if(owner&&Number.isFinite(owner.sw_angle)){
+        const ox=owner.pos?owner.pos.x:owner.x,oy=owner.pos?owner.pos.y:owner.y;
+        const reach=(owner.r||25)+(owner.sw_r||0);
+        z.x=ox-Math.sin(owner.sw_angle)*reach;
+        z.y=oy-Math.cos(owner.sw_angle)*reach;
+      }
+    }
+    if(foreground&&z.look==='miniKing'){
       const anchor=followAnchor(z.owner,hero,me);
       if(anchor){
         const dx=z.x-anchor.x,dy=z.y-anchor.y,d=Math.hypot(dx,dy),r=AUGMENT_VALS.miniBossFriend.leashRadius;
@@ -181,8 +226,7 @@ function drawSkillZones(ctx,me,size,time,reduced,source=map.skillZones,hero=me,f
     if(left<0)continue;
     const [x,y]=screen(d.x+(d.vx||0)*Math.min(elapsed,150),d.y+(d.vy||0)*Math.min(elapsed,150));
     const fade=Math.min(1,left/220),prog=d.hpmax?Math.max(0,Math.min(1,(d.hp||0)/d.hpmax)):Math.max(0,Math.min(1,left/2500));
-    const jitter=reduced?0:(Math.sin(time/55)*1.4);
-    ctx.save();ctx.translate(x+jitter,y);ctx.globalAlpha*=.82*fade;
+    ctx.save();ctx.translate(x,y);ctx.globalAlpha*=.82*fade;
     skillZoneFx.isolated(ctx,pixels=>{
       if(!reduced){
         for(let i=0;i<2;i++){
@@ -291,10 +335,39 @@ function drawDashTrail(ctx,e,art,me,size,time,reduced,bodyPose){
   silhouetteTrail(ctx,`dash:${e.id}`,active(e),e,bodyPose||{key:sprites[art]?art:'enemy'},drawn*2,drawn*2,
     {x:size.width/2-me.pos.x,y:size.height/2-me.pos.y},time,reduced,{ms:320,colors:RUSH_COLORS,alpha:.4});
 }
+function drawThunderLedgerMark(ctx,x,y,r,time,reduced,ready){
+  const base=Math.max(12,Math.min(34,(r||20)*.62));
+  const pulse=reduced?1:ready?.92+.16*Math.sin(time/95):.85+.06*Math.sin(time/180);
+  const s=base*(ready?pulse:.62*pulse),rot=reduced?0:time/(ready?750:1400);
+  ctx.save();ctx.translate(x,y);ctx.globalAlpha*=ready?.95:.48;
+  const glow=ctx.createRadialGradient(0,0,1,0,0,s*1.25);
+  glow.addColorStop(0,ready?'rgba(240,248,255,.7)':'rgba(195,168,255,.4)');
+  glow.addColorStop(.45,ready?'rgba(185,150,255,.42)':'rgba(165,130,245,.18)');
+  glow.addColorStop(1,'rgba(185,150,255,0)');
+  ctx.fillStyle=glow;ctx.beginPath();ctx.arc(0,0,s*1.25,0,TAU);ctx.fill();
+  const star=(len,w,angle,fill)=>{
+    ctx.save();ctx.rotate(angle);ctx.fillStyle=fill;ctx.beginPath();
+    ctx.moveTo(0,-len);ctx.quadraticCurveTo(w*.45,-w*.45,len,0);
+    ctx.quadraticCurveTo(w*.45,w*.45,0,len);ctx.quadraticCurveTo(-w*.45,w*.45,-len,0);
+    ctx.quadraticCurveTo(-w*.45,-w*.45,0,-len);ctx.closePath();ctx.fill();ctx.restore();
+  };
+  star(s*.72,s*.22,Math.PI/4+rot,'rgba(185,150,255,.82)');
+  star(s,s*.24,rot*.35,ready?'#d9c4ff':'#b794ff');
+  star(s*.62,s*.14,rot*.35,'#f7fbff');
+  if(ready&&!reduced){
+    for(let i=0;i<3;i++){
+      const a=rot*2.2+i*TAU/3,dist=s*(.78+.16*Math.sin(time/110+i*2.1));
+      ctx.fillStyle=i%2?'#eef8ff':'#d4b8ff';
+      ctx.beginPath();ctx.arc(Math.cos(a)*dist,Math.sin(a)*dist,Math.max(1.6,s*.09),0,TAU);ctx.fill();
+    }
+  }
+  ctx.restore();
+}
 function drawEnemyMarks(ctx,e,x,y,time,reduced,statusTime){
   const marks=[];
   if(e.sealLeft>0)marks.push(['bloodSealAnimation',32,e.sealAt!=null?statusTime-e.sealAt:210,'bloodSeal']);
   if(e.execMarkUntil>statusTime)marks.push(['executionerEyeMark',27,time]);
+  if(drawState.casinoBlackjack&&e.tier!=='boss'&&e.hp>0&&e.hp<=e.hpmax*0.3)marks.push(['casinoBlackjackMark',26,0]);
   if(e.electrifiedUntil>statusTime)marks.push(['electrifiedMark',24,time]);
   if(e.magnetizedLeft>0)marks.push(['magnetMark',25,time]);
   if(e.guardBrokenLeft>0||e.bossStaggerLeft>0)marks.push(['staggerMark',28,e.staggerAge||0]);
@@ -302,12 +375,14 @@ function drawEnemyMarks(ctx,e,x,y,time,reduced,statusTime){
   if(e.commandMarked)marks.push(['summonerCommandMark',26,0]);
   if(e.pinLeft>0)marks.push(['stakePinMark',26,time,'stakePinFallback']);
   const dashMark=e.dashMarkUntil>statusTime;
-  if(marks.length||dashMark){
-    paintPixelEffect(ctx,x,y-e.r-15,Math.max(35,marks.length*12+16),pixels=>{
+  const pe=e.painEcho;
+  if(marks.length||dashMark||pe){
+    paintPixelEffect(ctx,x,y-e.r-15,Math.max(62,marks.length*12+24),pixels=>{
       paintEnemyMarks(pixels,marks,dashMark,time,reduced);
+      if(pe)paintPainEchoMarks(pixels,pe,marks.length||dashMark?-22:0,statusTime,time,reduced);
     });
   }
-  return marks.length>0||dashMark;
+  return marks.length>0||dashMark||!!pe;
 }
 function paintEnemyMarks(ctx,marks,dashMark,time,reduced){
   for(let i=0;i<marks.length;i++){
@@ -329,6 +404,66 @@ function paintEnemyMarks(ctx,marks,dashMark,time,reduced){
     ctx.save();ctx.translate(0,marks.length?-21:0);ctx.scale(k,k);
     ctx.beginPath();ctx.moveTo(0,-8);ctx.lineTo(7,0);ctx.lineTo(0,8);ctx.lineTo(-7,0);ctx.closePath();
     ctx.fillStyle='rgba(150,220,255,.35)';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='rgba(215,245,255,.95)';ctx.stroke();
+    ctx.restore();
+  }
+}
+function paintPainEchoMarks(ctx,pe,baseY,statusTime,time,reduced){
+  const total=pe.total||5,done=pe.done||0;
+  const appear=reduced?1:Math.min(1,Math.max(.35,(statusTime-(pe.born||statusTime))/140));
+  const size=appear*1.2;
+  const pAge=pe.plungeAt?statusTime-pe.plungeAt:-1;
+  for(let i=0;i<total;i++){
+    const offset=i-(total-1)/2;
+    const sx=offset*12.5;
+    const plungingNow=!reduced&&i===pe.plungeIdx&&pAge>=0&&pAge<220;
+    const spent=i<done&&!plungingNow,isNext=i===done,isLast=i===total-1;
+    const left=pe.nextAt?(pe.nextAt-statusTime):9999;
+    let dx=0,dy=0,angle=0,plunge=0,alpha=spent?.22:1;
+    if(plungingNow){
+      const p=pAge/220,ease=1-(1-p)*(1-p);
+      plunge=1;
+      angle=offset*.25;
+      dx=-offset*8*ease;
+      dy=-4+26*ease;
+      alpha=1-p*.75;
+    }else if(!reduced&&isNext&&left<260){
+      const aim=offset*.25;
+      if(left>=110){
+        const u=1-(left-110)/150;
+        const ease=1-(1-u)*(1-u);
+        dy=-6*ease;
+        angle=aim*ease;
+      }else{
+        const p=1-Math.max(0,left)/110;
+        plunge=p*p;
+        angle=aim;
+        dx=-offset*4*plunge;
+        dy=-6+22*plunge;
+      }
+    }
+    const bob=reduced||spent||plungingNow||(isNext&&left<260)?0:Math.sin(time/120+i*1.1)*1.3;
+    const sy=baseY+bob+dy;
+    ctx.save();
+    ctx.translate(sx+dx,sy);
+    ctx.rotate(angle);
+    ctx.scale(size,size);
+    ctx.globalAlpha=alpha;
+    if(plunge>0){
+      ctx.strokeStyle=isLast?'rgba(253,224,71,.85)':'rgba(251,113,133,.85)';
+      ctx.lineWidth=2.2;
+      ctx.beginPath();ctx.moveTo(0,-22);ctx.lineTo(0,-9);ctx.stroke();
+    }
+    // Downward-pointing sword mark (3rd sword in gold)
+    ctx.fillStyle=spent?'#64748b':(isLast?'#fef08a':'#f8fafc');
+    ctx.strokeStyle='#0f172a';
+    ctx.lineWidth=1.4;
+    ctx.beginPath();
+    ctx.moveTo(-2,-5);ctx.lineTo(2,-5);ctx.lineTo(2,4);ctx.lineTo(0,10);ctx.lineTo(-2,4);
+    ctx.closePath();
+    ctx.fill();ctx.stroke();
+    ctx.fillStyle=spent?'#475569':(isLast?'#f59e0b':'#fb7185');
+    ctx.fillRect(-4.5,-7,9,2.5);
+    ctx.fillRect(-1.2,-10.5,2.4,3.5);
     ctx.restore();
   }
 }
@@ -569,9 +704,13 @@ function drawEnemyBody(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), 
     if(!sprites[art]){const sp=createEnemySprite(art);if(sp)sprites[art]=sp;}
     const {key,frame,frames}=enemySheetPose(e,art,e.spawnAt,true,e.spawnAt)||{key:sprites[art]?art:'enemy'};
     const spinner=e.type==='spinner';
-    const height=spinner?e.r*2+12:enemySpriteExtent(art,e.r)*2*(PENDULUM_SHEET_SCALE[key]||1);
+    const drawn=enemySpriteExtent(art,e.r);
+    const clockhandSheet=art==='clockhand'&&frames>1;
+    const bodyDrawn=clockhandSheet?drawn*(key==='enemy-sheet:clockhandTickSlash'?36/52:36/55):drawn*(PENDULUM_SHEET_SCALE[key]||1);
+    const height=spinner?e.r*2+12:bodyDrawn*2;
     const width=spinner?height*.8125:height;
     const bodyX=-width/2-(key==='duelist'?width*.11:0);
+    const bodyY=-height/2-(art==='pendulum'&&!PENDULUM_SHEET_SCALE[key]?PENDULUM_BODY_LIFT*drawn:0);
     ctx.save();ctx.translate(x,y);
     if(!spinner&&!UPRIGHT_ENEMIES.has(e.type)&&e.type!=='flea'&&e.type!=='egg'&&e.type!=='resobell'){
       const facing=e.variant==='shield'||e.secondVariant==='shield'?e.shieldAngle??e.facing:e.facing;
@@ -579,7 +718,7 @@ function drawEnemyBody(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), 
     }
     ctx.filter=VARIANT_FILTER[e.variant]||'none';
     if(art==='pendulum')drawPendulumHeldAxe(ctx,e,key,frame,height/2,time,reduced,debuffNow,Math.max(0,((debuffNow-e.spawnAt)/(e.spawnUntil-e.spawnAt)-.68)/.32));
-    drawSummoningSprite(ctx,e,debuffNow,reduced,key,bodyX,-height/2-(art==='pendulum'&&!PENDULUM_SHEET_SCALE[key]?PENDULUM_BODY_LIFT*height/2:0),width,height,frame,frames);
+    drawSummoningSprite(ctx,e,debuffNow,reduced,key,bodyX,bodyY,width,height,frame,frames);
     ctx.restore();
     return;
   }
@@ -673,6 +812,7 @@ function drawEnemyBody(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), 
   if (e.type === 'spinner'&&!e.snowmanLeft) {
     const [sw_r,sw_w,sw_h]=e.spinBlade||SPINNER_BLADE;
     actor(ctx, {id:e.id,pos:{x:e.x,y:e.y},r:e.r,hp:e.hp,hpmax:e.hpmax,variant:e.variant,big:e.big,tamed:e.tamed,fixedFacing:true,speed:{x:e.vx,y:e.vy},sw_angle:e.angle,sw_r,sw_w,sw_h}, false, x, y, time, reduced,{debuffs,debuffNow,vulnerable,hasMark,enemyId:e.id,enemyBody:bodyPose,bladePaint:e.tamed?undefined:variantWeaponPainter('spinner',e.variant)||paintSpinnerSword,bladePaintCurrent:e.tamed?undefined:variantWeaponPainter('spinner',e.variant,variantSeed(e),time,reduced),isVariant,variantEnemy:isVariant?e:null});
+    if(e.ledgerUntil>debuffNow)drawThunderLedgerMark(ctx,x,y,e.r,time,reduced,!(e.ledgerCd>debuffNow));
     if(showBladeHitboxes)drawOrbitBladeBounds(ctx,orbitalBladePose(e.type,e,{sw_r,sw_w,sw_h}),x,y);
     return;
   }
@@ -786,6 +926,7 @@ function drawEnemyBody(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), 
   }
   drawEnemyMotionFx(ctx,e.id,x-e.x,y-e.y,debuffNow,'ground');
   ctx.save(); ctx.translate(x,y);
+  drawStalkerRibbon(ctx,e,time,reduced);
   const secondVariant=e.secondVariant?{...e,variant:e.secondVariant}:null;
   if(secondVariant)drawVariantBack(ctx,secondVariant,time,reduced);
   const variantFrame=isVariant?drawVariantBack(ctx,e,time,reduced):null;
@@ -1024,7 +1165,7 @@ function drawEnemyBody(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), 
       // Keeps the wheel hub on the aim line in every launch frame.
       const hubShift=key==='enemy-sheet:rollerWheelLaunch'?ROLLER_HUB_SHIFT[frame]*drawn*2/56:0;
       if(flip){ctx.save();ctx.scale(-1,1);}
-      const bodyX=-bodyDrawn+hubShift-(key==='duelist'?drawn*.22:0)+(judge&&!judgeSheet?drawn*.0875:key==='enemy-sheet:clockJudgeWalkSide'?drawn*.05:0),bodyY=-bodyDrawn+(judge?drawn*(judgeSheet?.131:.156):0)+(art==='clockhand'&&!clockhandSheet?CLOCKHAND_BODY_DROP*drawn:0)-(art==='pendulum'&&!PENDULUM_SHEET_SCALE[key]?PENDULUM_BODY_LIFT*drawn:0);
+      const bodyX=-bodyDrawn+hubShift-(key==='duelist'?drawn*.22:0)+(judge&&!judgeSheet?drawn*.0875:key==='enemy-sheet:clockJudgeWalkSide'?drawn*.05:0),bodyY=-bodyDrawn+(judge?drawn*(judgeSheet?.131:.156):0)-(art==='pendulum'&&!PENDULUM_SHEET_SCALE[key]?PENDULUM_BODY_LIFT*drawn:0);
       if(art==='pendulum')drawPendulumHeldAxe(ctx,e,key,frame,bodyDrawn,time,reduced,debuffNow);
       if(burning)neonBody(ctx,key,'burn',bodyX,bodyY,bodyDrawn*2,bodyDrawn*2,time,reduced,frame,frames);
       if(e.variant==='swift')drawSwiftGhosts(ctx,e,key,bodyX,bodyY,bodyDrawn*2,bodyDrawn*2,frame,frames,reduced,variantFrame);
@@ -1066,11 +1207,11 @@ function drawEnemyBody(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), 
   drawDecoyMiss(ctx,e.r,decoyMissFade,reduced);
   drawMaskSwapImpact(ctx,e,reduced);
   drawSplitProtection(ctx,e,reduced);
-  drawEnemyMotionFx(ctx,e.id,x-e.x,y-e.y,debuffNow,'air');
   if(e.superconductContactLeft>0){
     const duration=effectArt.elementalReaction.duration;
     paintProcessedEffect(ctx,'elementalReaction',0,0,e.r*2.5,duration-e.superconductContactLeft,{group:2,reduced});
   }
+  if(e.ledgerUntil>debuffNow)drawThunderLedgerMark(ctx,0,0,e.r,time,reduced,!(e.ledgerCd>debuffNow));
   drawPixelDebuffs(ctx,debuffs,debuffNow,time,reduced,{
     top:hasMark?Math.min(-drawn-10,-e.r-34):-drawn-10,feet:Math.min(e.r+6,drawn*.75+5),side:Math.max(16,Math.min(drawn*.82+8,58)),
     vulnerable,enemyId:e.id,burnRadius:drawn*.82,
@@ -1080,7 +1221,8 @@ function drawEnemyBody(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), 
     const w=isElite?72:48;
     const hpOwner=e.maskRole==='decoy'?drawState.renderEnemies.find(o=>o.id===e.maskLinkId)||e:e;
     // The clockhand's hanging hand is not part of its body, so its bar sits under the body like a plain enemy's.
-    const barY=(SPRITE_SIZE[art]&&art!=='clockhand')||e.type==='banner'?Math.max(e.r+12,drawn+4):e.r+12;
+    // bladedancer's feet end at row 53/64 (21/32 of drawn below centre), leaving empty padding below; place the bar right under the feet.
+    const barY=art==='bladedancer'?drawn*22/32+8:(SPRITE_SIZE[art]&&art!=='clockhand')||e.type==='banner'?Math.max(e.r+12,drawn+4):e.r+12;
     const bx=isVariant?11-w/2:-w/2;
     if(!drawState.hideHealthBars){ctx.fillStyle = '#071018'; ctx.fillRect(bx,barY,w,5);}
     drawHealthFill(ctx,e.id,bx,barY,w,5,hpOwner.hp,hpOwner.hpmax,e.tamed?PLAYER_HEALTH_COLOR:isVariant?variantHealthColor(e):HEALTH_COLOR,time,reduced,debuffs?.dotDamage);
@@ -1105,6 +1247,7 @@ function drawEnemyBody(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), 
     }
   }
   ctx.restore();
+  drawEnemyMotionFx(ctx,e.id,x-e.x,y-e.y,debuffNow,'air');
 }
 
 function drawEnemyTethers(ctx, enemies, me, size, time, reduced) {

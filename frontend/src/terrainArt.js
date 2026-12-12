@@ -1,23 +1,41 @@
+import swordsaintField from './assets/pixel/terrain/1232-swordsaint-field-tiles-v2.png';
+import forgeField from './assets/pixel/terrain/1234-forge-field-tiles-v2.png';
+import rootcrownField from './assets/pixel/terrain/1236-rootcrown-field-tiles-v2.png';
+import gatekeeperField from './assets/pixel/terrain/1238-gatekeeper-field-tiles-v2.png';
+import maestroField from './assets/pixel/terrain/1240-maestro-field-tiles-v2.png';
+import stormrayField from './assets/pixel/terrain/1242-stormray-field-tiles-v2.png';
+import crabField from './assets/pixel/terrain/1244-crab-field-tiles-v2.png';
+import centipedeField from './assets/pixel/terrain/1246-centipede-field-tiles-v2.png';
+
+import swordsaintArena from './assets/pixel/terrain/1233-swordsaint-arena-tiles-v2.png';
+import forgeArena from './assets/pixel/terrain/1235-forge-arena-tiles-v2.png';
+import rootcrownArena from './assets/pixel/terrain/1237-rootcrown-arena-tiles-v2.png';
+import gatekeeperArena from './assets/pixel/terrain/1239-gatekeeper-arena-tiles-v2.png';
+import maestroArena from './assets/pixel/terrain/1241-maestro-arena-tiles-v2.png';
+import stormrayArena from './assets/pixel/terrain/1243-stormray-arena-tiles-v2.png';
+import crabArena from './assets/pixel/terrain/1245-crab-arena-tiles-v2.png';
+import centipedeArena from './assets/pixel/terrain/1247-centipede-arena-tiles-v2.png';
+
 const FIELD_SHEETS={
-  swordsaint:require('./assets/pixel/terrain/354-swordsaint-field-tiles.png'),
-  forge:require('./assets/pixel/terrain/357-forge-field-tiles.png'),
-  rootcrown:require('./assets/pixel/terrain/360-rootcrown-field-tiles.png'),
-  gatekeeper:require('./assets/pixel/terrain/363-gatekeeper-field-tiles.png'),
-  maestro:require('./assets/pixel/terrain/366-maestro-field-tiles.png'),
-  stormray:require('./assets/pixel/terrain/369-stormray-field-tiles.png'),
-  crab:require('./assets/pixel/terrain/372-crab-field-tiles.png'),
-  centipede:require('./assets/pixel/terrain/375-centipede-field-tiles.png'),
+  swordsaint:swordsaintField,
+  forge:forgeField,
+  rootcrown:rootcrownField,
+  gatekeeper:gatekeeperField,
+  maestro:maestroField,
+  stormray:stormrayField,
+  crab:crabField,
+  centipede:centipedeField,
 };
 
 const ARENA_SHEETS={
-  swordsaint:require('./assets/pixel/terrain/356-swordsaint-arena-tiles.png'),
-  forge:require('./assets/pixel/terrain/359-forge-arena-tiles.png'),
-  rootcrown:require('./assets/pixel/terrain/362-rootcrown-arena-tiles.png'),
-  gatekeeper:require('./assets/pixel/terrain/365-gatekeeper-arena-tiles.png'),
-  maestro:require('./assets/pixel/terrain/368-maestro-arena-tiles.png'),
-  stormray:require('./assets/pixel/terrain/371-stormray-arena-tiles.png'),
-  crab:require('./assets/pixel/terrain/374-crab-arena-tiles.png'),
-  centipede:require('./assets/pixel/terrain/377-centipede-arena-tiles.png'),
+  swordsaint:swordsaintArena,
+  forge:forgeArena,
+  rootcrown:rootcrownArena,
+  gatekeeper:gatekeeperArena,
+  maestro:maestroArena,
+  stormray:stormrayArena,
+  crab:crabArena,
+  centipede:centipedeArena,
 };
 
 const images=new Map();
@@ -60,12 +78,14 @@ export function drawFieldTerrain(ctx,camera,size,theme){
 
 function arenaAccent(theme,x,y){
   if(theme==='swordsaint'){
-    if(y===0&&x===-1)return 3;
-    if(y===0&&x===0)return 4;
-    return x===0&&y===1?5:-1;
+    if(x===0&&y===0)return 4;
+    if((x===0&&Math.abs(y)>0&&Math.abs(y)%4===0)||(y===0&&Math.abs(x)>0&&Math.abs(x)%4===0))return 3;
+    if(Math.abs(x)===Math.abs(y)&&Math.abs(x)>=3&&Math.abs(x)<=5)return 5;
+    return -1;
   }
   if(theme==='gatekeeper'||theme==='centipede')return y===0?3+((x%3+3)%3):-1;
-  const stride=theme==='forge'?5:theme==='maestro'?4:theme==='rootcrown'?7:theme==='stormray'?6:theme==='crab'?5:6;
+  if(theme==='forge'&&(Math.abs(x)===5||Math.abs(y)===5)&&Math.abs(x)<=5&&Math.abs(y)<=5&&(x+y)%2===0)return 5;
+  const stride=theme==='forge'?7:theme==='maestro'?4:theme==='rootcrown'?7:theme==='stormray'?6:theme==='crab'?6:6;
   const hash=hashCell(x,y,theme.length*91);
   if(hash%stride!==0)return -1;
   if(theme==='maestro'&&Math.hypot(x,y)>2&&hash%2)return -1;
@@ -79,15 +99,22 @@ export function drawArenaTerrain(ctx,theme,extent,{left,top,right,bottom}){
   if(!source||typeof Image==='undefined')return false;
   const image=imageFor(source);
   if(!image.complete||!image.naturalWidth)return false;
-  const half=ARENA_CELL/2;
-  const minX=Math.floor((Math.max(-extent,left)+half)/ARENA_CELL),maxX=Math.ceil((Math.min(extent,right)+half)/ARENA_CELL);
-  const minY=Math.floor((Math.max(-extent,top)+half)/ARENA_CELL),maxY=Math.ceil((Math.min(extent,bottom)+half)/ARENA_CELL);
+  const cell=image.naturalHeight||ARENA_CELL;
+  const count=Math.max(1,Math.floor(image.naturalWidth/cell));
+  const half=cell/2;
+  const minX=Math.floor((Math.max(-extent,left)+half)/cell),maxX=Math.ceil((Math.min(extent,right)+half)/cell);
+  const minY=Math.floor((Math.max(-extent,top)+half)/cell),maxY=Math.ceil((Math.min(extent,bottom)+half)/cell);
   ctx.save();
   ctx.imageSmoothingEnabled=false;
   for(let y=minY;y<maxY;y++)for(let x=minX;x<maxX;x++){
-    const accent=arenaAccent(theme,x,y);
-    const tile=accent>=0?accent:hashCell(x,y,theme.length*53)%3;
-    drawCell(ctx,image,ARENA_CELL,tile,x*ARENA_CELL-half,y*ARENA_CELL-half);
+    let tile;
+    if(count>=6){
+      const accent=arenaAccent(theme,x,y);
+      tile=accent>=0?accent:hashCell(x,y,theme.length*53)%3;
+    }else{
+      tile=hashCell(x,y,theme.length*53)%count;
+    }
+    drawCell(ctx,image,cell,tile,x*cell-half,y*cell-half);
   }
   ctx.restore();
   return true;

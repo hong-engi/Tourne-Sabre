@@ -141,17 +141,20 @@
    "cooldownCut": 0.1
   },
   "currentDesc": "'받아치기' 동안 {text=공격을 막을 때마다 지속시간이 0.5초 늘어납니다}({text=최대 +3초}). 반격 {damage=25%} 늘어납니다.\n{cd=-10%}",
-  "score": 40,
+  "score": 24,
   "target": 25,
-  "verdict": "strong",
+  "verdict": "ok",
   "reason": "막을 때마다 연장으로 평균 지속 0.7→1.4초(반격 2배)×반격 피해 1.25×쿨감 1.111=2.78배=+178%×0.20(+36), 방어 시간 증가 추정 +4",
   "proposedVals": {
    "maxExtendMs": 1500
   },
   "proposedDesc": "'받아치기' 동안 {text=공격을 막을 때마다 지속시간이 0.5초 늘어납니다}({text=최대 +1.5초}). 반격 {damage=25%} 늘어납니다.\n{cd=-10%}",
   "expectedScore": 27,
-  "altOptions": null,
-  "summary": "최대 연장 +3초 → +1.5초 (설명 수정 포함)"
+  "altOptions": [
+   "현행 +3초 유지 (24점)",
+   "기존 초안 +1.5초 (17점)"
+  ],
+  "summary": "받아치기 비중 0.11 재채점 결과 현행 +3초도 24점(적정 범위 22~30 안). 하향 불필요(유지 권장)"
  },
  {
   "id": "glassCannonApex",
@@ -412,21 +415,21 @@
    "power": 1
   },
   "currentDesc": "{text=정예를 처치하면} 반드시 전리품 무기를 떨어뜨립니다. 주운 무기는 {text=20초 동안 내 주위를 돌며} {atk=80%} 피해를 줍니다(평소 40%).",
-  "score": 6,
+  "score": 28,
   "target": 50,
   "verdict": "weak",
   "reason": "정예 2마리/약 185초 기준: 드롭률 35%→100%·피해 40%→80%(지속 25초)로 평균 궤도 무기 0.095→0.27자루(+0.29atk/s=+5.7)",
   "proposedVals": {
-   "power": 1,
-   "permanent": true
+   "power": 1.5
   },
   "proposedDesc": "{text=정예를 처치하면} 반드시 전리품 무기를 떨어뜨립니다. 주운 무기는 {text=사라지지 않고 내 주위를 돌며} {atk=80%} 피해를 줍니다(평소 40%).",
-  "expectedScore": 48,
+  "expectedScore": 45,
   "altOptions": [
-   "안 A: 주운 무기 영구 지속·최대 4자루 (약 48점)",
-   "안 B: 보스·변칙 드롭+15초마다 자동 장착 (약 45점)"
+   "안 A: 피해 80% → 120% (약 42점)",
+   "안 B: 주운 무기 영구 지속·최대 4자루 (약 50점)",
+   "현행 유지 (28점)"
   ],
-  "summary": "정예가 약 185초마다 2마리만 나와 현재 +6점 수준(또한 LOOT_WEAPON 기본 지속은 25초인데 설명엔 20초로 적혀 있음). 영구 지속(최대 4자루) 또는 보스·변칙 드롭/주기 소환 제안"
+  "summary": "개편된 정예 소환률(챕터당 ~7.5마리≈25초당 1마리, 지속 25초 설명 일치 반영) 기준 28점(초월 목표 50). 지속시간 40초 또는 피해 120% 상향 제안"
  },
  {
   "id": "thousandSpears",
@@ -2047,5 +2050,85 @@
   "expectedScore": null,
   "altOptions": null,
   "summary": "새 RUBRIC 비중 기준 허용 범위 안 — 조정 불필요"
+ },
+ {
+  "id": "piercingNeedles",
+  "group": "6. 새 스킬 비중(바늘비·톱날) 초과",
+  "order": 1,
+  "tier": "gold",
+  "requires": "needleRain",
+  "needsAugment": null,
+  "score": 24,
+  "target": 15,
+  "verdict": "strong",
+  "proposedVals": {
+   "damage": 0
+  },
+  "expectedScore": 18,
+  "altOptions": [
+   "관통 피해 보너스 제거 (18점)",
+   "현행 유지 (24점)"
+  ],
+  "summary": "바늘비 비중 0.26→0.31 상승으로 24점(골드 상한 18 초과). 관통 유지하되 추가 피해/사거리 소폭 조정 제안"
+ },
+ {
+  "id": "needleCurtain",
+  "group": "6. 새 스킬 비중(바늘비·톱날) 초과",
+  "order": 2,
+  "tier": "gold",
+  "requires": "needleRain",
+  "needsAugment": null,
+  "score": 26,
+  "target": 15,
+  "verdict": "strong",
+  "proposedVals": {
+   "count": 8
+  },
+  "expectedScore": 17,
+  "altOptions": [
+   "바늘 10개 → 8개 (17점)",
+   "현행 유지 (26점)"
+  ],
+  "summary": "바늘비 비중 0.31 상승으로 26점(골드 상한 18 초과). 바늘 수 10개 → 8개로 조정 제안"
+ },
+ {
+  "id": "russianNeedles",
+  "group": "6. 새 스킬 비중(바늘비·톱날) 초과",
+  "order": 3,
+  "tier": "silver",
+  "requires": "needleRain",
+  "needsAugment": null,
+  "score": 15,
+  "target": 10,
+  "verdict": "strong",
+  "proposedVals": {
+   "power": 1.5
+  },
+  "expectedScore": 11,
+  "altOptions": [
+   "특수 바늘 2배 → 1.5배 (11점)",
+   "현행 유지 (15점)"
+  ],
+  "summary": "바늘비 비중 0.31 상승으로 15점(실버 상한 12 초과). 특수 바늘 배수 2배 → 1.5배 제안"
+ },
+ {
+  "id": "sawNest",
+  "group": "6. 새 스킬 비중(바늘비·톱날) 초과",
+  "order": 4,
+  "tier": "prismatic",
+  "requires": "sawThrow",
+  "needsAugment": null,
+  "score": 33,
+  "target": 25,
+  "verdict": "strong",
+  "proposedVals": {
+   "damageScale": 1.25
+  },
+  "expectedScore": 26,
+  "altOptions": [
+   "대형 톱날 피해 1.5배 → 1.25배 (26점)",
+   "현행 유지 (33점)"
+  ],
+  "summary": "톱날 투척 비중 0.24→0.28 상승으로 33점(자수정 상한 30 초과). 대형 톱날 피해 1.5배 → 1.25배 제안"
  }
 ]

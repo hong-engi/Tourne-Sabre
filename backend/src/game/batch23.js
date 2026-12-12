@@ -26,7 +26,7 @@ const methods={
     if (!was||on||!(player.hp>0)) return;
     if (own.twinCross) {
       const v=V.twinCross,c=this.ctxAt(player,id,sk,mod,now,{x:player.x,y:player.y},0,-1);
-      this.addZone(c,'twinBlade',{look:'twinCross',shape:'circle',at:'self',r:v.radius,power:v.power,tag:'cross'});
+      this.addZone(c,'twinBlade',{look:'twinCross',shape:'circle',at:'self',r:v.radius,power:v.power,last:650,tag:'cross'},{crossW:v.width});
     }
     if (own.twinOrbitDetour) {
       const v=V.twinOrbitDetour,h=sk.heading||{x:0,y:-1},lim=rules.worldLimit(this.mode)-40;
@@ -50,7 +50,10 @@ const methods={
     if (sk.rsSeen===undefined||now-sk.rsSeen<300) return;
     const v=V.returnStrike;
     sk.rsSeen=undefined;
-    if (sk.boomHits>0) sk.returnStrike={bonus:Math.min(v.max*(mod.stackCapMult||1),sk.boomHits*v.perHit),left:v.charges};
+    if (sk.boomHits>0) {
+      const raw=sk.boomHits*v.perHit;
+      sk.returnStrike={bonus:v.max>0?Math.min(v.max*(mod.stackCapMult||1),raw):raw,left:v.charges};
+    }
     sk.boomHits=0;
   },
   batch23Blade(e,blade,id,mod,state,now,hit){

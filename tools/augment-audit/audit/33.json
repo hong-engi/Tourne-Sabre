@@ -3,11 +3,11 @@
   "id": "earthSplitIaido",
   "name": "대지 가르기 발도",
   "tier": "transcendent",
-  "power": 35,
+  "power": 33,
   "target": 50,
-  "gap": -15,
+  "gap": -17,
   "verdict": "weak",
-  "reason": "화면 끝까지 뻗어 추가 적 1.5명×atk 500%=7.5atk+불길 4명×1.5초×atk 50%=3atk→10.5atk/7.2초=1.46atk/s(+29), 쿨감 10%(11%×0.32=+3.6), 길이 전환 +2 추정"
+  "reason": "화면 끝까지 뻗어 추가 적 1.5명×atk 500%=7.5atk+불길 4명×1.5초×atk 50%=3atk→10.5atk/7.2초=1.46atk/s(+29), 쿨감 10%(11%×0.32=+3.6), 길이 전환 +2 추정 [2026-12-12 재채점: iaido 비중 0.30 반영 35→33]"
  },
  {
   "id": "merryGoRound",
@@ -37,7 +37,7 @@
   "target": 25,
   "gap": -20,
   "verdict": "weak",
-  "reason": "6초×초당 약 4적중×atk 45%≈16atk/13.5초=1.2atk/s로 기존 톱날 1.2atk/s와 비슷(+0), 둔화 지속 제어 추정 +5"
+  "reason": "6초×초당 약 4적중×atk 45%≈16atk/13.5초=1.2atk/s로 기존 톱날 1.2atk/s와 비슷(+0), 둔화 지속 제어 추정 +5 [2026-12-12 재채점: sawThrow 비중 0.28 유지]"
  },
  {
   "id": "blinkPinball",
@@ -113,11 +113,11 @@
   "id": "boomerangPingPong",
   "name": "부메랑 핑퐁",
   "tier": "transcendent",
-  "power": 21,
+  "power": 49,
   "target": 50,
-  "gap": -29,
-  "verdict": "weak",
-  "reason": "최대 10회 튕김×50%×적중 80%=4.0atk/투척, 주기 3.9초(비행 3.1초<주기)→+1.03atk/s(+20.5)"
+  "gap": -1,
+  "verdict": "ok",
+  "reason": "적 중심 판정·범위 560·최대 12회×110%×명중 90%=11.9atk/4.8초→+2.47atk/s(+49) (2026-12-12 적용)"
  },
  {
   "id": "giantShatter",
@@ -133,41 +133,41 @@
   "id": "iaidoSpiritBomb",
   "name": "발도 원기옥",
   "tier": "transcendent",
-  "power": 21,
+  "power": 20,
   "target": 50,
-  "gap": -29,
+  "gap": -30,
   "verdict": "weak",
-  "reason": "6배(30atk)는 일반 적에 과잉 피해, 실효 약 50atk/28초=1.8atk/s vs 기존 1.6(+4), 보스 단일 1.07 vs 0.63atk/s=발도 +70%×0.32×0.4(+9), 전체 기절 3초·무적 1.8초 제어 추정 +8"
+  "reason": "6배(30atk)는 일반 적에 과잉 피해, 실효 약 50atk/28초=1.8atk/s vs 기존 1.6(+4), 보스 단일 1.07 vs 0.63atk/s=발도 +70%×0.32×0.4(+9), 전체 기절 3초·무적 1.8초 제어 추정 +8 [2026-12-12 재채점: iaido 비중 0.30 반영 21→20]"
  },
  {
   "id": "swordWallPrison",
   "name": "검벽 감옥",
   "tier": "transcendent",
-  "power": 25,
+  "power": 28,
   "target": 50,
-  "gap": -25,
+  "gap": -22,
   "verdict": "weak",
-  "reason": "5초/16초 동안 접촉 적 4명×atk 40%×4회/초=32atk vs 기존 17.6atk→+0.9atk/s(+18), 사방 투사체 막기 방어 추정 +7"
+  "reason": "5초/16초 동안 접촉 적 4명×atk 40%×4회/초=32atk vs 기존 17.6atk→+0.9atk/s(+18), 사방 투사체 막기 방어 추정 +7 [2026-12-12 재채점: swordWall 비중 0.13 반영 25→28]"
  },
  {
   "id": "sawSkate",
   "name": "톱날 스케이트",
   "tier": "gold",
-  "power": 10,
+  "power": 9,
   "target": 15,
-  "gap": -5,
+  "gap": -6,
   "verdict": "weak",
-  "reason": "1.2초 미끄러짐 중 적 4명×2틱×atk 30%=2.4atk/9초=0.27atk/s(+5.3), 9초마다 무적 1.2초 방어 추정 +5"
+  "reason": "1.2초 미끄러짐 중 적 4명×2틱×atk 30%=2.4atk/9초=0.27atk/s(+5.3), 9초마다 무적 1.2초 방어 추정 +5 [2026-12-12 재채점: sawThrow 비중 0.28 반영 10→9]"
  },
  {
   "id": "parryPro",
   "name": "받아치기 프로",
   "tier": "prismatic",
-  "power": 40,
+  "power": 24,
   "target": 25,
-  "gap": 15,
-  "verdict": "strong",
-  "reason": "막을 때마다 연장으로 평균 지속 0.7→1.4초(반격 2배)×반격 피해 1.25×쿨감 1.111=2.78배=+178%×0.20(+36), 방어 시간 증가 추정 +4"
+  "gap": -1,
+  "verdict": "ok",
+  "reason": "막을 때마다 연장으로 평균 지속 0.7→1.4초(반격 2배)×1.25×쿨감 1.10=+175%×0.11(+19.3), 방어 시간 증가 +4.5 추정 (받아치기 비중 0.11 재채점)"
  },
  {
   "id": "burningWeakness",

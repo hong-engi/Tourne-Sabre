@@ -38,7 +38,7 @@ function skillDurationMs(player, mod, id, rules, V) {
     return Math.round(base * ts);
   }
   if (id === 'twinBlade') {
-    const base = Math.max(d.duration || 0, own.bladeDanceCycle && V.bladeDanceCycle ? V.bladeDanceCycle.durationMs : 0, own.myriadBladeDance && V.myriadBladeDance ? V.myriadBladeDance.durationMs : 0);
+    const base = Math.max(d.duration || 0, own.bladeDanceCycle && V.bladeDanceCycle ? V.bladeDanceCycle.durationMs : 0) + (own.myriadBladeDance && V.myriadBladeDance ? (V.myriadBladeDance.durationAddMs || 0) : 0);
     return Math.round(base * ts);
   }
   if (id === 'turret') {
@@ -48,6 +48,7 @@ function skillDurationMs(player, mod, id, rules, V) {
   if (id === 'ignite') return (d.duration || 0) + (own.burningWeakness && V.burningWeakness ? Math.round((d.duration || 0) * V.burningWeakness.durationBonus) : 0);
   if (id === 'ghost') return (d.duration || 0) + (own.ghostBreath && V.ghostBreath ? V.ghostBreath.extraMs : 0);
   if (id === 'heal') return (d.duration || 0) + (own.healDurationExtend && V.healDurationExtend ? V.healDurationExtend.extraMs : 0);
+  if (id === 'boomerang') return Math.round((d.duration || 0) * (own.homingBoomerang && V.homingBoomerang ? 1 - V.homingBoomerang.speedCut : 1) * (own.boomerangTether && V.boomerangTether ? (V.boomerangTether.durationScale || 1.5) : 1));
   return d.duration || 0;
 }
 
@@ -197,6 +198,71 @@ function resetServerCooldown(state, sk, player, mod, id, now, rules, V) {
   if (sk && sk.free && sk.free[id]) sk.free[id] = false;
 }
 
+const AUGMENT_ICD_KEYS = {
+  giantCritWave: ['b35giantWave'],
+  decoyCritBait: ['b35bait'],
+  healKillRefund: ['b35healKill'],
+  igniteFlameWave: ['b35flameWave'],
+  igniteCauterize: ['b35cauter'],
+  bloodFuelCrimsonWave: ['b35crimson'],
+  resonanceBell: ['bell'],
+  turnEconomy: ['turn'],
+  blackHoleTip: ['blackHole'],
+  bloodFuelEmergencyTransfusion: ['bloodFuelAuto'],
+  ghostAutoPhase: ['ghostAutoPhase', 'ghostAutoHeal'],
+  bloodFuelPerpetualEngine: ['perpetualLance'],
+  healEternalSpring: ['eternalSpring', 'eternalSpringPassive'],
+  exhaustResonanceBreak: ['exhaustResRefund'],
+  anomalyDevour: ['devourCloud'],
+};
+
+function resetChosenCooldowns(state, sk, player, mod, before, chosenId, now, rules, V, options = {}) {
+  if (!player) return;
+  const skipAbility = !!options.skipAbility;
+  if (!skipAbility) {
+    const prevSkills = new Set((before && before.loadout) || []);
+    const prevSpells = new Set((before && before.spells) || []);
+    const abilities = new Set();
+    if (typeof chosenId === 'string' && rules && rules.LEARN_PREFIX && chosenId.startsWith(rules.LEARN_PREFIX)) {
+      abilities.add(chosenId.slice(rules.LEARN_PREFIX.length));
+    }
+    for (const id of player.loadout || []) if (id && !prevSkills.has(id)) abilities.add(id);
+    for (const id of player.spells || []) if (id && !prevSpells.has(id)) abilities.add(id);
+    for (const id of abilities) {
+      resetServerCooldown(state, sk, player, mod, id, now, rules, V);
+      if (sk && id === 'parryStance') sk.parryReadyAt = 0;
+    }
+  }
+  const prevCounts = new Map();
+  for (const id of (before && before.augments) || []) prevCounts.set(id, (prevCounts.get(id) || 0) + 1);
+  const nextCounts = new Map();
+  for (const id of player.augments || []) nextCounts.set(id, (nextCounts.get(id) || 0) + 1);
+  const chosenAugs = new Set();
+  if (chosenId) chosenAugs.add(chosenId);
+  for (const [id, count] of nextCounts) if (count > (prevCounts.get(id) || 0)) chosenAugs.add(id);
+  for (const augId of chosenAugs) {
+    if (sk && sk.icd) {
+      sk.icd[augId] = 0;
+      const mapped = AUGMENT_ICD_KEYS[augId];
+      if (mapped) for (const key of mapped) sk.icd[key] = 0;
+    }
+    if (sk) {
+      if (augId === 'guardianAura' || augId === 'glassCannonApex') { sk.wardAt = 0; sk.wardReady = true; }
+      else if (augId === 'overflowingCup') sk.overflowCupAt = 0;
+      else if (augId === 'aoeAbsorb') sk.aoeAbsorbAt = 0;
+      else if (augId === 'shotBetrayal') sk.betrayAt = 0;
+      else if (augId === 'rainbowPrismBlade') sk.prismHealAt = 0;
+      else if (augId === 'shieldSatellite') sk.shieldSatCd = 0;
+      else if (augId === 'glitchClone') sk.glitchCloneAt = 0;
+      else if (augId === 'bloodSpellCast') sk.bloodSpellAt = {};
+    }
+    if (state) {
+      if (augId === 'smite' || augId === 'xD03' || augId === 'judgmentSmite' || augId === 'smiteExecute') state.smiteAt = 0;
+      else if (augId === 'riposte' || augId === 'counterRhythm' || augId === 'markedRiposte') state.riposteAt = 0;
+    }
+  }
+}
+
 function collectEquippedIds(player, sk, state, rules) {
   const ids = new Set(rules.validSkills(player.loadout || []));
   for (const sp of player.spells || []) if (sp) ids.add(sp);
@@ -299,6 +365,7 @@ module.exports = {
   refillChargesFromTimeline,
   shaveServerCooldown,
   resetServerCooldown,
+  resetChosenCooldowns,
   collectEquippedIds,
   applyServerRefunds,
   rejectCast,

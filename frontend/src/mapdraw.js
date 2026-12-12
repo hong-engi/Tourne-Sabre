@@ -23,6 +23,7 @@ import {
   DEATH_ANIM_MS, drawReviveIris, drawLootWeaponItem,
 } from './drawActors';
 import { drawSkillZones, drawEnemy, drawEnemyTethers } from './drawEnemies';
+import { drawFateFloorWorld, drawRouletteOverlays } from './rouletteOverlay';
 import {
   KILL_ORB_HEIGHT, ORB_ART, ORB_HEIGHT,
   drawAugmentGem, crystal, floor,
@@ -30,6 +31,8 @@ import {
   drawHitContacts, feedback, drawPixelLevelUpAura, showShieldBreak,
   drawChest, drawPracticeTarget, drawFieldEvent,
 } from './drawEffects';
+import { drawFieldTerrain } from './terrainArt';
+import { themeOf } from './enemyThemes';
 const {hazardForces}=require('./hazardGeometry');
 const {getMetaState}=require('./metaStore');
 const {separateBodies,hasIntangibleBody}=require('./bodyPhysics');
@@ -93,6 +96,7 @@ function drawWorld(ctx, me, size, time, reduced, deathElapsed, holdDeathPose, po
     if(drawState.lastPlayer && !drawState.lastPlayer.reviveUsed && me.reviveUsed)addEffect('level',me.pos,'불사');
     drawState.lastPlayer = {id: me.id, hp: me.hp,reviveUsed:me.reviveUsed,impactHurtSeq:me.impactHurtSeq};
     drawState.absorbAnchor = me.pos;
+    drawState.playerAnchor = {id: me.id, pos: me.pos};
     map.itemList.forEach(item => {
       const x = width / 2 + item.x - me.pos.x, y = height / 2 + item.y - me.pos.y;
       if (x > -30 && x < width + 30 && y > -30 && y < height + 30) crystal(ctx, x, y, item.xp, time, reduced, item._id);
@@ -222,12 +226,16 @@ function drawWorld(ctx, me, size, time, reduced, deathElapsed, holdDeathPose, po
     enemyHealth.forEach((_, id) => {if (!liveIds.has(id)) enemyHealth.delete(id);});
     if(!quietFx){
       drawHazards(ctx,me,size,time,reduced);
+      if (!me.lobby) drawFateFloorWorld(ctx, me.pos, camera, width, height, time, reduced);
       drawSkillZones(ctx,me,size,time,reduced);
     }
     drawState.lastEnemyList=drawState.renderEnemies;
     drawEnemyTethers(ctx, drawState.renderEnemies, me, size, time, reduced);
     drawOrder(drawState.renderEnemies).forEach(e => drawEnemy(ctx, e, me, size, time, reduced, enemyStatusTime));
-    if(!quietFx)drawSkillZones(ctx,me,size,time,reduced,map.skillZones,me,true);
+    if(!quietFx){
+      drawHazards(ctx,me,size,time,reduced,map.hazards,false,true);
+      drawSkillZones(ctx,me,size,time,reduced,map.skillZones,me,true);
+    }
     for(const shot of map.projectiles?.list||[]){
       // The rotating sword and the waves that split from it share the same render time.
       const renderTime=isSwordsaintWave(shot)?time-map.enemyMotion.delay:time;
@@ -273,54 +281,14 @@ function drawWorld(ctx, me, size, time, reduced, deathElapsed, holdDeathPose, po
         ctx.fillRect(x-2,y-2,4,4);
       }
       drawHoundBlades(ctx,me,width/2,height/2,time,reduced);
-      const sk = me.skills || {};
-      if (sk.fervorStacks > 0) {
-        const stacks = Math.min(25, sk.fervorStacks);
-        const pips = Math.ceil(stacks / 5);
-        ctx.save();
-        for (let i = 0; i < pips; i++) {
-          ctx.fillStyle = '#fde047';
-          ctx.strokeStyle = '#78350f';
-          ctx.lineWidth = 1;
-          const px = width / 2 + 28, py = height / 2 + 12 - i * 6;
-          ctx.fillRect(px, py, 8, 4);
-          ctx.strokeRect(px, py, 8, 4);
-        }
-        ctx.restore();
-      }
-      if (!me.lobby && Array.isArray(sk.gambleFx) && sk.gambleFx.length) {
-        ctx.save();
-        ctx.font = 'bold 12px monospace, sans-serif';
-        ctx.textAlign = 'center';
-        let idx = 0;
-        for (const gx of sk.gambleFx) {
-          if (gx.until <= time) continue;
-          const alpha = Math.max(0, Math.min(1, (gx.until - time) / 400));
-          const sx = gx.x != null ? width / 2 + gx.x - camera.x : width / 2;
-          const sy = (gx.y != null ? height / 2 + gx.y - camera.y : height / 2 - 42) - idx * 16;
-          idx++;
-          ctx.globalAlpha = alpha;
-          const text = gx.kind === 'slot' ? `[${(gx.data?.reels || []).map(r => r === 'sword' ? '검' : r === 'bolt' ? '⚡' : '♥').join(' ')}]`
-            : gx.kind === 'd20' ? `D20: ${gx.roll}`
-            : gx.kind === 'coin' ? (gx.mode === 'edge' ? '동전 섬!' : gx.mode === 'heads' ? '앞면!' : '뒷면!')
-            : gx.kind === 'card' ? `카지노: ${gx.rule}`
-            : gx.kind === 'dice' ? `주사위 ${gx.roll}`
-            : gx.kind === '777' ? '777!' : '';
-          if (text) {
-            ctx.fillStyle = '#09151d';
-            ctx.fillText(text, sx + 1, sy + 1);
-            ctx.fillStyle = gx.kind === 'd20' && gx.roll === 1 ? '#c084fc' : '#fde047';
-            ctx.fillText(text, sx, sy);
-          }
-        }
-        ctx.restore();
-      }
+      drawPlayerSkillOverlays(ctx, me, width / 2, height / 2, camera, width, height, time);
     }
     else drawPlayerDeath(ctx, me, width / 2, height / 2, time, deathElapsed, reduced, holdDeathPose);
     if(!quietFx){
       feedback(ctx, camera, width, height, time, reduced, activeSwordEffects().slam);
       drawHitContacts(ctx,camera,width,height,time,reduced,true);
     }
+    if (!me.lobby) drawRouletteOverlays(ctx, width, height, time, reduced);
     trails.forEach((trail,id)=>{if(time-trail.seen>1000)trails.delete(id);});
   }
 
@@ -330,11 +298,61 @@ function drawWorld(ctx, me, size, time, reduced, deathElapsed, holdDeathPose, po
 // camera motion and blade transforms are never downsampled with the assets.
 // cameraAt: 로비처럼 카메라를 영웅이 아닌 고정된 월드 지점에 둘 때 쓴다. 영웅 중심으로 넓게 그린 뒤
 // 화면을 옮겨 붙이므로, 영웅을 화면 가운데에 두고 짠 그리기 코드를 그대로 쓴다.
+function drawPlayerSkillOverlays(ctx, actorObj, ax, ay, camera, width, height, time) {
+  if (!actorObj || actorObj.lobby) return;
+  const sk = actorObj.skills || {};
+  if (sk.fervorStacks > 0) {
+    const stacks = Math.min(25, sk.fervorStacks);
+    const pips = Math.ceil(stacks / 5);
+    ctx.save();
+    for (let i = 0; i < pips; i++) {
+      ctx.fillStyle = '#fde047';
+      ctx.strokeStyle = '#78350f';
+      ctx.lineWidth = 1;
+      const px = ax + 28, py = ay + 12 - i * 6;
+      ctx.fillRect(px, py, 8, 4);
+      ctx.strokeRect(px, py, 8, 4);
+    }
+    ctx.restore();
+  }
+  if (Array.isArray(sk.gambleFx) && sk.gambleFx.length) {
+    ctx.save();
+    ctx.font = 'bold 12px monospace, sans-serif';
+    ctx.textAlign = 'center';
+    let idx = 0;
+    for (const gx of sk.gambleFx) {
+      if (gx.until <= time) continue;
+      const alpha = Math.max(0, Math.min(1, (gx.until - time) / 400));
+      const sx = gx.x != null ? width / 2 + gx.x - camera.x : ax;
+      const sy = (gx.y != null ? height / 2 + gx.y - camera.y : ay - 42) - idx * 16;
+      idx++;
+      ctx.globalAlpha = alpha;
+      const text = gx.kind === 'slot' ? `[${(gx.data?.reels || []).map(r => r === 'sword' ? '검' : r === 'bolt' ? '⚡' : '♥').join(' ')}]`
+        : gx.kind === 'd20' ? `D20: ${gx.roll}`
+        : gx.kind === 'coin' ? (gx.mode === 'edge' ? '동전 섬!' : gx.mode === 'heads' ? '앞면!' : '뒷면!')
+        : gx.kind === 'card' ? (gx.rule === 'gold' ? '황금 타임!' : gx.rule === 'allIn' ? '올인 광풍!' : gx.rule === 'blackjack' ? '블랙잭 처형!' : gx.rule === 'bust' ? '파산 위기!' : gx.rule === 'jackpot777' ? '럭키 777!!' : '')
+        : gx.kind === 'casinoSurvive' ? '파산 대폭발!'
+        : gx.kind === 'dice' ? `주사위 ${gx.roll}`
+        : gx.kind === '777' ? '777!' : '';
+      if (text) {
+        ctx.fillStyle = '#09151d';
+        ctx.fillText(text, sx + 1, sy + 1);
+        ctx.fillStyle = gx.kind === 'd20' && gx.roll === 1 ? '#c084fc'
+          : gx.kind === 'card' ? ((gx.rule === 'gold' || gx.rule === 'jackpot777') ? '#fff04a' : gx.rule === 'allIn' ? '#ff5e92' : gx.rule === 'blackjack' ? '#4bf5d2' : '#ffb347')
+          : gx.kind === 'casinoSurvive' ? '#6ef79e' : '#fde047';
+        ctx.fillText(text, sx, sy);
+      }
+    }
+    ctx.restore();
+  }
+}
+
 export default function draw(ctx, me, size, time, reduced, {deathElapsed, holdDeathPose = false, zoomScale = 1, cameraAt = null} = {}) {
   if (!size.width || !size.height) return;
   drawState.activeSkinId = (me?.runMetaState ?? getMetaState()).equippedSkin ?? null;
   drawState.activeArmorId = (me?.runMetaState ?? getMetaState()).equippedArmor ?? null;
   drawState.activeSkinTime = reduced ? null : time;
+  drawState.casinoBlackjack = me?.combatState?.casinoRule === 'blackjack';
   const zoom = arenaZoom(size) * zoomScale;
   const pointerScale = finePointer?.matches ? 1.75 : 1;
   drawState.renderPlayers=map.playerMotion.sample(time);drawState.renderEnemies=map.enemyMotion.sample(time);
@@ -419,14 +437,17 @@ export default function draw(ctx, me, size, time, reduced, {deathElapsed, holdDe
 
 export function drawEffectSample(ctx,{hazards,zones,walls},size,time,reduced){
   const camera={id:'effect-sample',pos:{x:size.width/2,y:size.height/2}};
-  if(hazards)drawHazards(ctx,camera,size,time,reduced,{at:time,list:hazards});
+  if(hazards){
+    drawHazards(ctx,camera,size,time,reduced,{at:time,list:hazards},false,false);
+    drawHazards(ctx,camera,size,time,reduced,{at:time,list:hazards},false,true);
+  }
   if(zones||walls)drawSkillZones(ctx,camera,size,time,reduced,{at:time,list:zones,walls});
 }
 
 // Enemy lab (bestiary page): draw one simulation with the in-game renderer.
 // `scene` is a /lab/state entry received at performance.now() `at`; the view
 // is centred between the dummy player and the enemy, zoomed by `zoom`.
-export function drawLabScene(ctx,scene,size,time,{at=time,zoom=1,reduced=false,simple=false,enemies:sampledEnemies=null,dummy:sampledDummy=null,player=null,projectiles=null,camera=null,cameraMode='player',dt=1/60,delay=0,showBladeHitboxes=false}={}){
+export function drawLabScene(ctx,scene,size,time,{at=time,zoom=1,reduced=false,simple=false,enemies:sampledEnemies=null,dummy:sampledDummy=null,player=null,projectiles=null,camera=null,cameraMode='player',dt=1/60,delay=0,showBladeHitboxes=false,floorPreview='auto'}={}){
   drawState.activeSkinId = (player?.runMetaState ?? getMetaState()).equippedSkin ?? null;
   drawState.activeArmorId = (player?.runMetaState ?? getMetaState()).equippedArmor ?? null;
   drawState.activeSkinTime = reduced ? null : time;
@@ -467,14 +488,29 @@ export function drawLabScene(ctx,scene,size,time,{at=time,zoom=1,reduced=false,s
   ctx.stroke();
   const fxReduced=reduced||simple;
   const labStatusTime=Number.isFinite(scene.t)?scene.t+time-at:Date.now();
-  if(!simple)drawBossArena(ctx,me.pos,world,time,fxReduced,scene.bossRing,labStatusTime,scene.stageTheme);
+  if(!simple){
+    if(floorPreview.startsWith('field:')){
+      drawFieldTerrain(ctx,{x:cx,y:cy},world,floorPreview.slice(6));
+    }else if(floorPreview.startsWith('arena:')){
+      const bossKey=floorPreview.slice(6);
+      drawFieldTerrain(ctx,{x:cx,y:cy},world,bossKey);
+      const previewRing=scene.bossRing&&scene.bossRing.boss===bossKey?scene.bossRing:{boss:bossKey,x:0,y:0,r:560,obstacles:[]};
+      drawBossArena(ctx,me.pos,world,time,fxReduced,previewRing,labStatusTime,bossKey);
+    }else{
+      const autoTheme=scene.stageTheme||scene.bossRing?.boss||themeOf(scene.type)||'swordsaint';
+      drawFieldTerrain(ctx,{x:cx,y:cy},world,autoTheme);
+      drawBossArena(ctx,me.pos,world,time,fxReduced,scene.bossRing,labStatusTime,scene.stageTheme);
+    }
+  }
   for(const orb of scene.orbs||[]){
     if(orb.kind==='chest')drawChest(ctx,orb,world.width/2+orb.x-cx,world.height/2+orb.y-cy,time,fxReduced);
   }
   drawHazards(ctx,me,world,time,fxReduced,{list:scene.hazards||[],at:at+delay},showBladeHitboxes);
   const dx=world.width/2+d.x-cx,dy=world.height/2+d.y-cy;
   const hero=player?player:{id:`lab-dummy-${scene.type}`,pos:{x:d.x,y:d.y},r:d.r,hp:1,hpmax:1,speed:{x:(d.vx||0)/30,y:(d.vy||0)/30},sw_angle:d.sw_angle,sw_r:d.sw_r,sw_w:d.sw_w,sw_h:d.sw_h,blades:[]};
+  drawState.playerAnchor={id:hero.id,pos:hero.pos};
   const zoneOwner=player||{id:'lab-dummy',pos:hero.pos};
+  drawFateFloorWorld(ctx,hero.pos||{x:hero.x,y:hero.y},{x:cx,y:cy},world.width,world.height,time,fxReduced);
   const skillZones={list:scene.skillZones,walls:scene.walls,decoys:scene.decoys,tamedVariants:scene.tamedVariants,at,bladeOwner:zoneOwner.id};
   if(skillZones.list?.length||skillZones.walls?.length||skillZones.decoys?.length||skillZones.tamedVariants?.length)
     drawSkillZones(ctx,me,world,time,fxReduced,skillZones,zoneOwner);
@@ -506,6 +542,7 @@ export function drawLabScene(ctx,scene,size,time,{at=time,zoom=1,reduced=false,s
   drawState.lastEnemyList=enemies;
   drawEnemyTethers(ctx,enemies,me,world,time,fxReduced);
   drawOrder(enemies).forEach(e=>drawEnemy(ctx,e,me,world,time,fxReduced,labStatusTime-delay,hero,showBladeHitboxes));
+  drawHazards(ctx,me,world,time,fxReduced,{list:scene.hazards||[],at:at+delay},showBladeHitboxes,true);
   if(showBladeHitboxes){
     ctx.save();
     for(const e of enemies){
@@ -521,6 +558,7 @@ export function drawLabScene(ctx,scene,size,time,{at=time,zoom=1,reduced=false,s
   }
   drawSkillZones(ctx,me,world,time,fxReduced,skillZones,zoneOwner,true);
   drawHoundBlades(ctx,hero,dx,dy,time,fxReduced);
+  drawPlayerSkillOverlays(ctx,hero,dx,dy,hitCamera,world.width,world.height,time);
   const renderTime=time-delay;
   for(const shot of projectiles?projectiles.list||[]:scene.projectiles||[]){
     if(shot.firstSeenAt>renderTime||shot.endedAt<=renderTime)continue;
@@ -565,6 +603,7 @@ export function drawLabScene(ctx,scene,size,time,{at=time,zoom=1,reduced=false,s
     if(boss.armor>1)drawVulnerableBar(ctx,x,8,w,5,time,fxReduced);
     if(isVariant)drawVariantHealthMark(ctx,x,10.5,group.find(hasEnemyVariant));
   }
+  drawRouletteOverlays(ctx,size.width,size.height,time,fxReduced);
 }
 function drawLabPortraitGrid(ctx,size,zoom){
   const world={width:size.width/zoom,height:size.height/zoom};

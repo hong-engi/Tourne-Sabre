@@ -35,6 +35,11 @@ const methods=({H,near,wardMs,wardOn,crossedWall})=>({
     const player=players.find(p=>String(p._id)===event.id),state=this.attackState.get(event.id),sk=state&&state.sk;
     if (!player||!sk) return false;
     const mod=modifiers(player.augments);
+    if (sk.bumperActive) {
+      const e=this.enemies.find(x=>x.id===event.sourceId);
+      if (e&&e.hp>0) this.bumperCarRam(player,event.id,sk,mod,e,now);
+      return true;
+    }
     const inWindow=!!sk.bash&&now<sk.bash.until&&mod.own.bodyBash;
     // The client's damped top speed is 4 frames of acceleration (×0.8 damping), in px per second.
     const topSpeed=PLAYER_BASE.moveAccel*4*30*(mod.movement||1);
@@ -61,6 +66,7 @@ const methods=({H,near,wardMs,wardOn,crossedWall})=>({
       if (base>0&&sk.absorbed>0) this.zones.push({id:`z-${++this.sequence}`,owner:id,skill:'shieldRetort',look:'shieldRetort',shape:'circle',x:p.x,y:p.y,r:v.radius,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+300,
         power:Math.min(v.cap,sk.absorbed*v.share/base),base,hitIds:new Set(),aug:true});
     }
+    if (sk.bumperActive) this.bumperCarPop(p,id,sk,mod,now);
     sk.absorbed=0;
     if (own.hardShell) sk.flags.hardShell=V.hardShell.durationMs;
     if (own.shardMail) this.zones.push({id:`z-${++this.sequence}`,owner:id,skill:'shardMail',look:'shardMail',tag:'shardMail',shape:'circle',x:p.x,y:p.y,r:V.shardMail.radius,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+300,power:0,base:0,
@@ -475,7 +481,7 @@ const methods=({H,near,wardMs,wardOn,crossedWall})=>({
   defenseTick(p,id,sk,mod,now,dt){
     const own=mod.own;
     if (wardOn(own)) {
-      if (sk.wardAt===undefined) sk.wardAt=now+wardMs(own);
+      if (sk.wardAt===undefined) { sk.wardAt=0; sk.wardReady=true; }
       if (!sk.wardReady&&now>=sk.wardAt) sk.wardReady=true;
     }
     if (own.magnetMan) this.magnetTick(p,id,sk,now);

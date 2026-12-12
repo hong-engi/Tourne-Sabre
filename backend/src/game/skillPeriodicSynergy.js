@@ -1,6 +1,7 @@
 // Periodic augments, summon multipliers and synergy effects.
 // Installed onto EnemyArena.prototype by skillEngine.js, which injects the shared helpers.
 const rules=require('../../../frontend/src/gameRules');
+const {hazardTouches}=require('../../../frontend/src/hazardGeometry');
 const cooldownSync=require('./cooldownSync');
 const {modifiers}=rules,V=rules.AUGMENT_VALS;
 const FIRE_DAMAGE_SOURCES=new Set(['ignite','emberBloom','comboIgniteFuel','dashFlame','dragonBreath','frictionHeat','heatLeft','phoenix','xW08','reignite','soulFlame','igniteBurst','igniteFusion','meteorFall','meteorSlam','synSolarPillar','fireworkBlade']);
@@ -18,14 +19,14 @@ const resolveVals=tier=>{
 const methods=({H,near,SWORD_LEN,SUMMON_SKILLS,isSummonZone})=>({
   // Periodic augments (frost mail, blood seal and the former area skills).
   periodicAugments(p,id,sk,mod,now){
-    const own=mod.own,every=ms=>this.noCooldown?Math.min(ms,4000):ms;
+    const own=mod.own,every=ms=>ms;
     const ctxFor=(at)=>({player:p,id,state:this.combatState(id,p.lv||1),sk,mod,now,dx:0,dy:-1,pos:at||{x:p.x,y:p.y},origin:{x:p.x,y:p.y},base:this.skillBase(p,mod,sk,now)});
     const nearest=range=>this.enemies.filter(e=>!(e.spawnUntil>now)&&!(e.invulnUntil>now)&&e.hp>0&&near(e,p)<range+e.r).sort((a,b)=>near(a,p)-near(b,p))[0];
     // Targeted ones wait for an enemy in range instead of firing into nothing.
     const aimed=(key,ms,range,fn)=>{
       if (!own[key]||now<(sk.icd[key]||0)) return;
       const t=nearest(range);if (!t) return;
-      sk.icd[key]=now+every(ms);fn(ctxFor({x:t.x,y:t.y}));
+      sk.icd[key]=now+every(ms);fn(ctxFor({x:t.x,y:t.y}),t);
     };
     const timed=(key,ms,fn)=>{
       if (!own[key]||now<(sk.icd[key]||0)) return;
@@ -104,7 +105,7 @@ const methods=({H,near,SWORD_LEN,SUMMON_SKILLS,isSummonZone})=>({
     this.batch11Periodic(p,id,sk,mod,now,{ctxFor,every,timed,aimed,nearest});
     this.batch13Periodic(p,id,sk,mod,now,{ctxFor,timed});
     this.batch14Periodic(p,id,sk,mod,now,{ctxFor,timed});
-    this.batch15Periodic(p,id,sk,mod,now,{ctxFor,timed});
+    this.batch15Periodic(p,id,sk,mod,now,{ctxFor,timed,every});
     this.batch16Periodic(p,id,sk,mod,now,{timed});
     this.batch17Periodic(p,id,sk,mod,now,{ctxFor,timed});
     this.batch18Periodic(p,id,sk,mod,now,{ctxFor,timed});
@@ -143,7 +144,11 @@ const methods=({H,near,SWORD_LEN,SUMMON_SKILLS,isSummonZone})=>({
         }
       }
     }
-    aimed('bladeFall',V.bladeFall.intervalMs,V.bladeFall.range,ctx=>this.addZone(ctx,'bladeFall',{look:'bladeFall',shape:'circle',at:'self',r:V.bladeFall.radius,delay:V.bladeFall.delayMs,power:V.bladeFall.power,warn:true,tag:'blade'}));
+    aimed('bladeFall',V.bladeFall.intervalMs,V.bladeFall.range,(ctx,t)=>{
+      const v=V.bladeFall;
+      for(let i=0;i<this.zones.length;i++){const z=this.zones[i];if(z.skill==='bladeFall'&&z.owner===ctx.id&&z.attachEnemyId===t.id)z.until=now;}
+      this.addZone(ctx,'bladeFall',{look:'bladeFall',shape:'circle',at:'self',r:v.radius,delay:0,last:v.durationMs,power:v.power,status:{slow:[v.slow,v.durationMs]},tag:'blade'},{attachEnemyId:t.id});
+    });
     timed('bombMania',V.bombMania.intervalMs,ctx=>this.demoBlast(this.addZone(ctx,'bombMania',{look:'bombMania',shape:'circle',at:'self',r:V.bombMania.radius,delay:V.bombMania.delayMs,power:V.bombMania.power,warn:true,tag:'bomb'}),ctx.now));
     timed('gravityFlip',V.gravityFlip.intervalMs,ctx=>{
       const v=V.gravityFlip;
@@ -207,6 +212,7 @@ const methods=({H,near,SWORD_LEN,SUMMON_SKILLS,isSummonZone})=>({
           const to=inA?g.b:g.a,set=new Set();
           g.out=false;g.readyAt=now+v.useMs;
           this.playerCorrections.push({id,dx:to.x-p.x,dy:to.y-p.y,dvx:0,dvy:0});
+          for (const z of this.zones) if (z.owner===id&&z.skill==='portal'&&z.tag==='gate') z.impactAt=now;
           for (const at of [g.a,g.b]) this.boom(id,'portal',at,v.blastRadius,v.power,now,{look:'portal',hitIds:set,once:true});
         }
         if (!inA&&!inB) g.out=true;
@@ -242,17 +248,12 @@ const methods=({H,near,SWORD_LEN,SUMMON_SKILLS,isSummonZone})=>({
     timed('heavenSmite',V.heavenSmite.intervalMs,ctx=>{
       const v=V.heavenSmite,t=this.enemies.filter(e=>!(e.spawnUntil>now)&&!(e.invulnUntil>now)&&e.hp>0&&!e.part&&near(e,p)<v.range+e.r).sort((a,b)=>b.hpmax-a.hpmax)[0];
       if (!t) {sk.icd.heavenSmite=now+500;return;}
-      const amount=t.tier==='boss'?Math.min(t.hpmax*v.hp,ctx.base*v.bossPower):t.hpmax*v.hp,at=ctxFor({x:t.x,y:t.y});
+      const isStrong=t.tier==='boss'||t.tier==='elite',hpDmg=(isStrong?t.hp:t.hpmax)*v.hp;
+      const capped=t.tier==='boss'?Math.min(hpDmg,ctx.base*v.bossPower):hpDmg;
+      const amount=Math.max(ctx.base*v.minPower,capped),at=ctxFor({x:t.x,y:t.y});
       this.addZone(at,'heavenSmite',{look:'heavenSmite',shape:'circle',at:'self',r:v.radius,delay:v.delayMs,last:460,power:amount/Math.max(1,ctx.base),warn:true,tag:'smite'},{target:t,aug:true});
     });
-    timed('doomRoulette',V.doomRoulette.intervalMs,ctx=>{
-      const v=V.doomRoulette;
-      this.enemies.filter(e=>!(e.spawnUntil>now)&&!(e.invulnUntil>now)&&e.hp>0&&!e.part&&near(e,p)<v.range+e.r).sort((a,b)=>near(a,p)-near(b,p)).slice(0,v.targets).forEach(e=>{
-        let roll=this.random();
-        if (roll<0.5&&this.random()<(mod.luck||0)) roll=Math.max(roll,this.random());
-        this.damageEnemy(e,Math.max(1,Math.round(ctx.base*(v.min+roll*(v.max-v.min)))),id,{flags:{aug:'doomRoulette',shock:true,fromX:p.x,fromY:p.y}},now);
-      });
-    });
+    this.stepRoulettes(p,id,sk,mod,now,ctxFor,timed);
   },
   batch14Periodic(p,id,sk,mod,now,{ctxFor,timed}){
     const own=mod.own;
@@ -282,7 +283,7 @@ const methods=({H,near,SWORD_LEN,SUMMON_SKILLS,isSummonZone})=>({
       }
     }
   },
-  batch15Periodic(p,id,sk,mod,now,{ctxFor,timed}){
+  batch15Periodic(p,id,sk,mod,now,{ctxFor,timed,every}){
     const own=mod.own,dt=Math.min(.15,Math.max(0,(now-(sk.b15At||now))/1000));
     sk.b15At=now;
     if (own.elasticArm) timed('elasticArm',V.elasticArm.intervalMs,ctx=>{
@@ -293,13 +294,31 @@ const methods=({H,near,SWORD_LEN,SUMMON_SKILLS,isSummonZone})=>({
       this.addZone(ctx,'elasticArm',{look:'elasticArm',shape:'line',at:'self',follow:true,len:Math.min(v.range,d+t.r),w:v.width,
         every:v.extendMs,last:v.extendMs+v.retractMs,power:v.power,once:true,tag:'elastic'});
     });
-    if (own.laserPointer) timed('laserPointer',V.laserPointer.intervalMs,ctx=>{
-      const v=V.laserPointer,a=p.sw_angle;
-      if (!Number.isFinite(a)) return;
-      const dx=-Math.sin(a),dy=-Math.cos(a),reach=(p.r||25)+(p.sw_r||0)+(p.sw_h||0);
-      ctx.dx=dx;ctx.dy=dy;ctx.pos={x:p.x+dx*reach,y:p.y+dy*reach};
-      this.addZone(ctx,'laserPointer',{look:'laserPointer',shape:'line',at:'self',len:v.len,w:v.width,power:v.power,once:true,tag:'laser'});
-    });
+    if (own.laserPointer&&Number.isFinite(p.sw_angle)) {
+      const v=V.laserPointer,a=p.sw_angle,reach=(p.r||25)+(p.sw_r||0)+(p.sw_h||0)/2;
+      const prevA=Number.isFinite(sk.laserAngle)?sk.laserAngle:a;
+      const delta=((a-prevA+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;
+      const steps=Math.max(1,Math.min(16,Math.ceil(Math.abs(delta)/0.04)));
+      sk.laserAngle=a;
+      const rehitMs=every(v.intervalMs),rehitKey=`laserPointer|${id}`;
+      let base=0;
+      for (const e of this.enemies) {
+        if (e.hp<=0||e.spawnUntil>now) continue;
+        const seen=e.zoneRehit||(e.zoneRehit={});
+        if (now<(seen[rehitKey]||0)) continue;
+        let hitDx=0,hitDy=0,hit=false;
+        for (let s=0;s<=steps;s++) {
+          const sa=prevA+delta*(s/steps),dx=-Math.sin(sa),dy=-Math.cos(sa);
+          const shape={kind:'line',x:p.x+dx*reach,y:p.y+dy*reach,angle:Math.atan2(dy,dx),length:v.len,width:v.width};
+          if (hazardTouches(shape,e.x,e.y,e.r)) {hit=true;hitDx=dx;hitDy=dy;break;}
+        }
+        if (!hit) continue;
+        seen[rehitKey]=now+rehitMs;
+        if (!base) base=this.skillBase(p,mod,sk,now);
+        const dmg=Math.max(1,Math.round(base*v.power));
+        this.damageEnemy(e,dmg,id,{impactX:hitDx,impactY:hitDy,flags:{aug:'laserPointer',tag:'laser',fromX:p.x+hitDx*reach,fromY:p.y+hitDy*reach}},now);
+      }
+    }
     if (own.gamblerChest) {
       const v=V.gamblerChest;
       this.orbs=this.orbs.filter(o=>o.kind!=='chest'||o.mystery||o.owner!==id||o.until>now);

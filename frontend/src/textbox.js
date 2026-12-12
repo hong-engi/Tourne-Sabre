@@ -44,26 +44,60 @@ export function saveNickname(nickname) {
   try { window.localStorage.setItem(NICKNAME_KEY, nickname); } catch { /* Storage may be blocked. */ }
 }
 
-function flySabresToButton(emblem, button) {
-  if (!emblem?.offsetHeight || typeof button?.animate !== 'function'
+function flySabresToButton(emblem, button, swordSrc) {
+  if (typeof button?.animate !== 'function'
     || window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) return [];
   const {left, top, width, height} = button.getBoundingClientRect();
   const targetX = left + width / 2;
   const targetY = top + height / 2;
-  return Array.from(emblem.children, (sabre, index) => {
-    const direction = index === 0 ? 1 : -1;
-    const pose = (x, y, angle, scale = 1) =>
-      `translate(${x}px, ${y}px) rotate(${angle}deg) scale(${scale}) scaleX(${direction})`;
-    const bounds = sabre.getBoundingClientRect();
-    const x = targetX - (bounds.left + bounds.width / 2);
-    const y = targetY - (bounds.top + bounds.height / 2);
-    return sabre.animate([
-      {transform: pose(0, 0, direction * 45), offset: 0, easing: 'ease-out'},
-      {transform: pose(-direction * 120, -14, -direction * 20, 1.4), offset: 0.32, easing: 'ease-in'},
-      {transform: pose(x, y, direction * 45, CLASH_SCALE), offset: IMPACT_AT, easing: 'ease-out'},
-      {transform: pose(x - direction * 16, y - 8, direction * 26, CLASH_SCALE), offset: 0.78, easing: 'ease-in-out'},
-      {transform: pose(x, y, direction * 45, CLASH_SCALE), offset: 1},
+  const pose = (x, y, angle, scale = 1, direction = 1) =>
+    `translate(${x}px, ${y}px) rotate(${angle}deg) scale(${scale}) scaleX(${direction})`;
+
+  if (emblem?.offsetHeight) {
+    return Array.from(emblem.children, (sabre, index) => {
+      const direction = index === 0 ? 1 : -1;
+      const bounds = sabre.getBoundingClientRect();
+      const x = targetX - (bounds.left + bounds.width / 2);
+      const y = targetY - (bounds.top + bounds.height / 2);
+      return sabre.animate([
+        {transform: pose(0, 0, direction * 45, 1, direction), offset: 0, easing: 'ease-out'},
+        {transform: pose(-direction * 120, -14, -direction * 20, 1.4, direction), offset: 0.32, easing: 'ease-in'},
+        {transform: pose(x, y, direction * 45, CLASH_SCALE, direction), offset: IMPACT_AT, easing: 'ease-out'},
+        {transform: pose(x - direction * 16, y - 8, direction * 26, CLASH_SCALE, direction), offset: 0.78, easing: 'ease-in-out'},
+        {transform: pose(x, y, direction * 45, CLASH_SCALE, direction), offset: 1},
+      ], {duration: FLIGHT_MS, fill: 'forwards'});
+    });
+  }
+
+  if (!swordSrc) return [];
+  const host = button.closest?.('.lobby-layer') || document.body;
+  const hostRect = host.getBoundingClientRect();
+  const anchorX = targetX - hostRect.left;
+  const anchorY = targetY - hostRect.top;
+  const sideOffset = Math.max(width * 0.78, 220);
+
+  return [1, -1].map(direction => {
+    const sabre = document.createElement('img');
+    sabre.src = swordSrc;
+    sabre.alt = '';
+    sabre.className = 'arena-entry-sabre pixel-sprite';
+    sabre.setAttribute('aria-hidden', 'true');
+    sabre.style.left = `${anchorX}px`;
+    sabre.style.top = `${anchorY}px`;
+    host.appendChild(sabre);
+    const anim = sabre.animate([
+      {transform: pose(-direction * sideOffset, -34, -direction * 35, 1.15, direction), opacity: 0, offset: 0, easing: 'ease-out'},
+      {transform: pose(-direction * (sideOffset * 0.72), -18, -direction * 18, 1.5, direction), opacity: 1, offset: 0.24, easing: 'ease-in'},
+      {transform: pose(0, 0, direction * 45, CLASH_SCALE, direction), opacity: 1, offset: IMPACT_AT, easing: 'ease-out'},
+      {transform: pose(-direction * 16, -8, direction * 26, CLASH_SCALE, direction), opacity: 1, offset: 0.78, easing: 'ease-in-out'},
+      {transform: pose(0, 0, direction * 45, CLASH_SCALE, direction), opacity: 1, offset: 1},
     ], {duration: FLIGHT_MS, fill: 'forwards'});
+    return {
+      cancel() {
+        anim.cancel();
+        sabre.remove();
+      },
+    };
   });
 }
 
@@ -188,7 +222,7 @@ function playLobbyExit(button) {
   };
 }
 
-export function Textbox({onJoin, onEnteringChange, disabled, difficulty: controlledDifficulty, emblemRef, firstTutorial, nickname, renderSettings}) {
+export function Textbox({onJoin, onEnteringChange, disabled, difficulty: controlledDifficulty, emblemRef, emblemSword, firstTutorial, nickname, renderSettings}) {
   const [localDifficulty] = useState(loadDifficulty);
   const difficulty = controlledDifficulty ?? localDifficulty;
   const [joining, setJoining] = useState(null);
@@ -211,7 +245,7 @@ export function Textbox({onJoin, onEnteringChange, disabled, difficulty: control
     let exit = null;
     try {
       // Measure the landing point before translating the button away from its final position.
-      flight = flySabresToButton(emblemRef?.current, button);
+      flight = flySabresToButton(emblemRef?.current, button, emblemSword);
       const canAnimate = typeof button.animate === 'function' && !window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
       if (shift && canAnimate) {
         button.animate([{transform: `translateY(${shift}px)`}, {transform: 'translateY(0)'}], {duration: 220, easing: 'ease-out'});

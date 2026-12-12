@@ -6,6 +6,17 @@
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {createPortal} from 'react-dom';
 import {addEffect, resetEffects} from './mapdraw';
+import {
+  startDoomRoulette,
+  onDoomRouletteResult,
+  startBlindRoulette,
+  onBlindRouletteResult,
+  startFateFloorRoulette,
+  onFateFloorResult,
+  resetRouletteUi,
+  brakeDoomRoulette,
+  isDoomRoulettePaused,
+} from './rouletteOverlay';
 import {MotionBuffer} from './motion';
 import {mergeShots} from './map';
 import {bindGameInput,LAB_CODES} from './input';
@@ -16,7 +27,7 @@ import {absorbLabDamage} from './defenseFx';
 import {SORTS, groupAugments, relatedAugments} from './augmentGroups';
 import {API_ORIGIN} from './apiConfig';
 import {FEEDBACK_ENABLED} from './buildFlags';
-import {LabNameEditor} from './LabControls';
+import {LabNameEditor, LabSearch} from './LabControls';
 import DescriptionText,{DESCRIPTION_ICONS,DescIcon,hasDescriptionDetails,plainDescription,statColorStyle} from './DescriptionText';
 import SkillIcon from './SkillIcon';
 import SynergyIcon from './synergyArt';
@@ -412,7 +423,7 @@ export function CoeffEditor({item}){
 function initialOptions(sc){
   return {auto:sc.autoCodes.length>0,lowHp:sc.hpRatio<1,hpRatio:sc.hpRatio<1?sc.hpRatio:.3,
     enemyLow:sc.setup.enemyHp<1,enemyHp:sc.setup.enemyHp<1?sc.setup.enemyHp:.3,
-    crowd:sc.setup.pack>4,boss:sc.setup.boss,far:sc.setup.far,frozen:sc.setup.frozen,shooters:!!sc.setup.shooters,levelUp:sc.levelUp,stack:1};
+    crowd:sc.setup.pack>0,boss:sc.setup.boss,far:sc.setup.far,frozen:sc.setup.frozen,shooters:!!sc.setup.shooters,levelUp:sc.levelUp,stack:1};
 }
 function setupFrom(sc,o,item){
   const maxStack=item?.section==='augment'?(item.maxStack||1):1;
@@ -420,7 +431,7 @@ function setupFrom(sc,o,item){
   const augments=maxStack>1?sc.setup.augments.filter(id=>id!==item.id).concat(Array(count).fill(item.id)):sc.setup.augments;
   const mod=rules.modifiers(augments);
   const hpmax=Math.round(sc.setup.hpmax*mod.hpScale);
-  return {...sc.setup,augments,hpmax,pack:o.crowd?7:4,enemyHp:o.enemyLow?o.enemyHp:1,boss:o.boss,far:o.far,frozen:o.frozen,shooters:o.shooters};
+  return {...sc.setup,augments,hpmax,pack:o.crowd?(sc.setup.pack||4):0,enemyHp:o.enemyLow?o.enemyHp:1,boss:o.boss,far:o.far,frozen:o.frozen,shooters:o.shooters};
 }
 
 function nearestEnemy(me,enemies){
@@ -429,7 +440,8 @@ function nearestEnemy(me,enemies){
   return best;
 }
 
-function CodexArena({related,onSelect,item,nameOf,onClose,onStep,canStep,feedback,onSave,onSaveDescription,onSaveName,showExample=true,onShowExample,devTools=FEEDBACK_ENABLED,synergyProps}){
+export function CodexArena({related,onSelect,item,nameOf,onClose,onStep,canStep,feedback,onSave,onSaveDescription,onSaveName,showExample=true,onShowExample,devTools=FEEDBACK_ENABLED,synergyProps,searchProps,headerExtra}){
+  const apiId=item.codexId||item.id;
   const scenario=useMemo(()=>scenarioFor(item,nameOf),[item,nameOf]);
   const nameOfRef=useRef(nameOf);nameOfRef.current=nameOf;
   const [opts,setOpts]=useState(()=>initialOptions(scenario));
@@ -469,7 +481,8 @@ function CodexArena({related,onSelect,item,nameOf,onClose,onStep,canStep,feedbac
     if(scenario.cooldowns)me.noCooldown=false;
     me.lv=setup.lv;me.hpmax=setup.hpmax;me.hp=rules.hpCap(setup.hpmax,me.augments||setup.augments);lockHp(me);
     meRef.current=me;
-    resetEffects();pendingSpells.current=[];
+    resetEffects();resetRouletteUi();pendingSpells.current=[];
+    me.pendingRouletteResolve=null;
     delete scenes.current[key];
     const cast=code=>{
       const me=meRef.current;if(!me)return;
@@ -495,7 +508,24 @@ function CodexArena({related,onSelect,item,nameOf,onClose,onStep,canStep,feedbac
     meRef.current.cast=cast;
     const input=bindGameInput(window,()=>true,cast,LAB_CODES);
     keysRef.current=input.keys;
-    return ()=>{input.dispose();keysRef.current={};};
+    const onRouletteKey=e=>{
+      if((e.code==='Space'||e.key===' ')&&isDoomRoulettePaused()){
+        e.preventDefault();
+        brakeDoomRoulette(performance.now());
+      }
+    };
+    const onRouletteClick=()=>{
+      if(isDoomRoulettePaused())brakeDoomRoulette(performance.now());
+    };
+    window.addEventListener('keydown',onRouletteKey);
+    window.addEventListener('pointerdown',onRouletteClick);
+    return ()=>{
+      input.dispose();
+      keysRef.current={};
+      window.removeEventListener('keydown',onRouletteKey);
+      window.removeEventListener('pointerdown',onRouletteClick);
+      resetRouletteUi();
+    };
   },[item.id,setupKey,run]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Server step loop + auto-cast + level-up situation.
@@ -533,11 +563,13 @@ function CodexArena({related,onSelect,item,nameOf,onClose,onStep,canStep,feedbac
         try{
           const bursts=me.skills.bursts.splice(0);
           for(const burst of bursts)if(burst.kind==='slam')burst.vt=entry?.enemyMotion.stampAt(started);
+          const rouletteResolve=me.pendingRouletteResolve||undefined;
+          me.pendingRouletteResolve=null;
           const body={x:me.pos.x,y:me.pos.y,vx:me.speed.x*30,vy:me.speed.y*30,
             sw_angle:me.sw_angle,sw_r:me.sw_r,sw_w:me.sw_w,sw_h:me.sw_h,
             poses:me.swordPoses.splice(0),bursts,skillState:me.combatState,
-            hp:me.hp,lv:me.lv,shield:me.shieldUntil>performance.now()?me.shield||0:0,setup,spellCasts:pendingSpells.current.splice(0),session:LAB_SESSION};
-          const res=await fetch(`${API}/codex/${item.id}/step`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+            hp:me.hp,lv:me.lv,shield:me.shieldUntil>performance.now()?me.shield||0:0,setup,spellCasts:pendingSpells.current.splice(0),rouletteResolve,session:LAB_SESSION};
+          const res=await fetch(`${API}/codex/${apiId}/step`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
           if(!res.ok)throw new Error('step failed');
           const scene=await res.json(),at=performance.now();
           if(stop)return;
@@ -545,6 +577,18 @@ function CodexArena({related,onSelect,item,nameOf,onClose,onStep,canStep,feedbac
           (scene.attackHits||[]).forEach(showLabHit);
           const result={...(scene.attack||{}),hits:scene.attackHits||[]};
           applyBookResult(me,result,at);
+          if(me.skills&&Array.isArray(me.skills.rouletteQueue)&&me.skills.rouletteQueue.length){
+            const rq=me.skills.rouletteQueue.splice(0,me.skills.rouletteQueue.length);
+            for(const ev of rq){
+              if(ev.type==='doomSpin'){
+                startDoomRoulette(ev.data,at,spinId=>{me.pendingRouletteResolve=spinId;});
+              }else if(ev.type==='doomResult')onDoomRouletteResult(ev.data,at);
+              else if(ev.type==='blindSpin')startBlindRoulette(ev.data,at);
+              else if(ev.type==='blindResult')onBlindRouletteResult(ev.data,at);
+              else if(ev.type==='fateSpin')startFateFloorRoulette(ev.data,at);
+              else if(ev.type==='fateResult')onFateFloorResult(ev.data,me.pos,at);
+            }
+          }
           addKills(me,result.hits.filter(h=>h.killed).length,at);
           addBloodiedBladeKills(me,result.kills,at);
           chainRefund(me,result.hits.filter(h=>h.damage>0).length,at);
@@ -552,20 +596,20 @@ function CodexArena({related,onSelect,item,nameOf,onClose,onStep,canStep,feedbac
           // The Lab simulates incoming hits before processing this poll's attacks.
           const incoming=absorbLabDamage(me,scene.damageTaken||0,at);
           const shieldGain=(result.shieldGained||0)+(result.shieldAdd||0);
-          if(shieldGain>0||result.shield>0){me.shield=Math.min(me.hpmax*.6,Math.max(me.shield||0,result.shield||0)+shieldGain);me.shieldUntil=at+(result.shieldMs||5000);}
+          if(shieldGain>0||result.shield>0){me.shield=Math.min(me.hpmax*(result.shieldCap||.6),Math.max(me.shield||0,result.shield||0)+shieldGain);me.shieldUntil=at+(result.shieldMs||5000);}
           if(result.hits.some(h=>h.damage>0))me.skills.lastHitAt=at;
           if(me.reviveHealAt&&Date.now()>=me.reviveHealAt){
             me.reviveHealAt=0;
             const revHeal=Math.round(me.hpmax*rules.AUGMENT_VALS.immortal.heal*rules.modifiers(me.augments).healScale);
             me.hp=Math.min(rules.hpCap(me.hpmax,me.augments),me.hp+revHeal);
-            addEffect('heal',me.pos,`+${revHeal}`);
+            addEffect('heal',me.pos,'');
           }
           if(result.heal>0){
             const cap=rules.hpCap(me.hpmax,me.augments);
             const over=Math.max(0,me.hp+result.heal-cap);
             me.hp=Math.min(cap,me.hp+result.heal);
             const healFeedback=result.healFeedback??result.heal;
-            if(healFeedback>0)addEffect('heal',me.pos,`+${healFeedback}`);
+            if(healFeedback>0)addEffect('heal',me.pos,'');
             if(over>0&&rules.modifiers(me.augments).vampLord){
               const bonus=Math.round(over*rules.AUGMENT_VALS.vampLord.shieldShare);
               if(bonus>0){
@@ -629,7 +673,7 @@ function CodexArena({related,onSelect,item,nameOf,onClose,onStep,canStep,feedbac
   },[onClose,onStep,canStep]);
 
   const restart=()=>{
-    fetch(`${API}/codex/${item.id}/reset`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({setup,session:LAB_SESSION})}).catch(()=>{});
+    fetch(`${API}/codex/${apiId}/reset`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({setup,session:LAB_SESSION})}).catch(()=>{});
     setRun(r=>r+1);
   };
   const toggle=k=>e=>setOpts(o=>({...o,[k]:e.target.checked}));
@@ -679,6 +723,8 @@ function CodexArena({related,onSelect,item,nameOf,onClose,onStep,canStep,feedbac
         <span className={`lab-tier codex-${item.tier||item.section}`}>{item.group}</span>
       </div>
       <div className="lab-modal-controls">
+        {searchProps&&<LabSearch label={searchProps.label} placeholder={searchProps.placeholder}
+          value={searchProps.value} readOnly onClick={searchProps.onExit} onFocus={searchProps.onExit}/>}
         {devTools&&<label><input type="checkbox" checked={showExample} onChange={e=>onShowExample(e.target.checked)}/> 실제 예시</label>}
         {devTools&&effectiveShowExample&&<label><input type="checkbox" checked={focusFeedback} onChange={e=>changeFocusFeedback(e.target.checked)}/> 이동 시 피드백 창에 focus</label>}
         {devTools&&effectiveShowExample&&<label><input type="checkbox" checked={showBladeHitboxes} onChange={e=>setShowBladeHitboxes(e.target.checked)}/> 칼 판정</label>}
@@ -687,6 +733,7 @@ function CodexArena({related,onSelect,item,nameOf,onClose,onStep,canStep,feedbac
       </div>
     </header>
     {error&&<p className="lab-error codex-error" role="alert">{error}</p>}
+    {headerExtra}
     <div className={`lab-modal-body${effectiveShowExample?'':' codex-text-only'}`}>
       {canStep&&<>
         <button className="lab-edge-nav lab-edge-prev" onClick={()=>onStep(-1)} aria-label="이전 항목" data-tooltip="이전 항목">‹</button>
@@ -793,6 +840,8 @@ export default function CodexLab({section,devTools=FEEDBACK_ENABLED,names=NO_NAM
     try{localStorage.setItem(SORT_KEY,v);}catch{}
   },[]);
   const groupRefs=useRef({});
+  const searchRef=useRef(null);
+  const focusSearchRef=useRef(false);
   const [selected,setSelected]=useState(()=>new URLSearchParams(window.location.search).get('item'));
   const [synTip,setSynTip]=useState(null);
   const [error,setError]=useState(null);
@@ -898,6 +947,15 @@ export default function CodexLab({section,devTools=FEEDBACK_ENABLED,names=NO_NAM
     if(idx>=0)setSelected(list[(idx+delta+list.length)%list.length].id);
   },[ordered,items,selected]);
   const close=useCallback(()=>setSelected(null),[]);
+  const exitToSearch=useCallback(()=>{focusSearchRef.current=true;setSelected(null);},[]);
+  const searchPlaceholder=devTools?'이름·설명·피드백 검색':'이름·설명 검색';
+  const searchLabel=`${SECTION_NAMES[section]} 검색`;
+  useEffect(()=>{
+    if(!current&&focusSearchRef.current){
+      focusSearchRef.current=false;
+      searchRef.current?.focus();
+    }
+  },[current]);
 
   return <>
     <div className={`codex-layout${showGroupNav?' has-group-nav':''}`}>
@@ -917,7 +975,7 @@ export default function CodexLab({section,devTools=FEEDBACK_ENABLED,names=NO_NAM
             <span className="lab-hint">정렬</span>
             {SORTS.map(([k,l])=><button key={k} type="button" aria-pressed={sort===k} className={sort===k?'on':''} onClick={()=>changeSort(k)}>{l}</button>)}
           </div>}
-          <input className="lab-search" type="search" placeholder={devTools?'이름·설명·피드백 검색':'이름·설명 검색'} value={query} onChange={e=>setQuery(e.target.value)} aria-label={`${SECTION_NAMES[section]} 검색`}/>
+          <LabSearch inputRef={searchRef} label={searchLabel} placeholder={searchPlaceholder} value={query} onChange={e=>setQuery(e.target.value)}/>
           {devTools&&<>
             {isAugment&&<button type="button" className={`lab-ghost${synOpen?' on':''}`} aria-expanded={synOpen} onClick={()=>setSynOpen(o=>!o)}>+ 시너지 묶음</button>}
             <select className="lab-select" value={written} onChange={e=>setWritten(e.target.value)} aria-label="피드백 작성 여부">
@@ -948,6 +1006,7 @@ export default function CodexLab({section,devTools=FEEDBACK_ENABLED,names=NO_NAM
     {!current&&<SynergyHoverPopup synergy={synTip?.synergy} pos={synTip?.pos}/>}
     {current&&<CodexArena key={current.id} item={current} nameOf={nameOf} related={related} onSelect={setSelected} onSaveDescription={saveDescription} onSaveName={onSaveName} onClose={close} onStep={step} canStep={(ordered.length||items.length)>1}
       feedback={feedback[current.id]} onSave={saveFeedback} showExample={showExample} onShowExample={changeShowExample} devTools={devTools}
+      searchProps={{label:searchLabel,placeholder:searchPlaceholder,value:query,onExit:exitToSearch}}
       synergyProps={isAugment?{synergies:allSynergies,selectedIds:synergiesOfAugment(current.id),onToggle:toggleAugmentSynergy,onCreate:createCustomSynergy}:null}/>}
   </>;
 }

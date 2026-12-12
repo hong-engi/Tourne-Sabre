@@ -266,6 +266,28 @@
 .augment-hud-count { position:absolute; right:-2px; bottom:-2px; padding:0 2px; color:#fff; background:#17262d; font:9px/12px var(--font-pixel-sm); text-shadow:1px 1px #000; }
 .touch-ui .augment-hud { position:absolute; z-index:6; top:calc(64px + env(safe-area-inset-top)); left:calc(12px + env(safe-area-inset-left)); width:min(240px,46vw); margin:0; }
 
+/* Top-center LoL-style buff bar for real-time augments & synergy bonuses */
+.augment-buff-bar { position:absolute; top:calc(10px + env(safe-area-inset-top)); left:50%; transform:translateX(-50%); z-index:6; display:flex; flex-wrap:wrap; justify-content:center; gap:4px; max-width:min(560px,calc(100vw - 420px)); pointer-events:none; }
+.buff-slot { position:relative; display:grid; place-items:center; width:30px; height:30px; flex:none; pointer-events:auto; background:#0b161ce6; box-shadow:inset 0 0 0 1px #4f6973cc, 0 1px 4px #00000088; }
+.buff-slot:focus-visible { outline:none; box-shadow:inset 0 0 0 2px #93c5fd, 0 1px 4px #000000aa; }
+.buff-slot.buff-active { box-shadow:inset 0 0 0 2px #4ade80, 0 0 6px #4ade8055, 0 1px 4px #00000088; }
+.buff-slot.buff-cooldown { box-shadow:inset 0 0 0 1px #364952cc, 0 1px 4px #00000088; }
+.buff-slot.buff-cooldown .buff-icon, .buff-slot.buff-cooldown .buff-glyph { filter:brightness(.45) saturate(.5); }
+.buff-icon { width:24px; height:24px; image-rendering:pixelated; pointer-events:none; }
+.buff-glyph { font:700 14px/1 var(--font-pixel,monospace); color:var(--buff-accent,#cfe6f0); text-shadow:1px 1px 0 #000; pointer-events:none; }
+.buff-sweep { position:absolute; inset:1px; pointer-events:none; background:conic-gradient(from 0deg,#00000099 var(--sweep,0deg),transparent var(--sweep,0deg)); }
+.buff-sweep.buff-sweep-active { inset:2px; background:conic-gradient(from 0deg,#00000077 var(--sweep,0deg),transparent var(--sweep,0deg)); }
+.buff-timer { position:absolute; inset:0; display:grid; place-items:center; pointer-events:none; color:#f8fafc; font:700 11px/1 var(--font-pixel,monospace); text-shadow:1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000; }
+.buff-timer.buff-timer-active { color:#bbf7d0; }
+.buff-badge { position:absolute; right:1px; bottom:0; padding:0 2px; pointer-events:none; color:#fff; background:#0b161ce6; font:700 9px/11px var(--font-pixel-sm,monospace); text-shadow:1px 1px 0 #000; }
+.buff-tooltip { position:absolute; top:calc(100% + 6px); left:50%; transform:translateX(-50%); z-index:40; display:none; min-width:170px; max-width:240px; padding:7px 9px; background:#0c181ff5; border:1px solid #4f707d; box-shadow:0 6px 16px #000000aa; color:#e2ede8; font-size:11px; line-height:1.45; text-align:left; pointer-events:none; }
+.buff-slot:hover .buff-tooltip, .buff-slot:focus-visible .buff-tooltip { display:block; }
+.buff-tooltip-title { font-weight:700; color:#f8fafc; margin-bottom:2px; }
+.buff-tooltip-status { color:#86efac; font-weight:700; margin-bottom:3px; }
+.buff-tooltip-desc { color:#a7bdb2; }
+@media(max-width:760px) { .augment-buff-bar { max-width:min(360px,calc(100vw - 260px)); } }
+.touch-ui .augment-buff-bar { top:calc(112px + env(safe-area-inset-top)); left:calc(12px + env(safe-area-inset-left)); transform:none; justify-content:flex-start; max-width:min(240px,46vw); }
+
 /* Active synergy progress bar */
 .synergy-bar { margin:0 0 16px; }
 .synergy-bar-row { display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; }
@@ -366,10 +388,8 @@
 .augment-skill-frame-master-next::after { left:calc(100% - 2px); transform:scaleX(-1); }
 @media (prefers-reduced-motion:no-preference) {
   .augment-skill-frame.augment-skill-frame-master-next { animation:skill-frame-master-next 1s steps(2,end) infinite; }
-  .skill-stars-master-next .skill-master-star { animation:skill-master-star-next 1s steps(2,end) infinite; }
 }
 @keyframes skill-frame-master-next { 50% { box-shadow:0 0 0 2px var(--tier-color), inset 0 0 0 2px #ffffff14; } }
-@keyframes skill-master-star-next { 50% { opacity:.55; } }
 
 /* The button stays outside the card's selection target while sitting inside its frame. */
 .augment-choice .augment-reroll { align-self:start; justify-self:end; display:grid; place-items:center; width:44px; height:44px;

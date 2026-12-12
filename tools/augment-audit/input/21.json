@@ -80,9 +80,9 @@
    "intervalMs": 20000,
    "durationMs": 8000,
    "size": 2,
-   "damage": 1.75
+   "damage": 1.6
   },
-  "text": "20초마다 [text 8초 동안 보스처럼 거대해져] 몸과 검의 길이·굵기가 2배가 되고 [text 주는 피해가] [damage 1.75배]로 늘어납니다."
+  "text": "20초마다 [text 8초 동안 보스처럼 거대해져] 몸과 검의 길이·굵기가 2배가 되고 [text 주는 피해가] [damage 1.6배]로 늘어납니다."
  },
  {
   "id": "ringMiniGame",

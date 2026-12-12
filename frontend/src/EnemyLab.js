@@ -14,6 +14,7 @@ import CodexLab, {commitThen, DescriptionEditor, isComposingKey} from './CodexLa
 import AugmentIdeas from './AugmentIdeas';
 import IconLab from './IconLab';
 import PlayerLab from './PlayerLab';
+import SynergyLab from './SynergyLab';
 import {groupEnemies, themeOf, themeTitle} from './enemyThemes';
 import {API_ORIGIN} from './apiConfig';
 import {FEEDBACK_ENABLED} from './buildFlags';
@@ -55,7 +56,7 @@ function VariantEffects({types,reduced}){
   </section>;
 }
 
-export const SECTIONS=[['enemy','몬스터'],['player','플레이어'],['skill','스킬'],['spell','주문'],['augment','증강'],['augmentIdea','증강 아이디어'],['icon','아이콘']];
+export const SECTIONS=[['enemy','몬스터'],['player','플레이어'],['skill','스킬'],['spell','주문'],['augment','증강'],['synergy','시너지'],['augmentIdea','증강 아이디어'],['icon','아이콘']];
 const PUBLIC_SECTIONS=SECTIONS.filter(([k])=>k!=='augmentIdea'&&k!=='icon');
 export const sectionFromUrl=(search,devTools=FEEDBACK_ENABLED)=>{
   const t=new URLSearchParams(search).get('tab');
@@ -243,6 +244,7 @@ export default function EnemyLab({devTools=FEEDBACK_ENABLED}={}){
   const [attack,setAttack]=useState(false);
   const [still,setStill]=useState(false);
   const [variant,setVariant]=useState(()=>new URLSearchParams(window.location.search).get('variant')||'');
+  const [floorPreview,setFloorPreview]=useState('auto');
   const [cameraMode,setCameraMode]=useState('player');
   const [reduced,setReduced]=useState(()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||false);
   const [showBladeHitboxes,setShowBladeHitboxes]=useState(()=>new URLSearchParams(window.location.search).get('hitboxes')==='1');
@@ -253,6 +255,8 @@ export default function EnemyLab({devTools=FEEDBACK_ENABLED}={}){
   const [showAll,setShowAll]=useState(false);
   const [byTheme,setByTheme]=useState(()=>{try{return localStorage.getItem('enemyLabSort')!=='list';}catch{return true;}});
   const groupRefs=useRef({});
+  const searchRef=useRef(null);
+  const focusSearchRef=useRef(false);
   const scenes=useRef({});
   const meRef=useRef(null);
   const keysRef=useRef({});
@@ -478,6 +482,13 @@ export default function EnemyLab({devTools=FEEDBACK_ENABLED}={}){
     setSelected(shown[(currentIdx+delta+shown.length)%shown.length].type);
   };
 
+  const exitToSearch=useCallback(()=>{focusSearchRef.current=true;setSelected(null);},[]);
+  useEffect(()=>{
+    if(!current&&focusSearchRef.current){
+      focusSearchRef.current=false;
+      searchRef.current?.focus();
+    }
+  },[current]);
   const showGroupNav=byTheme&&!current&&filter!=='variant'&&groups.length>1;
   return <div className="lab">
     <header className="lab-header">
@@ -493,14 +504,14 @@ export default function EnemyLab({devTools=FEEDBACK_ENABLED}={}){
     </header>
     {devTools&&section!=='icon'&&<IdeaMemo tab={section==='augmentIdea'?'augment':section}/>}
     <div className="lab-main">
-    {devTools&&section==='augmentIdea'?<AugmentIdeas/>:devTools&&section==='icon'?<IconLab/>:section==='player'?<PlayerLab devTools={devTools}/>:section!=='enemy'?<CodexLab key={section} section={section} devTools={devTools} names={names} onSaveName={saveName}/>:<>
+    {devTools&&section==='augmentIdea'?<AugmentIdeas/>:devTools&&section==='icon'?<IconLab/>:section==='player'?<PlayerLab devTools={devTools}/>:section==='synergy'?<SynergyLab devTools={devTools}/>:section!=='enemy'?<CodexLab key={section} section={section} devTools={devTools} names={names} onSaveName={saveName}/>:<>
     <div className={`codex-layout${showGroupNav?' has-group-nav':''}`}>
     {showGroupNav&&<nav className="lab-tabs codex-jump" aria-label="컨셉 바로가기">
       {groups.map(g=><button key={g.key} type="button" onClick={()=>groupRefs.current[g.key]?.scrollIntoView({block:'center'})}><span>{g.title}</span><em>{g.items.length}</em></button>)}
     </nav>}
     <div className="codex-content">
     <div className="lab-toolbar">
-      <LabSearch label="적 검색" placeholder={devTools?'이름·설명·메모 검색':'이름·설명 검색'} value={query} onChange={e=>setQuery(e.target.value)}/>
+      <LabSearch inputRef={searchRef} label="적 검색" placeholder={devTools?'이름·설명·메모 검색':'이름·설명 검색'} value={query} onChange={e=>setQuery(e.target.value)}/>
       <div className="lab-tabs" role="tablist" aria-label="몬스터 등급">
         {tiers.map(([k,l])=><button key={k} role="tab" aria-selected={filter===k} className={filter===k?'on':''} onClick={()=>setFilter(k)}>{l}<em>{counts[k]||0}</em></button>)}
       </div>
@@ -568,6 +579,8 @@ export default function EnemyLab({devTools=FEEDBACK_ENABLED}={}){
           </>}
         </div>
         <div className="lab-modal-controls">
+          <LabSearch label="적 검색" placeholder={devTools?'이름·설명·메모 검색':'이름·설명 검색'}
+            value={query} readOnly onClick={exitToSearch} onFocus={exitToSearch}/>
           {devTools&&<>
             <LabToggle icon="controller" label="직접 조작" checked={playable} onChange={e=>setPlayable(e.target.checked)}/>
             <label><input type="checkbox" checked={showBladeHitboxes} onChange={e=>setShowBladeHitboxes(e.target.checked)}/> 칼 판정</label>
@@ -579,6 +592,15 @@ export default function EnemyLab({devTools=FEEDBACK_ENABLED}={}){
               <LabToggle icon="pause" label="더미 정지" checked={still} onChange={e=>setStill(e.target.checked)}/>
             </>}
           </>}
+          <select value={floorPreview} aria-label="바닥 발판" onChange={e=>setFloorPreview(e.target.value)}>
+            <option value="auto">바닥: 기본</option>
+            {['swordsaint','forge','rootcrown','gatekeeper','maestro','stormray','crab','centipede'].map(b=>(
+              <optgroup key={b} label={nameOf(b)}>
+                <option value={`field:${b}`}>필드 · {nameOf(b)}</option>
+                <option value={`arena:${b}`}>보스방 · {nameOf(b)}</option>
+              </optgroup>
+            ))}
+          </select>
           <select value={variant} aria-label="변칙 개체" onChange={e=>setVariant(e.target.value)}>
             {LAB_VARIANTS.map(([v,l])=><option key={v} value={v}>{l}</option>)}
           </select>
@@ -589,7 +611,7 @@ export default function EnemyLab({devTools=FEEDBACK_ENABLED}={}){
       <div className="lab-modal-body">
         {(filter==='variant'||shown.length>1)&&<LabNavigation onStep={stepSelected} previous={filter==='variant'?'이전 변칙':'이전 적'} next={filter==='variant'?'다음 변칙':'다음 적'}/>}
         <LabStage type={current.type} tier={current.tier} scenes={scenes} reduced={effectiveReduced} cameraMode={effectiveCamera}
-          showBladeHitboxes={devTools&&showBladeHitboxes}
+          showBladeHitboxes={devTools&&showBladeHitboxes} floorPreview={floorPreview}
           playable={effectivePlayable} meRef={meRef} keysRef={keysRef} label={`${nameOf(current.type)} 실시간 전투`} hint={devTools?null:undefined}>
           {devTools&&<div className="codex-stage-panels">
             <LabFold id="enemy-stats" title="능력치 · 피격 통계">

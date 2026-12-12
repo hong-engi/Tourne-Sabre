@@ -352,9 +352,9 @@ test('a guarded valve knight only takes sword damage from the open side',()=>{
   assert.ok(onDamage(a,knight,10,{nx:-1,ny:0},1000)>0);
 });
 
-test('clockhand swings 60/90/120 alternating fans while turning head and attack, then throws a growing boomerang that leaves two arc scars before returning',()=>{
+test('clockhand swings 60/90/120 alternating fans while turning head and attack, then throws a growing boomerang before returning',()=>{
   const a=quiet(),p=player(),e=a.spawn(p,'clockhand',1000,{x:150,y:0}),seen=new Map();
-  let maxScale=1,sawShot=false,sawScar=false,returned=false;
+  let maxScale=1,minReturnScale=Infinity,sawShot=false,returned=false;
   const dg=(x,y)=>Math.atan2(Math.sin(x-y),Math.cos(x-y))*180/Math.PI;
   for (let now=1050;now<=9000;now+=25) {
     a.step([p],now);
@@ -363,17 +363,13 @@ test('clockhand swings 60/90/120 alternating fans while turning head and attack,
         if (!seen.has(h.id)) seen.set(h.id,{angle:h.angle,faces:[],spread:h.spread,length:h.length,sweepReverse:!!h.sweepReverse,warn:h.armAt-now});
         if (now>=h.armAt&&now<=h.until) seen.get(h.id).faces.push(e.facing);
       }
-      if (h.sourceId===e.id&&h.art==='clockScar') {
-        assert.ok(sawShot,'swings leave no scar');
-        assert.equal(h.kind,'ring');
-        assert.equal(h.gapCount,2);
-        sawScar=true;
-      }
+      assert.notEqual(h.art,'clockScar');
     }
     const shot=a.projectiles.find(s=>s.kind==='clockhand'&&s.sourceId===e.id);
     if (shot) {
       sawShot=true;
       maxScale=Math.max(maxScale,shot.sizeScale||1);
+      if (shot.returning) minReturnScale=Math.min(minReturnScale,shot.sizeScale||1);
     } else if (sawShot&&!e.unarmed) {
       returned=true;
       break;
@@ -391,20 +387,16 @@ test('clockhand swings 60/90/120 alternating fans while turning head and attack,
   assert.ok(turned[0]>10&&turned[1]<-10&&turned[2]>10,'head turns with each swing');
   assert.ok(sawShot,'throws hour hand after 3 swings');
   assert.ok(maxScale>1.15,'boomerang grows as it flies out');
-  assert.ok(sawScar,'leaves a scar before returning');
+  assert.ok(minReturnScale<.55,'boomerang shrinks small enough to be caught on return');
   assert.ok(returned,'boomerang returns to clockhand');
 });
 
-test('killing the clockhand while its thrown hand carves leaves the scar unfinished',()=>{
+test('killing the clockhand drops its thrown hand',()=>{
   const a=quiet(),p=player(),e=a.spawn(p,'clockhand',1000,{x:150,y:0});
-  let now=1050,mark;
-  for (;now<=9000&&!mark;now+=25) {a.step([p],now);mark=a.hazards.find(h=>h.sourceId===e.id&&h.art==='clockScar');}
-  assert.ok(mark,'starts carving');
-  const gap=mark.gapSize;
-  assert.ok(gap>72*Math.PI/180+.1,'arcs are not complete yet');
+  let now=1050,shot;
+  for (;now<=9000&&!shot;now+=25) {a.step([p],now);shot=a.projectiles.find(s=>s.kind==='clockhand'&&s.sourceId===e.id);}
+  assert.ok(shot,'throws hand');
   e.hp=0;
   for (const end=now+400;now<end;now+=25) a.step([p],now);
-  assert.ok(a.hazards.includes(mark),'the cut part stays');
-  assert.equal(mark.gapSize,gap);
   assert.ok(!a.projectiles.some(s=>s.kind==='clockhand'&&s.until>now),'the thrown hand is gone');
 });

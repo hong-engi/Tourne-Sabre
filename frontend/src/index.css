@@ -50,4 +50,7 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 .desc-stat-range { --stat-color: #8fd0ff; color: var(--stat-color); }
 .desc-text-bold { color: #ffffff; font-weight: 700; }
 .desc-effect { color: #f1f4dd; cursor: pointer; font-weight: 700; text-decoration: underline dotted; text-underline-offset: 0.22em; white-space: nowrap; }
-.desc-effect:focus-visible, :is(.augment-card,.codex-card):has(> .desc-card-action:focus-visible) { outline: 2px solid #c4eca6; outline-offset: 2px; }
+.desc-effect-icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; vertical-align: middle; margin: 0 2px; border-radius: 5px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 224, 130, 0.35); cursor: pointer; text-decoration: none; }
+.desc-effect-icon-btn:hover, .desc-effect-icon-btn:focus-visible { background: rgba(255, 224, 130, 0.18); border-color: rgba(255, 224, 130, 0.8); }
+.desc-effect-sprite { display: block; width: 24px; height: 24px; background-repeat: no-repeat; background-size: 400% 100%; image-rendering: pixelated; pointer-events: none; }
+.desc-effect:focus-visible, .desc-effect-icon-btn:focus-visible, :is(.augment-card,.codex-card):has(> .desc-card-action:focus-visible) { outline: 2px solid #c4eca6; outline-offset: 2px; }

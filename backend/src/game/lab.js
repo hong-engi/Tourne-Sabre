@@ -26,7 +26,7 @@ function cleanSetup(setup={}) {
     loadout:rules.validSkills(setup.loadout),spells:rules.validSpells(setup.spells),
     augments:(Array.isArray(setup.augments)?setup.augments:[]).filter(id=>augIds.has(id)).slice(0,12),
     lv:Math.round(num(setup.lv,1,30,10)),hpmax:Math.round(num(setup.hpmax,30,400,150)),
-    pack:Math.round(num(setup.pack,1,8,4)),enemyHp:num(setup.enemyHp,.05,1,1),
+    pack:Math.round(num(setup.pack,0,8,4)),enemyHp:num(setup.enemyHp,.05,1,1),
     boss:!!setup.boss,lowBoss:!!setup.lowBoss,far:!!setup.far,frozen:!!setup.frozen,shooters:!!setup.shooters,variants:!!setup.variants,
   };
 }
@@ -44,6 +44,7 @@ class EnemyLab {
   reset(type,now=Date.now(),session='',variant='') {
     if (!TYPES[type]) throw new Error(`unknown enemy type ${type}`);
     const arena=new EnemyArena(this.random);
+    arena.lab=true;
     arena.noCooldown=true;
     // Only the chosen enemy: no random spawns, no elite/boss encounters.
     arena.nextSpawn=Infinity;arena.startedAt=now;arena.lastTime=now;
@@ -138,9 +139,10 @@ class EnemyLab {
   // carries the chosen kit and augments, against a respawning pack set up so
   // the effect's trigger (kills, low health, getting hit, a boss…) happens.
   codexReset(id,setup={},now=Date.now(),session='') {
-    if (id!=='__player__'&&!codexIds().has(id)) throw new Error(`unknown codex id ${id}`);
+    if (id!=='__player__'&&!id.startsWith('syn_')&&!codexIds().has(id)) throw new Error(`unknown codex id ${id}`);
     const clean=cleanSetup(setup);
     const arena=new EnemyArena(this.random);
+    arena.lab=true;
     arena.noCooldown=true;
     arena.nextSpawn=Infinity;arena.startedAt=now;arena.lastTime=now;
     for (let l=1;l<=200;l++) arena.encounters.add(l);
@@ -155,6 +157,9 @@ class EnemyLab {
     const key=`codex:${id}`;
     let sim=this.sims.get(simKey(key,input.session));
     if (!sim||(input.setup&&JSON.stringify(cleanSetup(input.setup))!==sim.setupKey)) sim=this.codexReset(id,input.setup||{},now,input.session);
+    if (input.rouletteResolve && typeof sim.arena.resolveDoomRoulette === 'function') {
+      sim.arena.resolveDoomRoulette(sim.dummy, input.rouletteResolve, now);
+    }
     return this.play(sim,now,input);
   }
   spawnPack(sim,now,only=null) {
@@ -729,20 +734,18 @@ const ICON_BADGES_FILE=process.env.ICON_BADGES_FILE||path.join(__dirname,'../../
 function readIconBadges(file=ICON_BADGES_FILE) {
   try {return JSON.parse(fs.readFileSync(file,'utf8'));} catch (err) {if (err.code==='ENOENT') return {}; throw err;}
 }
-function writeIconBadge(id,{base=null,layers=[],cut='',color=''}={},file=ICON_BADGES_FILE) {
+function writeIconBadge(id,{layers=[],color=''}={},file=ICON_BADGES_FILE) {
   if (!/^[A-Za-z][A-Za-z0-9_]*$/.test(String(id))) throw new Error('invalid icon id');
-  if (base!=null&&!/^[A-Za-z][A-Za-z0-9_]*$/.test(String(base))) throw new Error('invalid base icon');
   if (!Array.isArray(layers)) throw new Error('layers must be an array');
   const clean=layers.filter(l=>l&&l.d).map(l=>{
     if (!/^#[0-9a-fA-F]{6}$/.test(String(l.fill))) throw new Error('invalid fill');
     if (!/^(M-?\d+ -?\d+h\d+v\d+H-?\d+z)+$/.test(String(l.d))) throw new Error('invalid path');
     return {fill:String(l.fill).toLowerCase(),d:String(l.d)};
   });
-  if (cut&&!/^(M-?\d+ -?\d+h\d+v\d+H-?\d+z)+$/.test(String(cut))) throw new Error('invalid cut path');
   if (color&&!/^#[0-9a-fA-F]{6}$/.test(String(color))) throw new Error('invalid color');
   const all=readIconBadges(file);
-  if (!clean.length&&!base&&!cut&&!color) delete all[id];
-  else all[id]={...(base?{base:String(base)}:{}),...(cut?{cut:String(cut)}:{}),...(color?{color:String(color).toLowerCase()}:{}),layers:clean};
+  if (!clean.length&&!color) delete all[id];
+  else all[id]={...(color?{color:String(color).toLowerCase()}:{}),layers:clean};
   fs.writeFileSync(file,JSON.stringify(all,null,2)+'\n');
   return all;
 }

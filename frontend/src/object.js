@@ -138,7 +138,7 @@ class Player{
     trytohit(enemy){
         if(enemy.id === this.id||this.combatState?.mainHidden)return false;
         const includeHandle=(this.augments||[]).some(id=>id==='handleStrike'||id==='dualTip');
-        const type=mainWeaponType(this.combatState?.rps,this.combatState?.glassCrack!=null);
+        const type=mainWeaponType(this.combatState?.rps,this.combatState?.glassCrack!=null,!!this.combatState?.discoBall);
         const weapon=preparePlayerWeapon(this,this.pos,this.r,type,includeHandle);
         return playerWeaponTouches(weapon,{x:enemy.pos.x,y:enemy.pos.y,r:enemy.r});
     }

@@ -51,16 +51,17 @@
  },
  {
   "id": "rethrust",
-  "name": "되찌르기",
+  "name": "이기어검",
   "tier": "transcendent",
   "requires": "thrust",
   "vals": {
-   "maxExtra": 2,
-   "delayMs": 400,
-   "power": 0.6,
-   "width": 44
+   "maxExtra": 4,
+   "delayMs": 250,
+   "power": 1.5,
+   "width": 44,
+   "cooldownCut": 0.2
   },
-  "text": "'찌르기'가 적에게 적중하면 [text 0.4초 뒤 같은 방향으로 60% 위력의 찌르기가 한 번 더 나갑니다](연속 최대 2회 추가)."
+  "text": "'찌르기'가 적에게 적중하면 [text 그 적에서 가장 가까운 다른 적에게 사거리 제한 없이] [damage 1.5배] 유도 찌르기가 연쇄 발동합니다(최대 4회).\n[cd -20%]"
  },
  {
   "id": "thousandSpears",
@@ -68,12 +69,13 @@
   "tier": "transcendent",
   "requires": "thrust",
   "vals": {
-   "count": 5,
-   "spreadDeg": 16,
+   "count": 18,
+   "spreadDeg": 7,
+   "widthScale": 0.33,
    "rangeScale": 1.6,
-   "damageScale": 1.5
+   "damageScale": 2
   },
-  "text": "'찌르기'가 [text 5갈래로 나가 사거리가 1.6배로 늘고] [damage 1.5배] 피해를 줍니다. 적마다 한 번 맞으며, 가운데 갈래는 기절시킵니다."
+  "text": "'찌르기'가 [text 1/3 크기의 18갈래로 나가 사거리가 1.6배로 늘고] [damage 2배] 피해를 주며 기절시킵니다."
  },
  {
   "id": "windPath",

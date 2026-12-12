@@ -3,6 +3,7 @@ import SkillIcon from './SkillIcon';
 import SkillTooltip from './SkillTooltip';
 import ChargePips from './ChargePips';
 import {skillMastered} from './SkillStars';
+import {SkillLockBadge} from './SkillBar';
 const rules=require('./gameRules');
 const abilityDescription=id=>{
   const spec=[...rules.SKILLS,...rules.SPELLS].find(item=>item.id===id)||rules.specFor(id,[]);
@@ -308,6 +309,7 @@ export default function TouchControls({skills, augments, autoCast, onActivate, o
     const active = skill && skill.active;
     const charged = Boolean(skill && skill.charges !== undefined);
     const locked = Boolean(skill && skill.locked);
+    const disarmed = Boolean(skill && skill.disarmed);
     const state = paused || locked ? 'paused' : active ? 'active' : remaining > 0 ? 'cooldown' : 'ready';
     const cooldown = skill ? skill.cooldown : spec.cooldown;
     const activeRemaining = skill ? skill.activeRemaining : 0;
@@ -327,12 +329,12 @@ export default function TouchControls({skills, augments, autoCast, onActivate, o
       <button
         key={spec.code}
         type="button"
-        className={`touch-skill-btn skill-${state}${charging ? ' skill-charging' : ''}${spec.spell ? ' skill-spell' : ' skill-main'}${isAuto ? ' touch-skill-autocast' : ''}`}
-        data-state={state}
+        className={`touch-skill-btn skill-${state}${disarmed ? ' skill-disarmed' : ''}${charging ? ' skill-charging' : ''}${spec.spell ? ' skill-spell' : ' skill-main'}${isAuto ? ' touch-skill-autocast' : ''}${skillMastered(rules.skillUpgrades(augments, spec.id)) ? ' skill-mastered' : ''}`}
+        data-state={disarmed ? 'locked' : state}
         data-charging={charging ? 'true' : 'false'}
         data-autocast={isAuto ? 'true' : 'false'}
         disabled={blocked}
-        aria-label={isAuto ? `${spec.name} (자동 시전)` : `${spec.key || ''} ${spec.name}`.trim()}
+        aria-label={disarmed ? `${spec.name} (무장 해제 잠김)` : isAuto ? `${spec.name} (자동 시전)` : `${spec.key || ''} ${spec.name}`.trim()}
         aria-describedby={tooltipId}
         onPointerDown={event => castByPointer(event, spec.code, blocked)}
         onClick={() => castByClick(spec.code, blocked)}
@@ -349,8 +351,9 @@ export default function TouchControls({skills, augments, autoCast, onActivate, o
         )}
         <span className="touch-skill-visual" aria-hidden="true">
           <SkillIcon id={spec.icon || spec.id} code={spec.code} />
-          {state === 'cooldown' && <span className="touch-skill-count">{timer}</span>}
-          {state === 'active' && <span className="touch-skill-active-time">{timer}</span>}
+          {disarmed && <SkillLockBadge />}
+          {!disarmed && state === 'cooldown' && <span className="touch-skill-count">{timer}</span>}
+          {!disarmed && state === 'active' && <span className="touch-skill-active-time">{timer}</span>}
         </span>
         <span className="touch-skill-name">{spec.name}</span>
         <SkillTooltip id={tooltipId} className="touch-skill-tooltip" description={description} cooldown={cooldown} />

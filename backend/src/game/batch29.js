@@ -234,27 +234,47 @@ exports.install = function(EnemyArena) {
       });
 
       if (own.casinoRoyale) {
+        const v = V.casinoRoyale;
         if (sk.casino && sk.casino.rule === 'bust' && !sk.casino.settled && now >= sk.casino.until) {
           sk.casino.settled = true;
-          if (!sk.casino.hit) {
-            const v = V.casinoRoyale;
-            this.boom(id, 'casinoRoyale', { x: p.x, y: p.y }, v.bustSurviveRadius, v.bustSurvivePower, now, {look:'casinoBustBlast', tag: 'goldJackpot' });
-            sk.pendingHeal = (sk.pendingHeal || 0) + Math.round((p.hpmax || 100) * v.bustSurviveHeal * mod.healScale);
-            sk.flags.casinoSurvive = 1;
+          this.boom(id, 'casinoRoyale', { x: p.x, y: p.y }, v.bustSurviveRadius, v.bustSurvivePower, now, { look: 'casinoBustBlast', tag: 'goldJackpot' });
+          sk.pendingHeal = (sk.pendingHeal || 0) + Math.round((p.hpmax || 100) * v.bustSurviveHeal * mod.healScale);
+          sk.flags.casinoSurvive = 1;
+        }
+        if (sk.casino && sk.casino.rule === 'blackjack' && sk.casino.until > now) {
+          let boss = null, bestD = Infinity;
+          for (const e of this.enemies) {
+            if (!(e.hp > 0) || e.tier !== 'boss') continue;
+            const d = Math.hypot(e.x - p.x, e.y - p.y);
+            if (d < bestD) { bestD = d; boss = e; }
+          }
+          if (boss && this.icd(sk, 'casinoBossCard', v.bossCardIntervalMs, now)) {
+            const dist = bestD || 1;
+            const ctx = { player: p, id, state: this.combatState(id, p.lv || 1), sk, mod, now, dx: (boss.x - p.x) / dist, dy: (boss.y - p.y) / dist };
+            this.addZone(ctx, 'casinoRoyale', {
+              look: 'casinoBlackjackCard', shape: 'circle', at: 'self', r: 22,
+              flight: { range: v.bossCardRange, speed: v.bossCardSpeed, contactRadius: 28, pursuit: boss },
+              power: v.bossCardPower, once: true, tag: 'casinoBlackjackCard'
+            }, { aug: true });
           }
         }
-        timed('casinoRoyale', V.casinoRoyale.intervalMs, () => {
-          const v = V.casinoRoyale;
-          const rulesList = ['gold', 'allIn', 'blackjack', 'bust'];
-          let rule = rulesList[Math.floor(this.random() * rulesList.length)];
-          if (rule === 'bust' && this.random() < (mod.luck || 0)) {
-            const good = ['gold', 'allIn', 'blackjack'];
-            rule = good[Math.floor(this.random() * good.length)];
+        timed('casinoRoyale', v.intervalMs, () => {
+          const rulesList = ['gold', 'allIn', 'blackjack', 'bust', 'jackpot777'];
+          let rule;
+          if (this.random() < this.luckChance(mod, v.jackpotChance)) {
+            rule = 'jackpot777';
+          } else {
+            const base = ['gold', 'allIn', 'blackjack', 'bust'];
+            rule = base[Math.floor(this.random() * base.length)];
+            if (rule === 'bust' && this.random() < (mod.luck || 0)) {
+              const good = ['gold', 'allIn', 'blackjack'];
+              rule = good[Math.floor(this.random() * good.length)];
+            }
           }
-          sk.casino = { rule, until: now + v.durationMs, hit: false, settled: false };
+          sk.casino = { rule, until: now + v.durationMs, settled: false };
           sk.flags.casinoRoyale = { rule, ms: v.durationMs };
           const variant = rulesList.indexOf(rule);
-          this.addRenderZone('casinoRoyale','casinoRoyaleRule',p,now,950,{owner:id,look:'casinoRoyaleRule',follow:true,r:22,variant});
+          this.addRenderZone('casinoRoyale', 'casinoRoyaleRule', p, now, 2400, { owner: id, look: 'casinoRoyaleRule', follow: true, r: 28, variant });
         });
       }
     },
@@ -281,7 +301,6 @@ exports.install = function(EnemyArena) {
       }
       if (own.casinoRoyale && sk.casino && sk.casino.until > now) {
         if (sk.casino.rule === 'allIn') mult *= V.casinoRoyale.allInTaken;
-        if (sk.casino.rule === 'bust' && amount > 0) sk.casino.hit = true;
       }
       if (own.risingFervor && amount > 0 && (sk.fervorStacks || 0) > 0) {
         sk.fervorStacks = Math.floor(sk.fervorStacks * (1 - V.risingFervor.hitLossRatio));
@@ -316,19 +335,17 @@ exports.install = function(EnemyArena) {
       }
       if (own.casinoRoyale && sk.casino && sk.casino.until > now) {
         const v = V.casinoRoyale;
-        if (sk.casino.rule === 'gold') {
+        if (sk.casino.rule === 'gold' || sk.casino.rule === 'jackpot777') {
           if (!info.flags?.crit) amount = Math.round(amount * this.critMultiplier(e, this.combatState(credit, attacker.lv || 1), mod, (mod.critChance || 0) + (mod.allCritChance || 0), now));
           info = { ...info, critRolled: true, flags: { ...info.flags, crit: true } };
           if (now >= (e.casinoGoldAt || 0)) {
             e.casinoGoldAt = now + v.goldEnemyIcdMs;
-            this.reward(credit).drops.push({ id: `cg-${++this.sequence}`, x: e.x, y: e.y, xp: v.goldCrystalXp });
+            this.dropOrb(e.x, e.y, v.goldCrystalXp);
           }
         } else if (sk.casino.rule === 'blackjack') {
           if (e.tier !== 'boss' && e.hp <= e.hpmax * v.execHpBelow) {
             amount = Math.max(amount, e.hp);
             info = { ...info, flags: { ...info.flags, execute: true } };
-          } else if (e.tier === 'boss' && this.icd(sk, 'casinoBossExec', v.execBossIcdMs, now)) {
-            amount = Math.round(amount * v.execBossDamage);
           }
         }
       }

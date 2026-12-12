@@ -570,7 +570,7 @@ const methods=({QWER,SPELL_IDS,H,near,wardOn})=>({
       if (sk.hot.skill==='heal'&&own.healBeamSmite) {
         const v=V.healBeamSmite,targets=this.enemies.filter(e=>!(e.spawnUntil>now)&&!(e.invulnUntil>now)&&e.hp>0&&Math.hypot(e.x-player.x,e.y-player.y)<=v.range+e.r).sort((a,b)=>Math.hypot(a.x-player.x,a.y-player.y)-Math.hypot(b.x-player.x,b.y-player.y)).slice(0,v.targets);
         const dmg=Math.max(1,Math.round(this.skillBase(player,mod,sk,now)*v.power));
-        for (const e of targets) {this.damageEnemy(e,dmg,id,{flags:{aug:'healBeamSmite',smite:true}},now);e.stunUntil=Math.max(e.stunUntil||0,now+v.stunMs);}
+        for (const e of targets) {this.damageEnemy(e,dmg,id,{flags:{aug:'healBeamSmite',smite:true,r:e.r}},now);e.stunUntil=Math.max(e.stunUntil||0,now+v.stunMs);}
       }
       if (sk.hot.skill==='heal') {hotTicked=true;this.batch35HealTick(ctx);}
     }
@@ -580,6 +580,7 @@ const methods=({QWER,SPELL_IDS,H,near,wardOn})=>({
       const back=(r.max?Math.min(r.taken*r.share,r.max*h):r.taken*r.share)*mod.healScale;heal+=Math.round(back);
     }
     if (sk.oathUntil&&now>=sk.oathUntil) {heal+=Math.round((sk.oathHeal||0)*h*mod.healScale);sk.oathUntil=0;sk.oathHeal=0;}
+    if (own.dawnForge&&this.icd(sk,'dawnForgeHeal',V.dawnForge.healIntervalMs,now)) heal+=Math.round(h*V.dawnForge.heal*mod.healScale);
     if (own.sheath&&(now%V.sheath.cycleMs)>=V.sheath.lockMs) {
       const cyc=Math.floor(now/V.sheath.cycleMs);
       if (sk.sheathCycle!==cyc) {sk.sheathCycle=cyc;this.giveShield(ctx,V.sheath.shield*h,V.sheath.shieldMs);}
@@ -615,10 +616,10 @@ const methods=({QWER,SPELL_IDS,H,near,wardOn})=>({
     sk.flags.dualSpellSpinUntil=sk.dualSpellSpinUntil||0;
     sk.flags.dualSpellSpinBonus=sk.dualSpellSpinBonus||0;
     sk.flags.variantCoreSpinUntil=sk.variantCoreSpinUntil||0;
-    const extra={heal,shield:sk.pendingShield||0,shieldMs:sk.pendingShieldMs||0,shieldAdd:Math.round(sk.shieldAdd||0),hpCost:sk.hpCost||0,refunds:sk.refunds,cooldownSync:sk.cooldownSync||[],flags:sk.flags,
+    const extra={heal,shield:sk.pendingShield||0,shieldMs:sk.pendingShieldMs||0,shieldCap:sk.pendingShieldCap||0,shieldAdd:Math.round(sk.shieldAdd||0),hpCost:sk.hpCost||0,refunds:sk.refunds,cooldownSync:sk.cooldownSync||[],flags:sk.flags,
       ...(own.miniShield&&sk.mini?{mini:{up:sk.mini.back.slice(0,V.miniShield.count+(mod.synergy&&mod.synergy.summoner>=9&&now<(sk.synSummonFrenzyUntil||0)?2:0)).map(t=>now>=t),a:now/1000*V.miniShield.turnSpeed%(Math.PI*2),sz:sk.mini.size||1}}:{}),...(wardOn(own)?{ward:!!sk.wardReady}:{})};
     if (sk.immortalSelfHeal>0) {sk.immortalWaveHeal=(sk.immortalWaveHeal||0)+sk.immortalSelfHeal;sk.immortalSelfHeal=0;}
-    sk.pendingShield=0;sk.pendingShieldMs=0;sk.shieldAdd=0;sk.hpCost=0;sk.refunds=[];sk.cooldownSync=[];sk.flags={};sk._resetAllApplied=false;
+    sk.pendingShield=0;sk.pendingShieldMs=0;sk.pendingShieldCap=0;sk.shieldAdd=0;sk.hpCost=0;sk.refunds=[];sk.cooldownSync=[];sk.flags={};sk._resetAllApplied=false;
     return extra;
   },
   // Trails (E12) sample the player's position on each attack.

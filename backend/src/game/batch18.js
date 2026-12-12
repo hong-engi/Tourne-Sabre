@@ -220,13 +220,27 @@ const methods={
       }
     }
     sk.hurtAt=now;
-    if (own.hornetNest&&this.icd(sk,'hornetNest',V.hornetNest.intervalMs,now)) {
-      const v=V.hornetNest,last=this.lastAttacker&&this.lastAttacker.get(id);
+    if (own.hornetNest) {
+      const last=this.lastAttacker&&this.lastAttacker.get(id);
       const hitter=last&&now-last.at<=1000?this.enemies.find(e=>e.id===last.id&&alive(e)):null;
-      const t=hitter||this.enemies.filter(e=>!(e.spawnUntil>now)&&!(e.invulnUntil>now)&&alive(e)&&near(e,p)<900).sort((a,b)=>near(a,p)-near(b,p))[0];
-      if (t) zone(this,id,'hornetNest',p.x,p.y,now,this.skillBase(p,mod,sk,now),{look:'hornetNest',r:v.radius,every:v.everyMs,ticksLeft:Math.round(v.durationMs/v.everyMs),until:now+v.durationMs,power:v.power,chase:t.id,tag:'bees'});
+      this.spawnHornetNest(p,id,sk,mod,hitter,now);
     }
     return false;
+  },
+  spawnHornetNest(p,id,sk,mod,preferred,now){
+    const v=V.hornetNest;
+    const t=(preferred&&alive(preferred)&&!(preferred.spawnUntil>now)&&!(preferred.invulnUntil>now))
+      ? preferred
+      : this.enemies.filter(e=>!(e.spawnUntil>now)&&!(e.invulnUntil>now)&&alive(e)&&near(e,p)<900).sort((a,b)=>near(a,p)-near(b,p))[0];
+    if (t) zone(this,id,'hornetNest',p.x,p.y,now,this.skillBase(p,mod,sk,now),{look:'hornetNest',r:v.radius,every:v.everyMs,ticksLeft:Math.round(v.durationMs/v.everyMs),until:now+v.durationMs,power:v.power,chase:t.id,tag:'bees'});
+  },
+  batch18Hit(e,credit,attacker,mod,info,now){
+    if (!mod||!mod.own.hornetNest||!credit||info.flags?.aug) return;
+    const p=attacker||this.playerInfo.get(credit);
+    if (!p) return;
+    const sk=this.sk(this.combatState(credit,p.lv||1));
+    if (!this.icd(sk,'hornetNest',V.hornetNest.intervalMs,now)) return;
+    this.spawnHornetNest(p,credit,sk,mod,e,now);
   },
   dimBlast(p,id,sk,mod,now){
     const v=V.dimShield,list=this.enemies.filter(e=>alive(e)&&near(e,p)<v.range+e.r);

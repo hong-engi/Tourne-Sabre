@@ -4,6 +4,7 @@ const cooldownSync=require('./cooldownSync');
 const V=AUGMENT_VALS;
 const {ENEMY_PUSHBACK}=require('./collisions');
 const augmentProgress=require('./augmentProgress');
+const augmentBuffs=require('./augmentBuffs');
 const dpsPractice=require('./dpsPractice');
 const bestiary=require('./bestiary');
 const geometry=require('../../../frontend/src/hazardGeometry');
@@ -14,6 +15,20 @@ const {wire,compactObj}=require('./enemySnapshot');
 const {pveRegularXpScale,LOBBY_SWORD_HP_RATE}=require('./enemySpawning');
 // A blade resting on an enemy (thrust, slow spin) may strike again after this.
 const REHIT_MS=500;
+const READY_MARK_READERS={
+  sonicBlast:({sk,now})=>now>=(sk.icd?.sonicBlast||0),
+};
+const READY_MARK_ENTRIES=Object.entries(READY_MARK_READERS);
+function readyMarksState(mod,sk,now){
+  let marks=null;
+  const context={sk,now};
+  for(const [id,isReady] of READY_MARK_ENTRIES){
+    if(!mod.own[id])continue;
+    if(!marks)marks={};
+    marks[id]=!!isReady(context);
+  }
+  return marks;
+}
 // Client-triggered area attacks. The server owns radius, damage and cooldown.
 const skillDefs=Object.fromEntries(SKILLS.map(s=>[s.id,s]));
 const spellDefs=Object.fromEntries(SPELLS.map(s=>[s.id,s]));
@@ -82,6 +97,7 @@ function bladePoses(player,arena,now) {
   const ownerState=arena&&arena.attackState.get(String(player._id));
   const iaidoChargeUntil=ownerState?.sk?.iaidoChargeUntil;
   const groups=new Map();
+  if (ownerState?.sk?.casino?.rule==='bust'&&ownerState.sk.casino.until>now) return groups;
   for (const [order,q] of raw.entries()) {
     if (!q || !POSE_FIELDS.every(k=>Number.isFinite(q[k]))) continue;
     const blade=typeof q.blade==='string'?q.blade:'main';
@@ -229,7 +245,7 @@ function install(EnemyArena, ctx) {
     reward(playerId) {
       if (!playerId) return null;
       let r=this.rewards.get(playerId);
-      if (!r) {r={hits:[],xp:0,kills:0,thrustKills:0};this.rewards.set(playerId,r);}
+      if (!r) {r={hits:[],drops:[],xp:0,kills:0,thrustKills:0};this.rewards.set(playerId,r);}
       return r;
     },
     shieldFacesHit(e,info,facing,halfArc) {
@@ -277,6 +293,7 @@ function install(EnemyArena, ctx) {
       if (e.exposeUntil>now&&!spread) amount=Math.round(amount*(1+V.exposeWeakness.damage));
       if (e.b35vulnUntil>now&&!spread) amount=Math.round(amount*(1+V.bloodFuelCrimsonWave.vuln));
       if (e.b35sancUntil>now&&!spread) amount=Math.round(amount*(1+V.healSanctuaryTrail.vuln));
+      if (e.galeResVulnUntil>now&&!spread) amount=Math.round(amount*(1+V.galeResonance.vuln));
       if (info.flags?.burn&&mod&&mod.own.ignitePyreExecute) amount=Math.round(amount*(1+V.ignitePyreExecute.burnBonus+(e.tier==='boss'?V.ignitePyreExecute.bossBurnBonus:0)));
       if (mod&&!spread) {
         const state=this.attackState.get(credit);
@@ -378,7 +395,7 @@ function install(EnemyArena, ctx) {
       if (r) {
         const killed=e.hp===0;
         const event={id:hit.id,x:hit.x,y:hit.y,nx:info.nx||0,ny:info.ny||0,damage:Math.max(struck,amount),killed,...info.flags};
-        if(killed)event.enemyBody=compactObj({type:hit.type,r:hit.r,variant:hit.variant,phase:hit.phase,twinB:hit.twinB,maestroPhantom:hit.maestroPhantom});
+        if(killed){event.enemyBody=compactObj({type:hit.type,r:hit.r,variant:hit.variant,phase:hit.phase,twinB:hit.twinB,maestroPhantom:hit.maestroPhantom});event.preHp=Math.round(hpBefore);}
         r.hits.push(event);
       }
       if (mod&&mod.own.bossLoot&&e.tier==='boss'&&e.hp>0) this.bossLootStage(e,credit,now);
@@ -403,7 +420,8 @@ function install(EnemyArena, ctx) {
       if (e.hp===0) this.onKilled(e,credit,now,{...info,overkill});
       else if (mod&&mod.own.snowmanRoll&&info.sword) this.snowHit(e,credit,attacker,mod,now);
       if (mod&&mod.own.soulBond&&credit&&info.flags?.aug!=='soulBond') this.soulShare(e,amount,credit,now);
-      if (mod&&mod.own.painEcho&&info.flags?.aug!=='painEcho') this.queueEcho(e,amount,credit,now);
+      if (mod&&mod.own.painEcho&&info.flags?.aug!=='painEcho') this.queueEcho(e,amount,credit,now,!!info.sword);
+      if (mod) this.batch18Hit(e,credit,attacker,mod,info,now);
       if (mod) this.batch21Hit(e,credit,mod,info,now);
       if (mod) this.batch22Hit(e,credit,mod,info,now);
       if (mod) this.batch25Hit(e,credit,mod,info,now,amount);
@@ -537,7 +555,10 @@ function install(EnemyArena, ctx) {
         dropXp+=Math.floor(bonus/100);
         this.metaXpRemainders.set(credit,bonus%100);
       }
-      if (this.mode==='pve'&&dropXp>0) this.dropOrb(e.x,e.y,dropXp,e.tier==='elite'||e.big||e.variant==='golden'?1:0);
+      if (this.mode==='pve'&&dropXp>0) {
+        const at=this.scatterPos(e.x,e.y,8,Math.min(56,Math.max(26,(e.r||16)+10)),10);
+        this.dropOrb(at.x,at.y,dropXp,e.tier==='elite'||e.big||e.variant==='golden'?1:0);
+      }
       if (e.type==='gemThief'&&e.stolenOrbs&&e.stolenOrbs.length) {
         for (let i=0;i<e.stolenOrbs.length;i++) {
           const a=(i/e.stolenOrbs.length)*TAU+this.random()*0.4,dist=14+this.random()*22;
@@ -711,7 +732,7 @@ function install(EnemyArena, ctx) {
       // Augment blasts never start a fresh blast, except chainReaction's one
       // half-strength second generation.
       const generated=!!(flags.aug||flags.lightning);
-      if (mod?.own.nukeChain&&(!generated||flags.aug==='nuke')) this.nuke(e,credit,killer,mod,flags.aug==='nuke'?flags.nuke+1:0,boost,now);
+      if (mod?.own.nukeChain&&(!generated||flags.aug==='nuke')) this.queueNuke(e,credit,killer,mod,flags.aug==='nuke'?flags.nuke+1:0,boost,now);
       if (mod?.own.overkill&&info.overkill>0&&flags.aug!=='overkill') {
         const v=V.overkill;
         const targets=this.enemies.filter(o=>o!==e&&o.hp>0&&!(o.invulnUntil>now)&&!TYPES[o.type].sharesHp)
@@ -722,21 +743,32 @@ function install(EnemyArena, ctx) {
           this.damageEnemy(target,amount,credit,{critRolled:true,flags:{lightning:true,aug:'overkill',fromX:e.x,fromY:e.y}},now);
         });
       }
-      const chainPrev=/^chain(\d)$/.exec(flags.aug||''),chainGen=chainPrev?Number(chainPrev[1])+1:1,chainMax=mod&&mod.own.criticalMass?V.criticalMass.maxGen:2;
-      let chainOk=!!(mod&&mod.chainReaction&&(!generated||(chainPrev&&chainGen<=chainMax)));
-      if (chainOk&&chainGen>1&&mod.own.criticalMass) {
-        if (this.chainFrame!==now) {this.chainFrame=now;this.chainCount=0;}
-        chainOk=++this.chainCount<=V.criticalMass.maxPerFrame;
-      }
+      const chainPrev=/^chain(\d)$/.exec(flags.aug||''),chainGen=chainPrev?Number(chainPrev[1])+1:1;
+      const chainOk=!!(mod&&mod.chainReaction&&(!generated||(chainPrev&&chainGen<=2)));
       const cannon=mod&&mod.own.cannonCorpse&&!generated&&info.sword&&this.batch33Corpse(e,credit,killer,mod,info,now);
       if (chainOk) {
         const second=chainGen>1,demo=mod.synergy?.demolitionist||0;
+        const cmSk=credit&&mod.own.criticalMass?this.sk(this.attackState.get(credit)):null;
+        let critMass=false;
+        if (cmSk) {
+          cmSk.critMass=(cmSk.critMass||0)+1;
+          if (cmSk.critMass>=V.criticalMass.need) {cmSk.critMass=0;critMass=true;}
+        }
         const dScale=demo>=2?mod.explosionDamageScale:1,rScale=demo>=2?mod.explosionRadiusScale:1;
-        const pwr=(chainGen>1?(mod.own.criticalMass?V.criticalMass.power:V.chainReaction.secondPower):V.chainReaction.power)*boost,rad=Math.round(V.chainReaction.radius*rScale*(chainGen>1&&mod.own.criticalMass?1+(chainGen-1)*V.criticalMass.radiusStep:1));
+        const pwr=(critMass?V.criticalMass.power:(second?V.chainReaction.secondPower:V.chainReaction.power))*boost;
+        const rad=Math.round(V.chainReaction.radius*rScale*(critMass?V.criticalMass.radiusMult:1));
         const amount=Math.round(stats(killer.lv||1,killer.augments,killer.difficulty,killer.mode==='pvp').damage*mod.damageScale*pwr*dScale);
-        if (r) r.hits.push({id:`${e.id}-chain`,x:e.x,y:e.y,damage:0,burst:mod.own.criticalMass?'criticalMassBlast':'corpseBlast',r:rad});
+        if (r) r.hits.push({id:`${e.id}-chain`,x:e.x,y:e.y,damage:0,burst:critMass?'criticalMassBlast':'corpseBlast',r:rad});
         for (const other of [...this.enemies]) if (other!==e && other.hp>0 && Math.hypot(other.x-e.x,other.y-e.y)<rad+other.r) {
           this.damageEnemy(other,amount,credit,{flags:{shock:true,aug:`chain${chainGen}`}},now);
+          if (critMass&&other.hp>0) {
+            other.stunUntil=Math.max(other.stunUntil||0,now+V.criticalMass.stunMs);
+            if (!other.fixed&&!TYPES[other.type].fixed) {
+              const dx=other.x-e.x,dy=other.y-e.y,dist=Math.hypot(dx,dy),mass=Math.max(.5,other.mass||1);
+              other.pushVx=(other.pushVx||0)+(dist?dx/dist:1)*V.criticalMass.push/mass;
+              other.pushVy=(other.pushVy||0)+(dist?dy/dist:0)*V.criticalMass.push/mass;
+            }
+          }
           if (demo>=4&&other.hp>0) this.applyDemoHit(other,{owner:credit},mod,now);
         }
         if (demo>=6&&killer) this.onDemoExplosion(credit,killer,mod,this.sk(this.combatState(credit,killer.lv||1)),{x:e.x,y:e.y},rad,pwr*dScale,now,second?{demoEcho:true}:null);
@@ -1187,6 +1219,7 @@ function install(EnemyArena, ctx) {
         }
         if (caster&&main&&mod.own.rpsSword&&Number.isSafeInteger(skill.rps)) factor*=V.rpsSword.damage*(skill.rps===2?V.rpsSword.daggerPower:1);
         if (caster&&main&&mod.own.zeroGravitySpin) factor*=1+V.zeroGravitySpin.damage;
+        if (blade==='main'&&mod.own.discoBall) factor*=V.discoBall.hitDamage;
         if (coreBlade&&mod.own.boomerangMain&&skill.mainThrow===true) factor*=V.boomerangMain.power;
         if (tip&&caster&&mod.own.whipBlade&&skill.whip===true) factor*=1+V.whipBlade.tipDamage;
         if (!caster&&mod.own.shurikenForm&&/^storm-\d+$/.test(local)) factor*=V.shurikenForm.power;
@@ -1202,6 +1235,7 @@ function install(EnemyArena, ctx) {
           const gs=ownerState.sk,until=gs&&gs.glassUntil||0;
           factor*=1+V.glassSword.damage+(now>=until&&now<until+V.glassSword.reformMs?V.glassSword.reform:0);
         }
+        if (caster&&(pose.thrustPhase||skill.thrust)&&mod.own.thousandSpears) factor*=V.thousandSpears.damageScale;
         if (sword&&mod.own.bossTransform&&now<(ownerState.sk&&ownerState.sk.bossFormUntil||0)) factor*=V.bossTransform.damage;
         if (sword&&mod.own.reverseEdgeBlade) factor*=inner?V.reverseEdgeBlade.innerScale:V.reverseEdgeBlade.outerScale;
         if (sword&&mod.bladeEdgeScale>1) factor*=mod.bladeEdgeScale;
@@ -1365,6 +1399,15 @@ function install(EnemyArena, ctx) {
           osk.orbitChargeStacks=0;osk.orbitChargeAcc=0;osk.orbitChargeReadyAt=now+1500;
         }
         if(landed&&basicSword&&hitTarget.hp>0&&mod.own.originFrost)this.applyStatus(hitTarget,{slow:[1-V.originFrost.slow,V.originFrost.durationMs]},now,id,0);
+        if (landed&&blade==='main'&&mod.own.discoBall&&hitTarget.hp>0) {
+          const v=V.discoBall;
+          this.applyStatus(hitTarget,{stun:v.hitStunMs},now,id,0);
+          if (!hitTarget.fixed&&!TYPES[hitTarget.type].fixed) {
+            const mass=Math.max(.5,hitTarget.mass||1),k=v.hitPush*this.domScale(id)*(hitTarget.tier==='boss'?.35:1)/mass;
+            hitTarget.pushVx=(hitTarget.pushVx||0)+(dx/distance)*k;
+            hitTarget.pushVy=(hitTarget.pushVy||0)+(dy/distance)*k;
+          }
+        }
         if(landed&&(blade==='main'||blade==='heart')&&mod.own.originGravity){
           const sk=this.sk(ownerState),v=V.originGravity;
           if(this.icd(sk,'originGravity',v.intervalMs,now)){
@@ -1439,6 +1482,15 @@ function install(EnemyArena, ctx) {
             if (e.thrustRipToken!==tk) {
               e.thrustRipToken=tk;e.thrustRipUntil=now+V.thrustRipOut.vulnMs;
               this.zones.push({id:`z-${++this.sequence}`,owner:id,skill:'thrust',look:'ringBurst',tag:'thrustRipOut',shape:'circle',x:e.x,y:e.y,r:V.thrustRipOut.radius,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+260,power:V.thrustRipOut.power,base,hitIds:new Set(),aug:true});
+            }
+          }
+          if (landed&&mod.own.thrustLanceClear) {
+            const sk=this.sk(ownerState),tk=pose.thrustToken||0;
+            if (sk.lanceBlastToken!==tk) {
+              sk.lanceBlastToken=tk;
+              const len=Math.round(skillDefs.thrust.distance*mod.reach),ang=pose.sw_angle||player.sw_angle||0;
+              const bx=player.x-Math.sin(ang)*len,by=player.y-Math.cos(ang)*len;
+              this.zones.push({id:`z-${++this.sequence}`,owner:id,skill:'thrust',look:'ringBurst',tag:'thrustLanceBlast',shape:'circle',x:bx,y:by,r:V.thrustLanceClear.blastRadius,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+260,power:V.thrustLanceClear.blastPower,base,hitIds:new Set(),aug:true});
             }
           }
           const domCtrl=(mod.synergy?.dominator>=2?mod.controlScale:1)||1;
@@ -1881,11 +1933,13 @@ function install(EnemyArena, ctx) {
       const healFeedback=mod.breather ? heal : Math.round(otherHeal*healScale)+extra.heal+(result.heal||0);
       return {hits:result.hits,kills,xp:result.xp,thrustKills:result.thrustKills,bossKill:!!result.bossKill,shieldGained:mod.spoils ? Math.round(kills*V.spoils.shield*(1+(mod.stackRate||0))*(player.hpmax||100)) : 0,
         heal,healFeedback,augmentProgress:augmentProgress(this,player,mod,this.sk(state),now),
+        augmentBuffs:augmentBuffs(this,player,state,mod,this.sk(state),now),
         bloodRallyPool:now<(atkSk.bloodRallyUntil||0)?(atkSk.bloodRallyPool||0):0,
         bloodRallyMax:now<(atkSk.bloodRallyUntil||0)?(atkSk.bloodRallyMax||0):0,
         orbitChargeStacks:atkSk.orbitChargeStacks||0,
-        shield:extra.shield,shieldMs:extra.shieldMs,shieldAdd:extra.shieldAdd,hpCost:extra.hpCost,refunds:extra.refunds,cooldownSync:extra.cooldownSync,flags:extra.flags,marks:result.marks||[],wallPassageMs:result.wallPassageMs,
+        shield:extra.shield,shieldMs:extra.shieldMs,shieldCap:extra.shieldCap,shieldAdd:extra.shieldAdd,hpCost:extra.hpCost,refunds:extra.refunds,cooldownSync:extra.cooldownSync,flags:extra.flags,marks:result.marks||[],wallPassageMs:result.wallPassageMs,
         originEscapeUntil:result.originEscapeUntil,skinTrait:this.skinTraitState(player,state,now),
+        readyMarks:readyMarksState(mod,atkSk,now),
         dashInvulnerableUntil:state.sk&&state.sk.dashInvulnerableUntil||0,overdriveRefund:state.sk&&state.sk.overdrive&&state.sk.overdrive.until>now?state.sk.overdrive.spent:0,turrets:turretResults,mini:extra.mini,ward:extra.ward,...(orbs?{orbs:orbs.up.slice()}:{})};
     },
     // 지우개 검: a blade touching an enemy shot, ground hazard, stake or egg wipes one of them.
@@ -1923,31 +1977,81 @@ function install(EnemyArena, ctx) {
         return done();
       }
     },
-    // 핵폭발 연쇄: a kill blows up; a blast that kills sets off a bigger one, a few times over.
-    nuke(e,credit,killer,mod,depth,boost,now) {
+    // 핵폭발 연쇄: a kill blows up after a short delay; a blast that kills sets off a bigger one, a few times over.
+    queueNuke(e,credit,killer,mod,depth,boost,now) {
       const v=V.nukeChain;
       if (depth>v.chains) return;
+      const list=this.nukes||(this.nukes=[]);
+      if (list.length>=120) return;
+      list.push({at:now+v.delayMs,x:e.x,y:e.y,enemyId:e.id,credit,killer,mod,depth,boost});
+    },
+    nukeTick(now) {
+      const list=this.nukes;
+      if (!list||!list.length) return;
+      const due=list.filter(x=>now>=x.at);
+      this.nukes=list.filter(x=>now<x.at);
+      for (const item of due) this.nukeAt(item,now);
+    },
+    nukeAt(item,now) {
+      const v=V.nukeChain,{x,y,enemyId,credit,killer,mod,depth,boost}=item;
       const demo=mod.synergy?.demolitionist||0,dScale=demo>=2?mod.explosionDamageScale:1,rScale=demo>=2?mod.explosionRadiusScale:1;
-      const k=v.scale**depth,radius=v.radius*k*rScale,amount=Math.round(stats(killer.lv||1,killer.augments,killer.difficulty,killer.mode==='pvp').damage*mod.damageScale*v.power*k*boost*dScale),r=this.reward(credit);
-      if (r) r.hits.push({id:`${e.id}-nuke`,x:e.x,y:e.y,damage:0,burst:'corpseBlast',r:radius});
-      for (const other of [...this.enemies]) if (other!==e&&other.hp>0&&Math.hypot(other.x-e.x,other.y-e.y)<radius+other.r) {
+      const k=v.scale**depth,radius=v.radius*k*rScale,amount=Math.round(stats(killer?.lv||1,killer?.augments||[],killer?.difficulty,killer?.mode==='pvp').damage*mod.damageScale*v.power*k*boost*dScale),r=this.reward(credit);
+      if (r) r.hits.push({id:`${enemyId}-nuke-${depth}`,x,y,damage:0,burst:'corpseBlast',r:radius});
+      for (const other of [...this.enemies]) if (other.id!==enemyId&&other.hp>0&&Math.hypot(other.x-x,other.y-y)<radius+other.r) {
         this.damageEnemy(other,amount,credit,{critRolled:true,flags:{shock:true,aug:'nuke',nuke:depth}},now);
         if (demo>=4&&other.hp>0) this.applyDemoHit(other,{owner:credit},mod,now);
       }
-      if (demo>=6) this.onDemoExplosion(credit,killer,mod,this.sk(this.combatState(credit,killer.lv||1)),{x:e.x,y:e.y},Math.round(radius),v.power*k*boost*dScale,now,depth>0?{demoEcho:true}:null);
+      if (demo>=6&&killer) this.onDemoExplosion(credit,killer,mod,this.sk(this.combatState(credit,killer.lv||1)),{x,y},Math.round(radius),v.power*k*boost*dScale,now,depth>0?{demoEcho:true}:null);
     },
-    queueEcho(e,amount,credit,now) {
-      const v=V.painEcho,list=this.echoes||(this.echoes=[]);
-      if (!credit||!(amount>0)||list.length+v.echoes>v.max) return;
+    queueEcho(e,amount,credit,now,isSword=false) {
+      const v=V.painEcho;
+      if (!credit||!(amount>0)||e.hp<=0) return;
       const part=Math.max(1,Math.round(amount*v.share));
-      for (let i=1;i<=v.echoes;i++) list.push({at:now+i*v.delayMs,id:e.id,amount:part,credit});
+      if (e.painEcho&&e.painEcho.echoes.length) {
+        e.painEcho.credit=credit;
+        for (const item of e.painEcho.echoes) item.amount+=part;
+        if (isSword) {
+          this.triggerEchoHit(e,now);
+          if (e.painEcho&&e.painEcho.echoes.length) {
+            for (let i=0;i<e.painEcho.echoes.length;i++) e.painEcho.echoes[i].at=now+(i+1)*v.delayMs;
+          }
+        }
+        return;
+      }
+      const echoes=[];
+      for (let i=1;i<=v.echoes;i++) echoes.push({at:now+i*v.delayMs,amount:part});
+      e.painEcho={credit,echoes,total:v.echoes,done:0,born:now};
+    },
+    triggerEchoHit(e,now) {
+      const v=V.painEcho,pe=e.painEcho;
+      if (!pe||!pe.echoes.length||e.hp<=0) return false;
+      const x=pe.echoes.shift();
+      pe.done+=1;
+      pe.plungeIdx=pe.done-1;
+      pe.plungeAt=now;
+      const isLast=pe.echoes.length===0;
+      this.damageEnemy(e,x.amount,pe.credit,{critRolled:true,flags:{aug:'painEcho',echoLast:isLast}},now);
+      if (isLast&&e.hp>0) {
+        const mod=this.modOf(pe.credit);
+        const stunMs=Math.round((v.stunMs||1000)*this.domScale(pe.credit,mod));
+        if (e.tier!=='boss') this.cancelDash(e,now);
+        e.stunUntil=Math.max(e.stunUntil||0,now+stunMs);
+        this.markDom(e,pe.credit,e.stunUntil,mod);
+      }
+      return true;
     },
     echoTick(now) {
-      const list=this.echoes;
-      if (!list||!list.length) return;
-      const due=list.filter(x=>now>=x.at);
-      this.echoes=list.filter(x=>now<x.at);
-      for (const x of due) {const e=this.byId(x.id);if (e) this.damageEnemy(e,x.amount,x.credit,{critRolled:true,flags:{aug:'painEcho'}},now);}
+      for (const e of this.enemies) {
+        const pe=e.painEcho;
+        if (!pe) continue;
+        if (e.hp<=0) {delete e.painEcho;continue;}
+        while (e.painEcho&&e.painEcho.echoes.length&&now>=e.painEcho.echoes[0].at) {
+          if (!this.triggerEchoHit(e,now)) break;
+        }
+        if (e.painEcho&&!e.painEcho.echoes.length&&now>=(e.painEcho.plungeAt||0)+260) {
+          delete e.painEcho;
+        }
+      }
     },
     // 보스 원펀맨: the first hit on a boss spends every stack at once.
     bossPunchHit(e,credit,attacker,now) {
@@ -2100,7 +2204,7 @@ function install(EnemyArena, ctx) {
         if (!state.turretBursts.has(source)) state.turretBursts.set(source,{burstAt:{}});
         castState=state.turretBursts.get(source);
       }
-      if (burst.kind!=='aftershock' && Math.hypot(burst.x-origin.x,burst.y-origin.y)>(source?1:400)) return;
+      if (!combo && burst.kind!=='aftershock' && Math.hypot(burst.x-origin.x,burst.y-origin.y)>(source?1:400)) return;
       castState.aftershocks=(castState.aftershocks||[]).filter(shock=>now<shock.expires);
       const sk=this.sk(state);
       cooldownSync.applyServerRefunds(state,sk,player,mod,now,rules,V);
@@ -2142,7 +2246,7 @@ function install(EnemyArena, ctx) {
       const viewTime=isSlam&&!combo&&Number.isFinite(burst.vt)
         ?Math.min(now,Math.max(now-REWIND_MS,burst.vt)):null;
       const demo=mod.synergy?.demolitionist||0,dScale=demo>=2?mod.explosionDamageScale:1,rScale=demo>=2?mod.explosionRadiusScale:1;
-      const radius=spec.radius*(charged?V.chargedSlam.radiusScale:1)*(isSlam&&mod.own.wideSlam?1+V.wideSlam.radius:1);
+      const radius=(combo&&combo.radius?combo.radius:spec.radius)*(charged?V.chargedSlam.radiusScale:1)*(isSlam&&mod.own.wideSlam?1+V.wideSlam.radius:1);
       const reach=demo>=2?Math.round(radius*rScale):radius,power=(follow?V.followingAftershock.power:spec.power)*(charged?V.chargedSlam.damageScale:1)*dScale;
       let hits=0;
       const centerRadius=isSlam&&mod.own.xR03?V.xR03.centerRadius*reach/spec.radius:0;
@@ -2181,7 +2285,7 @@ function install(EnemyArena, ctx) {
         const pct=Math.min(V.slamEcho.max,hits*V.slamEcho.perHit);
         this.sk(state).refunds.push({id:'slam',pct});
       }
-      if (isSlam&&source===undefined) this.batch24SlamLand(player,id,state,mod,burst,reach,now);
+      if (isSlam&&source===undefined&&!(combo&&combo.noLand)) this.batch24SlamLand(player,id,state,mod,burst,reach,now);
       if (demo>=6) this.onDemoExplosion(id,player,mod,this.sk(state),{x:burst.x,y:burst.y},reach,power*scale,now,burst.kind==='aftershock'?{demoEcho:true}:null);
     },
   });

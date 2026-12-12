@@ -1,11 +1,11 @@
 import playerSawUrl from './assets/pixel/effects/01-saw-throw.png';
 import emberBloomUrl from './assets/pixel/effects/02-ember-bloom.png';
-import gravityCoreUrl from './assets/pixel/effects/03-gravity-core.png';
+import gravityCoreUrl from './assets/pixel/effects/1241-gravity-core-hd.png';
 import bloodSealUrl from './assets/pixel/effects/04-blood-seal.png';
-import bombExplosionUrl from './assets/pixel/effects/05-bomb-explosion.png';
-import smiteImpactUrl from './assets/pixel/effects/06-smite-impact.png';
-import gatekeeperSlamUrl from './assets/pixel/effects/07-gatekeeper-slam.png';
-import gatekeeperCrackUrl from './assets/pixel/effects/08-gatekeeper-crack.png';
+import bombExplosionUrl from './assets/pixel/effects/1253-bomb-explosion-hd.png';
+import smiteImpactUrl from './assets/pixel/effects/1234-smite-impact-hd.png';
+import gatekeeperSlamUrl from './assets/pixel/effects/1269-gatekeeper-slam-hd.png';
+import gatekeeperCrackUrl from './assets/pixel/effects/1231-gatekeeper-crack-hd.png';
 import localFlameUrl from './assets/pixel/effects/09-local-flame.png';
 import wardenChainUrl from './assets/pixel/effects/10-warden-chain.png';
 import markArrowUrl from './assets/pixel/effects/11-mark-arrow.png';
@@ -43,9 +43,10 @@ import vendingMachineUrl from './assets/pixel/effects/52-vending-machine.png';
 import anvilDropUrl from './assets/pixel/effects/53-anvil-drop.png';
 import snowmanRollUrl from './assets/pixel/effects/54-snowman-roll.png';
 import rpsWeaponUrl from './assets/pixel/effects/55-rps-weapons.png';
+import discoBallWeaponUrl from './assets/pixel/weapons/1225-disco-ball-weapon.png';
 import bombCourierUrl from './assets/pixel/effects/56-bomb-courier.png';
 import clockSawUrl from './assets/pixel/effects/80-clock-saw.png';
-import dimensionalPortalUrl from './assets/pixel/effects/81-dimensional-portal.png';
+import dimensionalPortalUrl from './assets/pixel/effects/1254-dimensional-portal-hd.png';
 import treasureMapMarkUrl from './assets/pixel/effects/82-treasure-map-mark.png';
 import wispEscortUrl from './assets/pixel/effects/83-wisp-escort.png';
 import magicalGirlStarUrl from './assets/pixel/effects/84-magical-girl-star.png';
@@ -56,7 +57,7 @@ import glassShatterUrl from './assets/pixel/effects/88-glass-shatter.png';
 import coinBurstUrl from './assets/pixel/effects/89-coin-burst.png';
 import rearGuardWingUrl from './assets/pixel/effects/91-rear-guard-wing.png';
 import shieldSatelliteUrl from './assets/pixel/effects/92-shield-satellite.png';
-import moonBladeUrl from './assets/pixel/effects/93-moon-blade-crescent.png';
+import moonBladeUrl from './assets/pixel/effects/1233-moon-blade-crescent-hd.png';
 import magnetMarkUrl from './assets/pixel/effects/94-magnet-mark.png';
 import defusedMineUrl from './assets/pixel/effects/95-defused-mine.png';
 import elementalReactionUrl from './assets/pixel/effects/96-elemental-reaction.png';
@@ -71,20 +72,20 @@ import slagShotUrl from './assets/pixel/effects/104-forge-slag-projectile.png';
 import phoenixFlightUrl from './assets/pixel/effects/105-phoenix-flight-animation.png';
 import warBannerWaveUrl from './assets/pixel/effects/106-war-banner-wave-animation.png';
 import seedTrapAnimationUrl from './assets/pixel/effects/107-seed-trap-open-animation.png';
-import forgeSlamAnimationUrl from './assets/pixel/effects/108-forge-slam-animation.png';
+import forgeSlamAnimationUrl from './assets/pixel/effects/1270-forge-slam-hd.png';
 import burrowStrikeAnimationUrl from './assets/pixel/effects/109-centipede-burrow-strike-animation.png';
 import potionSplashAnimationUrl from './assets/pixel/effects/110-alchemist-potion-splash-animation.png';
 import guardianOrbCoreUrl from './assets/pixel/effects/111-guardian-orb-core-animation.png';
 import ventKeeperSteamAnimationUrl from './assets/pixel/effects/112-vent-keeper-steam.png';
 import sporeShepherdImpactAnimationUrl from './assets/pixel/effects/113-spore-shepherd-spore-impact.png';
 import railChargeSparksUrl from './assets/pixel/effects/114-rail-charge-sparks.png';
-import forgeFlameAnimationUrl from './assets/pixel/effects/115-forge-flame-line-animation.png';
+import forgeFlameAnimationUrl from './assets/pixel/effects/1282-forge-flame-line-hd-v2.png';
 import windWispAnimationUrl from './assets/pixel/effects/116-wind-wisp-animation.png';
 import galeWindGustUrl from './assets/pixel/effects/860-galewing-wind-gust.png';
 import rootStrandAnimationUrl from './assets/pixel/effects/117-root-strand-rise-animation.png';
 import rootBogAnimationUrl from './assets/pixel/effects/118-root-bog-ripple-animation.png';
 import deflectImpactUrl from './assets/pixel/effects/119-deflect-impact-animation.png';
-import bladeTempestUrl from './assets/pixel/effects/123-blade-tempest-swirl-pixel-redraw.png';
+import bladeTempestUrl from './assets/pixel/effects/1224-blade-tempest-swirl-hd.png';
 import igniteFusionBlastUrl from './assets/pixel/effects/124-ignite-fusion-blast-pixel-redraw.png';
 import infightingMarkUrl from './assets/pixel/effects/125-infighting-mark-pixel-redraw.png';
 import spaceRiftSlashUrl from './assets/pixel/effects/126-space-rift-slash-pixel-redraw.png';
@@ -98,7 +99,7 @@ import lanternShotAnimationUrl from './assets/pixel/effects/200-lantern-effect-s
 import sparkShotAnimationUrl from './assets/pixel/effects/729-smith-spark.png';
 import crescentAnimationUrl from './assets/pixel/effects/202-crescent-effect-sprite-animation.png';
 import rootWaveAnimationUrl from './assets/pixel/effects/733-rootcrown-root-wave.png';
-import rootShockwaveAnimationUrl from './assets/pixel/effects/737-rootcrown-shockwave.png';
+import rootShockwaveAnimationUrl from './assets/pixel/effects/1277-rootcrown-shockwave-hd.png';
 import sporeBurstAnimationUrl from './assets/pixel/effects/739-rootcrown-knot-spore.png';
 import energyDrinkUrl from './assets/pixel/effects/213-energy-drink-can.png';
 import buffRouletteUrl from './assets/pixel/effects/214-buff-roulette-wheel.png';
@@ -111,26 +112,26 @@ import umbrellaCanopyUrl from './assets/pixel/effects/303-umbrella-canopy.png';
 import glassBoomerangUrl from './assets/pixel/weapons/313-teal-glass-boomerang.png';
 import glassSwordUrl from './assets/pixel/weapons/314-glass-sword.png';
 import saintReverseUrl from './assets/pixel/effects/315-swordsaint-reverse-slash.png';
-import saintThrustUrl from './assets/pixel/effects/316-swordsaint-giant-thrust.png';
+import saintThrustUrl from './assets/pixel/effects/1276-swordsaint-giant-thrust-hd.png';
 import saintWaveTrailUrl from './assets/pixel/effects/1024-swordsaint-wave-trail-redraw2.png';
 import saintSlamImpactUrl from './assets/pixel/effects/318-swordsaint-slam-impact.png';
 import saintSlamWaveUrl from './assets/pixel/effects/319-swordsaint-slam-shockwave.png';
 import clockJudgeShockwaveUrl from './assets/pixel/effects/855-clock-judge-shockwave.png';
-import forgeSteamVentUrl from './assets/pixel/effects/332-forge-steam-vent.png';
+import forgeSteamVentUrl from './assets/pixel/effects/1275-forge-steam-vent-hd.png';
 import forgeSlagImpactUrl from './assets/pixel/effects/333-forge-slag-rebound-impact.png';
 import forgeCoolingUrl from './assets/pixel/effects/891-forge-cooling-exhaust-redraw.png';
 import rootPathBurstUrl from './assets/pixel/effects/736-rootcrown-path-burst.png';
 import rootKnotRegrowthUrl from './assets/pixel/effects/740-rootcrown-knot-regrowth.png';
 import rootEggHatchUrl from './assets/pixel/effects/741-rootcrown-egg-hatch.png';
-import gateTwinResonanceUrl from './assets/pixel/effects/338-gatekeeper-twin-resonance.png';
+import gateTwinResonanceUrl from './assets/pixel/effects/1263-gatekeeper-twin-resonance-hd.png';
 import gateShieldRushUrl from './assets/pixel/effects/339-gatekeeper-shield-rush-front.png';
 import gateRiftRevivalUrl from './assets/pixel/effects/340-gatekeeper-rift-revival.png';
 import maestroDrumImpactUrl from './assets/pixel/effects/341-maestro-echo-drum-impact.png';
 import maestroMarchBeatUrl from './assets/pixel/effects/342-maestro-rest-march-beat.png';
-import maestroIntermissionUrl from './assets/pixel/effects/343-maestro-intermission-pulse.png';
-import stormWindCurrentUrl from './assets/pixel/effects/344-stormray-wind-current.png';
-import stormGlideShearUrl from './assets/pixel/effects/345-stormray-glide-shear.png';
-import stormDiveImpactUrl from './assets/pixel/effects/346-stormray-dive-impact.png';
+import maestroIntermissionUrl from './assets/pixel/effects/1271-maestro-intermission-pulse-hd.png';
+import stormWindCurrentUrl from './assets/pixel/effects/1261-stormray-wind-current-hd.png';
+import stormGlideShearUrl from './assets/pixel/effects/1281-stormray-glide-shear-hd-v2.png';
+import stormDiveImpactUrl from './assets/pixel/effects/1272-stormray-dive-impact-hd.png';
 import crabMuzzleUrl from './assets/pixel/effects/892-crab-cannon-muzzle-redraw.png';
 import crabDebrisSlamUrl from './assets/pixel/effects/348-crab-debris-slam.png';
 import crabShellSutureUrl from './assets/pixel/effects/349-crab-shell-suture.png';
@@ -145,24 +146,24 @@ import rpsGreatswordUrl from './assets/pixel/weapons/360-rps-greatsword-redesign
 
 
 // Web UI sheets 378–454
-import art378Url from './assets/pixel/effects/378-turret-teleport-streak.png';
+import art378Url from './assets/pixel/effects/1280-turret-teleport-streak-hd-v2.png';
 import art379Url from './assets/pixel/effects/379-satellite-throw-impact.png';
 import art380Url from './assets/pixel/effects/380-crit-shockwave.png';
-import art381Url from './assets/pixel/effects/381-blade-resonance-burst.png';
+import art381Url from './assets/pixel/effects/1255-blade-resonance-burst-hd.png';
 import art382Url from './assets/pixel/effects/382-jump-landing-impact.png';
-import art383Url from './assets/pixel/effects/383-reverse-orbit-shockwave.png';
-import art384Url from './assets/pixel/effects/384-combo-master-burst.png';
+import art383Url from './assets/pixel/effects/1248-reverse-orbit-shockwave-hd.png';
+import art384Url from './assets/pixel/effects/1249-combo-master-burst-hd.png';
 import art385Url from './assets/pixel/effects/385-toxic-death-flask.png';
-import art386Url from './assets/pixel/effects/386-augment-aftershock-earth-fracture.png';
-import art387Url from './assets/pixel/effects/387-augment-corpse-chain-burst.png';
-import art388Url from './assets/pixel/effects/388-augment-gravity-collapse-burst.png';
-import art389Url from './assets/pixel/effects/389-augment-blink-landing-surge.png';
-import art390Url from './assets/pixel/effects/390-augment-shard-mail-rupture.png';
-import art391Url from './assets/pixel/effects/391-augment-chrono-field-loop.png';
+import art386Url from './assets/pixel/effects/1244-aftershock-earth-fracture-hd.png';
+import art387Url from './assets/pixel/effects/1236-corpse-chain-burst-hd.png';
+import art388Url from './assets/pixel/effects/1239-gravity-collapse-burst-hd.png';
+import art389Url from './assets/pixel/effects/1279-blink-landing-surge-hd-v2.png';
+import art390Url from './assets/pixel/effects/1235-shard-mail-rupture-hd.png';
+import art391Url from './assets/pixel/effects/1227-chrono-field-loop-hd.png';
 import art392Url from './assets/pixel/effects/392-augment-gravity-field-loop.png';
 import gravityFieldHdUrl from './assets/pixel/effects/392-augment-gravity-field-loop-hd.png';
 import art393Url from './assets/pixel/effects/393-augment-gravity-reversal-flip.png';
-import art394Url from './assets/pixel/effects/394-augment-tempest-suction.png';
+import art394Url from './assets/pixel/effects/1256-tempest-suction-hd.png';
 import art395Url from './assets/pixel/effects/395-augment-crit-damage-transfer.png';
 import art396Url from './assets/pixel/effects/396-augment-flex-blade-echo.png';
 import art397Url from './assets/pixel/effects/397-augment-soul-flame-flight.png';
@@ -170,29 +171,30 @@ import art398Url from './assets/pixel/effects/398-augment-corpse-frost-field.png
 import art399Url from './assets/pixel/effects/399-augment-prey-mark-sigil.png';
 import art400Url from './assets/pixel/effects/400-augment-recycled-projectile.png';
 import art401Url from './assets/pixel/effects/401-augment-taunt-standard.png';
-import art402Url from './assets/pixel/effects/402-augment-resonance-bell-wave.png';
-import art403Url from './assets/pixel/effects/403-augment-orbit-blade-wave.png';
+import art402Url from './assets/pixel/effects/1222-resonance-bell-wave-hd.png';
+import art403Url from './assets/pixel/effects/1221-orbit-blade-wave-hd.png';
 import art404Url from './assets/pixel/effects/404-augment-bomb-mania-charge.png';
 import art405Url from './assets/pixel/effects/405-augment-projectile-pop.png';
-import art406Url from './assets/pixel/effects/406-augment-campfire-healing.png';
-import art407Url from './assets/pixel/effects/407-augment-ally-stake-pulse.png';
+import art406Url from './assets/pixel/effects/1232-campfire-healing-hd.png';
+import art407Url from './assets/pixel/effects/1229-ally-stake-pulse-hd.png';
 import art408Url from './assets/pixel/effects/408-augment-shadow-trap-open.png';
-import art409Url from './assets/pixel/effects/409-augment-power-zone-glyphs.png';
+import art409Url from './assets/pixel/effects/1247-power-zone-glyphs-hd.png';
 import art410Url from './assets/pixel/effects/410-augment-doom-rupture.png';
-import art411Url from './assets/pixel/effects/411-augment-prism-king-nova.png';
-import art412Url from './assets/pixel/effects/412-augment-star-devour-burst.png';
-import art413Url from './assets/pixel/effects/413-augment-escape-repulse.png';
+import art411Url from './assets/pixel/effects/1230-prism-king-nova-hd.png';
+import art412Url from './assets/pixel/effects/1238-star-devour-burst-hd.png';
+import art412HitUrl from './assets/pixel/effects/412-augment-star-devour-hit.png';
+import art413Url from './assets/pixel/effects/1243-escape-repulse-hd.png';
 import art414Url from './assets/pixel/effects/414-augment-flying-thorn-blade.png';
 import art415Url from './assets/pixel/effects/415-augment-parry-return-rebound.png';
 import art416Url from './assets/pixel/effects/416-augment-flash-iaido-followup.png';
 import art417Url from './assets/pixel/effects/417-augment-needle-special-tip.png';
 import art418Url from './assets/pixel/effects/418-augment-wall-impact-debris.png';
-import art419Url from './assets/pixel/effects/419-augment-mountain-fissure-trail.png';
+import art419Url from './assets/pixel/effects/1226-mountain-fissure-trail-hd.png';
 import art420Url from './assets/pixel/effects/420-augment-binding-thread-strip.png';
 import art421Url from './assets/pixel/effects/421-augment-mirror-shard-guard.png';
 import art422Url from './assets/pixel/effects/422-augment-time-stop-freeze.png';
-import art423Url from './assets/pixel/effects/423-augment-dragon-breath-cone.png';
-import art424Url from './assets/pixel/effects/424-augment-self-destruct-burst.png';
+import art423Url from './assets/pixel/effects/1242-dragon-breath-cone-hd.png';
+import art424Url from './assets/pixel/effects/1223-self-destruct-burst-hd.png';
 import art425Url from './assets/pixel/effects/425-augment-soul-bond-tether.png';
 import art426Url from './assets/pixel/effects/426-augment-pacifist-counter-impact.png';
 import poisonShotUrl from './assets/pixel/effects/428-shroom-spore-glob.png';
@@ -200,14 +202,14 @@ import wardenStakeSlamUrl from './assets/pixel/effects/429-warden-stake-slam.png
 import clockScarUrl from './assets/pixel/effects/430-clockhand-scar.png';
 import clockCarveFlameUrl from './assets/pixel/effects/871-clockhand-carve-flame.png';
 import fleaLandingUrl from './assets/pixel/effects/432-flea-landing-impact.png';
-import magnetPullUrl from './assets/pixel/effects/433-magnet-pull.png';
-import magnetSlamUrl from './assets/pixel/effects/434-magnet-slam.png';
-import lanternTentaclesUrl from './assets/pixel/effects/435-lantern-tentacle-burst.png';
+import magnetPullUrl from './assets/pixel/effects/1267-magnet-pull-hd.png';
+import magnetSlamUrl from './assets/pixel/effects/1262-magnet-slam-hd.png';
+import lanternTentaclesUrl from './assets/pixel/effects/1264-lantern-tentacle-burst-hd.png';
 import valveShieldSlamUrl from './assets/pixel/effects/437-valve-knight-shield-slam.png';
 import valveSteamUrl from './assets/pixel/effects/438-valve-knight-steam.png';
-import gatekeeperChargeUrl from './assets/pixel/effects/439-gatekeeper-shield-charge.png';
-import crabBombardUrl from './assets/pixel/effects/440-crab-bombard-impact.png';
-import crabChargeUrl from './assets/pixel/effects/441-crab-claw-charge.png';
+import gatekeeperChargeUrl from './assets/pixel/effects/1268-gatekeeper-shield-charge-hd.png';
+import crabBombardUrl from './assets/pixel/effects/1265-crab-bombard-impact-hd.png';
+import crabChargeUrl from './assets/pixel/effects/1278-crab-claw-charge-hd.png';
 import stormGlideUrl from './assets/pixel/effects/442-stormray-glide-trail.png';
 import centipedeRailUrl from './assets/pixel/effects/443-centipede-rail-run.png';
 import railCrawlerStrikeUrl from './assets/pixel/effects/444-rail-crawler-leg-strike.png';
@@ -227,13 +229,13 @@ import art457Url from './assets/pixel/effects/457-trinity-blades.png';
 import art458Url from './assets/pixel/effects/458-constellation-link.png';
 import art459Url from './assets/pixel/effects/459-sonic-sword.png';
 import art460Url from './assets/pixel/effects/460-lightspeed-slash.png';
-import art461Url from './assets/pixel/effects/461-infinite-thrust.png';
+import art461Url from './assets/pixel/effects/1228-infinite-thrust-hd.png';
 import art462Url from './assets/pixel/effects/462-spiral-drill.png';
 import art463Url from './assets/pixel/effects/463-current-link.png';
 import art464Url from './assets/pixel/effects/464-bewildered.png';
-import art465Url from './assets/pixel/effects/465-invuln-bell-ring.png';
+import art465Url from './assets/pixel/effects/1246-invuln-bell-ring-hd.png';
 import art466Url from './assets/pixel/effects/466-ally-stake-contact.png';
-import art467Url from './assets/pixel/effects/467-floor-drawing-fill.png';
+import art467Url from './assets/pixel/effects/1240-floor-drawing-fill-hd.png';
 import art468Url from './assets/pixel/effects/468-shadow-trap-contact.png';
 import art469Url from './assets/pixel/effects/469-drift-spark-contact.png';
 import art470Url from './assets/pixel/effects/470-clone-swap-escape.png';
@@ -264,6 +266,10 @@ import art494Url from './assets/pixel/effects/494-high-roller-xp-jackpot.png';
 import art495Url from './assets/pixel/effects/495-joker-spell-blast.png';
 import art496Url from './assets/pixel/effects/496-casino-royale-rule.png';
 import art497Url from './assets/pixel/effects/497-casino-bust-survival.png';
+import casinoBlackjackCardUrl from './assets/pixel/effects/1235-casino-blackjack-card.png';
+import casinoBlackjackMarkUrl from './assets/pixel/effects/1236-casino-blackjack-mark.png';
+import casinoSlotFrameUrl from './assets/pixel/effects/1239-casino-slot-frame.png';
+import casinoSlotSymbolsUrl from './assets/pixel/effects/1240-casino-slot-symbols.png';
 import art498Url from './assets/pixel/effects/498-jackpot-overdrive-blast.png';
 import art499Url from './assets/pixel/effects/499-rising-fervor-burst.png';
 import art500Url from './assets/pixel/effects/500-guardian-spirit-save.png';
@@ -282,7 +288,7 @@ import art511Url from './assets/pixel/effects/511-blade-slide-contact.png';
 import art512Url from './assets/pixel/effects/512-gravity-target-collapse.png';
 import art513Url from './assets/pixel/effects/513-sanctuary-fence-contact.png';
 import art514Url from './assets/pixel/effects/514-execution-preview-trigger.png';
-import art515Url from './assets/pixel/effects/515-doom-reserve-impact.png';
+import art515Url from './assets/pixel/effects/1251-doom-reserve-impact-hd.png';
 import art516Url from './assets/pixel/effects/516-titan-steps-stomp.png';
 
 import art517Url from './assets/pixel/effects/517-tip-bind-contact.png';
@@ -305,7 +311,6 @@ import art656Url from './assets/pixel/effects/656-reverse-gale-three-beats.png';
 import art657Url from './assets/pixel/effects/657-giant-pulse-flight.png';
 import art658Url from './assets/pixel/effects/658-accel-burst-disk.png';
 import art659Url from './assets/pixel/effects/659-dash-flame-strip.png';
-import art660Url from './assets/pixel/effects/660-twin-cross-finish.png';
 import art661Url from './assets/pixel/effects/661-twin-contact-blast.png';
 import art662Url from './assets/pixel/effects/662-turret-slam-ground.png';
 import art663Url from './assets/pixel/effects/663-turret-link-contact.png';
@@ -324,24 +329,27 @@ import art675Url from './assets/pixel/effects/675-exhaust-pandemic-contact.png';
 import art676Url from './assets/pixel/effects/676-blade-veil-reflect-source.png';
 import art677Url from './assets/pixel/effects/677-reverse-wind-blade-flight.png';
 import art678Url from './assets/pixel/effects/678-blink-lightning-real-track.png';
-import art696Url from './assets/pixel/effects/696-sanctuary-ground.png';
-import art697Url from './assets/pixel/effects/697-time-garden-ground.png';
+import art696Url from './assets/pixel/effects/1257-sanctuary-ground-hd.png';
+import art697Url from './assets/pixel/effects/1250-time-garden-ground-hd.png';
 import art698Url from './assets/pixel/effects/698-wind-ward.png';
 import art699Url from './assets/pixel/effects/699-speed-wave.png';
 import art701Url from './assets/pixel/effects/701-sword-wall-net.png';
 import art702Url from './assets/pixel/effects/702-wind-path.png';
 import pendulumScarUrl from './assets/pixel/effects/720-pendulum-scar.png';
-import art703Url from './assets/pixel/effects/703-ember-field-loop.png';
-import art704Url from './assets/pixel/effects/704-frost-mail-ground.png';
+import art703Url from './assets/pixel/effects/1245-ember-field-loop-hd.png';
+import art704Url from './assets/pixel/effects/1258-frost-mail-ground-hd.png';
 import art705Url from './assets/pixel/effects/705-ice-slide-ground.png';
 import art706Url from './assets/pixel/effects/706-anomaly-poison-cloud.png';
 import art707Url from './assets/pixel/effects/707-dominator-bind.png';
 import art708Url from './assets/pixel/effects/708-resolve-aegis.png';
-import art709Url from './assets/pixel/effects/709-gravity-pull.png';
+import art709Url from './assets/pixel/effects/1225-gravity-pull-hd.png';
 import art710Url from './assets/pixel/effects/710-spin-wind-wave.png';
 import playerSleepZzzUrl from './assets/pixel/effects/714-player-sleep-zzz.png';
 import stakePinMarkUrl from './assets/pixel/effects/718-stake-pin-mark.png';
 import forgeFlameBandUrl from './assets/pixel/effects/728-forge-flame-band.png';
+import bellowsSuctionUrl from './assets/pixel/effects/1222-bellows-suction-cone.png';
+import bellowsFlameBandUrl from './assets/pixel/effects/1223-bellows-flame-band.png';
+import bellowsFireConeUrl from './assets/pixel/effects/1226-bellows-fire-cone.png';
 import smithHammerSlamUrl from './assets/pixel/effects/730-smith-hammer-slam.png';
 import smithLavaCrackUrl from './assets/pixel/effects/731-smith-lava-crack.png';
 import smithSteamVentUrl from './assets/pixel/effects/732-smith-steam-vent.png';
@@ -356,7 +364,7 @@ import fieldBloodAltarUrl from './assets/pixel/effects/922-field-blood-altar.png
 import fieldWardDollUrl from './assets/pixel/effects/923-field-ward-doll.png';
 
 import frozenGardenReleaseUrl from './assets/pixel/effects/518-frozen-garden-release.png';
-import criticalMassBlastUrl from './assets/pixel/effects/519-critical-mass-detonation.png';
+import criticalMassBlastUrl from './assets/pixel/effects/1237-critical-mass-detonation-hd.png';
 import tipMasterySlashUrl from './assets/pixel/effects/520-tip-mastery-followup.png';
 import thermalShockBurstUrl from './assets/pixel/effects/521-thermal-shock-impact.png';
 import harvestFestivalBurstUrl from './assets/pixel/effects/522-harvest-festival-crystal.png';
@@ -364,7 +372,7 @@ import cannonCorpseWindUrl from './assets/pixel/effects/523-cannon-corpse-flight
 import cannonCorpseBlastUrl from './assets/pixel/effects/524-cannon-corpse-blast.png';
 import triBladeHitUrl from './assets/pixel/effects/525-tri-blade-target.png';
 import houndBiteUrl from './assets/pixel/effects/607-hound-bite-impact.png';
-import skeletonShockwaveUrl from './assets/pixel/effects/608-skeleton-bone-shockwave.png';
+import skeletonShockwaveUrl from './assets/pixel/effects/1266-skeleton-bone-shockwave-hd.png';
 import sereneYardFieldsUrl from './assets/pixel/effects/621-serene-yard-fields.png';
 import executionerEyeMarkUrl from './assets/pixel/effects/622-executioner-eye-mark.png';
 import kingOfBrinkSaveUrl from './assets/pixel/effects/623-king-of-brink-survival.png';
@@ -399,8 +407,10 @@ import needleSplinterBurstUrl from './assets/pixel/effects/1195-needle-splinter-
 import glitchAnomalyPulseUrl from './assets/pixel/effects/1196-glitch-anomaly-pulse.png';
 import elementalistVineZoneUrl from './assets/pixel/effects/1197-elementalist-vine-zone.png';
 import decoyVortexPulseUrl from './assets/pixel/effects/1198-decoy-vortex-pulse.png';
+import exhaustStatusFeetUrl from './assets/pixel/effects/1321-exhaust-status-feet.png';
 
 export const effectArt={
+  exhaustStatusFeet: {url:exhaustStatusFeetUrl,frames:4,duration:640,mode:'loop'},
   frozenGardenRelease: {url:frozenGardenReleaseUrl,frames:4,duration:250,mode:'once'},
   criticalMassBlast: {url:criticalMassBlastUrl,frames:4,duration:220,mode:'once'},
   tipMasterySlash: {url:tipMasterySlashUrl,frames:4,duration:230,mode:'once'},
@@ -469,6 +479,7 @@ export const effectArt={
   art410: {url:art410Url,frames:4,duration:360,mode:'once'},
   art411: {url:art411Url,frames:4,duration:400,mode:'once'},
   art412: {url:art412Url,frames:4,duration:360,mode:'once'},
+  art412Hit: {url:art412HitUrl,frames:4,duration:360,mode:'once'},
   art413: {url:art413Url,frames:4,duration:360,mode:'once'},
   art414: {url:art414Url,frames:1,duration:0,mode:'static'},
   art415: {url:art415Url,frames:4,duration:360,mode:'once'},
@@ -589,7 +600,7 @@ export const effectArt={
   ghostFleet: {url:ghostFleetUrl,frames:4,duration:480,mode:'loop'},
   bladedancerDance: {url:bladedancerDanceUrl,frames:4,duration:560,mode:'once'},
   clockSaw: {url:clockSawUrl,frames:1,duration:0,mode:'static'},
-  dimensionalPortal: {url:dimensionalPortalUrl,frames:4,duration:400,mode:'loop'},
+  dimensionalPortal: {url:dimensionalPortalUrl,frames:1,duration:0,mode:'static'},
   treasureMapMark: {url:treasureMapMarkUrl,frames:4,duration:480,mode:'loop'},
   wispEscort: {url:wispEscortUrl,frames:4,duration:320,mode:'loop'},
   magicalGirlStar: {url:magicalGirlStarUrl,frames:4,duration:320,mode:'once'},
@@ -600,6 +611,7 @@ export const effectArt={
   coinBurst: {url:coinBurstUrl,frames:6,duration:540,mode:'once'},
   rearGuardWing: {url:rearGuardWingUrl,frames:1,duration:0,mode:'static'},
   shieldSatellite: {url:shieldSatelliteUrl,frames:1,duration:0,mode:'static'},
+  discoBallWeapon: {url:discoBallWeaponUrl,frames:4,duration:480,mode:'loop'},
   moonBlade: {url:moonBladeUrl,frames:6,duration:600,mode:'loop'},
   magnetMark: {url:magnetMarkUrl,frames:4,duration:480,mode:'loop'},
   defusedMine: {url:defusedMineUrl,frames:4,duration:640,mode:'loop'},
@@ -692,6 +704,10 @@ export const effectArt={
   art495: {url:art495Url,frames:4,duration:250,mode:'once'},
   art496: {url:art496Url,frames:4,duration:950,mode:'variants'},
   art497: {url:art497Url,frames:4,duration:250,mode:'once'},
+  casinoBlackjackCard: {url:casinoBlackjackCardUrl,frames:4,duration:240,mode:'loop'},
+  casinoBlackjackMark: {url:casinoBlackjackMarkUrl,frames:1,duration:1000,mode:'static'},
+  casinoSlotFrame: {url:casinoSlotFrameUrl,frames:1,duration:2400,mode:'static'},
+  casinoSlotSymbols: {url:casinoSlotSymbolsUrl,frames:5,duration:2400,mode:'variants'},
   art498: {url:art498Url,frames:4,duration:240,mode:'once'},
   art499: {url:art499Url,frames:4,duration:240,mode:'once'},
   art500: {url:art500Url,frames:4,duration:800,mode:'once'},
@@ -731,7 +747,6 @@ export const effectArt={
   art657: {url:art657Url,frames:4,duration:200,mode:'loop'},
   art658: {url:art658Url,frames:4,duration:300,mode:'once'},
   art659: {url:art659Url,frames:4,duration:500,mode:'loop'},
-  art660: {url:art660Url,frames:4,duration:300,mode:'once'},
   art661: {url:art661Url,frames:4,duration:300,mode:'once'},
   art662: {url:art662Url,frames:4,duration:250,mode:'once'},
   art663: {url:art663Url,frames:4,duration:500,mode:'loop'},
@@ -769,6 +784,9 @@ export const effectArt={
   playerSleepZzz: {url:playerSleepZzzUrl,frames:4,cols:4,rows:1,duration:800,mode:'loop'},
   stakePinMark: {url:stakePinMarkUrl,frames:1,duration:0,mode:'static'},
   forgeFlameBand: {url:forgeFlameBandUrl,frames:8,duration:1600,mode:'loop'},
+  bellowsSuction: {url:bellowsSuctionUrl,frames:4,duration:480,mode:'loop'},
+  bellowsFlameBand: {url:bellowsFlameBandUrl,frames:4,duration:480,mode:'loop'},
+  bellowsFireCone: {url:bellowsFireConeUrl,frames:4,duration:350,mode:'once'},
   smithHammerSlam: {url:smithHammerSlamUrl,frames:8,duration:640,mode:'once'},
   smithLavaCrack: {url:smithLavaCrackUrl,frames:8,duration:1180,mode:'once'},
   rollerScorch: {url:smithLavaCrackUrl,frames:8,duration:1280,mode:'loop'},
