@@ -937,7 +937,6 @@ const methods=({QWER,def,H,near,isSummonZone,crossedWall})=>({
         const giantParryMult=(z.skill==='parryStance'&&z.counter&&mod&&mod.own.comboGiantParry&&(owner.skillState?.giant||now<(sk?.activeUntil?.giant||0)))?1+V.comboGiantParry.counterBonus:1;
         const amount=Math.max(1,Math.round(z.base*power*crossBossMult*crossDualMult*openWoundMult*deepCutMult*sawShredMult*parryWeakMult*ghostVulnMult*decoyBackMult*exhaustFragileMult*iaidoSawMult*giantParryMult*(e.exposedUntil>now?V.weakSpot.damage:1)));
         const preHp=e.hp;
-        if (sk) sk.dealt=(sk.dealt||0)+Math.min(amount,preHp);
         const fireFlag=!!(z.fire||z.tag==='flame'||z.tag==='scorch'||z.tag==='ember'||z.skill==='synSolarPillar');
         const dealtAmt=this.damageEnemy(e,amount,z.owner,{...impact,...swordInfo,...zoneCritOpts,flags:Object.assign({skill:z.skill,fromX:z.x,fromY:z.y},z.aug||z.copy?{aug:z.skill}:{},fireFlag?{fire:true}:{},z.lightning?{lightning:true}:{})},now);
         if (dealtAmt>0&&crossIgnited) crossIgnited.add(e.id);

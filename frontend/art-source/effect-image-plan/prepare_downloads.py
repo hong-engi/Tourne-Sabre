@@ -213,7 +213,7 @@ def prepare_attack_body(weapon_id):
     save_palette_png(bodies / f'{name}-attack.png', body)
 
 
-def fix_tiles(entry, source, process):
+def fix_tiles(entry, source, process, preserve_alpha=False):
     width, height = entry['frame_size']
     assert width == height
     frames, boxes, metadata = [], [], []
@@ -227,19 +227,31 @@ def fix_tiles(entry, source, process):
             bottom = round((row + 1) * source.height / entry['rows'])
             assert right - x == bottom - y
             box = (x, y, right, bottom)
+            crop = source.crop(box)
             pitch = (right - x) / width
+            while crop.width * crop.height > 3_900_000 and pitch >= 2:
+                new_w = max(width, crop.width // 2)
+                new_h = max(height, crop.height // 2)
+                crop = crop.resize((new_w, new_h), Image.Resampling.BOX)
+                pitch = crop.width / width
             raw = io.BytesIO()
-            source.crop(box).save(raw, format='PNG')
+            crop.save(raw, format='PNG')
             cv2.setRNGSeed(0)
             result = process(raw.getvalue(), mode='full', force_step=pitch)
             tile = Image.open(io.BytesIO(result.pop('png'))).convert('RGBA')
             assert tile.size == (width, height)
-            tile.putalpha(255)
+            if preserve_alpha:
+                alpha_src = tile.getchannel('A') if tile.getchannel('A').getextrema()[0] < 255 else crop.getchannel('A').resize((width, height), Image.Resampling.BOX)
+                alpha_bin = alpha_src.point(lambda a: 255 if a >= 128 else 0)
+                tile.putalpha(alpha_bin)
+            else:
+                tile.putalpha(255)
             tile.save(folder / f'{len(frames):02d}.png')
             frames.append(tile)
             boxes.append(box)
             metadata.append({'source_crop': box, 'force_step': pitch, 'fixer': result})
-    return frames, boxes, {'frames': metadata, 'step_reason': '원본의 고정 타일 격자 전체를 정사각 픽셀로 복원'}
+    reason = '투명 배경 랜드마크를 정사각 픽셀로 복원하고 이진 알파 보존' if preserve_alpha else '원본의 고정 타일 격자 전체를 정사각 픽셀로 복원'
+    return frames, boxes, {'frames': metadata, 'step_reason': reason}
 
 
 def join_tile_edges(frames):
@@ -600,8 +612,10 @@ def main():
                 if corner.any() and int(corner.sum()) <= 2000 and not (arr[y0, x0:, 3] > 24).any() and not (arr[y0:, x0, 3] > 24).any():
                     arr[y0:, x0:] = 0
                     source = Image.fromarray(arr, 'RGBA')
+            transparent_tile = False
             if entry['asset_type'] == 'tile':
-                frames, boxes, metadata = fix_tiles(entry, source, process)
+                transparent_tile = source.getpixel((0, 0))[3] == 0 and source.getpixel((source.width - 1, source.height - 1))[3] == 0
+                frames, boxes, metadata = fix_tiles(entry, source, process, preserve_alpha=transparent_tile)
                 cell_bounds = [(0, 0, right - left, bottom - top) for left, top, right, bottom in boxes]
             else:
                 cells, boxes = received_cells(entry, source)
@@ -623,9 +637,11 @@ def main():
             frames, metadata = reconstruct(entry, process, probes[id])
         frames = quantize_shared(frames)
         pack(frames).save(BASE / 'quantized' / (entry['id'] + '.png'))
-        if entry['asset_type'] == 'tile':
+        if entry['asset_type'] == 'tile' and not transparent_tile:
             frames = quantize_shared(join_tile_edges(frames))
             metadata['edits'] = [{'reason': '타일 연결부 3px의 명암을 공통 가장자리에 맞추고 외곽 1px을 일치시킴'}]
+        elif entry['asset_type'] == 'tile' and transparent_tile:
+            metadata['edits'] = []
         else:
             metadata['edits'] = cleanup(entry, frames, corrections)
             metadata['edits'].extend(finish_animation(id, frames))
@@ -644,7 +660,7 @@ def main():
         result = pack(frames)
         colors = {p[:3] for p in result.getdata() if p[3]}
         assert len(colors) <= 16
-        assert set(result.getchannel('A').getdata()) == ({255} if entry['asset_type'] == 'tile' else {0, 255})
+        assert set(result.getchannel('A').getdata()) == ({255} if entry['asset_type'] == 'tile' and not transparent_tile else {0, 255})
         transparent_tails = {index for index, meta in enumerate(metadata.get('frames', [])) if meta.get('transparent_tail')}
         assert all(frame.getbbox() or index in transparent_tails for index, frame in enumerate(frames)), id
         output = BASE / 'processed' / (entry['id'] + '.png')

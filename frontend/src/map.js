@@ -80,7 +80,7 @@ export function mergeShots(previous,rows,at,retainMs=0){
   const list=rows.map(row=>{
     seen.add(row.id);
     const old=known.get(row.id);
-    if(isSwordsaintWave(row))row={...row,firstSeenAt:old?.firstSeenAt??at};
+    if(isSwordsaintWave(row)||row.kind==='galeGust')row={...row,firstSeenAt:old?.firstSeenAt??at};
     const spinDownStart=row.spinDownAge!=null?(old?.spinDownStart??(at-row.spinDownAge)):undefined;
     const withSpinDown=target=>spinDownStart!=null?{...target,spinDownAge:row.spinDownAge,spinDownMs:row.spinDownMs,spinDownStart}:target;
     // The server holds shots still while the room is paused (augment choice).
@@ -93,7 +93,7 @@ export function mergeShots(previous,rows,at,retainMs=0){
     }
     if(old&&!old.frozen&&old.owner===row.owner&&old.vx===row.vx&&old.vy===row.vy){
       const t=(at-old.t)/1000,drift=Math.hypot(old.x+old.vx*t-row.x,old.y+old.vy*t-row.y);
-      if(drift<40)return withSpinDown({...old,...(row.spinAngle!=null?{spinAngle:row.spinAngle}:{}),...(row.kind==='clockhand'?{sizeScale:row.sizeScale,r:row.r}:{}),sx:row.x,sy:row.y,st:at,endedAt:undefined});
+      if(drift<40)return withSpinDown({...old,...(row.spinAngle!=null?{spinAngle:row.spinAngle}:{}),...(row.r!=null?{r:row.r}:{}),...(row.kind==='clockhand'?{sizeScale:row.sizeScale}:{}),sx:row.x,sy:row.y,st:at,endedAt:undefined});
     }
     if(old&&!old.frozen&&old.owner===row.owner){
       const cur=shotAt(old,at);

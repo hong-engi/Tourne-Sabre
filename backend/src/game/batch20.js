@@ -187,9 +187,8 @@ const methods={
     }
   },
   // Rehit interval override for a blade, or 0 for the default.
-  batch20Rehit(blade,mod,poses){
+  batch20Rehit(blade,mod){
     if (mod.own.rearGuardWings&&/^sk-rearWing-\d+$/.test(blade)) return V.rearGuardWings.rehitMs;
-    if (mod.own.fixedGiantBlade&&blade==='main'&&poses[poses.length-1].skillState?.giant===true) return V.fixedGiantBlade.rehitMs;
     return 0;
   },
   // A boomerang wave goes out and back every few turns of the main sword.

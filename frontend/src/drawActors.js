@@ -5,7 +5,7 @@ import { ARMOR_MAP } from './metaTree';
 import {enemyWeaponArt} from './enemyWeaponArt';
 import ghostTrailFx from './ghostTrailFx';
 import {
-  sprites, sprite, spriteSilhouette, BLOOD_NEON, IGNITE_NEON, AOE_NEON, neonBody,
+  sprites, sprite, spriteSilhouette, IGNITE_NEON, AOE_NEON, neonBody, neonPaint,
   TAU, SWORDSAINT_RIBBON_GAP_MS, drawState, activeSwordEffects,
   dashAfterimages, bladeSizes, extraBladeTransitions, trails, swordSaintRibbons,
   actorFacing, knightFacing, circle,
@@ -275,12 +275,13 @@ function paintIgniteEmbers(ctx,w,h,radius,time,seed,skinIgnite){
   }
   ctx.restore();
 }
-function currentSabre(p,paint,highlight=false,time=0,reduced=false,seed=0,skinIgnite){
+function currentSabre(p,paint,highlight=false,time=0,reduced=false,seed=0,skinIgnite,weaponType='sabre'){
   const ignite=!highlight&&!!p.combatState?.ignite;
+  const bloodFuel=!highlight&&!!p.combatState?.bloodFuel;
   const orbitStacks=!highlight?Math.min(3,Math.max(0,p.orbitChargeStacks||0)):0;
   const casinoBlade=(p.combatState?.casinoRule==='gold'||p.combatState?.casinoRule==='jackpot777')?'#fff04a':p.combatState?.casinoRule==='blackjack'?'#2ef2c9':null;
-  const color=highlight?'#9cecff':p.combatState?.bloodFuel?BLOOD_NEON:ignite?(skinIgnite?.glow||IGNITE_NEON):casinoBlade|| (p.combatState?.aoeStore?AOE_NEON:null);
-  if(!color&&!orbitStacks)return paint;
+  const color=highlight?'#9cecff':ignite?(skinIgnite?.glow||IGNITE_NEON):casinoBlade||(p.combatState?.aoeStore?AOE_NEON:null);
+  if(!color&&!bloodFuel&&!orbitStacks)return paint;
   return (ctx,w,h,radius)=>{
     if(orbitStacks>0){
       const pulse=reduced?0:Math.sin(time*2*Math.PI/700);
@@ -295,6 +296,23 @@ function currentSabre(p,paint,highlight=false,time=0,reduced=false,seed=0,skinIg
         ctx.strokeRect(-w/2-2,-radius-h/2-2,w+4,h+4);
       }
       ctx.restore();
+    }
+    if(bloodFuel){
+      let bw=w,bh=h,cacheId='';
+      if(weaponType==='sabre'){
+        const key=activeSabreSpriteKey();
+        if(sprites[key]?.naturalWidth)cacheId=`sabre:${key}`;
+      }else if(weaponType&&weaponType.startsWith('loot:')){
+        bw=Math.max(w,h);cacheId=weaponType;
+      }else if(weaponType){
+        const frame=playerWeaponFrame(weaponType,w,h);
+        bw=Math.max(w,frame.width);bh=Math.max(h,frame.height);
+        cacheId=weaponType==='glassSword'?`glassSword:${p.combatState?.glassCrack??0}`:weaponType==='discoBall'?'':weaponType;
+      }
+      neonPaint(ctx,'bloodFuel',bw,bh,radius,time,reduced,cacheId,sctx=>paint(sctx,w,h,0));
+      paint(ctx,w,h,radius);
+      if(ignite&&!reduced)paintIgniteEmbers(ctx,w,h,radius,time,seed,skinIgnite);
+      return;
     }
     if(!color){
       ctx.save();ctx.shadowColor='#3ef0ad';ctx.shadowBlur=8+orbitStacks*6;
@@ -468,7 +486,7 @@ function blade(ctx,p,time,reduced,paintOverride,currentOverride,own=false,zones)
   const paint=paintOverride||(type==='discoBall'?paintDiscoBall(discoFrame,time,reduced):type==='glassSword'?(glassSwordPainters[glassCrack]||paintSabre):playerWeaponPainters[type]);
   const highlight=p.tutorialPhase==='intro'&&!!p.tutorialConfirm;
   const skinIgnite=own&&type==='sabre'?activeSwordEffects().ignite:undefined;
-  const paintCurrent=currentOverride||currentSabre(p,paint,highlight,time,reduced,0,skinIgnite);
+  const paintCurrent=currentOverride||currentSabre(p,paint,highlight,time,reduced,0,skinIgnite,type);
   const style=trailStyle(p,time);
   if(own&&type==='sabre'&&drawState.activeSkinId&&drawState.activeSkinId!==SWORDSAINT_SKIN)style.skin=drawState.activeSkinId;
   if(style.skin)style.serverNow=map.serverNow?map.serverNow():Date.now();
@@ -745,7 +763,7 @@ function paintExtraBlade(ctx,p,b,type,time,reduced,progress=1,active=true){
   const orb=b.blade.startsWith('orb'),key=`${p.id}:${b.blade}`,loot=/(?:^|\/)sk-loot([A-Za-z]+)-/.exec(b.blade);
   const paint=orb?paintOrb:loot?lootPainter(loot[1]):playerWeaponPainters[type],index=(Number(b.blade.slice(-1))||0)+1;
   const paintCurrent=orb?(c,w,h,r)=>paintOrb(c,w,h,r,time,reduced)
-    :active?currentSabre(p,paint,false,time,reduced,index):paint;
+    :active?currentSabre(p,paint,false,time,reduced,index,undefined,loot?`loot:${loot[1]}`:type):paint;
   const ease=easeBladeTransition(progress);
   const drawn=progress===1?b:resizeBladePose(b,type,b.sw_w*Math.max(.5,ease),b.sw_h*ease);
   ctx.save();

@@ -2,7 +2,7 @@ const {worldLimit,modifiers}=require('./gameRules');
 const {playerHurtbox,enemyHurtbox,ellipseNormal,firstEllipseHit}=require('./arenaGeometry');
 const WORLD_LIMIT=worldLimit();
 const CONTACT_TOLERANCE=.75;
-const RUSH_PHASES=new Set(['charge','dash','lunge','run','pushDash','glide','guardRush','enrageDash']);
+const RUSH_PHASES=new Set(['charge','dash','lunge','dive','run','pushDash','glide','guardRush','enrageDash']);
 function isRushing(e){return RUSH_PHASES.has(e.phase)||(e.phase==='active'&&(e.type==='shellback'||e.type==='shotbug'));}
 function isDashing(e){return isRushing(e)||e.phase==='dashSweep'||e.phase==='rush';}
 function hasIntangibleBody(e){return e.type==='lancer'&&e.phase==='dash';}
@@ -35,6 +35,7 @@ function pairEllipse(a,b){
 function sweep(a,b,pa,pb,gap=0){
   const rx=pb.x-pa.x,ry=pb.y-pa.y;
   const dx=(b.x-pb.x)-(a.x-pa.x),dy=(b.y-pb.y)-(a.y-pa.y);
+  if(!Number.isFinite(rx)||!Number.isFinite(ry)||!Number.isFinite(dx)||!Number.isFinite(dy))return null;
   const ell=pairEllipse(a,b);
   if(ell){
     const erx=ell.rx+gap,ery=ell.ry+gap;
@@ -45,9 +46,9 @@ function sweep(a,b,pa,pb,gap=0){
   }
   const radius=a.r+b.r+gap,c=rx*rx+ry*ry-radius*radius;
   const aa=dx*dx+dy*dy,bb=2*(rx*dx+ry*dy),disc=bb*bb-4*aa*c;
-  if(c<=0||aa<1e-8||disc<0)return null;
+  if(!(c>0&&aa>=1e-8&&disc>=0))return null;
   const t=(-bb-Math.sqrt(disc))/(2*aa);
-  if(t<0||t>1)return null;
+  if(!(t>=0&&t<=1))return null;
   const nx=(rx+dx*t)/radius,ny=(ry+dy*t)/radius;
   return {t,nx,ny,remainingInward:Math.max(0,-(dx*nx+dy*ny)*(1-t))};
 }
@@ -89,11 +90,13 @@ function separateBodies(bodies,{previous,impulses=true,iterations=60,ignore,mode
     const prev=new Array(n),minX=new Float64Array(n),maxX=new Float64Array(n),minY=new Float64Array(n),maxY=new Float64Array(n);
     for(let i=0;i<n;i++){
       const b=bodies[i],p=previous.get(keys[i]);
-      prev[i]=p||null;
-      if(p){
+      if(p&&Number.isFinite(b.x)&&Number.isFinite(b.y)&&Number.isFinite(p.x)&&Number.isFinite(p.y)){
+        prev[i]=p;
         const r=(b.kind==='player'?playerHurtbox(0,0,b.r).halfH:b.r)+maxGap;
         minX[i]=(p.x<b.x?p.x:b.x)-r;maxX[i]=(p.x>b.x?p.x:b.x)+r;
         minY[i]=(p.y<b.y?p.y:b.y)-r;maxY[i]=(p.y>b.y?p.y:b.y)+r;
+      }else{
+        prev[i]=null;
       }
     }
     for(let i=0;i<n;i++){
@@ -127,12 +130,13 @@ function separateBodies(bodies,{previous,impulses=true,iterations=60,ignore,mode
     const ell=pairEllipse(a,b);
     const gap=pairGap(a,b,contactGap);
     const dx=b.x-a.x,dy=b.y-a.y;
+    if(!Number.isFinite(dx)||!Number.isFinite(dy))return;
     if(ell){
       const rx=ell.rx+gap,ry=ell.ry+gap;
-      if(Math.abs(dx)>rx+CONTACT_TOLERANCE||Math.abs(dy)>ry+CONTACT_TOLERANCE)return;
+      if(!(Math.abs(dx)<=rx+CONTACT_TOLERANCE&&Math.abs(dy)<=ry+CONTACT_TOLERANCE))return;
       if(ignore&&ignore(a,b))return;
       const n=ellipseNormal(dx,dy,rx,ry);
-      if(n.signedDist>CONTACT_TOLERANCE)return;
+      if(!(n.signedDist<=CONTACT_TOLERANCE))return;
       let nx=n.nx,ny=n.ny;
       if(n.u<=1e-12){const h=hashNormal(keys[i],keys[j]);nx=h.x;ny=h.y;}
       const phys=gap>0?ellipseNormal(dx,dy,ell.rx,ell.ry).signedDist:n.signedDist;
@@ -150,7 +154,7 @@ function separateBodies(bodies,{previous,impulses=true,iterations=60,ignore,mode
     }
     const physicalRadius=a.r+b.r,radius=physicalRadius+gap,limit=radius+CONTACT_TOLERANCE;
     const d2=dx*dx+dy*dy;
-    if(d2>limit*limit)return;
+    if(!(d2<=limit*limit))return;
     if(ignore&&ignore(a,b))return;
     let nx,ny,d;
     if(d2>1e-16){d=Math.sqrt(d2);nx=dx/d;ny=dy/d;}
@@ -180,6 +184,7 @@ function separateBodies(bodies,{previous,impulses=true,iterations=60,ignore,mode
       activeCells.length=0;
       for(let i=0;i<n;i++){
         const b=bodies[i];
+        if(!Number.isFinite(b.x)||!Number.isFinite(b.y))continue;
         const cx=Math.floor(b.x*invCell),cy=Math.floor(b.y*invCell);
         const h=cellHash(cx,cy);
         let bucket=grid.get(h);
@@ -208,7 +213,7 @@ function separateBodies(bodies,{previous,impulses=true,iterations=60,ignore,mode
 const CONTACT_KNOCKBACK=260,CHARGE_KNOCKBACK=1520;
 function contactKnockback(enemy,nx,ny){
   const type=enemy.type,phase=enemy.phase;
-  const charging=phase==='charge'&&type!=='crab',bashing=type==='shellback'&&phase==='active',lunging=(type==='leech'||type==='chick')&&phase==='lunge',enragedGate=type==='gatekeeper'&&phase==='enrageDash';
+  const charging=phase==='charge'&&type!=='crab',bashing=type==='shellback'&&phase==='active',lunging=(type==='leech'&&phase==='lunge')||(type==='chick'&&(phase==='lunge'||phase==='dive')),enragedGate=type==='gatekeeper'&&phase==='enrageDash';
   const mass=lunging?2.0:(enemy.mass??(type==='charger'?2.4:type==='stalker'?.65:1))||1;
   let kx=-nx,ky=-ny;
   if((charging||lunging||bashing)&&Number.isFinite(enemy.aimX)&&Number.isFinite(enemy.aimY)){

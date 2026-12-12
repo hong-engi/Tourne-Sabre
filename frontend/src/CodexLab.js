@@ -577,6 +577,7 @@ export function CodexArena({related,onSelect,item,nameOf,onClose,onStep,canStep,
           (scene.attackHits||[]).forEach(showLabHit);
           const result={...(scene.attack||{}),hits:scene.attackHits||[]};
           applyBookResult(me,result,at);
+          if(result.flags?.gravityFlipInvuln)me.invulnerableUntil=Math.max(me.invulnerableUntil||0,Date.now()+result.flags.gravityFlipInvuln);
           if(me.skills&&Array.isArray(me.skills.rouletteQueue)&&me.skills.rouletteQueue.length){
             const rq=me.skills.rouletteQueue.splice(0,me.skills.rouletteQueue.length);
             for(const ev of rq){

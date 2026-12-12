@@ -430,6 +430,7 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
       if(sf.autoBloodFuelMs&&me.skills.spellUntil)me.skills.spellUntil.bloodFuel=Math.max(me.skills.spellUntil.bloodFuel||0,resNow+sf.autoBloodFuelMs);
       if(sf.autoVeilMs&&me.skills.spellUntil)me.skills.spellUntil.bladeVeil=Math.max(me.skills.spellUntil.bladeVeil||0,resNow+sf.autoVeilMs);
       if(sf.synResolveInvuln)me.invulnerableUntil=Math.max(me.invulnerableUntil||0,nowServer+sf.synResolveInvuln);
+      if(sf.gravityFlipInvuln)me.invulnerableUntil=Math.max(me.invulnerableUntil||0,nowServer+sf.gravityFlipInvuln);
       if(sf.sleepUntil){
         me.sleepUntil=Math.max(me.sleepUntil||0,sf.sleepUntil);
         me.skills.sleepUntil=Math.max(me.skills.sleepUntil||0,resNow+Math.max(0,sf.sleepUntil-nowServer));

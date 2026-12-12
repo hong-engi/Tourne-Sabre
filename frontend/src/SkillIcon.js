@@ -9,6 +9,7 @@ import twinBlade from './assets/pixel/skills/twin-blade.png';
 import turret from './assets/pixel/skills/turret.png';
 import boomerang from './assets/pixel/skills/boomerang.png';
 import slam from './assets/pixel/skills/slam.png';
+import blink from './assets/pixel/skills/blink.png';
 import ghost from './assets/pixel/skills/ghost.png';
 import heal from './assets/pixel/skills/heal.png';
 import ignite from './assets/pixel/skills/ignite.png';
@@ -61,7 +62,7 @@ const ALL_DEFS=SKILL_DEFS.concat(SPELL_DEFS);
 
 // Bind artwork to ability identity, so changing QWER / DF loadouts follows it.
 const ICONS = {reverse,giant,accel,thrust,dash,twinBlade,turret,boomerang,slam,
-  blink:dash,ghost,heal,ignite,barrier,exhaust,smite,crescent,decoy,
+  blink,ghost,heal,ignite,barrier,exhaust,smite,crescent,decoy,
   crossScar,needleRain,iaido,sawThrow,bloodSeal,horizon,parryStance,bladeVeil,ironStance,frostMail,bloodPact,
   swordWall,thornCloak,sanctuary,timeShell,fortress,
   hookStep,afterimage,chainRush,magnetLeap,retreatGust,beatWalk,stormTrail,

@@ -122260,7 +122260,7 @@
     "runtime_connected": false
   },
   "1121-blood-fuel-icon": {
-    "force_step": 19.0,
+    "force_step": 15.25,
     "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
     "target_anchor": [
       40.0,
@@ -122269,24 +122269,24 @@
     "frames": [
       {
         "source_anchor": [
-          1024.0,
-          896.0
+          627.5,
+          643.5
         ],
         "source_crop": [
-          264,
-          136,
-          1784,
-          1656
+          18,
+          34,
+          1238,
+          1254
         ],
         "fixer": {
           "cols": 80,
           "rows": 80,
-          "step_x": 19.0,
-          "step_y": 19.0,
+          "step_x": 15.25,
+          "step_y": 15.25,
           "consensus": "forced",
           "confidence": "medium",
           "detect_s": 0.0,
-          "recon_s": 1.161
+          "recon_s": 1.282
         }
       }
     ],
@@ -122296,7 +122296,7 @@
       80
     ],
     "frames_count": 1,
-    "colors": 14,
+    "colors": 12,
     "sheet_size": [
       80,
       80
@@ -125715,6 +125715,1025 @@
       24
     ],
     "mode": "loop",
+    "runtime_connected": false
+  },
+  "1254-crab-arena-center": {
+    "frames": [
+      {
+        "source_crop": [
+          0,
+          0,
+          2048,
+          2048
+        ],
+        "force_step": 4.0,
+        "fixer": {
+          "cols": 256,
+          "rows": 256,
+          "step_x": 4.0,
+          "step_y": 4.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.777
+        }
+      }
+    ],
+    "step_reason": "투명 배경 랜드마크를 정사각 픽셀로 복원하고 이진 알파 보존",
+    "edits": [],
+    "frame_size": [
+      256,
+      256
+    ],
+    "frames_count": 1,
+    "colors": 16,
+    "sheet_size": [
+      256,
+      256
+    ],
+    "mode": "static",
+    "runtime_connected": false
+  },
+  "1255-centipede-arena-center": {
+    "frames": [
+      {
+        "source_crop": [
+          0,
+          0,
+          2048,
+          2048
+        ],
+        "force_step": 4.0,
+        "fixer": {
+          "cols": 256,
+          "rows": 256,
+          "step_x": 4.0,
+          "step_y": 4.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 1.026
+        }
+      }
+    ],
+    "step_reason": "투명 배경 랜드마크를 정사각 픽셀로 복원하고 이진 알파 보존",
+    "edits": [],
+    "frame_size": [
+      256,
+      256
+    ],
+    "frames_count": 1,
+    "colors": 16,
+    "sheet_size": [
+      256,
+      256
+    ],
+    "mode": "static",
+    "runtime_connected": false
+  },
+  "1283-synergy-hud-glitch-echo": {
+    "force_step": 26.75,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      16.0,
+      16.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          504.0,
+          472.0
+        ],
+        "source_crop": [
+          76,
+          44,
+          932,
+          900
+        ],
+        "fixer": {
+          "cols": 32,
+          "rows": 32,
+          "step_x": 26.75,
+          "step_y": 26.75,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 1.733
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames_count": 1,
+    "colors": 16,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "mode": "static",
+    "runtime_connected": false
+  },
+  "1284-synergy-hud-reality-glitch": {
+    "force_step": 61.75,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      16.0,
+      16.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          1024.0,
+          896.0
+        ],
+        "source_crop": [
+          36,
+          -92,
+          2012,
+          1884
+        ],
+        "fixer": {
+          "cols": 32,
+          "rows": 32,
+          "step_x": 30.875,
+          "step_y": 30.875,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 2.537
+        }
+      }
+    ],
+    "edits": [
+      {
+        "frame": 0,
+        "xy": [
+          22,
+          5
+        ],
+        "before": [
+          133,
+          57,
+          182,
+          255
+        ],
+        "after": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "reason": "고립 잡음 제거"
+      }
+    ],
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames_count": 1,
+    "colors": 15,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "mode": "static",
+    "runtime_connected": false
+  },
+  "1285-synergy-hud-cartoon-fever": {
+    "force_step": 25.25,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      16.0,
+      16.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          512.0,
+          428.0
+        ],
+        "source_crop": [
+          108,
+          24,
+          916,
+          832
+        ],
+        "fixer": {
+          "cols": 32,
+          "rows": 32,
+          "step_x": 25.25,
+          "step_y": 25.25,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 1.273
+        }
+      }
+    ],
+    "edits": [
+      {
+        "frame": 0,
+        "xy": [
+          9,
+          5
+        ],
+        "before": [
+          227,
+          82,
+          5,
+          255
+        ],
+        "after": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "reason": "고립 잡음 제거"
+      },
+      {
+        "frame": 0,
+        "xy": [
+          27,
+          13
+        ],
+        "before": [
+          254,
+          171,
+          4,
+          255
+        ],
+        "after": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "reason": "고립 잡음 제거"
+      },
+      {
+        "frame": 0,
+        "xy": [
+          4,
+          19
+        ],
+        "before": [
+          254,
+          189,
+          5,
+          255
+        ],
+        "after": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "reason": "고립 잡음 제거"
+      },
+      {
+        "frame": 0,
+        "xy": [
+          26,
+          23
+        ],
+        "before": [
+          15,
+          2,
+          3,
+          255
+        ],
+        "after": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "reason": "고립 잡음 제거"
+      },
+      {
+        "frame": 0,
+        "xy": [
+          23,
+          27
+        ],
+        "before": [
+          255,
+          240,
+          133,
+          255
+        ],
+        "after": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "reason": "고립 잡음 제거"
+      }
+    ],
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames_count": 1,
+    "colors": 16,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "mode": "static",
+    "runtime_connected": false
+  },
+  "1286-synergy-hud-resonance-overdrive": {
+    "force_step": 26.25,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      16.0,
+      16.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          512.0,
+          420.0
+        ],
+        "source_crop": [
+          92,
+          0,
+          932,
+          840
+        ],
+        "fixer": {
+          "cols": 32,
+          "rows": 32,
+          "step_x": 26.25,
+          "step_y": 26.25,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 1.318
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames_count": 1,
+    "colors": 16,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "mode": "static",
+    "runtime_connected": false
+  },
+  "1287-synergy-hud-summon-frenzy": {
+    "force_step": 44.0,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      16.0,
+      16.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          1024.0,
+          848.0
+        ],
+        "source_crop": [
+          320,
+          144,
+          1728,
+          1552
+        ],
+        "fixer": {
+          "cols": 32,
+          "rows": 32,
+          "step_x": 44.0,
+          "step_y": 44.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 2.724
+        }
+      }
+    ],
+    "edits": [
+      {
+        "frame": 0,
+        "xy": [
+          23,
+          3
+        ],
+        "before": [
+          189,
+          80,
+          206,
+          255
+        ],
+        "after": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "reason": "고립 잡음 제거"
+      },
+      {
+        "frame": 0,
+        "xy": [
+          4,
+          11
+        ],
+        "before": [
+          199,
+          24,
+          66,
+          255
+        ],
+        "after": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "reason": "고립 잡음 제거"
+      },
+      {
+        "frame": 0,
+        "xy": [
+          28,
+          13
+        ],
+        "before": [
+          23,
+          18,
+          29,
+          255
+        ],
+        "after": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "reason": "고립 잡음 제거"
+      },
+      {
+        "frame": 0,
+        "xy": [
+          3,
+          18
+        ],
+        "before": [
+          199,
+          24,
+          66,
+          255
+        ],
+        "after": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "reason": "고립 잡음 제거"
+      }
+    ],
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames_count": 1,
+    "colors": 13,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "mode": "static",
+    "runtime_connected": false
+  },
+  "1288-synergy-hud-spin-overdrive": {
+    "force_step": 24.5,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      16.0,
+      16.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          512.0,
+          432.0
+        ],
+        "source_crop": [
+          120,
+          40,
+          904,
+          824
+        ],
+        "fixer": {
+          "cols": 32,
+          "rows": 32,
+          "step_x": 24.5,
+          "step_y": 24.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 1.306
+        }
+      }
+    ],
+    "edits": [
+      {
+        "frame": 0,
+        "xy": [
+          28,
+          11
+        ],
+        "before": [
+          43,
+          236,
+          187,
+          255
+        ],
+        "after": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "reason": "고립 잡음 제거"
+      },
+      {
+        "frame": 0,
+        "xy": [
+          3,
+          20
+        ],
+        "before": [
+          43,
+          236,
+          187,
+          255
+        ],
+        "after": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "reason": "고립 잡음 제거"
+      }
+    ],
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames_count": 1,
+    "colors": 16,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "mode": "static",
+    "runtime_connected": false
+  },
+  "1289-synergy-hud-titan-giant": {
+    "force_step": 53.5,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      16.0,
+      16.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          1024.0,
+          880.0
+        ],
+        "source_crop": [
+          168,
+          24,
+          1880,
+          1736
+        ],
+        "fixer": {
+          "cols": 32,
+          "rows": 32,
+          "step_x": 53.5,
+          "step_y": 53.5,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 3.527
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames_count": 1,
+    "colors": 15,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "mode": "static",
+    "runtime_connected": false
+  },
+  "1290-synergy-hud-dom-bind": {
+    "force_step": 26.75,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      16.0,
+      16.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          512.0,
+          492.0
+        ],
+        "source_crop": [
+          84,
+          64,
+          940,
+          920
+        ],
+        "fixer": {
+          "cols": 32,
+          "rows": 32,
+          "step_x": 26.75,
+          "step_y": 26.75,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 1.248
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames_count": 1,
+    "colors": 16,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "mode": "static",
+    "runtime_connected": false
+  },
+  "1291-synergy-hud-iron-charge": {
+    "force_step": 26.25,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      16.0,
+      16.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          512.0,
+          448.0
+        ],
+        "source_crop": [
+          92,
+          28,
+          932,
+          868
+        ],
+        "fixer": {
+          "cols": 32,
+          "rows": 32,
+          "step_x": 26.25,
+          "step_y": 26.25,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 1.298
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames_count": 1,
+    "colors": 16,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "mode": "static",
+    "runtime_connected": false
+  },
+  "1292-augment-hud-blade-edge-convert": {
+    "force_step": 26.25,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      16.0,
+      16.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          508.0,
+          423.5
+        ],
+        "source_crop": [
+          88,
+          4,
+          928,
+          844
+        ],
+        "fixer": {
+          "cols": 32,
+          "rows": 32,
+          "step_x": 26.25,
+          "step_y": 26.25,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 1.508
+        }
+      }
+    ],
+    "edits": [],
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames_count": 1,
+    "colors": 16,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "mode": "static",
+    "runtime_connected": false
+  },
+  "1293-augment-hud-blade-hone": {
+    "force_step": 47.0,
+    "step_reason": "원본 투명 구간과 실제 외곽을 기준으로 공통 등방 격자 가공",
+    "target_anchor": [
+      16.0,
+      16.0
+    ],
+    "frames": [
+      {
+        "source_anchor": [
+          1007.5,
+          952.5
+        ],
+        "source_crop": [
+          256,
+          200,
+          1760,
+          1704
+        ],
+        "fixer": {
+          "cols": 32,
+          "rows": 32,
+          "step_x": 47.0,
+          "step_y": 47.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 4.594
+        }
+      }
+    ],
+    "edits": [
+      {
+        "frame": 0,
+        "xy": [
+          11,
+          11
+        ],
+        "before": [
+          220,
+          155,
+          103,
+          255
+        ],
+        "after": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "reason": "고립 잡음 제거"
+      }
+    ],
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames_count": 1,
+    "colors": 16,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "mode": "static",
+    "runtime_connected": false
+  },
+  "1248-swordsaint-arena-center": {
+    "frames": [
+      {
+        "source_crop": [
+          0,
+          0,
+          1024,
+          1024
+        ],
+        "force_step": 4.0,
+        "fixer": {
+          "cols": 256,
+          "rows": 256,
+          "step_x": 4.0,
+          "step_y": 4.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.977
+        }
+      }
+    ],
+    "step_reason": "투명 배경 랜드마크를 정사각 픽셀로 복원하고 이진 알파 보존",
+    "edits": [],
+    "frame_size": [
+      256,
+      256
+    ],
+    "frames_count": 1,
+    "colors": 16,
+    "sheet_size": [
+      256,
+      256
+    ],
+    "mode": "static",
+    "runtime_connected": false
+  },
+  "1249-forge-arena-center": {
+    "frames": [
+      {
+        "source_crop": [
+          0,
+          0,
+          1024,
+          1024
+        ],
+        "force_step": 4.0,
+        "fixer": {
+          "cols": 256,
+          "rows": 256,
+          "step_x": 4.0,
+          "step_y": 4.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.585
+        }
+      }
+    ],
+    "step_reason": "투명 배경 랜드마크를 정사각 픽셀로 복원하고 이진 알파 보존",
+    "edits": [],
+    "frame_size": [
+      256,
+      256
+    ],
+    "frames_count": 1,
+    "colors": 15,
+    "sheet_size": [
+      256,
+      256
+    ],
+    "mode": "static",
+    "runtime_connected": false
+  },
+  "1251-gatekeeper-arena-center": {
+    "frames": [
+      {
+        "source_crop": [
+          0,
+          0,
+          1024,
+          1024
+        ],
+        "force_step": 4.0,
+        "fixer": {
+          "cols": 256,
+          "rows": 256,
+          "step_x": 4.0,
+          "step_y": 4.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 1.113
+        }
+      }
+    ],
+    "step_reason": "투명 배경 랜드마크를 정사각 픽셀로 복원하고 이진 알파 보존",
+    "edits": [],
+    "frame_size": [
+      256,
+      256
+    ],
+    "frames_count": 1,
+    "colors": 16,
+    "sheet_size": [
+      256,
+      256
+    ],
+    "mode": "static",
+    "runtime_connected": false
+  },
+  "1252-maestro-arena-center": {
+    "frames": [
+      {
+        "source_crop": [
+          0,
+          0,
+          1024,
+          1024
+        ],
+        "force_step": 4.0,
+        "fixer": {
+          "cols": 256,
+          "rows": 256,
+          "step_x": 4.0,
+          "step_y": 4.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.819
+        }
+      }
+    ],
+    "step_reason": "투명 배경 랜드마크를 정사각 픽셀로 복원하고 이진 알파 보존",
+    "edits": [],
+    "frame_size": [
+      256,
+      256
+    ],
+    "frames_count": 1,
+    "colors": 16,
+    "sheet_size": [
+      256,
+      256
+    ],
+    "mode": "static",
+    "runtime_connected": false
+  },
+  "1253-stormray-arena-center": {
+    "frames": [
+      {
+        "source_crop": [
+          0,
+          0,
+          1024,
+          1024
+        ],
+        "force_step": 4.0,
+        "fixer": {
+          "cols": 256,
+          "rows": 256,
+          "step_x": 4.0,
+          "step_y": 4.0,
+          "consensus": "forced",
+          "confidence": "medium",
+          "detect_s": 0.0,
+          "recon_s": 0.629
+        }
+      }
+    ],
+    "step_reason": "투명 배경 랜드마크를 정사각 픽셀로 복원하고 이진 알파 보존",
+    "edits": [],
+    "frame_size": [
+      256,
+      256
+    ],
+    "frames_count": 1,
+    "colors": 16,
+    "sheet_size": [
+      256,
+      256
+    ],
+    "mode": "static",
     "runtime_connected": false
   }
 }

@@ -74666,7 +74666,7 @@
       }
     ],
     "prompt": "prompts/1103-thrust-icon.txt",
-    "status": "가공 완료",
+    "status": "게임 연결 완료 · 빌드 확인",
     "processing": {
       "output": "processed/1103-thrust-icon.png",
       "preview": "previews/1103-thrust-icon.gif",
@@ -74991,7 +74991,7 @@
       }
     ],
     "prompt": "prompts/1108-cross-scar-icon.txt",
-    "status": "가공 완료",
+    "status": "게임 연결 완료 · 빌드 확인",
     "processing": {
       "output": "processed/1108-cross-scar-icon.png",
       "preview": "previews/1108-cross-scar-icon.gif",
@@ -75021,8 +75021,8 @@
     "asset_type": "icon",
     "priority": "A",
     "frame_size": [
-      80,
-      80
+      128,
+      128
     ],
     "frames": 1,
     "columns": 1,
@@ -75030,8 +75030,8 @@
     "mode": "static",
     "duration_ms": 0,
     "sheet_size": [
-      80,
-      80
+      128,
+      128
     ],
     "source_request_size": [
       80,
@@ -75054,7 +75054,7 @@
       }
     ],
     "prompt": "prompts/1109-needle-rain-icon.txt",
-    "status": "가공 완료",
+    "status": "게임 연결 완료 · 빌드 확인",
     "processing": {
       "output": "processed/1109-needle-rain-icon.png",
       "preview": "previews/1109-needle-rain-icon.gif",
@@ -75180,7 +75180,7 @@
       }
     ],
     "prompt": "prompts/1111-saw-throw-icon.txt",
-    "status": "가공 완료",
+    "status": "게임 연결 완료 · 빌드 확인",
     "processing": {
       "output": "processed/1111-saw-throw-icon.png",
       "preview": "previews/1111-saw-throw-icon.gif",
@@ -75374,7 +75374,7 @@
       }
     ],
     "prompt": "prompts/1114-blink-icon.txt",
-    "status": "가공 완료",
+    "status": "게임 연결 완료 · 빌드 확인",
     "processing": {
       "output": "processed/1114-blink-icon.png",
       "preview": "previews/1114-blink-icon.gif",
@@ -75437,7 +75437,7 @@
       }
     ],
     "prompt": "prompts/1115-ghost-icon.txt",
-    "status": "가공 완료",
+    "status": "게임 연결 완료 · 빌드 확인",
     "processing": {
       "output": "processed/1115-ghost-icon.png",
       "preview": "previews/1115-ghost-icon.gif",
@@ -75500,7 +75500,7 @@
       }
     ],
     "prompt": "prompts/1116-heal-icon.txt",
-    "status": "가공 완료",
+    "status": "게임 연결 완료 · 빌드 확인",
     "processing": {
       "output": "processed/1116-heal-icon.png",
       "preview": "previews/1116-heal-icon.gif",
@@ -75563,7 +75563,7 @@
       }
     ],
     "prompt": "prompts/1117-ignite-icon.txt",
-    "status": "가공 완료",
+    "status": "게임 연결 완료 · 빌드 확인",
     "processing": {
       "output": "processed/1117-ignite-icon.png",
       "preview": "previews/1117-ignite-icon.gif",
@@ -75795,7 +75795,24 @@
       }
     ],
     "prompt": "prompts/1121-blood-fuel-icon.txt",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/1121-blood-fuel-icon.png",
+      "preview": "previews/1121-blood-fuel-icon.gif",
+      "frame_size": [
+        80,
+        80
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        80,
+        80
+      ],
+      "status": "가공 완료",
+      "source": "sources/1121-blood-fuel-icon.png"
+    }
   },
   {
     "id": "1019-skeleton-bone-ring-redraw2",
@@ -89870,7 +89887,7 @@
       }
     ],
     "prompt": "prompts/1282-forge-flame-line-hd-v2.txt",
-    "status": "가공 완료",
+    "status": "게임 연결 완료 · 빌드 확인",
     "processing": {
       "output": "processed/1282-forge-flame-line-hd-v2.png",
       "preview": "previews/1282-forge-flame-line-hd-v2.gif",
@@ -89927,7 +89944,24 @@
       }
     ],
     "prompt": "prompts/1283-synergy-hud-glitch-echo.txt",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/1283-synergy-hud-glitch-echo.png",
+      "preview": "previews/1283-synergy-hud-glitch-echo.gif",
+      "frame_size": [
+        32,
+        32
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        32,
+        32
+      ],
+      "status": "가공 완료",
+      "source": "sources/1283-synergy-hud-glitch-echo.png"
+    }
   },
   {
     "id": "1284-synergy-hud-reality-glitch",
@@ -89967,7 +90001,24 @@
       }
     ],
     "prompt": "prompts/1284-synergy-hud-reality-glitch.txt",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/1284-synergy-hud-reality-glitch.png",
+      "preview": "previews/1284-synergy-hud-reality-glitch.gif",
+      "frame_size": [
+        32,
+        32
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        32,
+        32
+      ],
+      "status": "가공 완료",
+      "source": "sources/1284-synergy-hud-reality-glitch.png"
+    }
   },
   {
     "id": "1285-synergy-hud-cartoon-fever",
@@ -90007,7 +90058,24 @@
       }
     ],
     "prompt": "prompts/1285-synergy-hud-cartoon-fever.txt",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/1285-synergy-hud-cartoon-fever.png",
+      "preview": "previews/1285-synergy-hud-cartoon-fever.gif",
+      "frame_size": [
+        32,
+        32
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        32,
+        32
+      ],
+      "status": "가공 완료",
+      "source": "sources/1285-synergy-hud-cartoon-fever.png"
+    }
   },
   {
     "id": "1286-synergy-hud-resonance-overdrive",
@@ -90047,7 +90115,24 @@
       }
     ],
     "prompt": "prompts/1286-synergy-hud-resonance-overdrive.txt",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/1286-synergy-hud-resonance-overdrive.png",
+      "preview": "previews/1286-synergy-hud-resonance-overdrive.gif",
+      "frame_size": [
+        32,
+        32
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        32,
+        32
+      ],
+      "status": "가공 완료",
+      "source": "sources/1286-synergy-hud-resonance-overdrive.png"
+    }
   },
   {
     "id": "1287-synergy-hud-summon-frenzy",
@@ -90087,7 +90172,24 @@
       }
     ],
     "prompt": "prompts/1287-synergy-hud-summon-frenzy.txt",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/1287-synergy-hud-summon-frenzy.png",
+      "preview": "previews/1287-synergy-hud-summon-frenzy.gif",
+      "frame_size": [
+        32,
+        32
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        32,
+        32
+      ],
+      "status": "가공 완료",
+      "source": "sources/1287-synergy-hud-summon-frenzy.png"
+    }
   },
   {
     "id": "1288-synergy-hud-spin-overdrive",
@@ -90127,7 +90229,24 @@
       }
     ],
     "prompt": "prompts/1288-synergy-hud-spin-overdrive.txt",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/1288-synergy-hud-spin-overdrive.png",
+      "preview": "previews/1288-synergy-hud-spin-overdrive.gif",
+      "frame_size": [
+        32,
+        32
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        32,
+        32
+      ],
+      "status": "가공 완료",
+      "source": "sources/1288-synergy-hud-spin-overdrive.png"
+    }
   },
   {
     "id": "1289-synergy-hud-titan-giant",
@@ -90167,7 +90286,24 @@
       }
     ],
     "prompt": "prompts/1289-synergy-hud-titan-giant.txt",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/1289-synergy-hud-titan-giant.png",
+      "preview": "previews/1289-synergy-hud-titan-giant.gif",
+      "frame_size": [
+        32,
+        32
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        32,
+        32
+      ],
+      "status": "가공 완료",
+      "source": "sources/1289-synergy-hud-titan-giant.png"
+    }
   },
   {
     "id": "1290-synergy-hud-dom-bind",
@@ -90207,7 +90343,24 @@
       }
     ],
     "prompt": "prompts/1290-synergy-hud-dom-bind.txt",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/1290-synergy-hud-dom-bind.png",
+      "preview": "previews/1290-synergy-hud-dom-bind.gif",
+      "frame_size": [
+        32,
+        32
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        32,
+        32
+      ],
+      "status": "가공 완료",
+      "source": "sources/1290-synergy-hud-dom-bind.png"
+    }
   },
   {
     "id": "1291-synergy-hud-iron-charge",
@@ -90247,7 +90400,24 @@
       }
     ],
     "prompt": "prompts/1291-synergy-hud-iron-charge.txt",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/1291-synergy-hud-iron-charge.png",
+      "preview": "previews/1291-synergy-hud-iron-charge.gif",
+      "frame_size": [
+        32,
+        32
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        32,
+        32
+      ],
+      "status": "가공 완료",
+      "source": "sources/1291-synergy-hud-iron-charge.png"
+    }
   },
   {
     "id": "1292-augment-hud-blade-edge-convert",
@@ -90287,7 +90457,24 @@
       }
     ],
     "prompt": "prompts/1292-augment-hud-blade-edge-convert.txt",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/1292-augment-hud-blade-edge-convert.png",
+      "preview": "previews/1292-augment-hud-blade-edge-convert.gif",
+      "frame_size": [
+        32,
+        32
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        32,
+        32
+      ],
+      "status": "가공 완료",
+      "source": "sources/1292-augment-hud-blade-edge-convert.png"
+    }
   },
   {
     "id": "1293-augment-hud-blade-hone",
@@ -90327,7 +90514,24 @@
       }
     ],
     "prompt": "prompts/1293-augment-hud-blade-hone.txt",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/1293-augment-hud-blade-hone.png",
+      "preview": "previews/1293-augment-hud-blade-hone.gif",
+      "frame_size": [
+        32,
+        32
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        32,
+        32
+      ],
+      "status": "가공 완료",
+      "source": "sources/1293-augment-hud-blade-hone.png"
+    }
   },
   {
     "id": "1294-augment-hud-bloodied-blade",
@@ -90725,7 +90929,24 @@
     ],
     "prompt": "prompts/1248-swordsaint-arena-center.txt",
     "reference": "references/1248-swordsaint-arena-center.png",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/1248-swordsaint-arena-center.png",
+      "preview": "previews/1248-swordsaint-arena-center.gif",
+      "frame_size": [
+        256,
+        256
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        256,
+        256
+      ],
+      "status": "가공 완료",
+      "source": "sources/1248-swordsaint-arena-center.png"
+    }
   },
   {
     "id": "1249-forge-arena-center",
@@ -90763,7 +90984,24 @@
     ],
     "prompt": "prompts/1249-forge-arena-center.txt",
     "reference": "references/1249-forge-arena-center.png",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/1249-forge-arena-center.png",
+      "preview": "previews/1249-forge-arena-center.gif",
+      "frame_size": [
+        256,
+        256
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        256,
+        256
+      ],
+      "status": "가공 완료",
+      "source": "sources/1249-forge-arena-center.png"
+    }
   },
   {
     "id": "1250-rootcrown-arena-center",
@@ -90839,7 +91077,24 @@
     ],
     "prompt": "prompts/1251-gatekeeper-arena-center.txt",
     "reference": "references/1251-gatekeeper-arena-center.png",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/1251-gatekeeper-arena-center.png",
+      "preview": "previews/1251-gatekeeper-arena-center.gif",
+      "frame_size": [
+        256,
+        256
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        256,
+        256
+      ],
+      "status": "가공 완료",
+      "source": "sources/1251-gatekeeper-arena-center.png"
+    }
   },
   {
     "id": "1252-maestro-arena-center",
@@ -90877,7 +91132,24 @@
     ],
     "prompt": "prompts/1252-maestro-arena-center.txt",
     "reference": "references/1252-maestro-arena-center.png",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/1252-maestro-arena-center.png",
+      "preview": "previews/1252-maestro-arena-center.gif",
+      "frame_size": [
+        256,
+        256
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        256,
+        256
+      ],
+      "status": "가공 완료",
+      "source": "sources/1252-maestro-arena-center.png"
+    }
   },
   {
     "id": "1253-stormray-arena-center",
@@ -90915,7 +91187,24 @@
     ],
     "prompt": "prompts/1253-stormray-arena-center.txt",
     "reference": "references/1253-stormray-arena-center.png",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/1253-stormray-arena-center.png",
+      "preview": "previews/1253-stormray-arena-center.gif",
+      "frame_size": [
+        256,
+        256
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        256,
+        256
+      ],
+      "status": "가공 완료",
+      "source": "sources/1253-stormray-arena-center.png"
+    }
   },
   {
     "id": "1254-crab-arena-center",
@@ -90953,7 +91242,24 @@
     ],
     "prompt": "prompts/1254-crab-arena-center.txt",
     "reference": "references/1254-crab-arena-center.png",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/1254-crab-arena-center.png",
+      "preview": "previews/1254-crab-arena-center.gif",
+      "frame_size": [
+        256,
+        256
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        256,
+        256
+      ],
+      "status": "가공 완료",
+      "source": "sources/1254-crab-arena-center.png"
+    }
   },
   {
     "id": "1255-centipede-arena-center",
@@ -90991,7 +91297,24 @@
     ],
     "prompt": "prompts/1255-centipede-arena-center.txt",
     "reference": "references/1255-centipede-arena-center.png",
-    "status": "원본 수령"
+    "status": "게임 연결 완료 · 빌드 확인",
+    "processing": {
+      "output": "processed/1255-centipede-arena-center.png",
+      "preview": "previews/1255-centipede-arena-center.gif",
+      "frame_size": [
+        256,
+        256
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        256,
+        256
+      ],
+      "status": "가공 완료",
+      "source": "sources/1255-centipede-arena-center.png"
+    }
   },
   {
     "id": "1303-augment-hud-oath",

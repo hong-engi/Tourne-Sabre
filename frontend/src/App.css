@@ -1136,7 +1136,7 @@ h1 em { font-weight: 400; color: #bdd2a7; }
 .pause-skill-num { font: 11px/1.2 var(--font-pixel-sm, var(--font-pixel, monospace)); color: #a9bdb0; }
 .pause-skill-desc { margin: 6px 0 0; font: 11px/1.5 var(--font-pixel-sm, system-ui); color: #c7d8cb; }
 .pause-skill-augments { display: grid; gap: 4px; margin: 6px 0 0; padding: 6px 0 0; list-style: none; border-top: 1px dashed #78978355; font: 11px/1.5 var(--font-pixel-sm, system-ui); color: #c7d8cb; }
-.pause-skill-augments li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.pause-skill-augment-title { display: flex; align-items: center; gap: 4px; }
 .pause-skill-augments strong { color: #ede7d3; }
 
 /* 설정을 열면 아래 메뉴 줄을 모두 숨긴다. 설정은 뒤로 버튼, Esc, 빈 곳 누르기로 닫는다. */

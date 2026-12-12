@@ -1782,7 +1782,7 @@
           const sf=1-age/200;
           ctx.strokeStyle=`rgba(255,248,210,${(.82*sf).toFixed(3)})`;ctx.lineWidth=3.2*sf+.8;
           for(let i=0;i<10;i++){
-            const a=i*TAU/10+(z.id||0)*.7,d0=r*.25,d1=r*(.62+.42*(1-sf));
+            const a=i*TAU/10+zoneSeed(z)*.7,d0=r*.25,d1=r*(.62+.42*(1-sf));
             ctx.beginPath();ctx.moveTo(Math.cos(a)*d0,Math.sin(a)*d0);ctx.lineTo(Math.cos(a)*d1,Math.sin(a)*d1);ctx.stroke();
           }
         }

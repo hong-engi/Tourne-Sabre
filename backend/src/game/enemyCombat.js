@@ -559,13 +559,6 @@ function install(EnemyArena, ctx) {
         const at=this.scatterPos(e.x,e.y,8,Math.min(56,Math.max(26,(e.r||16)+10)),10);
         this.dropOrb(at.x,at.y,dropXp,e.tier==='elite'||e.big||e.variant==='golden'?1:0);
       }
-      if (e.type==='gemThief'&&e.stolenOrbs&&e.stolenOrbs.length) {
-        for (let i=0;i<e.stolenOrbs.length;i++) {
-          const a=(i/e.stolenOrbs.length)*TAU+this.random()*0.4,dist=14+this.random()*22;
-          this.dropOrb(e.x+Math.cos(a)*dist,e.y+Math.sin(a)*dist,e.stolenOrbs[i].xp,0);
-        }
-        e.stolenOrbs.length=0;e.stolenXp=0;
-      }
       if (e.tier==='boss'&&encounterComplete&&this.blitzBoss&&this.blitzBoss.active&&now<=this.blitzBoss.endsAt&&killer&&killer.meta&&killer.meta.blitzHuntRank>0) {
         this.blitzBoss.active=false;
         e._blitzCleared=true;
@@ -1174,7 +1167,9 @@ function install(EnemyArena, ctx) {
         const handleAt=portion=>tipBlade&&localY>weapon.hiltY-visibleLength*portion;
         const tip=tipBlade&&(localY<weapon.tipY+visibleLength*(mod.own.tipMastery?V.tipMastery.tipZone:.2)||(mod.own.dualTip&&handleAt(V.dualTip.portion))||(mod.own.tipBindGravity&&mod.gravity&&distance<V.gravity.radius+e.r));
         const handle=mod.own.handleStrike&&handleAt(V.handleStrike.portion);
-        let factor=caster?(turret?TURRET_DAMAGE*endlessFactor(mod)*(mod.own.workshopHeart?1+V.workshopHeart.bonus:1):1)*(turret&&(skill.thrust||skill.dash||skill.giant)?V.turretCommand.skillPower:1)*(skill.thrust ? skillDefs.thrust.damageScale*mod.pierce : skill.dash ? spellDefs.blink.damageScale*mod.momentumDamage : skill.giant ? skillDefs.giant.damageScale : 1)*(skill.fast?skillDefs.accel.damageScale||1:1):pose.power;
+        const fixedGiant=main&&skill.giant&&mod.own.fixedGiantBlade;
+        const giantDamageScale=fixedGiant?V.fixedGiantBlade.damageScale:skillDefs.giant.damageScale;
+        let factor=caster?(turret?TURRET_DAMAGE*endlessFactor(mod)*(mod.own.workshopHeart?1+V.workshopHeart.bonus:1):1)*(turret&&(skill.thrust||skill.dash||skill.giant)?V.turretCommand.skillPower:1)*(skill.thrust ? skillDefs.thrust.damageScale*mod.pierce : skill.dash ? spellDefs.blink.damageScale*mod.momentumDamage : skill.giant ? giantDamageScale : 1)*(skill.fast?skillDefs.accel.damageScale||1:1):pose.power;
         const tKey=turret?blade.split('/')[0]:null;
         if (tKey&&mod.own.turretOverclock&&ownerState.sk&&ownerState.sk.turretStacks&&ownerState.sk.turretStacks[tKey]) factor*=1+ownerState.sk.turretStacks[tKey]*V.turretOverclock.damagePerStack;
         if (blade==='main'&&bondedTurrets.size) factor*=1+V.turretBond.knightDamage;
@@ -1241,7 +1236,6 @@ function install(EnemyArena, ctx) {
         if (sword&&mod.bladeEdgeScale>1) factor*=mod.bladeEdgeScale;
         if (inner&&mod.own.closeCombat) factor*=V.closeCombat.scale;
         if (mod.own.savedMana&&(now%V.savedMana.cycleMs)>=V.savedMana.lockMs) factor*=V.savedMana.damage;
-        if (main&&skill.giant&&mod.own.fixedGiantBlade) factor*=V.fixedGiantBlade.power/skillDefs.giant.damageScale;
         if (main&&skill.giant&&mod.own.tipWeight&&!inner) factor*=1+V.tipWeight.damage;
         const fixedBlade=sword&&!caster&&skill.fixed===true&&mod.own.fixedSatellite;
         if (fixedBlade) factor*=1+V.fixedSatellite.damage;
@@ -1364,7 +1358,7 @@ function install(EnemyArena, ctx) {
           :blade==='main'?(skill.dash?'skill:blink':skill.thrust?'skill:thrust':skill.whirl?'skill:reverse':'sword')
           :'blade';
         const giantMult=skill.giant?(caster&&!skill.thrust&&!skill.dash
-          ?(mod.own.fixedGiantBlade&&main?V.fixedGiantBlade.power:skillDefs.giant.damageScale)
+          ?giantDamageScale
             *(main&&mod.own.tipWeight&&!inner?1+V.tipWeight.damage:1)
             *(specialist==='giant'?V.originSpecialist.damage:1)
             *giantCleaveMult
@@ -1527,16 +1521,17 @@ function install(EnemyArena, ctx) {
           e.staggerUntil=Math.max(e.staggerUntil||0,now+skillDefs.reverse.staggerMs);
           if (impact&&e.tier!=='boss') e.reverseKnock={by:id,until:now+V.reverseKnockStun.windowMs};
         }
+        const giantKnockbackScale=fixedGiant?V.fixedGiantBlade.knockbackScale:1;
         if (basicSword&&landed>0&&e.hp>0&&invMass>0&&!DASH_PHASES.has(e.phase)) {
           const massScale=invMass<1?Math.sqrt(invMass):invMass;
-          const push=PLAYER_BASE.knockback*massScale*(mod.own.halfGreatsword?V.halfGreatsword.knockback:1)*(mod.own.heavySwing?V.heavySwing.pushScale:1)*(mod.own.exhaustWeightCrush&&e.exhaustUntil>now?V.exhaustWeightCrush.knockbackScale:1);
+          const push=PLAYER_BASE.knockback*massScale*giantKnockbackScale*(mod.own.halfGreatsword?V.halfGreatsword.knockback:1)*(mod.own.heavySwing?V.heavySwing.pushScale:1)*(mod.own.exhaustWeightCrush&&e.exhaustUntil>now?V.exhaustWeightCrush.knockbackScale:1);
           e.pushVx=(e.pushVx||0)+dx/distance*push;
           e.pushVy=(e.pushVy||0)+dy/distance*push;
           if(e.phase==='hunt'&&e.tier!=='boss')e.basicSwordRecoilUntil=now+BASIC_SWORD_RECOIL_MS;
         }
         if (main && skill.giant && e.hp>0 && invMass>0 && !(mod.own.tipWeight&&inner)) {
           const {knockback,staggerMs}=skillDefs.giant;
-          const push=knockback*invMass*(mod.own.fixedGiantBlade?V.fixedGiantBlade.knockbackScale:1);
+          const push=knockback*invMass*giantKnockbackScale;
           e.pushVx=(e.pushVx||0)+dx/distance*push;
           e.pushVy=(e.pushVy||0)+dy/distance*push;
           e.staggerUntil=Math.max(e.staggerUntil||0,now+staggerMs);
@@ -1763,7 +1758,7 @@ function install(EnemyArena, ctx) {
           if(signature){if(strikeIndex>=0)state.touching.set(key,now);}
           else if (!touching) state.touching.delete(key);
           else if (strikeIndex>=0||!state.touching.has(key)) state.touching.set(key,now);
-          else if (now-state.touching.get(key)>=(this.batch19Rehit(blade,mod,poses,state,now)||this.batch20Rehit(blade,mod,poses)||this.batch31Rehit(blade,mod,poses)||(blade==='sk-bodyBlade-0'?V.bodyBlade.intervalMs:blade==='main'&&mod.own.chainsawMode?Math.max(45,Math.round(V.chainsawMode.rehitMs/Math.max(0.5,(mod.spin||1)*(mod.synergy?.spinManiac>=9&&now<(state.sk?.synSpinOverdriveUntil||0)?2:1)))):REHIT_MS))) {
+          else if (now-state.touching.get(key)>=(this.batch19Rehit(blade,mod,poses,state,now)||this.batch20Rehit(blade,mod)||this.batch31Rehit(blade,mod,poses)||(blade==='sk-bodyBlade-0'?V.bodyBlade.intervalMs:blade==='main'&&mod.own.chainsawMode?Math.max(45,Math.round(V.chainsawMode.rehitMs/Math.max(0.5,(mod.spin||1)*(mod.synergy?.spinManiac>=9&&now<(state.sk?.synSpinOverdriveUntil||0)?2:1)))):REHIT_MS))) {
             strikeIndex=poses.length-1;strikeY=lastHitY;contactTarget=lastHit;state.touching.set(key,now);
           }
           if (strikeIndex>=0) {
@@ -1924,7 +1919,7 @@ function install(EnemyArena, ctx) {
       const breathHeal=this.breathe(id,player,state,mod,now);
       const healScale=healFactor(player,mod);
       const nonVampHeal=Math.round((critHeal+breathHeal)*healScale);
-      const extra=this.attackExtras(player,state,mod,result,now,nonVampHeal);
+      const extra=this.attackExtras(player,state,mod,result,now,nonVampHeal,dealt);
       const turretResults={};
       for(const [source,tstate] of turretStates){
         turretResults[source]=this.attackExtras(player,tstate,mod,{hits:[],kills:0},now);

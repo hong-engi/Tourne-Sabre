@@ -152,6 +152,12 @@ const methods=({H,near,SWORD_LEN,SUMMON_SKILLS,isSummonZone})=>({
     timed('bombMania',V.bombMania.intervalMs,ctx=>this.demoBlast(this.addZone(ctx,'bombMania',{look:'bombMania',shape:'circle',at:'self',r:V.bombMania.radius,delay:V.bombMania.delayMs,power:V.bombMania.power,warn:true,tag:'bomb'}),ctx.now));
     timed('gravityFlip',V.gravityFlip.intervalMs,ctx=>{
       const v=V.gravityFlip;
+      if (v.invulnerableMs>0) {
+        const until=now+v.invulnerableMs;
+        this.invulnerableUntil.set(id,Math.max(this.invulnerableUntil.get(id)||0,until));
+        p.invulnerableUntil=Math.max(p.invulnerableUntil||0,until);
+        sk.flags.gravityFlipInvuln=v.invulnerableMs;
+      }
       this.addZone(ctx,'gravityFlip',{look:'gravityPull',shape:'circle',at:'self',r:v.radius,every:50,ticks:Math.round(v.delayMs/50),power:0,pull:v.pull,last:v.delayMs,tag:'pull'});
       this.addZone(ctx,'gravityFlip',{look:'gravityFlip',shape:'circle',at:'self',r:v.radius,delay:v.delayMs,power:v.power,push:v.push,tag:'flip'},{pushOut:true});
     });

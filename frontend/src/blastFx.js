@@ -15,25 +15,13 @@ function easeOutQuad(t) {
   return 1 - u * u;
 }
 
-function toNumericSeed(seed) {
-  if (typeof seed === 'number') return Number.isFinite(seed) ? seed : 0;
-  if (typeof seed === 'string') {
-    let h = 0;
-    for (let i = 0; i < seed.length; i++) {
-      h = (h * 31 + seed.charCodeAt(i)) | 0;
-    }
-    return h;
-  }
-  return 0;
-}
-
 function hash(seed, idx) {
-  const n = Math.sin(toNumericSeed(seed) * 12.9898 + idx * 78.233) * 43758.5453;
+  const n = Math.sin((seed || 0) * 12.9898 + idx * 78.233) * 43758.5453;
   return n - Math.floor(n);
 }
 
 function drawRadialGlow(ctx, x, y, r, innerColor, midColor, outerColor) {
-  if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(r) || r <= 1) return;
+  if (r <= 1) return;
   const g = ctx.createRadialGradient(x, y, 0, x, y, r);
   g.addColorStop(0, innerColor);
   if (midColor) g.addColorStop(0.45, midColor);
@@ -605,80 +593,78 @@ export function blastDurationMs(kind) {
 }
 
 export function drawBlastFx(ctx, kind, x, y, r, progress, seed = 0, reduced = false, opts = null) {
-  if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(progress)) return;
   const t = clamp(progress);
   if (t >= 1) return;
-  const radius = Math.max(8, Number.isFinite(r) && r > 0 ? r : 80);
-  const numSeed = toNumericSeed(seed);
+  const radius = Math.max(8, r || 80);
 
   switch (kind) {
     case 'meteor':
-      drawMeteorBlast(ctx, x, y, radius, t, numSeed, reduced);
+      drawMeteorBlast(ctx, x, y, radius, t, seed, reduced);
       return;
     case 'crit':
-      drawCritBlast(ctx, x, y, radius, t, numSeed, reduced);
+      drawCritBlast(ctx, x, y, radius, t, seed, reduced);
       return;
     case 'aoeRelease':
-      drawAoeReleaseBlast(ctx, x, y, radius, t, numSeed, reduced);
+      drawAoeReleaseBlast(ctx, x, y, radius, t, seed, reduced);
       return;
     case 'emergencyBrake':
-      drawEmergencyBrakeBlast(ctx, x, y, radius, t, numSeed, reduced);
+      drawEmergencyBrakeBlast(ctx, x, y, radius, t, seed, reduced);
       return;
     case 'graze':
-      drawGrazeBlast(ctx, x, y, radius, t, numSeed, reduced);
+      drawGrazeBlast(ctx, x, y, radius, t, seed, reduced);
       return;
     case 'crossBurst':
-      drawCrossBurstBlast(ctx, x, y, radius, t, numSeed, reduced);
+      drawCrossBurstBlast(ctx, x, y, radius, t, seed, reduced);
       return;
     case 'killChain':
-      drawKillChainBlast(ctx, x, y, radius, t, numSeed, reduced);
+      drawKillChainBlast(ctx, x, y, radius, t, seed, reduced);
       return;
     case 'anchorBlast':
-      drawAnchorBlast(ctx, x, y, radius, t, numSeed, reduced);
+      drawAnchorBlast(ctx, x, y, radius, t, seed, reduced);
       return;
     case 'gravityCollapse':
-      drawGravityCollapseBlast(ctx, x, y, radius, t, numSeed, reduced);
+      drawGravityCollapseBlast(ctx, x, y, radius, t, seed, reduced);
       return;
     case 'bumperRam':
-      drawBumperBlast(ctx, x, y, radius, t, numSeed, reduced, false);
+      drawBumperBlast(ctx, x, y, radius, t, seed, reduced, false);
       return;
     case 'bumperPop':
-      drawBumperBlast(ctx, x, y, radius, t, numSeed, reduced, true);
+      drawBumperBlast(ctx, x, y, radius, t, seed, reduced, true);
       return;
     case 'doomExplosion':
-      drawDoomExplosionBlast(ctx, x, y, radius, t, numSeed, reduced);
+      drawDoomExplosionBlast(ctx, x, y, radius, t, seed, reduced);
       return;
     case 'blindShatter':
-      drawBlindShatterBlast(ctx, x, y, radius, t, numSeed, reduced);
+      drawBlindShatterBlast(ctx, x, y, radius, t, seed, reduced);
       return;
     case 'blindHealPush':
-      drawBlindHealPushBlast(ctx, x, y, radius, t, numSeed, reduced);
+      drawBlindHealPushBlast(ctx, x, y, radius, t, seed, reduced);
       return;
     case 'rouletteBolt':
-      drawRouletteBoltBlast(ctx, x, y, radius, t, numSeed, reduced);
+      drawRouletteBoltBlast(ctx, x, y, radius, t, seed, reduced);
       return;
     case 'blindDarkness':
-      drawBlindDarknessBlast(ctx, x, y, radius, t, numSeed, reduced);
+      drawBlindDarknessBlast(ctx, x, y, radius, t, seed, reduced);
       return;
     case 'fateJackpot':
-      drawFateJackpotBlast(ctx, x, y, radius, t, numSeed, reduced);
+      drawFateJackpotBlast(ctx, x, y, radius, t, seed, reduced);
       return;
     case 'fateBlast':
-      drawFateBlast(ctx, x, y, radius, t, numSeed, reduced);
+      drawFateBlast(ctx, x, y, radius, t, seed, reduced);
       return;
     case 'fateFreeze':
-      drawFateFreezeBlast(ctx, x, y, radius, t, numSeed, reduced);
+      drawFateFreezeBlast(ctx, x, y, radius, t, seed, reduced);
       return;
     case 'mega':
-      drawBomberStyleBlast(ctx, x, y, radius, t, numSeed, reduced, 'bomber', { ...opts, mega: true });
+      drawBomberStyleBlast(ctx, x, y, radius, t, seed, reduced, 'bomber', { ...opts, mega: true });
       return;
     case 'fire':
     case 'frost':
     case 'toxic':
     case 'rift':
-      drawBomberStyleBlast(ctx, x, y, radius, t, numSeed, reduced, kind, opts);
+      drawBomberStyleBlast(ctx, x, y, radius, t, seed, reduced, kind, opts);
       return;
     default:
-      drawBomberStyleBlast(ctx, x, y, radius, t, numSeed, reduced, 'bomber', opts);
+      drawBomberStyleBlast(ctx, x, y, radius, t, seed, reduced, 'bomber', opts);
   }
 }

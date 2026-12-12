@@ -855,16 +855,15 @@ function bodyMotion(e,time,now,reduced){
   if((t==='railCrawler'||t==='centipede'||t==='segment')&&ph==='coil'){m.sy*=.9;m.sx*=1.04;}
   if(t==='knotstump'&&e.armor>1){m.sy*=.92;m.dy+=4;}
   if(t==='valveKnight'&&ph==='cooled'){m.dy+=3;m.sy*=.95;}
-  if(t==='lantern'&&ph==='open'&&pa>=550&&pa<700){const k=Math.sin((pa-550)/150*Math.PI);m.sx*=1+.12*k;m.sy*=1+.12*k;}
+  if(t==='lantern'&&ph==='open'){
+    const pulse=pa>=550&&pa<700?pa-550:(pa>=1250&&pa<1400?pa-1250:-1);
+    if(pulse>=0){const k=Math.sin(pulse/150*Math.PI);m.sx*=1+.12*k;m.sy*=1+.12*k;}
+  }
   if(t==='rootcrown'||t==='rootlet'||t==='knotstump'){
     const b=Math.sin(time/(t==='rootlet'?350:255)+(e.seed||0));m.sx*=1+.012*b;m.sy*=1+.018*b;
   }
   if(t==='galewing'){
-    // No wing frames yet: flap by squeezing the spread wings.
-    const ms=ph==='windup'?55:speedOf(e)>10?85:120;
-    const f=Math.sin(time/ms+(e.seed||0));
-    const fold=ph==='recover'&&pa<160?Math.sin(pa/160*Math.PI):0;
-    m.sx*=(ph==='active'?1.1:1+.12*f)*(1-.3*fold);m.sy*=1-.05*f;m.dy-=2*Math.sin(time/450);
+    m.dy-=2*Math.sin(time/450+(e.seed||0));
   }
   if(t==='chick'){const f=Math.sin(time/70+(e.seed||0));m.sx*=1+.08*f;m.sy*=1-.04*f;}
   if(t==='egg'&&e.hatchLeft!=null){const k=Math.max(0,1-e.hatchLeft/700);m.sx*=1+.05*k*Math.sin(time/40);}

@@ -90,7 +90,10 @@ function SkillsTab({skills, augments, augmentProgress, buffBar, skillUpgradeMax}
       </div>
       {description && <p className="pause-skill-desc"><DescriptionText text={description}/></p>}
       {upgrades.length > 0 && <details className="pause-disclosure"><summary>적용 증강 · {upgrades.length}종</summary><ul className="pause-skill-augments">{upgrades.map(a =>
-        <li key={a.id}><AugmentIcon id={a.id} name={a.name} tier={a.tier}/><strong>{a.name}</strong> <DescriptionText text={descriptionWithCurrent(a, rules.rank(augments, a.id), augmentProgress, buffMap)}/></li>)}</ul></details>}
+        <li key={a.id}>
+          <div className="pause-skill-augment-title"><AugmentIcon id={a.id} name={a.name} tier={a.tier}/><strong>{a.name}</strong></div>
+          <div><DescriptionText text={descriptionWithCurrent(a, rules.rank(augments, a.id), augmentProgress, buffMap)}/></div>
+        </li>)}</ul></details>}
     </li>;
   })}</ul></div>;
 }
@@ -140,10 +143,10 @@ export default function PauseMenu({onResume, onQuit, onOpenMemo, memoOpen, modeB
             })}</ul>
           </div>}
           <div className="pause-memo-augments">
-            {ownedCount > 0 ? <details className="pause-disclosure"><summary>보유 증강 · {ownedCount}개</summary>
+            {ownedCount > 0 ? <>
+              <h3>보유 증강 · {ownedCount}개</h3>
               <OwnedAugments owned={augments} augmentProgress={augmentProgress} buffBar={buffBar} lostAugments={lostAugments}/>
-            </details> : <p className="pause-empty">보유 증강 없음</p>}
-
+            </> : <p className="pause-empty">보유 증강 없음</p>}
           </div>
         </div>}
         {tab === 'stats' && <StatsTab augments={augments} level={level} difficulty={difficulty}/>}

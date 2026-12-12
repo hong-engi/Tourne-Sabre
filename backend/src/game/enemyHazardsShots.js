@@ -113,7 +113,7 @@ function install(EnemyArena, ctx) {
       const finite=shot.finite||shot.land||shot.returnAt||shot.pauseAt||shot.kind==='spear'||shot.kind==='sabreWave';
       const until=finite?shot.until:Math.max(shot.until||0,now+18000);
       const sizeScale=e.big?e.r/(TYPES[e.type]?.r||e.r):1;
-      const scaled=sizeScale>1?{...shot,r:Math.round((shot.r||8)*sizeScale),sizeScale}:shot;
+      const scaled=sizeScale>1?{...shot,r:Math.round((shot.r||8)*sizeScale),...(shot.rFrom!=null?{rFrom:Math.round(shot.rFrom*sizeScale)}:{}),...(shot.rTo!=null?{rTo:Math.round(shot.rTo*sizeScale)}:{}),sizeScale}:shot;
       e.shooter=true;
       const s={id:`s-${++this.sequence}`,owner:'enemy',sourceId:e.id,sourceType:e.type,...scaled,until,
         sourceVariant:e.variant,sourceSecondVariant:e.secondVariant,sourceBig:e.big,variantPower:e.power};
@@ -604,6 +604,10 @@ function install(EnemyArena, ctx) {
           }
           if (s.until===0) continue;
         } else {s.x+=s.vx*dt*slow;s.y+=s.vy*dt*slow;}
+        if (s.rTo&&s.rFrom!=null&&s.born!=null&&s.until>s.born) {
+          const k=Math.max(0,Math.min(1,(now-s.born)/(s.until-s.born)));
+          s.r=s.rFrom+(s.rTo-s.rFrom)*k;
+        }
         if (s.kind==='wheel'&&s.owner==='enemy') this.wheelStrip(s,now);
         if (mirrors.size&&s.owner==='player'&&!s.mirrored&&mirrors.has(String(s.sourceId))) this.mirrorShot(s);
         if (s.rollDrag) {
@@ -699,26 +703,35 @@ function install(EnemyArena, ctx) {
             const hit=blade?bladeTouchesBox(blade,box,travel):prop?playerHitTime(box)!==null:circleTouchesBox(s.x,s.y,s.r,box);
             if (!hit) continue;
             const id=String(p._id);
-            if (s.pierce&&s.hitIds&&s.hitIds.includes(id)) continue;
+            if (s.tick) {
+              s.tickAt=s.tickAt||{};
+              if (now<(s.tickAt[id]||0)) continue;
+            } else if (s.pierce&&s.hitIds&&s.hitIds.includes(id)) continue;
             if (this.batch35ShotPass(p,id,s,now)) continue;
             if (this.canReceiveHit(id,now)) {
               damage.push({id,amount:s.damage,source:s.sourceType||'shot',sourceId:s.sourceId,shot:s,
-                knockback:this.attackKnockback(s.vx,s.vy)||this.attackKnockback(p.x-s.x,p.y-s.y)});
+                knockback:this.attackKnockback(s.vx,s.vy,s.knockback)||this.attackKnockback(p.x-s.x,p.y-s.y,s.knockback)});
               this.markRevenge(id,s.sourceId,now,s,p);
               if (s.kind==='sickle') this.applyBleed(id,Math.max(2,Math.round(s.damage*.3)),now,'sickler:bleed');
               // A wheel slows the player: the client multiplies movement by slowFactor while slowUntil is in the future.
               if (s.kind==='wheel'||s.kind==='slag') this.applySlow(p,WHEEL_SLOW_FACTOR,WHEEL_SLOW_MS,now);
-              if (s.pierce) {s.hitIds=s.hitIds||[];s.hitIds.push(id);}
+              if (s.tick) {s.tickAt=s.tickAt||{};s.tickAt[id]=now+(s.tickMs||250);}
+              else if (s.pierce) {s.hitIds=s.hitIds||[];s.hitIds.push(id);}
             }
-            if (!s.pierce) {s.until=0;break;}
+            if (!s.pierce&&!s.tick) {s.until=0;break;}
           }
           if (s.until<=now) continue;
           for (const ally of tamedTargets) {
-            if (ally.hp<=0||s.hitIds?.includes(ally._id)||!touches(ally,ally.r)) continue;
+            if (ally.hp<=0||!touches(ally,ally.r)) continue;
+            if (s.tick) {
+              s.tickAt=s.tickAt||{};
+              if (now<(s.tickAt[ally._id]||0)) continue;
+              s.tickAt[ally._id]=now+(s.tickMs||250);
+            } else if (s.hitIds?.includes(ally._id)) continue;
             const speed=Math.hypot(s.vx,s.vy)||1;
             this.damageTamedVariant(ally,s.damage,now,{id:s.id,nx:s.vx/speed,ny:s.vy/speed});
-            if (!s.pierce) {s.until=0;break;}
-            s.hitIds=s.hitIds||[];s.hitIds.push(ally._id);
+            if (!s.pierce&&!s.tick) {s.until=0;break;}
+            if (!s.tick) {s.hitIds=s.hitIds||[];s.hitIds.push(ally._id);}
           }
         } else {
           s.hitIds=s.hitIds||[];

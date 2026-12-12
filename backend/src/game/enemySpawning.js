@@ -680,7 +680,6 @@ function install(EnemyArena, ctx) {
       for (const o of this.enemies) if (o.hp>0) alive[o.type]=(alive[o.type]||0)+1;
       const cnt=t=>alive[t]||0;
       const tanks=cnt('shellback')+cnt('rubbleGuard')+cnt('gateMarshal')+cnt('valveKnight');
-      const gemBlock=cnt('shotbug')+cnt('mortarHermit');
       const allowed=type=>{
         if (type==='magnet'&&cnt('shroom')>=1) return false;
         if (type==='shroom'&&cnt('magnet')>=1) return false;
@@ -688,8 +687,6 @@ function install(EnemyArena, ctx) {
         if (type==='alchemist'&&cnt('bell')>=2) return false;
         if (type==='mender'&&tanks>=2&&cnt('mender')>=1) return false;
         if ((type==='shellback'||type==='rubbleGuard'||type==='gateMarshal'||type==='valveKnight')&&cnt('mender')>=2&&tanks>=1) return false;
-        if (type==='gemThief'&&gemBlock>=2) return false;
-        if ((type==='shotbug'||type==='mortarHermit')&&cnt('gemThief')>=1&&gemBlock>=1) return false;
         if (type==='snail'&&cnt('stormray')>=1&&cnt('snail')>=1) return false;
         if (type==='stormray'&&cnt('snail')>=2) return false;
         if (type==='sculptor'&&(cnt('warden')>=1||cnt('crab')>=1)) return false;
@@ -701,11 +698,7 @@ function install(EnemyArena, ctx) {
       };
       const filtered=open.filter(allowed);
       if (filtered.length) open=filtered;
-      const playerCount=this.players?.size??this.lastPlayers?.length??1;
-      if (this.mode==='pve'&&level!=null&&level>=4&&!exclude.includes('gemThief')&&!open.includes('gemThief')&&cnt('gemThief')<(playerCount>=3?2:1)&&allowed('gemThief')) {
-        open=[...open,'gemThief'];
-      }
-      const weight=type=>type==='banner'?bestiary.BANNER_SPAWN_WEIGHT:type==='gemThief'?0.35:1;
+      const weight=type=>type==='banner'?bestiary.BANNER_SPAWN_WEIGHT:1;
       let roll=this.random()*open.reduce((sum,type)=>sum+weight(type),0);
       for(const type of open){roll-=weight(type);if(roll<0)return type;}
       return open[open.length-1];

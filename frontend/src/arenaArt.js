@@ -1,4 +1,4 @@
-import {drawArenaTerrain} from './terrainArt';
+import {drawArenaCenter,drawArenaTerrain} from './terrainArt';
 const {arenaRadiusAt,getArenaVertices,stageArena}=require('./arenaGeometry');
 
 const TAU=Math.PI*2;
@@ -307,6 +307,7 @@ export function drawBossArena(ctx,camera,size,time,reduced,arena,serverNow,stage
   const left=-ox-arena.x,top=-oy-arena.y;
   if(drawArenaTerrain(ctx,arena.boss,extent,{left,top,right:left+width,bottom:top+height})){
     drawArenaOverlay(ctx,arena.boss,extent,time,reduced);
+    drawArenaCenter(ctx,arena.boss);
   }else{
     (FLOOR[arena.boss]||bellSquare)(ctx,extent,time,reduced);
   }

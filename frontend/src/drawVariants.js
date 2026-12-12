@@ -209,6 +209,7 @@ const PENDULUM_BODY_LIFT=11.5/32;
 // - slagWardenWalk (1047): 52px vs 42px (slag-warden.png / 977)
 // - galeHunterArcGlide (796): 42px vs 34px (gale-hunter.png / 1051)
 // - lancerSpearThrow (828): 38px vs 54px (143-lancer-sprite-animation.png)
+// - sculptorPillarPush (852): 36px vs 45px (160-sculptor-sprite-animation.png / 909-sculptor-walk.png)
 const PENDULUM_SHEET_SCALE={
   'enemy-sheet:pendulumWalk':35/52,
   'enemy-sheet:pendulumAxeSweep':17/22,
@@ -216,6 +217,7 @@ const PENDULUM_SHEET_SCALE={
   'enemy-sheet:slagWardenWalk':42/52,
   'enemy-sheet:galeHunterArcGlide':34/42,
   'enemy-sheet:lancerSpearThrow':54/38,
+  'enemy-sheet:sculptorPillarPush':45/36,
 };
 function enemySpriteExtent(art,r){
   const size=SPRITE_SIZE[art];
@@ -249,7 +251,7 @@ const PROJECTILE_ART = {
   slag: 'slagShot', scrapShard: 'slagShot',
   potionG: 'potionGreenShot', potionR: 'potionRedShot', potionB: 'potionBlueShot',
 };
-const SHOT_SHEET_FIT={spark:{frame:40,body:20,cy:13},seed:{frame:32,body:18,cy:16}};
+const SHOT_SHEET_FIT={spark:{frame:40,body:20,cy:13},seed:{frame:32,body:18,cy:16},lantern:{frame:40,w:28,body:17,cy:23}};
 function drawPoisonFlask(ctx,k,reduced) {
   const lift=reduced?0:Math.sin(k*Math.PI)*130,size=reduced?26:24+Math.sin(k*Math.PI)*8;
   circle(ctx,0,4,8*(1-.55*Math.sin(k*Math.PI)),'rgba(7,16,24,.35)');
@@ -279,7 +281,7 @@ function drawProjectile(ctx,shot,x,y,time,reduced,halo,tint,{variantTime,showBla
   }
   const blade=shotBladePose(shot,(shot.spinAngle||0)+spinElapsed/(shot.spinMs||80));
   const direction=(blade?.heading??Math.atan2(shot.vy||0,shot.vx||0))+Math.PI/2;
-  const reach=Math.max((shot.r||8)*5,shot.kind==='spear'?85*(shot.sizeScale||1):0,(blade?.length||0)*1.4)+12;
+  const reach=shot.kind==='galeGust'?Math.round((shot.r||50)*1.45)+16:Math.max((shot.r||8)*5,shot.kind==='spear'?85*(shot.sizeScale||1):0,(blade?.length||0)*1.4)+12;
   paintPixelEffect(ctx,x,y,reach,pixels=>{
     if(shot.vfx&&variantTime!=null)drawShotVariantFx(pixels,shot,0,0,variantTime,reduced);
     paintProjectile(pixels,shot,0,0,time,reduced,halo,tint,blade,direction);
@@ -305,6 +307,27 @@ function paintProjectile(ctx,shot,x,y,time,reduced,halo,tint,blade,direction){
       ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,r*3);ctx.stroke();
     }
     paintOrb(ctx,r*2,r*2,0,time,reduced);
+    ctx.restore();return;
+  }
+  if(shot.kind==='galeGust'){
+    const age=Math.max(0,time-(shot.firstSeenAt??0)),spin=reduced?0:age/380;
+    ctx.save();
+    ctx.strokeStyle='rgba(180,235,255,.32)';ctx.lineWidth=2;
+    ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.stroke();
+    ctx.restore();
+    let painted=false;
+    for(let i=0;i<6;i++){
+      const a=i*Math.PI/3+spin;
+      if(paintProcessedEffect(ctx,'galeWindGust',x+Math.cos(a)*r*.55,y+Math.sin(a)*r*.55,r*1.15,age+i*80,
+        {reduced,angle:a,height:r*.78}))painted=true;
+    }
+    if(painted)return;
+    ctx.save();ctx.translate(x,y);ctx.rotate(spin);
+    ctx.strokeStyle='rgba(191,239,255,.85)';ctx.lineWidth=3;
+    for(let i=0;i<6;i++){
+      const a=i*Math.PI/3;
+      ctx.beginPath();ctx.arc(0,0,r*.78,a,a+.65);ctx.stroke();
+    }
     ctx.restore();return;
   }
   if(shot.kind==='poison'){
@@ -357,10 +380,17 @@ function paintProjectile(ctx,shot,x,y,time,reduced,halo,tint,blade,direction){
       withProjectilePalette(ctx,palette,()=>sprite(ctx,'lancerSpear',-15*scale,-45*scale,30*scale,90*scale));
     }
     else if(blade){
-      if(blade.type==='swordsaint'){
-        const width=blade.length*1.4;
-        paintProcessedEffect(ctx,'saintWaveTrail',0,width*.42,width,time-(shot.firstSeenAt??time),
-          {angle:-Math.PI/2,height:width*24/40,reduced,alpha:.9});
+      if(blade.type==='swordsaint'&&!reduced&&Math.hypot(shot.vx||0,shot.vy||0)>10){
+        const step=Math.min(22,blade.length*.18);
+        for(let i=3;i>=1;i--){
+          const fade=1-i/4;
+          ctx.save();
+          ctx.shadowBlur=0;
+          ctx.translate(0,step*i);
+          ctx.globalAlpha*=.36*fade*fade;
+          withProjectilePalette(ctx,palette,()=>paintEnemyWeapon(ctx,blade.type,blade.width,blade.length,blade.radius));
+          ctx.restore();
+        }
       }
       withProjectilePalette(ctx,palette,()=>paintEnemyWeapon(ctx,blade.type,blade.width,blade.length,blade.radius));
     }
@@ -370,10 +400,10 @@ function paintProjectile(ctx,shot,x,y,time,reduced,halo,tint,blade,direction){
       const frames=animated?spec.frames:1;
       // These sheets place the body inside a larger frame; the body is sized to the shot and centred on it.
       const fit=animated&&SHOT_SHEET_FIT[shot.kind];
-      const size=fit?r*2*fit.frame/fit.body:half*2,left=-size/2,top=fit?-size*fit.cy/fit.frame:-half;
-      withProjectilePalette(ctx,palette,()=>sprite(ctx,art,left,top,size,size,frame,frames));
+      const size=fit?r*2*fit.frame/fit.body:half*2,w=fit?.w?size*fit.w/fit.frame:size,left=-w/2,top=fit?-size*fit.cy/fit.frame:-half;
+      withProjectilePalette(ctx,palette,()=>sprite(ctx,art,left,top,w,size,frame,frames));
       // A returned shot takes on its owner's colour.
-      if(mine&&tint){ctx.globalAlpha*=.6;spriteSilhouette(ctx,art,left,top,size,size,tint,frame,frames);}
+      if(mine&&tint){ctx.globalAlpha*=.6;spriteSilhouette(ctx,art,left,top,w,size,tint,frame,frames);}
     }
     ctx.restore();
     if(mine&&ready)circle(ctx,x,y,r+2,null,tint||'#ffe4a488',1.5);

@@ -62435,15 +62435,14 @@
     ],
     "source_cell_bounds": [
       [
-        204,
-        76,
+        205,
+        77,
         1050,
         1210
       ]
     ],
     "original_name": "exec-584be070-d3fe-43c8-8777-a329852def74.png",
-    "received": "2026-12-13",
-    "generation_prompt": "prompts/1121-blood-fuel-icon-imagegen.txt"
+    "received": "2026-12-13"
   },
   "1217-stigma-unlock-diff-superhard-gold": {
     "sha256": "9f538f553d62a80915e46af6c27cf2d47e74b6b916a15c30fd23813f7c8a07e6",
@@ -65439,5 +65438,491 @@
     ],
     "original_name": "1321-exhaust-status-feet.png",
     "received": "2026-12-12"
+  },
+  "1254-crab-arena-center": {
+    "sha256": "24a4b10b37ec8876b4cb9402a44a1efa01dd2ebc03150c92846b478b29180411",
+    "source_size": [
+      2048,
+      2048
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        2048,
+        2048
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        0,
+        0,
+        2048,
+        2048
+      ]
+    ]
+  },
+  "1255-centipede-arena-center": {
+    "sha256": "823517f1ef63dceb7e98bef24c9f2c516102d56a3dec9ca2cbdcd220c5d96b9b",
+    "source_size": [
+      2048,
+      2048
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        2048,
+        2048
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        0,
+        0,
+        2048,
+        2048
+      ]
+    ]
+  },
+  "1283-synergy-hud-glitch-echo": {
+    "sha256": "2bad8dbb13aba9820f6eef92a87dd95d8c5f0460053c5249daf66c801826408e",
+    "source_size": [
+      1024,
+      1024
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        1024,
+        1024
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        144,
+        144,
+        864,
+        800
+      ]
+    ]
+  },
+  "1284-synergy-hud-reality-glitch": {
+    "sha256": "18f874ac987479f43d9f709a50f32b870ec79c6653a27fe90f7d3f21de289917",
+    "source_size": [
+      2048,
+      2048
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        2048,
+        2048
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        256,
+        64,
+        1792,
+        1728
+      ]
+    ]
+  },
+  "1285-synergy-hud-cartoon-fever": {
+    "sha256": "d688122372be028b621732364d1624cf54231a494bad6aba65fb96e4237cc041",
+    "source_size": [
+      1024,
+      1024
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        1024,
+        1024
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        192,
+        88,
+        832,
+        768
+      ]
+    ]
+  },
+  "1286-synergy-hud-resonance-overdrive": {
+    "sha256": "f8fc245c3621804c89e26f721342b5232b20f46888fcc0ab76396c5016285c7c",
+    "source_size": [
+      1024,
+      1024
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        1024,
+        1024
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        160,
+        72,
+        864,
+        768
+      ]
+    ]
+  },
+  "1287-synergy-hud-summon-frenzy": {
+    "sha256": "9c5df7204f7cbd0621893e5c05aaf0fb8f7cb068eb55fb467affa4be4cfba153",
+    "source_size": [
+      2048,
+      2048
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        2048,
+        2048
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        448,
+        256,
+        1600,
+        1440
+      ]
+    ]
+  },
+  "1288-synergy-hud-spin-overdrive": {
+    "sha256": "02a51e3a57188f030775d70b30f505295812d51e5677f2d17a5e06862b6a3cc2",
+    "source_size": [
+      1024,
+      1024
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        1024,
+        1024
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        192,
+        104,
+        832,
+        760
+      ]
+    ]
+  },
+  "1289-synergy-hud-titan-giant": {
+    "sha256": "24a44a91264ed8f24aae371647a1e3cd0ddc7fc3ad49a53f53a1b9491a84cba3",
+    "source_size": [
+      2048,
+      2048
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        2048,
+        2048
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        384,
+        160,
+        1664,
+        1600
+      ]
+    ]
+  },
+  "1290-synergy-hud-dom-bind": {
+    "sha256": "ceb04af6dc0c431bafc94c93621d2c2b10ea59cc8b2d23f491c6dc07886cd562",
+    "source_size": [
+      1024,
+      1024
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        1024,
+        1024
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        152,
+        192,
+        872,
+        792
+      ]
+    ]
+  },
+  "1291-synergy-hud-iron-charge": {
+    "sha256": "084a3fc1cb26691ae56b401ae865154f804acd582f98eb873d06b3ecadfc7080",
+    "source_size": [
+      1024,
+      1024
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        1024,
+        1024
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        160,
+        112,
+        864,
+        784
+      ]
+    ]
+  },
+  "1292-augment-hud-blade-edge-convert": {
+    "sha256": "51e151582e982191db2533fbb7c2de82b809f614bffb3ed4333823f40f58f00b",
+    "source_size": [
+      1024,
+      1024
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        1024,
+        1024
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        239,
+        70,
+        777,
+        777
+      ]
+    ]
+  },
+  "1293-augment-hud-blade-hone": {
+    "sha256": "e3377b10b2987cf868136a8a30d98ced0ba6db878892d1a9123ac7689d928b01",
+    "source_size": [
+      2048,
+      2048
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        2048,
+        2048
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        408,
+        318,
+        1607,
+        1587
+      ]
+    ]
+  },
+  "1248-swordsaint-arena-center": {
+    "sha256": "5fb3d2a7a42c593c6c1f63cada1ad41e0713049084695f8b6e5d0c22c7e21937",
+    "source_size": [
+      1024,
+      1024
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        1024,
+        1024
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        0,
+        0,
+        1024,
+        1024
+      ]
+    ]
+  },
+  "1249-forge-arena-center": {
+    "sha256": "6aff6cf4e5aa9200ed3fd59817c1a3ad88684eb0585c24f6e800974f481992c2",
+    "source_size": [
+      1024,
+      1024
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        1024,
+        1024
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        0,
+        0,
+        1024,
+        1024
+      ]
+    ]
+  },
+  "1251-gatekeeper-arena-center": {
+    "sha256": "528a49742a506afaa787391f3c26fa3fd9f42d44a226b923e755777129eb2028",
+    "source_size": [
+      1024,
+      1024
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        1024,
+        1024
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        0,
+        0,
+        1024,
+        1024
+      ]
+    ]
+  },
+  "1252-maestro-arena-center": {
+    "sha256": "57e101a9963c12dfb9b32437df1906a8de4cf1225ba8de93e13c7088bf4502f3",
+    "source_size": [
+      1024,
+      1024
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        1024,
+        1024
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        0,
+        0,
+        1024,
+        1024
+      ]
+    ]
+  },
+  "1253-stormray-arena-center": {
+    "sha256": "5cfc69a959d3ccfe8729577942ff4c24ba64c7a0631c3ee61e4684eb016e3a26",
+    "source_size": [
+      1024,
+      1024
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        1024,
+        1024
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        0,
+        0,
+        1024,
+        1024
+      ]
+    ]
   }
 }

@@ -159,7 +159,7 @@ Object.entries({
   shellback: shellbackUrl, lancer: lancerUrl, lancerSpear: lancerSpearUrl, flea: fleaUrl,
   banner: bannerUrl, bannerFlag: bannerFlagUrl, hound: houndUrl,
   sickler: sicklerUrl, shroom: shroomUrl, lantern: lanternUrl, leech: leechUrl, bell: bellUrl,
-  mender: menderUrl, brood: broodUrl, thief: thiefUrl, gemThief: thiefUrl, magnet: magnetUrl, seeder: seederUrl,
+  mender: menderUrl, brood: broodUrl, thief: thiefUrl, magnet: magnetUrl, seeder: seederUrl,
   roller: rollerUrl, shotbug: shotbugUrl,
   skeleton: skeletonUrl, skeletonCore: skeletonCoreUrl, salamander: salamanderUrl, sculptor: sculptorUrl, herald: heraldUrl,
   balloon: balloonUrl, snail: snailUrl, masker: maskerUrl, playerDoll: decoyUrl,
@@ -398,28 +398,11 @@ function spriteNeon(ctx, key, x, y, width, height, color, rim, frame=0, frames=1
     const sil = document.createElement('canvas');
     sil.width = w; sil.height = h;
     const sctx = sil.getContext('2d');
-    prepared = document.createElement('canvas');
-    prepared.width = w + pad * 2; prepared.height = h + pad * 2;
-    const buffer = prepared.getContext('2d');
-    if (!sctx || !buffer) return false;
+    if (!sctx) return false;
     sctx.imageSmoothingEnabled = false;
     sctx.drawImage(img, frame * sourceW, 0, sourceW, sourceH, 0, 0, w, h);
-    sctx.globalCompositeOperation = 'source-in';
-    sctx.fillStyle = color; sctx.fillRect(0, 0, w, h);
-    // Bloom: shadows only, the source itself lands far off-canvas.
-    const far = (w + pad * 2) * 4;
-    buffer.shadowColor = color;
-    for (const blur of [pad * .9, pad * .6, pad * .3]) {
-      buffer.shadowBlur = blur; buffer.shadowOffsetX = far;
-      buffer.drawImage(sil, pad - far, pad);
-    }
-    buffer.shadowBlur = 0; buffer.shadowOffsetX = 0;
-    // Rim: the silhouette nudged outward; the sprite on top hides the inside.
-    const sctx2 = sctx;
-    sctx2.globalCompositeOperation = 'source-in';
-    sctx2.fillStyle = rim; sctx2.fillRect(0, 0, w, h);
-    const d = Math.max(1, Math.round(1.6 * dpr));
-    for (const [ox, oy] of [[-d,0],[d,0],[0,-d],[0,d],[-d,-d],[d,d],[-d,d],[d,-d]]) buffer.drawImage(sil, pad + ox, pad + oy);
+    prepared = bakeNeonBuffer(sil, w, h, pad, dpr, color, rim);
+    if (!prepared) return false;
     cacheSprite(cacheKey, prepared);
   }
   if (filter) {
@@ -435,6 +418,29 @@ function spriteNeon(ctx, key, x, y, width, height, color, rim, frame=0, frames=1
   }
   drawNeonPrepared(ctx, prepared, x, y, fittedW, fittedH, pad / dpr);
   return true;
+}
+function bakeNeonBuffer(sil, w, h, pad, dpr, color, rim) {
+  const sctx = sil.getContext('2d');
+  const prepared = document.createElement('canvas');
+  prepared.width = w + pad * 2; prepared.height = h + pad * 2;
+  const buffer = prepared.getContext('2d');
+  if (!sctx || !buffer) return null;
+  sctx.globalCompositeOperation = 'source-in';
+  sctx.fillStyle = color; sctx.fillRect(0, 0, w, h);
+  // Bloom: shadows only, the source itself lands far off-canvas.
+  const far = (w + pad * 2) * 4;
+  buffer.shadowColor = color;
+  for (const blur of [pad * .9, pad * .6, pad * .3]) {
+    buffer.shadowBlur = blur; buffer.shadowOffsetX = far;
+    buffer.drawImage(sil, pad - far, pad);
+  }
+  buffer.shadowBlur = 0; buffer.shadowOffsetX = 0;
+  // Rim: the silhouette nudged outward; the sprite on top hides the inside.
+  sctx.globalCompositeOperation = 'source-in';
+  sctx.fillStyle = rim; sctx.fillRect(0, 0, w, h);
+  const d = Math.max(1, Math.round(1.6 * dpr));
+  for (const [ox, oy] of [[-d,0],[d,0],[0,-d],[0,d],[-d,-d],[d,d],[-d,d],[d,-d]]) buffer.drawImage(sil, pad + ox, pad + oy);
+  return prepared;
 }
 function drawNeonPrepared(ctx, prepared, x, y, fittedW, fittedH, padCss) {
   ctx.save();
@@ -469,6 +475,54 @@ function neonBody(ctx,key,tone,x,y,width,height,time,reduced,frame=0,frames=1){
     spriteNeon(pixels,key,-width/2,-height/2,width,height,t.color,t.rim,frame,frames);
   });
   ctx.restore();
+}
+function neonPaint(ctx,tone,width,height,radius,time,reduced,cacheId,paintFn){
+  const t=NEON_TONES[tone];
+  if(!t||!(width>0&&height>0))return false;
+  const transform=ctx.getTransform();
+  const dpr=Math.hypot(transform.a,transform.b)||1;
+  const w=Math.max(1,Math.round(width*dpr)),h=Math.max(1,Math.round(height*dpr));
+  const pad=Math.round(NEON_PAD*dpr);
+  const filter=typeof ctx.filter==='string'&&ctx.filter!=='none'?ctx.filter:'';
+  const cacheKey=cacheId?`neon-paint:${cacheId}:${w}:${h}:${t.color}:${t.rim}`:'';
+  const filteredKey=cacheKey&&filter?`${cacheKey}:${filter}`:'';
+  let prepared=(filteredKey&&cachedSprite(filteredKey))||(!filter&&cacheKey&&cachedSprite(cacheKey))||null;
+  if(!prepared){
+    let base=cacheKey?cachedSprite(cacheKey):null;
+    if(!base){
+      const sil=document.createElement('canvas');
+      sil.width=w;sil.height=h;
+      const sctx=sil.getContext('2d');
+      if(!sctx)return false;
+      sctx.save();
+      sctx.scale(w/width,h/height);
+      sctx.translate(width/2,height/2);
+      paintFn(sctx);
+      sctx.restore();
+      base=bakeNeonBuffer(sil,w,h,pad,dpr,t.color,t.rim);
+      if(!base)return false;
+      if(cacheKey)cacheSprite(cacheKey,base);
+    }
+    prepared=base;
+    if(filter){
+      const tinted=document.createElement('canvas');
+      tinted.width=base.width;tinted.height=base.height;
+      const tctx=tinted.getContext('2d');
+      if(tctx){
+        tctx.filter=filter;
+        tctx.drawImage(base,0,0);
+        if(filteredKey)cacheSprite(filteredKey,tinted);
+        prepared=tinted;
+      }
+    }
+  }
+  const pulse=reduced?1:.8+.2*Math.sin(time/170);
+  ctx.save();
+  ctx.globalCompositeOperation='lighter';
+  ctx.globalAlpha=(ctx.globalAlpha??1)*t.alpha*pulse;
+  drawNeonPrepared(ctx,prepared,-width/2,-radius-height/2,width,height,pad/dpr);
+  ctx.restore();
+  return true;
 }
 
 const TAU = Math.PI * 2;
@@ -809,7 +863,7 @@ export function arenaZoom(size) {
 
 export {
   sprites, enemySprites, getPreparedSprite, sprite, spriteSilhouette,
-  NEON_PAD, spriteNeon, NEON_TONES, BLOOD_NEON, IGNITE_NEON, AOE_NEON, neonBody,
+  NEON_PAD, spriteNeon, NEON_TONES, BLOOD_NEON, IGNITE_NEON, AOE_NEON, neonBody, neonPaint,
   TAU, SWORDSAINT_RIBBON_GAP_MS, drawState, activeSwordEffects,
   renderEnemyById, recentRecoilByTarget, recentFlashIds, recentBleedIds,
   enemyHealth, healthTrails, spitterTints, maskDashTrails, dashAfterimages,

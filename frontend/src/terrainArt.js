@@ -16,6 +16,14 @@ import stormrayArena from './assets/pixel/terrain/1243-stormray-arena-tiles-v2.p
 import crabArena from './assets/pixel/terrain/1245-crab-arena-tiles-v2.png';
 import centipedeArena from './assets/pixel/terrain/1247-centipede-arena-tiles-v2.png';
 
+import swordsaintCenter from './assets/pixel/terrain/1248-swordsaint-arena-center.png';
+import forgeCenter from './assets/pixel/terrain/1249-forge-arena-center.png';
+import gatekeeperCenter from './assets/pixel/terrain/1251-gatekeeper-arena-center.png';
+import maestroCenter from './assets/pixel/terrain/1252-maestro-arena-center.png';
+import stormrayCenter from './assets/pixel/terrain/1253-stormray-arena-center.png';
+import crabCenter from './assets/pixel/terrain/1254-crab-arena-center.png';
+import centipedeCenter from './assets/pixel/terrain/1255-centipede-arena-center.png';
+
 const FIELD_SHEETS={
   swordsaint:swordsaintField,
   forge:forgeField,
@@ -38,8 +46,18 @@ const ARENA_SHEETS={
   centipede:centipedeArena,
 };
 
+const ARENA_CENTERS={
+  swordsaint:swordsaintCenter,
+  forge:forgeCenter,
+  gatekeeper:gatekeeperCenter,
+  maestro:maestroCenter,
+  stormray:stormrayCenter,
+  crab:crabCenter,
+  centipede:centipedeCenter,
+};
+
 const images=new Map();
-const FIELD_CELL=128,ARENA_CELL=64;
+const FIELD_CELL=128,ARENA_CELL=64,TERRAIN_SCALE=2.5;
 
 function imageFor(source){
   let image=images.get(source);
@@ -63,14 +81,15 @@ export function drawFieldTerrain(ctx,camera,size,theme){
   if(!source||typeof Image==='undefined')return false;
   const image=imageFor(source);
   if(!image.complete||!image.naturalWidth)return false;
+  const drawSize=Math.round(FIELD_CELL*TERRAIN_SCALE);
   const left=camera.x-size.width/2,top=camera.y-size.height/2;
-  const startX=Math.floor(left/FIELD_CELL),endX=Math.ceil((left+size.width)/FIELD_CELL);
-  const startY=Math.floor(top/FIELD_CELL),endY=Math.ceil((top+size.height)/FIELD_CELL);
+  const startX=Math.floor(left/drawSize),endX=Math.ceil((left+size.width)/drawSize);
+  const startY=Math.floor(top/drawSize),endY=Math.ceil((top+size.height)/drawSize);
   ctx.save();
   ctx.imageSmoothingEnabled=false;
   for(let y=startY;y<endY;y++)for(let x=startX;x<endX;x++){
     const tile=hashCell(x,y,theme.length)%4;
-    drawCell(ctx,image,FIELD_CELL,tile,x*FIELD_CELL-Math.round(left),y*FIELD_CELL-Math.round(top));
+    drawCell(ctx,image,FIELD_CELL,tile,x*drawSize-Math.round(left),y*drawSize-Math.round(top),drawSize);
   }
   ctx.restore();
   return true;
@@ -100,10 +119,11 @@ export function drawArenaTerrain(ctx,theme,extent,{left,top,right,bottom}){
   const image=imageFor(source);
   if(!image.complete||!image.naturalWidth)return false;
   const cell=image.naturalHeight||ARENA_CELL;
+  const drawSize=Math.round(cell*TERRAIN_SCALE);
   const count=Math.max(1,Math.floor(image.naturalWidth/cell));
-  const half=cell/2;
-  const minX=Math.floor((Math.max(-extent,left)+half)/cell),maxX=Math.ceil((Math.min(extent,right)+half)/cell);
-  const minY=Math.floor((Math.max(-extent,top)+half)/cell),maxY=Math.ceil((Math.min(extent,bottom)+half)/cell);
+  const half=drawSize/2;
+  const minX=Math.floor((Math.max(-extent,left)+half)/drawSize),maxX=Math.ceil((Math.min(extent,right)+half)/drawSize);
+  const minY=Math.floor((Math.max(-extent,top)+half)/drawSize),maxY=Math.ceil((Math.min(extent,bottom)+half)/drawSize);
   ctx.save();
   ctx.imageSmoothingEnabled=false;
   for(let y=minY;y<maxY;y++)for(let x=minX;x<maxX;x++){
@@ -114,8 +134,23 @@ export function drawArenaTerrain(ctx,theme,extent,{left,top,right,bottom}){
     }else{
       tile=hashCell(x,y,theme.length*53)%count;
     }
-    drawCell(ctx,image,cell,tile,x*cell-half,y*cell-half);
+    drawCell(ctx,image,cell,tile,x*drawSize-half,y*drawSize-half,drawSize);
   }
+  ctx.restore();
+  return true;
+}
+
+const CENTER_SCALE=2;
+
+export function drawArenaCenter(ctx,theme){
+  const source=ARENA_CENTERS[theme];
+  if(!source||typeof Image==='undefined')return false;
+  const image=imageFor(source);
+  if(!image.complete||!image.naturalWidth)return false;
+  const width=image.naturalWidth*CENTER_SCALE,height=image.naturalHeight*CENTER_SCALE;
+  ctx.save();
+  ctx.imageSmoothingEnabled=false;
+  ctx.drawImage(image,-width/2,-height/2,width,height);
   ctx.restore();
   return true;
 }

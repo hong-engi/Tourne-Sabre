@@ -477,13 +477,13 @@ function paintPainEchoMarks(ctx,pe,baseY,statusTime,time,reduced){
     ctx.restore();
   }
 }
-function drawSaintSwordEffect(ctx,e,blade,age,reduced,primary){
+function drawSaintSwordEffect(ctx,e,blade,age,reduced,primary,layer='over'){
   if(!Number.isFinite(age)||age<0)return;
   const opts={reduced};
   ctx.save();ctx.rotate(blade.heading+Math.PI/2);
-  if(e.phase==='reverseStrike'&&age<effectArt.saintReverse.duration){
+  if(layer==='over'&&e.phase==='reverseStrike'&&age<effectArt.saintReverse.duration){
     paintProcessedEffect(ctx,'saintReverse',0,-blade.radius-blade.length*.35,blade.length*1.6,age,opts);
-  }else if(primary&&e.phase==='recover'&&age<effectArt.saintThrust.duration){
+  }else if(layer==='under'&&primary&&e.phase==='recover'&&age<effectArt.saintThrust.duration){
     const tip=blade.radius+blade.length/2;
     paintProcessedEffect(ctx,'saintThrust',0,-tip*.55,tip,age,{...opts,angle:-Math.PI/2,height:tip/4});
   }
@@ -830,17 +830,6 @@ function drawEnemyBody(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), 
   }
   enemySprites();
   if(!sprites[art]){const sp=createEnemySprite(art);if(sp)sprites[art]=sp;}
-  if (e.type === 'gemThief' && e.stolenCount > 0) {
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(x + e.r * 0.65, y + e.r * 0.35, Math.min(16, 6 + e.stolenCount * 1.2), 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(96,225,255,0.35)';
-    ctx.fill();
-    ctx.lineWidth = 1.5;
-    ctx.strokeStyle = 'rgba(180,245,255,0.85)';
-    ctx.stroke();
-    ctx.restore();
-  }
   // Support links: mender threads, banner aura, herald trumpet.
   const menderLinks=e.linkIds||(e.linkId?[e.linkId]:[]);
   if(menderLinks.length){
@@ -995,11 +984,12 @@ function drawEnemyBody(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), 
     const swordGhost=variantWeaponPainter('swordsaint',e.variant)||paintSaintSword;
     const swordCurrent=variantWeaponPainter('swordsaint',e.variant,variantSeed(e),time,reduced)||swordGhost;
     const saintRibbon=e.type==='swordsaint'&&!reduced;
+    const age=debuffNow-e.saintAttackAt;
     if(saintRibbon)drawSwordSaintRibbon(ctx,`enemy:${e.id}`,e,{sw_angle:e.angle,sw_w:blade.width,sw_h:blade.length},blade.radius,time);
     else swordSaintRibbons.delete(`enemy:${e.id}`);
+    drawSaintSwordEffect(ctx,e,blade,age,reduced,true,'under');
     trailed(ctx,e.id,e.angle,blade.radius,blade.width,blade.length,time,reduced||saintRibbon,{length:80,alpha:.22,maxSteps:1},swordGhost,swordCurrent);
-    const age=debuffNow-e.saintAttackAt;
-    drawSaintSwordEffect(ctx,e,blade,age,reduced,true);
+    drawSaintSwordEffect(ctx,e,blade,age,reduced,true,'over');
     if(showBladeHitboxes&&!e.sword.harmless)drawOrbitBladeBounds(ctx,blade,0,0);
     if(e.sword.dual){
       const back=orbitalBladePose(e.type,e,e.sword,Math.PI);
@@ -1035,10 +1025,12 @@ function drawEnemyBody(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), 
     ctx.restore();
   }
   if(e.type==='lantern'&&e.phase==='closed'){
-    circle(ctx,0,0,e.r+8,'rgba(140,210,245,.18)','#9ee2ff44',3.5);
-    const total=Math.max(1,e.shieldTotal||2200),left=Math.max(0,Math.min(total,e.shieldLeft??total)),frac=left/total;
-    ctx.save();ctx.strokeStyle='#9ee2ff';ctx.lineWidth=3.5;ctx.lineCap='round';
-    ctx.beginPath();ctx.arc(0,0,e.r+8,-Math.PI/2,-Math.PI/2+TAU*frac);ctx.stroke();ctx.restore();
+    const sr=e.r+10;
+    const bg=ctx.createRadialGradient(0,0,sr*.2,0,0,sr);
+    bg.addColorStop(0,'rgba(24,62,92,.28)');
+    bg.addColorStop(.78,'rgba(56,128,172,.34)');
+    bg.addColorStop(1,'rgba(125,212,248,.48)');
+    circle(ctx,0,0,sr,bg);
   }
   if(e.type==='forge'||e.type==='valveKnight'){
     // Heat reads on the body: three chest vents light up with heat; at three
@@ -1192,6 +1184,11 @@ function drawEnemyBody(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), 
         ctx.restore();
       }
       if(e.variant==='split')drawSplitSeam(ctx,e,key,bodyX,bodyY,bodyDrawn*2,bodyDrawn*2,frame,frames,time,reduced);
+      if(e.type==='flea'&&e.phase==='leap'){
+        ctx.save();ctx.globalAlpha*=.48;
+        spriteSilhouette(ctx,key,bodyX,bodyY,bodyDrawn*2,bodyDrawn*2,'#9ee6ff',frame,frames);
+        ctx.restore();
+      }
       if(flip)ctx.restore();
     }
     if((e.type==='leech'||e.type==='chick')&&(e.lunging||e.phase==='lunge')){
@@ -1214,6 +1211,33 @@ function drawEnemyBody(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), 
     drawVariantFront(ctx,e,drawn,time,reduced);
   }
   ctx.restore();ctx.globalAlpha=1;
+  if(e.type==='lantern'&&e.phase==='closed'){
+    const sr=e.r+10,pulse=reduced?1:.96+.04*Math.sin(time/220+(e.seed||0));
+    ctx.save();
+    // Solid dome tint over the closed jellyfish so it reads as encased in armor.
+    const dome=ctx.createRadialGradient(-sr*.28,-sr*.3,sr*.1,0,0,sr);
+    dome.addColorStop(0,'rgba(220,246,255,.16)');
+    dome.addColorStop(.62,'rgba(90,175,220,.14)');
+    dome.addColorStop(1,'rgba(148,226,255,.38)');
+    circle(ctx,0,0,sr,dome);
+    // Heavy beveled outer shell ring.
+    circle(ctx,0,0,sr,null,'#193c56',7.5);
+    circle(ctx,0,0,sr,null,'#78d2f5',4);
+    circle(ctx,0,0,sr-2,null,`rgba(226,248,255,${.72*pulse})`,1.4);
+    // Four interlocking armor clasps around the rim.
+    ctx.lineCap='butt';
+    for(let i=0;i<4;i++){
+      const mid=i*Math.PI/2+Math.PI/4,span=.38;
+      ctx.beginPath();ctx.arc(0,0,sr+1,mid-span,mid+span);
+      ctx.strokeStyle='#15324a';ctx.lineWidth=8.5;ctx.stroke();
+      ctx.beginPath();ctx.arc(0,0,sr+1,mid-span+.05,mid+span-.05);
+      ctx.strokeStyle='#b8ecff';ctx.lineWidth=4;ctx.stroke();
+    }
+    // Crisp specular reflection on upper-left dome surface.
+    ctx.beginPath();ctx.arc(0,0,sr-6,-2.45,-1.55);
+    ctx.strokeStyle='rgba(235,252,255,.68)';ctx.lineWidth=3;ctx.lineCap='round';ctx.stroke();
+    ctx.restore();
+  }
   if(e.variant&&e.variant!=='rift')drawVariantFront(ctx,e,drawn,time,reduced);
   if(secondVariant)drawVariantFront(ctx,secondVariant,drawn,time,reduced);
   drawDecoyMiss(ctx,e.r,decoyMissFade,reduced);

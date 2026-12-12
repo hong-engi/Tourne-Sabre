@@ -426,8 +426,9 @@ const methods=({QWER,SPELL_IDS,H,near,wardOn})=>({
     return factor;
   },
   // Everything a /enemy/attack response carries for the expansion.
-  attackExtras(player,state,mod,result,now,nonVampExtra=0){
+  attackExtras(player,state,mod,result,now,nonVampExtra=0,dealt=0){
     const id=String(player._id),sk=this.sk(state),own=mod.own,h=H(player);
+    const totalDealt=(sk.dealt||0)+dealt;
     const ctx={player,sk,mod,now,id};
     let heal=sk.pendingHeal||0;sk.pendingHeal=0;
     if (own.veilRazorAura&&now<(sk.veilUntil||0)&&now>=(sk.veilAuraAt||0)) {
@@ -445,9 +446,9 @@ const methods=({QWER,SPELL_IDS,H,near,wardOn})=>({
       }
     }
     if (own.ghostAutoPhase&&now<(sk.ghostUntil||0)&&this.icd(sk,'ghostAutoHeal',1000,now)) heal+=Math.round(h*V.ghostAutoPhase.healPerSec*mod.healScale);
-    if (own.bloodFuelCrimsonLord&&now<(sk.bloodFuelUntil||0)&&sk.dealt>0) sk.crimsonLordPool=(sk.crimsonLordPool||0)+sk.dealt*V.bloodFuelCrimsonLord.storeShare;
+    if (own.bloodFuelCrimsonLord&&now<(sk.bloodFuelUntil||0)&&totalDealt>0) sk.crimsonLordPool=(sk.crimsonLordPool||0)+totalDealt*V.bloodFuelCrimsonLord.storeShare;
     if (own.bloodFuelPerpetualEngine) {
-      if (now>=(sk.bloodFuelUntil||0)&&sk.dealt>0) heal+=Math.round(sk.dealt*V.bloodFuelPerpetualEngine.passiveLifesteal*mod.healScale);
+      if (now>=(sk.bloodFuelUntil||0)&&totalDealt>0) heal+=Math.round(totalDealt*V.bloodFuelPerpetualEngine.passiveLifesteal*mod.healScale);
       if (now<(sk.bloodFuelUntil||0)&&this.icd(sk,'perpetualLance',V.bloodFuelPerpetualEngine.everyMs,now)) {
         const v=V.bloodFuelPerpetualEngine,t=this.enemies.filter(e=>!(e.spawnUntil>now)&&!(e.invulnUntil>now)&&e.hp>0&&Math.hypot(e.x-player.x,e.y-player.y)<=v.lanceRange+e.r).sort((a,b)=>Math.hypot(a.x-player.x,a.y-player.y)-Math.hypot(b.x-player.x,b.y-player.y))[0];
         if (t) {const ang=Math.atan2(t.y-player.y,t.x-player.x),shared=new Set();for (const k of [-0.15,0,0.15]) this.zones.push({id:`z-${++this.sequence}`,owner:id,skill:'bloodFuel',look:'thrust',tag:'bloodLance',shape:'line',x:player.x,y:player.y,angle:ang+k,len:v.lanceRange,w:v.lanceWidth,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+220,power:v.lancePower,base:this.skillBase(player,mod,sk,now),hitIds:shared,aug:true});}
@@ -599,7 +600,7 @@ const methods=({QWER,SPELL_IDS,H,near,wardOn})=>({
     const nonVampHeal=heal+nonVampExtra;
     // Lifesteal from buffs (F07): excluded from healToHarm.
     const steal=sk.buffs.filter(b=>b.until>now).reduce((m,b)=>Math.max(m,b.steal),0);
-    if (steal&&sk.dealt) heal+=Math.min(Math.round(sk.dealt*steal*(mod.healScale||1)),Math.round(.1*h*(mod.healScale||1)));
+    if (steal&&totalDealt) heal+=Math.round(totalDealt*steal*(mod.healScale||1));
     sk.dealt=0;
     heal+=this.batch35Extras(ctx,state,heal+nonVampExtra,hotTicked);
     if (sk.shieldSrc&&!(player.shield>0)&&now>=sk.shieldSrcUntil) sk.shieldSrc=null;

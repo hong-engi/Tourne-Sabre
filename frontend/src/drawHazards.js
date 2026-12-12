@@ -36,9 +36,21 @@ function arrowPath(ctx,length,width){
   ctx.lineTo(0,hw);
   ctx.closePath();
 }
+function lanternBurstPath(ctx,r,baseAngle,length,width){
+  const hw=Math.min(r*.95,(width||18)/2),d=Math.asin(hw/r),x0=Math.sqrt(r*r-hw*hw);
+  for(let i=0;i<4;i++){
+    const a=(baseAngle||0)+i*Math.PI/2,ca=Math.cos(a),sa=Math.sin(a);
+    if(i===0)ctx.moveTo(ca*x0+sa*hw,sa*x0-ca*hw);
+    ctx.lineTo(ca*length+sa*hw,sa*length-ca*hw);
+    ctx.lineTo(ca*length-sa*hw,sa*length+ca*hw);
+    ctx.arc(0,0,r,a+d,a+Math.PI/2-d);
+  }
+  ctx.closePath();
+}
 function hazardShape(ctx,h,radius){
   ctx.beginPath();
-  if(h.kind==='circle')ctx.arc(0,0,h.r,0,TAU);
+  if(h.kind==='circle'&&h.fx==='lanternTentacles'&&h.length>h.r)lanternBurstPath(ctx,h.r,h.angle,h.length,h.width);
+  else if(h.kind==='circle')ctx.arc(0,0,h.r,0,TAU);
   else if(h.kind==='line'&&h.arrow){ctx.save();ctx.rotate(h.angle);arrowPath(ctx,h.length,h.width);ctx.restore();}
   else if(h.kind==='line'&&h.roundEnds){
     const cap=h.width/2;
@@ -154,6 +166,23 @@ function drawGaleWind(ctx,h,reduced){
       paintProcessedEffect(ctx,'galeWindGust',(i+.5)*width,0,width,age+(seed+i)*80,{reduced,height:h.width});
     }
   }
+  ctx.restore();
+}
+function drawGaleSlash(ctx,h,reduced){
+  const age=Math.max(0,-h.armIn),life=Math.max(1,age+h.left),t=Math.min(1,age/life);
+  const fade=Math.max(0,1-t*t),sweep=reduced?1:Math.min(1,t*4.5);
+  const len=h.length*sweep,w=Math.max(4,h.width*(.62-.38*t));
+  ctx.save();ctx.rotate(h.angle||0);
+  ctx.fillStyle=`rgba(120,225,255,${(.75*fade).toFixed(3)})`;
+  ctx.beginPath();
+  ctx.moveTo(0,0);ctx.lineTo(len*.12,-w*.55);ctx.lineTo(len*.88,-w*.55);
+  ctx.lineTo(len,0);ctx.lineTo(len*.88,w*.55);ctx.lineTo(len*.12,w*.55);
+  ctx.closePath();ctx.fill();
+  ctx.strokeStyle=`rgba(205,246,255,${(.92*fade).toFixed(3)})`;ctx.lineWidth=2;ctx.stroke();
+  ctx.fillStyle=`rgba(245,253,255,${(.98*fade).toFixed(3)})`;
+  ctx.beginPath();
+  ctx.moveTo(0,0);ctx.lineTo(len*.5,-w*.24);ctx.lineTo(len,0);ctx.lineTo(len*.5,w*.24);
+  ctx.closePath();ctx.fill();
   ctx.restore();
 }
 // Maestro pulses: rings of the pixel sound-wave crescent (resonance-ripple-animation, 4 frames of 36x50) travel outward
@@ -381,6 +410,7 @@ function drawHazardArt(ctx,h,reduced){
   if(h.art==='sabrePlant'){drawSabrePlant(ctx,h,reduced);return true;}
   if(h.art==='sabrePlanted'){drawSabrePlanted(ctx,h,reduced);return true;}
   if(h.art==='galeWind'){drawGaleWind(ctx,h,reduced);return true;}
+  if(h.art==='galeSlash'){drawGaleSlash(ctx,h,reduced);return true;}
   if(h.art==='resonanceRipple'&&h.kind==='circle'&&drawResonanceRipple(ctx,h,reduced))return true;
   if(h.art==='rhythmBar'&&h.kind==='line'){drawRhythmStaff(ctx,h,reduced);return true;}
   if(h.art==='thornBurst'){drawThornBurst(ctx,h,reduced);return true;}
@@ -747,7 +777,7 @@ function drawBossHazardEffect(ctx,h,tint,reduced,sharedEdge){
   }else if(key==='bombExplosion'&&h.kind==='circle'){
     const frame=hazardEffectFrame(key,effectArt[key],age,opts);
     const total=Math.max(1,(h.left??0)+age);
-    drawBlastFx(ctx,'bomber',0,0,h.r,Math.min(1,Math.max(0,age/total)),h.id||0,reduced,{
+    drawBlastFx(ctx,'bomber',0,0,h.r,Math.min(1,Math.max(0,age/total)),hazardSeed(h.id),reduced,{
       paintSprite:maxSize=>paintProcessedEffect(ctx,key,0,0,maxSize,age,{...opts,frame})
     });
     return true;
@@ -1409,7 +1439,7 @@ function drawHazards(ctx,me,size,time,reduced,source=map.hazards,showBladeHitbox
     }
     const x=viewX+h.x,y=viewY+h.y;
     const reach=(h.length||0)+(h.r||0)+Math.max(h.from||0,h.to||0)+(h.width||0)+(h.band||0)+60;
-    if(x<-reach||x>size.width+reach||y<-reach||y>size.height+reach)continue;
+    if(!Number.isFinite(x)||!Number.isFinite(y)||x<-reach||x>size.width+reach||y<-reach||y>size.height+reach)continue;
     const element=ELEMENT_TINT[h.vfx],tint=element||(h.art==='rootBog'?'230,95,119':h.rest?'165,215,182':HAZARD_TINT[h.style]||'255,120,80'),warning=h.armIn>0;
     const bladeType=bladeHazardType(h);
     const saintSlam=h.style==='saintSlam'||h.style==='clockJudgeShockwave';

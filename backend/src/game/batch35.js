@@ -106,8 +106,7 @@ const methods={
       if (d) d.hp=Math.min(d.hpmax||d.hp,d.hp+Math.round((d.hpmax||d.hp)*V.decoyCritBait.decoyHealPct));
     }
     if (own.bloodFuelCritFrenzy&&on('bloodFuel')) {
-      // 검 적중은 흡혈 몫에 들지 않으니 1.5배를 다 주고, 스킬 적중은 늘어난 몫만 더한다.
-      const k=info.sword?V.bloodFuelCritFrenzy.critHealMult:V.bloodFuelCritFrenzy.critHealMult-1;
+      const k=V.bloodFuelCritFrenzy.critHealMult-1;
       sk.b35frenzy=(sk.b35frenzy||0)+Math.max(0,amount)*k;
     }
   },
@@ -272,7 +271,7 @@ const methods={
     if (own.igniteCauterize&&this.b35On(p,sk,state,'ignite',now)&&this.enemies.some(e=>e.hp>0&&e.burnUntil>now)&&this.icd(sk,'b35cauter',1000,now)) extra+=Math.round(h*V.igniteCauterize.healPerSec*(mod.healScale||1));
     if (sk.b35frenzy>0) {
       const steal=sk.buffs.filter(b=>b.until>now).reduce((m,b)=>Math.max(m,b.steal||0),0);
-      if (steal>0) extra+=Math.min(Math.round(sk.b35frenzy*steal*(mod.healScale||1)),Math.round(.1*h*(mod.healScale||1)));
+      if (steal>0) extra+=Math.round(sk.b35frenzy*steal*(mod.healScale||1));
       sk.b35frenzy=0;
     }
     const total=heal+extra,over=Math.max(0,total-Math.max(0,h-(p.hp||0)));

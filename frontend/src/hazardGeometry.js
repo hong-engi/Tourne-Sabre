@@ -28,7 +28,7 @@ function hazardTouches(h,x,y,r,radius){
   var d=Math.hypot(dx,dy),a=Math.atan2(dy,dx);
   if (h.kind==='cone') return d<=h.length+r&&(d<r||Math.abs(angleDiff(a,h.angle))<=h.spread/2+Math.asin(Math.min(1,r/Math.max(d,1))));
   if (h.kind==='ring') {
-    if (Math.abs(d-radius)>h.band/2+r) return false;
+    if (!(Math.abs(d-radius)<=h.band/2+r)) return false;
     var gaps=h.gapCount||1;
     for (var g=0;h.gapSize>0&&g<gaps;g++) {
       if (Math.abs(angleDiff(a,(h.gapAngle||0)+g*(Math.PI*2/gaps)))<=h.gapSize/2) return false;
@@ -52,10 +52,10 @@ function hazardTouchesBox(h,box,radius){
   const dx=x-h.x,dy=y-h.y,d=Math.hypot(dx,dy);
   const support=d>1e-9?Math.hypot(rx*dx,ry*dy)/d:Math.max(rx,ry);
   if(h.kind==='ring'){
-    if(d-support>radius+h.band/2||d+support<radius-h.band/2)return false;
+    if(!(d-support<=radius+h.band/2&&d+support>=radius-h.band/2))return false;
     return hazardTouches(h,x,y,0,d);
   }
-  if(h.kind!=='cone'||d-support>h.length)return false;
+  if(h.kind!=='cone'||!(d-support<=h.length))return false;
   if((dx/rx)*(dx/rx)+(dy/ry)*(dy/ry)<=1)return true;
   const halfAngle=h.spread/2;
   if(Math.abs(angleDiff(Math.atan2(dy,dx),h.angle))<=halfAngle)return true;

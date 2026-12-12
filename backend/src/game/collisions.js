@@ -122,7 +122,7 @@ class CollisionWorld{
         if((this.spearUntil.get(key)||0)>now)continue;
         const t=Math.max(0,Math.min(T.heldLength*scale,(p.x-e.x)*dx+(p.y-e.y)*dy));
         const cx=e.x+dx*t,cy=e.y+dy*t,d=Math.hypot(p.x-cx,p.y-cy);
-        if(d>=(p.r||25)+T.heldWidth*scale/2)continue;
+        if(!(d<(p.r||25)+T.heldWidth*scale/2))continue;
         this.spearUntil.set(key,now+T.heldCooldownMs);
         const nx=d?(cx-p.x)/d:dx,ny=d?(cy-p.y)/d:dy;
         events.push({id,sourceId:e.id,amount:T.heldDamage,nx,ny});
