@@ -28,7 +28,7 @@ import {
   KILL_ORB_HEIGHT, ORB_ART, ORB_HEIGHT,
   drawAugmentGem, crystal, floor,
   bossEncounterId, drawBossIntro, finePointer, drawGoldenPointers, bossBar, drawPickupPointers, drawLowHealthEdge,
-  drawHitContacts, feedback, drawPixelLevelUpAura, showShieldBreak,
+  drawHitContacts, feedback, drawSolidGroundSlams, drawPixelLevelUpAura, showShieldBreak,
   drawChest, drawPracticeTarget, drawFieldEvent,
 } from './drawEffects';
 import { drawFieldTerrain } from './terrainArt';
@@ -84,6 +84,9 @@ function drawWorld(ctx, me, size, time, reduced, deathElapsed, holdDeathPose, po
     }
     const sNow=map.serverNow?map.serverNow():Date.now();
     drawBossArena(ctx,camera,size,time,reduced,map.bossRing,sNow,map.stageTheme);
+    const quietFx=!!holdDeathPose;
+    const slamPalette=activeSwordEffects().slam;
+    if(!quietFx)drawSolidGroundSlams(ctx,camera,size,time,reduced,slamPalette);
     if (deathElapsed===undefined) drawFieldEvent(ctx,map.fieldEvent,camera,width,height,map.fieldEventEnd);
     const enemyStatusTime=map.enemyMotion.stampAt(time)??sNow;
     const playerStatusTime=map.playerMotion.stampAt(time)??sNow;
@@ -197,7 +200,6 @@ function drawWorld(ctx, me, size, time, reduced, deathElapsed, holdDeathPose, po
     });
     // The revive spotlight snapshot keeps bodies and projectiles only: no hit
     // flashes, ground zones, particles or floating numbers.
-    const quietFx=!!holdDeathPose;
     if(!quietFx)drawHitContacts(ctx,camera,width,height,time,reduced,false,me);
     const liveIds = new Set();
     drawState.renderPlayers.forEach(row => {
@@ -285,7 +287,7 @@ function drawWorld(ctx, me, size, time, reduced, deathElapsed, holdDeathPose, po
     }
     else drawPlayerDeath(ctx, me, width / 2, height / 2, time, deathElapsed, reduced, holdDeathPose);
     if(!quietFx){
-      feedback(ctx, camera, width, height, time, reduced, activeSwordEffects().slam);
+      feedback(ctx, camera, width, height, time, reduced, slamPalette);
       drawHitContacts(ctx,camera,width,height,time,reduced,true);
     }
     if (!me.lobby) drawRouletteOverlays(ctx, width, height, time, reduced);
@@ -503,6 +505,9 @@ export function drawLabScene(ctx,scene,size,time,{at=time,zoom=1,reduced=false,s
       drawBossArena(ctx,me.pos,world,time,fxReduced,scene.bossRing,labStatusTime,scene.stageTheme);
     }
   }
+  const hitCamera={x:cx,y:cy};
+  const slamPalette=(player?activeSwordEffects():swordSkinEffects.default).slam;
+  drawSolidGroundSlams(ctx,hitCamera,world,time,fxReduced,slamPalette);
   for(const orb of scene.orbs||[]){
     if(orb.kind==='chest')drawChest(ctx,orb,world.width/2+orb.x-cx,world.height/2+orb.y-cy,time,fxReduced);
   }
@@ -529,7 +534,6 @@ export function drawLabScene(ctx,scene,size,time,{at=time,zoom=1,reduced=false,s
   const fieldSlow=player?player.hazardSlow<1:hazardForces((scene.hazards||[]).map(h=>({
     ...h,armIn:h.armIn-(time-at-statusDelay),left:h.left-(time-at-statusDelay),
   })),d.x,d.y,d.r).slow<1;
-  const hitCamera={x:cx,y:cy};
   drawHitContacts(ctx,hitCamera,world.width,world.height,time,fxReduced,false,hero);
   actor(ctx,hero,true,dx,dy,time,fxReduced,{debuffs:player?scene.dummy?.debuffs:d.debuffs,debuffNow:labStatusTime-statusDelay,fieldSlow,skinId:drawState.activeSkinId,skillZones});
   if(showBladeHitboxes){
@@ -567,7 +571,7 @@ export function drawLabScene(ctx,scene,size,time,{at=time,zoom=1,reduced=false,s
     const x=world.width/2+pos.x-cx,y=world.height/2+pos.y-cy;
     drawProjectile(ctx,shot,x,y,isSwordsaintWave(shot)?renderTime:time,fxReduced,false,shotTint(shot,player),{variantTime:time,showBladeHitboxes});
   }
-  feedback(ctx,hitCamera,world.width,world.height,time,fxReduced,(player?activeSwordEffects():swordSkinEffects.default).slam);
+  feedback(ctx,hitCamera,world.width,world.height,time,fxReduced,slamPalette);
   drawHitContacts(ctx,hitCamera,world.width,world.height,time,fxReduced,true);
   ctx.textAlign='center';
   drawState.effects.forEach(fx=>{

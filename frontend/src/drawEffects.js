@@ -577,25 +577,27 @@ function drawGroundSlam(ctx,fx,x,y,elapsed,reduced,palette){
   const frames=sheet.naturalWidth/cell;
   const lastCrackFrame=frames-3;
   const crackProgress=reduced?1:Math.min(1,elapsed/GROUND_SLAM_CRACK_MS);
-  const crackFrame=Math.floor(crackProgress*lastCrackFrame);
+  const crackFrame=2+Math.floor(crackProgress*lastCrackFrame);
   const radius=fx.r||260;
-  const {body,edge,spark=body,smoke}=palette;
-  const layer=(column,r,color,opacity)=>{
-    ctx.globalAlpha=fade*opacity;
-    spriteSilhouette(ctx,'groundSlam',x-r,y-r,r*2,r*2,color,column,frames);
+  const {body,edge,spark,solid}=palette;
+  const layer=(column,r,color,alpha,offsetY=0)=>{
+    ctx.globalAlpha=alpha;
+    spriteSilhouette(ctx,'groundSlam',x-r,y-r+offsetY,r*2,r*2,color,column,frames);
   };
   ctx.save();
-  layer(0,radius,body,smoke ? .22 : .12);
-  layer(1,radius,edge,smoke ? .3 : .55);
-  if(smoke){
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(x-radius,y,radius*2,radius);
-    ctx.clip();
-    layer(1,radius,edge,.42);
+  if(solid){
+    const lip=2*radius/cell;
+    layer(0,radius+lip,edge,1);
+    layer(0,radius,body,1);
+    // The black fissure covers the offset copy, exposing its gold lower edge.
+    layer(crackFrame,radius,edge,1,lip);
+    layer(crackFrame,radius,body,1);
     ctx.restore();
+    return;
   }
-  layer(2+crackFrame,radius,body,reduced?.55:1);
+  layer(0,radius,body,.12*fade);
+  layer(1,radius,edge,.55*fade);
+  layer(crackFrame,radius,body,(reduced?.55:1)*fade);
   if(palette.mark)drawSlamMark(ctx,palette.mark,x,y,radius,elapsed/GROUND_SLAM_MS,fade,reduced,fx.seed);
   if(!reduced){
     const drift=elapsed/GROUND_SLAM_MS;
@@ -603,12 +605,22 @@ function drawGroundSlam(ctx,fx,x,y,elapsed,reduced,palette){
       const angle=fx.seed+i*2.4;
       const travel=radius*(.14+(i%4)*.12)*Math.sqrt(drift);
       ctx.globalAlpha=fade*(.62+i%3*.12);
-      ctx.fillStyle=i%3===0?spark:smoke?body:edge;
+      ctx.fillStyle=i%3===0?spark:edge;
       const px=x+Math.cos(angle)*travel,py=y+Math.sin(angle)*travel-drift*16;
       ctx.fillRect(px,py,i%3===0?2:4,2);
     }
   }
   ctx.restore();
+}
+function drawSolidGroundSlams(ctx,camera,{width,height},time,reduced,palette){
+  if(!palette.solid)return;
+  for(const fx of drawState.effects){
+    if(fx.type!=='slam')continue;
+    const elapsed=Math.max(0,time-fx.born);
+    if(elapsed<GROUND_SLAM_MS){
+      drawGroundSlam(ctx,fx,width/2+fx.x-camera.x,height/2+fx.y-camera.y,elapsed,reduced,palette);
+    }
+  }
 }
 const AUGMENT_HIT_SHEETS={
   eraOfCross:['art505',76],
@@ -1018,7 +1030,7 @@ function drawFeedback(ctx,camera,width,height,time,reduced,slamPalette){
     if(fx.type==='battleRhythm'&&elapsed<360){
       paintProcessedEffect(ctx,'criticalImpact',x,y-35,46,elapsed,{left:360-elapsed,reduced});
     }
-    if(fx.type==='slam'&&elapsed<GROUND_SLAM_MS)drawGroundSlam(ctx,fx,x,y,elapsed,reduced,slamPalette);
+    if(fx.type==='slam'&&elapsed<GROUND_SLAM_MS&&!slamPalette.solid)drawGroundSlam(ctx,fx,x,y,elapsed,reduced,slamPalette);
     if(!reduced){
       if(['level','shockwave','shield'].includes(fx.type)&&!(fx.bladeContact&&fx.type==='shield')){
         const duration=fx.type==='shockwave'?450:650;
@@ -1367,6 +1379,6 @@ export {
   KILL_ORB_HEIGHT, ORB_ART, ORB_HEIGHT,
   drawAugmentGem, crystal, floor,
   bossEncounterId, drawBossIntro, finePointer, drawGoldenPointers, bossBar, drawPickupPointers, drawLowHealthEdge,
-  drawHitContacts, feedback, drawPixelLevelUpAura, showShieldBreak,
+  drawHitContacts, feedback, drawSolidGroundSlams, drawPixelLevelUpAura, showShieldBreak,
   drawChest, drawPracticeTarget, drawFieldEvent, drawBossEncore, drawVariantCores,
 };
