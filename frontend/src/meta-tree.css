@@ -430,15 +430,11 @@
   width: min(460px, calc(100% - 24px));
   padding: 10px 12px;
   background: #09131a;
-  border: 6px solid transparent;
-  border-image-source: url('./assets/pixel/meta/node-frame-default.png');
-  border-image-slice: 5 fill;
-  border-image-repeat: stretch;
-  image-rendering: pixelated;
+  border: 2px solid color-mix(in srgb, var(--b-color, #cbd5e1) 55%, var(--b-dim, #475569));
 }
 
 .meta-node-popover.is-active {
-  border-image-source: url('./assets/pixel/meta/node-frame-active.png');
+  border-color: var(--b-color, #cbd5e1);
 }
 
 .meta-node-popover { transform: translateX(-50%); }
@@ -1429,7 +1425,8 @@
   height: 22px;
   box-shadow: 0 0 18px var(--b-owned, #f5c97a);
 }
-@property --ring-sweep { syntax: '<angle>'; inherits: false; initial-value: 360deg; }
+/* 끝값이 정확히 360deg면 0deg와 맞닿는 12시에 검정·투명 경계가 남아 원 위쪽이 열려 보인다. 경계를 한 바퀴 밖으로 민다. */
+@property --ring-sweep { syntax: '<angle>'; inherits: false; initial-value: 366deg; }
 @media (prefers-reduced-motion: no-preference) {
   .meta-stage-nebula .meta-node-anchor .meta-node-star-seed {
     animation: meta-seed-fade 160ms ease-out both;

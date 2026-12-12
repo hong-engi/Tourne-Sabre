@@ -501,7 +501,7 @@ export function CodexArena({related,onSelect,item,nameOf,onClose,onStep,canStep,
         me.shieldUntil=Math.max(me.shieldUntil||0,now+spell.duration);
         addEffect('shield',me.pos,nameOfRef.current(id));
       }
-      if(id==='heal')addEffect('heal',me.pos,nameOfRef.current(id));
+      if(id==='heal')addEffect('heal',{...me.pos,id:me.id},nameOfRef.current(id));
       if(['ignite','exhaust','heal'].includes(id))pendingSpells.current.push(id);
       return id;
     };
@@ -602,14 +602,14 @@ export function CodexArena({related,onSelect,item,nameOf,onClose,onStep,canStep,
             me.reviveHealAt=0;
             const revHeal=Math.round(me.hpmax*rules.AUGMENT_VALS.immortal.heal*rules.modifiers(me.augments).healScale);
             me.hp=Math.min(rules.hpCap(me.hpmax,me.augments),me.hp+revHeal);
-            addEffect('heal',me.pos,'');
+            addEffect('heal',{...me.pos,id:me.id},'');
           }
           if(result.heal>0){
             const cap=rules.hpCap(me.hpmax,me.augments);
             const over=Math.max(0,me.hp+result.heal-cap);
             me.hp=Math.min(cap,me.hp+result.heal);
             const healFeedback=result.healFeedback??result.heal;
-            if(healFeedback>0)addEffect('heal',me.pos,'');
+            if(healFeedback>0)addEffect('heal',{...me.pos,id:me.id},'');
             if(over>0&&rules.modifiers(me.augments).vampLord){
               const bonus=Math.round(over*rules.AUGMENT_VALS.vampLord.shieldShare);
               if(bonus>0){

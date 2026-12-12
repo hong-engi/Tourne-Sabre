@@ -72,7 +72,7 @@ const EXCLUSIVE = [
   {id:'decoyMagnet',tree:'resolve',name:'인형 자석',tier:'silver',requires:'decoy',exclusive:true,vals:{pull:3,speed:520},description:'인형이 서 있는 동안 {text=기본 경험치 결정 획득 거리의 3배 이내에 있는 경험치 결정을} {text=인형 주변으로 모읍니다}.'},
   {id:'endlessTurret',tree:'titan',name:'무한 포탑',tier:'prismatic',requires:'turret',exclusive:true,vals:{max:2,damage:.6},description:'\'검 포탑\'이 {text=사라지지 않고 남으며} {text=최대 포탑 수가 1개} 늘어납니다. 대신 포탑 피해가 {damage_minus=40%} 줄어듭니다.'},
   X('Q01','역회전 잔상','gold','\'역회전 베기\'가 {text=두 바퀴를 휘두르고 마지막 바퀴에 적을 밀칩니다}. 역회전 베기의 재사용 대기시간이 {cd=7.5%} 감소합니다.',{vals:{cooldownCut:.075,turns:2}}),
-  X('Q02','꿰맨 상처','gold','\'찌르기\'에 맞은 적은 {text=3초 동안 매초} {atk=23%}에 해당하는 {text=출혈 피해를 받습니다}. 찌르기의 재사용 대기시간이 {cd=10%} 감소합니다.',{vals:{cooldownCut:.1,power:.23,durationMs:3000}}),
+  X('Q02','꿰맨 상처','gold','\'찌르기\'에 맞은 적은 {text=3초 동안 매초} {atk=40%}에 해당하는 {text=출혈 피해를 받습니다}. 찌르기의 재사용 대기시간이 {cd=10%} 감소합니다.',{vals:{cooldownCut:.1,power:0.4,durationMs:3000}}),
   X('Q03','손끝 조종','gold','\'부메랑\'이 {text=적을 맞힐 때마다} 부메랑의 재사용 대기시간이 {cd=0.13초} 줄어듭니다.',{vals:{refundMs:130}}),
   {id:'splitSword',code:'X-Q03-S',tree:'storm',name:'분리되는 검',tier:'silver',requires:'boomerang',exclusive:true,vals:{power:.35,cooldownCut:.05},preview:{blades:{count:1,r:100,ms:2600,speed:2.4},fx:[]},description:'\'부메랑\'을 던져도 몸 주위에 {text=예비 검 1자루가 남아 계속 돌며} {atk=35%} {text=피해를 줍니다}.\n{cd=-5%}'},
   X('Q05','정확한 교점','gold','\'십자참\'의 한 줄에만 맞아도 0.6초 기절하고, {text=교차점에 맞은 적은 1.6초 기절합니다}.\n{cd=-10%}',{vals:{stunMs:600,fullStunMs:1600},patch:{cooldownCut:.1}}),

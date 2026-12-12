@@ -1880,29 +1880,22 @@ function autoAimRange(player,id) {
   if (spec) return fxReach(spec)||blade+120;
   return null;
 }
-// 회전 가속·거대 검·쌍검은 함께 켜져야 강하다. 짝이 곧 준비되면 기다렸다가 같이 쓰고,
-// 짝이 이미 켜져 있으면 바로 써서 지속시간을 겹친다. 짝을 AUTO_SYNC_WAIT_MS보다 오래 기다려야 하면 먼저 쓴다.
+// 두 스킬만 쓸 수 있을 때는 가까운 시전만 맞추고, 셋을 모두 쓸 수 있으면 같은 주기로 묶는다.
 export const AUTO_SYNC_WAIT_MS=5000;
 const AUTO_SYNC_GROUP=['giant','accel','twinBlade'];
-function waitForPartner(item,snap) {
-  if (!AUTO_SYNC_GROUP.includes(item.id)) return false;
-  return snap.some(mate=>mate.id!==item.id&&AUTO_SYNC_GROUP.includes(mate.id)&&!mate.active&&!mate.locked&&mate.remaining>0&&mate.remaining<=AUTO_SYNC_WAIT_MS);
-}
-function syncedAutoAimRange(player,item,snap) {
-  const base=autoAimRange(player,item.id);
-  if (base==null||!AUTO_SYNC_GROUP.includes(item.id)) return base;
-  let min=base;
-  for (const mate of snap) {
-    if (mate.id===item.id||!AUTO_SYNC_GROUP.includes(mate.id)) continue;
-    if (mate.active||mate.locked||mate.remaining>0) continue;
-    const mateRange=autoAimRange(player,mate.id);
-    if (mateRange!=null) min=Math.min(min,mateRange);
-  }
-  return min;
+function autoCastThrottled(item,now,lastAutoCastAt) {
+  return now-(lastAutoCastAt[item.code]||0)<250;
 }
 export function nextAutoCastCodes(player,autoCast,now,lastAutoCastAt={}) {
   if (!player || player.hp<=0 || player.augmentPaused || now<(player.skills?.sleepUntil||0)) return [];
   const snap=skillSnapshot(player,now);
+  const syncGroup=snap.filter(item=>!item.locked&&AUTO_SYNC_GROUP.includes(item.id));
+  const fullSync=syncGroup.length===AUTO_SYNC_GROUP.length;
+  const waitingForGroup=syncGroup.some(item=>fullSync
+    ? item.active||item.remaining>0||autoCastThrottled(item,now,lastAutoCastAt)
+    : !item.active&&item.remaining>0&&item.remaining<=AUTO_SYNC_WAIT_MS);
+  const readyGroup=syncGroup.filter(item=>!item.active&&item.remaining===0);
+  const syncRange=Math.min(...readyGroup.map(item=>autoAimRange(player,item.id)));
   const codes=[],extras=[],casts=[],volley=modifiers(player.augments).own.volleyCast;
   const practicingWind=player.tutorial&&!player.tutorialFinished&&(player.tutorialPhase==='wind'
     ||(player.tutorialPhase==='carousel'&&(player.tutorialCarouselCasts||0)<2));
@@ -1912,13 +1905,15 @@ export function nextAutoCastCodes(player,autoCast,now,lastAutoCastAt={}) {
     // Thrust reaches enemies first and occupies the blade before Reverse can cast.
     if (practicingWind&&item.id==='thrust') continue;
     if (item.remaining>0||item.locked) continue;
-    if (!item.spell&&waitForPartner(item,snap)) continue;
+    const synced=AUTO_SYNC_GROUP.includes(item.id);
+    if (synced&&waitingForGroup) continue;
     const spec=specFor(item.id,player.augments);
     if (spec && spec.pveOnly && player.mode==='pvp') continue;
     if (item.id==='thrust' && item.active) continue;
     if (spec && spec.charges && item.active) continue;
-    if (now-(lastAutoCastAt[item.code]||0)<250) continue;
-    const range=item.spell?null:syncedAutoAimRange(player,item,snap);
+    if (autoCastThrottled(item,now,lastAutoCastAt)) continue;
+    const baseRange=item.spell?null:autoAimRange(player,item.id);
+    const range=synced?Math.min(baseRange,syncRange):baseRange;
     if (range!=null) {
       if (!aimNearest(player,range)) {
         if (volley&&!item.spell) extras.push(item);
@@ -1934,6 +1929,16 @@ export function nextAutoCastCodes(player,autoCast,now,lastAutoCastAt={}) {
     take.forEach(item=>{if (!codes.includes(item.code)) codes.push(item.code);});
     player.skills.volleyIds=take.map(item=>item.id);
     player.skills.volleyAt=now+V.volleyCast.intervalMs;
+  }
+  if (fullSync&&!waitingForGroup) {
+    // 십자참처럼 후속 시전을 막는 스킬이 묶음 중간에 끼어들지 않게 한다.
+    const groupCodes=syncGroup.map(item=>item.code);
+    const first=codes.findIndex(code=>groupCodes.includes(code));
+    if (first>=0) {
+      const together=codes.filter(code=>groupCodes.includes(code));
+      const after=codes.slice(first).filter(code=>!groupCodes.includes(code));
+      return codes.slice(0,first).concat(together,after);
+    }
   }
   return codes;
 }

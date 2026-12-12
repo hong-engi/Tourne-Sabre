@@ -20,7 +20,7 @@ function QuitControl({onQuit}) {
   </span>;
 }
 
-const PAUSE_TABS = [['augments', '증강'], ['stats', '능력치'], ['skills', '스킬/주문'], ['settings', '설정']];
+const PAUSE_TABS = [['skills', '스킬/주문'], ['augments', '증강'], ['stats', '능력치'], ['settings', '설정']];
 const signedPercent = v => `${v >= 0 ? '+' : ''}${Math.round(v * 100)}%`;
 const finite = (v, fallback) => Number.isFinite(v) ? v : fallback;
 
@@ -89,8 +89,8 @@ function SkillsTab({skills, augments, augmentProgress, buffBar, skillUpgradeMax}
         {spec.maxCharges > 1 && <span className="pause-skill-num">충전 {spec.maxCharges}회</span>}
       </div>
       {description && <p className="pause-skill-desc"><DescriptionText text={description}/></p>}
-      {upgrades.length > 0 && <ul className="pause-skill-augments">{upgrades.map(a =>
-        <li key={a.id}><AugmentIcon id={a.id} name={a.name} tier={a.tier}/><strong>{a.name}</strong> <DescriptionText text={descriptionWithCurrent(a, rules.rank(augments, a.id), augmentProgress, buffMap)}/></li>)}</ul>}
+      {upgrades.length > 0 && <details className="pause-disclosure"><summary>적용 증강 · {upgrades.length}종</summary><ul className="pause-skill-augments">{upgrades.map(a =>
+        <li key={a.id}><AugmentIcon id={a.id} name={a.name} tier={a.tier}/><strong>{a.name}</strong> <DescriptionText text={descriptionWithCurrent(a, rules.rank(augments, a.id), augmentProgress, buffMap)}/></li>)}</ul></details>}
     </li>;
   })}</ul></div>;
 }
@@ -116,7 +116,8 @@ export default function PauseMenu({onResume, onQuit, onOpenMemo, memoOpen, modeB
     return () => window.removeEventListener('keydown', onKey, true);
   }, [onResume, memoOpen, touchMode]);
 
-  const [tab, setTab] = useState('augments');
+  const [tab, setTab] = useState('skills');
+  const ownedCount = augments.filter(id => !String(id).startsWith(rules.LEARN_PREFIX)).length;
   const canChoose = pendingAugments > 0 && onChooseAugment;
   return <div className="augment-overlay pause-memo-overlay pause-menu-overlay" role="dialog" aria-modal="true" aria-label="일시정지">
     <div className="augment-panel pause-memo pause-menu">
@@ -124,12 +125,12 @@ export default function PauseMenu({onResume, onQuit, onOpenMemo, memoOpen, modeB
         <h2>일시정지</h2>
         {modeBadge}
       </div>
-      {children}
       <div className="pause-tabs" role="tablist" aria-label="일시정지 보기">
         {PAUSE_TABS.map(([id, label]) => <button key={id} type="button" role="tab" id={`pause-tab-${id}`} aria-selected={tab === id} aria-controls="pause-tab-panel"
           className={`pause-tab${tab === id ? ' pause-tab-active' : ''}`} onClick={() => setTab(id)}>{label}</button>)}
       </div>
-      <div id="pause-tab-panel" className="pause-tab-panel" role="tabpanel" aria-labelledby={`pause-tab-${tab}`}>
+      {canChoose && <button type="button" className="mode-switch-btn pause-pick" onClick={onChooseAugment}>증강 선택 ({pendingAugments}회)</button>}
+      <div key={tab} id="pause-tab-panel" className="pause-tab-panel" role="tabpanel" aria-labelledby={`pause-tab-${tab}`}>
         {tab === 'augments' && <div className="pause-tab-body">
           {originBlessings.length > 0 && <div className="pause-memo-augments pause-origin-blessings">
             <h3>기원의 별</h3>
@@ -139,13 +140,16 @@ export default function PauseMenu({onResume, onQuit, onOpenMemo, memoOpen, modeB
             })}</ul>
           </div>}
           <div className="pause-memo-augments">
-            <OwnedAugments owned={augments} augmentProgress={augmentProgress} buffBar={buffBar} lostAugments={lostAugments} empty={<p className="pause-empty">없음</p>}/>
-            {canChoose && <button type="button" className="mode-switch-btn" onClick={onChooseAugment}>증강 선택 ({pendingAugments}회)</button>}
+            {ownedCount > 0 ? <details className="pause-disclosure"><summary>보유 증강 · {ownedCount}개</summary>
+              <OwnedAugments owned={augments} augmentProgress={augmentProgress} buffBar={buffBar} lostAugments={lostAugments}/>
+            </details> : <p className="pause-empty">보유 증강 없음</p>}
+
           </div>
         </div>}
         {tab === 'stats' && <StatsTab augments={augments} level={level} difficulty={difficulty}/>}
         {tab === 'skills' && <SkillsTab skills={skills} augments={augments} augmentProgress={augmentProgress} buffBar={buffBar} skillUpgradeMax={skillUpgradeMax}/>}
         {tab === 'settings' && <div className="pause-tab-body pause-settings">
+          {children}
           <LowSpecToggle enabled={lowSpec} onChange={onLowSpecChange} recommended={lowSpecRecommended} onDismissRecommendation={onDismissLowSpecRecommendation}/>
           <SpellAutoToggle enabled={spellAuto} onChange={onSpellAutoChange}/>
           {touchMode && <TouchMoveSelector mode={touchMoveMode} onChange={onTouchMoveModeChange}/>}

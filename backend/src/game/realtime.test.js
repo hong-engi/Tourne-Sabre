@@ -5,6 +5,7 @@ const playerdb = require('../db/playerdb');
 const itemdb = require('../db/itemdb');
 const progression = require('./progression');
 const runtime = require('./runtime');
+const runResume = require('./runResume');
 const GameObject = require('../object');
 
 beforeEach(() => {
@@ -341,6 +342,24 @@ test('runtime skips lobby sockets and filters out-of-range non-boss enemies', ()
   assert.deepEqual(filtered.projectiles.map(s => s.id), ['s1']);
 });
 
+
+test('a resume snapshot restores the player at the arena position', () => {
+  const pos = { x: -275, y: 420 };
+  const player = playerdb.addSync({ id: 'before-refresh', pos });
+  const saved = runResume.snapshot(player);
+
+  const restored = playerdb.addSync({ ...saved.player, id: 'after-refresh', rejoin: true });
+  assert.deepEqual({ x: restored.x, y: restored.y }, pos);
+});
+
+test('an invalid player sync keeps the arena position and drops its rewind pose', () => {
+  const pos = { x: -275, y: 420 };
+  const player = playerdb.addSync({ id: 'invalid-movement', pos });
+  progression.syncSync({ id: player._id, pos: { x: null, y: NaN }, vt: 1000 });
+
+  assert.deepEqual({ x: player.x, y: player.y }, pos);
+  assert.equal(player.enemyView, null);
+});
 
 test('forgotten-player rejoin restores boss choice progress, regular sync cannot add it',()=>{
   const fresh=playerdb.addSync({id:'fresh-bonus',hp:100,hpmax:100,lv:1,bonusAugments:9});

@@ -1278,7 +1278,7 @@ function actor(ctx, p, own, x, y, time, reduced, {debuffs=p.debuffs, debuffNow, 
     ctx.fillStyle='#5a3442';for(let i=0;i<w;i+=4)ctx.fillRect(x0+i,height/2+12,1.5,3);
   }
   const healthColor=own||p.tamed?PLAYER_HEALTH_COLOR:isVariant?variantHealthColor(p):HEALTH_COLOR;
-  drawHealthFill(ctx,p.id,-24,height/2+12,48,3,p.hp,p.hpmax,healthColor,time,reduced,debuffs?.dotDamage);
+  drawHealthFill(ctx,p.id,-24,height/2+12,48,3,p.hp,p.hpmax,healthColor,time,reduced,debuffs?.dotDamage,own);
   if(invulnLeft>500)drawCountdownBar(ctx,-24,height/2+19,48,invulnLeft/5000);
   if(variantEnemy?.goldLeft>0&&!p.tamed)drawCountdownBar(ctx,-24,height/2+17,48,variantEnemy.goldLeft/GOLDEN_LIFE_MS);
   // 피의 연료 폭주 burns health it pays back when the buff ends; show that refund ahead of the fill.

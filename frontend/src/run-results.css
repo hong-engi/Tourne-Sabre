@@ -90,8 +90,17 @@
 .run-fun-card strong.is-danger { color: #f0a08a; }
 .run-fun-wide { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; text-align: left; }
 .run-fun-wide > span { display: grid; gap: 2px; font-size: 13px; }
-.run-fun-title { display: grid; justify-items: center; text-align: center; background: #14262b; border-color: #c9b46a88; }
-.run-fun-title strong { font-size: 17px; color: #f5d27a; }
+.run-fun-title {
+  grid-column: 1 / -1; display: grid; justify-items: center; gap: 8px;
+  padding: clamp(12px, 4vw, 22px); text-align: center;
+  background: #14262b; border: 1px solid #c9b46a88;
+}
+.run-fun-title small { font-size: 13px; color: #dbca92; }
+.run-fun-title h3 {
+  margin: 0; font-size: clamp(24px, 5vw, 36px); line-height: 1.25;
+  color: #f5d27a; word-break: keep-all; overflow-wrap: anywhere;
+}
+.run-fun-title p { margin: 0; font-size: 15px; line-height: 1.5; color: #e6f2ec; word-break: keep-all; overflow-wrap: anywhere; }
 .run-fun-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 4px; }
 .run-fun-tag {
   padding: 2px 8px; font-size: 11px; color: #c9d9c1;

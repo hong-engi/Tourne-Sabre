@@ -435,7 +435,7 @@ const NEON_TONES={
   stealth:{color:'#2fd8ff',rim:'#8ff0ff',alpha:.75},
   ghost:{color:'#5aa8ff',rim:'#a8dcff',alpha:.8},
   poison:{color:'#a63dff',rim:'#c98bff',alpha:1},
-  burn:{color:'#ec3c2e',rim:'#ff785f',alpha:.85},
+  burn:{color:'#f07828',rim:'#ffb05c',alpha:.75},
   bloodFuel:{color:'#ff1a3a',rim:'#ff4d63',alpha:1},
   bossBuff:{color:'#ffaa1a',rim:'#ffd36b',alpha:1},
   casinoGold:{color:'#fff04a',rim:'#fff9a6',alpha:.95},
@@ -601,7 +601,7 @@ function drawCountdownBar(ctx,x,y,w,fraction){
   ctx.fillStyle='#ffd45a';ctx.fillRect(x,y,w*ratio,3);
 }
 const HEAL_BAR_MS=460;
-function drawHealthFill(ctx,id,x,y,w,h,hp,max,color,time,reduced,dots){
+function drawHealthFill(ctx,id,x,y,w,h,hp,max,color,time,reduced,dots,requireHealEffect=false){
   if(drawState.hideHealthBars||!(max>0))return;
   const health=Math.max(0,Math.min(1,hp/max));
   let trail=healthTrails.get(id);
@@ -611,9 +611,15 @@ function drawHealthFill(ctx,id,x,y,w,h,hp,max,color,time,reduced,dots){
   }else{
     trail.max=max;
     if(health>trail.health+0.002){
-      const activeHeal=time-(trail.healAt??-Infinity)<HEAL_BAR_MS;
-      trail.healFrom=activeHeal?Math.min(trail.healFrom,trail.health):trail.health;
-      trail.healAt=time;
+      const healEffect=requireHealEffect&&drawState.effects.find(fx=>
+        fx.type==='heal'&&fx.targetId===id&&time-fx.born<HEAL_BAR_MS&&fx.born>(trail.healEffect?.born??-Infinity));
+      if(!requireHealEffect||healEffect){
+        const activeHeal=time-trail.healAt<HEAL_BAR_MS;
+        trail.healFrom=activeHeal?Math.min(trail.healFrom,trail.health):trail.health;
+        trail.healTo=health;
+        trail.healAt=time;
+        trail.healEffect=healEffect;
+      }
       trail.health=health;trail.from=health;trail.at=time;
     }
   }
@@ -631,22 +637,23 @@ function drawHealthFill(ctx,id,x,y,w,h,hp,max,color,time,reduced,dots){
     ctx.fillRect(x+w*band.start,y,w*band.width,h);
   }
   const healAge=time-(trail.healAt??-Infinity);
-  if(healAge>=0&&healAge<HEAL_BAR_MS&&health>trail.healFrom){
+  const healEnd=Math.min(health,trail.healTo??health);
+  if(healAge>=0&&healAge<HEAL_BAR_MS&&healEnd>trail.healFrom){
     const p=healAge/HEAL_BAR_MS;
     const fade=p<.16?p/.16:Math.pow(1-(p-.16)/.84,1.5);
-    const gx=x+w*trail.healFrom,gw=Math.max(2,w*(health-trail.healFrom));
+    const gx=x+w*trail.healFrom,gw=Math.max(2,w*(healEnd-trail.healFrom));
     ctx.save();
     ctx.globalCompositeOperation='lighter';
     ctx.fillStyle=color===PLAYER_HEALTH_COLOR?`rgba(220,255,234,${.82*fade})`:`rgba(255,255,255,${.65*fade})`;
     ctx.fillRect(gx,y,gw,h);
     if(!reduced){
-      const tipX=x+w*health,cy=y+h/2,haloR=Math.max(7,h*2.6);
+      const tipX=x+w*healEnd,cy=y+h/2,haloR=Math.max(7,h*2.6);
       const tipGlow=ctx.createRadialGradient(tipX,cy,0,tipX,cy,haloR);
       tipGlow.addColorStop(0,`rgba(232,255,240,${.85*fade})`);
       tipGlow.addColorStop(.5,`rgba(116,246,168,${.42*fade})`);
       tipGlow.addColorStop(1,'rgba(116,246,168,0)');
       circle(ctx,tipX,cy,haloR,tipGlow);
-      const fillW=w*health;
+      const fillW=w*healEnd;
       if(fillW>6){
         ctx.save();
         ctx.beginPath();ctx.rect(x,y,fillW,h);ctx.clip();

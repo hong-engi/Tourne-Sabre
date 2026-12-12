@@ -49,23 +49,34 @@ function computeRunTitle(run, stats) {
   const bosses = stats.bosses || [];
   const noHit = bosses.filter(b => b.hitsTaken === 0).length;
   const closeCalls = closeCallCount(stats);
-  if (noHit >= 2) return '완벽주의 보스 학살자';
-  if (noHit >= 1) return '무결점 보스 사냥꾼';
-  if (stats.afterRevive && (stats.afterRevive.bosses >= 1 || stats.afterRevive.survivalSec >= 120)) return '불굴의 역전 검사';
-  if (stats.highTierAugs && stats.highTierAugs.transcendent >= 2) return '초월을 품은 검객';
-  if (stats.bestMultiKill && stats.bestMultiKill.count >= 12) return '1초의 학살자';
-  if (closeCalls >= 3) return '죽음의 문턱에서 돌아온 자';
-  if (stats.maxHit && stats.maxHit.damage >= 5000) return '일격필살의 달인';
-  if (stats.projectilesDeflected >= 30) return '탄막을 가르는 자';
-  if ((stats.shieldAbsorbed || 0) + (stats.mitigatedDamage || 0) >= 3000) return '철벽의 수호자';
-  if (stats.totalMovedPx >= 40000) return '전장의 마라토너';
-  if (stats.bestMultiKill && stats.bestMultiKill.count >= 5) return '순간 섬멸자';
-  if (closeCalls >= 1) return '벼랑 끝 생존자';
-  if ((stats.kills || 0) >= 300) return '폭풍의 검무';
-  if (bosses.length >= 1) return '보스 사냥꾼';
-  if ((run.survivalSeconds || 0) >= 300) return '끈질긴 생존자';
-  if ((stats.kills || 0) >= 50) return '전장의 검객';
-  return '검을 든 도전자';
+  const afterRevive = stats.afterRevive || {};
+  const transcendent = stats.highTierAugs && stats.highTierAugs.transcendent;
+  const multiKill = stats.bestMultiKill && stats.bestMultiKill.count;
+  const prevented = (stats.shieldAbsorbed || 0) + (stats.mitigatedDamage || 0);
+  if (noHit >= 1) return {
+    name: noHit >= 2 ? '완벽주의 보스 학살자' : '무결점 보스 사냥꾼',
+    description: `공격에 한 번도 맞지 않고 보스 ${num(noHit)}마리를 처치했습니다.`,
+  };
+  if (afterRevive.bosses >= 1 || afterRevive.survivalSec >= 120) return {
+    name: '불굴의 역전 검사',
+    description: afterRevive.bosses >= 1
+      ? `부활한 뒤 보스 ${num(afterRevive.bosses)}마리를 처치했습니다.`
+      : '부활한 뒤 2분 이상 살아남았습니다.',
+  };
+  if (transcendent >= 2) return {name: '초월을 품은 검객', description: `초월 증강을 ${num(transcendent)}개 얻었습니다.`};
+  if (multiKill >= 12) return {name: '1초의 학살자', description: `1초 안에 적 ${num(multiKill)}마리를 처치했습니다.`};
+  if (closeCalls >= 3) return {name: '죽음의 문턱에서 돌아온 자', description: `낮은 체력으로 죽을 고비를 ${num(closeCalls)}번 넘겼습니다.`};
+  if (stats.maxHit && stats.maxHit.damage >= 5000) return {name: '일격필살의 달인', description: `한 번의 타격으로 ${num(stats.maxHit.damage)}의 피해를 줬습니다.`};
+  if (stats.projectilesDeflected >= 30) return {name: '탄막을 가르는 자', description: `적의 투사체를 ${num(stats.projectilesDeflected)}발 튕겨냈습니다.`};
+  if (prevented >= 3000) return {name: '철벽의 수호자', description: `보호막과 피해 감소로 총 ${num(prevented)}의 피해를 막았습니다.`};
+  if (stats.totalMovedPx >= 40000) return {name: '전장의 마라토너', description: `전장에서 총 ${num(stats.totalMovedPx)}px를 이동했습니다.`};
+  if (multiKill >= 5) return {name: '순간 섬멸자', description: `1초 안에 적 ${num(multiKill)}마리를 처치했습니다.`};
+  if (closeCalls >= 1) return {name: '벼랑 끝 생존자', description: `낮은 체력으로 죽을 고비를 ${num(closeCalls)}번 넘겼습니다.`};
+  if (stats.kills >= 300) return {name: '폭풍의 검무', description: `이번 판에 적 ${num(stats.kills)}마리를 처치했습니다.`};
+  if (bosses.length >= 1) return {name: '보스 사냥꾼', description: `이번 판에 보스 ${num(bosses.length)}마리를 처치했습니다.`};
+  if (run.survivalSeconds >= 300) return {name: '끈질긴 생존자', description: '전장에서 5분 이상 버텼습니다.'};
+  if (stats.kills >= 50) return {name: '전장의 검객', description: `이번 판에 적 ${num(stats.kills)}마리를 처치했습니다.`};
+  return {name: '검을 든 도전자', description: '전장에 도전한 기사에게 주어지는 기본 칭호입니다.'};
 }
 
 // 출처 키(aug:id, skill:id, el:burn, blade, sword)를 이름과 아이콘으로 바꾼다. 같은 이름은 한 줄로 합친다.
@@ -176,7 +187,7 @@ function SummaryPage({run, emblemSword}) {
       </span>
       <h2>Reign Ended</h2>
       {run.newPersonalBest && <span className="run-results-best">신기록</span>}
-      {runTitle && <span className="run-results-ribbon">{runTitle}</span>}
+      {runTitle && <span className="run-results-ribbon">{runTitle.name}</span>}
       <p>{meta.join(' · ')}</p>
       {!run.stats && <p className="run-results-note">이 판은 이전 버전에서 끝나 자세한 기록이 없어요</p>}
     </div>
@@ -578,13 +589,14 @@ function FunPage({run, stats}) {
   const visible = shuffled.slice(pageIdx * FUN_PAGE_SIZE, (pageIdx + 1) * FUN_PAGE_SIZE);
 
   return <div className="run-fun-grid">
-    {runTitle && <div className="run-fun-card run-fun-wide run-fun-title">
-      <small>오늘의 칭호</small>
-      <strong>{runTitle}</strong>
+    {runTitle && <section className="run-fun-title">
+      <small>이번 판의 칭호</small>
+      <h3>{runTitle.name}</h3>
+      <p>{runTitle.description}</p>
       {playstyleTags.length > 0 && <div className="run-fun-tags" aria-label="전투 성향 태그">
         {playstyleTags.map(tag => <span key={tag} className="run-fun-tag">#{tag}</span>)}
       </div>}
-    </div>}
+    </section>}
     {visible.map(item => item.node)}
     {shuffled.length > FUN_PAGE_SIZE && <button
       type="button"

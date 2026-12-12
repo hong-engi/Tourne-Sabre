@@ -222,9 +222,8 @@ class EnemyArena {
       if (this.bossEncore) this.bossEncore.until+=shift;
       if (Array.isArray(this.variantCores)) for (const c of this.variantCores) if (c&&c.until) c.until+=shift;
       if (this.pveBossRestUntil>now-shift) this.pveBossRestUntil+=shift;
-      const damage=this.dps?[]:this.resolveContacts(living,now);
       this.recordPoses(now);
-      return damage;
+      return [];
     }
     if (!active.length) {
       // Living players are all stealthed (e.g. solo PvP entry): do not target or hurt them.

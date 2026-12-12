@@ -725,7 +725,7 @@ const AUGMENTS = [
   {id:'exhaustCurseDomain',tree:'resolve',name:'영원한 탈진의 영역',tier:'transcendent',requires:'exhaust',vals:{durationMs:6000,radius:340,everyMs:1000,power:0.9,lengthScale:1.35,spinScale:1.35,passiveExhaustMs:2500,passiveSlow:0.7,passiveDamageMinus:0.2},description:'\'탈진\'을 쓰면 6초 동안 내 주위에 거대한 탈진의 영역이 펼쳐져, 영역 안의 적은 계속 탈진에 걸리고 매초 {atk=90%} 피해를 받습니다. 영역이 켜진 동안 검이 {len=35%} 길어지고 {spin=35%} 빨리 돌며, {text=탈진이 꺼진 동안에도} 검에 맞은 적은 2.5초 동안 절반 위력의 탈진에 걸립니다.'},
 ].concat(BOOK.NEW_AUGMENTS);
 const SKILLS = [
-  {id:'reverse',name:'역회전 베기',cooldown:3000,duration:300,damageScale:1.5,knockback:280,staggerMs:300,description:'검이 반대 방향으로 한 바퀴를 휘두르며 {sword=1.5배} 피해를 가하고, 맞은 적을 밀쳐냅니다.'},
+  {id:'reverse',name:'역회전 베기',cooldown:2000,duration:300,damageScale:1.5,knockback:280,staggerMs:300,description:'검이 반대 방향으로 한 바퀴를 휘두르며 {sword=1.5배} 피해를 가하고, 맞은 적을 밀쳐냅니다.'},
   {id:'giant',name:'거대 검',cooldown:10000,duration:6000,knockback:600,staggerMs:250,damageScale:2.2,lengthScale:1.3,width:58,description:'6초 동안 검이 {len=1.3배} 길어지고 검 피해가 {sword=2.2배}로 늘어나며, 맞은 적을 강하게 밀쳐냅니다.'},
   {id:'accel',name:'회전 가속',cooldown:10000,duration:6000,spinScale:2,damageScale:1.5,description:'6초 동안 검이 {spin=2배} 빨리 돌고 검 피해가 {sword=1.5배}로 늘어납니다.'},
   {id:'thrust',name:'찌르기',cooldown:2000,duration:350,damageScale:1.5,distance:155,stunMs:1000,description:'검을 찌르고 회수하며 각각 {sword=1.5배} 피해를 줍니다.\n맞은 적을 1초 동안 기절시킵니다.'},

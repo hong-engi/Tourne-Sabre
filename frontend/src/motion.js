@@ -17,12 +17,20 @@ export class MotionBuffer {
   push(rows,time,stamp){
     const stamped=Number.isFinite(stamp),last=this.frames[this.frames.length-1];
     if(stamped&&Number.isFinite(last?.stamp)&&stamp<=last.stamp)return;
-    const copied=new Array(rows.length);
+    const copied=[];
     const byId=new Map();
     for(let i=0;i<rows.length;i++){
       const copy={...rows[i]};
-      copied[i]=copy;
-      byId.set(copy.id||copy._id,copy);
+      const id=copy.id||copy._id;
+      if(!Number.isFinite(copy.x)||!Number.isFinite(copy.y)){
+        const previous=id==null?undefined:last?.byId.get(id);
+        if(!previous)continue;
+        copy.x=previous.x;copy.y=previous.y;
+        copy.vx=0;copy.vy=0;
+        copy.warp=previous.warp;
+      }
+      copied.push(copy);
+      byId.set(id,copy);
     }
     if(stamped){
       this.arrivals.push({time,lag:time-stamp,stamp});
@@ -90,7 +98,7 @@ export class MotionBuffer {
     if(!b || b===a){
       const ahead=Math.max(0,Math.min(.1,since/1000));
       return a.rows.map(r=>{
-        let dx=(r.vx||0)*ahead,dy=(r.vy||0)*ahead;
+        let dx=Number.isFinite(r.vx)?r.vx*ahead:0,dy=Number.isFinite(r.vy)?r.vy*ahead:0;
         if(r.phase==='charge'&&Number.isFinite(r.chargeEndX)&&Number.isFinite(r.chargeEndY)){
           const distance=Math.hypot(r.chargeEndX-r.x,r.chargeEndY-r.y),travel=Math.hypot(dx,dy);
           if(travel>distance){dx=r.chargeEndX-r.x;dy=r.chargeEndY-r.y;}
@@ -106,7 +114,7 @@ export class MotionBuffer {
     const next=b.byId;
     return a.rows.map(r=>{
       const n=next.get(r.id||r._id);
-      if(!n)return Number.isFinite(r.goldLeft)?{...r,goldLeft:Math.max(0,r.goldLeft-Math.max(0,since))}:r;
+      if(!n)return Number.isFinite(r.goldLeft)?{...r,goldLeft:Math.max(0,r.goldLeft-Math.max(0,since))}:{...r};
       // A leash warp (server bumps `warp`) snaps to the new spot instead of
       // sliding across the field.
       if((n.warp||0)!==(r.warp||0))return {...n};

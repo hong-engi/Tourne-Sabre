@@ -162,11 +162,12 @@ const joinRun = async (name, difficulty, tutorial, dps, dpsDraft, resume = null)
   next.introPaused = !dps && !resume;
   if (resume) {
     const savedPlayer = (resume.snapshot && resume.snapshot.player) || {};
+    const savedPosition = savedPlayer.pos ?? savedPlayer;
     if (Number.isFinite(Number(savedPlayer.xp))) next.xp = Math.max(0, Number(savedPlayer.xp));
     if (Number.isFinite(Number(savedPlayer.lv))) next.lv = Math.max(1, Number(savedPlayer.lv));
-    if (Number.isFinite(Number(savedPlayer.x)) && Number.isFinite(Number(savedPlayer.y))) {
-      next.pos.x = Number(savedPlayer.x);
-      next.pos.y = Number(savedPlayer.y);
+    if (Number.isFinite(Number(savedPosition.x)) && Number.isFinite(Number(savedPosition.y))) {
+      next.pos.x = Number(savedPosition.x);
+      next.pos.y = Number(savedPosition.y);
     }
     next.revivesUsed = resume.revivesUsed || 0;
   }

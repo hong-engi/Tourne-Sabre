@@ -1157,9 +1157,56 @@ h1 em { font-weight: 400; color: #bdd2a7; }
 .game-shell:has(.lobby-card-settings, .lobby-card-morphed, .lobby-card-returning, .lobby-modal-shell, .exchange-backdrop, .review-overlay) .lobby-credits,
 body:has(> .run-results-overlay) .lobby-credits { display: none; }
 
-/* 일시정지: 탭 내용은 창 안에 바로 놓이고 창 전체가 스크롤된다. 아래 버튼 줄은 창 아래에 붙어 있고, 위 제목과 같은 굵은 점선으로 나뉜다. */
+/* 제목과 조작부는 고정하고 탭 본문만 스크롤한다. */
+.pause-menu-overlay .pause-menu {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(860px, 100%);
+  max-width: 860px;
+  height: min(720px, 100%);
+  max-height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+.pause-menu-overlay { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+.pause-menu > .augment-header, .pause-menu .pause-tabs { flex: none; margin: 0; }
+.pause-menu .pause-tab-panel {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+.pause-menu .pause-pick { align-self: flex-start; }
+.pause-menu .pause-tab { min-height: 44px; font-size: 16px; }
 .pause-menu .pause-memo-augments { box-shadow: none !important; background: none; padding: 4px 0; }
-.pause-menu .pause-memo-actions {
-  position: sticky; bottom: -24px; z-index: 1; margin: 10px 0 -24px; padding: 16px 0 24px;
-  background: linear-gradient(90deg, #5b817088 50%, transparent 0) top / 6px 3px repeat-x, #0f1d24;
+.pause-menu .pause-memo-actions, .touch-ui .pause-menu .pause-memo-actions {
+  flex: none; margin: 0; padding: 10px 0 0;
+  border-top: 2px dashed #5b8170;
+}
+.pause-menu .pause-memo-actions .mode-switch-btn { min-height: 44px; font-size: 15px; }
+.pause-menu .pause-skill-list { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); align-items: start; gap: 12px; }
+.pause-menu .pause-skill { padding: 14px; border: 2px solid #456458; background: #13252a; }
+.pause-menu .pause-skill-head { gap: 10px; font-size: 20px; }
+.pause-menu .pause-skill-icon { width: 58px; height: 58px; image-rendering: pixelated; }
+.pause-menu .pause-skill-timing, .pause-menu .pause-skill-num { font: 14px/1.4 var(--font-pixel); }
+.pause-menu .pause-skill-desc, .pause-menu .pause-skill-augments,
+.pause-menu .pause-memo-augments .augment-owned-desc { font: 15px/1.65 var(--font-pixel); }
+.pause-menu .pause-memo-augments .augment-owned-name { font-size: 16px; }
+.pause-menu .pause-stat-list li, .pause-menu .pause-empty { font: 15px/1.5 var(--font-pixel); }
+.pause-menu .pause-memo-augments .augment-owned-trees,
+.pause-menu .pause-memo-augments .augment-tree-common ul { grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
+.pause-disclosure { margin-top: 12px; border-top: 1px solid #456458; }
+.pause-disclosure summary { padding: 12px 0; color: #eed598; cursor: pointer; font: 15px/1.4 var(--font-pixel); }
+.pause-disclosure .pause-skill-augments { margin: 0; border: 0; }
+.touch-ui .pause-menu-overlay .pause-menu { gap: 6px; padding: 10px; }
+.touch-ui .pause-menu .pause-tab-panel { flex: 1 1 0; }
+.touch-ui .pause-menu .pause-quit-confirm { flex-basis: auto; gap: 6px; }
+.touch-ui .pause-menu .pause-quit-confirm > span { flex-basis: auto; }
+@media (max-height: 480px) {
+  .pause-menu-overlay .pause-menu { gap: 4px; padding: 8px 12px; }
+  .pause-menu-overlay .pause-menu .augment-header { margin: 0; padding: 0; }
+  .pause-menu-overlay .pause-menu .pause-memo-actions { padding-top: 4px; }
 }

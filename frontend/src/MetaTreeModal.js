@@ -619,6 +619,8 @@ const UNFOLD_MORPH_BASE = 340;
 const UNFOLD_STEP = 92;
 const UNFOLD_LINE_GAP = 50;
 const UNFOLD_EDGE_DUR = 140;
+// 성운 페이지: 모핑으로 얇은 선이 먼저 들어오고, 뒤이어 강화된 선이 루트부터 한 깊이씩 천천히 굵어진다. 별은 굵은 선이 닿을 때 나타난다.
+const UNFOLD_GROW_STEP = 300;
 const UNFOLD_SIBLING_OFFSET = (() => {
   const byBucket = {};
   const offset = {};
@@ -632,7 +634,17 @@ const UNFOLD_SIBLING_OFFSET = (() => {
 })();
 function unfoldDelayOf(nodeId, afterMorph = false) {
   const base = afterMorph ? UNFOLD_MORPH_BASE : 0;
-  return base + (UNFOLD_DEPTH[nodeId] || 0) * UNFOLD_STEP + (UNFOLD_SIBLING_OFFSET[nodeId] || 0);
+  const step = afterMorph ? UNFOLD_GROW_STEP : UNFOLD_STEP;
+  return base + (UNFOLD_DEPTH[nodeId] || 0) * step + (UNFOLD_SIBLING_OFFSET[nodeId] || 0);
+}
+function withGrowTiming(line) {
+  const out = { ...line, delay: 0, dur: 0 };
+  if (!line.thick) return out;
+  const dFrom = UNFOLD_DEPTH[line.fromId] || 0;
+  const dTo = UNFOLD_DEPTH[line.toId] || 0;
+  out.growDelay = UNFOLD_MORPH_BASE + dFrom * UNFOLD_GROW_STEP;
+  out.growDur = Math.max(1, dTo - dFrom) * UNFOLD_GROW_STEP;
+  return out;
 }
 function withUnfoldTiming(line) {
   const dFrom = UNFOLD_DEPTH[line.fromId] || 0;
@@ -687,8 +699,8 @@ function metaTreeLines(metaState, wallet, branchId, posMap = NODE_POS) {
     else lines.push({ ...base, color: palette.locked, alpha: crossBranch ? 0.55 : 1 });
   };
   META_NODES.forEach(node => (node.requires || []).forEach(reqId => addLink(reqId, node)));
-  // 성운 페이지에서는 별자리 선이 모핑과 함께 통째로 확대되어 들어온 뒤 노드들이 뿅뿅 튀어나온다.
-  if (branchId) return lines.map(line => ({ ...line, delay: 0, dur: 0 }));
+  // 성운 페이지에서는 별자리 선이 모핑과 함께 얇게 통째로 들어온 뒤, 강화된 선이 루트부터 천천히 굵어진다.
+  if (branchId) return lines.map(withGrowTiming);
   return lines.map(withUnfoldTiming);
 }
 
@@ -1567,7 +1579,7 @@ export default function MetaTreeModal({ onClose, view = 'tree', embedded = false
           <div
             key={selNode.id}
             ref={popoverRef}
-            className={`meta-node-popover ${selActive ? 'is-active ' : ''}${infoDockTop ? 'is-top' : 'is-bottom'}`}
+            className={`meta-node-popover branch-${selNode.branch} ${selActive ? 'is-active ' : ''}${infoDockTop ? 'is-top' : 'is-bottom'}`}
             onClick={e => e.stopPropagation()}
           >
             <div className="meta-inspector-head">

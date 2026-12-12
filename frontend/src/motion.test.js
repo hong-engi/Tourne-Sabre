@@ -11,6 +11,28 @@ test('charge extrapolation never passes its destination',()=>{
   m.push([{id:'ai-1',type:'charger',phase:'charge',x:CHARGE.distance-6,y:0,vx:520,vy:0,chargeEndX:CHARGE.distance,chargeEndY:0}],1000);
   const e=m.sample(1500)[0];expect(e.x).toBeLessThanOrEqual(CHARGE.distance);
 });
+
+test('invalid motion keeps the last known pose until a valid warp arrives', () => {
+  const m = new MotionBuffer(0);
+  m.push([{id:'a',x:30,y:40,vx:Infinity}], 0);
+  expect(m.sample(25)[0]).toMatchObject({x:30,y:40});
+
+  m.push([{id:'a',x:NaN,y:50,warp:1},{id:'unknown',x:null,y:0}], 50);
+  expect(m.sample(75)).toEqual([expect.objectContaining({id:'a',x:30,y:40})]);
+
+  m.push([{id:'a',x:900,y:800,warp:1}], 100);
+  expect(m.sample(90)[0]).toMatchObject({x:900,y:800});
+});
+
+test('render corrections cannot move an actor in an older snapshot', () => {
+  const m = new MotionBuffer(0);
+  m.push([{id:'a',x:30,y:40}], 0);
+  m.push([], 50);
+
+  m.sample(25)[0].x = 100;
+
+  expect(m.sample(25)[0].x).toBe(30);
+});
 test('stampAt reports the server time of what is on screen',()=>{
   const {MotionBuffer}=require('./motion');
   const m=new MotionBuffer(60);

@@ -117,6 +117,16 @@ function drawSkillZones(ctx,me,size,time,reduced,source=map.skillZones,hero=me,f
       const anchor=followAnchor(z.owner,hero,me);
       if(anchor){z.x=anchor.x;z.y=anchor.y;}
     }
+    if(z.tag==='orbitSaw'&&Number.isFinite(z.orbitPhase)){
+      const anchor=followAnchor(z.owner,hero,me);
+      if(anchor){
+        const {orbit,turnMs}=AUGMENT_VALS.eraOfSaw;
+        const orbitAge=raw.age+Math.max(0,time-(sz.sentAt??sz.at??time));
+        const angle=z.orbitPhase+orbitAge/turnMs*TAU;
+        z.x=anchor.x+Math.cos(angle)*orbit;
+        z.y=anchor.y+Math.sin(angle)*orbit;
+      }
+    }
     if(z.look==='discoBall'){
       let owner=null;
       for(const p of [hero,me])if(p&&p.pos&&p.id===z.owner){owner=p;break;}
@@ -696,6 +706,8 @@ function drawEnemyBody(ctx, raw, me, size, time, reduced, debuffNow=Date.now(), 
   const e = enemyPose(raw, time);
   const chargeTint=e.type==='spitter'?spitterTint(e,time,reduced):0;
   const x = size.width/2 + e.x - me.pos.x, y = size.height/2 + e.y - me.pos.y;
+  // Canvas ignores a non-finite translation and would draw the body at the origin.
+  if (!Number.isFinite(x) || !Number.isFinite(y)) return;
   const offscreen=x<-400||x>size.width+400||y<-400||y>size.height+400;
   const art=enemyArtKey(e);
   if(e.spawnUntil>debuffNow){

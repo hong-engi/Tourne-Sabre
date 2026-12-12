@@ -132,10 +132,8 @@ function attachGameplay(io, { reconnectGraceMs = RECONNECT_GRACE_MS, allowDpsPra
             else if (!repeat) progression.ensureOfferSync(record._id);
           } else {
             const resume = payload.rejoin && !record.tutorial && !record.lobby && payload.resume;
-            if (resume && runResume.apply(record, resume, now)) {
-              progression.ensureOfferSync(record._id);
-              record.choosingAugment = !!record.augmentOffer;
-            }
+            const resumed = resume && runResume.apply(record, resume, now);
+            if (resumed) progression.ensureOfferSync(record._id);
             const startingAugments = rules.PVE_DIFFICULTIES[record.difficulty].startingAugments;
             if (!record.tutorial && !record.lobby) {
               if (!payload.rejoin && startingAugments) record.bonusAugments = (record.bonusAugments || 0) + startingAugments;
@@ -144,6 +142,7 @@ function attachGameplay(io, { reconnectGraceMs = RECONNECT_GRACE_MS, allowDpsPra
                 record.choosingAugment = !!record.augmentOffer;
               }
             }
+            if (resumed) record.choosingAugment = true;
             playLog.start(record, now);
             if (resume) runResume.applyLog(record, resume, now);
           }

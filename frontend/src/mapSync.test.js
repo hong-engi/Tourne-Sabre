@@ -85,6 +85,22 @@ test('player sync stamps the position with the timestamp used for drawing the fr
   expect(socket.sent[0].payload.vt).toBe(5025);
 });
 
+test('player sync recovers an invalid local position from the arena state', () => {
+  const state = new MapState();
+  const socket = createMockSocket();
+  state.attachSocket(socket);
+  const player = new Player('Hero');
+  player.pos.x = NaN;
+  player.speed.y = Infinity;
+  state.sync(player, 100);
+  expect(socket.sent).toHaveLength(0);
+
+  state.applyArenaState({players:[{_id:player.id,x:-275,y:420}]}, 110);
+  state.sync(player, 120);
+  expect(socket.sent[0].payload.pos).toEqual({x:-275,y:420});
+  expect(socket.sent[0].payload.speed).toEqual({x:0,y:0});
+});
+
 test('the first cast after a tutorial pause reaches the engine after the resume sync', () => {
   const state = new MapState();
   const socket = createMockSocket();

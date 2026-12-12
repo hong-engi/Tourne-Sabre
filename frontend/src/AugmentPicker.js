@@ -514,7 +514,7 @@ function StartSkillGrid({choices,openId,busy,canPick,onOpen}){
     return <button type="button" key={id} className={`augment-skill-tile${openId===id?' augment-skill-tile-selected':''}`}
       disabled={busy||!canPick(id)} aria-haspopup="dialog" onClick={()=>onOpen(index)}>
       <span className="augment-skill-frame"><SkillIcon id={def?def.id:a.learn||id}/></span>
-      <FitName className="augment-skill-tile-name" min={9}>{def?def.name:a.name}</FitName>
+      <span className="augment-skill-tile-name">{def?def.name:a.name}</span>
     </button>;
   })}</div>;
 }
@@ -522,6 +522,16 @@ function StartSkillGrid({choices,openId,busy,canPick,onOpen}){
 function StartSkillPickButton({id,busy,onPick}){
   if(!id)return null;
   return <button type="button" className="augment-confirm augment-skill-modal-pick" autoFocus disabled={busy} onClick={()=>onPick(id)}>선택하기</button>;
+}
+
+function PickerInventory({pending,count,showDisclosure,...inventory}){
+  if(!count)return null;
+  if(!pending)return <OwnedAugments {...inventory}/>;
+  if(!showDisclosure)return null;
+  return <details className="augment-owned-disclosure">
+    <summary>보유 증강 <span>{count}</span></summary>
+    <OwnedAugments compact {...inventory}/>
+  </details>;
 }
 
 export default function AugmentPicker({hud,touchMode,onChoose,onReroll,onChooseSynergyFocus,onClose,tutorialGuide,onCancelDraft}){
@@ -624,6 +634,7 @@ export default function AugmentPicker({hud,touchMode,onChoose,onReroll,onChooseS
   const live=!!hud.augmentLive;
   const pickedId=choices[pickIndex];
   const picked=canPick(pickedId)?(find(pickedId)||unknownCard(pickedId,offer.tier)):null;
+  const hasTouchFooter=touchMode&&choices.length>0&&!freePick;
   const guideConfirm=!!tutorialGuide&&touchMode&&!!picked&&pickedId===requiredPick;
   const offerLegend=choices.length>0&&!freePick?<AugmentIconLegend texts={choices.map(id=>find(id)?.description)}/>:null;
   return <div className={`augment-overlay${live?' augment-overlay-live':''}${pending?' augment-overlay-picking':''}${skillOnly?' augment-overlay-skill':''}${requiredPick?' augment-overlay-tutorial':''}`}
@@ -638,7 +649,7 @@ export default function AugmentPicker({hud,touchMode,onChoose,onReroll,onChooseS
       if(!event.repeat&&event.target===panel.current)advanceAugmentGuide();
     }
     if(event.key==='Tab'){
-      const buttons=[...panel.current.querySelectorAll('[tabindex="0"], button:not(:disabled)')];
+      const buttons=[...panel.current.querySelectorAll('summary, [tabindex="0"], button:not(:disabled)')].filter(el=>el.tagName==='SUMMARY'||!el.closest('details:not([open])'));
       if(event.shiftKey && document.activeElement===buttons[0]){event.preventDefault();buttons[buttons.length-1]?.focus();}
       else if(!event.shiftKey && document.activeElement===buttons[buttons.length-1]){event.preventDefault();buttons[0]?.focus();}
     }
@@ -715,14 +726,15 @@ export default function AugmentPicker({hud,touchMode,onChoose,onReroll,onChooseS
           title={used?'다시 뽑기 사용함':'다시 뽑기'} onClick={()=>run(()=>onReroll(index))}><RerollIcon/></button>}
       </div>;
     })}</div>}
-    {touchMode&&choices.length>0&&!freePick&&<TouchPickFooter legend={offerLegend}
+    {hasTouchFooter&&<TouchPickFooter legend={offerLegend}
       ownedToggle={<OwnedAugmentsToggle touchMode={touchMode} pending={pending} requiredPick={requiredPick} count={ownedAugments.length} open={ownedOpen} onToggle={()=>setOwnedOpen(v=>!v)}/>}>
       <button type="button" className="augment-confirm" disabled={busy||!picked}
         onClick={()=>choose(pickedId)}>{picked?`'${picked.name}' 선택`:'증강을 눌러 고르세요'}
         {guideConfirm&&!busy&&<TutorialHighlight click/>}
       </button>
     </TouchPickFooter>}
-    {ownedAugments.length>0&&<OwnedAugments owned={owned} compact={pending>0} augmentProgress={hud.augmentProgress} buffBar={hud.buffBar} lostAugments={hud.lostAugments}/>}
+    <PickerInventory key={offerKey} pending={pending} count={ownedAugments.length} showDisclosure={!hasTouchFooter||requiredPick}
+      owned={owned} augmentProgress={hud.augmentProgress} buffBar={hud.buffBar} lostAugments={hud.lostAugments}/>
     {!pending&&ownedAugments.length>0&&<AugmentIconLegend texts={[...new Set(ownedAugments)].map(id=>find(id)?.description)}/>}
     {!pending&&!ownedAugments.length&&<p className="augment-waiting">레벨이 오를 때마다 증강을 고를 수 있어요.</p>}
   </section>

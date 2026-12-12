@@ -60,7 +60,7 @@
 .augment-skill-tile { --tier-color:#5b8170; display:grid; justify-items:center; align-content:start; gap:6px; min-width:0; padding:9px 6px 8px;
   color:#d5e0d4; background:#14262d; cursor:pointer; --frame:#0a1418; --hi:#ffffff1f; --lo:#0000006b; }
 .augment-skill-tile .augment-skill-frame { width:46px; height:46px; }
-.augment-skill-tile-name { max-width:100%; overflow:hidden; font-size:12px; line-height:1.25; text-align:center; white-space:nowrap; }
+.augment-skill-tile-name { max-width:100%; font-size:16px; line-height:1.4; text-align:center; word-break:keep-all; overflow-wrap:anywhere; }
 .augment-skill-tile:hover:enabled, .augment-skill-tile:focus-visible, .augment-skill-tile-selected { background:#1f3a42; color:#fff; outline:none;
   --frame:var(--augment-skill-light,#a2e8ff); --tier-color:var(--augment-skill-light,#a2e8ff); }
 .augment-skill-tile:active:enabled { transform:translateY(var(--px)); }
@@ -530,7 +530,7 @@
 .synergy-focus-count { flex:none; margin-left:auto; align-self:flex-start; font-size:12px; color:#9cb3a7; white-space:nowrap; }
 
 /* 모바일: 선택창을 스크롤 없이 한 화면에 담는다. */
-.touch-ui .augment-skill-tile-name { font-size:11px; }
+.touch-ui .augment-skill-tile-name { font-size:13px; }
 .touch-ui .synergy-focus-options { grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:8px; margin-top:6px; }
 .touch-ui .synergy-focus-card { gap:6px; padding:8px 9px; }
 .touch-ui .synergy-focus-head { gap:6px; padding-bottom:5px; }
@@ -565,3 +565,25 @@
 .augment-owned-sheet .augment-owned-trees { grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr)); gap:16px; }
 .augment-owned-sheet .augment-owned-row { padding:8px 10px 8px 14px; gap:6px; }
 .augment-owned-sheet .augment-owned-desc { font:12px/1.6 var(--font-pixel); }
+
+.augment-owned-disclosure { margin-top:16px; border-top:2px solid var(--frame,#5b8170); color:#d5e0d4; }
+.augment-owned-disclosure > summary { width:fit-content; padding:12px 8px; cursor:pointer; font:16px/1.4 var(--font-pixel); }
+.augment-owned-disclosure > summary span { color:#ffe28a; }
+.augment-owned-disclosure > summary:focus-visible { outline:2px solid #ffe28a; }
+.augment-owned-disclosure .augment-owned-list { margin:0 6px 6px; }
+.augment-owned-disclosure .augment-owned-list > h3 { display:none; }
+
+@media (min-width:760px) {
+  .game-shell:not(.touch-ui) .augment-overlay-picking .augment-panel { width:min(1080px,100%); }
+  .game-shell:not(.touch-ui) .augment-overlay-picking .augment-panel-wide { width:min(1240px,100%); }
+  .game-shell:not(.touch-ui) .augment-skill-tile { padding:16px 10px; gap:10px; }
+  .game-shell:not(.touch-ui) .augment-skill-tile .augment-skill-frame { width:72px; height:72px; }
+  .game-shell:not(.touch-ui) .augment-choice .augment-card-description,
+  .game-shell:not(.touch-ui) .augment-skill-modal .augment-skill-popup-desc { font:16px/1.65 var(--font-pixel); }
+  .game-shell:not(.touch-ui) .augment-skill-dialog { width:min(460px,100%); }
+  .game-shell:not(.touch-ui) .augment-skill-modal .augment-skill-frame { width:76px; height:76px; }
+  .game-shell:not(.touch-ui) .augment-skill-modal .augment-skill-popup-name { font-size:22px; }
+}
+.touch-ui .augment-overlay-picking .augment-panel { min-height:0; overscroll-behavior:contain; }
+.touch-ui .augment-owned-sheet { overscroll-behavior:contain; }
+.touch-ui .augment-owned-sheet-head { position:sticky; top:0; z-index:1; background:#0b171c; }

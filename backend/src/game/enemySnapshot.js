@@ -252,6 +252,7 @@ function install(EnemyArena, ctx) {
         skillZones:this.zones.filter(z=>!z.hideScarStroke&&(!z.needleFlight||z.travelLeft!==undefined||z.echo)&&!((z.followOwner||z.autoAim)&&now<z.armAt&&!z.warn&&!z.echo)
           &&(z.power>0||z.fx||z.status||z.pull||z.sanctum||z.banner||z.portal||z.crack||(z.look==='concaveMirror'&&z.until>now))).map(z=>{const row=compactObj({id:z.id,owner:z.owner,skill:z.skill,look:zoneLook(z),kind:z.shape,x:z.x,y:z.y,r:z.r,ring:z.ring,angle:z.angle??(z.flight&&z.dirX!=null?Math.atan2(z.dirY,z.dirX):undefined),length:z.len,width:z.w,spread:z.spread,
           age:Math.round(now-z.born),every:z.every,tag:z.tag,ticks:z.look==='gale'?V.reverseGale.ticks:undefined,bladeAngle:z.bladeAngle,spinDirection:z.spinDirection,armIn:Math.round(z.armAt-now),left:Math.round(z.until-now),warn:!!z.warn,support:!!(z.sanctum||z.banner),red:!!z.red,
+          orbitPhase:z.tag==='orbitSaw'?z.phase:undefined,
           mine:!!z.mine,moving:!!(z.flight&&!z.landed&&(!z.waitArm||now>=z.armAt)),impactAge:z.impactAt!=null?Math.max(0,Math.round(now-z.impactAt)):undefined,umbrella:z.umbrellaUntil>now?1:undefined,outline:z.outline,corpseType:z.corpseType,horizonCut:z.horizonCut,sheath:z.sheath,specialNeedle:z.specialNeedle||undefined,
           iaidoAim:z.iaidoAim&&!z.copy,
           scarSweep:z.scarSweep,scarReverse:z.scarReverse,crossStrokes:z.crossStrokes,crossSwing:z.copy?undefined:z.crossSwing,

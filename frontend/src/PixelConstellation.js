@@ -155,7 +155,16 @@ export function PixelLinks({ lines, rings, portrait, viewW = VIEW_W, viewH = VIE
       const x0 = px(l.x1, l.y1), y0 = py(l.x1, l.y1), x1 = px(l.x2, l.y2), y1 = py(l.x2, l.y2);
       const hx = data.smooth ? x0 + (x1 - x0) * part : Math.round(x0 + (x1 - x0) * part);
       const hy = data.smooth ? y0 + (y1 - y0) * part : Math.round(y0 + (y1 - y0) * part);
-      plotLine(ctx, x0, y0, hx, hy, l.thick, l.dash);
+      // growDelay가 있는 굵은 선은 얇게 먼저 그려진 뒤 시작점부터 굵은 부분이 뻗어 나간다.
+      const grow = l.thick && l.growDelay != null ? Math.max(0, Math.min(1, (elapsed - l.growDelay) / (l.growDur || 1))) : 1;
+      if (grow >= 1) {
+        plotLine(ctx, x0, y0, hx, hy, l.thick, l.dash);
+      } else {
+        const gx = data.smooth ? x0 + (hx - x0) * grow : Math.round(x0 + (hx - x0) * grow);
+        const gy = data.smooth ? y0 + (hy - y0) * grow : Math.round(y0 + (hy - y0) * grow);
+        if (grow > 0) plotLine(ctx, x0, y0, gx, gy, true, l.dash);
+        plotLine(ctx, gx, gy, hx, hy, false, l.dash);
+      }
 
       // Idle 성광 펄스: 활성 선 위를 1~2px 빛 알갱이가 뿌리→가지 끝으로 천천히 순환한다.
       if (data.idlePulse && l.active && part >= 1) {
@@ -396,7 +405,11 @@ export function PixelLinks({ lines, rings, portrait, viewW = VIEW_W, viewH = VIE
       draw();
     };
     const items = (dataRef.current.lines || []).concat(dataRef.current.rings || []);
-    const end = items.reduce((m, it) => (it.delay == null ? m : Math.max(m, it.delay + (it.dur || 0))), 0);
+    const end = items.reduce((m, it) => {
+      const reveal = it.delay == null ? 0 : it.delay + (it.dur || 0);
+      const grow = it.growDelay == null ? 0 : it.growDelay + (it.growDur || 0);
+      return Math.max(m, reveal, grow);
+    }, 0);
     const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (end > 0 && !still) {
       revealRef.current = performance.now();

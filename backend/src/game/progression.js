@@ -294,13 +294,16 @@ function syncSync(body) {
   const dy = (p.physicsY || 0) - (Number(ack.y) || 0);
   const dvx = (p.physicsVx || 0) - (Number(ack.vx) || 0);
   const dvy = (p.physicsVy || 0) - (Number(ack.vy) || 0);
-  const x = Number(body.pos?.x) || 0;
-  const y = Number(body.pos?.y) || 0;
+  const x = Number(body.pos?.x ?? NaN);
+  const y = Number(body.pos?.y ?? NaN);
+  const hasPosition = Number.isFinite(x) && Number.isFinite(y);
   const speedX = Number(body.speed?.x) || 0;
   const speedY = Number(body.speed?.y) || 0;
 
-  p.x = clampCoord(x + dx,p.mode);
-  p.y = clampCoord(y + dy,p.mode);
+  if (hasPosition) {
+    p.x = clampCoord(x + dx,p.mode);
+    p.y = clampCoord(y + dy,p.mode);
+  }
   if ((p.augments || []).includes('giantEvolution') && p.giantEvoBase == null) p.giantEvoBase = p.lv || lv;
   p.r = Math.round(25 * rules.modifiers(p.augments).bodyScale * (1 + rules.giantEvoStacks(p.augments, lv, p.giantEvoBase) * rules.AUGMENT_VALS.giantEvolution.size) * 100) / 100;
   p.vx = speedX + dvx / 30;
@@ -313,7 +316,7 @@ function syncSync(body) {
   p.sw_h = body.sw_h;
   p.sw_speed = body.sw_speed;
   // Keep the drawn position paired with its enemy snapshot, before pending server corrections.
-  p.enemyView = Number.isFinite(body.vt)?{t:body.vt,x:clampCoord(x,p.mode),y:clampCoord(y,p.mode),r:p.r}:null;
+  p.enemyView = hasPosition&&Number.isFinite(body.vt)?{t:body.vt,x:clampCoord(x,p.mode),y:clampCoord(y,p.mode),r:p.r}:null;
   const prevSkillState = p.skillState;
   p.skillState = body.combatState || {};
   if (prevSkillState) {

@@ -178,13 +178,14 @@ class MapState {
       }else if(player.hp>0){
         this.applyPhysics(player,payload.physics?.[player.id]);
       }
+      this.recoverPlayerPosition(player);
     }
     this.projectiles=mergeShots(this.projectiles,payload.projectiles||[],at,this.enemyMotion.delay);
     if(payload.threat)this.threat={...payload.threat,at};
     const stamp=Number.isFinite(payload.t)?payload.t:undefined;
+    const sentAt=stamp===undefined?at:Math.min(at,stamp+this.enemyMotion.offset);
     if(stamp===undefined||this.hazards.stamp===undefined||stamp>=this.hazards.stamp){
       // A delayed snapshot carries the countdown from when it was sent.
-      const sentAt=stamp===undefined?at:Math.min(at,stamp+this.enemyMotion.offset);
       this.hazards={list:payload.hazards||[],at:sentAt,stamp};
       this.bossRing=payload.bossRing||null;
       this.stageTheme=payload.stageTheme||null;
@@ -194,7 +195,7 @@ class MapState {
       this.bossEncore=payload.bossEncore||null;
       this.variantCores=Array.isArray(payload.variantCores)?payload.variantCores:[];
     }
-    this.skillZones={list:payload.skillZones||[],walls:payload.walls||[],decoys:payload.decoys||[],tamedVariants:payload.tamedVariants||[],at};
+    this.skillZones={list:payload.skillZones||[],walls:payload.walls||[],decoys:payload.decoys||[],tamedVariants:payload.tamedVariants||[],at,sentAt};
     // Keep the client-side position of orbs already being pulled toward the player.
     const pulled=new Map();
     for(const o of this.orbs)if(o.pulled)pulled.set(o.id,o);
@@ -429,9 +430,23 @@ class MapState {
     const t=this.enemyMotion.stampAt(now);
     return Number.isFinite(t)?Math.round(t):undefined;
   }
+  recoverPlayerPosition(player){
+    if(Number.isFinite(player.pos.x)&&Number.isFinite(player.pos.y)){
+      if(!Number.isFinite(player.speed.x)||!Number.isFinite(player.speed.y)){
+        player.speed.x=0;player.speed.y=0;
+      }
+      return true;
+    }
+    const row=this.playerList.find(p=>p._id===player.id);
+    if(!row||!Number.isFinite(row.x)||!Number.isFinite(row.y))return false;
+    player.pos.x=row.x;player.pos.y=row.y;
+    player.speed.x=0;player.speed.y=0;
+    if(player.swordPoses)player.swordPoses.length=0;
+    return true;
+  }
   sync(player,now){
     this.activePlayer=player;
-    if(!this.hasLiveSocket())return;
+    if(!this.hasLiveSocket()||!this.recoverPlayerPosition(player))return;
     // A contact or a sharp turn can affect combat before the next regular sync.
     // After unpausing, the engine needs the new state before it receives a cast.
     if(now>=this.nextSync||(this.urgentSync&&(player.skills?.bursts?.length||now-this.lastSyncAt>=16))){
@@ -447,7 +462,7 @@ class MapState {
     this.urgentSync=true;
   }
   attackEnemies(player,onResult,now){
-    if(!this.hasLiveSocket()||this.attackPending||now<this.nextAttack)return;
+    if(!this.hasLiveSocket()||this.attackPending||now<this.nextAttack||!this.recoverPlayerPosition(player))return;
     const poses=(player.swordPoses||[]).splice(0),bursts=(player.skills?.bursts||[]).splice(0);
     for(const burst of bursts)if(burst.kind==='slam')burst.vt=this.viewStamp(now);
     const payload={id:player.id,pos:{x:player.pos.x,y:player.pos.y},poses,bursts};

@@ -18,7 +18,10 @@ function snapshot(record, now = Date.now()) {
   const log = playLog.get(record._id);
   return {
     v: RESUME_VERSION,
-    player: { ...pick(record, PLAYER_FIELDS), pos: { x: record.pos?.x || 0, y: record.pos?.y || 0 } },
+    player: {
+      ...pick(record, PLAYER_FIELDS),
+      pos: { x: Number.isFinite(record.x) ? record.x : 0, y: Number.isFinite(record.y) ? record.y : 0 },
+    },
     run: pick(record, RUN_FIELDS),
     arena: { threat: arena?.pveBossMilestone ?? arena?.threatLevel ?? 1 },
     log: log ? { activeMs: Math.max(0, Math.min(now, log.pausedAt ?? now) - log.startedAt - log.pausedMs), bosses: log.bosses, totals: plain(log.totals), peak: plain(log.peak) } : null,

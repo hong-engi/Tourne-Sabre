@@ -600,7 +600,7 @@ export const effectArt={
   ghostFleet: {url:ghostFleetUrl,frames:4,duration:480,mode:'loop'},
   bladedancerDance: {url:bladedancerDanceUrl,frames:4,duration:560,mode:'once'},
   clockSaw: {url:clockSawUrl,frames:1,duration:0,mode:'static'},
-  dimensionalPortal: {url:dimensionalPortalUrl,frames:1,duration:0,mode:'static'},
+  dimensionalPortal: {url:dimensionalPortalUrl,frames:2,duration:200,mode:'loop'},
   treasureMapMark: {url:treasureMapMarkUrl,frames:4,duration:480,mode:'loop'},
   wispEscort: {url:wispEscortUrl,frames:4,duration:320,mode:'loop'},
   magicalGirlStar: {url:magicalGirlStarUrl,frames:4,duration:320,mode:'once'},

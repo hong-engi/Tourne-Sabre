@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const {EnemyArena}=require('./enemies');
 const {TIME_FIELDS}=require('./bestiary');
 
-test('a fully paused arena preserves enemy status, skill zone, hazard and shot timers',()=>{
+test('a fully paused arena freezes contacts and preserves combat timers',()=>{
   const arena=new EnemyArena(()=>0);
   const player={_id:'p',x:0,y:0,r:25,hp:100,lv:1,sw_angle:0,sw_r:65,sw_w:40,sw_h:100,
     augments:[],loadout:['reverse','giant','accel','thrust']};
@@ -35,8 +35,14 @@ test('a fully paused arena preserves enemy status, skill zone, hazard and shot t
   const remaining=now=>timers.map(([, , item, fields])=>fields.map(field=>item[field]-now));
   const before=remaining(pausedAt);
   player.choosingAugment=true;
+  Object.assign(enemy,{x:player.x,y:player.y,spawnReadyAt:0});
+  const pausedPosition={x:enemy.x,y:enemy.y};
   const resumedAt=pausedAt+4000;
-  for (let now=pausedAt+100;now<=resumedAt;now+=100) arena.step([player],now);
+  for (let now=pausedAt+100;now<=resumedAt;now+=100) {
+    assert.deepEqual(arena.step([player],now),[]);
+    assert.deepEqual(arena.playerCorrections,[]);
+  }
+  assert.deepEqual({x:enemy.x,y:enemy.y},pausedPosition);
 
   for (const [name,list,item] of timers) assert.ok(arena[list].includes(item),name+' remains during pause');
   assert.deepEqual(remaining(resumedAt),before);
