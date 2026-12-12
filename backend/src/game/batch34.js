@@ -70,9 +70,11 @@ const methods={
       o.toyHitAt=now+V[kind].rehitMs;
       this.damageEnemy(o,Math.max(1,Math.round(base*power)),id,{flags:{aug:kind,fromX:x,fromY:y}},now);
       if (o.hp>0&&!o.fixed&&o.tier!=='boss') {
-        const d=Math.hypot(o.x-x,o.y-y)||1,inv=this.domScale(id)/Math.max(.5,o.mass||1);
+        const bp=this.players.get(id),bmod=bp&&rules.modifiers(bp.augments);
+        const d=Math.hypot(o.x-x,o.y-y)||1,inv=this.domScale(id)*(1+(bmod?.cartoonKnockback||0))/Math.max(.5,o.mass||1);
         o.pushVx=(o.pushVx||0)+(o.x-x)/d*V[kind].push*inv;o.pushVy=(o.pushVy||0)+(o.y-y)/d*V[kind].push*inv;
         o.staggerUntil=Math.max(o.staggerUntil||0,now+250);this.markDom(o,id,o.staggerUntil);
+        if ((bmod?.synergy?.cartoon||0)>=6) o.cartoonKnock={by:id,until:now+1500,base};
       }
     }
   },
@@ -125,8 +127,10 @@ const methods={
           if (t.hp>0) this.applyStatus(t,{stun:v.stunMs},now,id,0);
         }
         if (o.hp>0&&!o.fixed&&o.tier!=='boss') {
-          const s=Math.hypot(f.vx,f.vy)||1,inv=this.domScale(id)/Math.max(.5,o.mass||1);
+          const bp=this.players.get(id),bmod=bp&&rules.modifiers(bp.augments);
+          const s=Math.hypot(f.vx,f.vy)||1,inv=this.domScale(id)*(1+(bmod?.cartoonKnockback||0))/Math.max(.5,o.mass||1);
           o.pushVx=(o.pushVx||0)+f.vx/s*v.push*inv;o.pushVy=(o.pushVy||0)+f.vy/s*v.push*inv;this.markDom(o,id,now+300);
+          if ((bmod?.synergy?.cartoon||0)>=6) o.cartoonKnock={by:id,until:now+1500,base:atk()};
         }
         e.toyFly=null;
         return false;

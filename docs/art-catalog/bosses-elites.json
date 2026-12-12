@@ -10,11 +10,11 @@
     "frontend/art-source/effect-image-plan/manifest.json"
   ],
   "summary": {
-    "total": 32,
+    "total": 31,
     "bosses": 8,
-    "elites": 24,
+    "elites": 23,
     "by_animation_status": {
-      "multi_sheets": 22,
+      "multi_sheets": 21,
       "partial_sheets": 9,
       "basic_sheet": 1
     }
@@ -2507,6 +2507,16 @@
           "mode": "once",
           "status": "게임 적용 완료",
           "connected": true
+        },
+        {
+          "id": "1169-loot-weapon-warden",
+          "name": "사슬 간수 · 사슬 말뚝 철퇴",
+          "asset_type": "weapon",
+          "frames": 1,
+          "duration_ms": 0,
+          "mode": "static",
+          "status": "게임 적용 완료",
+          "connected": false
         }
       ]
     },
@@ -2712,7 +2722,18 @@
       "code_motion": [
         "shooter"
       ],
-      "related_effects": []
+      "related_effects": [
+        {
+          "id": "1177-loot-weapon-alchemist",
+          "name": "궤도 연금술사 · 연금술 플라스크 지팡이",
+          "asset_type": "weapon",
+          "frames": 1,
+          "duration_ms": 0,
+          "mode": "static",
+          "status": "게임 적용 완료",
+          "connected": false
+        }
+      ]
     },
     {
       "id": "bladedancer",
@@ -3225,6 +3246,16 @@
           "mode": "loop",
           "status": "게임 연결 완료 · 빌드 확인",
           "connected": true
+        },
+        {
+          "id": "1165-loot-weapon-smith",
+          "name": "풀무 대장장이 · 용광로 대장장이 망치",
+          "asset_type": "weapon",
+          "frames": 1,
+          "duration_ms": 0,
+          "mode": "static",
+          "status": "게임 적용 완료",
+          "connected": false
         }
       ]
     },
@@ -3377,6 +3408,16 @@
           "mode": "loop",
           "status": "게임 연결 완료 · 빌드 확인",
           "connected": true
+        },
+        {
+          "id": "1166-loot-weapon-scrapper",
+          "name": "고철 포수 · 고철 반사 총창",
+          "asset_type": "weapon",
+          "frames": 1,
+          "duration_ms": 0,
+          "mode": "static",
+          "status": "게임 적용 완료",
+          "connected": false
         }
       ]
     },
@@ -3508,7 +3549,18 @@
       "code_motion": [
         "slammer"
       ],
-      "related_effects": []
+      "related_effects": [
+        {
+          "id": "1176-loot-weapon-gardener",
+          "name": "가시덩굴 정원사 · 가시 전지 창날",
+          "asset_type": "weapon",
+          "frames": 1,
+          "duration_ms": 0,
+          "mode": "static",
+          "status": "게임 적용 완료",
+          "connected": false
+        }
+      ]
     },
     {
       "id": "bogroot",
@@ -3689,7 +3741,18 @@
       "code_motion": [
         "slammer"
       ],
-      "related_effects": []
+      "related_effects": [
+        {
+          "id": "1172-loot-weapon-bogroot",
+          "name": "늪지 뿌리괴 · 뒤틀린 뿌리 도끼",
+          "asset_type": "weapon",
+          "frames": 1,
+          "duration_ms": 0,
+          "mode": "static",
+          "status": "게임 적용 완료",
+          "connected": false
+        }
+      ]
     },
     {
       "id": "clockJudge",
@@ -4119,6 +4182,16 @@
           "mode": "once",
           "status": "적용·검증 완료",
           "connected": false
+        },
+        {
+          "id": "1180-loot-weapon-valve-knight",
+          "name": "증기 밸브 기사 · 밸브 압력 도끼",
+          "asset_type": "weapon",
+          "frames": 1,
+          "duration_ms": 0,
+          "mode": "static",
+          "status": "게임 적용 완료",
+          "connected": false
         }
       ]
     },
@@ -4308,7 +4381,18 @@
       "code_motion": [
         "lifter"
       ],
-      "related_effects": []
+      "related_effects": [
+        {
+          "id": "1179-loot-weapon-scrap-captain",
+          "name": "고철 포격장 · 고철 박격포 창",
+          "asset_type": "weapon",
+          "frames": 1,
+          "duration_ms": 0,
+          "mode": "static",
+          "status": "게임 적용 완료",
+          "connected": false
+        }
+      ]
     },
     {
       "id": "sabreSentinel",
@@ -4448,181 +4532,6 @@
           "duration_ms": 0,
           "mode": "static",
           "status": "게임 연결 완료",
-          "connected": true
-        }
-      ]
-    },
-    {
-      "id": "slagWarden",
-      "name": "슬래그 감시자",
-      "tier": "elite",
-      "summary": "3갈래 막기 불가 슬래그 파편 탄을 발사하고 전방에 용암 웅덩이를 남긴다",
-      "animation_status": "multi_sheets",
-      "sheets": {
-        "slagWarden": {
-          "asset": "frontend/src/assets/pixel/enemies/977-slag-warden-clean.png",
-          "frames": 3,
-          "duration_ms": 300,
-          "mode": "once",
-          "sheet_size": [
-            144,
-            64
-          ],
-          "frame_size": [
-            48,
-            64
-          ]
-        },
-        "slagWardenWalk": {
-          "asset": "frontend/src/assets/pixel/enemies/1047-slag-warden-walk-redraw3.png",
-          "frames": 6,
-          "duration_ms": 720,
-          "mode": "loop",
-          "sheet_size": [
-            288,
-            64
-          ],
-          "frame_size": [
-            48,
-            64
-          ]
-        },
-        "slagWardenCannonBurst": {
-          "asset": "frontend/src/assets/pixel/enemies/1000-slag-warden-cannon-burst-clean.png",
-          "frames": 6,
-          "duration_ms": 960,
-          "mode": "once",
-          "sideways": true,
-          "sheet_size": [
-            288,
-            64
-          ],
-          "frame_size": [
-            48,
-            64
-          ]
-        }
-      },
-      "animations": [
-        {
-          "action": "walk",
-          "trigger": "이동 중 (isWalking)",
-          "sheet": "slagWardenWalk",
-          "mode": "loop",
-          "sequence": [
-            0,
-            1,
-            2,
-            3,
-            4,
-            5
-          ],
-          "frame_ms": 120,
-          "cycle_ms": 720,
-          "note": "6프레임 720ms 순환"
-        },
-        {
-          "action": "cannon_burst",
-          "trigger": "슬래그 파편 포격 (windup/active/recover)",
-          "sheet": "slagWardenCannonBurst",
-          "mode": "once",
-          "steps": [
-            {
-              "frame": 0,
-              "from_ms": 0,
-              "to_ms": 183,
-              "duration_ms": 183
-            },
-            {
-              "frame": 1,
-              "from_ms": 183,
-              "to_ms": 366,
-              "duration_ms": 183
-            },
-            {
-              "frame": 2,
-              "from_ms": 366,
-              "to_ms": 549,
-              "duration_ms": 183
-            },
-            {
-              "frame": 3,
-              "from_ms": 549,
-              "to_ms": 732,
-              "duration_ms": 183
-            },
-            {
-              "frame": 4,
-              "from_ms": 732,
-              "to_ms": 915,
-              "duration_ms": 183
-            },
-            {
-              "frame": 5,
-              "from_ms": 915,
-              "to_ms": 1100,
-              "duration_ms": 185
-            }
-          ]
-        },
-        {
-          "action": "windup",
-          "trigger": "phase=windup (폴백)",
-          "sheet": "slagWarden",
-          "mode": "loop",
-          "sequence": [
-            0,
-            1
-          ],
-          "frame_ms": 140,
-          "cycle_ms": 280
-        },
-        {
-          "action": "action_shot",
-          "trigger": "bodyActionAt 이후 0~300ms (drawVariants once 폴백)",
-          "sheet": "slagWarden",
-          "mode": "once",
-          "steps": [
-            {
-              "frame": 0,
-              "from_ms": 0,
-              "to_ms": 100,
-              "duration_ms": 100
-            },
-            {
-              "frame": 1,
-              "from_ms": 100,
-              "to_ms": 200,
-              "duration_ms": 100
-            },
-            {
-              "frame": 2,
-              "from_ms": 200,
-              "to_ms": 300,
-              "duration_ms": 100
-            }
-          ]
-        },
-        {
-          "action": "idle",
-          "trigger": "기타 대기·이동",
-          "sheet": "slagWarden",
-          "mode": "hold",
-          "frame": 0
-        }
-      ],
-      "code_motion": [
-        "shooter"
-      ],
-      "related_effects": [
-        {
-          "id": "104-forge-slag-projectile",
-          "name": "용광로 대포·고철 포수·슬래그 감시자 · 슬래그 투사체",
-          "asset_type": "projectile",
-          "frames": 1,
-          "duration_ms": 0,
-          "mode": "static",
-          "status": "게임 연결 완료 · 빌드 확인",
           "connected": true
         }
       ]
@@ -4805,6 +4714,16 @@
           "mode": "loop",
           "status": "게임 연결 완료 · 빌드 확인",
           "connected": true
+        },
+        {
+          "id": "1171-loot-weapon-vent-keeper",
+          "name": "증기 수호자 · 증기 밸브 도끼",
+          "asset_type": "weapon",
+          "frames": 1,
+          "duration_ms": 0,
+          "mode": "static",
+          "status": "게임 적용 완료",
+          "connected": false
         }
       ]
     },
@@ -4962,6 +4881,16 @@
           "mode": "once",
           "status": "게임 연결 완료 · 빌드 확인",
           "connected": true
+        },
+        {
+          "id": "1181-loot-weapon-root-binder",
+          "name": "뿌리 구속자 · 구속 덩굴 창",
+          "asset_type": "weapon",
+          "frames": 1,
+          "duration_ms": 0,
+          "mode": "static",
+          "status": "게임 적용 완료",
+          "connected": false
         }
       ]
     },
@@ -5117,6 +5046,16 @@
           "mode": "once",
           "status": "게임 연결 완료 · 빌드 확인",
           "connected": true
+        },
+        {
+          "id": "1178-loot-weapon-spore-shepherd",
+          "name": "포자 목자 · 포자 목자의 지팡이",
+          "asset_type": "weapon",
+          "frames": 1,
+          "duration_ms": 0,
+          "mode": "static",
+          "status": "게임 적용 완료",
+          "connected": false
         }
       ]
     },
@@ -5256,7 +5195,18 @@
         "slammer",
         "lifter"
       ],
-      "related_effects": []
+      "related_effects": [
+        {
+          "id": "1167-loot-weapon-gate-marshal",
+          "name": "성문 원수 · 성문 쇠메 도끼창",
+          "asset_type": "weapon",
+          "frames": 1,
+          "duration_ms": 0,
+          "mode": "static",
+          "status": "게임 적용 완료",
+          "connected": false
+        }
+      ]
     },
     {
       "id": "echoDrummer",
@@ -5419,7 +5369,18 @@
         }
       ],
       "code_motion": [],
-      "related_effects": []
+      "related_effects": [
+        {
+          "id": "1174-loot-weapon-echo-drummer",
+          "name": "메아리 북지기 · 공명 북채 창",
+          "asset_type": "weapon",
+          "frames": 1,
+          "duration_ms": 0,
+          "mode": "static",
+          "status": "게임 적용 완료",
+          "connected": false
+        }
+      ]
     },
     {
       "id": "galeHunter",
@@ -5550,6 +5511,16 @@
           "mode": "loop",
           "status": "게임 연결 완료 · 빌드 확인",
           "connected": true
+        },
+        {
+          "id": "1173-loot-weapon-gale-hunter",
+          "name": "질풍 사냥꾼 · 질풍 활공창",
+          "asset_type": "weapon",
+          "frames": 1,
+          "duration_ms": 0,
+          "mode": "static",
+          "status": "게임 적용 완료",
+          "connected": false
         }
       ]
     },
@@ -5624,6 +5595,16 @@
           "mode": "loop",
           "status": "게임 연결 완료 · 빌드 확인",
           "connected": true
+        },
+        {
+          "id": "1182-loot-weapon-wind-caller",
+          "name": "바람 부름꾼 · 회오리 바람 지팡이",
+          "asset_type": "weapon",
+          "frames": 1,
+          "duration_ms": 0,
+          "mode": "static",
+          "status": "게임 적용 완료",
+          "connected": false
         }
       ]
     },
@@ -5761,6 +5742,16 @@
           "mode": "once",
           "status": "게임 적용 완료",
           "connected": true
+        },
+        {
+          "id": "1175-loot-weapon-mortar-hermit",
+          "name": "박격포 소라 · 소라 포격 지팡이",
+          "asset_type": "weapon",
+          "frames": 1,
+          "duration_ms": 0,
+          "mode": "static",
+          "status": "게임 적용 완료",
+          "connected": false
         }
       ]
     },
@@ -5901,7 +5892,18 @@
       "code_motion": [
         "lifter"
       ],
-      "related_effects": []
+      "related_effects": [
+        {
+          "id": "1183-loot-weapon-rubble-guard",
+          "name": "잔해 수호자 · 잔해 성벽 해머",
+          "asset_type": "weapon",
+          "frames": 1,
+          "duration_ms": 0,
+          "mode": "static",
+          "status": "게임 적용 완료",
+          "connected": false
+        }
+      ]
     },
     {
       "id": "railRavager",
@@ -6034,6 +6036,16 @@
           "mode": "loop",
           "status": "게임 연결 완료 · 빌드 확인",
           "connected": true
+        },
+        {
+          "id": "1184-loot-weapon-rail-ravager",
+          "name": "철로 약탈자 · 과열 철로 대검해머",
+          "asset_type": "weapon",
+          "frames": 1,
+          "duration_ms": 0,
+          "mode": "static",
+          "status": "게임 적용 완료",
+          "connected": false
         }
       ]
     },
@@ -6172,6 +6184,16 @@
           "mode": "once",
           "status": "게임 적용 완료",
           "connected": true
+        },
+        {
+          "id": "1168-loot-weapon-plate-striker",
+          "name": "강판 타격자 · 강판 파쇄 해머",
+          "asset_type": "weapon",
+          "frames": 1,
+          "duration_ms": 0,
+          "mode": "static",
+          "status": "게임 적용 완료",
+          "connected": false
         }
       ]
     }

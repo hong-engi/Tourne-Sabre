@@ -14,11 +14,15 @@ const clampCoord = (v,mode='pve') => Math.max(-rules.worldLimit(mode)+25, Math.m
 const wire = v => (typeof v === 'number' && !Number.isInteger(v) ? Math.round(v * 100) / 100 : v);
 
 // 작은 승리 & 생명의 뿌리: permanent max-hp stacks earned during the run.
-const grownHp = (p, hpmax) => Math.round(
-  hpmax *
-  (1 + (p.smallWinStacks || 0) * rules.AUGMENT_VALS.smallWin.hp) *
-  (1 + Math.min(rules.AUGMENT_VALS.healVitalGrowth.maxCap, (p.healVitalGrowthStacks || 0) * rules.AUGMENT_VALS.healVitalGrowth.maxHpPerCast))
-);
+const grownHp = (p, hpmax) => {
+  const stTier = rules.synergyTier(p.augments, 'stacking');
+  const stCap = stTier >= 9 ? 2.0 : stTier >= 6 ? 1.3 : 1;
+  return Math.round(
+    hpmax *
+    (1 + (p.smallWinStacks || 0) * rules.AUGMENT_VALS.smallWin.hp) *
+    (1 + Math.min(rules.AUGMENT_VALS.healVitalGrowth.maxCap * stCap, (p.healVitalGrowthStacks || 0) * rules.AUGMENT_VALS.healVitalGrowth.maxHpPerCast))
+  );
+};
 
 function isStealthed(p, now = Date.now()) {
   return Boolean(p && (p.stealthUntil || 0) > now);
@@ -127,6 +131,14 @@ function damageSync(id, amount, now = Date.now(), brinkUntil = 0, source = '') {
   Object.assign(p, change);
   // 판 끝 결과 화면용: 받은 피해를 원인별로 모으고 마지막으로 쓰러뜨린 원인을 남긴다.
   const lost = Math.max(0, before.hp - p.hp);
+  if (lost > 0 && p.meta && p.meta.enabled !== false && p.meta.bloodRallyPct > 0) {
+    const sk = p.skillState || (p.skillState = {});
+    const cap = Math.round((p.hpmax || 100) * 0.25);
+    const add = Math.min(cap, Math.round(lost * p.meta.bloodRallyPct));
+    sk.bloodRallyPool = Math.min(cap, (sk.bloodRallyUntil > now ? (sk.bloodRallyPool || 0) : 0) + add);
+    sk.bloodRallyMax = Math.max(sk.bloodRallyPool, sk.bloodRallyUntil > now ? (sk.bloodRallyMax || 0) : 0);
+    sk.bloodRallyUntil = now + 3000;
+  }
   if (lost > 0 && !p.tutorial) {
     const key = String(source || 'unknown');
     p.runTakenBySource = p.runTakenBySource || {};
@@ -239,6 +251,27 @@ function ensureOfferSync(id) {
     if (p.dps) p.dps.phase = 'exhausted';
     return p;
   }
+  if (!boss && !offer.skillOnly && !offer.synergyFocusPending && !offer.allSilverSweep && p.meta && p.meta.enabled && (p.meta.fusionIntuitionRank || 0) > 0 && (p.fusionIntuitionCount || 0) < 3) {
+    const rank = Math.min(3, Math.floor(p.meta.fusionIntuitionRank || 0));
+    const chance = rank === 1 ? 0.10 : rank === 2 ? 0.18 : rank >= 3 ? 0.25 : 0;
+    const currentKit = rules.kitOf(kit(p));
+    const ownedSet = new Set(p.augments || []);
+    const candidates = (rules.COMBOS || []).filter(c =>
+      !ownedSet.has(c.id) &&
+      !offer.options.includes(c.id) &&
+      Array.isArray(c.requiresAll) && c.requiresAll.length > 0 &&
+      c.requiresAll.every(reqId => currentKit.includes(reqId)) &&
+      rules.available(c, p.augments, kit(p), p.meta, p.bannedAugments || [])
+    );
+    if (candidates.length > 0 && Math.random() < chance) {
+      const combo = candidates[Math.floor(Math.random() * candidates.length)];
+      offer.options.push(combo.id);
+      if (Array.isArray(offer.rerolled)) offer.rerolled.push(false);
+      if (Array.isArray(offer.rerollCount)) offer.rerollCount.push(0);
+      offer.fusionSlotId = combo.id;
+      p.fusionIntuitionCount = (p.fusionIntuitionCount || 0) + 1;
+    }
+  }
   if (goldUp && !offer.skillOnly) p.fateUsed = true;
   p.augmentOffer = offer;
   // 시너지 집중 대기 제안은 등급이 아직 없다. 천장은 시너지를 고른 뒤 실제 등급으로 한 번만 센다.
@@ -280,7 +313,18 @@ function syncSync(body) {
   p.sw_speed = body.sw_speed;
   // Keep the drawn position paired with its enemy snapshot, before pending server corrections.
   p.enemyView = Number.isFinite(body.vt)?{t:body.vt,x:clampCoord(x,p.mode),y:clampCoord(y,p.mode),r:p.r}:null;
+  const prevSkillState = p.skillState;
   p.skillState = body.combatState || {};
+  if (prevSkillState) {
+    if (prevSkillState.bloodRallyUntil) {
+      p.skillState.bloodRallyPool = prevSkillState.bloodRallyPool;
+      p.skillState.bloodRallyMax = prevSkillState.bloodRallyMax;
+      p.skillState.bloodRallyUntil = prevSkillState.bloodRallyUntil;
+    }
+    if (Array.isArray(prevSkillState.refunds) && prevSkillState.refunds.length) {
+      p.skillState.refunds = prevSkillState.refunds;
+    }
+  }
   if (p.tutorial && !p.tutorialFinished && TUTORIAL_PHASES.has(body.tutorialPhase)) p.tutorialPhase = body.tutorialPhase;
   p.moveScale = Number.isFinite(body.moveScale) ? Math.max(0, Math.min(10, body.moveScale)) : 1;
   // Every PvE player has their own arena, so the augment picker always pauses it,
@@ -323,19 +367,21 @@ function nextTierUp(tier, meta) {
   return idx >= 0 && idx < maxIdx ? order[idx + 1] : order[maxIdx];
 }
 
-function gamblerRoll(offer, meta) {
+function gamblerRoll(offer, meta, luck = 0) {
   const tier = offer.tier || 'silver';
   const gambler = V.gamblerChoice;
+  const scale = 1 + Math.max(0, luck || 0);
   return {
     tier,
     boostedTier: tier === 'transcendent' ? tier : nextTierUp(tier, meta),
-    boostChance: tier === 'transcendent' ? 0 : gambler.upChance[tier] || 0,
-    bonusChance: tier === 'transcendent' ? gambler.transcendentBonusChance : 0,
+    boostChance: tier === 'transcendent' ? 0 : Math.min(0.95, (gambler.upChance[tier] || 0) * scale),
+    bonusChance: tier === 'transcendent' ? Math.min(0.95, gambler.transcendentBonusChance * scale) : 0,
   };
 }
 
 function gamblerOdds(p, offer) {
-  const { tier, boostedTier, boostChance, bonusChance } = gamblerRoll(offer, p.meta);
+  const luck = rules.modifiers(p.augments).luck || 0;
+  const { tier, boostedTier, boostChance, bonusChance } = gamblerRoll(offer, p.meta, luck);
   const main = {};
   const add = (result, chance) => { main[result] = (main[result] || 0) + chance; };
   const basePool = randomAugmentPool(p, tier);
@@ -397,14 +443,15 @@ function chooseSync(id, augment) {
   const chosenOffer = p.augmentOffer;
   const ability = p.augmentOffer.acquisitions?.[augment];
   const acquired = ability && rules.acquireAbility(kit(p), p.augments, ability);
-  if (!tutorialChoice) {
+  if (!tutorialChoice && !chosenOffer.allSilverSweep) {
     p.skippedAugments = [...new Set([...(p.skippedAugments || []), ...p.augmentOffer.options.filter(aid => aid !== augment && aid !== rules.GAMBLER_HIDDEN_ID && !String(aid).startsWith(rules.LEARN_PREFIX))])];
   }
   const grantAdded = [];
   const grantReplaced = [];
   if (augment === rules.GAMBLER_HIDDEN_ID) {
     const exclude = new Set([rules.GAMBLER_HIDDEN_ID]);
-    const { tier, boostedTier, boostChance, bonusChance } = gamblerRoll(chosenOffer, p.meta);
+    const luck = rules.modifiers(p.augments).luck || 0;
+    const { tier, boostedTier, boostChance, bonusChance } = gamblerRoll(chosenOffer, p.meta, luck);
     const targetTier = tier !== 'transcendent' && Math.random() < boostChance ? boostedTier : tier;
     const first = pickRandomAugment(p, targetTier, exclude);
     if (first) {
@@ -426,6 +473,56 @@ function chooseSync(id, augment) {
   if (acquired) {
     p.loadout = acquired.skills;
     p.spells = acquired.spells;
+  }
+  if (chosenOffer.allSilverSweep && Array.isArray(chosenOffer.options)) {
+    for (const oid of chosenOffer.options) {
+      if (oid === augment || oid === rules.GAMBLER_HIDDEN_ID) continue;
+      const def = rules.AUGMENTS.find(x => x.id === oid);
+      if (!def) continue;
+      if (String(oid).startsWith(rules.LEARN_PREFIX)) {
+        const abilityId = chosenOffer.acquisitions?.[oid] || oid.slice(rules.LEARN_PREFIX.length);
+        const isSkill = rules.SKILLS.some(s => s.id === abilityId);
+        const isSpell = rules.SPELLS.some(s => s.id === abilityId);
+        if (p.augments.includes(oid) || (p.loadout || []).includes(abilityId) || (p.spells || []).includes(abilityId)) continue;
+        if (isSkill && (p.loadout || []).length >= rules.skillCap(p.augments, p.meta)) continue;
+        if (isSpell && (p.spells || []).length >= rules.spellCap(p.meta, p.augments)) continue;
+        const acq = rules.acquireAbility(kit(p), p.augments, abilityId);
+        if (acq) {
+          p.loadout = acq.skills;
+          p.spells = acq.spells;
+        }
+        setAugments(p, [...p.augments, oid]);
+        p.bonusAugments = (p.bonusAugments || 0) + 1;
+        grantAdded.push(oid);
+      } else {
+        if (rules.rank(p.augments, oid) >= rules.stackMax(def)) continue;
+        const acqAbility = chosenOffer.acquisitions?.[oid];
+        if (acqAbility) {
+          const acq = rules.acquireAbility(kit(p), p.augments, acqAbility);
+          if (acq) {
+            p.loadout = acq.skills;
+            p.spells = acq.spells;
+          }
+        }
+        setAugments(p, [...p.augments, oid]);
+        p.bonusAugments = (p.bonusAugments || 0) + 1;
+        grantAdded.push(oid);
+      }
+    }
+  }
+  if (chosenOffer.fusionSlotId && augment === chosenOffer.fusionSlotId) {
+    const combo = (rules.COMBOS || []).find(c => c.id === augment) || rules.AUGMENTS.find(a => a.id === augment);
+    if (combo && Array.isArray(combo.requiresAll)) {
+      const sk = p.skillState || (p.skillState = {});
+      sk.refunds = Array.isArray(sk.refunds) ? sk.refunds : [];
+      for (const reqId of combo.requiresAll) {
+        sk.refunds.push({ id: reqId, pct: 1 });
+        spellTimes.delete(p._id + ':' + reqId);
+      }
+    }
+    p.runWallet = p.runWallet || { shards: 0, seals: 0, essences: 0 };
+    p.runWallet.shards = (p.runWallet.shards || 0) + 8;
+    p.runShards = p.runWallet.shards;
   }
   if (chosenOffer.originSpecialist && ability && rules.isOriginAttackSkill(ability, p.meta)) {
     p.originSpecialistSkill = ability;
@@ -582,7 +679,7 @@ function chooseSync(id, augment) {
   }
   if (augment === 'giantEvolution') p.giantEvoBase = p.lv;
   if (augment === 'bossSummonTicket' && p.mode !== 'pvp') p.pendingBossSummon = true;
-  if (chosenOffer.picksRemaining > 1 && augment !== rules.GAMBLER_HIDDEN_ID) {
+  if (chosenOffer.picksRemaining > 1 && !chosenOffer.allSilverSweep && augment !== rules.GAMBLER_HIDDEN_ID) {
     const pickedDef = rules.AUGMENTS.find(a => a.id === augment);
     const conflicts = pickedDef && pickedDef.offerConflicts ? pickedDef.offerConflicts : [];
     const remainingOptions = [];
@@ -640,10 +737,11 @@ function chooseRandomDpsBuild(p) {
   p.lastAugmentGrant = null;
 }
 
-function grantFieldChoiceSync(id) {
+function grantFieldChoiceSync(id, opts) {
   const p=playerdb.get(id);
   if (!p||p.hp<=0||p.mode!=='pve'||p.augmentOffer||p.dps||p.tutorial) return false;
-  const offer=rules.rollOffer(p.augments,Math.random,kit(p),p.bossPity,p.lv||1,true,false,false,p.meta,undefined,true);
+  const prismatic = !!(opts && (opts.prismatic || opts.minTier === 'prismatic'));
+  const offer=rules.rollOffer(p.augments,Math.random,kit(p),p.bossPity,p.lv||1,true,false,prismatic,p.meta,undefined,true);
   if (!offer) return false;
   p.bonusAugments=(p.bonusAugments||0)+1;
   p.augmentOffer={...offer,boss:false};
@@ -772,7 +870,7 @@ function applyAttackOutcome(id, result, now = Date.now()) {
   if(result.dashInvulnerableUntil>now)p.invulnerableUntil=Math.max(p.invulnerableUntil||0,result.dashInvulnerableUntil);
   // 불사: once the 5s invulnerability ends, restore 30% max health.
   if (p.reviveHealAt && now >= p.reviveHealAt) {
-    if (p.hp > 0) p.hp = Math.min(rules.hpCap(p.hpmax, p.augments), p.hp + Math.round((p.hpmax || 100) * V.immortal.heal * rules.modifiers(p.augments).healScale));
+    if (p.hp > 0) result.heal = (result.heal || 0) + Math.round((p.hpmax || 100) * V.immortal.heal * rules.modifiers(p.augments).healScale);
     p.reviveHealAt = 0;
   }
   if (result.heal && p.hp > 0) {
@@ -782,8 +880,8 @@ function applyAttackOutcome(id, result, now = Date.now()) {
     p.hp = Math.min(cap, p.hp + result.heal);
     // 초과 회복 저장: a heal taken at full health turns partly into a shield.
     if (wasFull && rules.modifiers(p.augments).own.overhealShield) {
-      const v = V.overhealShield, active = p.shieldUntil > now ? p.shield || 0 : 0;
-      p.shield = Math.max(active, Math.min(Math.round((p.hpmax || 100) * v.cap), active + Math.round(result.heal * v.share)));
+      const oMod = rules.modifiers(p.augments), v = V.overhealShield, active = p.shieldUntil > now ? p.shield || 0 : 0;
+      p.shield = Math.max(active, Math.min(Math.round((p.hpmax || 100) * v.cap * (oMod.stackCapMult || 1)), active + Math.round(result.heal * v.share * (1 + (oMod.stackRate || 0)))));
       p.shieldUntil = Math.max(p.shieldUntil || 0, now + v.durationMs);
     }
     // 흡혈 군주: half of overheal becomes a shield (stacking up to 12% max HP).
@@ -814,7 +912,8 @@ function applyAttackOutcome(id, result, now = Date.now()) {
   if (result.shieldGained) {
     // Spoils stacks up to 20% max health but never shrinks a bigger shield (barrier).
     const active = p.shieldUntil > now ? p.shield || 0 : 0;
-    const spoilsMax = V.spoils.max + (rules.modifiers(p.augments).own.devourShield ? V.devourShield.shieldCapBonus : 0);
+    const sMod = rules.modifiers(p.augments);
+    const spoilsMax = V.spoils.max * (sMod.stackCapMult || 1) + (sMod.own.devourShield ? V.devourShield.shieldCapBonus : 0);
     p.shield = Math.max(active, Math.min(Math.round((p.hpmax || 100) * spoilsMax), active + result.shieldGained));
     p.shieldUntil = Math.max(p.shieldUntil || 0, now + V.spoils.ms);
   }

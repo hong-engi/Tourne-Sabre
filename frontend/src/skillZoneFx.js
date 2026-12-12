@@ -17,6 +17,18 @@
   function line(ctx,x,y,xx,yy,color,width=2){
     ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(xx,yy);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();
   }
+  function capsulePath(ctx,len,w){
+    if(!(len>0&&w>0))return false;
+    const half=w/2,rx=Math.min(half,len/2);
+    ctx.beginPath();
+    ctx.moveTo(rx,-half);
+    ctx.lineTo(len-rx,-half);
+    ctx.ellipse(len-rx,0,rx,half,0,-Math.PI/2,Math.PI/2);
+    ctx.lineTo(rx,half);
+    ctx.ellipse(rx,0,rx,half,0,Math.PI/2,Math.PI*1.5);
+    ctx.closePath();
+    return true;
+  }
   function sword(ctx,x,y,angle,length,color){
     ctx.save();ctx.translate(x,y);ctx.rotate(angle);
     ctx.beginPath();ctx.moveTo(-4,8);ctx.lineTo(-4,-length+10);ctx.lineTo(0,-length);ctx.lineTo(4,-length+10);ctx.lineTo(4,8);ctx.closePath();
@@ -528,31 +540,163 @@
     return `rgba(${q.skinCut?.edge||'240,255,255'},${alpha})`;
   }
 
+  function iaidoStar(ctx,x,y,rx,ry,color){
+    if(!(rx>0&&ry>0))return;
+    const tx=Math.max(1,ry*.24),ty=Math.max(1,rx*.18);
+    ctx.fillStyle=color;
+    ctx.beginPath();ctx.moveTo(x-rx,y);ctx.lineTo(x,y+tx);ctx.lineTo(x+rx,y);ctx.lineTo(x,y-tx);ctx.closePath();ctx.fill();
+    ctx.beginPath();ctx.moveTo(x,y-ry);ctx.lineTo(x+ty,y);ctx.lineTo(x,y+ry);ctx.lineTo(x-ty,y);ctx.closePath();ctx.fill();
+  }
+
+  function iaidoNeedle(ctx,x0,x1,halfH,color){
+    const span=x1-x0;
+    if(!(span>0&&halfH>0))return;
+    const mx=(x0+x1)/2;
+    ctx.fillStyle=color;
+    ctx.beginPath();
+    ctx.moveTo(x0,0);
+    ctx.quadraticCurveTo(mx,-halfH*2,x1,0);
+    ctx.quadraticCurveTo(mx,halfH*2,x0,0);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  const IAIDO_SPARKS=[[0.14,-1,0.7,1.1],[0.27,1,1.0,0.85],[0.41,-1,0.9,1.25],[0.53,1,1.1,0.95],[0.66,-1,0.85,1.15],[0.78,1,0.95,0.8],[0.89,-1,0.65,1.0]];
+
+  function iaidoRand(seed){
+    let h=2166136261>>>0;
+    const s=String(seed||'iaido');
+    for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}
+    return function(){
+      h=(h+0x6d2b79f5)>>>0;
+      let t=Math.imul(h^(h>>>15),1|h);
+      t=(t+Math.imul(t^(t>>>7),61|t))^t;
+      return ((t^(t>>>14))>>>0)/4294967296;
+    };
+  }
+
+  function iaidoConcaveStar(ctx,cx,cy,rx,ry,q,fade,flash){
+    if(!(rx>0&&ry>0))return;
+    const ink=q.ink,rnd=iaidoRand(q.z?.id||Math.round((q.z?.angle||0)*100));
+    const rr=(a,b)=>a+(b-a)*rnd();
+    const skew=rr(-.14,.14);
+    const pts=[
+      [rr(1.02,1.24),rr(-.07,.07)],
+      [rr(-.24,.24)+skew,rr(.72,1.18)],
+      [-rr(.74,1.0),rr(-.07,.07)],
+      [rr(-.24,.24)-skew,-rr(.72,1.18)]
+    ];
+    const ctrls=[
+      [rr(.02,.13),rr(.02,.13)],
+      [-rr(.02,.13),rr(.02,.13)],
+      [-rr(.02,.13),-rr(.02,.13)],
+      [rr(.02,.13),-rr(.02,.13)]
+    ];
+    const trace=(sx,sy)=>{
+      ctx.beginPath();
+      ctx.moveTo(pts[0][0]*sx,pts[0][1]*sy);
+      ctx.quadraticCurveTo(ctrls[0][0]*sx,ctrls[0][1]*sy,pts[1][0]*sx,pts[1][1]*sy);
+      ctx.quadraticCurveTo(ctrls[1][0]*sx,ctrls[1][1]*sy,pts[2][0]*sx,pts[2][1]*sy);
+      ctx.quadraticCurveTo(ctrls[2][0]*sx,ctrls[2][1]*sy,pts[3][0]*sx,pts[3][1]*sy);
+      ctx.quadraticCurveTo(ctrls[3][0]*sx,ctrls[3][1]*sy,pts[0][0]*sx,pts[0][1]*sy);
+      ctx.closePath();
+    };
+    const ox=cx+rx*rr(-.05,.07),oy=cy+ry*rr(-.04,.04);
+    const layers=q.reduced
+      ?[[1.0,10,ink((.55+.15*flash)*fade),ink(0)],
+        [.46,3,cutEdge(q,(.92+.08*flash)*fade),cutEdge(q,0)]]
+      :[[1.08,16,ink((.52+.16*flash)*fade),ink(0)],
+        [.86,9,ink((.68+.18*flash)*fade),ink(0)],
+        [.62,4.5,cutEdge(q,(.64+.24*flash)*fade),ink(.12*fade)],
+        [.36,2,cutEdge(q,(.95+.05*flash)*fade),cutEdge(q,0)]];
+    ctx.save();
+    ctx.translate(ox,oy);
+    ctx.globalCompositeOperation='lighter';
+    for(let i=0;i<layers.length;i++){
+      const [sc,blur,c0,c1]=layers[i];
+      const sx=rx*sc,sy=ry*sc,rad=Math.max(sx,sy)*1.1;
+      const g=ctx.createRadialGradient(0,0,0,0,0,rad);
+      g.addColorStop(0,c0);
+      g.addColorStop(.55,c0);
+      g.addColorStop(1,c1);
+      ctx.filter=`blur(${blur}px)`;
+      trace(sx,sy);
+      ctx.fillStyle=g;
+      ctx.fill();
+    }
+    ctx.filter='none';
+    ctx.restore();
+  }
+
   function iaidoLine(q,{len,w}){
-    const {ctx,t,ink,reduced}=q,p=t.progress,fade=Math.pow(1-p,1.35);
-    const flash=clamp(1-p*3.8),edge=w*(reduced?.19:.19+.3*p);
-    ctx.fillStyle=ink(.18*fade);
-    ctx.fillRect(0,-w/2,len,w);
+    const {ctx,t,ink,reduced}=q,p=t.progress,ease=1-Math.pow(1-p,3);
+    const fade=Math.pow(1-p,1.3),flash=clamp(1-p*4.2),halfW=w/2;
+    const split=(reduced?.16:.03+.34*ease)*halfW;
+    if(flash>0){
+      const fg=ctx.createLinearGradient(0,-halfW,0,halfW);
+      fg.addColorStop(0,ink(0));
+      fg.addColorStop(.26,ink(.36*flash));
+      fg.addColorStop(.5,cutEdge(q,.55*flash));
+      fg.addColorStop(.74,ink(.36*flash));
+      fg.addColorStop(1,ink(0));
+      ctx.fillStyle=fg;
+      if(capsulePath(ctx,len,w))ctx.fill();
+    }
+    // 빛의 막이 위아래로 갈라지며 바깥으로 녹아든다.
+    for(let dir=-1;dir<=1;dir+=2){
+      const cg=ctx.createLinearGradient(0,dir*split,0,dir*halfW);
+      cg.addColorStop(0,cutEdge(q,(.42+.42*flash)*fade));
+      cg.addColorStop(.28,ink((.52+.22*flash)*fade));
+      cg.addColorStop(.72,ink(.18*fade));
+      cg.addColorStop(1,ink(0));
+      ctx.beginPath();
+      ctx.moveTo(0,0);
+      ctx.bezierCurveTo(len*.2,dir*halfW*1.12,len*.8,dir*halfW*1.12,len,0);
+      ctx.bezierCurveTo(len*.78,dir*split*1.28,len*.22,dir*split*1.28,0,0);
+      ctx.closePath();
+      ctx.fillStyle=cg;
+      ctx.fill();
+    }
+    const riftFade=clamp(1-p/.65);
+    if(riftFade>0){
+      iaidoNeedle(ctx,len*.02,len*.98,Math.max(1.5,split*.62),`rgba(7,12,24,${(.78*riftFade).toFixed(3)})`);
+    }
+    ctx.lineCap='round';
     for(let dir=-1;dir<=1;dir+=2){
       ctx.beginPath();
       ctx.moveTo(0,0);
-      ctx.lineTo(len*.19,dir*edge);
-      ctx.lineTo(len*.7,dir*edge*.72);
-      ctx.lineTo(len,0);
-      ctx.lineTo(len*.74,dir*edge*.25);
-      ctx.lineTo(len*.19,dir*edge*.42);
-      ctx.closePath();
-      ctx.fillStyle=ink(.78*fade);
-      ctx.fill();
+      ctx.bezierCurveTo(len*.22,dir*split*1.28,len*.78,dir*split*1.28,len,0);
+      ctx.strokeStyle=ink(.78*fade);ctx.lineWidth=Math.max(2,7*fade);ctx.stroke();
+      ctx.strokeStyle=cutEdge(q,(.72+.28*flash)*fade);ctx.lineWidth=Math.max(1.2,2.8*(.5+.5*flash)*fade);ctx.stroke();
     }
-    ctx.lineCap='butt';
-    line(ctx,0,0,len,0,ink(.88*fade),Math.max(5,w*.19*fade));
-    line(ctx,0,0,len,0,cutEdge(q,(.36+.6*flash)*fade),4+5*flash);
-    if(!reduced)for(let i=1;i<=5;i++){
-      const x=len*i/6,y=(i%2?1:-1)*w*(.23+.18*p);
-      const size=5+5*flash;
-      ctx.fillStyle=q.skinCut?`rgba(${q.skinCut.shard},${.8*fade})`:ink(.8*fade);
-      ctx.fillRect(x,y,size*1.6,size);
+    const starGrow=reduced?1:.78+.26*ease;
+    const starRx=Math.min(len*.46,Math.max(len*.36,w*2.4))*starGrow;
+    const starRy=Math.max(w*.54,34)*starGrow*(1-.18*p);
+    iaidoConcaveStar(ctx,len*.5,0,starRx,starRy,q,fade,flash);
+    if(flash>0){
+      iaidoNeedle(ctx,0,len,2.2+4.2*flash,cutEdge(q,.95*flash));
+      iaidoStar(ctx,0,0,(14+w*.12)*flash,(9+w*.08)*flash,cutEdge(q,.85*flash));
+      iaidoStar(ctx,len,0,(13+w*.11)*flash,(9+w*.08)*flash,cutEdge(q,.85*flash));
+    }
+    if(!reduced){
+      const shardRgb=q.skinCut?.shard;
+      for(let i=0;i<IAIDO_SPARKS.length;i++){
+        const [rx,dir,sz,spd]=IAIDO_SPARKS[i];
+        const x=len*rx+Math.min(28,len*.055)*ease*spd;
+        const y=dir*(split+halfW*.58*ease*spd);
+        const a=(.88*fade)*(1-.25*p);
+        const s=(4+4.5*flash)*sz;
+        const col=shardRgb?`rgba(${shardRgb},${a})`:ink(a);
+        line(ctx,x-s*3.2,y,x+s*.5,y,ink(.42*a),Math.max(1,s*.28));
+        ctx.fillStyle=col;
+        ctx.beginPath();
+        ctx.moveTo(x+s*2.1,y);ctx.lineTo(x,y+s*.52);ctx.lineTo(x-s*1.5,y);ctx.lineTo(x,y-s*.52);
+        ctx.closePath();ctx.fill();
+        ctx.fillStyle=cutEdge(q,.7*a);
+        ctx.beginPath();
+        ctx.moveTo(x+s*1.2,y);ctx.lineTo(x,y+s*.24);ctx.lineTo(x-s*.7,y);ctx.lineTo(x,y-s*.24);
+        ctx.closePath();ctx.fill();
+      }
     }
   }
 
@@ -582,25 +726,31 @@
 
   function iaidoCircleBurst(q){
     const ctx=q.ctx,t=q.t,r=q.r,ink=q.ink,reduced=q.reduced;
-      const p=t.progress,fade=Math.pow(1-p,1.35),flash=Math.max(0,1-p*3.8);
+      const p=t.progress,ease=1-Math.pow(1-p,3),fade=Math.pow(1-p,1.3),flash=Math.max(0,1-p*4.2);
       if(flash>0){
         const fg=ctx.createRadialGradient(0,0,0,0,0,r);
-        fg.addColorStop(0,cutEdge(q,.45*flash));
-        fg.addColorStop(.7,ink(.32*flash));
+        fg.addColorStop(0,cutEdge(q,.48*flash));
+        fg.addColorStop(.7,ink(.34*flash));
         fg.addColorStop(1,ink(0));
         ctx.fillStyle=fg;ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.fill();
       }
-      const split=(reduced?.06:.18)*r*p;
-      arc(ctx,r+split,0,TAU,ink(.55*fade),Math.max(2,14*fade));
-      arc(ctx,Math.max(0,r-split),0,TAU,ink(.45*fade),Math.max(2,10*fade));
-      arc(ctx,r,0,TAU,cutEdge(q,.92*fade),Math.max(2,5*(.35+.65*flash)));
+      const split=(reduced?.06:.18)*r*ease;
+      const riftFade=clamp(1-p/.6);
+      if(riftFade>0)arc(ctx,r,0,TAU,`rgba(7,12,24,${(.7*riftFade).toFixed(3)})`,Math.max(2,split*.85));
+      arc(ctx,r+split,0,TAU,ink(.62*fade),Math.max(2,14*fade));
+      arc(ctx,r+split,0,TAU,cutEdge(q,.72*fade),Math.max(1.2,2.8*fade));
+      arc(ctx,Math.max(0,r-split),0,TAU,ink(.5*fade),Math.max(2,10*fade));
+      arc(ctx,Math.max(0,r-split),0,TAU,cutEdge(q,.65*fade),Math.max(1.2,2.4*fade));
+      if(flash>0)arc(ctx,r,0,TAU,cutEdge(q,.95*flash),Math.max(2,6*flash));
       return;
   }
 
   function sawCircle(q){
     const ctx=q.ctx,t=q.t,r=q.r,ink=q.ink,reduced=q.reduced,paintFx=q.paintFx;
       ctx.rotate(reduced?0:t.active/85);
-      if(!paintFx?.(ctx,'playerSaw',0,0,r*64/27,t.active,{reduced})){
+      // 01-saw-throw.png(64x64)의 축 구멍·허브 중심이 (32.5, 32.5)라 0.5px 보정해 회전축을 맞춘다.
+      const size=r*64/27,off=-size*0.5/64;
+      if(!paintFx?.(ctx,'playerSaw',off,off,size,t.active,{reduced})){
       ctx.beginPath();for(let i=0;i<32;i++){
         const a=i*TAU/32,rr=r*(i%2?.72:.96),x=Math.cos(a)*rr,y=Math.sin(a)*rr;
         if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
@@ -726,7 +876,6 @@
     const ctx=q.ctx,z=q.z,r=q.r,paintFx=q.paintFx;
     const count=Math.max(0,Math.min(16,Math.round(z.charges||0)));
     const age=q.time||0;
-    arc(ctx,r,0,TAU,'rgba(185,225,255,.28)',2);
     for(let i=0;i<count;i++){
       const a=i*TAU/count+(q.reduced?0:age/1300),x=Math.cos(a)*r*.9,y=Math.sin(a)*r*.9;
       if(!paintFx?.(ctx,'art421',x,y,38,age,{angle:a+Math.PI/2,reduced:q.reduced})){
@@ -840,8 +989,12 @@
 
   function clockSawCircle(q){
     const ctx=q.ctx,t=q.t,r=q.r,ink=q.ink,reduced=q.reduced,paintFx=q.paintFx;
-      const spin=reduced?0:t.active/90;
-      if(paintFx?.(ctx,'clockSaw',0,0,r*2.14,0,{angle:spin})){return;}
+      const spin=reduced?0:t.active/90,size=r*2.14;
+      ctx.save();ctx.rotate(spin);
+      // 80-clock-saw.png(64x64)의 회전 중심이 (32.0, 32.5)라 y를 0.5px 보정한다.
+      const painted=paintFx?.(ctx,'clockSaw',0,-size*0.5/64,size,0);
+      ctx.restore();
+      if(painted){return;}
       ctx.save();ctx.rotate(spin);
       ctx.beginPath();
       for(let i=0;i<24;i++){
@@ -1137,13 +1290,14 @@
           g.addColorStop(0,ink(0));
           g.addColorStop(.5,ink(.06+.32*Math.pow(c,1.35)));
           g.addColorStop(1,ink(0));
-          ctx.fillStyle=g;ctx.fillRect(0,-w/2,len,w);
+          ctx.fillStyle=g;if(capsulePath(ctx,len,w))ctx.fill();
           const coreG=ctx.createLinearGradient(0,-w*.22,0,w*.22);
           coreG.addColorStop(0,cutEdge(q,0));
           coreG.addColorStop(.5,cutEdge(q,.12+.42*c2));
           coreG.addColorStop(1,cutEdge(q,0));
-          ctx.fillStyle=coreG;ctx.fillRect(0,-w*.22,len,w*.44);
+          ctx.fillStyle=coreG;if(capsulePath(ctx,len,w*.44))ctx.fill();
           const reach=len*c;
+          ctx.lineCap='round';
           line(ctx,0,0,reach,0,ink(.25+.55*c),6+10*c);
           line(ctx,0,0,reach,0,cutEdge(q,.5+.5*c),1.5+2.8*c);
           if(!reduced&&c>.05){
@@ -1275,8 +1429,12 @@
   }
 
   function sawEra(q){
-    return q.paintFx?.(q.ctx,'playerSaw',0,0,q.r*64/27,0,
-      {angle:q.reduced?0:q.t.active/70});
+    const ctx=q.ctx,size=q.r*64/27,off=-size*0.5/64;
+    ctx.save();
+    ctx.rotate(q.reduced?0:q.t.active/70);
+    const drawn=q.paintFx?.(ctx,'playerSaw',off,off,size,0,{reduced:q.reduced});
+    ctx.restore();
+    return drawn;
   }
 
   function bladeWorksEra(q){
@@ -1393,7 +1551,7 @@
   function windBladeRaw(q){
     const {ctx,z,reduced,t}=q;
     if(q.warning||z.left<=0)return true;
-    const width=z.width||50;
+    const width=z.width||100;
     const distance=z.moveLeft==null?(z.length||0)*(reduced?1:clamp(.25+t.active/160)):0;
     const wake=Math.min(width*.46,Math.max(0,t.active)*.9);
     isolated(ctx,pixels=>{
@@ -1792,6 +1950,14 @@
     accelOverload:'art658',twinCross:'art660',twinCrossBlast:'art661',
     turretDrop:'art662',boomerangSplit:'art666',parryDash:'art669',highwayDash:'art670',
     blinkPinball:'art671',ghostRampage:'art672',exhaustPandemic:'art675',veilReflect:'art676',
+    stormTrail:'stormTrailZone',synAnomalyGlitch:'glitchAnomalyPulse',elementalistVine:'elementalistVineZone',
+  };
+  const RING_BURST_TAGS={
+    crimsonWave:'bloodFuelAura',crimsonLord:'bloodFuelAura',bloodBoil:'bloodFuelAura',crimsonBlades:'bloodFuelAura',
+    radiantNova:'healPulseNova',immortalDawn:'healPulseNova',healRadiantEnd:'healPulseNova',cleansePulse:'healPulseNova',healRadiantBlade:'healPulseNova',
+    ghostHaunt:'ghostSpiritWave',ghostOrb:'ghostSpiritWave',ghostSpectral:'ghostSpiritWave',
+    veilDischarge:'bladeVeilAura',veilShatter:'bladeVeilAura',veilRazorAura:'bladeVeilAura',veilOrbit:'bladeVeilAura',veilRetaliate:'bladeVeilAura',
+    decoyBlink:'decoyVortexPulse',golemSlam:'decoyVortexPulse',decoyVortex:'decoyVortexPulse',
   };
   // Radius in a 96px cell at the visible edge (at impact for one-shot art).
   // A zero means the sheet is contact/marker art with no area to mark.
@@ -1802,8 +1968,11 @@
     art508:44,art516:43,art644:42,art645:44,art646:44,art647:0,
     art651:0,art652:0,art653:45,art654:0,art658:43,art660:45,art661:45,
     art662:44,art666:43,art669:0,art670:44,art672:43,art675:0,art676:0,
+    stormTrailZone:44,bloodFuelAura:44,healPulseNova:44,ghostSpiritWave:44,
+    bladeVeilAura:44,needleSplinterBurst:44,glitchAnomalyPulse:44,
+    elementalistVineZone:44,decoyVortexPulse:44,
   };
-  const LINE_SHEETS={lightThread:'art458',lightningLink:'art463',eraOfIaido:'art504',dashFlame:'art659'};
+  const LINE_SHEETS={lightThread:'art458',lightningLink:'art463',eraOfIaido:'art504',eraOfCross:'art505',dashFlame:'art659'};
   const TICK_SHEETS={allyStake:'art466',shadowSoul:'art482',eraOfTurret:'art501'};
   function paintZoneSheet(q){
     const {ctx,z,t,reduced,paintFx}=q;
@@ -1820,7 +1989,9 @@
       ctx.restore();
       return drawn;
     }
-    const key=z.tag==='jokerBlast'?'art495':(z.look==='iaido'&&z.tag==='iaidoBlink'?'art667':CIRCLE_SHEETS[z.look]);
+    const burstKey=z.look==='ringBurst'
+      ?(z.tag==='splinter'?(z.skill==='needleRain'?'needleSplinterBurst':null):RING_BURST_TAGS[z.tag]):null;
+    const key=z.tag==='jokerBlast'?'art495':(z.look==='iaido'&&z.tag==='iaidoBlink'?'art667':(burstKey||CIRCLE_SHEETS[z.look]));
     if(!key||z.kind!=='circle')return false;
     const age=z.look==='lightspeedSlash'&&z.every>0?t.active%z.every:t.active;
     const left=key==='art460'&&z.every>0?Math.min(z.left,z.every-age):z.left;
@@ -2099,7 +2270,8 @@
   def('eraOfBoomerang',reuse({circle:boomerangEra,ownsBoundary:true}));
   def('eraOfSaw',reuse({areaArt:sawEra}));
   def('unlimitedBladeWorks',reuse({circle:bladeWorksEra}));
-  def('eyeOfTyphoon cycloneTail',reuse({areaArt:tempestEra}));
+  def('eyeOfTyphoon',reuse({areaArt:tempestEra}));
+  def('cycloneTail',reuse({hideWarn:true,areaArt:tempestEra}));
   def('windPath',reuse({cone:windFanCone}));
   def('emergencyBrake',reuse({boom:{key:'bombExplosion',filter:'hue-rotate(190deg) saturate(.55) brightness(1.35)'}}));
   def('overflowingCup',{tint:VIOLET,draw:circleOnly(instantDisc)});
@@ -2125,6 +2297,7 @@
   def('tipBindContact',{draw:circleOnly(q=>q.paintFx?.(q.ctx,'art517',0,0,q.r*2,q.t.active,{left:q.z.left,reduced:q.reduced}))});
   def('titanSteps',{tint:GOLD,draw:circleOnly(instantDisc)});
   def('wallPrisonBurst',{tint:FROST,draw:burstSheet('wallPrisonBlast')});
+  def('seismicBurst',{tint:ORANGE,draw:burstSheet('art386',instantDisc,48)});
   def('bladePassageCross',{tint:FROST,draw:burstSheet('bladePassageCross')});
   def('bossInterceptContact',{tint:FROST,draw:burstSheet('bossInterceptContact')});
   def('kingOfBrinkSave',{tint:GOLD,draw:burstSheet('kingOfBrinkSave')});
@@ -2236,7 +2409,7 @@
   def('rewindSlash',reuse({line:function(q,f){slashArcLine(q,f,true);}}));
   def('thrust',reuse({hideWarn:true,line:function(q,f){thrustLine(q,f,false);}}));
   def('piercingExecute',reuse({hideWarn:true,line:function(q,f){thrustLine(q,f,true);}}));
-  def('sabreThrow',reuse({line:sabreThrowLine}));
+  def('sabreThrow',reuse({hideWarn:true,line:sabreThrowLine}));
 
   def('crescent',{warn:'hidden',draw:kinds(null,crescentCone,null)});
   const iaidoLineShape=isolatedShape(iaidoLine);
@@ -2246,7 +2419,7 @@
       const drawn=key&&alignedSheet(q,key,f.len,f.w,sheath?90:88,sheath?14:27,true);
       if(!drawn)return iaidoLineShape(q,f);
       q.ctx.fillStyle=q.ink(.14*(1-q.t.progress));
-      q.ctx.fillRect(0,-f.w/2,f.len,f.w);
+      if(capsulePath(q.ctx,f.len,f.w))q.ctx.fill();
     },null,isolatedShape(function(q){
       if(q.z.kind==='circle'&&q.r)iaidoCircleBurst(q);else ringBurstDraw(q);
     }))});
@@ -2255,7 +2428,8 @@
     const pulse=q.reduced ? .55 : .55+.2*Math.sin(t.beat*TAU);
     const fade=clamp(z.left/600)*pulse,settle=.35+.65*clamp(t.active/250);
     const a=fade*settle,w=f.w;
-    ctx.fillStyle=ink(.1*a);ctx.fillRect(0,-w*.12,f.len,w*.24);
+    ctx.fillStyle=ink(.1*a);if(capsulePath(ctx,f.len,w*.24))ctx.fill();
+    ctx.lineCap='round';
     line(ctx,0,0,f.len,0,ink(.7*a),3);
     line(ctx,0,0,f.len,0,cutEdge(q,.6*a),1.5);
   }

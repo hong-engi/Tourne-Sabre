@@ -82,6 +82,12 @@ class EnemyArena {
     this.fieldEventStage = 0;
     this.fieldEventOrder = [];
     this.fieldRushCount = 0;
+    this.miracleSealsGiven = 0;
+    this.ringWaveChallenge = null;
+    this._ringWaveSeq = 0;
+    this.blitzElite = null;
+    this.blitzBoss = null;
+    this.bossEncore = null;
     this.onGimmickBreak = options.onGimmickBreak;
     // Live PvE runs choose a difficulty; PvP, Lab and simulation arenas use the fixed baseline.
     this.pveRules = this.mode === 'pve' && options.difficulty != null ? PVE_DIFFICULTIES[normalizeDifficulty(options.difficulty)] : BASE_RULES;
@@ -166,8 +172,8 @@ class EnemyArena {
       this.nextSpawn = now;this.startedAt=null;this.threatLevel=1;this.seededMilestones=false;
       this.tutorialIntroSpawned=false;this.nextTutorialFireTargets=0;
       this.pveThreatOffset=0;this.pveBossMilestone=null;this.pveBossRestUntil=null;
-      this.pveBossOrder=[];this.fieldEvent=null;this.fieldEventStage=0;this.fieldEventOrder=[];this.fieldRushCount=0;this.metaXpRemainders.clear();
-      this.nextPvpEliteAt=0;this.nextPvpBossAt=0;this.nextCaptureOrbAt=0;this.eliteOrder=null;this.elitePacks=null;this.attackState.clear();this.physics.clear();
+      this.pveBossOrder=[];this.fieldEvent=null;this.fieldEventStage=0;this.fieldEventOrder=[];this.fieldRushCount=0;this.miracleSealsGiven=0;this.ringWaveChallenge=null;this._ringWaveSeq=0;this.blitzElite=null;this.blitzBoss=null;this.bossEncore=null;this.metaXpRemainders.clear();
+      this.nextPvpEliteAt=0;this.nextPvpBossAt=0;this.nextCaptureOrbAt=0;this.eliteOrder=null;this.elitePacks=null;this.bossEliteSkip=0;this.attackState.clear();this.physics.clear();
       return [];
     }
     this.lastPlayers=living;
@@ -205,6 +211,11 @@ class EnemyArena {
         }
       }
       if(this.bossDelay)this.bossDelay.at+=dt*1000;if(this.ringWave)this.ringWave.at+=dt*1000;if(this.nextRingWave!=null)this.nextRingWave+=dt*1000;this.nextSpawn+=dt*1000;if(this.startedAt!==null)this.startedAt+=dt*1000;
+      if (this.ringWaveChallenge) this.ringWaveChallenge.endsAt+=shift;
+      if (this.blitzElite) {this.blitzElite.endsAt+=shift;this.blitzElite.startedAt+=shift;}
+      if (this.blitzBoss) {this.blitzBoss.endsAt+=shift;this.blitzBoss.startedAt+=shift;}
+      if (this.bossEncore) this.bossEncore.until+=shift;
+      if (Array.isArray(this.variantCores)) for (const c of this.variantCores) if (c&&c.until) c.until+=shift;
       if (this.pveBossRestUntil>now-shift) this.pveBossRestUntil+=shift;
       const damage=this.dps?[]:this.resolveContacts(living,now);
       this.recordPoses(now);
@@ -228,7 +239,11 @@ class EnemyArena {
     this.threatLevel = level;
     const tutorial=this.tutorialActive();
     const bossResting=now<this.pveBossRestUntil;
-    if (this.mode === 'pve'&&!this.lobby&&!limitTutorialWaves&&!bossResting) {
+    if (this.mode === 'pve'&&!this.lobby&&this.bossEncore) {
+      const ep=players[0];
+      if (ep) this.stepBossEncore(ep,now,dt);
+    }
+    if (this.mode === 'pve'&&!this.lobby&&!limitTutorialWaves&&!bossResting&&!this.bossEncore) {
       if (!this.seededMilestones) {
         this.seededMilestones = true;
         for (let m = 1; m < level; m++) if (this.pveEncounter(m)) this.encounters.add(m);
@@ -251,10 +266,11 @@ class EnemyArena {
           if (tutorial) continue;
           const player = players[Math.floor(this.random()*players.length)];
           let pack=this.elitePack(m);
-          // 계약 '포위 증원': 정예 무리를 3마리까지 채운다.
-          const want=contracts.anyContract(players,'swarmSurge')?contracts.CONTRACT_FX.swarmSurge.eliteCount:0;
-          if (pack.length&&pack.length<want) {pack=pack.slice();for (let i=0;pack.length<want;i++) pack.push(pack[i]);}
+          // 계약 '포위 증원': 정예 무리에 정예 1마리를 더 붙인다.
+          const extra=contracts.anyContract(players,'swarmSurge')?(contracts.CONTRACT_FX.swarmSurge.eliteBonus||0):0;
+          if (pack.length&&extra>0) {pack=pack.slice();for (let i=0;i<extra;i++) pack.push(pack[i%pack.length]);}
           for (const type of pack) this.spawn(player,type,now,this.aroundPlayer(player,460),m);
+          if (pack.length) this.blitzElite={endsAt:now+18000,startedAt:now,active:true};
         }
       }
       if (this.bossDelay&&now>=this.bossDelay.at&&!this.bossFightActive()) {
@@ -262,6 +278,7 @@ class EnemyArena {
         const player = players[Math.floor(this.random()*players.length)];
         const foe=this.spawn(player,encounter.type,now,this.aroundPlayer(player,520),m);
         this.bossRing=this.makeBossRing(player,foe,now);
+        this.blitzBoss={endsAt:now+30000,startedAt:now,active:true};
         if (!foe.miniboss) this.onBossStart?.(player._id,foe.type);
       }
       // 보스 소환권: the summoned boss waits until no other boss is up.
@@ -292,8 +309,8 @@ class EnemyArena {
     }
     const plan=spawnPlan(level,players.length,this.mode);
     const bossUp=this.bossFightActive();
-    if (!bossResting&&!this.lobby) this.stepFieldEvent(players,level,elapsed-this.pveThreatOffset,now,dt,bossUp);
-    if (this.mode==='pve'&&!this.lobby&&!bossResting&&!limitTutorialWaves&&this.fieldEvent?.kind!=='rush') this.stepRingWave(players,level,now,bossUp);
+    if (!bossResting&&!this.lobby&&!this.bossEncore) this.stepFieldEvent(players,level,elapsed-this.pveThreatOffset,now,dt,bossUp);
+    if (this.mode==='pve'&&!this.lobby&&!bossResting&&!this.bossEncore&&!limitTutorialWaves&&this.fieldEvent?.kind!=='rush') this.stepRingWave(players,level,now,bossUp);
     const firstTutorialFight=tutorialPhase==='basic'&&!this.tutorialIntroSpawned;
     if(firstTutorialFight||(tutorialPhase==='thrust'&&!this.enemies.some(e=>e.hp>0))){
       const distance=firstTutorialFight?240:130;
@@ -318,6 +335,7 @@ class EnemyArena {
       }
       this.nextTutorialFireTargets=now+3000;
     }
+    if (!bossUp) this.bossEliteSkip=0;
     const regular=this.spawnWeightCount()+(this.ringWave?.spots.length||0);
     if (!bossResting&&now>=this.nextSpawn&&this.fieldEvent?.kind!=='rush') {
       const player = players[Math.floor(this.random() * players.length)];
@@ -329,8 +347,16 @@ class EnemyArena {
       }
       const spawnCadence = spawnPlan(spawnLevel,players.length,this.mode);
       const cap = this.lobby?LOBBY_MAX_ENEMIES:tutorialPhase==='pickup'?2:this.batch19Cap(bossUp ? Math.ceil(spawnCadence.cap * .45) : spawnCadence.cap,players);
-      if (!holdTutorialWaves&&(this.lobby?this.enemies.filter(e=>!e.part&&!e.twinB).length:regular) < cap) {
-        if (this.lobby) {
+      const bossStage5=this.mode==='pve'&&bossUp&&!this.lobby&&!tutorial&&spawnLevel>=4&&(spawnLevel-4)%5===4;
+      if (bossStage5&&this.bossEliteSkip>0) {
+        this.bossEliteSkip--;
+      } else if (!holdTutorialWaves&&(this.lobby?this.enemies.filter(e=>!e.part&&!e.twinB).length:regular) < cap) {
+        if (bossStage5&&this.random()<1/3) {
+          const theme=bestiary.THEME_ELITES[this.pveBossAt(spawnLevel)]||[];
+          const eliteType=theme.length?theme[Math.floor(this.random()*theme.length)]:this.eliteFor(spawnLevel);
+          this.spawn(player,eliteType,now,undefined,spawnLevel);
+          this.bossEliteSkip=2;
+        } else if (this.lobby) {
           const lobbyCount=()=>this.enemies.filter(e=>!e.part&&!e.twinB).length;
           const pack=Math.min(cap-lobbyCount(),spawnCadence.pack);
           for (let i=0;i<pack;i++) {
@@ -694,7 +720,7 @@ class EnemyArena {
           const box=playerHurtbox(target.x,target.y,target.r||25),eb=enemyHurtbox(e.x,e.y,e.r,e.type);
           if(firstEllipseHit(saintDash.x,saintDash.y,e.x,e.y,box.x,box.y,box.rx+eb.rx,box.ry+eb.ry)===null)continue;
           e.saintDashHits.add(id);
-          damage.push({id,amount:this.outgoing(e,tuning.dashDamage*(e.power||1),now),source:'swordsaint:dash',
+          damage.push({id,amount:this.outgoing(e,tuning.dashDamage*(e.power||1),now),source:'swordsaint:dash',sourceId:e.id,
             knockback:{src:`${e.id}:dash`,dvx:e.aimX*tuning.dashKnockback,dvy:e.aimY*tuning.dashKnockback}});
           this.markRevenge(id,e.id,now,null,target);
         }

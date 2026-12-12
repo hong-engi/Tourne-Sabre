@@ -143,13 +143,16 @@ const methods={
       if (own.zigzagRun) {
         const v=V.zigzagRun,deg=sampleTurn(m.zig,p,now,v.stepMs,v.minMove);
         if (deg!==null&&deg>=v.minDeg) {
+          const cap=this.stackCap(v.maxStacks,mod),gain=Math.max(1,this.stackStep(sk,'zigzagRun',1,mod));
           sk.zigzagBuffs=(sk.zigzagBuffs||[]).filter(b=>b.until>now);
-          if (sk.zigzagBuffs.length>=v.maxStacks) {
-            const expired=sk.zigzagBuffs.shift();
-            sk.buffs=sk.buffs.filter(b=>b!==expired);
+          for (let g=0;g<gain;g++) {
+            if (sk.zigzagBuffs.length>=cap) {
+              const expired=sk.zigzagBuffs.shift();
+              sk.buffs=sk.buffs.filter(b=>b!==expired);
+            }
+            const buff={dmg:v.damage,steal:0,until:now+v.durationMs};
+            sk.buffs.push(buff);sk.zigzagBuffs.push(buff);
           }
-          const buff={dmg:v.damage,steal:0,until:now+v.durationMs};
-          sk.buffs.push(buff);sk.zigzagBuffs.push(buff);
         }
       }
       if (own.driftSpark) {

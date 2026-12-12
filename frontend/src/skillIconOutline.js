@@ -60,6 +60,7 @@ export function prepareIcon(src,size){
   const pending=new Promise(resolve=>{
     const image=new Image();
     image.onload=()=>{
+      if(image.naturalWidth>=80||image.naturalHeight>=80){resolve(src);return;}
       const canvas=document.createElement('canvas');
       canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;
       const ctx=canvas.getContext('2d');

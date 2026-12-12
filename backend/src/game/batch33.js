@@ -133,12 +133,12 @@ const methods={
   // 온도차: a burning enemy that gets slowed (or the other way round) bursts in a shock.
   batch33Thermal(e,by,now){
     const owner=by&&this.playerInfo.get(by);
-    if (!owner||!(e.hp>0)||!(e.burnUntil>now)||!(e.skSlowUntil>now)||now<(e.thermalCd||0)) return;
+    if (!owner||!(e.hp>0)||!(e.burnUntil>now)||!(e.skSlowUntil>now||(e.overheated&&e.burnUntil>now))||now<(e.thermalCd||0)) return;
     const mod=modifiers(owner.augments);
     if (!mod.own.thermalShock) return;
     const v=V.thermalShock;
     e.thermalCd=now+v.cooldownMs;
-    this.boom(by,'thermalShock',{x:e.x,y:e.y},v.radius,v.power,now,{look:'thermalShock',tag:'thermal'});
+    this.boom(by,'thermalShock',{x:e.x,y:e.y},v.radius,v.power,now,{look:'thermalShock',tag:'thermal',fire:true});
   },
   // 벼랑의 왕: survives a lethal hit at low health with 1 HP and a moment of invulnerability.
   batch33Brink(p,id,sk,h,now){

@@ -133,4 +133,31 @@ router.delete('/synergies/:id',(req,res)=>{
   if (process.env.NODE_ENV==='production') return res.status(403).json({error:'Synergies are read-only in production'});
   try {res.json(deleteCustomSynergy(req.params.id));} catch (err) {res.status(400).json({error:err.message});}
 });
+router.post('/meta-node-pos',(req,res)=>{
+  if (process.env.NODE_ENV==='production') return res.status(403).json({error:'Meta node positions are read-only in production'});
+  try {
+    const fs=require('fs'),path=require('path');
+    const positions=req.body&&req.body.positions;
+    if (!positions||typeof positions!=='object') return res.status(400).json({error:'positions object required'});
+    const target=path.resolve(__dirname,'../../../frontend/src/MetaTreeModal.js');
+    const src=fs.readFileSync(target,'utf8');
+    const startMarker='const NODE_POS = {';
+    const endMarker='\n};\n\nconst KEYSTONE_LABELS';
+    const sIdx=src.indexOf(startMarker),eIdx=src.indexOf(endMarker);
+    if (sIdx<0||eIdx<0) return res.status(500).json({error:'NODE_POS block not found'});
+    const lines=['const NODE_POS = {'];
+    for (const [k,v] of Object.entries(positions)) {
+      if (!/^[a-zA-Z0-9_]+$/.test(k)||!Array.isArray(v)||v.length!==2) continue;
+      const x=Math.round(Number(v[0])),y=Math.round(Number(v[1]));
+      if (!Number.isFinite(x)||!Number.isFinite(y)) continue;
+      lines.push(`  ${k}: [${x}, ${y}],`);
+    }
+    lines.push('};');
+    const next=src.slice(0,sIdx)+lines.join('\n')+src.slice(eIdx+3);
+    fs.writeFileSync(target,next,'utf8');
+    res.json({ok:true,count:lines.length-2});
+  } catch (err) {
+    res.status(500).json({error:err.message});
+  }
+});
 module.exports=router;

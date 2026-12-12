@@ -238,28 +238,30 @@ function drawPixelEmber(ctx, x, y, progress, seed, size) {
   ctx.fillRect(Math.round((x + sway) / size) * size, Math.round((y - step * 10 * size) / size) * size, size, size);
 }
 
-// 플레이어 화상: 얼굴·가슴 중앙은 비우고 망토 끝·어깨 외곽에 비대칭 작은 불꽃을 밀착시킨다.
-const PLAYER_BURN_SLOTS = [
-  {x: -.62, y: .84, ratio: .46, phase: 0, offset: 0, flip: false},
-  {x: .72, y: .12, ratio: .40, phase: .31, offset: 2, flip: true},
-  {x: .58, y: .92, ratio: .42, phase: .62, offset: 1, flip: true},
-  {x: -.68, y: -.14, ratio: .36, phase: .83, offset: 3, flip: false},
-];
-
+// 플레이어 화상: 얼굴(투구 중앙)만 비우고 가슴·망토·어깨 범위 안에서 불꽃이 꺼질 때마다 무작위 위치·크기로 다시 붙는다.
 export function drawBodyFlames(ctx, radius, time, reduced) {
+  const count = reduced ? 2 : 4;
+  const period = 1650;
   ctx.save();
-  const slots = reduced ? PLAYER_BURN_SLOTS.slice(0, 2) : PLAYER_BURN_SLOTS;
-  for (let i = 0; i < slots.length; i++) {
-    const s = slots[i];
-    const cycleT = reduced ? .35 : (time / 1350 + s.phase) % 1;
-    if (!reduced && cycleT > .82) continue;
-    const edgeScale = !reduced && (cycleT < .1 || cycleT > .72) ? .72 : 1;
-    const {frames, pixelSize} = resolveFlameSpec(radius, s.ratio * edgeScale, 1);
-    const x = s.x * radius, y = s.y * radius;
-    drawPixelFlame(ctx, x, y, frames[flameFrame(time, s.offset, reduced)], pixelSize, s.flip);
+  for (let i = 0; i < count; i++) {
+    const clock = reduced ? .35 : time / period + i / count;
+    const cycle = Math.floor(clock), cycleT = clock - cycle;
+    if (!reduced && cycleT >= .78) continue;
+    const rand = offset => {
+      const value = Math.sin((i + 1) * 19.19 + cycle * 12.9898 + offset * 78.233) * 43758.5453;
+      return value - Math.floor(value);
+    };
+    const x = radius * (-.72 + rand(1) * 1.44);
+    // 투구·얼굴(상단 중앙)만 피하고 가슴 중앙·어깨·망토 끝까지 허용
+    const minY = Math.abs(x) < radius * .42 ? .05 : -.22;
+    const y = radius * (minY + rand(2) * (.96 - minY));
+    const ratio = .3 + rand(3) * .38;
+    const edgeScale = !reduced && (cycleT < .1 || cycleT > .68) ? .65 : 1;
+    const {frames, pixelSize} = resolveFlameSpec(radius, ratio * edgeScale, 1);
+    drawPixelFlame(ctx, x, y, frames[flameFrame(time, i, reduced)], pixelSize, rand(4) < .5);
     const emberSize = Math.max(1, pixelSize);
-    const age = reduced ? .35 : (time / 780 + s.phase) % 1;
-    drawPixelEmber(ctx, x + (s.x < 0 ? -1 : 1) * emberSize * 1.5, y - frames[0].height * pixelSize * .75, age, i * 1.7, emberSize);
+    const age = reduced ? .35 : (time / 780 + rand(5)) % 1;
+    drawPixelEmber(ctx, x + (rand(6) - .5) * emberSize * 4, y - frames[0].height * pixelSize * .75, age, i * 1.7 + cycle, emberSize);
   }
   ctx.restore();
 }

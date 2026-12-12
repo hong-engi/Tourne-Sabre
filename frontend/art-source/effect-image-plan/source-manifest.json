@@ -58609,7 +58609,7 @@
     ]
   },
   "1107-slam-icon": {
-    "sha256": "59389c438627e40e6332940aa35fe90c6afcde8b32933ff4717887883441b72a",
+    "sha256": "9172a0e1719b0092a8bfe4970a423ddfac76c2c65bf82e0848267a0fafa46c6d",
     "source_size": [
       2048,
       2048
@@ -58628,20 +58628,20 @@
     ],
     "source_cell_bounds": [
       [
-        136,
-        91,
-        1866,
-        1729
+        213,
+        128,
+        1835,
+        1664
       ]
     ],
     "original_name": "1107-slam-icon.png",
     "received": "2026-12-12"
   },
   "1109-needle-rain-icon": {
-    "sha256": "78e1a920962cfd619a38e8f3da825cba7f0e101cb39e28da573ea4b53bfaf39e",
+    "sha256": "10e0307e38839350b54eeb548c7a6f0724ebba0c74c897ec5f57b20488fe7e87",
     "source_size": [
-      2048,
-      2048
+      1254,
+      1254
     ],
     "source_grid": [
       1,
@@ -58651,19 +58651,19 @@
       [
         0,
         0,
-        2048,
-        2048
+        1254,
+        1254
       ]
     ],
     "source_cell_bounds": [
       [
-        105,
-        105,
-        1943,
-        1680
+        181,
+        157,
+        1088,
+        1131
       ]
     ],
-    "original_name": "1109-needle-rain-icon.png",
+    "original_name": "needleRain.png",
     "received": "2026-12-12"
   },
   "1110-iaido-icon": {
@@ -58725,10 +58725,10 @@
     "received": "2026-12-12"
   },
   "1112-parry-stance-icon": {
-    "sha256": "808d3315e62a83a29cced8676160a039d86535449510dc9a347acca6342807f7",
+    "sha256": "a594f97281d0a4a514874f05ea71f81f77879e6bb4d598105cbc2faf2247b8a6",
     "source_size": [
-      960,
-      960
+      2048,
+      2048
     ],
     "source_grid": [
       1,
@@ -58738,16 +58738,16 @@
       [
         0,
         0,
-        960,
-        960
+        2048,
+        2048
       ]
     ],
     "source_cell_bounds": [
       [
-        168,
-        72,
-        816,
-        696
+        256,
+        128,
+        1792,
+        1946
       ]
     ],
     "original_name": "1112-parry-stance-icon.png",
@@ -58870,7 +58870,7 @@
     "received": "2026-12-12"
   },
   "1100-reverse-icon": {
-    "sha256": "906711e540d1b238874e603d91db9e019f1cb05d8b4c98e6d4a41e2a6c9fae7b",
+    "sha256": "428111fe415ef00ab0a24d5915f7efb9940fbb58ff61b72c7abe7406a5b4a78f",
     "source_size": [
       2048,
       2048
@@ -58889,15 +58889,15 @@
     ],
     "source_cell_bounds": [
       [
-        287,
-        164,
-        1761,
-        1679
+        213,
+        256,
+        1835,
+        1664
       ]
     ]
   },
   "1101-giant-icon": {
-    "sha256": "d8b0a0701610f869ebd70d4b79eea10c3bdd67c929c473185c69422e7d6ddb8f",
+    "sha256": "1cd37af16b4af9c6794a8cc58d739473f8f9634d4f2269848f586ef46c28d393",
     "source_size": [
       2048,
       2048
@@ -58916,10 +58916,10 @@
     ],
     "source_cell_bounds": [
       [
-        287,
-        164,
-        1720,
-        1638
+        256,
+        128,
+        1749,
+        1621
       ]
     ]
   },
@@ -59082,6 +59082,3471 @@
         128,
         1707,
         1536
+      ]
+    ]
+  },
+  "1122-charger-side-walk": {
+    "sha256": "539a8e807a37d7b94530e72eb2559ad76e048a4a7a943b50bc44f41402c1c3b3",
+    "source_size": [
+      1248,
+      1088
+    ],
+    "source_grid": [
+      3,
+      2
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        416,
+        527
+      ],
+      [
+        416,
+        0,
+        832,
+        527
+      ],
+      [
+        832,
+        0,
+        1248,
+        527
+      ],
+      [
+        0,
+        527,
+        416,
+        1088
+      ],
+      [
+        416,
+        527,
+        832,
+        1088
+      ],
+      [
+        832,
+        527,
+        1248,
+        1088
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        24,
+        87,
+        392,
+        424
+      ],
+      [
+        24,
+        104,
+        392,
+        400
+      ],
+      [
+        32,
+        96,
+        392,
+        408
+      ],
+      [
+        24,
+        2,
+        392,
+        338
+      ],
+      [
+        24,
+        26,
+        392,
+        314
+      ],
+      [
+        24,
+        2,
+        376,
+        322
+      ]
+    ]
+  },
+  "1165-loot-weapon-smith": {
+    "sha256": "fec50d1f2d3232d75cc066ddbe2211a7cb5f1eae5af254493f9d9c73d3487d79",
+    "source_size": [
+      331,
+      794
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        331,
+        794
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        22,
+        29,
+        309,
+        654
+      ]
+    ]
+  },
+  "1166-loot-weapon-scrapper": {
+    "sha256": "7fbf7e75e03c01bba8cbf98c08ab4a0233efcfb9e0ae0aaf927a54f3a4ceb531",
+    "source_size": [
+      296,
+      887
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        296,
+        887
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        61,
+        38,
+        228,
+        700
+      ]
+    ]
+  },
+  "1167-loot-weapon-gate-marshal": {
+    "sha256": "f9c5c2623ee834fb24584c6de34f6ce50ae6389574b76276b7fc4f5b67c9a2af",
+    "source_size": [
+      320,
+      832
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        320,
+        832
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        8,
+        16,
+        312,
+        635
+      ]
+    ]
+  },
+  "1168-loot-weapon-plate-striker": {
+    "sha256": "be6345af57f0bb3f5caeeedae980f21137aec00119d69a18ac7d13c3c87f1230",
+    "source_size": [
+      331,
+      794
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        331,
+        794
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        7,
+        7,
+        324,
+        647
+      ]
+    ]
+  },
+  "1169-loot-weapon-warden": {
+    "sha256": "5b7a37b09623d01fb56e12239f24a6550c032258281bfde9f0519551581bf686",
+    "source_size": [
+      302,
+      871
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        302,
+        871
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        40,
+        20,
+        262,
+        861
+      ]
+    ]
+  },
+  "1170-loot-weapon-slag-warden": {
+    "sha256": "08da8523298f8a941c17bd184b070261cc0cae1292890347458646cf6ebeb14d",
+    "source_size": [
+      320,
+      832
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        320,
+        832
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        16,
+        32,
+        304,
+        644
+      ]
+    ]
+  },
+  "1171-loot-weapon-vent-keeper": {
+    "sha256": "cc5092c6f7ebd340b8b08ee1b7160834889d799ddbe7751d5ba60c13618cdacf",
+    "source_size": [
+      320,
+      832
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        320,
+        832
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        16,
+        24,
+        304,
+        688
+      ]
+    ]
+  },
+  "1172-loot-weapon-bogroot": {
+    "sha256": "9619c8807beeb63f3c5e1cfe684377c0bab6693ada6108e22709d03259b714c6",
+    "source_size": [
+      320,
+      832
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        320,
+        832
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        16,
+        4,
+        312,
+        684
+      ]
+    ]
+  },
+  "1173-loot-weapon-gale-hunter": {
+    "sha256": "d3bd7111463e496d81116d52c73c6eaaa9deb0bf9dbe8fee469385c63e20b67d",
+    "source_size": [
+      266,
+      987
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        266,
+        987
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        8,
+        25,
+        258,
+        758
+      ]
+    ]
+  },
+  "1174-loot-weapon-echo-drummer": {
+    "sha256": "cfed3259ed31fda3d4e4545f45ac85ee3c943c57f04c4f9d46bb370a71e06df1",
+    "source_size": [
+      277,
+      949
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        277,
+        949
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        50,
+        38,
+        227,
+        760
+      ]
+    ]
+  },
+  "1175-loot-weapon-mortar-hermit": {
+    "sha256": "898e89a3172c595be67d029e47aa30c769399ae7daff165be3d93c1dc18244d6",
+    "source_size": [
+      296,
+      887
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        296,
+        887
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        38,
+        38,
+        258,
+        739
+      ]
+    ]
+  },
+  "1123-stigma-b1-atk": {
+    "sha256": "144819af6d6e769490ca2a5207a508331ca53b3350f90723fb1241a686a365b1",
+    "source_size": [
+      1024,
+      1024
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        1024,
+        1024
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        160,
+        136,
+        864,
+        824
+      ]
+    ]
+  },
+  "1125-stigma-unlock-diff-easy": {
+    "sha256": "9d63a34033e5dc230bf0b82fc51a38727265dfcac0203ba240bbfd276022dfb2",
+    "source_size": [
+      2048,
+      2048
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        2048,
+        2048
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        352,
+        208,
+        1696,
+        1552
+      ]
+    ]
+  },
+  "1140-stigma-b2-speed": {
+    "sha256": "ad288c7f418e88f8a9c9a4835c69534b5b6a56347807d10b96262a400338fa2e",
+    "source_size": [
+      1024,
+      1024
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        1024,
+        1024
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        164,
+        144,
+        860,
+        856
+      ]
+    ]
+  },
+  "1157-stigma-unlock-synergy-fortune": {
+    "sha256": "a0da21a2a8deb7264073f864f95074ded2b729db261a6cb4bf9c49438ff33ca3",
+    "source_size": [
+      1752,
+      2336
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        1752,
+        2336
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        91,
+        109,
+        1661,
+        1679
+      ]
+    ]
+  },
+  "1124-stigma-b2-crit-chance": {
+    "sha256": "ed60f2c8b2cc22df1b19077c98b894760e4750836f1be76c1b5c3ae116739a8f",
+    "source_size": [
+      1024,
+      1024
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        1024,
+        1024
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        200,
+        200,
+        824,
+        824
+      ]
+    ]
+  },
+  "1126-stigma-b1-hp": {
+    "sha256": "54d3a561ef187de1357cc188c0240db1988f3d14d72107ce72695de0dcb7b10a",
+    "source_size": [
+      1024,
+      1024
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        1024,
+        1024
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        168,
+        128,
+        856,
+        816
+      ]
+    ]
+  },
+  "1127-stigma-unlock-slot-skill4": {
+    "sha256": "ae37285fb9eb4a15ff75a6ab780839d257d2379e750dde7d55a5c324923aae85",
+    "source_size": [
+      2048,
+      2048
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        2048,
+        2048
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        341,
+        205,
+        1707,
+        1536
+      ]
+    ]
+  },
+  "1128-stigma-b1-length": {
+    "sha256": "2c76a3e2618723691ab066cedfff30f5fe212f5ff7d34db6e01a0807904dea4f",
+    "source_size": [
+      1024,
+      1024
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        1024,
+        1024
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        168,
+        168,
+        856,
+        856
+      ]
+    ]
+  },
+  "1129-stigma-unlock-skills-tactical": {
+    "sha256": "904ae1244a320247e3f3bd3b6d14ecc93b27f241b5aec4b464bd93542aa107bf",
+    "source_size": [
+      2048,
+      2048
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        2048,
+        2048
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        417,
+        322,
+        1631,
+        1538
+      ]
+    ]
+  },
+  "1130-stigma-unlock-skill-upgrade-max": {
+    "sha256": "cb8bc543df158526306564de76b398e87f7a55697cc19fdf8e37507fa102fddc",
+    "source_size": [
+      2048,
+      2048
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        2048,
+        2048
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        336,
+        208,
+        1712,
+        1632
+      ]
+    ]
+  },
+  "1131-stigma-unlock-skills-arcane": {
+    "sha256": "3ffd4e4bd68eedebcf37721f4c76661828473207f37cf66818001926cdd39c3f",
+    "source_size": [
+      1024,
+      1024
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        1024,
+        1024
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        168,
+        164,
+        856,
+        844
+      ]
+    ]
+  },
+  "1132-stigma-unlock-start-skill-pick": {
+    "sha256": "2275acef6e11040e28af6155b09f73b081b869b3f5cc6a3453a9a8267460fcfc",
+    "source_size": [
+      2048,
+      2048
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        2048,
+        2048
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        344,
+        344,
+        1704,
+        1704
+      ]
+    ]
+  },
+  "1133-stigma-unlock-diff-hard": {
+    "sha256": "8f3ae249e4e4fa2fb0cd4d8e1cc1881cd767f1103e05866e3d56c49e67e1f1a9",
+    "source_size": [
+      2048,
+      2048
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        2048,
+        2048
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        346,
+        307,
+        1703,
+        1651
+      ]
+    ]
+  },
+  "1134-stigma-unlock-synergy-element": {
+    "sha256": "bcb3583e415788d81367ca80e1f526305b90c5d1fe6986a296edec17c6679e4b",
+    "source_size": [
+      1024,
+      1024
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        1024,
+        1024
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        168,
+        120,
+        856,
+        816
+      ]
+    ]
+  },
+  "1135-stigma-unlock-boss-mid": {
+    "sha256": "cc12b3182d0f0bd315318e3d83c02a33cb0f124106b5ced42fbdb6d2c932f49b",
+    "source_size": [
+      2048,
+      2048
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        2048,
+        2048
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        338,
+        256,
+        1710,
+        1638
+      ]
+    ]
+  },
+  "1136-stigma-b1-boss-bounty": {
+    "sha256": "ab2150c49afebcc9b0654a2bf95bbe944990a7dd7acc14415a5e6e36dd18bcd3",
+    "source_size": [
+      2048,
+      2048
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        2048,
+        2048
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        328,
+        209,
+        1720,
+        1616
+      ]
+    ]
+  },
+  "1137-stigma-unlock-boss-late": {
+    "sha256": "37f7f1ee47830a0bb1195b4a52bf80f4437ef719f48da9d037f61f4fe476d914",
+    "source_size": [
+      1024,
+      1024
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        1024,
+        1024
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        148,
+        104,
+        876,
+        832
+      ]
+    ]
+  },
+  "1138-stigma-b1-last-stand": {
+    "sha256": "2d8a9ceaaf61012dd796bb03973cc1bd198225c3d4772522e043ca9cbf24aaf4",
+    "source_size": [
+      2048,
+      2048
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        2048,
+        2048
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        256,
+        205,
+        1792,
+        1710
+      ]
+    ]
+  },
+  "1139-stigma-unlock-transcendent-power": {
+    "sha256": "e9a1fa111c05f319ef9b04a288051ebec5c6fcf99c6c7d5c4080bc59b2560b58",
+    "source_size": [
+      2048,
+      2048
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        2048,
+        2048
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        309,
+        208,
+        1739,
+        1640
+      ]
+    ]
+  },
+  "1141-stigma-b2-spin": {
+    "sha256": "29e79019029d553ce1c687c9825620f4b895772ca0fb45f66896f37b0d0e85f5",
+    "source_size": [
+      2048,
+      2048
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        2048,
+        2048
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        341,
+        341,
+        1707,
+        1707
+      ]
+    ]
+  },
+  "1142-stigma-b2-haste": {
+    "sha256": "b6e49e691fb87dc85621596bce2814c48c8f380e03c95b3eee02129ac6041001",
+    "source_size": [
+      2048,
+      2048
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        2048,
+        2048
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        407,
+        298,
+        1641,
+        1536
+      ]
+    ]
+  },
+  "1143-stigma-unlock-slot-spell2": {
+    "sha256": "5ab5804482581ad964f5e9a801f284ee9691c0c0bc77e675a83dd18e5ace9be6",
+    "source_size": [
+      1024,
+      1024
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        1024,
+        1024
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        168,
+        168,
+        856,
+        856
+      ]
+    ]
+  },
+  "1144-stigma-unlock-spells-tactical": {
+    "sha256": "b42903849e685c30fbeefdc0c77d74c60d86218d8e064453a60ebecd4646a77b",
+    "source_size": [
+      2048,
+      2048
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        2048,
+        2048
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        430,
+        440,
+        1618,
+        1638
+      ]
+    ]
+  },
+  "1145-stigma-unlock-synergy-tactical": {
+    "sha256": "445e59f5b5027412184a5d73982cf61849091e40144967879c96c727f67169a9",
+    "source_size": [
+      2048,
+      2048
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        2048,
+        2048
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        344,
+        207,
+        1704,
+        1538
+      ]
+    ]
+  },
+  "1146-stigma-b2-crit-dmg": {
+    "sha256": "41998459d5e74353b5c4819a21af8aaf1db1acff84a2097e8a86c111301a39e4",
+    "source_size": [
+      1024,
+      1024
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        1024,
+        1024
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        104,
+        104,
+        920,
+        920
+      ]
+    ]
+  },
+  "1147-stigma-unlock-transcendent-tempo": {
+    "sha256": "105542f81ad5eb3fee2069368c52c1fe5c6049758fb05d9ac2eb113434766bb4",
+    "source_size": [
+      2048,
+      2048
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        2048,
+        2048
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        338,
+        338,
+        1710,
+        1710
+      ]
+    ]
+  },
+  "1148-stigma-unlock-variant-t1": {
+    "sha256": "e133131d2ab55dedcc68fed48cea596d3603edcb70f9541ba6c1f91d8e6507ff",
+    "source_size": [
+      1024,
+      1024
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        1024,
+        1024
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        168,
+        168,
+        856,
+        856
+      ]
+    ]
+  },
+  "1149-stigma-unlock-diff-superhard": {
+    "sha256": "ed9c20b74030a3d9488c8aa58cf9b3377cb7f26453abfaec1e5779ec2372fa71",
+    "source_size": [
+      2048,
+      2048
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        2048,
+        2048
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        344,
+        207,
+        1704,
+        1538
+      ]
+    ]
+  },
+  "1150-stigma-unlock-variant-t2": {
+    "sha256": "9172eb17d42d730f78cc390c26e0f83a3dcc3acba29eabb6f2de5410f8715e15",
+    "source_size": [
+      2048,
+      2048
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        2048,
+        2048
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        338,
+        338,
+        1710,
+        1710
+      ]
+    ]
+  },
+  "1151-stigma-unlock-diff-hell": {
+    "sha256": "cbfa5ff35028ca45b1a8129680d4e236649c0a2598925791013724169ac84366",
+    "source_size": [
+      1024,
+      1024
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        1024,
+        1024
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        172,
+        164,
+        852,
+        828
+      ]
+    ]
+  },
+  "1152-stigma-unlock-contracts": {
+    "sha256": "5884e21297c74f85d72b40ce5f75662dfa16c71e53f03a040f6090644265e1b2",
+    "source_size": [
+      2048,
+      2048
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        2048,
+        2048
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        343,
+        205,
+        1705,
+        1540
+      ]
+    ]
+  },
+  "1153-stigma-b3-magnet-jackpot": {
+    "sha256": "5eeeaf53e2254c6f7ba8c95a6a9caf46daaf6cfdc41876d4cb6617cb9bed3041",
+    "source_size": [
+      2048,
+      2048
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        2048,
+        2048
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        348,
+        348,
+        1700,
+        1700
+      ]
+    ]
+  },
+  "1154-stigma-unlock-variant-golden": {
+    "sha256": "9f9c774a7deb10c6cd91a2509015b1ed0ba3ec16d765102507eeacf744d280a8",
+    "source_size": [
+      1024,
+      1024
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        1024,
+        1024
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        172,
+        172,
+        852,
+        852
+      ]
+    ]
+  },
+  "1155-stigma-b3-xp-golden": {
+    "sha256": "caced15a04a19a74c8be8c1796f329945100ac8c6496103af19f8fa349fe79d1",
+    "source_size": [
+      2048,
+      2048
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        2048,
+        2048
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        336,
+        208,
+        1712,
+        1536
+      ]
+    ]
+  },
+  "1156-stigma-unlock-field-events": {
+    "sha256": "ace08522fe82b81b8fd86b406f0ffeb2b557ec9275a355a7b2045937c2f768df",
+    "source_size": [
+      2048,
+      2048
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        2048,
+        2048
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        393,
+        358,
+        1655,
+        1638
+      ]
+    ]
+  },
+  "1158-stigma-b3-synergy-focus": {
+    "sha256": "a9f112c3cb5cdc135fe91f5c5b3e2e15ae0d908a44330e16d4fc6b4f46b9a634",
+    "source_size": [
+      2048,
+      2048
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        2048,
+        2048
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        341,
+        292,
+        1707,
+        1658
+      ]
+    ]
+  },
+  "1159-stigma-unlock-synergy-chaos": {
+    "sha256": "f2172fd06019e0212e57cabc09a3e6d421c0b92738b4dd7f92c0998b87288c65",
+    "source_size": [
+      2048,
+      2048
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        2048,
+        2048
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        364,
+        341,
+        1684,
+        1650
+      ]
+    ]
+  },
+  "1160-stigma-b3-lucky-reroll": {
+    "sha256": "c7cdea9880c18b0e25495893f16fbbd33f4d2bca7c02bc7de9c0e2c4ce8f4535",
+    "source_size": [
+      2048,
+      2048
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        2048,
+        2048
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        338,
+        338,
+        1710,
+        1710
+      ]
+    ]
+  },
+  "1161-stigma-b3-ban-extra": {
+    "sha256": "bc25d55626aa8b937df4049752c90847df8b54d0e48e84a904d13c049a42ddae",
+    "source_size": [
+      2048,
+      2048
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        2048,
+        2048
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        416,
+        320,
+        1632,
+        1536
+      ]
+    ]
+  },
+  "1162-stigma-b3-fate-surge": {
+    "sha256": "d25e5d402b64c65ffe6487c07964ff43cbc14994a8302423653ba5616c548bbe",
+    "source_size": [
+      2048,
+      2048
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        2048,
+        2048
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        338,
+        256,
+        1710,
+        1649
+      ]
+    ]
+  },
+  "1163-stigma-b3-double-pick": {
+    "sha256": "6b0e7a4122212a1b1c5730d8f11ffca00c1ff85e4e5a6d6514585e2565858403",
+    "source_size": [
+      2048,
+      2048
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        2048,
+        2048
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        368,
+        208,
+        1680,
+        1536
+      ]
+    ]
+  },
+  "1164-stigma-unlock-transcendent-fortune": {
+    "sha256": "e2d38f6afe06ee1c4024954fcf13066bd29637d98605f692eba71bdf81027eda",
+    "source_size": [
+      2048,
+      2048
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        2048,
+        2048
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        341,
+        341,
+        1707,
+        1707
+      ]
+    ]
+  },
+  "1199-stigma-b1-blood-rally": {
+    "sha256": "eb833a31deb4061d5b9575b4f4d119a45aadb04b2c4e81fd7d9dbd76fb919960",
+    "source_size": [
+      2048,
+      2048
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        2048,
+        2048
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        328,
+        256,
+        1720,
+        1638
+      ]
+    ]
+  },
+  "1200-stigma-b1-blitz-hunt": {
+    "sha256": "08609d1ea549496b2beec366d004aecce308323413be4770fbc855b1506e11ba",
+    "source_size": [
+      2048,
+      2048
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        2048,
+        2048
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        416,
+        320,
+        1632,
+        1537
+      ]
+    ]
+  },
+  "1201-stigma-b1-ring-crusher": {
+    "sha256": "17c7326576c156bac875014d09fe9eea565056fa1b87d69121e06bf0a289827b",
+    "source_size": [
+      1752,
+      2336
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        1752,
+        2336
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        174,
+        183,
+        1579,
+        1588
+      ]
+    ]
+  },
+  "1202-stigma-b1-boss-encore": {
+    "sha256": "6233082b2bebe49d06a4339e51c65a553dc4e89ebffbbba9c26bab4c0f95d9bb",
+    "source_size": [
+      2048,
+      2048
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        2048,
+        2048
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        344,
+        336,
+        1704,
+        1704
+      ]
+    ]
+  },
+  "1203-stigma-b1-arena-clash": {
+    "sha256": "49fdb84fb28dff822bf7e628dc11a8ffad1834665740987194616d5f9b122ff5",
+    "source_size": [
+      2048,
+      2048
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        2048,
+        2048
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        344,
+        344,
+        1704,
+        1704
+      ]
+    ]
+  },
+  "1204-stigma-b2-variant-core": {
+    "sha256": "b8ba2b77b4c51b700d2e5e6847b57b977948d35142e82e878de732754d0cf953",
+    "source_size": [
+      1752,
+      2336
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        1752,
+        2336
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        73,
+        73,
+        1679,
+        1697
+      ]
+    ]
+  },
+  "1205-stigma-b2-variant-chain": {
+    "sha256": "2e2b24f7c52f20f4e9be6c20a77f19f0553bbb0dfd0616bb583717c7efca3fae",
+    "source_size": [
+      2048,
+      2048
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        2048,
+        2048
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        304,
+        272,
+        1728,
+        1707
+      ]
+    ]
+  },
+  "1206-stigma-b2-telegraph-graze": {
+    "sha256": "6c9055ffbe999c95b77fce028c00b80db6e0b4520abdfe8fb1462dacee2a61b5",
+    "source_size": [
+      2048,
+      2048
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        2048,
+        2048
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        256,
+        112,
+        1792,
+        1638
+      ]
+    ]
+  },
+  "1207-stigma-b2-dual-spell-rhythm": {
+    "sha256": "3e2067687e49dc1ed13a87c98e020f59305627961e03519f48f6935a701c8dfd",
+    "source_size": [
+      1752,
+      2336
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        1752,
+        2336
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        164,
+        420,
+        1588,
+        1880
+      ]
+    ]
+  },
+  "1208-stigma-b2-orbit-charge": {
+    "sha256": "396e4ced5c54ba61b74cab3da368108eec10f7c96f46743716d29e1dae6aa90f",
+    "source_size": [
+      2048,
+      2048
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        2048,
+        2048
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        310,
+        264,
+        1738,
+        1705
+      ]
+    ]
+  },
+  "1209-stigma-b3-golden-fever": {
+    "sha256": "b81049072ed2c7debf9bda628f70401bddd751cb65510c359fb49c5623246f24",
+    "source_size": [
+      2048,
+      2048
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        2048,
+        2048
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        352,
+        368,
+        1696,
+        1680
+      ]
+    ]
+  },
+  "1210-stigma-b3-event-miracle": {
+    "sha256": "dd3fafa8da0fa6f8f1b37e1a0d6cfa07b35228ab06a4e7effe8ec73a8ddfed5b",
+    "source_size": [
+      1752,
+      2336
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        1752,
+        2336
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        0,
+        0,
+        1752,
+        1752
+      ]
+    ]
+  },
+  "1211-stigma-b3-chain-upgrade": {
+    "sha256": "2e627fb4e0b8845afc0d59e5f1884c7d10a8612c5c8da3637356ff7567f60193",
+    "source_size": [
+      2048,
+      2048
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        2048,
+        2048
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        328,
+        319,
+        1720,
+        1705
+      ]
+    ]
+  },
+  "1212-stigma-b3-all-silver-sweep": {
+    "sha256": "634df143b4adaf6bcaf818a6c24aa6630ad6a92a96c33b3234bc448e4da253bd",
+    "source_size": [
+      2048,
+      2048
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        2048,
+        2048
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        336,
+        288,
+        1712,
+        1712
+      ]
+    ]
+  },
+  "1213-stigma-b3-fusion-intuition": {
+    "sha256": "56a41c6f95bda1b7e428efdb91354b36488f13d4b8440ea53f3ac8545bcbb64f",
+    "source_size": [
+      2048,
+      2048
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        2048,
+        2048
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        307,
+        279,
+        1741,
+        1707
+      ]
+    ]
+  },
+  "1117-ignite-icon": {
+    "sha256": "8618560c67534b2d434700bce14b81871decb9a9c6938437cfe082ad37390e29",
+    "source_size": [
+      2048,
+      2048
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        2048,
+        2048
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        381,
+        95,
+        1619,
+        1572
+      ]
+    ]
+  },
+  "1118-exhaust-icon": {
+    "sha256": "5bf8052deeb71d0fa2f0e8575d724f9ab7ba0de47b876c11c40479cf3e97c72d",
+    "source_size": [
+      2048,
+      2048
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        2048,
+        2048
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        469,
+        213,
+        1621,
+        1579
+      ]
+    ]
+  },
+  "1119-blade-veil-icon": {
+    "sha256": "e2d9b6cfc343e3af9e6ffdbbad6c44453595de4506a6f973ea4d08c9b8e9467a",
+    "source_size": [
+      2048,
+      2048
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        2048,
+        2048
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        256,
+        205,
+        1792,
+        1741
+      ]
+    ]
+  },
+  "1120-decoy-icon": {
+    "sha256": "46690e8a67a81b2cf0797fadab55367d30de0bba4235e800e49a5f38c31d5452",
+    "source_size": [
+      2048,
+      2048
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        2048,
+        2048
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        427,
+        192,
+        1621,
+        1579
+      ]
+    ]
+  },
+  "1058-vanguard-walk-redraw": {
+    "sha256": "70b7e1c6693df4590bbae35a0354f33b173549e73ef73ddac0f9abc12603e016",
+    "source_size": [
+      1344,
+      1152
+    ],
+    "source_grid": [
+      3,
+      2
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        448,
+        516
+      ],
+      [
+        448,
+        0,
+        896,
+        516
+      ],
+      [
+        896,
+        0,
+        1344,
+        516
+      ],
+      [
+        0,
+        516,
+        448,
+        1152
+      ],
+      [
+        448,
+        516,
+        896,
+        1152
+      ],
+      [
+        896,
+        516,
+        1344,
+        1152
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        78,
+        21,
+        382,
+        488
+      ],
+      [
+        77,
+        21,
+        380,
+        480
+      ],
+      [
+        100,
+        21,
+        382,
+        488
+      ],
+      [
+        78,
+        3,
+        382,
+        468
+      ],
+      [
+        77,
+        2,
+        380,
+        462
+      ],
+      [
+        78,
+        3,
+        382,
+        468
+      ]
+    ]
+  },
+  "1059-vanguard-charge-redraw": {
+    "sha256": "3cf70566d33792e67ceb84298bc1f6ca81f524566bf437a049536fdf2ff4b982",
+    "source_size": [
+      1344,
+      1152
+    ],
+    "source_grid": [
+      3,
+      2
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        448,
+        530
+      ],
+      [
+        448,
+        0,
+        896,
+        530
+      ],
+      [
+        896,
+        0,
+        1344,
+        530
+      ],
+      [
+        0,
+        530,
+        448,
+        1152
+      ],
+      [
+        448,
+        530,
+        896,
+        1152
+      ],
+      [
+        896,
+        530,
+        1344,
+        1152
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        28,
+        22,
+        425,
+        487
+      ],
+      [
+        27,
+        39,
+        425,
+        482
+      ],
+      [
+        24,
+        34,
+        422,
+        488
+      ],
+      [
+        26,
+        7,
+        437,
+        444
+      ],
+      [
+        23,
+        6,
+        442,
+        450
+      ],
+      [
+        24,
+        2,
+        425,
+        454
+      ]
+    ]
+  },
+  "1060-vanguard-fan-shot-redraw": {
+    "sha256": "d512c4b31091ad33cf9e78d4a50a22c28835a648da8daa83daca2072e24e601d",
+    "source_size": [
+      1792,
+      576
+    ],
+    "source_grid": [
+      4,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        448,
+        576
+      ],
+      [
+        448,
+        0,
+        894,
+        576
+      ],
+      [
+        894,
+        0,
+        1344,
+        576
+      ],
+      [
+        1344,
+        0,
+        1792,
+        576
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        39,
+        24,
+        383,
+        456
+      ],
+      [
+        41,
+        24,
+        381,
+        456
+      ],
+      [
+        2,
+        24,
+        384,
+        456
+      ],
+      [
+        26,
+        38,
+        396,
+        456
+      ]
+    ]
+  },
+  "1176-loot-weapon-gardener": {
+    "sha256": "8f251bcb9123b4d2bf334240ef52727789c062a92d43d6969bea1af824046eb3",
+    "source_size": [
+      266,
+      987
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        266,
+        987
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        76,
+        32,
+        206,
+        775
+      ]
+    ]
+  },
+  "1177-loot-weapon-alchemist": {
+    "sha256": "229f2be3806664a819d9e9ab509a4d364b8e3b1b29735982cd9cd866be90fd8d",
+    "source_size": [
+      285,
+      924
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        285,
+        924
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        0,
+        11,
+        285,
+        757
+      ]
+    ]
+  },
+  "1178-loot-weapon-spore-shepherd": {
+    "sha256": "304fbf3617a6ec02877109bdc8fcba24d80d863bfb349e38738209f4f7d672ed",
+    "source_size": [
+      285,
+      924
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        285,
+        924
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        44,
+        39,
+        246,
+        735
+      ]
+    ]
+  },
+  "1179-loot-weapon-scrap-captain": {
+    "sha256": "c8955aade5235acf874e3d6c9babb92cdf4dc98ec972e451783da5532ce4d511",
+    "source_size": [
+      302,
+      871
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        302,
+        871
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        43,
+        33,
+        259,
+        730
+      ]
+    ]
+  },
+  "1180-loot-weapon-valve-knight": {
+    "sha256": "e6bfed317004cfc33b37fcc1f55d6956850ea6eb5e9f5fa297b2de9fc1c0f041",
+    "source_size": [
+      320,
+      832
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        320,
+        832
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        28,
+        32,
+        292,
+        676
+      ]
+    ]
+  },
+  "1181-loot-weapon-root-binder": {
+    "sha256": "13bc5f17e6576369aba934d8b156d255ae28c48fcc6fc23f822d1e1b4162e4cb",
+    "source_size": [
+      266,
+      987
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        266,
+        987
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        66,
+        44,
+        199,
+        791
+      ]
+    ]
+  },
+  "1182-loot-weapon-wind-caller": {
+    "sha256": "a3811f0f0188c6731a239fb23d667f6979b5fca41f59f7b0f962f749f94125ca",
+    "source_size": [
+      266,
+      987
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        266,
+        987
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        12,
+        8,
+        254,
+        789
+      ]
+    ]
+  },
+  "1183-loot-weapon-rubble-guard": {
+    "sha256": "ddd4309108fa6b563a7cd984b5322f7a85e51850ce4b7c66051f2d1cf335c98a",
+    "source_size": [
+      331,
+      794
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        331,
+        794
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        30,
+        48,
+        300,
+        632
+      ]
+    ]
+  },
+  "1184-loot-weapon-rail-ravager": {
+    "sha256": "c3040f50e19143c59c4b6635d287d6eb31071fc951a02129edc3fa1fd004b8a4",
+    "source_size": [
+      320,
+      832
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        320,
+        832
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        24,
+        24,
+        296,
+        672
+      ]
+    ]
+  },
+  "1185-emblem-power": {
+    "sha256": "83da71f01dcc6cae2833fcbb64003aeff47bcfdb41a70c171be6b6e5d8e42d66",
+    "source_size": [
+      1752,
+      2336
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        1752,
+        2336
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        91,
+        292,
+        1661,
+        1898
+      ]
+    ]
+  },
+  "1186-emblem-tempo": {
+    "sha256": "fffaa424442d37a4bb5020a6c630f560ee0b486e1ac0d716a6b4dc75213081cd",
+    "source_size": [
+      1752,
+      2336
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        1752,
+        2336
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        164,
+        383,
+        1588,
+        1825
+      ]
+    ]
+  },
+  "1187-emblem-fortune": {
+    "sha256": "602f1caa1b3022551202ae77a595b5d8f6b0e91fd0901dc31aa89e690e0e1606",
+    "source_size": [
+      1752,
+      2336
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        1752,
+        2336
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        91,
+        237,
+        1661,
+        1807
+      ]
+    ]
+  },
+  "1188-mini-shield-buckler": {
+    "sha256": "e04733a1ca51c6a5fa17bc3d9b6ba6f461fc0c6156b11d7b24ad84528099da71",
+    "source_size": [
+      2048,
+      2048
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        2048,
+        2048
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        683,
+        512,
+        1365,
+        1536
+      ]
+    ]
+  },
+  "1189-storm-trail-zone": {
+    "sha256": "3ff71be2a1e90aabbea9b25e93c6111d4627bb75d066decc78e7e6f9e607921d",
+    "source_size": [
+      2048,
+      2048
+    ],
+    "source_grid": [
+      2,
+      2
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        1024,
+        991
+      ],
+      [
+        1024,
+        0,
+        2048,
+        991
+      ],
+      [
+        0,
+        991,
+        1024,
+        2048
+      ],
+      [
+        1024,
+        991,
+        2048,
+        2048
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        153,
+        113,
+        881,
+        788
+      ],
+      [
+        133,
+        123,
+        901,
+        799
+      ],
+      [
+        113,
+        23,
+        891,
+        719
+      ],
+      [
+        143,
+        12,
+        870,
+        699
+      ]
+    ]
+  },
+  "1190-guardian-aura-ring": {
+    "sha256": "6282ad6c4df5d994fce704827c45d9a5e346e258002e4f2002560fb332c530e3",
+    "source_size": [
+      1152,
+      1152
+    ],
+    "source_grid": [
+      2,
+      2
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        576,
+        576
+      ],
+      [
+        576,
+        0,
+        1152,
+        576
+      ],
+      [
+        0,
+        576,
+        576,
+        1152
+      ],
+      [
+        576,
+        576,
+        1152,
+        1152
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        67,
+        66,
+        509,
+        509
+      ],
+      [
+        67,
+        66,
+        509,
+        510
+      ],
+      [
+        66,
+        66,
+        509,
+        510
+      ],
+      [
+        67,
+        66,
+        509,
+        510
+      ]
+    ]
+  },
+  "1191-blood-fuel-aura": {
+    "sha256": "e93a3641e128c53908bf7e3780349764ccdf39232cb15517f7989f90cf71b528",
+    "source_size": [
+      1152,
+      1152
+    ],
+    "source_grid": [
+      2,
+      2
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        576,
+        576
+      ],
+      [
+        576,
+        0,
+        1152,
+        576
+      ],
+      [
+        0,
+        576,
+        576,
+        1152
+      ],
+      [
+        576,
+        576,
+        1152,
+        1152
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        159,
+        161,
+        417,
+        417
+      ],
+      [
+        72,
+        72,
+        504,
+        504
+      ],
+      [
+        33,
+        33,
+        543,
+        544
+      ],
+      [
+        48,
+        48,
+        528,
+        528
+      ]
+    ]
+  },
+  "1192-heal-pulse-nova": {
+    "sha256": "4120355b3882eeada1a8412e663a69a6ef08a4a1ca6ef3aa23c5fb73121ef9b1",
+    "source_size": [
+      2048,
+      2048
+    ],
+    "source_grid": [
+      2,
+      2
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        1024,
+        910
+      ],
+      [
+        1024,
+        0,
+        2048,
+        910
+      ],
+      [
+        0,
+        910,
+        1024,
+        2048
+      ],
+      [
+        1024,
+        910,
+        2048,
+        2048
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        480,
+        352,
+        800,
+        672
+      ],
+      [
+        128,
+        256,
+        640,
+        768
+      ],
+      [
+        304,
+        2,
+        976,
+        674
+      ],
+      [
+        80,
+        50,
+        688,
+        658
+      ]
+    ]
+  },
+  "1193-ghost-spirit-wave": {
+    "sha256": "c21bac5d621c5060e4bd9fda1f0168be2139a19e4ede96462b504c31fb3f15f1",
+    "source_size": [
+      1152,
+      1152
+    ],
+    "source_grid": [
+      2,
+      2
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        576,
+        576
+      ],
+      [
+        576,
+        0,
+        1152,
+        576
+      ],
+      [
+        0,
+        576,
+        576,
+        1152
+      ],
+      [
+        576,
+        576,
+        1152,
+        1152
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        147,
+        148,
+        429,
+        429
+      ],
+      [
+        76,
+        79,
+        501,
+        498
+      ],
+      [
+        34,
+        32,
+        543,
+        545
+      ],
+      [
+        62,
+        62,
+        514,
+        514
+      ]
+    ]
+  },
+  "1194-blade-veil-aura": {
+    "sha256": "9b70bc4cac7a5f6815ff9a6a2bc04bf5a8f6d0d5cec7e9a846f08d723a9a52fa",
+    "source_size": [
+      1152,
+      1152
+    ],
+    "source_grid": [
+      2,
+      2
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        576,
+        543
+      ],
+      [
+        576,
+        0,
+        1152,
+        543
+      ],
+      [
+        0,
+        543,
+        576,
+        1152
+      ],
+      [
+        576,
+        543,
+        1152,
+        1152
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        262,
+        204,
+        446,
+        387
+      ],
+      [
+        61,
+        135,
+        384,
+        456
+      ],
+      [
+        159,
+        2,
+        547,
+        381
+      ],
+      [
+        46,
+        16,
+        397,
+        366
+      ]
+    ]
+  },
+  "1195-needle-splinter-burst": {
+    "sha256": "7f41642a2c6e0705905eb4b7c893c53ff86b8fe36b766d2cc98546e690661058",
+    "source_size": [
+      1152,
+      1152
+    ],
+    "source_grid": [
+      2,
+      2
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        576,
+        576
+      ],
+      [
+        576,
+        0,
+        1152,
+        576
+      ],
+      [
+        0,
+        576,
+        576,
+        1152
+      ],
+      [
+        576,
+        576,
+        1152,
+        1152
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        176,
+        176,
+        400,
+        401
+      ],
+      [
+        67,
+        63,
+        509,
+        513
+      ],
+      [
+        36,
+        36,
+        540,
+        540
+      ],
+      [
+        40,
+        45,
+        536,
+        531
+      ]
+    ]
+  },
+  "1196-glitch-anomaly-pulse": {
+    "sha256": "a20d0f10a5a35d667f4217fed41986c0a19164bc173b42da219b4994d1bac606",
+    "source_size": [
+      1152,
+      1152
+    ],
+    "source_grid": [
+      2,
+      2
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        576,
+        576
+      ],
+      [
+        576,
+        0,
+        1152,
+        576
+      ],
+      [
+        0,
+        576,
+        576,
+        1152
+      ],
+      [
+        576,
+        576,
+        1152,
+        1152
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        144,
+        168,
+        414,
+        414
+      ],
+      [
+        60,
+        73,
+        528,
+        499
+      ],
+      [
+        36,
+        60,
+        540,
+        516
+      ],
+      [
+        78,
+        72,
+        498,
+        504
+      ]
+    ]
+  },
+  "1197-elementalist-vine-zone": {
+    "sha256": "9b4673f1614c7d6466e59e240446ca54fea7800552a4fbeabf12b760f17e3983",
+    "source_size": [
+      2048,
+      2048
+    ],
+    "source_grid": [
+      2,
+      2
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        1024,
+        1024
+      ],
+      [
+        1024,
+        0,
+        2048,
+        1024
+      ],
+      [
+        0,
+        1024,
+        1024,
+        2048
+      ],
+      [
+        1024,
+        1024,
+        2048,
+        2048
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        120,
+        128,
+        904,
+        896
+      ],
+      [
+        104,
+        104,
+        920,
+        920
+      ],
+      [
+        96,
+        96,
+        928,
+        928
+      ],
+      [
+        120,
+        128,
+        904,
+        896
+      ]
+    ]
+  },
+  "1198-decoy-vortex-pulse": {
+    "sha256": "57382bf72828952bb1fee9770b6042aefab6c3ce9933df29be31f0418f48c7da",
+    "source_size": [
+      1152,
+      1152
+    ],
+    "source_grid": [
+      2,
+      2
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        576,
+        576
+      ],
+      [
+        576,
+        0,
+        1152,
+        576
+      ],
+      [
+        0,
+        576,
+        576,
+        1152
+      ],
+      [
+        576,
+        576,
+        1152,
+        1152
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        144,
+        141,
+        432,
+        441
+      ],
+      [
+        63,
+        75,
+        513,
+        503
+      ],
+      [
+        48,
+        51,
+        528,
+        528
+      ],
+      [
+        75,
+        78,
+        501,
+        500
+      ]
+    ]
+  },
+  "1214-nebula-spiral-power": {
+    "sha256": "791bfb40fe92315a50077d906f73a3033015bc2eab8fefc0d9526e56586cf53f",
+    "source_size": [
+      2048,
+      2048
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        2048,
+        2048
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        276,
+        328,
+        1802,
+        1546
+      ]
+    ]
+  },
+  "1215-nebula-spiral-tempo": {
+    "sha256": "bdd851f86b2d1b22eccb072f34f7ca337833ebed6400c80d9f274bfa9ee631c3",
+    "source_size": [
+      2048,
+      2048
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        2048,
+        2048
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        225,
+        328,
+        1853,
+        1577
+      ]
+    ]
+  },
+  "1216-nebula-spiral-fortune": {
+    "sha256": "e170edd701d4d0e4dc5e675d0221da32a6fd476dac1aa4993458e6e82521231b",
+    "source_size": [
+      2048,
+      2048
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        2048,
+        2048
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        205,
+        256,
+        1894,
+        1618
+      ]
+    ]
+  },
+  "1121-blood-fuel-icon": {
+    "sha256": "ff34bba652abb5b57af6cbc1fb4dc8e16945c5ae247badc9b454cb21775316dd",
+    "source_size": [
+      2048,
+      2048
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        2048,
+        2048
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        512,
+        192,
+        1536,
+        1600
+      ]
+    ]
+  },
+  "1217-stigma-unlock-diff-superhard-gold": {
+    "sha256": "9f538f553d62a80915e46af6c27cf2d47e74b6b916a15c30fd23813f7c8a07e6",
+    "source_size": [
+      2048,
+      2048
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        2048,
+        2048
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        328,
+        287,
+        1720,
+        1679
+      ]
+    ]
+  },
+  "1218-stigma-unlock-diff-hell-gold": {
+    "sha256": "798f79ccf93d26b89130597499dd1fd7220d29701f4e0ecb6097817d09763d9e",
+    "source_size": [
+      2048,
+      2048
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        2048,
+        2048
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        324,
+        256,
+        1724,
+        1656
+      ]
+    ]
+  },
+  "1219-stigma-unlock-contracts-gold": {
+    "sha256": "13da157315147174c4b18b3ba71a1bdc06804f533a941886a71f33272d415dd5",
+    "source_size": [
+      2048,
+      2048
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        2048,
+        2048
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        341,
+        341,
+        1707,
+        1707
+      ]
+    ]
+  },
+  "1220-decoy-sprite": {
+    "sha256": "bbb097f7ea04137273e87e2ff2b0cc26a6906cbdd3999b406893dc82d2919465",
+    "source_size": [
+      1752,
+      2336
+    ],
+    "source_grid": [
+      1,
+      1
+    ],
+    "source_cells": [
+      [
+        0,
+        0,
+        1752,
+        2336
+      ]
+    ],
+    "source_cell_bounds": [
+      [
+        248,
+        131,
+        1504,
+        1869
       ]
     ]
   }

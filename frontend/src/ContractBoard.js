@@ -68,7 +68,7 @@ function ContractGlyph({ id, size = 14 }) {
 function PixelLock({ size = 14 }) {
   return (
     <svg className="contract-lock-icon" width={size} height={size} viewBox="0 0 14 14" aria-hidden="true" shapeRendering="crispEdges">
-      <path d="M5 1h4v1H5zM4 2h2v3H4zM8 2h2v3H8z" fill="currentColor" />
+      <path className="contract-lock-shackle" d="M5 1h4v1H5zM4 2h2v3H4zM8 2h2v3H8z" fill="currentColor" />
       <path d="M3 5h8v7H3z" fill="currentColor" />
       <path d="M6 7h2v2H6zM6.5 9h1v2h-1z" fill="#060b10" />
     </svg>
@@ -267,7 +267,7 @@ export default function ContractBoard({ metaState, unlocked }) {
           {!unlocked && (
             <div className="contract-core contract-core-overlay" style={coreStyle}>
               <span className="contract-core-sealed">
-                <span key={rattle.seq} className={rattle.seq ? 'contract-lock-rattle' : undefined}>
+                <span key={rattle.seq} className={rattle.seq ? 'contract-lock-rattle' : 'contract-lock-intro'}>
                   <PixelLock size={40} />
                 </span>
               </span>

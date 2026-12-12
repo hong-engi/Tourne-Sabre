@@ -1,11 +1,12 @@
 // Augment batch 26 (Gemini spec 13): installed onto EnemyArena beside batch25.js.
 const rules=require('../../../frontend/src/gameRules');
 const {hazardTouches}=require('../../../frontend/src/hazardGeometry');
+const cooldownSync=require('./cooldownSync');
 const V=rules.AUGMENT_VALS;
 const {modifiers}=rules;
 const SERVER_KEYS=['pinKnock','pinGroups','riposteMarkUntil','riposteMarkBy'];
 const SKILL_IDS=new Set(rules.SKILLS.map(s=>s.id));
-const SWORD_LEN=110;
+const SWORD_LEN=rules.PLAYER_BASE.swLength;
 const near=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const foe=e=>e.hp>0&&!e.part&&!e.parentId;
 const H=p=>p.hpmax||100;
@@ -55,14 +56,15 @@ const methods={
     this.castSkill(p,state,mod,{id:'parryStance',kind:'cast',auto:true,x:p.x,y:p.y,ox:p.x,oy:p.y,dx:-Math.sin(a),dy:-Math.cos(a)},now);
     sk.parryTrigger=null;
     if (sk.parryCast!==now) return false;
-    const spec=rules.specFor('parryStance',p.augments);
-    sk.parryReadyAt=now+((spec&&spec.cooldown)||9000)*mod.hasteCooldown;
+    const dur=cooldownSync.skillDurationMs(p,mod,'parryStance',rules,V);
+    const cd=cooldownSync.skillCooldownMs(p,mod,'parryStance',rules,V,sk,now);
+    sk.parryReadyAt=now+dur+cd;
     sk.parryAutoAt=now;
     return true;
   },
   // The server owns 받아치기's timeline, so cooldown refunds sent to the client also move it here.
   batch26ParrySync(sk,now){
-    if (!(sk.parryReadyAt>now)&&!sk.parryAutoAt) return;
+    if (!(sk.parryReadyAt>now)&&!sk.parryAutoAt&&!sk.parryExtend) return;
     if (sk.flags.resetAll) sk.parryReadyAt=0;
     for (const r of sk.refunds) {
       if (r.id!=='parryStance'&&!r.allSkills) continue;
@@ -72,6 +74,10 @@ const methods={
     if (sk.parryAutoAt) {
       sk.flags.parryAuto={ms:Math.max(0,Math.round((sk.parryReadyAt||0)-now)),age:Math.max(0,now-sk.parryAutoAt)};
       sk.parryAutoAt=0;
+    }
+    if (sk.parryExtend) {
+      sk.flags.parryExtend=sk.parryExtend;
+      sk.parryExtend=0;
     }
   },
   // 절대 패링: the first boss or elite attack blocked during 받아치기 is cut short; its owner is hurt and stunned.
@@ -114,7 +120,8 @@ const methods={
     if (own.parryRage) {
       const v=V.parryRage,hit=this.enemies.filter(e=>foe(e)&&near(e,p)<pr.r+e.r).length;
       if (hit>0) {
-        sk.parryRage=Math.min(v.maxStacks,(now<(sk.parryRageUntil||0)?sk.parryRage||0:0)+hit);
+        const gain=Math.max(1,this.stackStep(sk,'parryRage',hit,mod)),cap=this.stackCap(v.maxStacks,mod);
+        sk.parryRage=Math.min(cap,(now<(sk.parryRageUntil||0)?sk.parryRage||0:0)+gain);
         sk.parryRageUntil=now+v.durationMs;
       }
     }
@@ -185,7 +192,7 @@ const methods={
     if (own.parryPayback&&sk.parrySaved>0&&!sk.guards.some(g=>g.skill==='parryStance'&&now<g.until)) {
       const v=V.parryPayback,base=this.skillBase(p,mod,sk,now),saved=sk.parrySaved;
       sk.parrySaved=0;
-      if (base>0) this.boom(id,'parryStance',{x:p.x,y:p.y},v.radius,Math.min(v.cap,saved*v.share/base),now,{look:'parryWave',tag:'parryPayback'});
+      if (base>0) this.boom(id,'parryStance',{x:p.x,y:p.y},v.radius,Math.min(v.cap*(mod.stackCapMult||1),saved*(1+(mod.stackRate||0))*v.share/base),now,{look:'parryWave',tag:'parryPayback'});
     }
   },
   // 철벽 자세: no contact knockback while the stance is up.

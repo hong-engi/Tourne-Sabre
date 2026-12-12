@@ -6,19 +6,22 @@ import { UpgradeGems } from './SkillStars';
 import PixelCloseIcon from './PixelCloseIcon';
 import ContractBoard from './ContractBoard';
 import SkinCarousel from './SkinCarousel';
-import MetaTreeTutorial, { META_TUTORIAL_NODE, useMetaTreeTutorial } from './MetaTreeTutorial';
-import { META_ICONS, META_BRANCH_EMBLEMS, META_NODE_ICONS } from './metaArt';
+import MetaTreeTutorial, { useMetaTreeTutorial } from './MetaTreeTutorial';
+import { META_ICONS, META_BRANCH_EMBLEMS, META_NODE_ICONS, META_NEBULA_SPIRALS } from './metaArt';
 import './meta-tree.css';
 import { formatAmount } from './almighty';
 import { localUnlockMode } from './localUnlockMode';
 import { installDescTip } from './DescriptionText';
 const {
+  META_BRANCHES,
   META_NODES,
   NODE_MAP,
   nextCostOf,
   canUpgradeNode,
   allNodesMaxed,
   heartProgress,
+  branchProgress,
+  branchHasAffordable,
 } = require('./metaTree');
 const {
   getWallet,
@@ -30,59 +33,73 @@ const {
 } = require('./metaStore');
 
 const NODE_POS = {
-  core_sword_heart: [500, 556],
-
-  // Left: 도전의 성운 (power, 16 nodes)
-  b1_hp: [419, 471],
-  unlock_diff_easy: [305, 530],
-  unlock_diff_hard: [420, 385],
-  b1_atk: [353, 389],
-  unlock_slot_skill4: [347, 313],
-  unlock_skills_tactical: [377, 233],
-  unlock_skill_upgrade_max: [315, 160],
-  unlock_skills_arcane: [239, 106],
-  unlock_start_skill_pick: [336, 98],
-  b1_length: [262, 343],
-  unlock_synergy_element: [221, 241],
-  unlock_boss_mid: [286, 470],
-  b1_boss_bounty: [159, 524],
-  unlock_boss_late: [159, 437],
-  b1_last_stand: [138, 329],
-  unlock_transcendent_power: [176, 178],
-
-  // Center: 변칙의 성운 (tempo, 14 nodes)
-  b2_speed: [520, 438],
-  b2_spin: [494, 334],
-  b2_haste: [555, 330],
-  b2_crit_chance: [435, 263],
-  b2_crit_dmg: [415, 176],
-  unlock_synergy_tactical: [501, 244],
-  unlock_transcendent_tempo: [486, 139],
-  unlock_slot_spell2: [597, 227],
-  unlock_spells_tactical: [583, 140],
-  unlock_variant_t1: [607, 360],
-  unlock_diff_superhard: [683, 252],
-  unlock_variant_t2: [640, 177],
-  unlock_diff_hell: [706, 148],
-  unlock_contracts: [643, 70],
-
-  // Right: 운명의 성운 (fortune, 12 nodes)
-  b3_magnet_jackpot: [624, 452],
-  unlock_variant_golden: [697, 381],
-  b3_xp_golden: [776, 294],
-  unlock_field_events: [847, 204],
-  unlock_synergy_fortune: [770, 425],
-  b3_synergy_focus: [819, 360],
-  unlock_synergy_chaos: [898, 297],
-  b3_lucky_reroll: [666, 528],
-  b3_ban_extra: [781, 530],
-  unlock_transcendent_fortune: [847, 462],
-  b3_fate_surge: [897, 507],
-  b3_double_pick: [813, 585],
+  core_sword_heart: [500, 250],
+  b1_hp: [500, 310],
+  b1_atk: [488, 222],
+  b1_ring_crusher: [466, 152],
+  unlock_slot_skill4: [322, 226],
+  unlock_skill_upgrade_max: [237, 226],
+  unlock_skills_tactical: [188, 324],
+  unlock_start_skill_pick: [126, 344],
+  unlock_skills_arcane: [187, 459],
+  b1_length: [269, 337],
+  b1_arena_clash: [268, 497],
+  unlock_synergy_element: [318, 437],
+  unlock_boss_mid: [400, 412],
+  unlock_transcendent_power: [358, 530],
+  b1_trophy_sustain: [442, 488],
+  b1_last_stand: [632, 508],
+  b1_blitz_hunt: [778, 342],
+  b1_boss_spoils: [568, 446],
+  unlock_boss_late: [764, 425],
+  b1_boss_encore: [876, 260],
+  b1_blood_rally: [458, 372],
+  unlock_diff_hard: [672, 288],
+  unlock_diff_superhard: [664, 183],
+  unlock_contracts: [630, 113],
+  unlock_diff_hell: [422, 101],
+  b2_speed: [500, 310],
+  b2_spin: [494, 216],
+  unlock_synergy_resonance: [430, 164],
+  b2_crit_chance: [300, 222],
+  b2_telegraph_graze: [248, 315],
+  unlock_transcendent_tempo: [166, 257],
+  b2_crit_dmg: [175, 365],
+  b2_orbit_charge: [272, 527],
+  unlock_variant_t1: [370, 365],
+  unlock_variant_t2_agile: [371, 446],
+  b2_variant_core: [516, 454],
+  unlock_variant_t2_space: [726, 442],
+  b2_variant_harvest: [568, 523],
+  b2_variant_chain: [900, 327],
+  b2_haste: [644, 351],
+  unlock_slot_spell2: [725, 246],
+  unlock_synergy_chrono: [744, 345],
+  unlock_spells_tactical: [588, 105],
+  b2_dual_spell_rhythm: [757, 171],
+  b3_magnet: [500, 310],
+  unlock_variant_golden: [494, 216],
+  b3_shard_jackpot: [437, 154],
+  b3_xp_golden: [292, 227],
+  unlock_event_altar: [172, 250],
+  unlock_event_rush: [172, 372],
+  b3_golden_fever: [270, 454],
+  b3_event_miracle: [269, 528],
+  b3_extra_reroll: [370, 365],
+  b3_reroll_alchemy: [355, 441],
+  b3_ban_extra: [500, 462],
+  b3_double_pick: [610, 514],
+  b3_all_silver_sweep: [743, 463],
+  b3_fate_surge: [817, 388],
+  b3_chain_upgrade: [911, 252],
+  unlock_transcendent_fortune: [824, 255],
+  unlock_synergy_fortune: [644, 351],
+  b3_synergy_focus: [731, 247],
+  b3_fusion_intuition: [728, 148],
+  unlock_synergy_chaos: [534, 99],
 };
 
 const KEYSTONE_LABELS = {
-  unlock_diff_easy: '쉬움',
   unlock_diff_hard: '하드',
   unlock_diff_superhard: '슈퍼하드',
   unlock_diff_hell: '지옥',
@@ -95,17 +112,25 @@ const KEYSTONE_LABELS = {
   unlock_transcendent_power: '거신·불굴 초월',
   unlock_slot_spell2: '주문 2칸',
   unlock_spells_tactical: '전술 주문서',
-  unlock_synergy_tactical: '공명·시간',
+  unlock_synergy_resonance: '공명·소환',
+  unlock_synergy_chrono: '시간·축적',
   unlock_transcendent_tempo: '폭풍·관통 초월',
   unlock_boss_mid: '성채·무대',
   unlock_boss_late: '폭풍·철갑',
   b1_last_stand: '최후의 보루',
+  b1_boss_encore: '연전의 맹세',
   unlock_contracts: '계약',
-  unlock_field_events: '돌발 이벤트',
+  b2_variant_chain: '변칙 전염',
+  b2_orbit_charge: '원심 충전',
+  unlock_event_rush: '보물·파도',
+  unlock_event_altar: '제단·거점',
   unlock_synergy_fortune: '도박·장난감',
   unlock_synergy_chaos: '변칙·만화경',
   unlock_transcendent_fortune: '스킬 초월',
   b3_double_pick: '더블 찬스',
+  b3_golden_fever: '황금 열병',
+  b3_chain_upgrade: '연쇄 승격',
+  b3_fusion_intuition: '융합 직감',
 };
 
 function nodeSizeClass(node) {
@@ -420,20 +445,99 @@ function PixelResetIcon() {
   );
 }
 
-const NODE_SIZES = { 'size-sm': 44, 'size-md': 50, 'size-lg': 58 };
-const NODE_FRAME_INSET = 6;
-const NODE_GLYPH_INSET = NODE_FRAME_INSET + 1;
+const NODE_SIZES = { 'size-sm': 44, 'size-md': 50, 'size-lg': 58, 'size-root': 68 };
+const NODE_FRAME_INSET = 4;
+const NODE_SEG_INSET = 5;
 const BRANCH_NODE_COLORS = {
-  power: { owned: '#ffd43b', available: '#7d6420', locked: '#3d341c' },
-  tempo: { owned: '#3ef0ad', available: '#1d6b50', locked: '#183c34' },
-  fortune: { owned: '#cf9bff', available: '#6a3fa0', locked: '#35244d' },
+  power: { owned: '#ffd43b', available: '#c49b3a', locked: '#7a6330' },
+  tempo: { owned: '#3ef0ad', available: '#35a67c', locked: '#2a6b58' },
+  fortune: { owned: '#cf9bff', available: '#9b6ad6', locked: '#64448f' },
 };
 
-const ROOT_IDS = ['b1_hp', 'unlock_diff_easy', 'b2_speed', 'b3_magnet_jackpot'];
-const HEART_LINK_ORIGIN = [500, 560];
-const HEART_STAR_POS = [500, 556];
+const ROOT_IDS = ['b1_hp', 'b2_speed', 'b3_magnet'];
+const HEART_STAR_POS = [500, 250];
 const WALLET_ORIGIN_POS = [110, 608];
 const CURRENCY_COLORS = { shards: '#34d399', seals: '#f59e0b', essences: '#c084fc' };
+
+// 전체 바운딩 박스(상단 2성운 ~ 하단 성운 라벨)가 캔버스 세로 중앙(y=310)에 오도록 중심을 (500, 250)에 두고 R = 200, 120° 등간격 정삼각형 배치
+const HUB_PORTAL_META = {
+  power: { roman: 'I', color: '#f5c97a', pos: [327, 150] },
+  tempo: { roman: 'II', color: '#6ee7b7', pos: [673, 150] },
+  fortune: { roman: 'III', color: '#d8b4fe', pos: [500, 450] },
+};
+const HUB_PORTALS = META_BRANCHES.map(b => ({
+  id: b.id,
+  roman: HUB_PORTAL_META[b.id].roman,
+  title: b.name,
+  color: HUB_PORTAL_META[b.id].color || b.color,
+  emblem: META_BRANCH_EMBLEMS[b.id],
+  pos: HUB_PORTAL_META[b.id].pos,
+}));
+
+function HubMiniConstellation({ branchId, ranks, color, posMap = NODE_POS }) {
+  const nodes = META_NODES.filter(n => n.branch === branchId);
+  const edges = [];
+  nodes.forEach(node => {
+    const to = posMap[node.id];
+    if (!to) return;
+    (node.requires || []).forEach(reqId => {
+      const from = posMap[reqId];
+      const fromNode = NODE_MAP[reqId];
+      if (!from || !fromNode || fromNode.branch !== branchId) return;
+      const owned = (ranks[reqId] || 0) > 0 && (ranks[node.id] || 0) > 0;
+      edges.push({ id: `${reqId}-${node.id}`, x1: from[0], y1: from[1], x2: to[0], y2: to[1], owned });
+    });
+  });
+
+  return (
+    <svg className="meta-hub-mini-constellation" viewBox="40 0 920 620" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+      {edges.map(e => (
+        <line
+          key={e.id}
+          x1={e.x1}
+          y1={e.y1}
+          x2={e.x2}
+          y2={e.y2}
+          stroke={color}
+          strokeOpacity={e.owned ? 0.88 : 0.44}
+          strokeWidth={e.owned ? 5.2 : 3.4}
+          strokeLinecap="round"
+        />
+      ))}
+      {nodes.map(node => {
+        const pos = posMap[node.id];
+        if (!pos) return null;
+        const isRoot = ROOT_IDS.indexOf(node.id) >= 0;
+        const owned = (ranks[node.id] || 0) > 0;
+        if (isRoot) {
+          return (
+            <g key={node.id}>
+              <circle cx={pos[0]} cy={pos[1]} r={26} fill={color} fillOpacity={owned ? 0.32 : 0.2} />
+              <circle cx={pos[0]} cy={pos[1]} r={13} fill={owned ? '#fff9dc' : color} fillOpacity={owned ? 0.96 : 0.88} />
+              <circle cx={pos[0]} cy={pos[1]} r={6} fill="#ffffff" fillOpacity={owned ? 0.98 : 0.78} />
+            </g>
+          );
+        }
+        if (owned) {
+          return (
+            <g key={node.id}>
+              <circle cx={pos[0]} cy={pos[1]} r={15} fill={color} fillOpacity={0.32} />
+              <circle cx={pos[0]} cy={pos[1]} r={8} fill={color} fillOpacity={0.96} />
+              <circle cx={pos[0]} cy={pos[1]} r={3.8} fill="#ffffff" fillOpacity={0.98} />
+            </g>
+          );
+        }
+        return (
+          <g key={node.id}>
+            <circle cx={pos[0]} cy={pos[1]} r={11} fill={color} fillOpacity={0.18} />
+            <circle cx={pos[0]} cy={pos[1]} r={6.2} fill={color} fillOpacity={0.78} />
+            <circle cx={pos[0]} cy={pos[1]} r={2.4} fill="#ffffff" fillOpacity={0.62} />
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
 
 const NODE_DEPTH = (() => {
   const depth = {};
@@ -468,9 +572,9 @@ function getAncestorEdges(targetId) {
     const to = NODE_POS[id];
     if (!node || !to) return;
     const palette = BRANCH_NODE_COLORS[node.branch] || BRANCH_NODE_COLORS.power;
-    const reqs = node.requires && node.requires.length ? node.requires : (ROOT_IDS.indexOf(id) >= 0 ? ['__heart__'] : []);
+    const reqs = node.requires && node.requires.length ? node.requires : [];
     reqs.forEach(reqId => {
-      const from = reqId === '__heart__' ? HEART_LINK_ORIGIN : NODE_POS[reqId];
+      const from = NODE_POS[reqId];
       if (!from) return;
       edges.push({
         fromId: reqId,
@@ -479,25 +583,24 @@ function getAncestorEdges(targetId) {
         y1: from[1],
         x2: to[0],
         y2: to[1],
-        depth: reqId === '__heart__' ? 0 : (NODE_DEPTH[reqId] || 0) + 1,
+        depth: NODE_DEPTH[reqId] || 0,
         color: palette.owned,
       });
-      if (reqId !== '__heart__') walk(reqId);
+      walk(reqId);
     });
   };
   walk(targetId);
   return edges;
 }
 
-// 별자리 펼치기(BFS): 기원의 별(깊이 0)에서 한 깊이씩 선이 뻗어 닿으면 별이 나타나고, 그 다음 깊이로 이어진다.
+// 별자리 펼치기(BFS): 중앙 루트 별(깊이 0)에서 한 깊이씩 선이 뻗어 닿으면 별이 나타나고, 그 다음 깊이로 이어진다.
 const UNFOLD_DEPTH = (() => {
-  const depth = { __heart__: 0 };
+  const depth = {};
   const queue = [];
   META_NODES.forEach(n => {
-    if (n.requiresAllMax) depth[n.id] = 0;
-    else if (!n.requires || !n.requires.length) {
-      depth[n.id] = 1;
-      queue.push(n.id);
+    if (n.requiresAllMax || !n.requires || !n.requires.length) {
+      depth[n.id] = 0;
+      if (!n.requiresAllMax) queue.push(n.id);
     }
   });
   let head = 0;
@@ -512,11 +615,24 @@ const UNFOLD_DEPTH = (() => {
   }
   return depth;
 })();
-const UNFOLD_STEP = 260;
-const UNFOLD_LINE_GAP = 80;
-const UNFOLD_EDGE_DUR = 180;
-function unfoldDelayOf(nodeId) {
-  return (UNFOLD_DEPTH[nodeId] || 0) * UNFOLD_STEP;
+const UNFOLD_MORPH_BASE = 340;
+const UNFOLD_STEP = 92;
+const UNFOLD_LINE_GAP = 50;
+const UNFOLD_EDGE_DUR = 140;
+const UNFOLD_SIBLING_OFFSET = (() => {
+  const byBucket = {};
+  const offset = {};
+  META_NODES.forEach(n => {
+    const key = `${n.branch}:${UNFOLD_DEPTH[n.id] || 0}`;
+    const idx = byBucket[key] || 0;
+    byBucket[key] = idx + 1;
+    offset[n.id] = idx * 18;
+  });
+  return offset;
+})();
+function unfoldDelayOf(nodeId, afterMorph = false) {
+  const base = afterMorph ? UNFOLD_MORPH_BASE : 0;
+  return base + (UNFOLD_DEPTH[nodeId] || 0) * UNFOLD_STEP + (UNFOLD_SIBLING_OFFSET[nodeId] || 0);
 }
 function withUnfoldTiming(line) {
   const dFrom = UNFOLD_DEPTH[line.fromId] || 0;
@@ -526,23 +642,41 @@ function withUnfoldTiming(line) {
   return { ...line, delay, dur };
 }
 
-function metaTreeLines(metaState, wallet) {
-  const lines = [];
+function hubLines(metaState, wallet) {
   const heartLit = (metaState.ranks.core_sword_heart || 0) > 0 && metaState.disabledUnlocks.indexOf('core_sword_heart') < 0;
-  ROOT_IDS.forEach(rootId => {
-    const p = NODE_POS[rootId];
-    const palette = BRANCH_NODE_COLORS[(NODE_MAP[rootId] || {}).branch] || BRANCH_NODE_COLORS.power;
-    const reachable = (metaState.ranks[rootId] || 0) > 0 || canUpgradeNode(rootId, metaState, wallet);
-    const line = { id: `__heart__->${rootId}`, fromId: '__heart__', toId: rootId, x1: 500, y1: 560, x2: p[0], y2: p[1] };
-    if (heartLit || (metaState.ranks[rootId] || 0) > 0) lines.push({ ...line, color: palette.owned, thick: true, active: true });
-    else if (reachable) lines.push({ ...line, color: palette.available });
-    else lines.push({ ...line, color: palette.locked });
+  return HUB_PORTALS.map(portal => {
+    const palette = BRANCH_NODE_COLORS[portal.id] || BRANCH_NODE_COLORS.power;
+    const prog = branchProgress(portal.id, metaState);
+    const complete = prog.total > 0 && prog.have >= prog.total;
+    const inProgress = prog.have > 0;
+    const affordable = branchHasAffordable(portal.id, metaState, wallet);
+    const base = {
+      id: `__hub__->${portal.id}`,
+      fromId: 'core_sword_heart',
+      toId: portal.id,
+      x1: HEART_STAR_POS[0],
+      y1: HEART_STAR_POS[1],
+      x2: portal.pos[0],
+      y2: portal.pos[1],
+      delay: 60,
+      dur: 220,
+    };
+    if (heartLit || complete) return { ...base, color: palette.owned, thick: true, active: true };
+    if (inProgress) return { ...base, color: palette.owned, active: true };
+    if (affordable) return { ...base, color: palette.available };
+    return { ...base, color: palette.locked };
   });
+}
+
+function metaTreeLines(metaState, wallet, branchId, posMap = NODE_POS) {
+  const lines = [];
   const addLink = (reqId, node) => {
-    const from = NODE_POS[reqId];
-    const to = NODE_POS[node.id];
+    if (branchId && node.branch !== branchId) return;
+    const from = posMap[reqId];
+    const to = posMap[node.id];
     if (!from || !to) return;
     const fromNode = NODE_MAP[reqId];
+    if (branchId && fromNode && fromNode.branch !== branchId) return;
     const crossBranch = fromNode && fromNode.branch !== node.branch;
     const bothOwned = (metaState.ranks[reqId] || 0) > 0 && (metaState.ranks[node.id] || 0) > 0;
     const canBuy = canUpgradeNode(node.id, metaState, wallet);
@@ -553,6 +687,8 @@ function metaTreeLines(metaState, wallet) {
     else lines.push({ ...base, color: palette.locked, alpha: crossBranch ? 0.55 : 1 });
   };
   META_NODES.forEach(node => (node.requires || []).forEach(reqId => addLink(reqId, node)));
+  // 성운 페이지에서는 별자리 선이 모핑과 함께 통째로 확대되어 들어온 뒤 노드들이 뿅뿅 튀어나온다.
+  if (branchId) return lines.map(line => ({ ...line, delay: 0, dur: 0 }));
   return lines.map(withUnfoldTiming);
 }
 
@@ -566,44 +702,39 @@ function viewPoint(p, portrait) {
   return portrait ? [(620 - p[1]) / 620, p[0] / 1000] : [p[0] / 1000, p[1] / 620];
 }
 const pct = v => `${v * 100}%`;
-const BRANCH_HEADERS = [
-  {
-    id: 'power',
-    roman: 'I.',
-    title: '도전의 성운',
-    color: '#f5c97a',
-    emblem: META_BRANCH_EMBLEMS.power,
-    landscape: { left: '15%', top: '3%', transform: 'translateX(-50%)', alignItems: 'center' },
-    portrait: { left: '10px', top: '10px', alignItems: 'flex-start' },
-  },
-  {
-    id: 'tempo',
-    roman: 'II.',
-    title: '변칙의 성운',
-    color: '#6ee7b7',
-    emblem: META_BRANCH_EMBLEMS.tempo,
-    portraitStack: true,
-    landscape: { left: '48%', top: '3%', transform: 'translateX(-50%)', alignItems: 'center' },
-    portrait: { right: '8px', top: '41%', transform: 'translateY(-50%)', alignItems: 'flex-end' },
-  },
-  {
-    id: 'fortune',
-    roman: 'III.',
-    title: '운명의 성운',
-    color: '#d8b4fe',
-    emblem: META_BRANCH_EMBLEMS.fortune,
-    landscape: { left: '82%', top: '3%', transform: 'translateX(-50%)', alignItems: 'center' },
-    portrait: { right: '10px', bottom: '56px', alignItems: 'flex-end' }, // 아래 초기화 버튼과 겹치지 않게 위로
-  },
-];
-function branchHeaderStyle(header, portrait) {
-  return { ...(portrait ? header.portrait : header.landscape), color: header.color };
+
+const NODE_POS_STORAGE_KEY = 'arcblade_meta_node_pos_v1';
+function loadInitialNodePos() {
+  const base = {};
+  Object.keys(NODE_POS).forEach(k => { base[k] = [NODE_POS[k][0], NODE_POS[k][1]]; });
+  try {
+    const raw = window.localStorage && window.localStorage.getItem(NODE_POS_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      Object.keys(base).forEach(k => {
+        const v = parsed && parsed[k];
+        if (Array.isArray(v) && v.length === 2 && Number.isFinite(v[0]) && Number.isFinite(v[1])) {
+          base[k] = [Math.round(v[0]), Math.round(v[1])];
+        }
+      });
+    }
+  } catch {}
+  return base;
 }
 
 export default function MetaTreeModal({ onClose, view = 'tree', embedded = false }) {
   const [wallet, setWallet] = useState(() => getWallet());
   const [metaState, setMetaState] = useState(() => getMetaState());
+  const [nodePosMap, setNodePosMap] = useState(() => loadInitialNodePos());
+  const [layoutEdit, setLayoutEdit] = useState(false);
+  const [dragInfo, setDragInfo] = useState(null);
+  const [savePosState, setSavePosState] = useState('');
+  const stageRef = useRef(null);
+  const dragRef = useRef(null);
   const tab = view;
+  const [activeBranch, setActiveBranch] = useState(null);
+  const [morphOrigin, setMorphOrigin] = useState(null);
+  const [morphPhase, setMorphPhase] = useState(null);
   const [selectedId, setSelectedId] = useState(null);
   const [portrait, setPortrait] = useState(matchPortrait);
   const [infoDockTop, setInfoDockTop] = useState(false);
@@ -625,7 +756,7 @@ export default function MetaTreeModal({ onClose, view = 'tree', embedded = false
   const fxRef = useRef({ sweeps: [], bursts: [], orbs: [] });
   const timersRef = useRef([]);
   const actionRef = useRef(false);
-  const tutorial = useMetaTreeTutorial(metaState.ranks[META_TUTORIAL_NODE] || 0);
+  const tutorial = useMetaTreeTutorial();
   const tutorialStep = tab === 'tree' && !localUnlockMode ? tutorial.step : null;
 
   const schedule = (fn, ms) => {
@@ -656,10 +787,6 @@ export default function MetaTreeModal({ onClose, view = 'tree', embedded = false
     if (isReducedMotion()) return;
     setSkyEvent(prev => ({ id: (prev ? prev.id : 0) + 1, branch, meteors, strong }));
   };
-
-  useEffect(() => {
-    if (tutorialStep === 'unlock') setSelectedId(META_TUTORIAL_NODE);
-  }, [tutorialStep]);
 
   async function saveTreeAction(action, error) {
     if (actionRef.current) return false;
@@ -748,13 +875,13 @@ export default function MetaTreeModal({ onClose, view = 'tree', embedded = false
     const bursts = [];
     const orbs = [];
 
-    // 1) 이전 성흔(또는 심장 별) → 현재 성흔으로 선 점등 스윕
+    // 1) 이전 성흔 → 현재 성흔으로 선 점등 스윕
     const parents = node.requires && node.requires.length
       ? node.requires.filter(rid => (prevRanks[rid] || 0) > 0)
-      : (ROOT_IDS.indexOf(node.id) >= 0 ? ['__heart__'] : []);
+      : [];
     if (pos) {
       parents.forEach(pid => {
-        const from = pid === '__heart__' ? HEART_LINK_ORIGIN : NODE_POS[pid];
+        const from = NODE_POS[pid];
         if (!from) return;
         const fromNode = NODE_MAP[pid];
         const crossBranch = fromNode && fromNode.branch !== node.branch;
@@ -807,8 +934,8 @@ export default function MetaTreeModal({ onClose, view = 'tree', embedded = false
         });
       }
 
-      // 4) 심장 별로 에너지 오브 흡수 (심장 별 본체 강화가 아닐 때)
-      if (!node.requiresAllMax) {
+      // 4) 허브 뷰에서만 심장 별로 에너지 오브 흡수
+      if (!activeBranch && !node.requiresAllMax) {
         orbs.push({
           x1: pos[0],
           y1: pos[1],
@@ -883,21 +1010,18 @@ export default function MetaTreeModal({ onClose, view = 'tree', embedded = false
       schedule(() => setBranchCelebrate(prev => (prev === node.branch ? null : prev)), 1350);
     }
     const nowHeartReady = allNodesMaxed({ ...metaState, ranks: nextRanks });
-    if (!prevHeartReady && nowHeartReady) {
-      [
-        [240, 260, BRANCH_NODE_COLORS.power.owned],
-        [520, 220, BRANCH_NODE_COLORS.tempo.owned],
-        [780, 280, BRANCH_NODE_COLORS.fortune.owned],
-      ].forEach(([ox, oy, col], i) => {
+    if (!activeBranch && !prevHeartReady && nowHeartReady) {
+      HUB_PORTALS.forEach((portal, i) => {
+        const col = (BRANCH_NODE_COLORS[portal.id] || BRANCH_NODE_COLORS.power).owned;
         orbs.push({
-          x1: ox,
-          y1: oy,
+          x1: portal.pos[0],
+          y1: portal.pos[1],
           x2: HEART_STAR_POS[0],
           y2: HEART_STAR_POS[1],
           color: col,
           start: t0 + 260 + i * 110,
           dur: 620,
-          arc: i === 0 ? -30 : i === 2 ? 30 : 12,
+          arc: i === 0 ? -30 : i === 1 ? 30 : 12,
         });
       });
     }
@@ -916,9 +1040,22 @@ export default function MetaTreeModal({ onClose, view = 'tree', embedded = false
 
   async function handleRespec() {
     const prevRanks = { ...metaState.ranks };
-    const ownedIds = META_NODES.filter(n => (prevRanks[n.id] || 0) > 0).map(n => n.id);
+    const hasAnyRank = Object.keys(prevRanks).some(k => (prevRanks[k] || 0) > 0);
+    if (!hasAnyRank) {
+      setConfirmReset(false);
+      setActionError('초기화할 성흔이 없습니다.');
+      schedule(() => setActionError(''), 1800);
+      return;
+    }
+    const ownedIds = META_NODES.filter(n => {
+      if (!((prevRanks[n.id] || 0) > 0)) return false;
+      return activeBranch ? n.branch === activeBranch : !!n.requiresAllMax;
+    }).map(n => n.id);
     const saved = await saveTreeAction(respecMetaTree, '성흔을 초기화하지 못했습니다. 잠시 후 다시 시도해 주세요.');
-    if (!saved) return;
+    if (!saved) {
+      setConfirmReset(false);
+      return;
+    }
     setConfirmReset(false);
     setSelectedId(null);
 
@@ -966,9 +1103,9 @@ export default function MetaTreeModal({ onClose, view = 'tree', embedded = false
 
       const parents = node.requires && node.requires.length
         ? node.requires.filter(rid => (prevRanks[rid] || 0) > 0)
-        : (ROOT_IDS.indexOf(id) >= 0 ? ['__heart__'] : []);
+        : [];
       parents.forEach(pid => {
-        const from = pid === '__heart__' ? HEART_LINK_ORIGIN : NODE_POS[pid];
+        const from = NODE_POS[pid];
         if (!from) return;
         const fromNode = NODE_MAP[pid];
         const crossBranch = fromNode && fromNode.branch !== node.branch;
@@ -1035,7 +1172,7 @@ export default function MetaTreeModal({ onClose, view = 'tree', embedded = false
   const heart = heartProgress(metaState);
   const heartReady = allNodesMaxed(metaState);
   const selNode = selectedId ? NODE_MAP[selectedId] : null;
-  const selPos = selNode ? NODE_POS[selNode.id] : null;
+  const selPos = selNode ? (nodePosMap[selNode.id] || NODE_POS[selNode.id]) : null;
   const selRank = selNode ? (metaState.ranks[selNode.id] || 0) : 0;
   const selCost = selNode ? nextCostOf(selNode.id, metaState.ranks) : null;
   const selMissingReqs = selNode ? (selNode.requires || []).filter(rid => !(metaState.ranks[rid] > 0)) : [];
@@ -1045,7 +1182,8 @@ export default function MetaTreeModal({ onClose, view = 'tree', embedded = false
   useLayoutEffect(() => {
     const wrap = constellationWrapRef.current;
     if (!wrap || !selPos) return undefined;
-    const stage = wrap.firstElementChild;
+    const stage = wrap.querySelector('.meta-constellation-stage');
+    if (!stage) return undefined;
     const update = () => {
       const y = stage.clientHeight * viewPoint(selPos, portrait)[1] - wrap.scrollTop;
       setInfoDockTop(y > wrap.clientHeight * 0.55);
@@ -1058,105 +1196,370 @@ export default function MetaTreeModal({ onClose, view = 'tree', embedded = false
       observer.disconnect();
       wrap.removeEventListener('scroll', update);
     };
-  }, [tab, selPos, portrait]);
+  }, [tab, activeBranch, selPos, portrait]);
+
+  const enterBranch = portal => {
+    if (morphPhase) return;
+    setSelectedId(null);
+    const origin = { id: portal.id, dx: portal.pos[0] - 500, dy: portal.pos[1] - 310, pos: portal.pos };
+    setMorphOrigin(origin);
+    setActiveBranch(portal.id);
+    if (isReducedMotion()) {
+      setMorphPhase(null);
+      return;
+    }
+    setMorphPhase('enter');
+    schedule(() => {
+      setMorphPhase(null);
+    }, 360);
+  };
+
+  const exitToHub = () => {
+    if (morphPhase || !activeBranch) return;
+    setSelectedId(null);
+    const currentPortal = HUB_PORTALS.find(p => p.id === activeBranch);
+    if (currentPortal) {
+      setMorphOrigin({
+        id: currentPortal.id,
+        dx: currentPortal.pos[0] - 500,
+        dy: currentPortal.pos[1] - 310,
+        pos: currentPortal.pos,
+      });
+    }
+    if (isReducedMotion()) {
+      setActiveBranch(null);
+      setMorphPhase(null);
+      return;
+    }
+    setMorphPhase('exit');
+    schedule(() => {
+      setActiveBranch(null);
+      setMorphPhase(null);
+    }, 340);
+  };
+
+  const hubNodes = META_NODES.filter(n => n.requiresAllMax);
+  const branchNodes = activeBranch ? META_NODES.filter(n => n.branch === activeBranch) : [];
+  const showHubLayer = !activeBranch || morphPhase === 'enter' || morphPhase === 'exit';
+  const showNebulaLayer = !!activeBranch;
+
+  const activeOriginPos = morphOrigin?.pos
+    || (activeBranch && HUB_PORTAL_META[activeBranch]?.pos)
+    || [500, 310];
+  const originVp = viewPoint(activeOriginPos, portrait);
+  const morphStyle = {
+    '--morph-dx': `${(originVp[0] - 0.5) * 100}%`,
+    '--morph-dy': `${(originVp[1] - 0.5) * 100}%`,
+    '--morph-ox': pct(originVp[0]),
+    '--morph-oy': pct(originVp[1]),
+  };
+
+  const startNodeDrag = (e, nodeId) => {
+    if (!layoutEdit || !stageRef.current) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const rect = stageRef.current.getBoundingClientRect();
+    dragRef.current = { nodeId, rect };
+    const cur = nodePosMap[nodeId] || NODE_POS[nodeId] || [500, 310];
+    setDragInfo({ nodeId, x: cur[0], y: cur[1] });
+    const onMove = ev => {
+      if (!dragRef.current) return;
+      const { nodeId: id, rect: r } = dragRef.current;
+      const u = Math.min(0.97, Math.max(0.03, (ev.clientX - r.left) / Math.max(1, r.width)));
+      const v = Math.min(0.97, Math.max(0.03, (ev.clientY - r.top) / Math.max(1, r.height)));
+      const nx = portrait ? Math.round(v * 1000) : Math.round(u * 1000);
+      const ny = portrait ? Math.round((1 - u) * 620) : Math.round(v * 620);
+      setDragInfo({ nodeId: id, x: nx, y: ny });
+      setNodePosMap(prev => {
+        const next = { ...prev, [id]: [nx, ny] };
+        try { window.localStorage && window.localStorage.setItem(NODE_POS_STORAGE_KEY, JSON.stringify(next)); } catch {}
+        return next;
+      });
+    };
+    const onUp = () => {
+      dragRef.current = null;
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
+    };
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
+  };
+
+  const saveNodePos = async () => {
+    setSavePosState('저장 중...');
+    try {
+      const res = await fetch('/lab/meta-node-pos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ positions: nodePosMap }),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      setSavePosState('저장됨!');
+      schedule(() => setSavePosState(''), 1800);
+    } catch (err) {
+      setSavePosState('저장 실패');
+      schedule(() => setSavePosState(''), 2200);
+    }
+  };
+
+  const resetNodePos = () => {
+    const fresh = {};
+    Object.keys(NODE_POS).forEach(k => { fresh[k] = [NODE_POS[k][0], NODE_POS[k][1]]; });
+    setNodePosMap(fresh);
+    setDragInfo(null);
+    try { window.localStorage && window.localStorage.removeItem(NODE_POS_STORAGE_KEY); } catch {}
+  };
+
+  const renderNodeAnchor = node => {
+    const pos = nodePosMap[node.id] || NODE_POS[node.id];
+    if (!pos) return null;
+    const vp = viewPoint(pos, portrait);
+    const rank = metaState.ranks[node.id] || 0;
+    const isMax = rank >= node.maxRank;
+    const canBuy = canUpgradeNode(node.id, metaState, wallet);
+    const isHeart = !!node.requiresAllMax;
+    const isNebulaRoot = !isHeart && ROOT_IDS.indexOf(node.id) >= 0;
+    const isRoot = isNebulaRoot || !node.requires || node.requires.length === 0;
+    const stateClass = isMax ? 'is-max' : rank > 0 ? 'is-owned' : canBuy ? 'is-available' : isRoot ? 'is-root' : 'is-locked';
+    const isSelected = selNode && selNode.id === node.id;
+    const sizeClass = isNebulaRoot ? 'size-root' : nodeSizeClass(node);
+    const heartFill = isHeart ? (rank > 0 || heartReady ? 1 : heart.have / Math.max(1, heart.total)) : 0;
+    const heartLit = isHeart && rank > 0 && metaState.disabledUnlocks.indexOf(node.id) < 0;
+    const heartClass = isHeart ? ` meta-heart${heartLit ? ' is-lit' : ''}${heartAbsorb ? ' is-absorbing' : ''}` : '';
+    const rootClass = isNebulaRoot ? ' is-nebula-root' : '';
+    const flashClass = nodeFlash && nodeFlash.id === node.id ? (nodeFlash.kind === 'max' ? ' is-just-maxed' : ' is-just-upgraded') : '';
+    const unlockClass = unlockingIds.indexOf(node.id) >= 0 ? ' is-unlocking' : '';
+    const respecDelay = respecNodes && respecNodes[node.id];
+    const respecClass = respecDelay != null ? ' is-respeccing' : '';
+    const palette = BRANCH_NODE_COLORS[node.branch];
+    const anchorStyle = palette
+      ? { left: pct(vp[0]), top: pct(vp[1]), '--b-owned': palette.owned, '--b-available': palette.available }
+      : { left: pct(vp[0]), top: pct(vp[1]) };
+    if (respecDelay != null) anchorStyle['--respec-delay'] = `${respecDelay}ms`;
+    anchorStyle['--unfold-delay'] = `${isHeart ? 0 : unfoldDelayOf(node.id, true)}ms`;
+    return (
+      <div
+        key={node.id}
+        className={`meta-node-anchor branch-${node.branch} ${stateClass}${rootClass}${isSelected ? ' is-selected' : ''}${heartClass}${flashClass}${unlockClass}${respecClass}`}
+        style={anchorStyle}
+      >
+        {!isHeart && <span className="meta-node-star-seed" aria-hidden="true" />}
+        <button
+          type="button"
+          className={isHeart ? 'meta-node-btn meta-heart-btn' : `meta-node-btn ${sizeClass} ${stateClass}${rootClass}${layoutEdit ? ' is-draggable' : ''}`}
+          title={layoutEdit ? `${node.id} [${pos[0]}, ${pos[1]}] (드래그 이동)` : node.name}
+          onPointerDown={layoutEdit && !isHeart ? e => startNodeDrag(e, node.id) : undefined}
+          onClick={e => {
+            e.stopPropagation();
+            if (layoutEdit) return;
+            handleNodeClick(node, rank);
+          }}
+        >
+          {isHeart ? <PixelHeartStar fill={heartFill} /> : (
+            <>
+              <PixelDisc
+                size={NODE_SIZES[sizeClass]}
+                segments={node.maxRank > 1 ? node.maxRank : 0}
+                filled={rank}
+                fillDuration={rankFill?.id === node.id && rankFill.rank === rank ? RANK_FILL_MS : 0}
+              />
+              <span className="meta-node-glyph" style={{ inset: node.maxRank > 1 ? NODE_SEG_INSET : NODE_FRAME_INSET }}>
+                <NodeGlyph
+                  id={node.id}
+                  category={node.category}
+                  size={NODE_SIZES[sizeClass] - 2 * (node.maxRank > 1 ? NODE_SEG_INSET : NODE_FRAME_INSET)}
+                />
+              </span>
+            </>
+          )}
+        </button>
+        {isHeart && (
+          <span className="meta-heart-caption">
+            <span className="meta-heart-caption-name">{node.name}</span>
+            <span className="meta-heart-caption-prog">{heart.have} / {heart.total}</span>
+          </span>
+        )}
+      </div>
+    );
+  };
 
   const modal = (
     <section className={`meta-tree-modal${tab === 'skins' ? ' is-skins' : ''}`} role="dialog" aria-modal="true" aria-label={META_VIEW_LABELS[tab]} onClick={e => e.stopPropagation()}>
         <button type="button" className="meta-close-btn" onClick={onClose} aria-label="닫기" title="닫기">
           <PixelCloseIcon />
         </button>
+        {tab === 'tree' && activeBranch && morphPhase !== 'exit' && (
+          <nav className="meta-branch-nav" aria-label="성운 이동" onClick={e => e.stopPropagation()}>
+            <button
+              type="button"
+              className="meta-px-btn meta-branch-back-btn"
+              onClick={exitToHub}
+            >
+              ← 성좌 허브
+            </button>
+            <div className="meta-branch-tabs" role="tablist">
+              {HUB_PORTALS.map(portal => {
+                const prog = branchProgress(portal.id, metaState);
+                const affordable = branchHasAffordable(portal.id, metaState, wallet);
+                const complete = prog.total > 0 && prog.have >= prog.total;
+                const isActive = activeBranch === portal.id;
+                const celebrating = branchCelebrate === portal.id;
+                return (
+                  <button
+                    key={portal.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    className={`meta-branch-tab branch-${portal.id}${isActive ? ' is-active' : ''}${complete ? ' is-complete' : ''}${celebrating ? ' is-celebrating' : ''}`}
+                    style={{ '--b-tab-color': portal.color }}
+                    onClick={() => {
+                      if (morphPhase) return;
+                      if (activeBranch !== portal.id) {
+                        setSelectedId(null);
+                        setMorphOrigin({
+                          id: portal.id,
+                          dx: portal.pos[0] - 500,
+                          dy: portal.pos[1] - 310,
+                          pos: portal.pos,
+                        });
+                        setActiveBranch(portal.id);
+                      }
+                    }}
+                  >
+                    <img src={portal.emblem} width={18} height={18} className="meta-branch-tab-emblem" alt="" aria-hidden="true" />
+                    <span className="meta-branch-tab-name">{portal.title}</span>
+                    <span className="meta-branch-tab-prog">{prog.have}/{prog.total}</span>
+                    {affordable && <span className="meta-branch-dot" aria-label="강화 가능" />}
+                  </button>
+                );
+              })}
+            </div>
+            <div className="meta-layout-edit-bar">
+              <button
+                type="button"
+                className={`meta-px-btn meta-layout-edit-btn${layoutEdit ? ' is-active' : ''}`}
+                onClick={() => {
+                  setSelectedId(null);
+                  setLayoutEdit(v => !v);
+                }}
+              >
+                {layoutEdit ? '배치 편집 중' : '배치 편집'}
+              </button>
+              {layoutEdit && (
+                <>
+                  <button type="button" className="meta-px-btn meta-layout-edit-btn" onClick={saveNodePos}>
+                    {savePosState || '저장'}
+                  </button>
+                  <button type="button" className="meta-px-btn meta-layout-edit-btn" onClick={resetNodePos}>
+                    되돌리기
+                  </button>
+                  {dragInfo && (
+                    <span className="meta-layout-coord-badge">
+                      {dragInfo.nodeId}: [{dragInfo.x}, {dragInfo.y}]
+                    </span>
+                  )}
+                </>
+              )}
+            </div>
+          </nav>
+        )}
         {tab === 'tree' && (
           <div className="meta-constellation-wrap" ref={constellationWrapRef}>
             <div
-              className={`meta-constellation-stage${portrait ? ' is-portrait' : ''}`}
+              ref={stageRef}
+              className={`meta-constellation-stage${activeBranch ? ` is-branch is-nebula-view branch-${activeBranch}` : ' is-hub'}${morphPhase ? ` is-morph-${morphPhase}` : ''}${layoutEdit ? ' is-layout-edit' : ''}${portrait ? ' is-portrait' : ''}`}
+              style={morphStyle}
               onClick={() => setSelectedId(null)}
             >
-              <PixelNightSky portrait={portrait} poleU={portrait ? 0.103 : 0.5} poleV={portrait ? 0.5 : 0.897} skyEvent={skyEvent} />
-              <PixelLinks portrait={portrait} lines={metaTreeLines(metaState, wallet)} fxRef={fxRef} fxVersion={fxVersion} idlePulse smooth />
+              <PixelNightSky portrait={portrait} poleU={0.5} poleV={0.5} skyEvent={skyEvent} />
 
-              {BRANCH_HEADERS.map(header => {
-                const stacked = portrait && header.portraitStack;
-                const complete = isBranchComplete(header.id, metaState.ranks);
-                const celebrating = branchCelebrate === header.id;
-                return (
-                  <div
-                    key={header.id}
-                    className={`meta-branch-header${stacked ? ' is-stacked' : ''}${complete ? ' is-complete' : ''}${celebrating ? ' is-celebrating' : ''}`}
-                    style={branchHeaderStyle(header, portrait)}
-                  >
-                    <span className="meta-branch-header-row">
-                      <img src={header.emblem} width={stacked ? 24 : 32} height={stacked ? 24 : 32} className="meta-branch-emblem" alt="" aria-hidden="true" />
-                      <span className="meta-branch-header-title">
-                        {stacked ? header.roman : `${header.roman} ${header.title}`}
-                      </span>
-                    </span>
-                    {stacked && <span className="meta-branch-header-title">{header.title}</span>}
-                  </div>
-                );
-              })}
-
-              {META_NODES.map(node => {
-                const pos = NODE_POS[node.id];
-                if (!pos) return null;
-                const vp = viewPoint(pos, portrait);
-                const rank = metaState.ranks[node.id] || 0;
-                const isMax = rank >= node.maxRank;
-                const canBuy = canUpgradeNode(node.id, metaState, wallet);
-                const isRoot = !node.requires || node.requires.length === 0;
-                const stateClass = isMax ? 'is-max' : rank > 0 ? 'is-owned' : canBuy ? 'is-available' : isRoot ? 'is-root' : 'is-locked';
-                const isSelected = selNode && selNode.id === node.id;
-                const tutorialTarget = tutorialStep === 'unlock' && node.id === META_TUTORIAL_NODE ? ' is-tutorial-target' : '';
-                const sizeClass = nodeSizeClass(node);
-                const isHeart = !!node.requiresAllMax;
-                const heartFill = isHeart ? (rank > 0 || heartReady ? 1 : heart.have / Math.max(1, heart.total)) : 0;
-                const heartLit = isHeart && rank > 0 && metaState.disabledUnlocks.indexOf(node.id) < 0;
-                const heartClass = isHeart ? ` meta-heart${heartLit ? ' is-lit' : ''}${heartAbsorb ? ' is-absorbing' : ''}` : '';
-                const flashClass = nodeFlash && nodeFlash.id === node.id ? (nodeFlash.kind === 'max' ? ' is-just-maxed' : ' is-just-upgraded') : '';
-                const unlockClass = unlockingIds.indexOf(node.id) >= 0 ? ' is-unlocking' : '';
-                const respecDelay = respecNodes && respecNodes[node.id];
-                const respecClass = respecDelay != null ? ' is-respeccing' : '';
-                const palette = BRANCH_NODE_COLORS[node.branch];
-                const anchorStyle = palette
-                  ? { left: pct(vp[0]), top: pct(vp[1]), '--b-owned': palette.owned, '--b-available': palette.available }
-                  : { left: pct(vp[0]), top: pct(vp[1]) };
-                if (respecDelay != null) anchorStyle['--respec-delay'] = `${respecDelay}ms`;
-                anchorStyle['--unfold-delay'] = `${isHeart ? 0 : unfoldDelayOf(node.id)}ms`;
-                return (
-                  <div
-                    key={node.id}
-                    className={`meta-node-anchor branch-${node.branch} ${stateClass}${isSelected ? ' is-selected' : ''}${heartClass}${tutorialTarget}${flashClass}${unlockClass}${respecClass}`}
-                    style={anchorStyle}
-                  >
-                    <button
-                      type="button"
-                      className={isHeart ? 'meta-node-btn meta-heart-btn' : `meta-node-btn ${sizeClass} ${stateClass}`}
-                      title={node.name}
-                      onClick={e => {
-                        e.stopPropagation();
-                        handleNodeClick(node, rank);
-                      }}
-                    >
-                      {isHeart ? <PixelHeartStar fill={heartFill} /> : (
-                        <>
-                          <PixelDisc
-                            size={NODE_SIZES[sizeClass]}
-                            segments={node.maxRank > 1 ? node.maxRank : 0}
-                            filled={rank}
-                            fillDuration={rankFill?.id === node.id && rankFill.rank === rank ? RANK_FILL_MS : 0}
-                          />
-                          <span className="meta-node-glyph" style={{ inset: NODE_FRAME_INSET }}>
-                            <NodeGlyph
-                              id={node.id}
-                              category={node.category}
-                              size={NODE_SIZES[sizeClass] - 2 * NODE_GLYPH_INSET}
-                            />
+              {showHubLayer && (
+                <div className={`meta-stage-layer meta-stage-hub${morphPhase === 'enter' ? ' is-morph-enter' : morphPhase === 'exit' ? ' is-morph-exit' : ''}`}>
+                  <PixelLinks
+                    portrait={portrait}
+                    lines={hubLines(metaState, wallet)}
+                    fxRef={fxRef}
+                    fxVersion={fxVersion}
+                    idlePulse
+                    smooth
+                  />
+                  {HUB_PORTALS.map(portal => {
+                    const vp = viewPoint(portal.pos, portrait);
+                    const prog = branchProgress(portal.id, metaState);
+                    const affordable = branchHasAffordable(portal.id, metaState, wallet);
+                    const complete = prog.total > 0 && prog.have >= prog.total;
+                    const inProgress = prog.have > 0;
+                    const celebrating = branchCelebrate === portal.id;
+                    const spiralUrl = META_NEBULA_SPIRALS?.[portal.id];
+                    return (
+                      <div
+                        key={portal.id}
+                        className={`meta-hub-portal meta-hub-portal-anchor branch-${portal.id}${complete ? ' is-complete' : inProgress ? ' is-in-progress' : ''}${affordable ? ' is-affordable' : ''}${celebrating ? ' is-celebrating' : ''}`}
+                        style={{ left: pct(vp[0]), top: pct(vp[1]), '--b-portal-color': portal.color }}
+                      >
+                        <button
+                          type="button"
+                          className="meta-hub-portal-btn"
+                          onClick={e => {
+                            e.stopPropagation();
+                            enterBranch(portal);
+                          }}
+                        >
+                          <span className="meta-hub-portal-ring">
+                            <span className="meta-hub-portal-bg" aria-hidden="true">
+                              {spiralUrl ? (
+                                <img src={spiralUrl} alt="" className="meta-hub-portal-spiral" />
+                              ) : (
+                                <span className="meta-hub-portal-spiral-fallback" />
+                              )}
+                            </span>
+                            <HubMiniConstellation branchId={portal.id} ranks={metaState.ranks} color={portal.color} posMap={nodePosMap} />
+                            {affordable && <span className="meta-branch-dot meta-hub-portal-dot" aria-label="강화 가능" />}
                           </span>
-                        </>
-                      )}
-                    </button>
+                          <span className="meta-hub-portal-label">
+                            <span className="meta-hub-portal-title">{portal.roman}. {portal.title}</span>
+                            <span className="meta-hub-portal-prog">
+                              {prog.have}/{prog.total}
+                              {affordable && <span className="meta-branch-dot meta-hub-portal-label-dot" aria-hidden="true" />}
+                            </span>
+                          </span>
+                        </button>
+                      </div>
+                    );
+                  })}
+                  {hubNodes.map(renderNodeAnchor)}
+                </div>
+              )}
+
+              {showNebulaLayer && (
+                <div
+                  key={activeBranch}
+                  className={`meta-stage-layer meta-stage-nebula branch-${activeBranch}${morphPhase === 'enter' ? ' is-morph-enter' : morphPhase === 'exit' ? ' is-morph-exit' : ''}`}
+                >
+                  <div className="meta-nebula-backdrop" aria-hidden="true">
+                    {META_NEBULA_SPIRALS?.[activeBranch] ? (
+                      <img
+                        src={META_NEBULA_SPIRALS[activeBranch]}
+                        alt=""
+                        className="meta-nebula-spiral-img"
+                      />
+                    ) : (
+                      <span className="meta-nebula-spiral-fallback" />
+                    )}
                   </div>
-                );
-              })}
+                  <PixelLinks
+                    portrait={portrait}
+                    lines={metaTreeLines(metaState, wallet, activeBranch, nodePosMap)}
+                    fxRef={fxRef}
+                    fxVersion={fxVersion}
+                    idlePulse
+                    smooth
+                  />
+                  {branchNodes.map(renderNodeAnchor)}
+                </div>
+              )}
             </div>
           </div>
         )}
@@ -1243,7 +1646,10 @@ export default function MetaTreeModal({ onClose, view = 'tree', embedded = false
                   className="meta-px-btn meta-px-btn-respec meta-reset-btn"
                   aria-label="성흔 초기화"
                   title="성흔 초기화"
-                  onClick={() => setConfirmReset(v => !v)}
+                  onClick={e => {
+                    e.stopPropagation();
+                    setConfirmReset(v => !v);
+                  }}
                 >
                   <PixelResetIcon />
                 </button>

@@ -480,7 +480,7 @@ function discSegments(size, segments) {
   const c = size / 2, span = (Math.PI * 2) / segments;
   const out = [];
   for (let seg = 0; seg < segments; seg++) {
-    [[c - 4, c - 2, true], [c - 6, c - 4, false]].forEach(([rIn, rOut, outer]) => {
+    [[c - 4, c - 2, true], [c - 5, c - 4, false]].forEach(([rIn, rOut, outer]) => {
       const gap = 1.2 / rIn;
       const a0 = seg * span + gap, a1 = (seg + 1) * span - gap;
       for (let k = 0; k < SEG_PARTS; k++) {

@@ -2,7 +2,7 @@
 
 자동 생성 파일이다. `node tools/desc-audit/audit.js --impl`로 다시 만든다. 요약과 판단은 [DESCRIPTION_AUDIT.md](DESCRIPTION_AUDIT.md)에 있다.
 
-점검 1127개, 제외 119개(은퇴했거나 선행 스킬이 게임에 없어 나오지 않는 증강). 코드: I-NOUN 97, L-BROKEN 1, IMPL 28.
+점검 1128개, 제외 119개(은퇴했거나 선행 스킬이 게임에 없어 나오지 않는 증강). 코드: I-NOUN 97, L-BROKEN 1.
 
 코드 뜻: IMPL 동작 없음 · L 툴팁 링크 · M 수치 아이콘·마크업 · I-NOUN 값 없는 아이콘이 낱말 자리 · M-WORD 아이콘과 같은 낱말 중복 · P 문장 규칙. 빈칸은 문제 없음.
 
@@ -234,6 +234,7 @@
 | 증강 | `bladeFall` | 칼날 비 |  |
 | 증강 | `soulBond` | 영혼 결속 |  |
 | 증강 | `allSwords` | 모두가 나의 검 |  |
+| 증강 | `lootArsenal` | 전리품 무기고 |  |
 | 증강 | `screenSword` | 화면 끝까지 검 |  |
 | 증강 | `fanBlade` | 선풍기 |  |
 | 증강 | `splitClones` | 무한 분열 검 |  |
@@ -545,32 +546,32 @@
 | 증강 | `exhaustDullShots` | 무뎌진 탄환 |  |
 | 증강 | `giantProjectileCleave` | 거검 파쇄 |  |
 | 증강 | `accelShieldSpin` | 회전 방벽 |  |
-| 증강 | `accelCritSpin` | 고속 급소 | IMPL 재사용 대기시간 감소만 구현되고 설명의 나머지 효과는 코드에 없음 |
-| 증강 | `twinCritSync` | 쌍검 급소 | IMPL 재사용 대기시간 감소만 구현되고 설명의 나머지 효과는 코드에 없음 |
-| 증강 | `igniteCinderRefund` | 잔불 회수 | IMPL 재사용 대기시간 감소만 구현되고 설명의 나머지 효과는 코드에 없음 |
+| 증강 | `accelCritSpin` | 고속 급소 |  |
+| 증강 | `twinCritSync` | 쌍검 급소 |  |
+| 증강 | `igniteCinderRefund` | 잔불 회수 |  |
 | 증강 | `ghostChillPass` | 한기 통과 |  |
 | 증강 | `ghostReapCd` | 영혼 수확 |  |
-| 증강 | `healKillRefund` | 생기 회수 | IMPL 재사용 대기시간 감소만 구현되고 설명의 나머지 효과는 코드에 없음 |
-| 증강 | `exhaustShatterCd` | 탈진 회수 | IMPL 재사용 대기시간 감소만 구현되고 설명의 나머지 효과는 코드에 없음 |
+| 증강 | `healKillRefund` | 생기 회수 |  |
+| 증강 | `exhaustShatterCd` | 탈진 회수 |  |
 | 증강 | `exhaustDrainTouch` | 기력 흡수 |  |
 | 증강 | `reverseLacerate` | 역회전 열상 |  |
 | 증강 | `reverseDualEdge` | 양날 역회전 |  |
-| 증강 | `giantCritWave` | 거검 일도 | IMPL 재사용 대기시간 감소만 구현되고 설명의 나머지 효과는 코드에 없음 |
-| 증강 | `giantVitality` | 거인의 활력 | IMPL 재사용 대기시간 감소만 구현되고 설명의 나머지 효과는 코드에 없음 |
+| 증강 | `giantCritWave` | 거검 일도 |  |
+| 증강 | `giantVitality` | 거인의 활력 |  |
 | 증강 | `accelOverheat` | 과열 회전 |  |
 | 증강 | `accelCentrifugalReach` | 원심 연장 |  |
-| 증강 | `igniteScorchCrit` | 작열 치명 | IMPL 재사용 대기시간 감소만 구현되고 설명의 나머지 효과는 코드에 없음 |
-| 증강 | `igniteFlameWave` | 화염 검기 | IMPL 재사용 대기시간 감소만 구현되고 설명의 나머지 효과는 코드에 없음 |
+| 증강 | `igniteScorchCrit` | 작열 치명 |  |
+| 증강 | `igniteFlameWave` | 화염 검기 |  |
 | 증강 | `igniteStackingBurn` | 겹치는 불길 |  |
-| 증강 | `igniteCauterize` | 화염 정화 | IMPL 재사용 대기시간 감소만 구현되고 설명의 나머지 효과는 코드에 없음 |
+| 증강 | `igniteCauterize` | 화염 정화 |  |
 | 증강 | `ghostCritAmbush` | 유령 습격 | I-NOUN 값 없는 아이콘이 '치명타' 낱말을 대신함 |
-| 증강 | `ghostPhaseDodge` | 반투명 회피 | IMPL 재사용 대기시간 감소만 구현되고 설명의 나머지 효과는 코드에 없음 |
+| 증강 | `ghostPhaseDodge` | 반투명 회피 |  |
 | 증강 | `ghostSoulSiphon` | 영혼 흡수 |  |
-| 증강 | `ghostPhantomClone` | 잔영 유체 | IMPL 재사용 대기시간 감소만 구현되고 설명의 나머지 효과는 코드에 없음 |
-| 증강 | `ghostSlipstream` | 유체화 순풍 | IMPL 재사용 대기시간 감소만 구현되고 설명의 나머지 효과는 코드에 없음 |
-| 증강 | `healRadiantNova` | 치유의 빛줄기 | IMPL 재사용 대기시간 감소만 구현되고 설명의 나머지 효과는 코드에 없음 |
-| 증강 | `healCritBlessing` | 활력의 급소 | IMPL 재사용 대기시간 감소만 구현되고 설명의 나머지 효과는 코드에 없음 |
-| 증강 | `healOverhealFury` | 넘쳐나는 생기 | IMPL 재사용 대기시간 감소만 구현되고 설명의 나머지 효과는 코드에 없음 |
+| 증강 | `ghostPhantomClone` | 잔영 유체 |  |
+| 증강 | `ghostSlipstream` | 유체화 순풍 |  |
+| 증강 | `healRadiantNova` | 치유의 빛줄기 |  |
+| 증강 | `healCritBlessing` | 활력의 급소 |  |
+| 증강 | `healOverhealFury` | 넘쳐나는 생기 |  |
 | 증강 | `healSanctuaryTrail` | 치유의 화단 |  |
 | 증강 | `healBulletPurge` | 정화 장막 |  |
 | 증강 | `exhaustCritPunish` | 무력화 급소 |  |
@@ -768,24 +769,24 @@
 | 증강 | `decoyThorns` | 가시 인형 |  |
 | 증강 | `decoyBackstab` | 시선 분산 |  |
 | 증강 | `decoyWideTaunt` | 시선 강탈 |  |
-| 증강 | `bloodFuelOverfill` | 선혈 방벽 | IMPL 동작 코드가 없음(아무 데서도 쓰지 않음) |
-| 증강 | `bloodFuelSiphonCd` | 혈액 순환 | IMPL 동작 코드가 없음(아무 데서도 쓰지 않음) |
+| 증강 | `bloodFuelOverfill` | 선혈 방벽 |  |
+| 증강 | `bloodFuelSiphonCd` | 혈액 순환 |  |
 | 증강 | `veilChillRim` | 서리 검막 |  |
 | 증강 | `veilHitRefund` | 칼날 충전 |  |
 | 증강 | `needleSplinter` | 파편 바늘 |  |
 | 증강 | `parryCritCounter` | 일섬 받아치기 |  |
-| 증강 | `crossGravitySnap` | 교점 결속 | IMPL 동작 코드가 없음(아무 데서도 쓰지 않음) |
+| 증강 | `crossGravitySnap` | 교점 결속 |  |
 | 증강 | `crossSearingX` | 작열 검흔 |  |
 | 증강 | `crossRupture` | 출혈 파열 |  |
-| 증강 | `decoyBladeSpin` | 검 든 인형 | IMPL 동작 코드가 없음(아무 데서도 쓰지 않음) |
+| 증강 | `decoyBladeSpin` | 검 든 인형 |  |
 | 증강 | `decoyFireworks` | 불꽃 인형 |  |
-| 증강 | `decoyCritBait` | 허수아비 급소 | IMPL 동작 코드가 없음(아무 데서도 쓰지 않음) |
+| 증강 | `decoyCritBait` | 허수아비 급소 |  |
 | 증강 | `decoySoulLink` | 대신 맞는 인형 |  |
-| 증강 | `bloodFuelCritFrenzy` | 혈광 치명 | IMPL 동작 코드가 없음(아무 데서도 쓰지 않음) |
-| 증강 | `bloodFuelExtendKill` | 혈기 연장 | IMPL 동작 코드가 없음(아무 데서도 쓰지 않음) |
-| 증강 | `bloodFuelCrimsonWave` | 선혈 파동 | IMPL 동작 코드가 없음(아무 데서도 쓰지 않음) |
+| 증강 | `bloodFuelCritFrenzy` | 혈광 치명 |  |
+| 증강 | `bloodFuelExtendKill` | 혈기 연장 |  |
+| 증강 | `bloodFuelCrimsonWave` | 선혈 파동 |  |
 | 증강 | `bloodFuelBerserk` | 붉은 광기 |  |
-| 증강 | `bloodFuelVampOrb` | 혈구 공전 | IMPL 동작 코드가 없음(아무 데서도 쓰지 않음) |
+| 증강 | `bloodFuelVampOrb` | 혈구 공전 |  |
 | 증강 | `sawLinger` | 오래 머무는 날 |  |
 | 증강 | `sawRoll` | 굴러가는 톱날 |  |
 | 증강 | `sawReturn` | 돌아오는 톱날 |  |
@@ -835,9 +836,9 @@
 | 증강 | `veilAutoAegis` | 자동 검막 |  |
 | 증강 | `veilBladeBarrage` | 사방 검막 사출 |  |
 | 증강 | `veilCounterDischarge` | 축적 방출 |  |
-| 증강 | `sawMillCore` | 무한 제재소 |  |
+| 증강 | `sawMillCore` | 무한 회전톱 |  |
 | 증강 | `decoyMarchingGolem` | 거대 인형 골렘 |  |
-| 증강 | `decoyMatryoshka` | 마트료시카 인형 | IMPL 동작 코드가 없음(아무 데서도 쓰지 않음) |
+| 증강 | `decoyMatryoshka` | 마트료시카 인형 |  |
 | 증강 | `bloodFuelCrimsonLord` | 선혈의 화신 |  |
 | 증강 | `bloodFuelPerpetualEngine` | 심장 과급기 |  |
 | 증강 | `veilCitadelStorm` | 절대 검막의 폭풍 |  |
@@ -869,7 +870,7 @@
 | 증강 | `accelOverload` | 가속 과부하 |  |
 | 증강 | `gearTeeth` | 톱니 바퀴 |  |
 | 증강 | `accelLink` | 가속 연동 | I-NOUN 값 없는 아이콘이 '재사용 대기시간' 낱말을 대신함 |
-| 증강 | `mainspring` | 태엽 |  |
+| 증강 | `mainspring` | 태엽 감기 |  |
 | 증강 | `whirlwindSaw` | 폭풍 톱날 |  |
 | 증강 | `stakePin` | 말뚝 박기 |  |
 | 증강 | `pierceLance` | 관통창 |  |
@@ -891,9 +892,9 @@
 | 증강 | `dashSquad` | 분신 돌격대 |  |
 | 증강 | `comboThrustWall` | 성벽 창진 |  |
 | 증강 | `comboReverseNeedle` | 역풍 바늘 회오리 |  |
-| 증강 | `comboReverseParry` | 반격 역회전 | IMPL 동작 코드가 없음(아무 데서도 쓰지 않음) |
+| 증강 | `comboReverseParry` | 반격 역회전 |  |
 | 증강 | `comboAccelTwin` | 쌍검 가속 |  |
-| 증강 | `comboGhostBlink` | 유령 돌격 | IMPL 동작 코드가 없음(아무 데서도 쓰지 않음) |
+| 증강 | `comboGhostBlink` | 유령 돌격 |  |
 | 증강 | `comboDecoyBlink` | 잔영 인형 돌격 |  |
 | 증강 | `comboBloodFuelBlink` | 선혈 돌격 |  |
 | 증강 | `comboHealBlink` | 생명의 돌진 |  |

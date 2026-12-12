@@ -5,12 +5,12 @@
     "frontend/src/effectArt.js"
   ],
   "summary": {
-    "total": 459,
+    "total": 551,
     "connected": 426,
     "by_asset_type": {
-      "effect": 250,
-      "icon": 192,
-      "weapon": 14,
+      "effect": 264,
+      "icon": 250,
+      "weapon": 34,
       "projectile": 3
     }
   },
@@ -13960,7 +13960,7 @@
       "name": "주문 아이콘 · 점화 (새로 그리기)",
       "asset_type": "icon",
       "priority": "A",
-      "status": "미제작",
+      "status": "보류 · 불꽃 색 불일치(6/10)",
       "connected": false,
       "runtime_key": null,
       "asset": null,
@@ -13989,7 +13989,7 @@
       "name": "주문 아이콘 · 탈진 (새로 그리기)",
       "asset_type": "icon",
       "priority": "A",
-      "status": "미제작",
+      "status": "게임 적용 완료",
       "connected": false,
       "runtime_key": null,
       "asset": null,
@@ -14018,7 +14018,7 @@
       "name": "주문 아이콘 · 검막 (새로 그리기)",
       "asset_type": "icon",
       "priority": "A",
-      "status": "미제작",
+      "status": "게임 적용 완료",
       "connected": false,
       "runtime_key": null,
       "asset": null,
@@ -14047,7 +14047,7 @@
       "name": "주문 아이콘 · 인형 소환 (새로 그리기)",
       "asset_type": "icon",
       "priority": "A",
-      "status": "미제작",
+      "status": "보류 · 과녁 뭉개짐·반짝이 혼입(7/10)",
       "connected": false,
       "runtime_key": null,
       "asset": null,
@@ -14079,7 +14079,7 @@
       "name": "주문 아이콘 · 피의 연료 (새로 그리기)",
       "asset_type": "icon",
       "priority": "A",
-      "status": "미제작",
+      "status": "원본 수령",
       "connected": false,
       "runtime_key": null,
       "asset": null,
@@ -14108,7 +14108,7 @@
       "name": "성흔 로고 · 예리한 칼날 (고해상도 시범)",
       "asset_type": "icon",
       "priority": "A",
-      "status": "원본 수령",
+      "status": "게임 적용 완료",
       "connected": false,
       "runtime_key": null,
       "asset": null,
@@ -14137,7 +14137,7 @@
       "name": "성흔 로고 · 급소 포착 (고해상도 시범)",
       "asset_type": "icon",
       "priority": "A",
-      "status": "원본 수령",
+      "status": "게임 적용 완료",
       "connected": false,
       "runtime_key": null,
       "asset": null,
@@ -14159,6 +14159,2791 @@
       "sources": [
         "frontend/src/metaTree.js · b2_crit_chance",
         "frontend/src/metaArt.js · META_NODE_ICONS.b2_crit_chance"
+      ]
+    },
+    {
+      "id": "1125-stigma-unlock-diff-easy",
+      "name": "성흔 로고 · 쉬움 모드 개방",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        64,
+        64
+      ],
+      "frames_description": [
+        "테두리 없는 호박색 새벽빛 배경 중앙에 두 개의 별보석을 품은 황금빛 보호 방패가 빛나는 성흔 픽셀 일러스트"
+      ],
+      "sources": [
+        "frontend/src/metaTree.js · unlock_diff_easy",
+        "frontend/src/metaArt.js · META_NODE_ICONS.unlock_diff_easy"
+      ]
+    },
+    {
+      "id": "1126-stigma-b1-hp",
+      "name": "성흔 로고 · 강철 체격",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        64,
+        64
+      ],
+      "frames_description": [
+        "테두리 없는 어두운 강철 격자 배경 중앙에 생명 보석이 박힌 황금빛 방패가 빛나는 성흔 픽셀 일러스트"
+      ],
+      "sources": [
+        "frontend/src/metaTree.js · b1_hp",
+        "frontend/src/metaArt.js · META_NODE_ICONS.b1_hp"
+      ]
+    },
+    {
+      "id": "1127-stigma-unlock-slot-skill4",
+      "name": "성흔 로고 · 네 번째 검술 칸",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        64,
+        64
+      ],
+      "frames_description": [
+        "테두리 없는 호박색 광선 배경 중앙에 네 개의 마름모 슬롯 중 마지막 한 칸이 황금빛으로 열리는 성흔 픽셀 일러스트"
+      ],
+      "sources": [
+        "frontend/src/metaTree.js · unlock_slot_skill4",
+        "frontend/src/metaArt.js · META_NODE_ICONS.unlock_slot_skill4"
+      ]
+    },
+    {
+      "id": "1128-stigma-b1-length",
+      "name": "성흔 로고 · 장검 수련",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        64,
+        64
+      ],
+      "frames_description": [
+        "테두리 없는 사선 바람결 배경 중앙을 길게 가로지르는 황금빛 장검과 연장된 검기의 성흔 픽셀 일러스트"
+      ],
+      "sources": [
+        "frontend/src/metaTree.js · b1_length",
+        "frontend/src/metaArt.js · META_NODE_ICONS.b1_length"
+      ]
+    },
+    {
+      "id": "1129-stigma-unlock-skills-tactical",
+      "name": "성흔 로고 · 전술 검술서",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        64,
+        64
+      ],
+      "frames_description": [
+        "테두리 없는 전술 격자 배경 중앙에 펼쳐진 책 위로 황금빛 검 포탑이 떠오른 성흔 픽셀 일러스트"
+      ],
+      "sources": [
+        "frontend/src/metaTree.js · unlock_skills_tactical",
+        "frontend/src/metaArt.js · META_NODE_ICONS.unlock_skills_tactical"
+      ]
+    },
+    {
+      "id": "1130-stigma-unlock-skill-upgrade-max",
+      "name": "성흔 로고 · 극한 검술 연마",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        64,
+        64
+      ],
+      "frames_description": [
+        "테두리 없는 대장간 불똥 배경 중앙에 모루 위 검날을 벼리며 다섯 갈래 불꽃이 튀는 성흔 픽셀 일러스트"
+      ],
+      "sources": [
+        "frontend/src/metaTree.js · unlock_skill_upgrade_max",
+        "frontend/src/metaArt.js · META_NODE_ICONS.unlock_skill_upgrade_max"
+      ]
+    },
+    {
+      "id": "1131-stigma-unlock-skills-arcane",
+      "name": "성흔 로고 · 비전 검술서",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        64,
+        64
+      ],
+      "frames_description": [
+        "테두리 없는 별자리 밤하늘 배경 중앙에 비전서 위로 공중 부양한 황금빛 마력 검의 성흔 픽셀 일러스트"
+      ],
+      "sources": [
+        "frontend/src/metaTree.js · unlock_skills_arcane",
+        "frontend/src/metaArt.js · META_NODE_ICONS.unlock_skills_arcane"
+      ]
+    },
+    {
+      "id": "1132-stigma-unlock-start-skill-pick",
+      "name": "성흔 로고 · 시작 검술 지정",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        64,
+        64
+      ],
+      "frames_description": [
+        "테두리 없는 방사형 빛줄기 배경 중앙에서 단 하나의 황금빛 검이 선택되어 빛나는 성흔 픽셀 일러스트"
+      ],
+      "sources": [
+        "frontend/src/metaTree.js · unlock_start_skill_pick",
+        "frontend/src/metaArt.js · META_NODE_ICONS.unlock_start_skill_pick"
+      ]
+    },
+    {
+      "id": "1133-stigma-unlock-diff-hard",
+      "name": "성흔 로고 · 하드 모드 개방",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        64,
+        64
+      ],
+      "frames_description": [
+        "테두리 없는 바위 절벽 불똥 배경 중앙에 뿔 달린 황금빛 투구와 십자 섬광이 빛나는 성흔 픽셀 일러스트"
+      ],
+      "sources": [
+        "frontend/src/metaTree.js · unlock_diff_hard",
+        "frontend/src/metaArt.js · META_NODE_ICONS.unlock_diff_hard"
+      ]
+    },
+    {
+      "id": "1134-stigma-unlock-synergy-element",
+      "name": "성흔 로고 · 화염과 제압",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        64,
+        64
+      ],
+      "frames_description": [
+        "테두리 없는 화염 파편 배경 중앙에 불타는 폭탄 구체와 황금 왕관이 결합된 성흔 픽셀 일러스트"
+      ],
+      "sources": [
+        "frontend/src/metaTree.js · unlock_synergy_element",
+        "frontend/src/metaArt.js · META_NODE_ICONS.unlock_synergy_element"
+      ]
+    },
+    {
+      "id": "1135-stigma-unlock-boss-mid",
+      "name": "성흔 로고 · 성채와 무대",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        64,
+        64
+      ],
+      "frames_description": [
+        "테두리 없는 무대 조명 배경 중앙에 쌍둥이 성문 탑과 황금빛 하프·지휘봉이 어우러진 성흔 픽셀 일러스트"
+      ],
+      "sources": [
+        "frontend/src/metaTree.js · unlock_boss_mid",
+        "frontend/src/metaArt.js · META_NODE_ICONS.unlock_boss_mid"
+      ]
+    },
+    {
+      "id": "1136-stigma-b1-boss-bounty",
+      "name": "성흔 로고 · 승전의 보물",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        64,
+        64
+      ],
+      "frames_description": [
+        "테두리 없는 금빛 축포 배경 중앙에 열린 보물 상자에서 보석과 회복 광채가 솟아오르는 성흔 픽셀 일러스트"
+      ],
+      "sources": [
+        "frontend/src/metaTree.js · b1_boss_bounty",
+        "frontend/src/metaArt.js · META_NODE_ICONS.b1_boss_bounty"
+      ]
+    },
+    {
+      "id": "1137-stigma-unlock-boss-late",
+      "name": "성흔 로고 · 폭풍과 철갑",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        64,
+        64
+      ],
+      "frames_description": [
+        "테두리 없는 호박색 번개 구름 배경 중앙에 가오리 날개와 철갑 뿔투구가 결합된 성흔 픽셀 일러스트"
+      ],
+      "sources": [
+        "frontend/src/metaTree.js · unlock_boss_late",
+        "frontend/src/metaArt.js · META_NODE_ICONS.unlock_boss_late"
+      ]
+    },
+    {
+      "id": "1138-stigma-b1-last-stand",
+      "name": "성흔 로고 · 최후의 보루",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        64,
+        64
+      ],
+      "frames_description": [
+        "테두리 없는 충격파 파편 배경 중앙에 금 간 방패 위로 황금빛 불사조 날개와 검광이 솟구치는 성흔 픽셀 일러스트"
+      ],
+      "sources": [
+        "frontend/src/metaTree.js · b1_last_stand",
+        "frontend/src/metaArt.js · META_NODE_ICONS.b1_last_stand"
+      ]
+    },
+    {
+      "id": "1139-stigma-unlock-transcendent-power",
+      "name": "성흔 로고 · 거신과 불굴의 초월",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        64,
+        64
+      ],
+      "frames_description": [
+        "테두리 없는 황금 빛기둥 배경 중앙에 거신 갑주와 눈부신 팔각 보석 핵이 빛나는 성흔 픽셀 일러스트"
+      ],
+      "sources": [
+        "frontend/src/metaTree.js · unlock_transcendent_power",
+        "frontend/src/metaArt.js · META_NODE_ICONS.unlock_transcendent_power"
+      ]
+    },
+    {
+      "id": "1140-stigma-b2-speed",
+      "name": "성흔 로고 · 경쾌한 보법",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        64,
+        64
+      ],
+      "frames_description": [
+        "테두리 없는 수평 바람결 배경 중앙에 날개 달린 에메랄드빛 부츠가 도약하는 성흔 픽셀 일러스트"
+      ],
+      "sources": [
+        "frontend/src/metaTree.js · b2_speed",
+        "frontend/src/metaArt.js · META_NODE_ICONS.b2_speed"
+      ]
+    },
+    {
+      "id": "1141-stigma-b2-spin",
+      "name": "성흔 로고 · 가속 손목",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        64,
+        64
+      ],
+      "frames_description": [
+        "테두리 없는 청록 소용돌이 배경 중앙에서 한 쌍의 민트빛 초승달 검기가 고속 회전하는 성흔 픽셀 일러스트"
+      ],
+      "sources": [
+        "frontend/src/metaTree.js · b2_spin",
+        "frontend/src/metaArt.js · META_NODE_ICONS.b2_spin"
+      ]
+    },
+    {
+      "id": "1142-stigma-b2-haste",
+      "name": "성흔 로고 · 신속 순환",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        64,
+        64
+      ],
+      "frames_description": [
+        "테두리 없는 시간 입자 배경 중앙에 민트빛 톱니바퀴와 순환 화살표가 맞물린 성흔 픽셀 일러스트"
+      ],
+      "sources": [
+        "frontend/src/metaTree.js · b2_haste",
+        "frontend/src/metaArt.js · META_NODE_ICONS.b2_haste"
+      ]
+    },
+    {
+      "id": "1143-stigma-unlock-slot-spell2",
+      "name": "성흔 로고 · 두 번째 주문 칸",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        64,
+        64
+      ],
+      "frames_description": [
+        "테두리 없는 마력 물결 배경 중앙에 한 쌍의 육각 주문 슬롯이 에메랄드빛으로 빛나는 성흔 픽셀 일러스트"
+      ],
+      "sources": [
+        "frontend/src/metaTree.js · unlock_slot_spell2",
+        "frontend/src/metaArt.js · META_NODE_ICONS.unlock_slot_spell2"
+      ]
+    },
+    {
+      "id": "1144-stigma-unlock-spells-tactical",
+      "name": "성흔 로고 · 전술 주문서",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        64,
+        64
+      ],
+      "frames_description": [
+        "테두리 없는 청록 안개 배경 중앙에 펼쳐진 주문서 위로 민트빛 마력 불꽃과 사슬이 피어오르는 성흔 픽셀 일러스트"
+      ],
+      "sources": [
+        "frontend/src/metaTree.js · unlock_spells_tactical",
+        "frontend/src/metaArt.js · META_NODE_ICONS.unlock_spells_tactical"
+      ]
+    },
+    {
+      "id": "1145-stigma-unlock-synergy-tactical",
+      "name": "성흔 로고 · 공명과 시간",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        64,
+        64
+      ],
+      "frames_description": [
+        "테두리 없는 공명 파동 배경 중앙에 에메랄드 모래시계와 공명하는 쌍검이 떠오른 성흔 픽셀 일러스트"
+      ],
+      "sources": [
+        "frontend/src/metaTree.js · unlock_synergy_tactical",
+        "frontend/src/metaArt.js · META_NODE_ICONS.unlock_synergy_tactical"
+      ]
+    },
+    {
+      "id": "1146-stigma-b2-crit-dmg",
+      "name": "성흔 로고 · 치명 증폭",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        64,
+        64
+      ],
+      "frames_description": [
+        "테두리 없는 파열선 배경 중앙에 산산조각 난 결정 위로 거대한 민트빛 팔각 섬광이 터지는 성흔 픽셀 일러스트"
+      ],
+      "sources": [
+        "frontend/src/metaTree.js · b2_crit_dmg",
+        "frontend/src/metaArt.js · META_NODE_ICONS.b2_crit_dmg"
+      ]
+    },
+    {
+      "id": "1147-stigma-unlock-transcendent-tempo",
+      "name": "성흔 로고 · 폭풍과 관통의 초월",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        64,
+        64
+      ],
+      "frames_description": [
+        "테두리 없는 청록 폭풍 배경 중앙에 바람 날개를 꿰뚫고 솟아오르는 민트빛 창끝의 성흔 픽셀 일러스트"
+      ],
+      "sources": [
+        "frontend/src/metaTree.js · unlock_transcendent_tempo",
+        "frontend/src/metaArt.js · META_NODE_ICONS.unlock_transcendent_tempo"
+      ]
+    },
+    {
+      "id": "1148-stigma-unlock-variant-t1",
+      "name": "성흔 로고 · 원소 변칙 생태",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        64,
+        64
+      ],
+      "frames_description": [
+        "테두리 없는 원소 안개 배경 중앙에 네 갈래 원소 결정이 돋은 에메랄드빛 변칙 핵의 성흔 픽셀 일러스트"
+      ],
+      "sources": [
+        "frontend/src/metaTree.js · unlock_variant_t1",
+        "frontend/src/metaArt.js · META_NODE_ICONS.unlock_variant_t1"
+      ]
+    },
+    {
+      "id": "1149-stigma-unlock-diff-superhard",
+      "name": "성흔 로고 · 슈퍼하드 개방",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        64,
+        64
+      ],
+      "frames_description": [
+        "테두리 없는 청록 번개 배경 중앙에 이중 뿔이 솟은 민트빛 변칙 괴수 투구의 성흔 픽셀 일러스트"
+      ],
+      "sources": [
+        "frontend/src/metaTree.js · unlock_diff_superhard",
+        "frontend/src/metaArt.js · META_NODE_ICONS.unlock_diff_superhard"
+      ]
+    },
+    {
+      "id": "1150-stigma-unlock-variant-t2",
+      "name": "성흔 로고 · 이공간 변칙 생태",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        64,
+        64
+      ],
+      "frames_description": [
+        "테두리 없는 차원 균열 배경 중앙에 공간 틈새 속 민트빛 중력 결정이 번뜩이는 성흔 픽셀 일러스트"
+      ],
+      "sources": [
+        "frontend/src/metaTree.js · unlock_variant_t2",
+        "frontend/src/metaArt.js · META_NODE_ICONS.unlock_variant_t2"
+      ]
+    },
+    {
+      "id": "1151-stigma-unlock-diff-hell",
+      "name": "성흔 로고 · 지옥 개방",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        64,
+        64
+      ],
+      "frames_description": [
+        "테두리 없는 에메랄드 불기둥 배경 중앙에 뿔 달린 심연 악마 두개골이 빛나는 성흔 픽셀 일러스트"
+      ],
+      "sources": [
+        "frontend/src/metaTree.js · unlock_diff_hell",
+        "frontend/src/metaArt.js · META_NODE_ICONS.unlock_diff_hell"
+      ]
+    },
+    {
+      "id": "1152-stigma-unlock-contracts",
+      "name": "성흔 로고 · 고난도 계약",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        64,
+        64
+      ],
+      "frames_description": [
+        "테두리 없는 청록 석판 배경 중앙에 밀랍 인장과 깃펜이 놓인 에메랄드빛 계약 두루마리의 성흔 픽셀 일러스트"
+      ],
+      "sources": [
+        "frontend/src/metaTree.js · unlock_contracts",
+        "frontend/src/metaArt.js · META_NODE_ICONS.unlock_contracts"
+      ]
+    },
+    {
+      "id": "1153-stigma-b3-magnet-jackpot",
+      "name": "성흔 로고 · 자석 수집가",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        64,
+        64
+      ],
+      "frames_description": [
+        "테두리 없는 별가루 흡입 배경 중앙에 보석 조각을 끌어당기는 라벤더빛 말굽 자석의 성흔 픽셀 일러스트"
+      ],
+      "sources": [
+        "frontend/src/metaTree.js · b3_magnet_jackpot",
+        "frontend/src/metaArt.js · META_NODE_ICONS.b3_magnet_jackpot"
+      ],
+      "owners": [
+        "magnet"
+      ]
+    },
+    {
+      "id": "1154-stigma-unlock-variant-golden",
+      "name": "성흔 로고 · 황금 개체 출현",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        64,
+        64
+      ],
+      "frames_description": [
+        "테두리 없는 자수정 별가루 배경 중앙에 왕관을 쓴 황금빛 보물 정령 결정체가 빛나는 성흔 픽셀 일러스트"
+      ],
+      "sources": [
+        "frontend/src/metaTree.js · unlock_variant_golden",
+        "frontend/src/metaArt.js · META_NODE_ICONS.unlock_variant_golden"
+      ]
+    },
+    {
+      "id": "1155-stigma-b3-xp-golden",
+      "name": "성흔 로고 · 황금 추적자",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        64,
+        64
+      ],
+      "frames_description": [
+        "테두리 없는 추적 빛줄기 배경 중앙에 황금 별결정을 포착한 라벤더빛 돋보기의 성흔 픽셀 일러스트"
+      ],
+      "sources": [
+        "frontend/src/metaTree.js · b3_xp_golden",
+        "frontend/src/metaArt.js · META_NODE_ICONS.b3_xp_golden"
+      ]
+    },
+    {
+      "id": "1156-stigma-unlock-field-events",
+      "name": "성흔 로고 · 전장 돌발 이벤트",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        64,
+        64
+      ],
+      "frames_description": [
+        "테두리 없는 신호 불꽃 배경 중앙에 보석이 가득한 라벤더빛 보물 수레와 깃발의 성흔 픽셀 일러스트"
+      ],
+      "sources": [
+        "frontend/src/metaTree.js · unlock_field_events",
+        "frontend/src/metaArt.js · META_NODE_ICONS.unlock_field_events"
+      ]
+    },
+    {
+      "id": "1157-stigma-unlock-synergy-fortune",
+      "name": "성흔 로고 · 도박과 장난감",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        64,
+        64
+      ],
+      "frames_description": [
+        "테두리 없는 별사탕 점광 배경 중앙에 라벤더빛 주사위와 태엽 열쇠가 어우러진 성흔 픽셀 일러스트"
+      ],
+      "sources": [
+        "frontend/src/metaTree.js · unlock_synergy_fortune",
+        "frontend/src/metaArt.js · META_NODE_ICONS.unlock_synergy_fortune"
+      ]
+    },
+    {
+      "id": "1158-stigma-b3-synergy-focus",
+      "name": "성흔 로고 · 시너지 집중",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        64,
+        64
+      ],
+      "frames_description": [
+        "테두리 없는 수렴 광선 배경 중앙에 세 갈래 빛을 응집하는 라벤더빛 프리즘의 성흔 픽셀 일러스트"
+      ],
+      "sources": [
+        "frontend/src/metaTree.js · b3_synergy_focus",
+        "frontend/src/metaArt.js · META_NODE_ICONS.b3_synergy_focus"
+      ]
+    },
+    {
+      "id": "1159-stigma-unlock-synergy-chaos",
+      "name": "성흔 로고 · 변칙과 만화경",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        64,
+        64
+      ],
+      "frames_description": [
+        "테두리 없는 만화경 모자이크 배경 중앙에 변칙 결정과 별 프리즘이 결합된 성흔 픽셀 일러스트"
+      ],
+      "sources": [
+        "frontend/src/metaTree.js · unlock_synergy_chaos",
+        "frontend/src/metaArt.js · META_NODE_ICONS.unlock_synergy_chaos"
+      ]
+    },
+    {
+      "id": "1160-stigma-b3-lucky-reroll",
+      "name": "성흔 로고 · 행운의 새로고침",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        64,
+        64
+      ],
+      "frames_description": [
+        "테두리 없는 별가루 기류 배경 중앙에 회전 화살표가 라벤더빛 카드를 휘감는 성흔 픽셀 일러스트"
+      ],
+      "sources": [
+        "frontend/src/metaTree.js · b3_lucky_reroll",
+        "frontend/src/metaArt.js · META_NODE_ICONS.b3_lucky_reroll"
+      ]
+    },
+    {
+      "id": "1161-stigma-b3-ban-extra",
+      "name": "성흔 로고 · 한 장 더",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        64,
+        64
+      ],
+      "frames_description": [
+        "테두리 없는 사선 광선 배경 중앙에 펼쳐진 카드 옆에서 밝은 추가 카드 한 장이 솟아오르는 성흔 픽셀 일러스트"
+      ],
+      "sources": [
+        "frontend/src/metaTree.js · b3_ban_extra",
+        "frontend/src/metaArt.js · META_NODE_ICONS.b3_ban_extra"
+      ]
+    },
+    {
+      "id": "1162-stigma-b3-fate-surge",
+      "name": "성흔 로고 · 운명의 가호",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        64,
+        64
+      ],
+      "frames_description": [
+        "테두리 없는 상승 광선 배경 중앙에 세 장의 카드 위로 상승 화살표와 별빛 왕관이 솟는 성흔 픽셀 일러스트"
+      ],
+      "sources": [
+        "frontend/src/metaTree.js · b3_fate_surge",
+        "frontend/src/metaArt.js · META_NODE_ICONS.b3_fate_surge"
+      ]
+    },
+    {
+      "id": "1163-stigma-b3-double-pick",
+      "name": "성흔 로고 · 더블 찬스",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        64,
+        64
+      ],
+      "frames_description": [
+        "테두리 없는 쌍둥이 별빛 배경 중앙에 밝은 라벤더빛 카드 두 장이 동시에 뽑혀 올라오는 성흔 픽셀 일러스트"
+      ],
+      "sources": [
+        "frontend/src/metaTree.js · b3_double_pick",
+        "frontend/src/metaArt.js · META_NODE_ICONS.b3_double_pick"
+      ]
+    },
+    {
+      "id": "1164-stigma-unlock-transcendent-fortune",
+      "name": "성흔 로고 · 비전 스킬의 초월",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        64,
+        64
+      ],
+      "frames_description": [
+        "테두리 없는 자수정 오로라 배경 중앙에 공중 부양한 라벤더빛 마검과 초월 성석의 성흔 픽셀 일러스트"
+      ],
+      "sources": [
+        "frontend/src/metaTree.js · unlock_transcendent_fortune",
+        "frontend/src/metaArt.js · META_NODE_ICONS.unlock_transcendent_fortune"
+      ]
+    },
+    {
+      "id": "1165-loot-weapon-smith",
+      "name": "풀무 대장장이 · 용광로 대장장이 망치",
+      "asset_type": "weapon",
+      "priority": "B",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        40,
+        96
+      ],
+      "sheet_size": [
+        40,
+        96
+      ],
+      "frames_description": [
+        "시뻘건 쇳물이 스민 무거운 사각 쇠망치와 주철 자루. 끝부분이 위로 향하는 수직 배치. 무기 끝이 위쪽을 향한 세로 정면 단일 무기."
+      ],
+      "sources": [
+        "frontend/src/gameRules.js · LOOT_WEAPON_OF.smith",
+        "frontend/src/enemyWeaponArt.js",
+        "frontend/src/drawActors.js · LOOT_WEAPON_ART"
+      ],
+      "owners": [
+        "smith"
+      ]
+    },
+    {
+      "id": "1166-loot-weapon-scrapper",
+      "name": "고철 포수 · 고철 반사 총창",
+      "asset_type": "weapon",
+      "priority": "B",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        96
+      ],
+      "sheet_size": [
+        32,
+        96
+      ],
+      "frames_description": [
+        "리벳 박힌 고철 포신과 총검 날이 위를 향해 뻗은 중화기 창. 용광로 슬래그 불빛이 감돔. 무기 끝이 위쪽을 향한 세로 정면 단일 무기."
+      ],
+      "sources": [
+        "frontend/src/gameRules.js · LOOT_WEAPON_OF.scrapper",
+        "frontend/src/enemyWeaponArt.js",
+        "frontend/src/drawActors.js · LOOT_WEAPON_ART"
+      ],
+      "owners": [
+        "scrapper"
+      ]
+    },
+    {
+      "id": "1167-loot-weapon-gate-marshal",
+      "name": "성문 원수 · 성문 쇠메 도끼창",
+      "asset_type": "weapon",
+      "priority": "B",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        40,
+        104
+      ],
+      "sheet_size": [
+        40,
+        104
+      ],
+      "frames_description": [
+        "성문 문양의 두꺼운 철제 쇠메 머리와 위를 향한 묵직한 창날이 달린 장병기. 무기 끝이 위쪽을 향한 세로 정면 단일 무기."
+      ],
+      "sources": [
+        "frontend/src/gameRules.js · LOOT_WEAPON_OF.gateMarshal",
+        "frontend/src/enemyWeaponArt.js",
+        "frontend/src/drawActors.js · LOOT_WEAPON_ART"
+      ],
+      "owners": [
+        "gateMarshal"
+      ]
+    },
+    {
+      "id": "1168-loot-weapon-plate-striker",
+      "name": "강판 타격자 · 강판 파쇄 해머",
+      "asset_type": "weapon",
+      "priority": "B",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        40,
+        96
+      ],
+      "sheet_size": [
+        40,
+        96
+      ],
+      "frames_description": [
+        "두꺼운 겹장갑 철판을 깎아 만든 직사각 파쇄 망치. 주황빛 열기 선이 새겨진 묵직한 해머. 무기 끝이 위쪽을 향한 세로 정면 단일 무기."
+      ],
+      "sources": [
+        "frontend/src/gameRules.js · LOOT_WEAPON_OF.plateStriker",
+        "frontend/src/enemyWeaponArt.js",
+        "frontend/src/drawActors.js · LOOT_WEAPON_ART"
+      ],
+      "owners": [
+        "plateStriker"
+      ]
+    },
+    {
+      "id": "1169-loot-weapon-warden",
+      "name": "사슬 간수 · 사슬 말뚝 철퇴",
+      "asset_type": "weapon",
+      "priority": "B",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        36,
+        104
+      ],
+      "sheet_size": [
+        36,
+        104
+      ],
+      "frames_description": [
+        "고리 사슬이 감긴 쇠말뚝 형태의 무거운 철퇴. 뾰족한 말뚝 끝이 위를 향함. 무기 끝이 위쪽을 향한 세로 정면 단일 무기."
+      ],
+      "sources": [
+        "frontend/src/gameRules.js · LOOT_WEAPON_OF.warden",
+        "frontend/src/enemyWeaponArt.js",
+        "frontend/src/drawActors.js · LOOT_WEAPON_ART"
+      ],
+      "owners": [
+        "warden"
+      ]
+    },
+    {
+      "id": "1170-loot-weapon-slag-warden",
+      "name": "슬래그 감시자 · 슬래그 용암 도끼창",
+      "asset_type": "weapon",
+      "priority": "B",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        40,
+        104
+      ],
+      "sheet_size": [
+        40,
+        104
+      ],
+      "frames_description": [
+        "검은 슬래그 껍질 사이로 주황빛 용암 날이 빛나는 거대한 양날 도끼창. 무기 끝이 위쪽을 향한 세로 정면 단일 무기."
+      ],
+      "sources": [
+        "frontend/src/gameRules.js · LOOT_WEAPON_OF.slagWarden",
+        "frontend/src/enemyWeaponArt.js",
+        "frontend/src/drawActors.js · LOOT_WEAPON_ART"
+      ],
+      "owners": [
+        "slagWarden",
+        "warden"
+      ]
+    },
+    {
+      "id": "1171-loot-weapon-vent-keeper",
+      "name": "증기 수호자 · 증기 밸브 도끼",
+      "asset_type": "weapon",
+      "priority": "B",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        40,
+        104
+      ],
+      "sheet_size": [
+        40,
+        104
+      ],
+      "frames_description": [
+        "황동 압력 밸브 톱니가 자루에 달린 증기 배관 도끼. 뜨거운 구리빛과 강철 날이 위를 향함. 무기 끝이 위쪽을 향한 세로 정면 단일 무기."
+      ],
+      "sources": [
+        "frontend/src/gameRules.js · LOOT_WEAPON_OF.ventKeeper",
+        "frontend/src/enemyWeaponArt.js",
+        "frontend/src/drawActors.js · LOOT_WEAPON_ART"
+      ],
+      "owners": [
+        "ventKeeper"
+      ]
+    },
+    {
+      "id": "1172-loot-weapon-bogroot",
+      "name": "늪지 뿌리괴 · 뒤틀린 뿌리 도끼",
+      "asset_type": "weapon",
+      "priority": "B",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        40,
+        104
+      ],
+      "sheet_size": [
+        40,
+        104
+      ],
+      "frames_description": [
+        "진흙과 이끼가 엉킨 고목 뿌리로 빚은 거친 도끼. 어두운 나무 자루 끝에 녹빛 날이 위를 향함. 무기 끝이 위쪽을 향한 세로 정면 단일 무기."
+      ],
+      "sources": [
+        "frontend/src/gameRules.js · LOOT_WEAPON_OF.bogroot",
+        "frontend/src/enemyWeaponArt.js",
+        "frontend/src/drawActors.js · LOOT_WEAPON_ART"
+      ],
+      "owners": [
+        "bogroot"
+      ]
+    },
+    {
+      "id": "1173-loot-weapon-gale-hunter",
+      "name": "질풍 사냥꾼 · 질풍 활공창",
+      "asset_type": "weapon",
+      "priority": "B",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        28,
+        104
+      ],
+      "sheet_size": [
+        28,
+        104
+      ],
+      "frames_description": [
+        "청록빛 바람 깃이 양옆에 달린 날렵한 유선형 창. 얇고 예리한 창끝이 위를 향함. 무기 끝이 위쪽을 향한 세로 정면 단일 무기."
+      ],
+      "sources": [
+        "frontend/src/gameRules.js · LOOT_WEAPON_OF.galeHunter",
+        "frontend/src/enemyWeaponArt.js",
+        "frontend/src/drawActors.js · LOOT_WEAPON_ART"
+      ],
+      "owners": [
+        "galeHunter"
+      ]
+    },
+    {
+      "id": "1174-loot-weapon-echo-drummer",
+      "name": "메아리 북지기 · 공명 북채 창",
+      "asset_type": "weapon",
+      "priority": "B",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        28,
+        96
+      ],
+      "sheet_size": [
+        28,
+        96
+      ],
+      "frames_description": [
+        "금빛 고리와 울림통 머리가 달린 의장용 공명 북채. 둥근 타격부와 장식 끝이 위를 향함. 무기 끝이 위쪽을 향한 세로 정면 단일 무기."
+      ],
+      "sources": [
+        "frontend/src/gameRules.js · LOOT_WEAPON_OF.echoDrummer",
+        "frontend/src/enemyWeaponArt.js",
+        "frontend/src/drawActors.js · LOOT_WEAPON_ART"
+      ],
+      "owners": [
+        "echoDrummer"
+      ]
+    },
+    {
+      "id": "1175-loot-weapon-mortar-hermit",
+      "name": "박격포 소라 · 소라 포격 지팡이",
+      "asset_type": "weapon",
+      "priority": "B",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        96
+      ],
+      "sheet_size": [
+        32,
+        96
+      ],
+      "frames_description": [
+        "소라 껍데기 문양의 무쇠 포구와 청동 테가 둘러진 짧은 포격 지팡이. 포구 끝이 위를 향함. 무기 끝이 위쪽을 향한 세로 정면 단일 무기."
+      ],
+      "sources": [
+        "frontend/src/gameRules.js · LOOT_WEAPON_OF.mortarHermit",
+        "frontend/src/enemyWeaponArt.js",
+        "frontend/src/drawActors.js · LOOT_WEAPON_ART"
+      ],
+      "owners": [
+        "mortarHermit"
+      ]
+    },
+    {
+      "id": "1176-loot-weapon-gardener",
+      "name": "가시덩굴 정원사 · 가시 전지 창날",
+      "asset_type": "weapon",
+      "priority": "B",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        28,
+        104
+      ],
+      "sheet_size": [
+        28,
+        104
+      ],
+      "frames_description": [
+        "굵은 장미 가시와 덩굴이 감긴 긴 정원용 전지 창. 굽은 강철 전지 날 끝이 위를 향함. 무기 끝이 위쪽을 향한 세로 정면 단일 무기."
+      ],
+      "sources": [
+        "frontend/src/gameRules.js · LOOT_WEAPON_OF.gardener",
+        "frontend/src/enemyWeaponArt.js",
+        "frontend/src/drawActors.js · LOOT_WEAPON_ART"
+      ],
+      "owners": [
+        "gardener"
+      ]
+    },
+    {
+      "id": "1177-loot-weapon-alchemist",
+      "name": "궤도 연금술사 · 연금술 플라스크 지팡이",
+      "asset_type": "weapon",
+      "priority": "B",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        104
+      ],
+      "sheet_size": [
+        32,
+        104
+      ],
+      "frames_description": [
+        "황동 궤도 고리 안에 빛나는 녹색/자주색 연금 약병이 박힌 지팡이. 뾰족한 침 끝이 위를 향함. 무기 끝이 위쪽을 향한 세로 정면 단일 무기."
+      ],
+      "sources": [
+        "frontend/src/gameRules.js · LOOT_WEAPON_OF.alchemist",
+        "frontend/src/enemyWeaponArt.js",
+        "frontend/src/drawActors.js · LOOT_WEAPON_ART"
+      ],
+      "owners": [
+        "alchemist"
+      ]
+    },
+    {
+      "id": "1178-loot-weapon-spore-shepherd",
+      "name": "포자 목자 · 포자 목자의 지팡이",
+      "asset_type": "weapon",
+      "priority": "B",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        104
+      ],
+      "sheet_size": [
+        32,
+        104
+      ],
+      "frames_description": [
+        "발광하는 보라·연두빛 버섯 갓이 끝에 맺힌 뒤틀린 나무 목장. 버섯 갓 위쪽 끝이 위를 향함. 무기 끝이 위쪽을 향한 세로 정면 단일 무기."
+      ],
+      "sources": [
+        "frontend/src/gameRules.js · LOOT_WEAPON_OF.sporeShepherd",
+        "frontend/src/enemyWeaponArt.js",
+        "frontend/src/drawActors.js · LOOT_WEAPON_ART"
+      ],
+      "owners": [
+        "sporeShepherd"
+      ]
+    },
+    {
+      "id": "1179-loot-weapon-scrap-captain",
+      "name": "고철 포격장 · 고철 박격포 창",
+      "asset_type": "weapon",
+      "priority": "B",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        36,
+        104
+      ],
+      "sheet_size": [
+        36,
+        104
+      ],
+      "frames_description": [
+        "용광로 고철 장갑판과 포탄 탄두가 결합된 지휘관용 포격 창. 탄두 끝이 위를 향함. 무기 끝이 위쪽을 향한 세로 정면 단일 무기."
+      ],
+      "sources": [
+        "frontend/src/gameRules.js · LOOT_WEAPON_OF.scrapCaptain",
+        "frontend/src/enemyWeaponArt.js",
+        "frontend/src/drawActors.js · LOOT_WEAPON_ART"
+      ],
+      "owners": [
+        "scrapCaptain"
+      ]
+    },
+    {
+      "id": "1180-loot-weapon-valve-knight",
+      "name": "증기 밸브 기사 · 밸브 압력 도끼",
+      "asset_type": "weapon",
+      "priority": "B",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        40,
+        104
+      ],
+      "sheet_size": [
+        40,
+        104
+      ],
+      "frames_description": [
+        "붉은 회전 밸브 바퀴가 코등이에 달린 중장갑 기사의 배관 도끼. 도끼날 끝이 위를 향함. 무기 끝이 위쪽을 향한 세로 정면 단일 무기."
+      ],
+      "sources": [
+        "frontend/src/gameRules.js · LOOT_WEAPON_OF.valveKnight",
+        "frontend/src/enemyWeaponArt.js",
+        "frontend/src/drawActors.js · LOOT_WEAPON_ART"
+      ],
+      "owners": [
+        "valveKnight"
+      ]
+    },
+    {
+      "id": "1181-loot-weapon-root-binder",
+      "name": "뿌리 구속자 · 구속 덩굴 창",
+      "asset_type": "weapon",
+      "priority": "B",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        28,
+        104
+      ],
+      "sheet_size": [
+        28,
+        104
+      ],
+      "frames_description": [
+        "매듭진 검은 뿌리와 가시 덩굴이 창대처럼 꼬여 날을 이룬 구속의 창. 창끝이 위를 향함. 무기 끝이 위쪽을 향한 세로 정면 단일 무기."
+      ],
+      "sources": [
+        "frontend/src/gameRules.js · LOOT_WEAPON_OF.rootBinder",
+        "frontend/src/enemyWeaponArt.js",
+        "frontend/src/drawActors.js · LOOT_WEAPON_ART"
+      ],
+      "owners": [
+        "rootBinder"
+      ]
+    },
+    {
+      "id": "1182-loot-weapon-wind-caller",
+      "name": "바람 부름꾼 · 회오리 바람 지팡이",
+      "asset_type": "weapon",
+      "priority": "B",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        28,
+        104
+      ],
+      "sheet_size": [
+        28,
+        104
+      ],
+      "frames_description": [
+        "소용돌이치는 깃털과 은청색 풍향 고리가 달린 바람 부름 지팡이. 깃털 창끝이 위를 향함. 무기 끝이 위쪽을 향한 세로 정면 단일 무기."
+      ],
+      "sources": [
+        "frontend/src/gameRules.js · LOOT_WEAPON_OF.windCaller",
+        "frontend/src/enemyWeaponArt.js",
+        "frontend/src/drawActors.js · LOOT_WEAPON_ART"
+      ],
+      "owners": [
+        "windCaller"
+      ]
+    },
+    {
+      "id": "1183-loot-weapon-rubble-guard",
+      "name": "잔해 수호자 · 잔해 성벽 해머",
+      "asset_type": "weapon",
+      "priority": "B",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        40,
+        96
+      ],
+      "sheet_size": [
+        40,
+        96
+      ],
+      "frames_description": [
+        "부서진 성벽 돌덩이와 무쇠 보강재를 엮어 만든 거대한 수호자 망치. 망치 머리가 위를 향함. 무기 끝이 위쪽을 향한 세로 정면 단일 무기."
+      ],
+      "sources": [
+        "frontend/src/gameRules.js · LOOT_WEAPON_OF.rubbleGuard",
+        "frontend/src/enemyWeaponArt.js",
+        "frontend/src/drawActors.js · LOOT_WEAPON_ART"
+      ],
+      "owners": [
+        "rubbleGuard"
+      ]
+    },
+    {
+      "id": "1184-loot-weapon-rail-ravager",
+      "name": "철로 약탈자 · 과열 철로 대검해머",
+      "asset_type": "weapon",
+      "priority": "B",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        40,
+        104
+      ],
+      "sheet_size": [
+        40,
+        104
+      ],
+      "frames_description": [
+        "시뻘겋게 달아오른 쇠레일 조각을 날로 삼은 육중한 약탈자 쇠망치검. 끝이 위를 향함. 무기 끝이 위쪽을 향한 세로 정면 단일 무기."
+      ],
+      "sources": [
+        "frontend/src/gameRules.js · LOOT_WEAPON_OF.railRavager",
+        "frontend/src/enemyWeaponArt.js",
+        "frontend/src/drawActors.js · LOOT_WEAPON_ART"
+      ],
+      "owners": [
+        "railRavager"
+      ]
+    },
+    {
+      "id": "1185-emblem-power",
+      "name": "성운 엠블럼 · 도전의 성운",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        64,
+        64
+      ],
+      "frames_description": [
+        "테두리 없는 황금 성운 밤하늘 배경 중앙에 수직 황금 대검과 별빛 왕관 문장이 빛나는 도전의 성운 원형 픽셀 일러스트"
+      ],
+      "sources": [
+        "frontend/src/metaArt.js · META_BRANCH_EMBLEMS.power",
+        "frontend/src/MetaTreeModal.js · BRANCH_HEADERS"
+      ]
+    },
+    {
+      "id": "1186-emblem-tempo",
+      "name": "성운 엠블럼 · 변칙의 성운",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        64,
+        64
+      ],
+      "frames_description": [
+        "테두리 없는 에메랄드 성운 은하 배경 중앙에 민트빛 초승달 날개와 질주 성좌 문장이 빛나는 변칙의 성운 원형 픽셀 일러스트"
+      ],
+      "sources": [
+        "frontend/src/metaArt.js · META_BRANCH_EMBLEMS.tempo",
+        "frontend/src/MetaTreeModal.js · BRANCH_HEADERS"
+      ]
+    },
+    {
+      "id": "1187-emblem-fortune",
+      "name": "성운 엠블럼 · 운명의 성운",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        64,
+        64
+      ],
+      "frames_description": [
+        "테두리 없는 자수정 성운 우주 배경 중앙에 연보라 팔각 운명별과 마름모 카드 문장이 빛나는 운명의 성운 원형 픽셀 일러스트"
+      ],
+      "sources": [
+        "frontend/src/metaArt.js · META_BRANCH_EMBLEMS.fortune",
+        "frontend/src/MetaTreeModal.js · BRANCH_HEADERS"
+      ]
+    },
+    {
+      "id": "1188-mini-shield-buckler",
+      "name": "미니 방패 · 공전 소형 방패",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        32,
+        32
+      ],
+      "sheet_size": [
+        32,
+        32
+      ],
+      "frames_description": [
+        "오른쪽 바깥을 향해 둥글게 휘어진 아이스 블루 소형 버클러 방패 정지 1프레임."
+      ],
+      "sources": [
+        "frontend/src/defenseFx.js · drawMiniShields",
+        "gameRules.js · miniShield"
+      ]
+    },
+    {
+      "id": "1189-storm-trail-zone",
+      "name": "폭풍의 궤적 · 바람 소용돌이 장판",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 4,
+      "mode": "loop",
+      "duration_ms": 480,
+      "frame_ms": 120,
+      "frame_size": [
+        96,
+        96
+      ],
+      "sheet_size": [
+        384,
+        96
+      ],
+      "frames_description": [
+        "청백색 바람 줄기 3가닥이 시계 방향으로 감기며 원형 경계를 이룹니다.",
+        "바람 줄기가 90도 회전하며 바깥 돌풍 꼬리와 작은 흰 바람 알갱이가 이동합니다.",
+        "바람 줄기가 180도 회전하며 중심부 와류가 한층 밝아집니다.",
+        "바람 줄기가 270도 회전하며 첫 프레임 위치로 자연스럽게 이어집니다."
+      ],
+      "sources": [
+        "frontend/src/skillZoneFx.js · stormTrailCircle",
+        "backend/src/game/skillZones.js · stormTrail"
+      ]
+    },
+    {
+      "id": "1190-guardian-aura-ring",
+      "name": "수호의 기운 · 아이스 블루 수호 경계",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 4,
+      "mode": "loop",
+      "duration_ms": 600,
+      "frame_ms": 150,
+      "frame_size": [
+        96,
+        96
+      ],
+      "sheet_size": [
+        384,
+        96
+      ],
+      "frames_description": [
+        "가운데가 빈 아이스 블루 수호 경계 고리와 4방 마름모 수호 문양이 안정적으로 빛납니다.",
+        "수호 문양이 시계 방향으로 살짝 이동하고 대각선 빛 호에 흰 반짝임이 지나갑니다.",
+        "반대쪽 문양 두 곳이 밝아지며 바깥에 아주 작은 청백 빛 조각이 뜹니다.",
+        "빛이 가라앉으며 첫 프레임과 자연스럽게 이어집니다."
+      ],
+      "sources": [
+        "frontend/src/defenseFx.js · drawWardRing",
+        "gameRules.js · guardianAura"
+      ]
+    },
+    {
+      "id": "1191-blood-fuel-aura",
+      "name": "피의 연료 · 선혈 파동 오라",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 4,
+      "mode": "once",
+      "duration_ms": 360,
+      "frame_ms": 90,
+      "frame_size": [
+        96,
+        96
+      ],
+      "sheet_size": [
+        384,
+        96
+      ],
+      "frames_description": [
+        "중심부에서 밝은 분홍빛 하이라이트를 띤 선혈 소용돌이가 응축되어 터지기 시작합니다.",
+        "날카로운 크림슨 파동 고리가 원형 판정 반경 가까이 빠르게 퍼지며 핏방울 가시가 뻗습니다.",
+        "선혈 파동이 최대 반경에 도달해 가장자리가 가장 선명하게 빛나고 안쪽이 흩어집니다.",
+        "바깥 테두리가 짧은 핏빛 호와 작은 방울 조각으로 갈라지며 사라집니다."
+      ],
+      "sources": [
+        "frontend/src/skillZoneFx.js · ringBurst",
+        "skillBook.js · bloodFuelBloodBoil / bloodFuelCrimsonLord / bloodFuelCrimsonBlades / bloodFuelCrimsonWave"
+      ]
+    },
+    {
+      "id": "1192-heal-pulse-nova",
+      "name": "회복 · 즉발 치유 파동",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 4,
+      "mode": "once",
+      "duration_ms": 380,
+      "frame_ms": 95,
+      "frame_size": [
+        96,
+        96
+      ],
+      "sheet_size": [
+        384,
+        96
+      ],
+      "frames_description": [
+        "중심에서 흰빛 핵과 작은 민트색 빛 고리가 피어오릅니다.",
+        "청백·민트 빛 파동이 원형으로 넓게 퍼지며 작은 십자 반짝임 4~6개가 함께 뻗습니다.",
+        "파동이 최대 반경에 닿아 부드러운 에메랄드 빛 테두리와 반짝이는 입자를 남깁니다.",
+        "빛 고리가 끊어지며 작은 민트 입자 몇 개만 남고 사라집니다."
+      ],
+      "sources": [
+        "frontend/src/skillZoneFx.js · ringBurst",
+        "skillBook.js · healImmortalDawn / healVitalGrowth / healRadiantBlades / healCleansingPulse / healRadiantNova"
+      ]
+    },
+    {
+      "id": "1193-ghost-spirit-wave",
+      "name": "유체화 · 영혼 파동",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 4,
+      "mode": "once",
+      "duration_ms": 380,
+      "frame_ms": 95,
+      "frame_size": [
+        96,
+        96
+      ],
+      "sheet_size": [
+        384,
+        96
+      ],
+      "frames_description": [
+        "중심에서 연보라·민트빛 영혼 불꽃이 뭉치며 파동이 시작됩니다.",
+        "일렁이는 유령빛 고리가 바깥으로 퍼지며 도깨비불 꼬리가 사방으로 뻗습니다.",
+        "최대 반경에서 청록·보라 영혼 테두리가 가장 선명하게 빛나고 안쪽 불씨가 흩어집니다.",
+        "불꽃 테두리가 얇은 영혼 연기 조각과 점으로 흩어지며 사라집니다."
+      ],
+      "sources": [
+        "frontend/src/skillZoneFx.js · ringBurst",
+        "skillBook.js · ghostPhantomLord / ghostHauntMark"
+      ]
+    },
+    {
+      "id": "1194-blade-veil-aura",
+      "name": "검막 · 회전 칼날 장막 파동",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 4,
+      "mode": "once",
+      "duration_ms": 340,
+      "frame_ms": 85,
+      "frame_size": [
+        96,
+        96
+      ],
+      "sheet_size": [
+        384,
+        96
+      ],
+      "frames_description": [
+        "중심 주위에서 날카로운 시안 화이트 검기 호 3줄이 회전하며 형성됩니다.",
+        "회전 참격 호가 판정 반경까지 빠르게 확장되며 바깥에 예리한 칼날 섬광이 튐.",
+        "최대 반경에서 이중 아이스 블루 베기 고리가 선명하게 번뜩입니다.",
+        "베기 호가 가느다란 은청색 잔광 조각으로 끊어지며 사라집니다."
+      ],
+      "sources": [
+        "frontend/src/skillZoneFx.js · ringBurst",
+        "skillBook.js · veilRetaliateWave / veilRazorAura / veilOrbitBlades"
+      ]
+    },
+    {
+      "id": "1195-needle-splinter-burst",
+      "name": "바늘비 · 파편 바늘 사방 비산",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 4,
+      "mode": "once",
+      "duration_ms": 300,
+      "frame_ms": 75,
+      "frame_size": [
+        96,
+        96
+      ],
+      "sheet_size": [
+        384,
+        96
+      ],
+      "frames_description": [
+        "중심에서 밝은 은백색 충격 섬광과 함께 짧은 바늘 끝들이 솟아오릅니다.",
+        "날카로운 은청색 바늘 파편 10여 개가 사방으로 길게 튕겨 나가며 궤적을 남깁니다.",
+        "바늘 파편들이 최대 반경 가장자리까지 날아가고 중심 섬광은 옅어집니다.",
+        "바깥쪽 바늘 끝과 작은 금속 불티만 남아 사라집니다."
+      ],
+      "sources": [
+        "frontend/src/skillZoneFx.js · ringBurst",
+        "skillBook.js · needleSplinter"
+      ]
+    },
+    {
+      "id": "1196-glitch-anomaly-pulse",
+      "name": "오류 변칙 · 디지털 글리치 파동",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 4,
+      "mode": "once",
+      "duration_ms": 340,
+      "frame_ms": 85,
+      "frame_size": [
+        96,
+        96
+      ],
+      "sheet_size": [
+        384,
+        96
+      ],
+      "frames_description": [
+        "중심에 순백·시안 사각 글리치 블록이 번쩍이며 가로 주사선 조각이 어긋납니다.",
+        "깨진 픽셀 블록과 시안·마젠타 가로 띠가 원형 범위로 빠르게 흩어져 퍼집니다.",
+        "최대 반경에 어긋난 사각 경계 조각과 네온 노이즈 띠가 선명하게 드러납니다.",
+        "작은 시안·마젠타 사각 데이터 조각 몇 개만 남기고 사라집니다."
+      ],
+      "sources": [
+        "frontend/src/skillZoneFx.js · synAnomalyGlitch",
+        "gameRules.js · codeEcho / glitchClone / frameSkip"
+      ]
+    },
+    {
+      "id": "1197-elementalist-vine-zone",
+      "name": "원소 술사 · 덩굴 원형 장판",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 4,
+      "mode": "loop",
+      "duration_ms": 560,
+      "frame_ms": 140,
+      "frame_size": [
+        96,
+        96
+      ],
+      "sheet_size": [
+        384,
+        96
+      ],
+      "frames_description": [
+        "밝은 초록 덩굴 줄기가 원형 경계를 따라 얽히고 작은 연두 잎사귀가 돋아 있습니다.",
+        "덩굴 줄기가 꿈틀거리며 가장자리 가시와 잎이 바깥으로 살짝 뻗습니다.",
+        "덩굴 사이에서 밝은 연두빛 작은 꽃눈/포자 점이 반짝입니다.",
+        "덩굴이 제자리로 감기며 첫 프레임으로 자연스럽게 이어집니다."
+      ],
+      "sources": [
+        "frontend/src/skillZoneFx.js · elementalistVine",
+        "gameRules.js · elementalist"
+      ]
+    },
+    {
+      "id": "1198-decoy-vortex-pulse",
+      "name": "인형 소환 · 인형 충격 소용돌이",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 4,
+      "mode": "once",
+      "duration_ms": 360,
+      "frame_ms": 90,
+      "frame_size": [
+        96,
+        96
+      ],
+      "sheet_size": [
+        384,
+        96
+      ],
+      "frames_description": [
+        "인형 자리에서 밝은 크림·청백 소용돌이 충격이 응축되어 터집니다.",
+        "호박빛 바람 고리가 원형으로 넓게 퍼지며 작은 솜·실밥 파편이 사방으로 튑니다.",
+        "최대 반경에서 소용돌이 테두리가 가장 선명해지고 파편들이 바깥으로 흩어집니다.",
+        "바람 고리가 끊어지며 작은 크림색 솜 조각 몇 개만 남고 사라집니다."
+      ],
+      "sources": [
+        "frontend/src/skillZoneFx.js · ringBurst",
+        "skillBook.js · decoyVortexDoll / decoyMarchingGolem / comboDecoyBlink"
+      ],
+      "owners": [
+        "decoy"
+      ]
+    },
+    {
+      "id": "1199-stigma-b1-blood-rally",
+      "name": "성흔 로고 · 혈투의 회수",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        64,
+        64
+      ],
+      "frames_description": [
+        "도전 성운 '혈투의 회수' 성흔 원형 픽셀 아트 1장. 붉은 심장 결정(또는 금이 간 방패 심장)을 휘감고 되돌아오는 밝은 황금빛 반격 검날과 바깥으로 터지는 충격파 고리."
+      ],
+      "sources": [
+        "frontend/src/metaTree.js · b1_blood_rally",
+        "frontend/src/metaArt.js · META_NODE_ICONS.b1_blood_rally"
+      ]
+    },
+    {
+      "id": "1200-stigma-b1-blitz-hunt",
+      "name": "성흔 로고 · 속전속결 현상금",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        64,
+        64
+      ],
+      "frames_description": [
+        "도전 성운 '속전속결 현상금' 성흔 원형 픽셀 아트 1장. 모래가 떨어지는 황금빛 모래시계(또는 시계 톱니)를 대각선으로 단숨에 베어 가르는 눈부신 황금 검광과 작은 왕관 실루엣."
+      ],
+      "sources": [
+        "frontend/src/metaTree.js · b1_blitz_hunt",
+        "frontend/src/metaArt.js · META_NODE_ICONS.b1_blitz_hunt"
+      ]
+    },
+    {
+      "id": "1201-stigma-b1-ring-crusher",
+      "name": "성흔 로고 · 포위망 분쇄",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        64,
+        64
+      ],
+      "frames_description": [
+        "도전 성운 '포위망 분쇄' 성흔 원형 픽셀 아트 1장. 중앙에서 바깥쪽 둥근 포위 고리를 굵은 대검이 산산조각 내며 뚫고 나가는 강렬한 황금빛 원형 파열 섬광."
+      ],
+      "sources": [
+        "frontend/src/metaTree.js · b1_ring_crusher",
+        "frontend/src/metaArt.js · META_NODE_ICONS.b1_ring_crusher"
+      ]
+    },
+    {
+      "id": "1202-stigma-b1-boss-encore",
+      "name": "성흔 로고 · 연전의 맹세",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        64,
+        64
+      ],
+      "frames_description": [
+        "도전 성운 '연전의 맹세' 성흔 원형 픽셀 아트 1장. 바닥에 꽂혀 교차하는 두 자루의 황금빛 쌍검과 그 위로 겹쳐 타오르는 쌍둥이 해골 왕관(도전의 문장) 실루엣."
+      ],
+      "sources": [
+        "frontend/src/metaTree.js · b1_boss_encore",
+        "frontend/src/metaArt.js · META_NODE_ICONS.b1_boss_encore"
+      ]
+    },
+    {
+      "id": "1203-stigma-b1-arena-clash",
+      "name": "성흔 로고 · 결투장의 패기",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        64,
+        64
+      ],
+      "frames_description": [
+        "도전 성운 '결투장의 패기' 성흔 원형 픽셀 아트 1장. 압도적으로 거대하게 빛나는 황금빛 대검이 원형 결투장 벽을 향해 강렬한 투기 오라를 뿜으며 수직으로 솟아오른 실루엣."
+      ],
+      "sources": [
+        "frontend/src/metaTree.js · b1_arena_clash",
+        "frontend/src/metaArt.js · META_NODE_ICONS.b1_arena_clash"
+      ]
+    },
+    {
+      "id": "1204-stigma-b2-variant-core",
+      "name": "성흔 로고 · 변칙 핵 파쇄",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        64,
+        64
+      ],
+      "frames_description": [
+        "변칙 성운 '변칙 핵 파쇄' 성흔 원형 픽셀 아트 1장. 불안정하게 빛나는 다면체 변칙 보석 핵을 민트빛 검기가 정확히 두 동강 내며 강렬한 십자 섬광을 터뜨리는 실루엣."
+      ],
+      "sources": [
+        "frontend/src/metaTree.js · b2_variant_core",
+        "frontend/src/metaArt.js · META_NODE_ICONS.b2_variant_core"
+      ]
+    },
+    {
+      "id": "1205-stigma-b2-variant-chain",
+      "name": "성흔 로고 · 변칙 연쇄 전염",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        64,
+        64
+      ],
+      "frames_description": [
+        "변칙 성운 '변칙 연쇄 전염' 성흔 원형 픽셀 아트 1장. 빛나는 민트빛 번개 사슬로 삼각형처럼 연결된 세 개의 변칙 수정 핵이 차례로 공명하며 번쩍이는 실루엣."
+      ],
+      "sources": [
+        "frontend/src/metaTree.js · b2_variant_chain",
+        "frontend/src/metaArt.js · META_NODE_ICONS.b2_variant_chain"
+      ]
+    },
+    {
+      "id": "1206-stigma-b2-telegraph-graze",
+      "name": "성흔 로고 · 간발의 간파",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        64,
+        64
+      ],
+      "frames_description": [
+        "변칙 성운 '간발의 간파' 성흔 원형 픽셀 아트 1장. 위험한 붉은빛 쐐기(경고선) 바로 옆을 종이 한 장 차이로 스치듯 미끄러져 피하는 민트빛 잔상 검객 망토와 날카로운 반짝임."
+      ],
+      "sources": [
+        "frontend/src/metaTree.js · b2_telegraph_graze",
+        "frontend/src/metaArt.js · META_NODE_ICONS.b2_telegraph_graze"
+      ]
+    },
+    {
+      "id": "1207-stigma-b2-dual-spell-rhythm",
+      "name": "성흔 로고 · 쌍주문 교차 공명",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        64,
+        64
+      ],
+      "frames_description": [
+        "변칙 성운 '쌍주문 교차 공명' 성흔 원형 픽셀 아트 1장. 서로 교차하며 맞물려 회전하는 두 개의 빛나는 에메랄드 민트 마법 룬 고리와 교차점에서 터지는 밝은 공명 섬광."
+      ],
+      "sources": [
+        "frontend/src/metaTree.js · b2_dual_spell_rhythm",
+        "frontend/src/metaArt.js · META_NODE_ICONS.b2_dual_spell_rhythm"
+      ]
+    },
+    {
+      "id": "1208-stigma-b2-orbit-charge",
+      "name": "성흔 로고 · 원심 충전",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        64,
+        64
+      ],
+      "frames_description": [
+        "변칙 성운 '원심 충전' 성흔 원형 픽셀 아트 1장. 강렬한 민트빛 회전 궤적 고리를 휘감고 세 단계 빛 구슬이 모인 끝에 번쩍이며 뻗어 나가는 충전된 검날."
+      ],
+      "sources": [
+        "frontend/src/metaTree.js · b2_orbit_charge",
+        "frontend/src/metaArt.js · META_NODE_ICONS.b2_orbit_charge"
+      ]
+    },
+    {
+      "id": "1209-stigma-b3-golden-fever",
+      "name": "성흔 로고 · 황금 열병",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        64,
+        64
+      ],
+      "frames_description": [
+        "운명 성운 '황금 열병' 성흔 원형 픽셀 아트 1장. 화려한 황금빛과 자수정빛이 어우러진 빛나는 왕관 보물 슬라임(또는 날개 달린 황금 주머니)과 사방으로 튀는 별빛 섬광."
+      ],
+      "sources": [
+        "frontend/src/metaTree.js · b3_golden_fever",
+        "frontend/src/metaArt.js · META_NODE_ICONS.b3_golden_fever"
+      ]
+    },
+    {
+      "id": "1210-stigma-b3-event-miracle",
+      "name": "성흔 로고 · 기적의 전장 변이",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        64,
+        64
+      ],
+      "frames_description": [
+        "운명 성운 '기적의 전장 변이' 성흔 원형 픽셀 아트 1장. 신비로운 라벤더·황금빛으로 빛나는 별자리 나침반 제단(또는 깃발 탑) 위로 거대한 기적의 십자 별빛이 피어오르는 실루엣."
+      ],
+      "sources": [
+        "frontend/src/metaTree.js · b3_event_miracle",
+        "frontend/src/metaArt.js · META_NODE_ICONS.b3_event_miracle"
+      ]
+    },
+    {
+      "id": "1211-stigma-b3-chain-upgrade",
+      "name": "성흔 로고 · 기적의 연쇄 승격",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        64,
+        64
+      ],
+      "frames_description": [
+        "운명 성운 '기적의 연쇄 승격' 성흔 원형 픽셀 아트 1장. 아래에서 위로 겹쳐 올라가며 점점 더 밝고 찬란하게 진화하는 세 장의 보석 카드(또는 계단형 상승 화살표와 빛나는 다이아몬드)."
+      ],
+      "sources": [
+        "frontend/src/metaTree.js · b3_chain_upgrade",
+        "frontend/src/metaArt.js · META_NODE_ICONS.b3_chain_upgrade"
+      ]
+    },
+    {
+      "id": "1212-stigma-b3-all-silver-sweep",
+      "name": "성흔 로고 · 실버 싹쓸이",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        64,
+        64
+      ],
+      "frames_description": [
+        "운명 성운 '실버 싹쓸이' 성흔 원형 픽셀 아트 1장. 부채꼴로 활짝 펼쳐진 세 장의 찬란한 은빛 카드를 밝은 라벤더 마력 손길(또는 빛 고리)이 한꺼번에 싹쓸이해 감싸 쥐는 실루엣."
+      ],
+      "sources": [
+        "frontend/src/metaTree.js · b3_all_silver_sweep",
+        "frontend/src/metaArt.js · META_NODE_ICONS.b3_all_silver_sweep"
+      ]
+    },
+    {
+      "id": "1213-stigma-b3-fusion-intuition",
+      "name": "성흔 로고 · 운명의 융합 직감",
+      "asset_type": "icon",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        64,
+        64
+      ],
+      "sheet_size": [
+        64,
+        64
+      ],
+      "frames_description": [
+        "운명 성운 '운명의 융합 직감' 성흔 원형 픽셀 아트 1장. 좌우에서 날아온 두 개의 빛나는 룬 보석이 중앙에서 하나로 합쳐지며 눈부신 라벤더 융합 별빛을 폭발시키는 실루엣."
+      ],
+      "sources": [
+        "frontend/src/metaTree.js · b3_fusion_intuition",
+        "frontend/src/metaArt.js · META_NODE_ICONS.b3_fusion_intuition"
+      ]
+    },
+    {
+      "id": "1214-nebula-spiral-power",
+      "name": "나선 성운 배경 · 도전의 성운",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        128,
+        128
+      ],
+      "sheet_size": [
+        128,
+        128
+      ],
+      "frames_description": [
+        "도전의 성운(황금·호박·불꽃 계열) 탑다운 나선은하 픽셀 아트 1장. 투명 배경 위 중앙 밝은 핵에서 3갈래 나선 팔과 별무리가 바깥으로 휘감겨 뻗어나감."
+      ],
+      "sources": [
+        "frontend/src/MetaTreeModal.js · nebula-power",
+        "frontend/src/metaArt.js · META_NEBULA_SPIRALS.power"
+      ]
+    },
+    {
+      "id": "1215-nebula-spiral-tempo",
+      "name": "나선 성운 배경 · 변칙의 성운",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        128,
+        128
+      ],
+      "sheet_size": [
+        128,
+        128
+      ],
+      "frames_description": [
+        "변칙의 성운(에메랄드 민트·청록 계열) 탑다운 나선은하 픽셀 아트 1장. 투명 배경 위 중앙 밝은 핵에서 3갈래 나선 팔과 별무리가 바깥으로 휘감겨 뻗어나감."
+      ],
+      "sources": [
+        "frontend/src/MetaTreeModal.js · nebula-tempo",
+        "frontend/src/metaArt.js · META_NEBULA_SPIRALS.tempo"
+      ]
+    },
+    {
+      "id": "1216-nebula-spiral-fortune",
+      "name": "나선 성운 배경 · 운명의 성운",
+      "asset_type": "effect",
+      "priority": "A",
+      "status": "게임 적용 완료",
+      "connected": false,
+      "runtime_key": null,
+      "asset": null,
+      "frames": 1,
+      "mode": "static",
+      "duration_ms": 0,
+      "frame_ms": 0,
+      "frame_size": [
+        128,
+        128
+      ],
+      "sheet_size": [
+        128,
+        128
+      ],
+      "frames_description": [
+        "운명의 성운(자수정·라벤더 보라 계열) 탑다운 나선은하 픽셀 아트 1장. 투명 배경 위 중앙 밝은 핵에서 3갈래 나선 팔과 별무리가 바깥으로 휘감겨 뻗어나감."
+      ],
+      "sources": [
+        "frontend/src/MetaTreeModal.js · nebula-fortune",
+        "frontend/src/metaArt.js · META_NEBULA_SPIRALS.fortune"
       ]
     }
   ]

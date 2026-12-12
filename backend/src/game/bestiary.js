@@ -113,14 +113,14 @@ const THEME_ELITES={swordsaint:['duelist','bladedancer','sabreSentinel','clockJu
 const PVE_STARTERS=['stalker','charger','spitter'];
 const PVE_MIN_POOL=PVE_STARTERS.length;
 const PVE_THEME_INTROS={
-  swordsaint:[['spinner'],['lancer','pendulum'],['sickler'],['clockhand']],
-  forge:[['bomber','bellows'],['roller'],['salamander'],['balloon']],
-  rootcrown:[['shroom'],['seeder'],['splitter','knotstump'],['brood']],
-  gatekeeper:[['shellback'],['banner'],['magnet'],['skeleton']],
-  maestro:[['bell'],['masker'],['herald'],['lantern']],
-  stormray:[['flea'],['hound'],['galewing'],[]],
-  crab:[['sculptor'],['snail'],['mender'],[]],
-  centipede:[['shotbug'],['railCrawler'],[],[]],
+  swordsaint:[['spinner','lancer','pendulum'],['sickler'],['clockhand'],[]],
+  forge:[['bomber','bellows','roller'],['salamander'],['balloon'],[]],
+  rootcrown:[['shroom','seeder'],['splitter','knotstump'],['brood'],[]],
+  gatekeeper:[['shellback','banner'],['magnet'],['skeleton'],[]],
+  maestro:[['bell','masker'],['herald'],['lantern'],[]],
+  stormray:[['flea','hound'],['galewing'],[],[]],
+  crab:[['sculptor','snail'],['mender'],[],[]],
+  centipede:[['shotbug','railCrawler'],[],[],[]],
 };
 // The boss theme a normal or elite type belongs to, for the Lab's pillars (null for bosses and parts).
 function themeOf(type){
@@ -130,22 +130,23 @@ function pveNormalPool(boss,level){
   if (level<=3 || !boss) return PVE_STARTERS.slice();
   const stage=(level-4)%5+1;
   const introductions=PVE_THEME_INTROS[boss].slice(0,stage).flat();
+  if (!introductions.length) return PVE_STARTERS.slice();
   // Leave room for leeches and, when splitters appear, their mites.
   const poolSize=introductions.includes('splitter')?3:4;
-  // Until a theme has brought enough of its own types, starters fill the rest
-  // so a threat never runs on a single species.
-  if (introductions.length>=PVE_MIN_POOL) return introductions.slice(-poolSize);
-  return PVE_STARTERS.slice(0,PVE_MIN_POOL-introductions.length).concat(introductions);
+  return introductions.slice(-poolSize);
 }
 // Chapter 0 (threat 1-3): vanguard miniboss at 3. Chapter 1+ (threat 4+):
-// elite pack at stage 3 (6, 11, 16...) and boss at stage 5 (8, 13, 18...).
+// stage 1 normal only, stage 2 elite x1, stage 3 elite x2, stage 4 elite x2-3, stage 5 boss (+ occasional elites).
 function encounterFor(level,boss){
   if (level===3) return {tier:'elite',type:'vanguard',miniboss:true,count:1};
   if (level<4) return null;
   const chosenBoss=BOSSES.includes(boss)?boss:null;
   const step=(level-4)%5,chapter=Math.floor((level-4)/5);
-  if (step===4) return {tier:'boss',type:chosenBoss||BOSSES[chapter%BOSSES.length]};
-  if (step===2) return {tier:'elite',type:ELITES[chapter%ELITES.length],boss:chosenBoss||BOSSES[chapter%BOSSES.length],count:2};
+  const themeBoss=chosenBoss||BOSSES[chapter%BOSSES.length];
+  if (step===4) return {tier:'boss',type:themeBoss};
+  if (step===1) return {tier:'elite',type:ELITES[chapter%ELITES.length],boss:themeBoss,count:1};
+  if (step===2) return {tier:'elite',type:ELITES[chapter%ELITES.length],boss:themeBoss,count:2};
+  if (step===3) return {tier:'elite',type:ELITES[chapter%ELITES.length],boss:themeBoss,count:2,maxCount:3};
   return null;
 }
 
@@ -1317,7 +1318,7 @@ const AI={
         if (enemyTouchesPlayer(e,p)&&A.canReceiveHit(id,c.now)) {
           e.hitIds.push(id);
           A.pendingPillarDamage=A.pendingPillarDamage||[];
-          A.pendingPillarDamage.push({id,amount:e.slideDmg||18,source:'sculptor:pillar',knockback:A.attackKnockback(e.slideVx,e.slideVy)});
+          A.pendingPillarDamage.push({id,amount:e.slideDmg||18,source:'sculptor:pillar',sourceId:e.parentId,knockback:A.attackKnockback(e.slideVx,e.slideVy)});
           A.markRevenge(id,e.parentId,c.now,e.slideAttack,p);
         }
       }

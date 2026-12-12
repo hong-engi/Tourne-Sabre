@@ -183,3 +183,104 @@ Gemini 시너지 점검(`output/gemini/synergy-audit/`) 결과를 대조해 13�
   - `reverseCrit`(역회전 일격): `reverseEcho`(메아리 회전) 조합 존에도 4/9단계 집중 배율 적용.
   - `ghostCritAmbush`(유령 습격): 미구현이던 유체화 중 치명타 확률 `+15%` 및 통과 적 3초 내 검 적중 시 확정 치명타·치명타 피해 `+30%`(시전당 적별 1회) 구현(`skillCombatHooks.js`, `enemyCombat.js`).
 - 제외(현행 유지): 9단계 일섬 본체(`synCritNova`)는 기본 `mod.critDamage` 기준 `220%` 확정 치명타 유지(집중 `1.8배` 미적용).
+
+## 검의 공명(`swordResonance`) 단계 효과 적용 (2026-12-12)
+
+- `reverseDualEdge`(양날 역회전): 서버 `enemyCombat.js` `bladeAllowed`·`BLADE_POWER`에 `revMirror`를 등록해 2/4/6/9단계 및 피해 판정을 정상화.
+- 추가 검 장판 5종(`ghostSpectralBlades`, `healRadiantBlades`, `bloodFuelCrimsonBlades`, `veilOrbitBlades`, `twinOrbitDetour`): `skillZones.js`에서 2단계(`×1.15`)·4/9단계 자루 비례 피해·9단계 폭주(`×1.35`)를 적용하고, 검진 4종 활성 시 서버·클라 `extraBladeCount` 및 6/9단계 검기 발사 포즈에 가상 자루 수(`+2/+2/+2/+3`)를 반영.
+- 엔진 정리: 6/9단계 빛의 검기 발사 상한을 `slice(0, srTier>=9?14:10)`로 단계 상한과 일치시키고, 소환수 검 3종(`sk-miniMe-*`, `sk-cloneMaster-*`, `sk-shadowBlade-*`)을 서버·클라 추가 검 집계에서 제외해 소환사/검의 공명 이중 적용 해소.
+
+## 회전광(`spinManiac`) 단계 효과 적용 (2026-12-12)
+
+- 비회전·고정 주기 변형 보완:
+  - `spiralDrill`(나선 드릴): 드릴 중 12회 적중 폴백에 추가해 4/6/9단계 검풍 파동이 발동하도록 연결하고, `batch19Rehit`의 `rehitMs`에 `mod.spin`·9단계 폭주(2배) 반영(하한 50ms).
+  - `chainsawMode`(전기톱 모드): `enemyCombat.js` 재타격 간격(`rehitMs`)에 `mod.spin`·9단계 폭주 반영(하한 45ms).
+  - `metronomeBlade`(메트로놈): `stepMs`를 현재 회전 속도 비율로 단축(하한 80ms)해 2/9단계 가속 반영.
+  - `merryGoRound`(회전목마)·역회전: `reverseSpinMs()`의 `rate`에 9단계 폭주(`spinOver` 2배) 추가.
+  - `allRoundSlash`(사방 베기): 0.3초 고속 1회전 중 현재 회전 속도가 더 빠르면 감속되지 않도록 `Math.max` 보정.
+- 회전수 연동 버그 수정:
+  - `accelPhantomOrbit`(잔상 궤도): 미정의 `mod.spinSpeed` 타이머를 제거하고 `revolutions()`(`turnsPerZone: 2`, `fast` 중)로 이관.
+  - `accelShieldSpin`(회전 방벽): 시전 1회 부여에서 `revolutions()`(`turnsPerShield: 2`, 시전당 `maxShield: 0.09` 상한)로 수정.
+  - `accelOverheat`·`igniteFlameWave`·`accelPhantomOrbit`·`accelShieldSpin`: `skills.js` `SWORD_AUGS` 및 `t.flags.rev` 전송 조건에 추가해 2단계(`spinManiac < 4`)에서도 회전수 트리거가 정상 동작하도록 수정.
+
+## 폭주족(`speedDemon`) 단계 효과 적용 확인 (2026-12-12)
+
+- 47장 전수 점검 결과 누락·우회 없음(코드 변경 없이 현행 유지).
+- 2단계(`mod.movement +15%`), 4/6/9단계(`skillPeriodicSynergy.js` 이동 거리 집계·질주 파동·바람 장막·러너스 하이) 모두 `synergies.js` 수치·임계치와 일치하며, 1틱 거리 상한(`Math.min(350, ...)`)과 바람 장막 우선순위도 현행 유지.
+
+## 거신(`titan`) 단계 효과 적용 (2026-12-12)
+
+- 동적 길이 4단계 폭 보정(`skills.js`): `updateWeapon`에서 4단계 `widthPerLength`(+35%)를 정적 `mod.length` 대신 실제 전체 길이 비율(`totalLen`) 기준으로 치환해 동적 길이 증가 카드 39장 및 거대화·9단계 거신의 강림에 모두 적용. `twinLongEdge`·`turretWideBlade` 추가 길이 폭 보정에도 4단계 `+0.35` 반영.
+- 포탑 9단계 거신의 강림(`skills.js`): 포탑 복제본 `copy.skills`에 `synTitanGiantUntil`을 전달해 `turretWideBlade` 등 포탑 검에도 9단계 1.5배 거대화 적용.
+- 서버 확장 검 폭 상한(`enemyCombat.js`): `isScaled` 검의 `maxW`를 `Math.max(60*mod.width*1.5, (player.sw_w||40)*2.5)`로 상향해 `swordChorus`·`xW01`·`rpsSword` 폭 클리핑 해소.
+- `mirrorGiant`(거울 세계의 검, `skillCombatHooks.js`): 거울 존 폭 `w`에 `mod.width`와 9단계 `1.5배` 반영(장판의 4단계 기절·6단계 적중 카운트는 비-검 장판 기준에 따라 제외 유지).
+
+## 화염술사(`pyromancer`) 단계 효과 적용 (2026-12-12)
+
+- 화염 플래그(`fire:true`) 누락 8종 보완: `accelOverheat`(과열 회전), `decoyFireworks`(불꽃 인형), `elementalist`(원소 술사 `k===0` 화염 오라), `wispEscort`(도깨비불 호위), `overloadReact`(과부하), `meltReact`(융해), `triElementBlast`(삼원소 대폭발), `thermalShock`(온도차)의 직접·폭발 피해에 `fire:true`를 추가해 2/4/6/9단계 화염·열기 배율 적용.
+- 6단계 과열 둔화 연동: `meltReact`·`triElementBlast`(`batch21.js`)와 `thermalShock`(`batch33.js`)의 둔화 판정에 `(e.overheated && e.burnUntil > now)` 포함.
+- 화상 정산 순서 수정: `igniteBurst`(점화 폭발, `enemyHazardsShots.js`)·`returningFlames`(되돌아오는 불꽃, `batch32.js`)에서 `e.burnUntil=0` 초기화를 `damageEnemy()` 호출 이후로 이동해 4/6/9단계 열기 배율(`1+pyroHeat`)이 정상 적용되도록 수정.
+- 시너지 본체: 9단계 태양 불기둥(`synSolarPillar`, `skillPeriodicSynergy.js`) 반경을 `synergies.js` 정의(`pillarRadius: 150`)와 일치하도록 `130 → 150`으로 수정.
+
+## 시간술사(`chronomancer`) 단계 효과 적용 (2026-12-12)
+
+- 시너지 본체 버그 수정:
+  - `skillCasts.js` `castClassic`: `chronomancer >= 4` 가드를 추가해 `CAST_HOOKS` 외 조합에서도 클래식 QWER·유령화 시전이 서버 `onChronoCast`로 전송되도록 수정.
+  - `skillCasting.js:114`: `SERVER_SPELLS`(`heal`, `ignite`, `exhaust`) 이중 카운트를 `!SERVER_SPELLS.has(spellId)`로 방지.
+  - `skills.js`: 6단계 시간 가속 클라 단축 루프에 `s.turretStock.next` 추가, 9단계 `reverseSpinMs()`에 `chronoSpin`(1.3배) 반영.
+- 미구현 쿨타임 카드 5종 구현:
+  - `healAutoTrigger`(자동 구급)·`bloodFuelEmergencyTransfusion`(긴급 수혈)·`veilAutoAegis`(자동 검막): 주문 활성 중 모든 스킬 쿨타임 회복 가속(`1.35배`/`1.35배`/`1.4배`)을 클라(`skillCasts.js`)·서버(`cooldownSync.js`)에 연동하고 자동 발동 지속시간을 클라(`frameUpdater.js`, `skillDefense.js`)로 동기화.
+  - `comboAccelCross`(고속 십자참): 회전 가속 중 `crossScar` 쿨타임 회복 `1.5배`를 클라(`skillCasts.js`)·서버(`cooldownSync.js`)에 연동.
+  - `reverseMomentum`(역풍 탄력): `batch30Whirl`에서 역회전 베기 적중 적당 남은 쿨타임 `5%`(시전당 최대 `30%`) 환급 구현.
+
+## 불사신(`immortal`) 단계 효과 적용 (2026-12-12)
+
+- 직접 `hp` 변경 9종 중앙 회복 경로 통합: `healInstantBurst`, `veilMendFinish`, `bloodFuelFreshStart`, `parryRecovery`(`skillCasting.js`), `crossBloodSip`, `decoyRecycle`(`skillZones.js`), `exhaustDrainTouch`, `ghostSoulSiphon`(`skillCombatHooks.js`)을 `sk.pendingHeal` 경유로, `immortal` 부활 회복(`progression.js`)을 `result.heal` 합산으로 통일해 4/6/9단계 생명 파동(`onImmortalHeal`)이 정상 누적되도록 수정.
+- 2/9단계 `mod.healScale`(+15%/+30%) 누락 3종 보완: `xF07`/기본 피의 연료 흡혈(`skillCombatHooks.js`), `bloodFuelCritFrenzy`(`batch35.js`), `bloodFuelOverdrive`(`skillCasting.js`, `skillDefense.js`)에 `mod.healScale` 곱셈 추가.
+- 미구현 회복 구현: `comboBloodFuelBlink`(선혈 돌격, `skillCombatHooks.js`)의 돌진 베기 적중 시 적당 3%(시전당 최대 9%) 회복을 `sk.pendingHeal` + `mod.healScale`로 구현.
+- 시너지 본체 수치 일치: `skillPeriodicSynergy.js` `onImmortalHeal` 생명 파동 반경을 `180/240/280 → 220/300/360`, 9단계 2타 지연을 `350ms → 300ms`로 `synergies.js` 정의와 일치.
+
+## 도박사(`gambler`) 단계 효과 적용 (2026-12-12)
+
+- 행운(`mod.luck`) 누락 9종 보완:
+  - `allOrNothing`(`enemyCombat.js`), `critJackpot`(`enemyCombat.js`, `batch18.js`), `bloodLottery`(`batch28.js`)의 고정 확률을 `this.luckChance(mod, ...)`로 통일.
+  - `gamblerSword`(`enemyCombat.js`), `doomRoulette`(`skillPeriodicSynergy.js`), `diceSword`(`skills.js`)의 균일 난수에 하위 절반 굴림 시 `mod.luck` 확률 재굴림(`Math.max`) 적용.
+  - `gamblerChoice`(`progression.js`)의 `gamblerRoll`에 `rules.modifiers(p.augments).luck`을 반영해 승격·보너스 확률을 `Math.min(0.95, base * (1 + luck))`로 스케일링.
+  - `wildBoomerang`(`skills.js`, `batch29.js`)의 `'dud'`(꽝)과 `casinoRoyale`(`batch29.js`)의 `'bust'`(파산)에 `mod.luck` 확률 재굴림 적용.
+- 버그 수정: `luckyReroll`(`gameRules.js`)에서 `modifiers(owned).luck + meta.luck`으로 `meta.luck`이 중복 합산되던 문제를 `rollOffer`와 동일한 `synergyTier(owned, 'gambler')` + `meta.luck` 계산으로 수정.
+- 6단계 확률 발동 XP 드롭 구현: `synergyExtra.js`에 `gamblerProcDrop()`(400ms ICD `synGamblerDrop` 공유, 20%×(1+luck)로 xp:6 드롭)을 추가하고 긍정 확률 발동 10종(`allOrNothing`, `critJackpot`, `bloodLottery`, `scratchTicket`, `slotMachine`, `wildCardSpell`, `doubleOrNothing`, `goldenCoinFlip`, `cursedDice`, `jackpotOverdrive`)에 연결.
+
+## 장난감(`toy`) 단계 효과 적용 (2026-12-12)
+
+- 시너지 본체 수정 (`synergyExtra.js`):
+  - 치명 버그 수정: `toyJumpPad`에 `pushOut: true, angle: a`를 추가해 `skillZones.js` 넉백 계산 시 `Math.cos(undefined)` → `NaN`으로 적 좌표가 오염되던 문제를 수정.
+  - 틱 수 정렬: `toyJumpPad`·`toyMiniTop`의 `ticksLeft`를 `Math.ceil(dur / 700)`·`Math.ceil(dur / 350)`으로 변경해 지속시간 끝까지 정상 타격.
+  - 9단계 지속시간 유지: `dur`을 `tier >= 6 ? 4500 : 4000`으로 수정해 9단계에서 충격파/기믹 지속시간이 6단계(4.5초)보다 4.0초로 줄어들던 역전을 해소 (`toyCarousel` 오라는 4초 유지).
+- 카드별 점검(34장): 22장 정상 적용, 12장 의도적 비대상, 카드별 누락 없음.
+
+## 변칙(`anomaly`) 단계 효과 적용 (2026-12-12)
+
+- 시너지 본체 수정:
+  - 6/9단계 적 크기 30% 축소 구현 (`batch28.js` `batch28Tick`): `e.shrinkUntil`과 `e.anomalyShrinkUntil`을 통합 처리해 `e.shrinkR0` 기준으로 `e.r`을 0.7배 축소하고 만료/사망 시 원상 복원.
+  - 4/6/9단계 지연 콜백 시간 기준 수정 (`synergyExtra.js`): `sk.later` `run: (t) =>`로 실행 시점 `at = t || (now + 800)`을 사용하도록 고치고 `e.anomalyShrinkUntil`을 `Math.max(..., at + 3000)`으로 갱신.
+  - 4단계 고정 원형 글리치 잔상(`r: 145`/`165`)과 9단계 현실 글리치 중 검 길이 +25% 버프(`skillCasts.js:603`)는 현행 유지.
+- 카드별 점검(36장): 27장 정상 적용, 9장 의도적 비대상, 카드별 누락 없음.
+
+## 만화경(`cartoon`) 단계 효과 적용 (2026-12-12)
+
+- 치명 버그 3건 수정(`NaN` 넉백): `cartoonAnvilWave`(`synergyExtra.js`), `synCartoonFever` 낙하물(`synergyExtra.js`), `rainbowKing` 노바(`skillCombatHooks.js`) 원형 장판에 `pushOut: true` 추가 및 `skillZones.js:961`에 `z.angle || 0` 폴백 가드 추가.
+- 2/6단계 밀쳐내기 강도(`cartoonKnockback` +15%/+50%) 누락 보완: 검 넉백·`critShock`·내려찍기(`enemyCombat.js`), `rainbowPrismBlade`(`batch20.js`), `runawayTrain`·`giantBoulder`(`batch17.js`), `hammerThrow`(`batch34.js`)에 `1 + (mod.cartoonKnockback || 0)` 반영.
+- 6단계 충돌 2차 폭발(`e.cartoonKnock`) 누락 보완: `z.push` 장판(`skillZones.js`), 9단계 피버 접촉 튕겨내기(`enemyCombat.js`), `runawayTrain`·`giantBoulder`(`batch17.js`), `hammerThrow`(`batch34.js`)에서도 보스 외 적에 `e.cartoonKnock` 장착.
+- 카드별 점검(34장): 22장 정상 적용 + 9장 수정 완료, 3장 의도적 비대상.
+
+## 축적(`stacking`) 단계 효과 적용 (2026-12-12)
+
+- 시너지 본체 수정 (`synergyExtra.js`, `skills.js`):
+  - `countFullStacks` 버그 수정: `V.bloodlust.maxStacks` → `V.bloodlust.max`, `sk.bossPunch` → `sk.punch`, `0.05` 하드코딩 → `mod.stackFullDamage || 0.05`, `giantEvolution`·`overhealShield` 상한에 `capMult` 반영.
+  - 클라 전용 스택 10종(`bloodlust`, `bladeExtend`, `fidgetSpinner`, `snowballSword`, `shotAbsorbBlade`, `circleMove`, `antennaBlade`, `accelPedal`, `growingTwinBlades`, `angleLockSpin`)의 9단계 최대치 카운트를 `player.combatState.clientFullStacks`로 동기화해 합산.
+  - `risingFervor` 폭발 시 5초 유예(`sk.fervorFullUntil`) 인정, 백엔드 누적 카드 8종(`bloodFuelOverdrive`, `parryRage`, `healVitalGrowth`, `healOverhealFury`, `ghostPhaseDodge`, `shockAbsorb`, `turretOverclock`, `goldenAge`) 추가.
+- 백엔드 스택 카드 36장 연동: `eraserSword`, `bossPunch`, `zigzagRun`, `sustainedFire`, `bloodFuelOverdrive`, `parryRage`, `parryPayback`, `parryPro`, `dawnForge`, `wallBank`, `accelBurst`, `overhealShield`, `veilCounterDischarge`, `turretOverclock`, `healVitalGrowth`, `veilOverloadSpin`, `healOverhealFury`, `ghostPhaseDodge`, `shockAbsorb`, `damagePiggyBank`, `spoils`, `isolation`, `damageCompound`, `returnStrike`, `embeddedNeedles`, `sawBleed`, `decoyBulletSponge`, `accelOverload`, `gearTeeth`, `sawArmorShred`, `giantVitality`, `giantProjectileCleave`, `igniteStackingBurn`, `parryWhiffWave`, `goldenAge`에 `stackRate`/`stackCapMult` 적용, `enemyShrinker`는 즉사 조건 지연을 피하기 위해 `stackRate`만 적용.
+- 프런트엔드 스택 카드 13장 연동: `fidgetSpinner`, `snowballSword`, `antennaBlade`, `bloodlust`, `accelPedal`, `bladeExtend`, `circleMove`, `growingTwinBlades`(+서버 슬롯 상한), `shotAbsorbBlade`(+서버), `angleLockSpin`, `giantEvolution`에 `stackRate`+`stackCapMult` 적용, 무제한 스택 2종(`mainspring`, `bladeHone`)은 `stackRate`만 적용.
+- 카드별 점검(52장): 1장(`persistentAim`) 기존 정상 + 50장 수정/보완 완료, 1장(`delayStamp`) 의도적 비대상 유지.
+
+> **2단계 일괄 점검 완료**: 나머지 13개 시너지(`crit`, `swordResonance`, `spinManiac`, `speedDemon`, `titan`, `pyromancer`, `chronomancer`, `immortal`, `gambler`, `toy`, `anomaly`, `cartoon`, `stacking`) 모두 완료됨.

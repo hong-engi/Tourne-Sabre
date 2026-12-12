@@ -91,8 +91,8 @@ const methods={
     if (!(e.burnUntil>now)||!(e.burnDamage>0)) return;
     const ticks=e.burnTick<e.burnUntil?Math.ceil((e.burnUntil-e.burnTick)/1000):0;
     const amount=e.burnDamage*ticks;
-    e.burnUntil=0;
     if (ticks>0) this.damageEnemy(e,amount,z.owner,{flags:{burn:true,fire:true,aug:'returningFlames'}},now);
+    e.burnUntil=0;
   },
   // After the hit landed: lightning charges the enemy, and skill hits remember their place.
   batch32Hit(e,credit,mod,info,now){
@@ -256,6 +256,8 @@ const methods={
         r.n++;
         sk.parry.until+=v.extendMs;
         for (const g of sk.guards) if (g.skill==='parryStance') g.until+=v.extendMs;
+        if (sk.parryReadyAt>now) sk.parryReadyAt+=v.extendMs;
+        sk.parryExtend=(sk.parryExtend||0)+v.extendMs;
       }
     }
     for (const s of this.projectiles) {

@@ -23,6 +23,7 @@ const activeMs=(s,now)=>Math.max(0,Math.min(now,s.pausedAt??now)-s.startedAt-s.p
 // 맞힌 기록의 표시로 피해 출처를 정한다: 증강 > 스킬 > 원소 > 검기 > 검 베기.
 const HIT_ELEMENTS=['smite','lightning','shock','burn','bleed','thorns'];
 function hitSource(h) {
+  if (h.logSource) return h.logSource;
   if (h.aug) return `aug:${h.aug}`;
   if (h.skill) return `skill:${h.skill}`;
   for (const k of HIT_ELEMENTS) if (h[k]) return `el:${k}`;
@@ -162,7 +163,17 @@ class PlayLogger {
     // 결과 화면용: 준 피해를 출처별로, 처치를 적 종류별로 센다.
     const bySource=t.dealtBySource||(t.dealtBySource={}),byType=t.killsByType||(t.killsByType={});
     for (const h of hits) {
-      const key=hitSource(h);bySource[key]=(bySource[key]||0)+h.damage;
+      if (h.logSplit && h.logSplit.length) {
+        let left=h.damage;
+        for (let i=0;i<h.logSplit.length;i++) {
+          const [key,share]=h.logSplit[i];
+          const part=i===h.logSplit.length-1?left:Math.min(left,Math.round(h.damage*share));
+          if (part>0) bySource[key]=(bySource[key]||0)+part;
+          left-=part;
+        }
+      } else {
+        const key=hitSource(h);bySource[key]=(bySource[key]||0)+h.damage;
+      }
       const type=h.killed&&h.enemyBody&&h.enemyBody.type;
       if (type) byType[type]=(byType[type]||0)+1;
     }

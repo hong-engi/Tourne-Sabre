@@ -27,7 +27,7 @@ function crossScarDuration(swing){return swing.windupMs*2+swing.strokeMs*swing.s
 
 const NEW_SKILLS = [
   // Q: precise strikes
-  {id:'crossScar',code:'Q05',line:'Q',name:'십자참',cooldown:4500,duration:0,stunMs:1000,scarSwing:CROSS_SCAR_SWING,scarJitter:{angleDeg:18,lenMin:.7,lenMax:1.35,wMin:.65,wMax:1.3,side:22},description:'X자로 검흔을 긋습니다. 각 줄은 {atk=90%} 피해와 3초간 매초 {atk=25%} 출혈을 주며(교차점 적중 시 2중첩), 교차점에 존재하는 적은 1초 기절합니다.',
+  {id:'crossScar',code:'Q05',line:'Q',name:'십자참',cooldown:4500,duration:0,stunMs:1000,bleedPower:.25,bleedMs:3000,scarSwing:CROSS_SCAR_SWING,scarJitter:{angleDeg:18,lenMin:.7,lenMax:1.35,wMin:.65,wMax:1.3,side:22},description:'X자로 검흔을 긋습니다. 각 줄은 {atk=90%} 피해와 3초간 매초 {atk=25%} 출혈을 주며(교차점 적중 시 2중첩), 교차점에 존재하는 적은 1초 기절합니다.',
     fx:[hit({look:'crossScar',shape:'line',at:'nearestPoint',range:460,off:160,centered:true,len:400,w:84,angle:-45*R,power:0.9}),hit({look:'crossScar',shape:'line',at:'nearestPoint',range:460,off:160,centered:true,len:400,w:84,angle:45*R,power:0.9})]},
   {id:'needleRain',code:'Q07',line:'Q',name:'바늘비',cooldown:4000,duration:500,description:'0.5초 동안 작은 검 5개를 연달아 쏩니다. 검은 처음 닿은 적 하나에게 {atk=50%} 피해를 주고 밀쳐냅니다.',
     fx:[-2,-1,0,1,2].map(function(k,i){return hit({look:'needleRain',shape:'line',at:'self',len:420,w:44,angle:k*6*R,delay:i*100,power:.5,push:420,tag:'needle'+i});})},
@@ -36,9 +36,9 @@ const NEW_SKILLS = [
   {id:'sawThrow',code:'Q10',line:'Q',name:'톱날 투척',cooldown:9000,duration:2100,description:'톱날을 던져 2.1초 동안 총 7번 {atk=70%} 피해를 줍니다. 맞은 적은 {slow=70%} 느려집니다.',
     fx:[hit({look:'sawThrow',shape:'circle',at:'self',r:70,flight:{range:300,speed:900,centerStop:true},ticks:7,power:.7,status:{slow:[.3,350]},tag:'saw'})]},
   // W: defence and blade buffs
-  {id:'parryStance',code:'W02',line:'W',name:'받아치기',cooldown:9000,duration:700,description:'공격을 받으면 자동으로 발동해 0.7초 동안 피해를 {guard=90%} 방어합니다. 그동안 공격을 받을 때마다 반격해 {atk=120%} 피해를 줍니다.',
+  {id:'parryStance',code:'W02',line:'W',name:'받아치기',cooldown:7000,duration:700,description:'공격을 받으면 자동으로 발동해 0.7초 동안 피해를 {guard=90%} 방어합니다. 그동안 공격을 받을 때마다 반격해 {atk=120%} 피해를 줍니다.',
     fx:[{t:'guard',dr:.9,ms:700},{t:'parry',ms:700,power:1.2,r:150}]},
-  {id:'swordWall',code:'W08',line:'W',name:'검벽',cooldown:16000,duration:5000,description:'앞쪽에 검의 장벽을 5초 동안 세웁니다. 적 투사체를 막을 수 있으며, 벽에 닿은 적은 {atk=120%} 피해를 받고 밀려납니다. 보스는 지나오지만 3초에 한 번만 피해를 받고, 1.5초 동안 {slow=30%} 느려집니다.',
+  {id:'swordWall',code:'W08',line:'W',name:'검벽',cooldown:8000,duration:5000,description:'앞쪽에 검의 장벽을 5초 동안 세웁니다. 적 투사체를 막을 수 있으며, 벽에 닿은 적은 {atk=120%} 피해를 받고 밀려납니다. 보스는 지나오지만 3초에 한 번만 피해를 받고, 1.5초 동안 {slow=30%} 느려집니다.',
     fx:[{t:'wall',off:120,len:240,ms:5000,power:1.2,push:620}]},
 ];
 const NEW_SPELLS = [
@@ -164,7 +164,7 @@ const EXCLUSIVE = [
   {id:'boomerangDrag',tree:'storm',name:'부메랑 넉백',tier:'silver',requires:'boomerang',exclusive:true,vals:{cooldownCut:.05,push:520,durationMs:400},description:'\'부메랑\'에 맞은 일반 적이 0.4초 동안 {text=부메랑이 날아가는 방향으로 끌려갑니다}.\n{cd=-5%}'},
   {id:'reverseConfuse',tree:'storm',name:'역회전 혼란',tier:'prismatic',requires:'reverse',exclusive:true,vals:{cooldownCut:.1,durationMs:1500},description:'\'역회전 베기\'에 맞은 일반 적이 1.5초 동안 어지러워하며 무작위 방향으로 걸어갑니다.\n{cd=-10%}'},
   {id:'reverseRebound',tree:'storm',name:'역회전 반동',tier:'prismatic',requires:'reverse',exclusive:true,vals:{per:.1,durationMs:5000,cooldownCut:.1},description:'\'역회전 베기\'로 {text=맞힌 적 1명마다 5초 동안} 검이 {spin=10%} 빨리 돌고 {damage=10%} 늘어납니다.\n{cd=-10%}'},
-  {id:'reverseWindBlade',tree:'storm',name:'사방 검풍',tier:'gold',requires:'reverse',exclusive:true,vals:{power:.6,len:320,width:50,cooldownCut:.075},description:'\'역회전 베기\'가 {text=한 바퀴 돌 때마다 검이 향한 네 방향으로 차례로 검풍을 날려} 닿은 적에게 {atk=60%} 피해를 줍니다.\n{cd=-7.5%}'},
+  {id:'reverseWindBlade',tree:'storm',name:'사방 검풍',tier:'gold',requires:'reverse',exclusive:true,vals:{power:.6,len:320,width:100,speed:1100,cooldownCut:.075},description:'\'역회전 베기\'가 {text=한 바퀴 돌 때마다 검이 향한 네 방향으로 차례로 검풍을 날려} 닿은 적에게 {atk=60%} 피해를 줍니다.\n{cd=-7.5%}'},
   {id:'parryReach',tree:'resolve',name:'넓은 반격',tier:'silver',requires:'parryStance',exclusive:true,vals:{radius:.4,cooldownCut:.05},description:'\'받아치기\' 반격의 {range}가 {text=40% 넓어집니다}. 받아치기의 {cd=5%} 감소합니다.'},
   {id:'parryTaunt',tree:'resolve',name:'받아치기 도발',tier:'silver',requires:'parryStance',exclusive:true,vals:{cooldownCut:.05,durationMs:1000,radius:320,pull:140},description:'\'받아치기\'가 발동하면 1초 동안 주변 적을 내 쪽으로 끌어당깁니다. 받아치기의 재사용 대기시간이 {cd=5%} 감소합니다.'},
   {id:'blinkLightning',tree:'storm',name:'돌격 번개',tier:'silver',requires:'blink',exclusive:true,vals:{power:.6,width:80,cooldownCut:.05},preview:{fx:[{look:'lightningLink',t:'hit',shape:'line',at:'self',len:300,w:80,power:.6,tag:'blinkBolt'}]},description:'\'돌진 베기\' {text=경로를 따라 번개가 떨어져} 닿은 적에게 {atk=60%} 피해를 줍니다.\n{cd=-5%}'},
@@ -187,17 +187,17 @@ const EXCLUSIVE = [
   {id:'prismBoomerang',tree:'storm',name:'프리즘 부메랑',tier:'prismatic',requires:'boomerang',exclusive:true,vals:{burn:.35,bleed:.35,dotMs:3000,shock:.4,slow:.5,slowMs:1500,stunMs:600,pull:420,cooldownCut:.1},description:'\'부메랑\'은 던질 때마다 {text=여섯 빛깔 중 두 가지를 띱니다}. {text=돌아오는 부메랑에 맞은 적은} 그 두 빛깔의 효과를 받습니다.\n{detail=빛깔|빨강 화상·주황 출혈(3초간 매초 {atk=35%}), 노랑 감전({atk=40%}), 하늘 둔화({slow=50%} 1.5초), 파랑 기절(0.6초), 보라 끌어당김.}\n{cd=-10%}'},
   {id:'returnStrike',tree:'lance',name:'귀환 일격',tier:'prismatic',requires:'boomerang',exclusive:true,vals:{perHit:.175,max:.7,charges:3,cooldownCut:.1},description:'\'부메랑\'이 돌아오면 이번 투척의 적중 횟수당 {text=다음 검 적중 3회의 피해가} {sword=17.5%} 늘어납니다(최대 +70%).\n{cd=-10%}'},
   {id:'slamPullRim',tree:'titan',name:'끌어들이는 테두리',tier:'silver',requires:'slam',exclusive:true,vals:{outerRatio:.75,pull:900,cooldownCut:.05},description:'\'내려찍기\' 반경의 바깥쪽 25%에 맞은 일반 적은 밀려나는 대신 중심 쪽으로 끌려옵니다.\n{cd=-5%}'},
-  {id:'crackedEarth',tree:'titan',name:'갈라진 땅',tier:'silver',requires:'slam',exclusive:true,vals:{durationMs:4000,damage:.15,radius:260,cooldownCut:.05},description:'내려찍은 자리에 4초 동안 균열이 남아, {text=균열 위의 적이 받는 피해가} {def=1.15배} 늘어납니다.\n{cd=-5%}'},
+  {id:'crackedEarth',tree:'titan',name:'갈라진 땅',tier:'silver',requires:'slam',exclusive:true,vals:{durationMs:4000,damage:.15,cooldownCut:.05},description:'내려찍은 자리에 4초 동안 균열이 남아, {text=균열 위의 적이 받는 피해가} {def=1.15배} 늘어납니다.\n{cd=-5%}'},
   {id:'quakeLine',tree:'titan',name:'지진 줄기',tier:'gold',requires:'slam',exclusive:true,vals:{count:3,step:140,delayStepMs:150,power:.75,radius:120,cooldownCut:.075},description:'\'내려찍기\'의 충격이 {text=이동 방향으로 세 번 이어서 뻗어 나가} 각각 {atk=75%} 피해를 줍니다.\n{cd=-7.5%}'},
-  {id:'reboundSlam',tree:'titan',name:'반동 도약',tier:'gold',requires:'slam',exclusive:true,vals:{minTargets:3,delayMs:500,power:.75,radius:260,cooldownCut:.075},description:'\'내려찍기\'로 {text=적을 3명 이상 맞히면} 0.5초 뒤 현재 자리에서 {text=한 번 더 내려찍어} {atk=75%} 피해를 줍니다.\n{cd=-7.5%}'},
+  {id:'reboundSlam',tree:'titan',name:'반동 도약',tier:'gold',requires:'slam',exclusive:true,vals:{minTargets:3,delayMs:500,power:.75,cooldownCut:.075},description:'\'내려찍기\'로 {text=적을 3명 이상 맞히면} 0.5초 뒤 현재 자리에서 {text=한 번 더 내려찍어} {atk=75%} 피해를 줍니다.\n{cd=-7.5%}'},
   {id:'slamInterrupt',tree:'titan',name:'돌진 끊기',tier:'gold',requires:'slam',exclusive:true,vals:{damage:1.5,stunMs:2000,cooldownCut:.075},description:'돌진 중인 적을 \'내려찍기\'로 맞히면 {damage=1.5배} 피해를 주고 2초 동안 기절시킵니다(보스는 기절하지 않습니다).\n{cd=-7.5%}'},
-  {id:'fallingSlamBlades',tree:'titan',name:'쁘띠 운석',tier:'gold',requires:'slam',exclusive:true,vals:{count:3,delayMs:400,power:.9,radius:95,areaRadius:220,cooldownCut:.075},description:'내려찍은 0.4초 뒤 {range} 안에 {text=작은 운석 3개가 떨어져} 각각 {atk=90%} 피해를 줍니다.\n{cd=-7.5%}'},
+  {id:'fallingSlamBlades',tree:'titan',name:'쁘띠 운석',tier:'gold',requires:'slam',exclusive:true,vals:{count:3,delayMs:400,power:.9,radius:95,areaRadiusScale:1,cooldownCut:.075},description:'내려찍은 0.4초 뒤 {range} 안에 {text=작은 운석 3개가 떨어져} 각각 {atk=90%} 피해를 줍니다.\n{cd=-7.5%}'},
   {id:'chargedSlam',tree:'titan',name:'모아 찍기',tier:'prismatic',requires:'slam',exclusive:true,vals:{chargeMs:800,radiusScale:1.5,damageScale:1.5,movement:.5,cooldownCut:.1},description:'\'내려찍기\'가 {text=0.8초 동안 힘을 모은 뒤} {range} 1.5배, {damage=1.5배}로 내려찍습니다. 힘을 모으는 동안 {speed=0.5배}로 줄어듭니다.\n{cd=-10%}'},
   {id:'wideSlam',tree:'titan',name:'넓은 진동',tier:'silver',requires:'slam',exclusive:true,vals:{radius:.2,cooldownCut:.05},description:'\'내려찍기\' {range}가 {text=+20% 넓어집니다}. 내려찍기의 {cd=5%} 감소합니다.'},
   {id:'slamEcho',tree:'titan',name:'땅울림 회수',tier:'silver',requires:'slam',exclusive:true,vals:{perHit:.04,max:.4,cooldownCut:.05},description:'\'내려찍기\'에 맞은 {text=적 1명당 내려찍기의 남은 재사용 대기시간이 4% 감소합니다}(최대 40%).\n{cd=-5%}'},
   {id:'slamLaunch',tree:'titan',name:'띄워 올리기',tier:'gold',requires:'slam',exclusive:true,vals:{airMs:800,height:70,power:.8,radius:130,cooldownCut:.075},description:'\'내려찍기\'에 맞은 일반 적이 0.8초간 {text=공중에 뜨며 기절합니다}. 떨어질 때 주변에 {atk=80%} 피해를 줍니다.\n{cd=-7.5%}'},
   {id:'doubleTremor',tree:'titan',name:'겹치는 진동',tier:'prismatic',requires:'slam',exclusive:true,vals:{delayMs:2000,radiusScale:1.5,power:2,cooldownCut:.1},description:'내려찍은 2초 뒤 같은 자리가 한 번 더 울려 {text=1.5배 넓은} {range}에 {atk=200%} 피해를 줍니다.\n{cd=-10%}'},
-  {id:'openWound',tree:'lance',name:'벌어진 상처',tier:'silver',requires:'crossScar',exclusive:true,vals:{bleedBonus:.6,vuln:.15,cooldownCut:.05},description:'\'십자참\'의 출혈이 {damage=1.6배} 늘어나고, \n{text=출혈 중인 적이 받는 모든 피해가} {def=1.15배} 늘어납니다.\n{cd=-5%}'},
+  {id:'openWound',tree:'lance',name:'벌어진 상처',tier:'silver',requires:'crossScar',exclusive:true,vals:{bleedBonus:.6,vuln:.15,cooldownCut:.05},description:'\'십자참\'의 출혈이 {damage=1.6배} 늘어나고, {text=출혈 중인 적이 받는 모든 피해가} {def=1.15배} 늘어납니다.\n{cd=-5%}'},
   {id:'chainStroke',tree:'lance',name:'연속 긋기',tier:'silver',requires:'crossScar',exclusive:true,vals:{length:.4,cooldownCut:.05},description:'\'십자참\'의 {text=줄 길이가 +40% 늘어납니다}. 십자참의 {cd=5%} 감소합니다.'},
   {id:'crossBurst',tree:'lance',name:'교점 폭발',tier:'silver',requires:'crossScar',exclusive:true,vals:{power:.45,radius:115,icdMs:1000,cooldownCut:.05},description:'출혈 중인 적을 내 검으로 맞히면 적 주변에 {text=폭발이 일어나} {atk=45%} 피해를 줍니다(적마다 1초에 1회).\n{cd=-5%}'},
   {id:'carvedX',tree:'lance',name:'새겨진 X',tier:'gold',requires:'crossScar',exclusive:true,vals:{durationMs:4000,power:1.0,radius:130,cooldownCut:.075},description:'\'십자참\'에 맞은 적에게 4초 동안 X 표식이 남습니다. 표식이 남은 적을 내 검으로 베면 표식이 터지며 주변에 {atk=100%} 피해를 줍니다.\n{cd=-7.5%}'},
@@ -213,7 +213,7 @@ const EXCLUSIVE = [
   {id:'homingNeedles',tree:'lance',name:'유도 바늘',tier:'gold',requires:'needleRain',exclusive:true,vals:{damage:.1,range:500,cooldownCut:.075},description:'\'바늘비\'의 각 바늘이 {text=발사 순간 가장 가까운 적을 향해 자동 조준되며} {damage=1.1배} 늘어납니다.\n{cd=-7.5%}'},
   {id:'needleDownpour',tree:'lance',name:'바늘 폭우',tier:'prismatic',requires:'needleRain',exclusive:true,vals:{casts:3,extraNeedles:7,power:.45,maxHitsPerEnemy:4,radius:65,areaRadius:220,staggerMs:50,delayMs:400,cooldownCut:.1},description:'세 번째 \'바늘비\'마다 마지막 발사에 {text=바늘이 7개 늘고} 넓게 떨어집니다. 바늘마다 {atk=45%} 피해를 주며, 적 하나에 최대 4번 적중합니다.\n{cd=-10%}'},
   {id:'threadBind',tree:'lance',name:'실 꿰기',tier:'prismatic',requires:'needleRain',exclusive:true,vals:{max:100,durationMs:2000,share:.15,cooldownCut:.1},description:'\'바늘비\'가 {text=적을 2초간 실로 묶습니다}. 묶인 적이 {text=받은 피해의 15%를 나머지 묶인 적에게} 한 번 전달합니다.\n{cd=-10%}'},
-  {id:'needleCurtain',tree:'lance',name:'바늘 장막',tier:'gold',requires:'needleRain',exclusive:true,vals:{extraNeedles:5,arcDeg:90,power:.5,cooldownCut:.075},description:'\'바늘비\'의 바늘이 5개 늘어나고 {text=앞쪽 90도 부채꼴로 한꺼번에 쏩니다}. 바늘에 닿은 {text=적 투사체를 막습니다}.\n{cd=-7.5%}'},
+  {id:'needleCurtain',tree:'lance',name:'바늘 장막',tier:'gold',requires:'needleRain',exclusive:true,vals:{extraNeedles:5,arcDeg:90,cooldownCut:.075},description:'\'바늘비\'의 바늘이 5개 늘어나고 {text=앞쪽 90도 부채꼴로 한꺼번에 쏩니다}. 바늘에 닿은 {text=적 투사체를 막습니다}.\n{cd=-7.5%}'},
   {id:'endlessRain',tree:'lance',name:'그치지 않는 비',tier:'transcendent',requires:'needleRain',exclusive:true,vals:{intervalMs:200,power:.25,range:420,movement:.75},description:'{text=사거리 안에 적이 있으면 0.2초마다} 가장 가까운 적에게 바늘을 계속 쏴 {atk=25%} 피해를 줍니다. 바늘을 쏘는 동안 {speed=0.75배}로 줄어듭니다.'},
   {id:'russianNeedles',tree:'lance',name:'러시안 바늘비',tier:'silver',requires:'needleRain',exclusive:true,vals:{extraNeedles:1,perNeedles:6,specialDamage:2,stunMs:1000,cooldownCut:.05},description:'\'바늘비\'의 바늘이 1개 늘어나며, {text=6발마다 무작위 1개가 특수 바늘이 되어} {damage=2배} 피해를 주고, 맞은 적을 1초 동안 기절시킵니다.\n{cd=-5%}'},
   {id:'wildBoomerang',tree:'storm',name:'야바위 부메랑',tier:'gold',requires:'boomerang',exclusive:true,vals:{goldDamage:1.3,goldCrystalXp:8,goldMaxCrystals:3,giantSize:1.3,giantStunMs:1000,dudSize:.7,dudRefund:.5,cooldownCut:.075},description:'\'부메랑\'을 {text=던질 때마다} 무작위 효과를 얻습니다.\n{detail=황금|부메랑이 {text=1.3배 피해}를 주고, 적중하면 경험치 결정을 떨어뜨립니다({text=최대 3개}).} · {detail=거대|부메랑이 1.3배 커지고 적을 {text=1초 동안 기절}시킵니다.} · {detail=불발|부메랑 크기가 0.7배가 되고 {text=남은 대기시간이 절반}으로 줄어듭니다.}\n{cd=-7.5%}'},
@@ -409,7 +409,7 @@ const COMBOS = [
   Cx('comboSawWall','톱날 벽 반사','gold',['sawThrow','swordWall'],'톱날이 내 검벽에 닿으면 튕겨 나가며 크기가 1.5배 커지고 피해가 {damage=+25%} 늘어납니다(투척마다 1회).',{vals:{sizeScale:1.5,damage:.25}}),
   Cx('comboCrossNeedle','교차 바늘 사출','silver',['crossScar','needleRain'],'\'십자참\'의 {text=교차점에서 사방으로 바늘 4개가 뿜어져 나가} 각각 {atk=25%} 피해를 줍니다.',{vals:{count:4,power:.25,len:300,width:36},preview:{fx:[0,1,2,3].map(function(i){return hit({look:'needleRain',shape:'line',at:'nearestPoint',range:460,off:160,len:300,w:36,angle:i*Math.PI/2,power:.25,tag:'crossNeedle'});})}}),
   Cx('crossNeedleBurst','바늘 교차','prismatic',['crossScar','needleRain'],'\'십자참\' {text=교차점에서 작은 검 4개가 날아가} 각각 {atk=60%} 피해를 줍니다. \'바늘비\' 증강의 피해·길이 보너스도 받으며, 십자참의 {cd=10%} 감소합니다.',{vals:{count:4,power:.6,len:340,width:44,cooldownCut:.1}}),
-  Cx('comboBlinkSlam','돌격 강하','gold',['blink','slam'],'\'돌진 베기\'가 {text=끝난 자리에서 \'내려찍기\'가 자동 발동합니다}. 이 \'내려찍기\'는 {atk=90%} 피해를 주며 내려찍기 증강이 모두 적용됩니다.',{vals:{power:.9},preview:{fx:[hit({look:'outline',shape:'circle',at:'point',off:200,r:260,delay:300,power:.9,push:1200,status:{slow:[.5,2000]},tag:'comboSlam'})]}}),
+  Cx('comboBlinkSlam','돌격 강하','gold',['blink','slam'],'\'돌진 베기\'가 {text=끝난 자리에서 \'내려찍기\'가 자동 발동합니다}. 이 \'내려찍기\'는 {atk=90%} 피해를 주며 내려찍기 증강이 모두 적용됩니다.',{vals:{power:.9},preview:{fx:[hit({look:'outline',shape:'circle',at:'point',off:200,r:230,delay:300,power:.9,push:1200,status:{slow:[.5,2000]},tag:'comboSlam'})]}}),
   Cx('comboDecoyTurret','인형 포탑 전환','gold',['decoy','turret'],'인형이 {text=부서지면 그 자리에 \'검 포탑\'이 4초 동안 세워져} 0.5초마다 주변 적에게 {atk=50%} 피해를 줍니다.',{vals:{durationMs:4000,everyMs:500,power:.5,radius:135}}),
   Cx('comboBoomerangSaw','칼날 회오리 연계','gold',['boomerang','sawThrow'],'날아가는 {text=\'부메랑\'이 톱날과 만나면 그 자리에 2초 동안 칼날 회오리가 생겨} 0.25초마다 {atk=30%} 피해를 줍니다(투척마다 1회).',{vals:{durationMs:2000,everyMs:250,power:.3,radius:130},preview:{fx:[hit({look:'bladeVortex',shape:'circle',at:'point',off:200,r:130,every:250,ticks:8,last:2000,power:.3,tag:'vortex'})]}}),
   Cx('comboIaidoSpin','원형 발도 연계','gold',['iaido','blink'],'\'돌진 베기\'가 {text=끝나면 그 자리에서 사방으로 \'발도\'가 나가} {atk=150%} 피해를 줍니다.',{vals:{power:1.5,radius:220},preview:{fx:[hit({look:'iaido',shape:'circle',at:'point',off:320,r:220,delay:260,power:1.5,tag:'iaidoSpin'})]}}),
@@ -749,7 +749,7 @@ function tuneIaido(spec, owned) {
   }
   if (hasSlow) {
     const tsv = valOf('iaidoTimeSlow');
-    spec.fx.push(hit({look: 'ringBurst', shape: 'circle', at: 'self', follow: true, r: tsv.radius, ticks: Math.max(1, Math.round(cut.delay / 100)), every: 100, power: 0, status: {slow: [tsv.slow, 300]}, last: cut.delay, tag: 'slowField'}));
+    spec.fx.push(hit({look: 'ringBurst', shape: 'circle', at: 'self', follow: true, r: tsv.radius, ticks: Math.max(1, Math.round(chargeMs / 100)), every: 100, power: 0, status: {slow: [tsv.slow, 300]}, last: chargeMs, tag: 'slowField'}));
   }
 }
 function tuneCrossScar(spec, owned) {

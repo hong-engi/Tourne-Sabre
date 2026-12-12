@@ -79,7 +79,7 @@ const methods={
       if (t) {
         w.n--;w.fireAt=now+v.fireMs;
         const d=near(t,p)||1,ctx=this.ctxAt(p,id,sk,mod,now,{x:p.x,y:p.y},(t.x-p.x)/d,(t.y-p.y)/d);
-        this.addZone(ctx,'wispEscort',{look:'wispEscort',shape:'circle',at:'self',r:v.radius,flight:{range:v.speed*v.flightMs/1000,speed:v.speed},power:v.power,status:{burn:[v.burn]},tag:'wisp'},{aug:true,landMs:200});
+        this.addZone(ctx,'wispEscort',{look:'wispEscort',shape:'circle',at:'self',r:v.radius,flight:{range:v.speed*v.flightMs/1000,speed:v.speed},power:v.power,status:{burn:[v.burn]},tag:'wisp'},{aug:true,fire:true,landMs:200});
       }
     }
     if (own.dragonBreath) timed('dragonBreath',V.dragonBreath.intervalMs,()=>{
@@ -277,12 +277,14 @@ const methods={
     if (mod.own.allIn&&attacker&&attacker.shieldUntil>now&&(attacker.shield||0)>0) amount*=V.allIn.damage;
     return Math.round(amount);
   },
-  critJackpot(e,amount,credit,now){
+  critJackpot(e,amount,credit,mod,now){
     const v=V.critJackpot;
-    if (this.random()>=v.chance) return amount;
+    if (this.random()>=this.luckChance(mod,v.chance)) return amount;
     if (this.mode==='pve') for (let i=0;i<v.coins;i++) this.dropOrb(e.x+(this.random()-.5)*50,e.y+(this.random()-.5)*50,v.coinXp);
     const r=this.reward(credit);
     if (r) r.hits.push({id:`jp-${++this.sequence}`,x:e.x,y:e.y,damage:0,burst:'crit'});
+    const st=this.attackState.get(credit);
+    if (st) this.gamblerProcDrop(credit,mod,this.sk(st),e,now);
     return Math.round(amount*v.damage);
   },
   // True when the sword hit was stored in the stamp instead of landing.

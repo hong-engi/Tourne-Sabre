@@ -1,5 +1,7 @@
-const {AUGMENT_VALS,modifiers}=require('../../../frontend/src/gameRules');
+const rules=require('../../../frontend/src/gameRules');
+const {AUGMENT_VALS,modifiers}=rules;
 const V=AUGMENT_VALS;
+const cooldownSync=require('./cooldownSync');
 const {VARIANTS,attackRange}=require('./variants');
 const geometry=require('../../../frontend/src/hazardGeometry');
 const {firstCircleHit,playerHurtbox,circleTouchesBox,firstCircleBoxHit}=require('../../../frontend/src/arenaGeometry');
@@ -207,6 +209,13 @@ function install(EnemyArena, ctx) {
           h.sweptFrom=h.sweptTo||0;
           h.sweptTo=Math.min(1,(now-h.armAt)/Math.max(1,h.until-h.armAt));
         }
+        if (h.damage>0&&!h.dot&&!h.tick&&h.kind!=='visual'&&!h.rest&&!h.marker&&h.armAt>now&&h.armAt-now<=400) {
+          for (const p of players) {
+            if (p.meta&&p.meta.telegraphGrazeRank>0&&this.playerHazardTouches(h,p,now)) {
+              (h.grazeWatch||(h.grazeWatch=new Set())).add(String(p._id));
+            }
+          }
+        }
         const weapon=bladeHazardType(h),from=weapon?now-dt*1000:now;
         if (!(h.damage>0||h.statusOnly)||now<h.armAt||from>h.until) continue;
         const endPose=weapon?hazardBladePose(h,1):null;
@@ -240,7 +249,7 @@ function install(EnemyArena, ctx) {
           if (h.root&&!(h.rootIds||(h.rootIds=[])).includes(id)) {h.rootIds.push(id);this.applySlow(p,ROOT_FACTOR,ROOT_MS,now);}
           const wallKb=h.bounceWall?(()=>{const nx=-Math.sin(h.angle),ny=Math.cos(h.angle),side=Math.sign((p.x-h.x)*nx+(p.y-h.y)*ny)||1;return this.attackKnockback(nx*side,ny*side,620);})():undefined;
           if (h.tick) {
-            damage.push({id,amount:h.damage,source:h.poison?`${h.sourceType}:poison`:`${h.sourceType}:hazard`,...(wallKb?{knockback:wallKb}:{})});
+            damage.push({id,amount:h.damage,source:h.poison?`${h.sourceType}:poison`:`${h.sourceType}:hazard`,sourceId:h.sourceId,...(wallKb?{knockback:wallKb}:{})});
             this.markRevenge(id,h.sourceId,now,h,p);
             continue;
           }
@@ -250,6 +259,30 @@ function install(EnemyArena, ctx) {
           if (h.trialOwner) {const owner=this.byId(h.trialOwner);if (owner) owner.trialFailed=true;}
           if (h.bleed) this.applyBleed(id,Math.max(2,Math.round(h.damage*.3)),now);
           if (h.once) h.until=0;
+        }
+        if (!h._grazeChecked&&h.grazeWatch&&h.grazeWatch.size&&now>=h.armAt) {
+          h._grazeChecked=true;
+          for (const id of h.grazeWatch) {
+            const p=players.find(pl=>String(pl._id)===id);
+            const rank=p&&p.meta&&p.meta.telegraphGrazeRank||0;
+            if (!p||rank<=0) continue;
+            const wasHit=h.hitIds?(Array.isArray(h.hitIds)?h.hitIds.includes(id):h.hitIds.has(id)):false;
+            if (wasHit||this.playerHazardTouches(h,p,now)) continue;
+            const st=this.attackState.get(id),sk=st&&st.sk;
+            if (!st||!sk||!this.icd(sk,'telegraphGraze',2500,now)) continue;
+            sk.grazeSpinUntil=now+3000;
+            sk.grazeSpinBonus=[0,0.25,0.35,0.45][rank]||0;
+            const ms=[0,1000,1500,2000][rank]||0;
+            if (ms>0) {
+              const mod=modifiers(p.augments);
+              for (const sp of p.spells||[]) {
+                if (!sp) continue;
+                cooldownSync.shaveServerCooldown(st,sk,p,mod,sp,{ms},now,rules,V);
+                sk.refunds.push({id:sp,ms,_serverApplied:true});
+              }
+            }
+            this.blasts.push({id:`graze-${++this.sequence}`,x:p.x,y:p.y,r:55,at:now,kind:'graze',color:'#3ef0ad'});
+          }
         }
         if (!h.until||!(h.damage>0)) continue;
         for (const ally of tamedTargets) {
@@ -321,10 +354,10 @@ function install(EnemyArena, ctx) {
         const ticks=e.inclusiveBurnEnd?Math.max(0,Math.floor(left/gap)+1):Math.max(0,Math.ceil(left/gap));
         const bursts=e.igniteBurstAt||(e.igniteBurstAt=Object.create(null));
         bursts[by]=now+V.igniteBurst.intervalMs;
-        e.burnUntil=0;
         if (ticks>0&&e.burnDamage>0&&this.damageEnemy(e,e.burnDamage*ticks,by,{flags:{burn:true,aug:'igniteBurst'}},now)>0) {
           this.addRenderZone('igniteBurst','igniteBurst',e,now,240,{owner:by,look:'igniteBurst',r:e.r});
         }
+        e.burnUntil=0;
         if (!(e.hp>0)) return;
       }
       if (!(e.burnUntil>now)) e.burnTick=now+1000;
@@ -661,7 +694,7 @@ function install(EnemyArena, ctx) {
             if (s.pierce&&s.hitIds&&s.hitIds.includes(id)) continue;
             if (this.batch35ShotPass(p,id,s,now)) continue;
             if (this.canReceiveHit(id,now)) {
-              damage.push({id,amount:s.damage,source:s.sourceType||'shot',
+              damage.push({id,amount:s.damage,source:s.sourceType||'shot',sourceId:s.sourceId,shot:s,
                 knockback:this.attackKnockback(s.vx,s.vy)||this.attackKnockback(p.x-s.x,p.y-s.y)});
               this.markRevenge(id,s.sourceId,now,s,p);
               if (s.kind==='sickle') this.applyBleed(id,Math.max(2,Math.round(s.damage*.3)),now,'sickler:bleed');

@@ -102,7 +102,7 @@ const methods={
     else if (prism===3) this.applyStatus(e,{slow:[v.slow,v.slowMs]},now,id,0);
     else if (prism===4) this.damageEnemy(e,Math.max(1,Math.round(base*v.shock)),id,{flags:{aug:'rainbowPrismBlade',shock:true,fromX:e.x,fromY:e.y}},now);
     else if (prism===5&&!e.fixed&&!e.part&&e.type!=='segment') {
-      const d=c.distance||1,k=v.push*(e.tier==='boss'?.35:1)/Math.max(.5,e.mass||1);
+      const d=c.distance||1,k=v.push*(1+(mod.cartoonKnockback||0))*(e.tier==='boss'?.35:1)/Math.max(.5,e.mass||1);
       e.pushVx=(e.pushVx||0)+c.dx/d*k;e.pushVy=(e.pushVy||0)+c.dy/d*k;
       e.staggerUntil=Math.max(e.staggerUntil||0,now+250);
     } else if (prism===6) sk.pendingHeal=(sk.pendingHeal||0)+Math.round(H(player)*v.heal*mod.healScale);
@@ -111,8 +111,8 @@ const methods={
   shotCut(state,mod){
     if (mod.own.bladeCloneBug) this.cloneBug(state);
     if (mod.own.shotAbsorbBlade) {
-      const f=this.sk(state).flags;
-      f.shotGrow=Math.min(V.shotAbsorbBlade.max,(f.shotGrow||0)+1);
+      const sk=this.sk(state),f=sk.flags,cap=this.stackCap(V.shotAbsorbBlade.max,mod),g=Math.max(1,this.stackStep(sk,'shotAbsorbBlade',1,mod));
+      f.shotGrow=Math.min(cap,(f.shotGrow||0)+g);
     }
   },
   // 몸이 부딪힌 적을 빠르게 여러 번 벤다.

@@ -10,7 +10,48 @@ function findDef(id, rules) {
   return rules.SKILLS.find((s) => s.id === id) || rules.SPELLS.find((s) => s.id === id) || null;
 }
 
-function skillCooldownMs(player, mod, id, rules, V) {
+function blinkComboCut(sk, mod, now, V) {
+  const own = (mod && mod.own) || {};
+  let cut = 1;
+  if (own.comboHealBlink && sk && ((sk.hot && sk.hot.left > 0) || (sk.castAt && sk.castAt.heal != null && now - sk.castAt.heal < 10000))) {
+    cut *= 1 - V.comboHealBlink.blinkCdCut;
+  }
+  if (own.comboGhostBlink && sk && sk.castAt && sk.castAt.ghost != null && now - sk.castAt.ghost < 10000) {
+    cut *= 1 - V.comboGhostBlink.blinkCdCut;
+  }
+  return cut;
+}
+
+function skillDurationMs(player, mod, id, rules, V) {
+  const d = findDef(id, rules);
+  const spec = rules.specFor ? rules.specFor(id, player.augments) : null;
+  const own = (mod && mod.own) || {};
+  const ts = own.timeSplitter && V && V.timeSplitter ? V.timeSplitter.durationScale : 1;
+  if (spec) {
+    return spec.scarSwing && rules.crossScarDuration ? rules.crossScarDuration(spec.scarSwing) : (spec.duration || 0);
+  }
+  if (!d) return 0;
+  if (id === 'reverse') return own.merryGoRound && V.merryGoRound ? V.merryGoRound.durationMs : (d.duration || 300);
+  if (id === 'giant') return Math.round((mod.giantDuration || d.duration || 0) * ts);
+  if (id === 'accel') {
+    const base = own.whirlwindSaw && V.whirlwindSaw ? V.whirlwindSaw.durationMs : ((d.duration || 0) - (own.tempest && V.tempest ? V.tempest.durationCutMs : 0));
+    return Math.round(base * ts);
+  }
+  if (id === 'twinBlade') {
+    const base = Math.max(d.duration || 0, own.bladeDanceCycle && V.bladeDanceCycle ? V.bladeDanceCycle.durationMs : 0, own.myriadBladeDance && V.myriadBladeDance ? V.myriadBladeDance.durationMs : 0);
+    return Math.round(base * ts);
+  }
+  if (id === 'turret') {
+    const base = (d.duration || 0) + (mod.turretTwin && V.turretTwin ? V.turretTwin.durationMs : 0) + (own.turretGate && V.turretGate ? V.turretGate.durationMs : 0);
+    return Math.round(base * ts * (own.turretRebellion && V.turretRebellion ? V.turretRebellion.durationScale : 1));
+  }
+  if (id === 'ignite') return (d.duration || 0) + (own.burningWeakness && V.burningWeakness ? Math.round((d.duration || 0) * V.burningWeakness.durationBonus) : 0);
+  if (id === 'ghost') return (d.duration || 0) + (own.ghostBreath && V.ghostBreath ? V.ghostBreath.extraMs : 0);
+  if (id === 'heal') return (d.duration || 0) + (own.healDurationExtend && V.healDurationExtend ? V.healDurationExtend.extraMs : 0);
+  return d.duration || 0;
+}
+
+function skillCooldownMs(player, mod, id, rules, V, sk = null, now = 0) {
   const d = findDef(id, rules);
   const spec = rules.specFor ? rules.specFor(id, player.augments) : null;
   const baseCd = (spec ? spec.cooldown : d && d.cooldown) || 0;
@@ -18,50 +59,63 @@ function skillCooldownMs(player, mod, id, rules, V) {
   const isQ = isQwerSkill(id, rules);
   const specialistCut = mod.originSpecialistSkill === id && V.originSpecialist ? V.originSpecialist.cooldownCut : 0;
   const skillCdMult = mod[`${id}Cooldown`] ?? 1;
-  return baseCd * skillCdMult * (isQ ? mod.hasteCooldown : mod.spellCooldown) * (1 - specialistCut);
+  const blinkCut = id === 'blink' ? blinkComboCut(sk, mod, now, V) : 1;
+  return baseCd * skillCdMult * blinkCut * (isQ ? mod.hasteCooldown : mod.spellCooldown) * (1 - specialistCut);
 }
 
 // Aggregates real-time client cooldown accelerators observable by the server
-// (warLord, garden/accelZone, accelLink) so stacked haste does not trip fixed gates.
+// (warLord, garden/accelZone, accelLink, ghostSlipstream) so stacked haste does not trip fixed gates.
 function effectiveAccelRate(sk, mod, player, now, rules, V) {
   const own = (mod && mod.own) || {};
   const rush = (sk && (sk.cdRushUntil || 0) > now) ? ((V.warLord && V.warLord.rate) || 2) : 1;
   const gardenRate = (sk && (sk.gardenUntil || 0) > now) ? (sk.gardenRate || (V.timeGarden && V.timeGarden.rate) || 1.25) : 1;
   let accelLinkRate = 1;
   if (own.accelLink && sk && sk.castAt && sk.castAt.accel != null) {
-    const accelSpec = rules.specFor ? rules.specFor('accel', player.augments) : null;
-    const accelDef = findDef('accel', rules);
-    const accelDur = (accelSpec && accelSpec.duration) || (accelDef && accelDef.duration) || 3000;
+    const accelDur = skillDurationMs(player, mod, 'accel', rules, V) || 3000;
     if (now - sk.castAt.accel < accelDur + 1500) {
-      accelLinkRate = (V.accelLink && V.accelLink.rate) || 1.5;
+      accelLinkRate = (V.accelLink && V.accelLink.rate) || 1.25;
     }
   }
-  return Math.min(6, rush * gardenRate * accelLinkRate);
+  let slipRate = 1;
+  if (own.ghostSlipstream && sk && sk.castAt && sk.castAt.ghost != null) {
+    const ghostDur = skillDurationMs(player, mod, 'ghost', rules, V) || 6000;
+    if (now - sk.castAt.ghost < ghostDur + 500) {
+      slipRate = (V.ghostSlipstream && V.ghostSlipstream.cdRate) || 1.4;
+    }
+  }
+  const autoHealRate = (own.healAutoTrigger && sk && (sk.healUntil || 0) > now) ? ((V.healAutoTrigger && V.healAutoTrigger.skillCdRate) || 1.35) : 1;
+  const autoFuelRate = (own.bloodFuelEmergencyTransfusion && sk && (sk.bloodFuelUntil || 0) > now) ? ((V.bloodFuelEmergencyTransfusion && V.bloodFuelEmergencyTransfusion.skillCdRate) || 1.35) : 1;
+  const autoVeilRate = (own.veilAutoAegis && sk && (sk.veilUntil || 0) > now) ? ((V.veilAutoAegis && V.veilAutoAegis.skillCdRate) || 1.4) : 1;
+  return Math.min(6, rush * gardenRate * accelLinkRate * slipRate * autoHealRate * autoFuelRate * autoVeilRate);
 }
 
-function computeCooldownGap({ baseCd, skillCdMult, isQ, mod, sk, player, now, rules, V, hasRefund, charged, specialistCut = 0 }) {
+function computeCooldownGap({ id = null, baseCd, skillCdMult, isQ, mod, sk, player, now, rules, V, hasRefund, charged, specialistCut = 0 }) {
   if (charged) return 0;
-  const chronoCut = (mod.synergy && mod.synergy.chronomancer >= 6 && (sk.synChronoUntil || 0) > now) ? 0.67 : 1;
-  const fullCd = baseCd * skillCdMult * (isQ ? mod.hasteCooldown : mod.spellCooldown) * (1 - specialistCut) * chronoCut;
+  const blinkCut = id === 'blink' ? blinkComboCut(sk, mod, now, V) : 1;
+  const fullCd = baseCd * skillCdMult * blinkCut * (isQ ? mod.hasteCooldown : mod.spellCooldown) * (1 - specialistCut);
   if (fullCd <= 0) return 0;
-  const accelRate = effectiveAccelRate(sk, mod, player, now, rules, V);
+  const own = (mod && mod.own) || {};
+  const crossAccelRate = (id === 'crossScar' && own.comboAccelCross && sk && sk.castAt && sk.castAt.accel != null && now - sk.castAt.accel < (skillDurationMs(player, mod, 'accel', rules, V) || 3000) + 1500) ? ((V.comboAccelCross && V.comboAccelCross.crossCdRate) || 1.5) : 1;
+  const accelRate = Math.min(6, effectiveAccelRate(sk, mod, player, now, rules, V) * crossAccelRate);
   const baseRatio = hasRefund ? 0.15 : 0.6;
   const relaxedRatio = Math.max(0.1, baseRatio / accelRate);
-  return Math.max(Math.min(fullCd, 80), fullCd * relaxedRatio);
+  const canEndEarly = !id || id === 'boomerang' || (id === 'turret' && (own.xR02 || own.turretBlast || own.turretLeap)) || (id === 'accel' && own.emergencyBrake) || (id === 'iaido' && (own.iaidoCounter || own.sheathStillness));
+  const minDur = canEndEarly ? 0 : skillDurationMs(player, mod, id, rules, V);
+  return Math.max(Math.min(fullCd, 80), minDur + fullCd * relaxedRatio);
 }
 
 function serverCooldownRemaining(state, sk, player, mod, id, now, rules, V) {
   if (!id) return 0;
   let maxLeft = 0;
+  const accelRate = effectiveAccelRate(sk, mod, player, now, rules, V);
   const c = sk && sk.charges && sk.charges[id];
   if (c && c.left <= 0 && c.next > now) {
-    maxLeft = Math.max(maxLeft, c.next - now);
+    maxLeft = Math.max(maxLeft, (c.next - now) / accelRate);
   }
   if (sk && sk.castAt && sk.castAt[id] != null) {
-    const cd = skillCooldownMs(player, mod, id, rules, V);
-    const chronoCut = (mod.synergy && mod.synergy.chronomancer >= 6 && (sk.synChronoUntil || 0) > now) ? 0.67 : 1;
-    const accelRate = effectiveAccelRate(sk, mod, player, now, rules, V);
-    const estEnd = sk.castAt[id] + (cd * chronoCut) / accelRate;
+    const dur = skillDurationMs(player, mod, id, rules, V);
+    const cd = skillCooldownMs(player, mod, id, rules, V, sk, now);
+    const estEnd = sk.castAt[id] + dur + cd / accelRate;
     if (estEnd > now) maxLeft = Math.max(maxLeft, estEnd - now);
   }
   if (id === 'slam' && state && state.burstAt && state.burstAt.slam > now) {
@@ -87,16 +141,17 @@ function shaveServerCooldown(state, sk, player, mod, id, refund, now, rules, V) 
   const pct = refund && refund.pct ? refund.pct : 0;
   if (!ms && !pct) return;
 
-  const cd = skillCooldownMs(player, mod, id, rules, V);
+  const dur = skillDurationMs(player, mod, id, rules, V);
+  const cd = skillCooldownMs(player, mod, id, rules, V, sk, now);
   const d = findDef(id, rules);
   const spec = rules.specFor ? rules.specFor(id, player.augments) : null;
   const maxCharges = (spec && spec.charges) || (d && d.charges) || 0;
 
   if (sk.castAt && sk.castAt[id] != null) {
     if (pct >= 1) {
-      sk.castAt[id] = now - Math.max(cd, 60000);
+      sk.castAt[id] = now - Math.max(dur + cd, 60000);
     } else {
-      const left = Math.max(0, sk.castAt[id] + cd - now);
+      const left = Math.max(0, sk.castAt[id] + dur + cd - now);
       const cut = ms || left * pct;
       sk.castAt[id] -= cut;
     }
@@ -236,6 +291,7 @@ function rejectCast(state, sk, player, mod, id, gate, readyIn, now, chargesLeft,
 module.exports = {
   isQwerSkill,
   findDef,
+  skillDurationMs,
   skillCooldownMs,
   effectiveAccelRate,
   computeCooldownGap,
@@ -243,6 +299,7 @@ module.exports = {
   refillChargesFromTimeline,
   shaveServerCooldown,
   resetServerCooldown,
+  collectEquippedIds,
   applyServerRefunds,
   rejectCast,
 };

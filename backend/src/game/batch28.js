@@ -16,7 +16,7 @@ function put(A,owner,skill,x,y,now,base,extra){
   return z;
 }
 const boomerangMs=mod=>def('boomerang').duration*(mod.own.homingBoomerang?1-V.homingBoomerang.speedCut:1);
-const shrinkStacks=(e,now)=>e.shrinkUntil>now?Math.min(V.enemyShrinker.maxStacks,Math.floor((now-e.shrinkStart)/V.enemyShrinker.stepMs)):0;
+const shrinkStacks=(e,now)=>e.shrinkUntil>now?Math.min(V.enemyShrinker.maxStacks,Math.floor((now-e.shrinkStart)/(e.shrinkStepMs||V.enemyShrinker.stepMs))):0;
 
 const methods={
   batch28Cast(ctx,skill){
@@ -47,7 +47,7 @@ const methods={
       this.atParryEnd(sk,now,t=>{
         const owner=this.playerInfo.get(id);
         if (!owner||!(owner.hp>0)) return;
-        const extra=Math.min(v.maxBonus,Math.max(0,(sk.parryBlocks||0)-1)*v.perBlock);
+        const extra=Math.min(v.maxBonus*(mod.stackCapMult||1),Math.max(0,(sk.parryBlocks||0)-1)*v.perBlock*(1+(mod.stackRate||0)));
         this.boom(id,'parryWhiffWave',{x:owner.x,y:owner.y},v.radius,v.power*(1+extra),t,{look:'parryWave',tag:'parryWave'});
       });
     }
@@ -67,22 +67,31 @@ const methods={
     if (!mod.own.enemyShrinker||e.part) return amount;
     const v=V.enemyShrinker;
     if (!(e.shrinkUntil>now)||e.shrinkBy!==credit) {e.shrinkStart=now;e.shrinkBy=credit;}
+    e.shrinkStepMs=Math.max(100,Math.round(v.stepMs/(1+(mod.stackRate||0))));
     const stacks=shrinkStacks(e,now);
     e.shrinkUntil=now+v.durationMs;
     return amount*(1+stacks*v.damageStep);
   },
   batch28Tick(players,now,dt){
     for (const e of this.enemies) {
-      if (!e.shrinkUntil) continue;
-      const small=!e.tier&&!e.part&&!e.parentId;
-      if (!(e.hp>0)||now>=e.shrinkUntil) {
+      if (!e.shrinkUntil&&!e.anomalyShrinkUntil) continue;
+      if (!(e.hp>0)) {
         if (e.shrinkR0) e.r=e.shrinkR0;
-        e.shrinkUntil=0;e.shrinkR0=0;
+        e.shrinkUntil=0;e.anomalyShrinkUntil=0;e.shrinkR0=0;
         continue;
       }
-      if (!small) continue;
+      if (e.shrinkUntil&&now>=e.shrinkUntil) e.shrinkUntil=0;
+      if (e.anomalyShrinkUntil&&now>=e.anomalyShrinkUntil) e.anomalyShrinkUntil=0;
+      const small=!e.tier&&!e.part&&!e.parentId;
+      const sMult=e.shrinkUntil&&small?1-shrinkStacks(e,now)*V.enemyShrinker.sizeStep:1;
+      const aMult=e.anomalyShrinkUntil&&!e.part?0.7:1;
+      const mult=sMult*aMult;
+      if (mult>=1) {
+        if (e.shrinkR0) { e.r=e.shrinkR0; e.shrinkR0=0; }
+        continue;
+      }
       if (!e.shrinkR0) e.shrinkR0=e.r;
-      e.r=Math.max(4,Math.round(e.shrinkR0*(1-shrinkStacks(e,now)*V.enemyShrinker.sizeStep)*10)/10);
+      e.r=Math.max(4,Math.round(e.shrinkR0*mult*10)/10);
     }
     for (const p of players) {
       if (!(p.hp>0)) continue;
@@ -149,8 +158,9 @@ const methods={
         this.dropOrb(e.x,e.y,Math.round(list.reduce((s,k)=>s+k.xp,0)*(v.xpScale-1)),2);
       } else sk.gemKills=list;
     }
-    if (own.bloodLottery&&!e.part&&this.random()<V.bloodLottery.chance) {
+    if (own.bloodLottery&&!e.part&&this.random()<this.luckChance(mod,V.bloodLottery.chance)) {
       const v=V.bloodLottery,id=String(credit);
+      this.gamblerProcDrop(credit,mod,sk,e,now);
       this.addRenderZone('bloodLottery','bloodLotteryJackpot',killer,now,800,{owner:id,look:'bloodLotteryJackpot',follow:true,r:42});
       sk.pendingHeal=(sk.pendingHeal||0)+Math.round(H(killer)*v.heal*mod.healScale);
       const until=now+v.invulnMs;

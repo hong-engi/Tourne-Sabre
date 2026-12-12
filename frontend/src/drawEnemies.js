@@ -75,7 +75,7 @@ function drawSkillZones(ctx,me,size,time,reduced,source=map.skillZones,hero=me,f
     const z={...raw,age:(raw.age||0)+elapsed,armIn:raw.armIn-elapsed,left:raw.left-elapsed};
     if(z.left<0)continue;
     if(raw.impactAge!=null&&['miniKing','allyStake','shadowSoul','eraOfTurret'].includes(z.look))z.impactAge=raw.impactAge+elapsed;
-    if(z.vx||z.vy){const ahead=Math.min(elapsed,150,z.moveLeft!=null?Math.max(0,z.moveLeft):150);z.x+=(z.vx||0)*ahead;z.y+=(z.vy||0)*ahead;}
+    if(z.vx||z.vy){const moveElapsed=raw.armIn>0?Math.max(0,elapsed-raw.armIn):elapsed;const ahead=Math.min(moveElapsed,150,z.moveLeft!=null?Math.max(0,z.moveLeft):150);z.x+=(z.vx||0)*ahead;z.y+=(z.vy||0)*ahead;}
     if(z.follow){
       // Caster-attached fields (서리 갑주, 칼날비, 깃발…) ride the knight as
       // drawn, not the server's last snapshot: the local hero is the

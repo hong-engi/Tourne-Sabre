@@ -4,7 +4,7 @@ const CONTRACT_FX = {
   dualVariant: { secondVariantChance: 0.35, bonusVariantChance: 0.15 },
   enemyOverdrive: { haste: 0.2, move: 1.15 },
   steelArmor: { platePct: 0.25, knockResist: 0.6, slowResist: 0.6 },
-  swarmSurge: { eliteCount: 3, ringEveryMs: 20000 },
+  swarmSurge: { eliteBonus: 1, ringEveryMs: 20000 },
   toughHorde: { hp: 1.25 },
 };
 

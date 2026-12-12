@@ -102,6 +102,14 @@ const methods={
       }
       goldenChance+=maxBonus;
     }
+    if (allowedVariants&&(this.difficulty==='super-hard'||this.difficulty==='hell')) {
+      const basePool=this.difficulty==='hell'
+        ? ['big','fire','frost','toxic','swift','frenzy','split','shadow','rift','shield','gravity']
+        : ['big','fire','frost','toxic'];
+      const merged=allowedVariants.slice();
+      for (const k of basePool) { if (merged.indexOf(k)<0) merged.push(k); }
+      allowedVariants=merged;
+    }
     if (allowedVariants&&allowedVariants.length===0) return e;
     const canGolden=!allowedVariants||allowedVariants.indexOf('golden')>=0;
     const dualSecondChance=CONTRACT_FX.dualVariant?.secondVariantChance??0.35;

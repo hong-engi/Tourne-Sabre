@@ -335,8 +335,11 @@ h1 em { font-style: normal; }
 .settings-nickname { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .settings-nickname-controls { display: flex; align-items: stretch; gap: 10px; min-width: 0; }
 .settings-nickname input {
-  flex: 1 1 0; width: 0; min-width: 0; padding: 8px; background: #0c171c; color: #e4ecdd; font: 16px var(--font-pixel);
+  width: 100%; min-width: 0; box-sizing: border-box; padding: 8px; background: #0c171c; color: #e4ecdd; font: 16px var(--font-pixel);
 }
+.settings-nickname-controls input { flex: 1 1 0; width: 0; }
+.account-sign-in-dialog .settings-nickname { width: 100%; }
+.account-sign-in-dialog .account-dialog-actions { justify-content: center; }
 .settings-nickname-controls button { flex: none; white-space: nowrap; }
 .settings-nickname input:focus { --frame: #b7d993; }
 .settings-nickname button:disabled { opacity: .55; cursor: default; }

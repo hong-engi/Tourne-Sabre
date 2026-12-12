@@ -10,14 +10,14 @@
     "frontend/art-source/effect-image-plan/manifest.json"
   ],
   "summary": {
-    "total": 55,
-    "regular": 38,
+    "total": 57,
+    "regular": 40,
     "parts": 17,
     "by_animation_status": {
-      "basic_sheet": 15,
-      "partial_sheets": 27,
-      "multi_sheets": 8,
-      "procedural_only": 4,
+      "basic_sheet": 16,
+      "multi_sheets": 9,
+      "partial_sheets": 26,
+      "procedural_only": 5,
       "static_only": 1
     }
   },
@@ -92,7 +92,7 @@
       "name": "돌격수",
       "tier": "regular",
       "summary": "화살표 예고 후 가속·감속 돌진",
-      "animation_status": "partial_sheets",
+      "animation_status": "multi_sheets",
       "sheets": {
         "charger": {
           "asset": "frontend/src/assets/pixel/enemies/137-charger-sprite-animation.png",
@@ -112,6 +112,21 @@
             "뿔과 앞다리를 낮춰 몸을 웅크립니다.",
             "앞쪽 뿔은 그대로 두고 뒷다리를 펴며 밀어냅니다.",
             "앞다리가 다시 접지하고 등판이 기본 높이로 돌아갑니다."
+          ]
+        },
+        "chargerWalk": {
+          "asset": "frontend/src/assets/pixel/enemies/1122-charger-side-walk.png",
+          "frames": 6,
+          "duration_ms": 720,
+          "mode": "loop",
+          "sideways": true,
+          "sheet_size": [
+            312,
+            68
+          ],
+          "frame_size": [
+            52,
+            68
           ]
         },
         "chargerChargeDash": {
@@ -156,11 +171,21 @@
           ]
         },
         {
-          "action": "walk_temp",
-          "trigger": "이동 중 (3/4 측면 걷기 1122 제작 전 임시 자세)",
-          "sheet": "chargerChargeDash",
-          "mode": "hold",
-          "frame": 1
+          "action": "walk",
+          "trigger": "이동 중 (3/4 측면 걷기)",
+          "sheet": "chargerWalk",
+          "mode": "loop",
+          "sequence": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "frame_ms": 120,
+          "cycle_ms": 720,
+          "note": "6프레임 720ms 순환"
         },
         {
           "action": "idle",
@@ -4855,6 +4880,17 @@
       "related_effects": []
     },
     {
+      "id": "gemThief",
+      "name": "gemThief",
+      "tier": "regular",
+      "summary": "",
+      "animation_status": "procedural_only",
+      "sheets": {},
+      "animations": [],
+      "code_motion": [],
+      "related_effects": []
+    },
+    {
       "id": "vanguard",
       "name": "선봉 돌격장",
       "tier": "regular",
@@ -4862,7 +4898,7 @@
       "animation_status": "multi_sheets",
       "sheets": {
         "vanguard": {
-          "asset": "frontend/src/assets/pixel/enemies/901-vanguard-walk.png",
+          "asset": "frontend/src/assets/pixel/enemies/1058-vanguard-walk-redraw.png",
           "frames": 6,
           "duration_ms": 840,
           "mode": "loop",
@@ -4876,10 +4912,11 @@
           ]
         },
         "vanguardCharge": {
-          "asset": "frontend/src/assets/pixel/enemies/902-vanguard-charge.png",
+          "asset": "frontend/src/assets/pixel/enemies/1059-vanguard-charge-redraw.png",
           "frames": 6,
           "duration_ms": 1270,
           "mode": "once",
+          "sideways": true,
           "sheet_size": [
             336,
             72
@@ -4890,7 +4927,7 @@
           ]
         },
         "vanguardFanShot": {
-          "asset": "frontend/src/assets/pixel/enemies/903-vanguard-fan-shot.png",
+          "asset": "frontend/src/assets/pixel/enemies/1060-vanguard-fan-shot-redraw.png",
           "frames": 4,
           "duration_ms": 520,
           "mode": "once",
@@ -5000,6 +5037,55 @@
       ],
       "code_motion": [],
       "related_effects": []
+    },
+    {
+      "id": "slagWarden",
+      "name": "슬래그 감시자",
+      "tier": "regular",
+      "summary": "3갈래 막기 불가 슬래그 파편 탄을 발사하고 전방에 용암 웅덩이를 남긴다",
+      "animation_status": "basic_sheet",
+      "sheets": {
+        "slagWarden": {
+          "asset": "frontend/src/assets/pixel/enemies/977-slag-warden-clean.png",
+          "frames": 3,
+          "duration_ms": 300,
+          "mode": "once",
+          "sheet_size": [
+            144,
+            64
+          ],
+          "frame_size": [
+            48,
+            64
+          ]
+        }
+      },
+      "animations": [],
+      "code_motion": [
+        "shooter"
+      ],
+      "related_effects": [
+        {
+          "id": "104-forge-slag-projectile",
+          "name": "용광로 대포·고철 포수·슬래그 감시자 · 슬래그 투사체",
+          "asset_type": "projectile",
+          "frames": 1,
+          "duration_ms": 0,
+          "mode": "static",
+          "status": "게임 연결 완료 · 빌드 확인",
+          "connected": true
+        },
+        {
+          "id": "1170-loot-weapon-slag-warden",
+          "name": "슬래그 감시자 · 슬래그 용암 도끼창",
+          "asset_type": "weapon",
+          "frames": 1,
+          "duration_ms": 0,
+          "mode": "static",
+          "status": "게임 적용 완료",
+          "connected": false
+        }
+      ]
     },
     {
       "id": "egg",
@@ -5170,7 +5256,7 @@
           "frames": 1,
           "duration_ms": 0,
           "mode": "static",
-          "status": "미제작",
+          "status": "보류 · 과녁 뭉개짐·반짝이 혼입(7/10)",
           "connected": false
         }
       ]

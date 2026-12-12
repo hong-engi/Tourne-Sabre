@@ -330,11 +330,16 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
     me.skinTrait=result.skinTrait||null;
     if(result.augmentProgress)me.augmentProgress=result.augmentProgress;
     me.overdriveRefund=result.overdriveRefund||0;
+    me.bloodRallyPool=result.bloodRallyPool||0;
+    me.bloodRallyMax=result.bloodRallyMax||0;
+    me.orbitChargeStacks=result.orbitChargeStacks||0;
     result.hits.forEach(hitEffect);
     const resNow=performance.now();
     applyBookResult(me,result,resNow);
     const sf=result.flags;
     if(sf&&me.skills){
+      const nowServer=map.serverNow?map.serverNow():Date.now();
+      const toLocalUntil=v=>v>1e11?resNow+Math.max(0,v-nowServer):resNow+Math.max(0,v);
       if(sf.synCritFocus)me.skills.synCritFocusUntil=resNow+sf.synCritFocus;
       if(sf.synResonanceOverdrive)me.skills.synResonanceOverdriveUntil=resNow+sf.synResonanceOverdrive;
       if(sf.synSummonFrenzy)me.skills.synSummonFrenzyUntil=resNow+sf.synSummonFrenzy;
@@ -345,13 +350,30 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
       if(sf.synTitanGiant)me.skills.synTitanGiantUntil=resNow+sf.synTitanGiant;
       if(sf.synWindWard!==undefined)me.skills.synWindWard=!!sf.synWindWard;
       if(sf.synChrono)me.skills.synChronoUntil=resNow+sf.synChrono;
-      if(sf.synResolveInvuln)me.invulnerableUntil=Math.max(me.invulnerableUntil||0,(map.serverNow?map.serverNow():Date.now())+sf.synResolveInvuln);
+      if(sf.autoHealMs&&me.skills.spellUntil)me.skills.spellUntil.heal=Math.max(me.skills.spellUntil.heal||0,resNow+sf.autoHealMs);
+      if(sf.autoBloodFuelMs&&me.skills.spellUntil)me.skills.spellUntil.bloodFuel=Math.max(me.skills.spellUntil.bloodFuel||0,resNow+sf.autoBloodFuelMs);
+      if(sf.autoVeilMs&&me.skills.spellUntil)me.skills.spellUntil.bladeVeil=Math.max(me.skills.spellUntil.bladeVeil||0,resNow+sf.autoVeilMs);
+      if(sf.synResolveInvuln)me.invulnerableUntil=Math.max(me.invulnerableUntil||0,nowServer+sf.synResolveInvuln);
       if(sf.sleepUntil){
-        const nowServer=map.serverNow?map.serverNow():Date.now();
         me.sleepUntil=Math.max(me.sleepUntil||0,sf.sleepUntil);
         me.skills.sleepUntil=Math.max(me.skills.sleepUntil||0,resNow+Math.max(0,sf.sleepUntil-nowServer));
       }
       if(sf.sleepInvulnUntil)me.invulnerableUntil=Math.max(me.invulnerableUntil||0,sf.sleepInvulnUntil);
+      if(sf.blitzFrenzyUntil)me.skills.blitzFrenzyUntil=toLocalUntil(sf.blitzFrenzyUntil);
+      if(sf.ringCrusherUntil){
+        me.skills.ringCrusherUntil=toLocalUntil(sf.ringCrusherUntil);
+        if(sf.ringCrusherLenMult!=null)me.skills.ringCrusherLenMult=sf.ringCrusherLenMult;
+      }
+      if(sf.grazeSpinUntil){
+        me.skills.grazeSpinUntil=toLocalUntil(sf.grazeSpinUntil);
+        if(sf.grazeSpinBonus!=null)me.skills.grazeSpinBonus=sf.grazeSpinBonus;
+      }
+      if(sf.dualSpellSpinUntil){
+        me.skills.dualSpellSpinUntil=toLocalUntil(sf.dualSpellSpinUntil);
+        if(sf.dualSpellSpinBonus!=null)me.skills.dualSpellSpinBonus=sf.dualSpellSpinBonus;
+      }
+      if(sf.variantCoreSpinUntil)me.skills.variantCoreSpinUntil=toLocalUntil(sf.variantCoreSpinUntil);
+      if(sf.goldenFeverUntil)me.skills.goldenFeverUntil=toLocalUntil(sf.goldenFeverUntil);
     }
     const count=result.hits.filter(h=>h.damage>0).length,kills=result.hits.filter(h=>h.killed).length;
     if(me.tutorialPhase&&!me.tutorialFinished){
@@ -373,7 +395,7 @@ export default function frameUpdate(me,keys,onDeath,now=performance.now(),dt=1/3
         me.skills.firstBeatUntil=hitNow+(fbMod.own.holdBreath?V.holdBreath.windowMs:V.firstBeat.windowMs);
         me.skills.firstBeatReadyAt=hitNow+V.firstBeat.intervalMs+(fbMod.own.holdBreath?V.holdBreath.extraIntervalMs:0);
       }
-      if(modifiers(me.augments).own.antennaBlade){const v=V.antennaBlade;me.skills.antenna=Math.min(v.max,(me.skills.antenna||0)+v.length*count);}
+      if(fbMod.own.antennaBlade){const v=V.antennaBlade;me.skills.antenna=Math.min(v.max*(fbMod.stackCapMult||1),(me.skills.antenna||0)+v.length*count*(1+(fbMod.stackRate||0)));}
       me.skills.lastHitAt=hitNow;
     }
     chainRefund(me,count,performance.now());

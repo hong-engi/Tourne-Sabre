@@ -21,7 +21,7 @@ const kitFor=p=>rules.kitOf({skills:p.loadout,spells:p.spells});
 const H=p=>p.hpmax||100;
 const wardMs=own=>Math.min(own.guardianAura?V.guardianAura.intervalMs:Infinity,own.glassCannonApex?V.glassCannonApex.wardIntervalMs:Infinity);
 const wardOn=own=>!!(own.guardianAura||own.glassCannonApex);
-const SWORD_LEN=110;
+const SWORD_LEN=rules.PLAYER_BASE.swLength;
 // Sword-shaped augment blades the client may draw, and the augment each one belongs to.
 const BLADE_OWNER={mirrorSat:'mirrorSatellite',guardSword:'guardSword',boomSat:'boomerangSatellite',scabbard:'endlessScabbard',splitSword:'splitSword',fragment:'splitFragments'};
 const SUMMON_POWER={turret:1.35};

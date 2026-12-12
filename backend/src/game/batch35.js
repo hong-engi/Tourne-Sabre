@@ -133,7 +133,7 @@ const methods={
       const v=V.exhaustShatterCd;
       this.b35Refund(sk,'exhaust',this.b35Cap(sk,'shatter',v.refundMs,v.maxRefundMs));
     }
-    if (own.giantVitality&&killed&&on('giant')&&this.b35Cap(sk,'vital',1,V.giantVitality.maxKills)) {
+    if (own.giantVitality&&killed&&on('giant')&&this.b35Cap(sk,'vital',Math.max(1,this.stackStep(sk,'giantVitality',1,mod)),this.stackCap(V.giantVitality.maxKills,mod))) {
       const v=V.giantVitality,n=this.b35(sk).cap.vital,end=Math.max(now+500,(sk.activeUntil&&sk.activeUntil.giant)||0);
       this.b35Buff(sk,{length:1+v.lenPerKill*n,ms:end-now,tag:'giantVitality'});
       sk.pendingHeal=(sk.pendingHeal||0)+Math.round(H(p)*v.healPerKill*(mod.healScale||1));
@@ -188,7 +188,8 @@ const methods={
   },
   batch35CleaveFactor(sk,now){
     const b=sk&&sk.b35,v=V.giantProjectileCleave;
-    return b&&now<(b.cleaveUntil||0)?1+Math.min(v.maxBonus,(b.cleave||0)*v.damagePerClear):1;
+    const rate=1+(sk?.stackRate||0),capMult=sk?.stackCapMult||1;
+    return b&&now<(b.cleaveUntil||0)?1+Math.min(v.maxBonus*capMult,(b.cleave||0)*v.damagePerClear*rate):1;
   },
   batch35Strike(player,sk,mod,e,ctx,now){
     if (mod.own.comboReverseParry&&ctx.skill&&ctx.skill.whirl&&now<(sk.b35revScaleUntil||0)) return V.comboReverseParry.powerScale;
@@ -249,18 +250,20 @@ const methods={
     sk.b35px=player.x;sk.b35py=player.y;
     if (own.accelOverheat&&pose.skillState&&pose.skillState.fast&&rev%V.accelOverheat.turnsPerRing===0) {
       const v=V.accelOverheat;
-      this.boom(id,'accel',player,v.ringRadius,v.ringPower,now,{look:'igniteBurst',tag:'overheatRing',status:{burn:[v.burnPower,v.burnMs]}});
+      this.boom(id,'accel',player,v.ringRadius,v.ringPower,now,{look:'igniteBurst',tag:'overheatRing',fire:true,status:{burn:[v.burnPower,v.burnMs]}});
     }
   },
   // 점화 화상 중첩: 같은 적에게 다시 걸면 피해가 쌓이고, 다 쌓이면 느려진다.
   batch35IgniteStack(e,id,now){
     if (!(e.hp>0)||e.burnBy!==id) return;
+    const p=this.playerInfo.get(id),mod=p&&modifiers(p.augments),st=this.attackState.get(id),sk=st&&this.sk(st);
     const v=V.igniteStackingBurn,had=e.b35stackBy===id&&e.b35stackUntil>now;
-    const n=had?Math.min(v.maxStacks,(e.b35stack||1)+1):1;
+    const cap=mod?this.stackCap(v.maxStacks,mod):v.maxStacks,g=mod&&sk?Math.max(1,this.stackStep(sk,'igniteStackingBurn',1,mod)):1;
+    const n=had?Math.min(cap,(e.b35stack||1)+g):Math.min(cap,g);
     if (!had) e.b35burnBase=e.burnDamage;
     e.b35stack=n;e.b35stackBy=id;e.b35stackUntil=e.burnUntil;
     e.burnDamage=Math.max(1,Math.round((e.b35burnBase||e.burnDamage)*n));
-    if (n>=v.maxStacks) this.applyStatus(e,{slow:[v.slow,v.slowMs]},now,id,0);
+    if (n>=cap) this.applyStatus(e,{slow:[v.slow,v.slowMs]},now,id,0);
   },
   // 공격 요청마다: 회복 계열과 초과 회복.
   batch35Extras(ctx,state,heal,hotTicked){
@@ -269,12 +272,13 @@ const methods={
     if (own.igniteCauterize&&this.b35On(p,sk,state,'ignite',now)&&this.enemies.some(e=>e.hp>0&&e.burnUntil>now)&&this.icd(sk,'b35cauter',1000,now)) extra+=Math.round(h*V.igniteCauterize.healPerSec*(mod.healScale||1));
     if (sk.b35frenzy>0) {
       const steal=sk.buffs.filter(b=>b.until>now).reduce((m,b)=>Math.max(m,b.steal||0),0);
-      if (steal>0) extra+=Math.min(Math.round(sk.b35frenzy*steal),Math.round(.1*h));
+      if (steal>0) extra+=Math.min(Math.round(sk.b35frenzy*steal*(mod.healScale||1)),Math.round(.1*h*(mod.healScale||1)));
       sk.b35frenzy=0;
     }
     const total=heal+extra,over=Math.max(0,total-Math.max(0,h-(p.hp||0)));
     if (own.healOverhealFury&&hotTicked&&over>0) {
-      const v=V.healOverhealFury,n=sk.b35furyUntil>now?Math.min(v.maxStacks,(sk.b35fury||0)+1):1;
+      const v=V.healOverhealFury,cap=this.stackCap(v.maxStacks,mod),g=Math.max(1,this.stackStep(sk,'healOverhealFury',1,mod));
+      const n=sk.b35furyUntil>now?Math.min(cap,(sk.b35fury||0)+g):Math.min(cap,g);
       sk.b35fury=n;sk.b35furyUntil=now+v.buffMs;
       sk.buffs=sk.buffs.filter(b=>b.tag!=='b35fury');
       sk.buffs.push({dmg:v.damagePerStack*n,steal:0,until:now+v.buffMs,tag:'b35fury'});
@@ -314,7 +318,9 @@ const methods={
     const seen=s.b35pass||(s.b35pass=new Set());
     if (!seen.has(id)) {
       seen.add(id);
-      const v=V.ghostPhaseDodge,n=Math.min(Math.round(v.maxBonus/v.damagePerPass),(sk.b35dodgeUntil>now?sk.b35dodge||0:0)+1);
+      const mod=modifiers(p.augments),v=V.ghostPhaseDodge;
+      const cap=this.stackCap(Math.round(v.maxBonus/v.damagePerPass),mod),g=Math.max(1,this.stackStep(sk,'ghostPhaseDodge',1,mod));
+      const n=Math.min(cap,(sk.b35dodgeUntil>now?sk.b35dodge||0:0)+g);
       sk.b35dodge=n;sk.b35dodgeUntil=now+v.buffMs;
       sk.buffs=sk.buffs.filter(b=>b.tag!=='b35dodge');
       sk.buffs.push({dmg:v.damagePerPass*n,steal:0,until:now+v.buffMs,tag:'b35dodge'});

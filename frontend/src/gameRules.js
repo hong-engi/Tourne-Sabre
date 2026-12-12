@@ -1142,6 +1142,14 @@ function pickSynergyFocusChoices(owned,loadout,meta,random) {
   }
   return picks;
 }
+function chainUpgradeChance(meta) {
+  const r=meta&&meta.enabled?Math.max(0,Math.min(3,Math.floor(meta.chainUpgradeRank||0))):0;
+  return r===1?0.20:r===2?0.30:r>=3?0.40:0;
+}
+function allSilverSweepChance(meta) {
+  const r=meta&&meta.enabled?Math.max(0,Math.min(3,Math.floor(meta.allSilverSweepRank||0))):0;
+  return r===1?0.25:r===2?0.35:r>=3?0.45:0;
+}
 function rollOffer(owned,random=Math.random,loadout,pity,level=0,boss=false,goldUp=false,prismUp=false,metaArg,lockedSynergyFilter,goldMinimum=false) {
   owned=owned||[];
   const meta=getMeta(owned,metaArg);
@@ -1177,13 +1185,30 @@ function rollOffer(owned,random=Math.random,loadout,pity,level=0,boss=false,gold
   const size=baseSize+extraSlots+(gamblerTier>=4?1:0)+(bonusSlot?1:0);
   const acquisitionSize=canAcquire?Math.min(OFFER_MAX_SKILLS,early?4:abilityCount===2?3:abilityCount===3?2:1):0;
   let tier=rollTier(pity,random,boss,goldUp,prismUp,early,luck,meta,owned,loadout);
-  let tierSurged=false;
+  let tierSurged=false,chainUpgraded=false;
   if (meta&&meta.enabled&&meta.offerSurgeChance>0&&random()<meta.offerSurgeChance) {
     const tierIds=TIERS.map(t=>t.id);
     // 운명의 가호는 자수정까지만 올린다. 초월은 일반 등급 굴림으로만 나온다.
     const maxIdx=tierIds.indexOf('prismatic');
     const curIdx=tierIds.indexOf(tier);
-    if (curIdx>=0&&curIdx<maxIdx) {tier=tierIds[curIdx+1];tierSurged=true;}
+    if (curIdx>=0&&curIdx<maxIdx) {
+      tier=tierIds[curIdx+1];
+      tierSurged=true;
+      const chainChance=chainUpgradeChance(meta);
+      if (chainChance>0) {
+        const chainMaxIdx=transcendentLocked(meta,owned,loadout)?tierIds.indexOf('prismatic'):tierIds.length-1;
+        for (let step=0;step<3;step++) {
+          const idx=tierIds.indexOf(tier);
+          if (idx<0||idx>=chainMaxIdx) break;
+          if (random()<chainChance) {
+            tier=tierIds[idx+1];
+            if (tier==='prismatic'||tier==='transcendent') chainUpgraded=true;
+          } else {
+            break;
+          }
+        }
+      }
+    }
   }
   const rest=TIERS.map(t=>t.id).filter(id=>id!==tier);
   const low=prismUp?['silver','gold']:boss||goldUp?['silver']:[];
@@ -1210,7 +1235,10 @@ function rollOffer(owned,random=Math.random,loadout,pity,level=0,boss=false,gold
   if (!boss&&!lockedSynergyFilter&&owned.includes('gamblerChoice')) options.push(GAMBLER_HIDDEN_ID);
   const tiers=options.filter(id=>id!==GAMBLER_HIDDEN_ID).map(id=>AUGMENTS.find(a=>a.id===id).tier);
   const doublePick=!boss&&!startPick&&options.length>=2&&!!(meta&&meta.enabled&&meta.doublePickChance>0&&random()<meta.doublePickChance);
-  return {tier:tiers.includes(tier)?tier:tiers[0],options,acquisitions,abilityCount,rerolled:options.map(()=>false),seen:[],boss:!!boss,bonusSlot:bonusSlot||undefined,tierSurged:tierSurged||undefined,doublePick:doublePick||undefined,picksRemaining:doublePick?2:1,lockedSynergyFilter:lockedSynergyFilter||undefined};
+  const sweepChance=allSilverSweepChance(meta);
+  const allSilver=!boss&&!startPick&&options.length>0&&options.every(id=>{const a=AUGMENTS.find(x=>x.id===id);return a&&a.tier==='silver';});
+  const allSilverSweep=allSilver&&sweepChance>0&&random()<sweepChance;
+  return {tier:tiers.includes(tier)?tier:tiers[0],options,acquisitions,abilityCount,rerolled:options.map(()=>false),seen:[],boss:!!boss,bonusSlot:bonusSlot||undefined,tierSurged:tierSurged||undefined,chainUpgraded:chainUpgraded||undefined,allSilverSweep:allSilverSweep||undefined,doublePick:doublePick||undefined,picksRemaining:doublePick?2:1,lockedSynergyFilter:lockedSynergyFilter||undefined};
 }
 
 const TUTORIAL_ACQUISITIONS={cyclone:'reverse',emberBloom:'ignite',igniteSpread:'ignite'};
@@ -1258,17 +1286,31 @@ function rerollOffer(owned,offer,index,random=Math.random,loadout,metaArg) {
   const tierIds=TIERS.map(t=>t.id);
   const lockTrans=transcendentLocked(meta,owned,loadout);
   const maxTierIdx=lockTrans?tierIds.indexOf('prismatic'):tierIds.length-1;
-  let cardTier=baseTier,upgraded=false;
+  let cardTier=baseTier,upgraded=false,chainUpgraded=false;
   const hasLucky=(owned||[]).includes('luckyReroll'),metaUp=meta&&meta.enabled?meta.rerollUpgradeChance||0:0;
   if ((hasLucky||metaUp>0)&&!String(previous).startsWith(LEARN_PREFIX)&&!acquisitions[previous]) {
     const idxTier=tierIds.indexOf(baseTier);
     // 증강 운과 성흔(운명의 가호) 운을 함께 반영한다.
-    const luck=(modifiers(owned).luck||0)+(meta&&meta.enabled?meta.luck||0:0);
+    const gamblerTier=synergyTier(owned,'gambler');
+    const luck=(gamblerTier>=9?0.3:gamblerTier>=6?0.2:gamblerTier>=4?0.15:gamblerTier>=2?0.1:0)+(meta&&meta.enabled?meta.luck||0:0);
     const baseChance=(hasLucky?AUGMENT_VALS.luckyReroll.upgradeChance:0)+metaUp;
     const chance=Math.min((meta&&meta.enabled&&meta.rerollUpgradeMax)||0.95,baseChance*(1+luck));
     if (idxTier>=0&&idxTier<maxTierIdx&&random()<chance) {
       cardTier=tierIds[idxTier+1];
       upgraded=true;
+      const chainChance=chainUpgradeChance(meta);
+      if (chainChance>0) {
+        for (let step=0;step<3;step++) {
+          const curIdx=tierIds.indexOf(cardTier);
+          if (curIdx<0||curIdx>=maxTierIdx) break;
+          if (random()<chainChance) {
+            cardTier=tierIds[curIdx+1];
+            chainUpgraded=true;
+          } else {
+            break;
+          }
+        }
+      }
     }
   }
   const blockedIds=options.concat(seen);
@@ -1290,14 +1332,20 @@ function rerollOffer(owned,offer,index,random=Math.random,loadout,metaArg) {
     let pool=AUGMENTS.filter(eligible);
     if (!pool.length&&upgraded) {
       upgraded=false;
+      chainUpgraded=false;
       cardTier=baseTier;
       pool=AUGMENTS.filter(eligible);
     }
     if (!pool.length) return null;
     pick=pool[pickWeightedIndex(pool,owned,synergyCounts(owned),random)].id;
   }
-  const rerollCount=options.map((_,i)=>(counts[i]||0)+(i===index?1:0));
-  return Object.assign({},offer,{options:options.map((id,i)=>i===index?pick:id),acquisitions,rerolled:rerollCount.map(c=>c>=limit),rerollCount,seen,upgradedIndex:upgraded?index:undefined});
+  let rerollCount=options.map((_,i)=>(counts[i]||0)+(i===index?1:0));
+  let chainRerollRecovered=false;
+  if (chainUpgraded&&(cardTier==='prismatic'||cardTier==='transcendent')&&!offer.chainRerollRecovered) {
+    chainRerollRecovered=true;
+    rerollCount=rerollCount.map(c=>Math.max(0,c-1));
+  }
+  return Object.assign({},offer,{options:options.map((id,i)=>i===index?pick:id),acquisitions,rerolled:rerollCount.map(c=>c>=limit),rerollCount,seen,upgradedIndex:upgraded?index:undefined,allSilverSweep:false,chainUpgraded:(offer.chainUpgraded||chainUpgraded)||undefined,chainRerollRecovered:(offer.chainRerollRecovered||chainRerollRecovered)||undefined,fusionSlotId:offer.fusionSlotId===previous?undefined:offer.fusionSlotId});
 }
 const SILVER_IDS=new Set(AUGMENTS.filter(a=>a.tier==='silver'&&!a.learn).map(a=>a.id));
 const AUGMENT_STACK_MAX=new Map(AUGMENTS.map(a=>[a.id,stackMax(a)]));
@@ -1454,7 +1502,7 @@ function modifiers(owned) {
     if (ate('shield')) result.damageTaken*=1-d.shield;
     if (ate('giant')) result.hpScale*=1+d.giant;
   }
-  if (has('goldenAge')&&goldenKills) result.damageScale*=1+Math.min(v('goldenAge').max,goldenKills)*v('goldenAge').damage;
+  if (has('goldenAge')&&goldenKills) result.damageScale*=1+Math.min(Math.max(1,Math.round(v('goldenAge').max*stackCapMult)),goldenKills)*v('goldenAge').damage;
   if (MODIFIERS_CACHE.size>=256) MODIFIERS_CACHE.delete(MODIFIERS_CACHE.keys().next().value);
   MODIFIERS_CACHE.set(cacheKey,result);
   return result;
@@ -1534,7 +1582,12 @@ function dashReach(x,y,dx,dy,mode,max,r=25) {
 function giantEvoStacks(owned,lv,baseLv) {
   const v=AUGMENT_VALS.giantEvolution;
   if (!(owned||[]).includes('giantEvolution')) return 0;
-  return Math.max(0,Math.min(v.maxStacks,(lv||1)-(Number.isFinite(baseLv)?baseLv:(lv||1))));
+  const stTier=synergyTier(owned,'stacking');
+  const rate=stTier>=9?1.0:stTier>=6?0.5:stTier>=4?0.3:stTier>=2?0.15:0;
+  const capMult=stTier>=9?2.0:stTier>=6?1.3:1;
+  const maxS=Math.max(1,Math.round(v.maxStacks*capMult));
+  const raw=Math.max(0,(lv||1)-(Number.isFinite(baseLv)?baseLv:(lv||1)));
+  return Math.min(maxS,Math.floor(raw*(1+rate)+1e-9));
 }
 const CHARGE={speed:520,duration:550,distance:286};
 function chargeDestination(x,y,dx,dy,mode){
@@ -1582,14 +1635,16 @@ function timeToThreat(elapsedMs){
   return t;
 }
 // 전리품 무기: 정예가 떨어뜨리는 무기. 주우면 durationMs 동안 내 주위를 돌며 베고, 적 탄은 막지 못한다.
-const LOOT_WEAPON={dropChance:.35,durationMs:25000,max:4,power:.4,orbit:150,speed:2.4};
+const LOOT_WEAPON={dropChance:.12,durationMs:25000,max:4,power:.4,orbit:150,speed:2.4};
 const LOOT_WEAPON_OF={duelist:'duelist',bladedancer:'bladedancer',sabreSentinel:'sabreSentinel',clockJudge:'clockJudge',
-  smith:'hammer',scrapper:'hammer',scrapCaptain:'hammer',gateMarshal:'hammer',plateStriker:'hammer',rubbleGuard:'hammer',railRavager:'hammer',
-  warden:'axe',slagWarden:'axe',ventKeeper:'axe',valveKnight:'axe',bogroot:'axe',
-  galeHunter:'spear',windCaller:'spear',echoDrummer:'spear',mortarHermit:'spear',gardener:'spear',rootBinder:'spear',
-  alchemist:'clockhand',sporeShepherd:'clockhand'};
+  smith:'smith',scrapper:'scrapper',scrapCaptain:'scrapCaptain',gateMarshal:'gateMarshal',plateStriker:'plateStriker',rubbleGuard:'rubbleGuard',railRavager:'railRavager',
+  warden:'warden',slagWarden:'slagWarden',ventKeeper:'ventKeeper',valveKnight:'valveKnight',bogroot:'bogroot',
+  galeHunter:'galeHunter',windCaller:'windCaller',echoDrummer:'echoDrummer',mortarHermit:'mortarHermit',gardener:'gardener',rootBinder:'rootBinder',
+  alchemist:'alchemist',sporeShepherd:'sporeShepherd'};
 // 무기별 궤도 검 크기 [폭, 길이]. 서버 기본 상한(폭 60, 길이 120) 안에 둔다.
-const LOOT_WEAPON_SIZE={duelist:[30,100],bladedancer:[34,92],sabreSentinel:[36,92],clockJudge:[40,112],hammer:[48,96],axe:[54,120],spear:[22,120],clockhand:[26,120]};
+const LOOT_WEAPON_SIZE={duelist:[30,100],bladedancer:[34,92],sabreSentinel:[36,92],clockJudge:[40,112],hammer:[48,96],axe:[54,120],spear:[22,120],clockhand:[26,120],
+  smith:[44,104],scrapper:[36,108],gateMarshal:[44,114],plateStriker:[44,104],warden:[40,114],slagWarden:[44,114],ventKeeper:[44,114],bogroot:[44,114],galeHunter:[32,118],echoDrummer:[32,110],mortarHermit:[36,108],
+  gardener:[32,118],alchemist:[36,114],sporeShepherd:[36,114],scrapCaptain:[40,114],valveKnight:[44,114],rootBinder:[32,118],windCaller:[32,118],rubbleGuard:[44,106],railRavager:[44,114]};
 function lootWeaponOf(type){return LOOT_WEAPON_OF[type]||'spear';}
 // 궤도 검 id의 종류 이름(sk-<kind>-n). 예: hammer -> lootHammer.
 function lootBladeKind(weapon){return 'loot'+weapon.charAt(0).toUpperCase()+weapon.slice(1);}
@@ -1599,4 +1654,4 @@ function prismBoomerangColors(turn){
   return [a,(a+1+Math.floor(n/6)%5)%6];
 }
 const FAN_SPREAD_BLADE=/^(?:(?:main|twin|back)$|(?:storm|guard)-\d+$|sk-(?:giantBack|giantRainbow|rainbow|nebula|kingsMarch|scabbard|lingerTwin|growTwin|myriad|reverseTwin|holyCross|diceBlade|soulSword|rpsDagger|chorus|cloneBug|mergedTurret|chaosTwin|splitSword)-\d+$)/;
-module.exports={LOOT_WEAPON,LOOT_WEAPON_SIZE,lootWeaponOf,lootBladeKind,META,ORIGIN_BLESSINGS,rollOriginBlessings,isOriginAttackSkill,FAN_SPREAD_BLADE,prismBoomerangColors,PLAYER_BASE,holdBreathLength,OFFER_TOTAL,OFFER_MAX_SKILLS,GAMBLER_HIDDEN_ID,setExtras,SYNERGIES,SYNERGY_MAP,SYNERGY_TAGS,synergiesOf,synergyCounts,synergyTier,activeSynergies,synergyOfferWeight,available,acquireAbility,offerOptionAvailable,TIER_TARGET,BOSS_TARGET,LEVEL_XP_TABLE,AUGMENT_VALS,bowlingBallActive,worldLimit,dashReach,giantEvoStacks,hpCap,specFor:BOOK.specFor,CODES:BOOK.CODES,MOVERS,CAPS,stackMax,CHARGE,chargeDestination,chargeTelegraph,PVP_STEALTH_MS,PVP_EXIT_COOLDOWN_MS,BOSS_BUFF_MS,BOSS_SHIELD_MS,BOSS_PVE_FREE_MS,PVE_WAVE_MS,levelToThreat,timeToThreat,pveWaveMs,threatStartMs,TREES,TIERS,TIER_ODDS,BOSS_ODDS,tierOdds,nextPity,AUGMENTS,SKILLS,DEFAULT_SKILLS,SKILL_UPGRADE_MAX,skillUpgradeMax,upgradeTargets,skillUpgrades,SKILL_CAP,SPELL_CAP,baseSpellCap,spellCap,LEARN_PREFIX,RETIRED,skillCap,learnedSkills,validSkills,SPELLS,DEFAULT_SPELLS,validSpells,kitOf,lostSkillOf,rollOffer,tutorialOffer,rerollOffer,rank,levelForXp,xpForLevel,levelRewards,PICKUP_COUNT,rollPickupXp,offerCount,canChoose,modifiers,stats,resolveDamage,BASE_RULES,PVE_DIFFICULTIES,normalizeDifficulty,incomingDamageScale};
+module.exports={LOOT_WEAPON,LOOT_WEAPON_SIZE,lootWeaponOf,lootBladeKind,META,ORIGIN_BLESSINGS,rollOriginBlessings,isOriginAttackSkill,FAN_SPREAD_BLADE,prismBoomerangColors,PLAYER_BASE,holdBreathLength,OFFER_TOTAL,OFFER_MAX_SKILLS,GAMBLER_HIDDEN_ID,setExtras,SYNERGIES,SYNERGY_MAP,SYNERGY_TAGS,synergiesOf,synergyCounts,synergyTier,activeSynergies,synergyOfferWeight,available,acquireAbility,offerOptionAvailable,TIER_TARGET,BOSS_TARGET,LEVEL_XP_TABLE,AUGMENT_VALS,bowlingBallActive,worldLimit,dashReach,giantEvoStacks,hpCap,specFor:BOOK.specFor,CODES:BOOK.CODES,MOVERS,CAPS,stackMax,CHARGE,chargeDestination,chargeTelegraph,PVP_STEALTH_MS,PVP_EXIT_COOLDOWN_MS,BOSS_BUFF_MS,BOSS_SHIELD_MS,BOSS_PVE_FREE_MS,PVE_WAVE_MS,levelToThreat,timeToThreat,pveWaveMs,threatStartMs,TREES,TIERS,TIER_ODDS,BOSS_ODDS,tierOdds,nextPity,AUGMENTS,SKILLS,DEFAULT_SKILLS,SKILL_UPGRADE_MAX,skillUpgradeMax,upgradeTargets,skillUpgrades,SKILL_CAP,SPELL_CAP,baseSpellCap,spellCap,LEARN_PREFIX,RETIRED,skillCap,learnedSkills,validSkills,SPELLS,DEFAULT_SPELLS,validSpells,kitOf,lostSkillOf,rollOffer,tutorialOffer,rerollOffer,rank,levelForXp,xpForLevel,levelRewards,PICKUP_COUNT,rollPickupXp,offerCount,canChoose,modifiers,stats,resolveDamage,BASE_RULES,PVE_DIFFICULTIES,normalizeDifficulty,incomingDamageScale,COMBOS:BOOK.COMBOS};

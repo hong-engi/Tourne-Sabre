@@ -645,7 +645,9 @@ export default function AugmentPicker({hud,touchMode,onChoose,onReroll,onChooseS
         <h2 id="augment-title">{pending?(offer&&offer.boss?'보스 처치 보상':skillOnly?'시작 스킬 선택':'증강 선택'):'획득한 증강'}</h2>
         <p>{pending>0&&tier&&!mixed&&!skillOnly&&<><span className={`augment-header-tier augment-header-tier-${tier.id}`}>{tier.name}</span> · </>}{hud.dps?`선택 ${hud.dps.picked} / ${hud.dps.settings.picks}`:pending?`남은 선택 ${pending}회`:`${ownedAugments.length}개 보유`}</p>
         {pending>0&&offer&&offer.doublePick&&(offer.picksRemaining||0)>1&&<p className="augment-double-banner">DOUBLE PICK! 2장 선택 가능</p>}
+        {pending>0&&offer&&offer.allSilverSweep&&<p className="augment-double-banner augment-silver-sweep-banner" style={{color:'#ffd966'}}>실버 싹쓸이 · 모두 획득</p>}
         {pending>0&&offer&&offer.tierSurged&&<p className="augment-surge-banner">운명의 가호 · 등급 상승!</p>}
+        {pending>0&&offer&&offer.chainRerollRecovered&&<p className="augment-surge-banner augment-chain-recover-banner">연쇄 승격 · 리롤 복구</p>}
       </div>
       {!pending&&<button className="augment-close" onClick={onClose}>닫기</button>}
       {onCancelDraft&&<button type="button" className="mode-switch-btn" disabled={busy} onClick={onCancelDraft}>선택 종료</button>}
@@ -689,13 +691,14 @@ export default function AugmentPicker({hud,touchMode,onChoose,onReroll,onChooseS
       const a=find(id)||unknownCard(id,offer.tier),used=!!offer.rerolled?.[index];
       const odds=isHidden?offer.gamblerOdds:null;
       const upgraded=offer.upgradedIndex===index;
+      const isFusionSlot=!!(offer.fusionSlotId&&offer.fusionSlotId===id);
       const required=id===requiredPick;
       const dimmed=requiredPick&&!required&&pickerStage!=='augments';
       const acquisition=offer.acquisitions?.[id]||(required&&guidedAbility)||(skillOnly?a.learn:undefined);
       const showClick=!!tutorialGuide&&required&&canPick(id)&&!guideConfirm&&!busy;
       const showOutline=pickerStage==='augments'||(required&&guideConfirm);
-      return <div className={`augment-choice${upgraded?' augment-choice-upgraded':''}${isHidden?' augment-choice-hidden':''}${required?' augment-choice-required':''}${dimmed?' augment-choice-dimmed':''}`} key={id} style={{'--augment-choice-index':index}}>
-        <AugmentCard augment={a} acquisition={acquisition} owned={owned} counts={synCounts} augmentProgress={hud.augmentProgress} lostAugments={hud.lostAugments} disabled={busy||!canPick(id)} showTier={isHidden||mixed||upgraded} tierLabel={isHidden?(odds?'획득 확률':'무작위 보상'):undefined} upgradeMax={hud?.skillUpgradeMax || rules.SKILL_UPGRADE_MAX}
+      return <div className={`augment-choice${upgraded?' augment-choice-upgraded':''}${isFusionSlot?' augment-choice-fusion':''}${isHidden?' augment-choice-hidden':''}${required?' augment-choice-required':''}${dimmed?' augment-choice-dimmed':''}`} key={id} style={{'--augment-choice-index':index,...(isFusionSlot?{outline:'2px solid #f5c542',borderRadius:'10px'}:null)}}>
+        <AugmentCard augment={a} acquisition={acquisition} owned={owned} counts={synCounts} augmentProgress={hud.augmentProgress} lostAugments={hud.lostAugments} disabled={busy||!canPick(id)} showTier={isHidden||mixed||upgraded||isFusionSlot} tierLabel={isHidden?(odds?'획득 확률':'무작위 보상'):isFusionSlot?'융합 직감':undefined} upgradeMax={hud?.skillUpgradeMax || rules.SKILL_UPGRADE_MAX}
           touchMode={touchMode}
           cardDescription={odds&&<HiddenCardOdds {...odds}/>}
           tutorialHighlight={required?pickerStage:undefined}

@@ -168,9 +168,9 @@ import rootletPulseUrl from './assets/pixel/enemies/817-rootlet-pulse.png';
 import marshalGateSlamUrl from './assets/pixel/enemies/819-marshal-gate-slam.png';
 import rubbleWallDropUrl from './assets/pixel/enemies/1010-rubble-wall-drop-clean.png';
 import chargerChargeDashUrl from './assets/pixel/enemies/822-charger-charge-dash.png';
-import vanguardWalkUrl from './assets/pixel/enemies/901-vanguard-walk.png';
-import vanguardChargeUrl from './assets/pixel/enemies/902-vanguard-charge.png';
-import vanguardFanShotUrl from './assets/pixel/enemies/903-vanguard-fan-shot.png';
+import vanguardWalkUrl from './assets/pixel/enemies/1058-vanguard-walk-redraw.png';
+import vanguardChargeUrl from './assets/pixel/enemies/1059-vanguard-charge-redraw.png';
+import vanguardFanShotUrl from './assets/pixel/enemies/1060-vanguard-fan-shot-redraw.png';
 import bomberFuseSwellUrl from './assets/pixel/enemies/824-bomber-fuse-swell.png';
 import spitterShotFireUrl from './assets/pixel/enemies/825-spitter-shot-fire.png';
 import splitterCrystalHopUrl from './assets/pixel/enemies/826-splitter-crystal-hop.png';
@@ -207,6 +207,7 @@ import seederWalkUrl from './assets/pixel/enemies/1016-seeder-walk-6f.png';
 import menderWalkUrl from './assets/pixel/enemies/1017-mender-walk-6f.png';
 import maskerWalkUrl from './assets/pixel/enemies/1061-masker-walk-6f-redraw.png';
 import smithSparkFanUrl from './assets/pixel/enemies/1018-smith-spark-fan.png';
+import chargerWalkUrl from './assets/pixel/enemies/1122-charger-side-walk.png';
 
 export const enemySheetArt={
   gatekeeperMace: {url:gatekeeperMaceUrl,frames:2,duration:360,mode:'once'},
@@ -378,10 +379,11 @@ export const enemySheetArt={
   rootletPulse: {url:rootletPulseUrl,frames:4,duration:600,mode:'loop'},
   marshalGateSlam: {url:marshalGateSlamUrl,frames:6,duration:960,mode:'once'},
   rubbleWallDrop: {url:rubbleWallDropUrl,frames:4,duration:640,mode:'once'},
+  chargerWalk: {url:chargerWalkUrl,frames:6,duration:720,mode:'loop',sideways:true},
   chargerChargeDash: {url:chargerChargeDashUrl,frames:6,duration:960,mode:'once',sideways:true},
   // Threat-3 miniboss: front-facing walk is also its body sheet; charge and fan shot take over during those moves.
   vanguard: {url:vanguardWalkUrl,frames:6,duration:840,mode:'loop'},
-  vanguardCharge: {url:vanguardChargeUrl,frames:6,duration:1270,mode:'once'},
+  vanguardCharge: {url:vanguardChargeUrl,frames:6,duration:1270,mode:'once',sideways:true},
   vanguardFanShot: {url:vanguardFanShotUrl,frames:4,duration:520,mode:'once'},
   bomberFuseSwell: {url:bomberFuseSwellUrl,frames:6,duration:960,mode:'once'},
   spitterShotFire: {url:spitterShotFireUrl,frames:6,duration:960,mode:'once',sideways:true},

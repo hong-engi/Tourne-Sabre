@@ -129,7 +129,7 @@ export function PixelRuneCircle({ state, socketAngles }) {
 }
 
 // 사슬 한 줄: 납작한 고리와 옆으로 선 고리를 번갈아 이어 붙인다.
-// opts로 진행도(progress: 0..1)와 횡진동(amp, freq, phase, time)을 받아 뻗어나가거나 출렁이는 사슬을 그린다.
+// opts로 진행도(progress: 0..1), 양 끝 동시 생성(fromEnds), 횡진동(amp, freq, phase, time)을 받아 뻗어나가거나 출렁이는 사슬을 그린다.
 function addChain(cells, x1, y1, x2, y2, opts) {
   const ax = x1 / 2, ay = y1 / 2, bx = x2 / 2, by = y2 / 2;
   const len = Math.hypot(bx - ax, by - ay);
@@ -139,13 +139,21 @@ function addChain(cells, x1, y1, x2, y2, opts) {
   const step = 6;
   const n = Math.max(1, Math.round(len / step));
   const progress = opts && opts.progress !== undefined ? opts.progress : 1;
+  const fromEnds = !!(opts && opts.fromEnds);
   const amp = opts && opts.amp ? opts.amp : 0;
   const freq = opts && opts.freq ? opts.freq : 24;
   const phase = opts && opts.phase ? opts.phase : 0;
   const time = opts && opts.time ? opts.time : 0;
-  const maxIndex = Math.floor(n * Math.max(0, Math.min(1, progress)));
-  if (progress <= 0) return;
-  for (let i = 0; i <= maxIndex; i++) {
+  const clamped = Math.max(0, Math.min(1, progress));
+  if (clamped <= 0) return;
+  const maxIndex = Math.floor(n * clamped);
+  const halfReach = Math.floor((n / 2) * clamped);
+  for (let i = 0; i <= n; i++) {
+    if (fromEnds) {
+      if (clamped < 1 && i > halfReach && n - i > halfReach) continue;
+    } else if (i > maxIndex) {
+      break;
+    }
     const t = i / n;
     let px = ax + (bx - ax) * t;
     let py = ay + (by - ay) * t;
@@ -234,6 +242,52 @@ function makePhysicsList(count, baseFreq, freqSpread, dampBase) {
   return list;
 }
 
+const CORE_CHAIN_START = 0.08;
+const CORE_CHAIN_DUR = 0.26;
+const LOCK_SLAM_TIME = 0.34;
+const LOCK_BURST_DUR = 0.28;
+const SPOKE_CHAIN_START = 0.38;
+const SPOKE_CHAIN_STAGGER = 0.03;
+const SPOKE_CHAIN_DUR = 0.28;
+
+// 자물쇠가 잠기는 순간 가운뎃점에서 퍼지는 픽셀 충격파와 불꽃.
+function drawLockBurst(ctx, cx, cy, bt, angles) {
+  if (bt < 0 || bt >= 1) return;
+  const mx = Math.round(cx / 2), my = Math.round(cy / 2);
+  const ease = 1 - (1 - bt) * (1 - bt);
+
+  // 잠금 직후 짧은 십자 섬광.
+  if (bt < 0.36) {
+    const arm = Math.round(14 + (bt / 0.36) * 8);
+    ctx.fillStyle = bt < 0.16 ? '#eef6fa' : '#9fb3be';
+    ctx.fillRect(mx - arm, my, arm * 2 + 1, 1);
+    ctx.fillRect(mx, my - arm, 1, arm * 2 + 1);
+  }
+
+  // 자물쇠 바깥으로 퍼지는 픽셀 충격파 고리.
+  const ringR = 11 + ease * 22;
+  const segs = 24;
+  ctx.fillStyle = bt < 0.45 ? '#d8e6ed' : bt < 0.75 ? '#8ca0ab' : '#4a5a63';
+  for (let i = 0; i < segs; i++) {
+    if (bt > 0.55 && i % 2 === 1) continue;
+    const a = (i / segs) * Math.PI * 2;
+    ctx.fillRect(Math.round(mx + Math.cos(a) * ringR), Math.round(my + Math.sin(a) * ringR), 1, 1);
+  }
+
+  // 6개 사슬 방향을 따라 튕겨 나가는 픽셀 불꽃.
+  const sparkR = 12 + ease * 20;
+  const sparkSize = bt < 0.45 ? 2 : 1;
+  ctx.fillStyle = bt < 0.4 ? '#f0f7fa' : '#9cb0ba';
+  for (let i = 0; i < angles.length; i++) {
+    for (let dir = -1; dir <= 1; dir += 2) {
+      const a = angles[i] + (dir < 0 ? Math.PI : 0);
+      const sx = Math.round(mx + Math.cos(a) * sparkR);
+      const sy = Math.round(my + Math.sin(a) * sparkR);
+      ctx.fillRect(sx, sy, sparkSize, sparkSize);
+    }
+  }
+}
+
 export function PixelSealChains({ center, sockets, rattle }) {
   // 핵을 감는 사슬 3줄: 서로 약 60° 간격에 무작위로 흔든 각도. 마운트마다 한 번만 정한다.
   const coreAngles = useMemo(() => {
@@ -245,7 +299,8 @@ export function PixelSealChains({ center, sockets, rattle }) {
   const fit = useStageFit(fitRef);
   const stateRef = useRef({
     introStart: 0,
-    introLocked: false,
+    coreLocked: false,
+    introDone: false,
     spokes: makePhysicsList(sockets.length, 21, 7, 4.3),
     core: makePhysicsList(coreAngles.length, 29, 8, 5.2),
     raf: 0,
@@ -259,7 +314,11 @@ export function PixelSealChains({ center, sockets, rattle }) {
     const reduced = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const st = stateRef.current;
     st.introStart = reduced ? -10000 : performance.now();
-    st.introLocked = reduced;
+    st.coreLocked = reduced;
+    st.introDone = reduced;
+    st.spokes.forEach(p => { p.latched = reduced; });
+
+    const spokeAllEnd = SPOKE_CHAIN_START + Math.max(0, sockets.length - 1) * SPOKE_CHAIN_STAGGER + SPOKE_CHAIN_DUR;
 
     const drawFrame = now => {
       const canvas = canvasRef.current;
@@ -272,24 +331,36 @@ export function PixelSealChains({ center, sockets, rattle }) {
       const coreR = CORE_HEX_R * curFit.core, socketR = SOCKET_HEX_R * curFit.socket;
       const elapsed = (now - st.introStart) / 1000;
 
-      // 0.52초 시점에 자물쇠가 쿵 잠기며 모든 사슬에 반동 충격을 준다.
-      if (!st.introLocked && elapsed >= 0.52) {
-        st.introLocked = true;
-        st.spokes.forEach(p => { p.amp = Math.max(p.amp, 2.2 + Math.random() * 1.4); p.phase = Math.random() * Math.PI * 2; });
-        st.core.forEach(p => { p.amp = Math.max(p.amp, 1.6 + Math.random() * 1.0); p.phase = Math.random() * Math.PI * 2; });
+      // 0.34초 시점(핵 사슬 3줄이 6개 끝점에서 중앙으로 모이는 순간)에 자물쇠가 쿵 잠기며 중앙 사슬에 반동 충격을 준다.
+      if (!st.coreLocked && elapsed >= LOCK_SLAM_TIME) {
+        st.coreLocked = true;
+        st.core.forEach(p => { p.amp = Math.max(p.amp, 1.6 + Math.random() * 1.0); p.phase = Math.random() * Math.PI * 2; p.hitAt = LOCK_SLAM_TIME; });
+      }
+      if (!st.introDone && elapsed >= spokeAllEnd) {
+        st.introDone = true;
       }
 
       const spokes = {};
       const core = {};
-      let active = !st.introLocked;
+      const burstT = reduced ? 1 : (elapsed - LOCK_SLAM_TIME) / LOCK_BURST_DUR;
+      let active = !st.introDone || (burstT >= 0 && burstT < 1);
 
+      // 자물쇠가 잠긴 뒤(0.38초~) 핵에서 바깥 여섯 개 인장으로 사슬이 뻗어 나간다.
       sockets.forEach((s, i) => {
         const dx = s.x - cx, dy = s.y - cy;
         const d = Math.hypot(dx, dy);
         const from = coreR + 2, to = d - socketR - 4;
         if (to <= from) return;
-        const p = st.introLocked ? 1 : Math.max(0, Math.min(1, (elapsed - i * 0.03) / 0.28));
+        const start = SPOKE_CHAIN_START + i * SPOKE_CHAIN_STAGGER;
+        const end = start + SPOKE_CHAIN_DUR;
+        const p = st.introDone ? 1 : Math.max(0, Math.min(1, (elapsed - start) / SPOKE_CHAIN_DUR));
         const phys = st.spokes[i];
+        if (!phys.latched && elapsed >= end) {
+          phys.latched = true;
+          phys.amp = Math.max(phys.amp, 1.8 + Math.random() * 1.1);
+          phys.phase = Math.random() * Math.PI * 2;
+          phys.hitAt = end;
+        }
         const amp = phys.amp * Math.exp(-phys.damp * Math.max(0, elapsed - (phys.hitAt || 0)));
         if (amp > 0.05) active = true;
         addChain(spokes, cx + (dx / d) * from, cy + (dy / d) * from, cx + (dx / d) * to, cy + (dy / d) * to, {
@@ -302,16 +373,17 @@ export function PixelSealChains({ center, sockets, rattle }) {
       });
 
       // 핵 육각형(꼭짓점이 위아래)의 가장자리를 사슬 두께 정도만 살짝 넘기도록 끝점 반지름을 잡는다.
-      // addChain 끝점은 고리 중심이므로 바깥쪽 고리 반경(~10 무대단위)을 감안해 테두리 안쪽(-4)에 둔다.
+      // 3줄의 6개 끝점에서 동시에 생성되어 가운뎃점으로 모이며, 도착 시점에 자물쇠가 잠긴다.
+      const coreP = st.coreLocked ? 1 : Math.max(0, Math.min(1, (elapsed - CORE_CHAIN_START) / CORE_CHAIN_DUR));
       coreAngles.forEach((a, i) => {
         const delta = ((((a + Math.PI / 6) % (Math.PI / 3)) + Math.PI / 3) % (Math.PI / 3)) - Math.PI / 6;
         const r = (coreR * Math.cos(Math.PI / 6)) / Math.cos(delta) - 4;
-        const p = st.introLocked ? 1 : Math.max(0, Math.min(1, (elapsed - (0.26 + i * 0.06)) / 0.2));
         const phys = st.core[i];
         const amp = phys.amp * Math.exp(-phys.damp * Math.max(0, elapsed - (phys.hitAt || 0)));
         if (amp > 0.05) active = true;
         addChain(core, cx - Math.cos(a) * r, cy - Math.sin(a) * r, cx + Math.cos(a) * r, cy + Math.sin(a) * r, {
-          progress: p,
+          progress: coreP,
+          fromEnds: true,
           amp,
           freq: phys.freq,
           phase: phys.phase,
@@ -321,6 +393,7 @@ export function PixelSealChains({ center, sockets, rattle }) {
 
       paintCells(ctx, spokes, ['#2c3135', '#3a4044', '#4b5257'], '#0b0f12');
       paintCells(ctx, core, ['#454c51', '#5c6469', '#7b8388'], '#0b0f12');
+      if (burstT >= 0 && burstT < 1) drawLockBurst(ctx, cx, cy, burstT, coreAngles);
 
       if (active) {
         st.raf = requestAnimationFrame(drawFrame);
@@ -335,11 +408,10 @@ export function PixelSealChains({ center, sockets, rattle }) {
       if (!st.raf) st.raf = requestAnimationFrame(drawFrame);
     };
 
-    if (st.introLocked) {
+    if (st.introDone) {
       drawFrame(performance.now());
     } else {
-      st.spokes.forEach(p => { p.hitAt = 0.52; });
-      st.core.forEach(p => { p.hitAt = 0.52; });
+      st.core.forEach(p => { p.hitAt = LOCK_SLAM_TIME; });
       st.raf = requestAnimationFrame(drawFrame);
     }
 
@@ -394,7 +466,9 @@ export function PixelSealChains({ center, sockets, rattle }) {
       phys.hitAt = hitTime;
     });
 
-    st.introLocked = true;
+    st.coreLocked = true;
+    st.introDone = true;
+    st.spokes.forEach(p => { p.latched = true; });
     if (startLoopRef.current) startLoopRef.current();
   }, [rattle, center, sockets, coreAngles]);
 

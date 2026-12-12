@@ -209,9 +209,30 @@ function paintIgniteEmbers(ctx,w,h,radius,time,seed,skinIgnite){
 }
 function currentSabre(p,paint,highlight=false,time=0,reduced=false,seed=0,skinIgnite){
   const ignite=!highlight&&!!p.combatState?.ignite;
+  const orbitStacks=!highlight?Math.min(3,Math.max(0,p.orbitChargeStacks||0)):0;
   const color=highlight?'#9cecff':p.combatState?.bloodFuel?BLOOD_NEON:ignite?(skinIgnite?.glow||IGNITE_NEON):p.combatState?.aoeStore?AOE_NEON:null;
-  if(!color)return paint;
+  if(!color&&!orbitStacks)return paint;
   return (ctx,w,h,radius)=>{
+    if(orbitStacks>0){
+      const pulse=reduced?0:Math.sin(time*2*Math.PI/700);
+      ctx.save();
+      ctx.shadowColor='#3ef0ad';
+      ctx.shadowBlur=10+orbitStacks*8+(orbitStacks===3?4*pulse:0);
+      ctx.globalAlpha=(ctx.globalAlpha??1)*(0.35+orbitStacks*0.18);
+      paint(ctx,w,h,radius);
+      if(orbitStacks>=2){
+        ctx.strokeStyle='#3ef0ad';
+        ctx.lineWidth=1+orbitStacks*0.6;
+        ctx.strokeRect(-w/2-2,-radius-h/2-2,w+4,h+4);
+      }
+      ctx.restore();
+    }
+    if(!color){
+      ctx.save();ctx.shadowColor='#3ef0ad';ctx.shadowBlur=8+orbitStacks*6;
+      paint(ctx,w,h,radius);
+      ctx.restore();
+      return;
+    }
     ctx.save();ctx.shadowColor=color;ctx.shadowBlur=20;
     if(highlight){
       const pulse=reduced?0:Math.sin(time*2*Math.PI/1400);
@@ -434,7 +455,9 @@ function paintTip(ctx,angle,radius,w,h,reduced,paint=paintSabre,type='sabre'){
 }
 const EXTRA_BLADE_ENTER_MS=100;
 // 전리품 무기(sk-loot<무기>-n): 정예가 쓰던 무기 그림을 그대로 쓴다. 망치는 기존 망치 그림.
-const LOOT_WEAPON_ART={duelist:'duelist',bladedancer:'bladedancer',sabreSentinel:'sabreSentinel',clockJudge:'clockJudge',axe:'pendulum',spear:'lancer',clockhand:'clockhand'};
+const LOOT_WEAPON_ART={duelist:'duelist',bladedancer:'bladedancer',sabreSentinel:'sabreSentinel',clockJudge:'clockJudge',axe:'pendulum',spear:'lancer',clockhand:'clockhand',
+  smith:'smith',scrapper:'scrapper',gateMarshal:'gateMarshal',plateStriker:'plateStriker',warden:'warden',slagWarden:'slagWarden',ventKeeper:'ventKeeper',bogroot:'bogroot',galeHunter:'galeHunter',echoDrummer:'echoDrummer',mortarHermit:'mortarHermit',
+  gardener:'gardener',alchemist:'alchemist',sporeShepherd:'sporeShepherd',scrapCaptain:'scrapCaptain',valveKnight:'valveKnight',rootBinder:'rootBinder',windCaller:'windCaller',rubbleGuard:'rubbleGuard',railRavager:'railRavager'};
 const lootPainters={};
 function lootPainter(kind){
   const weapon=kind.charAt(0).toLowerCase()+kind.slice(1);
@@ -864,7 +887,7 @@ function paintActorProtection(ctx,p,own,time,reduced,{invuln,shieldEnd,shieldNow
   if(shieldNow>0)drawShieldBubble(ctx,p.r+13,time,reduced,{left:shieldEnd===undefined?Infinity:shieldEnd-time});
   if(own){
     skillZoneFx.isolated(ctx,pixels=>{
-      drawDefenseFx(pixels,p,time,reduced);
+      drawDefenseFx(pixels,p,time,reduced,paintProcessedEffect);
     });
   }
 }
@@ -1004,6 +1027,13 @@ function actor(ctx, p, own, x, y, time, reduced, {debuffs=p.debuffs, debuffNow, 
   if(refundFrac>0){
     ctx.globalAlpha=reduced?.55:.4+.25*Math.sin(time/140);
     ctx.fillStyle='#ff8a7a';ctx.fillRect(-24+health*48,height/2+12,refundFrac*48,3);
+    ctx.globalAlpha=1;
+  }
+  // 혈투의 회수: 회복 가능한 잔여 피해량 풀을 현재 HP 끝부분 오른쪽에 진홍색 게이지로 표시.
+  const rallyFrac=own&&p.bloodRallyPool>0&&p.hpmax>0?Math.max(0,Math.min(1-health,p.bloodRallyPool/p.hpmax)):0;
+  if(rallyFrac>0){
+    ctx.globalAlpha=reduced?.7:.6+.2*Math.sin(time/180);
+    ctx.fillStyle='#ff4d6d';ctx.fillRect(-24+health*48,height/2+12,rallyFrac*48,3);
     ctx.globalAlpha=1;
   }
   // Shield sits right after the health, pushed back inside the bar when full.

@@ -46,9 +46,10 @@ function sourceView(key) {
   const id = at < 0 ? '' : key.slice(at + 1);
   if (kind === 'aug') {
     const a = findAugment(id);
-    return a
-      ? {group: `aug:${a.id}`, name: a.name, icon: <AugmentIcon id={a.id} name={a.name} tier={a.tier}/>}
-      : {group: key, name: '증강', icon: <DescIcon id="damage"/>};
+    if (a) return {group: `aug:${a.id}`, name: a.name, icon: <AugmentIcon id={a.id} name={a.name} tier={a.tier}/>};
+    const def = ABILITIES.find(s => s.id === id);
+    if (def) return {group: `skill:${def.id}`, name: def.name, icon: <SkillIcon id={def.id}/>};
+    return {group: key, name: '증강', icon: <DescIcon id="damage"/>};
   }
   if (kind === 'skill') {
     const def = ABILITIES.find(s => s.id === id);

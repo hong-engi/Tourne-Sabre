@@ -184,11 +184,11 @@ const methods={
     return true;
   },
   // 톱니 출혈: each saw hit adds a bleed stack.
-  batch25Bleed(list,z,now){
-    const v=V.sawBleed;
+  batch25Bleed(list,z,now,mod,sk){
+    const v=V.sawBleed,cap=mod?this.stackCap(v.maxStacks,mod):v.maxStacks,g=mod&&sk?Math.max(1,this.stackStep(sk,'sawBleed',1,mod)):1;
     for (const e of list) {
       if (!(e.hp>0)) continue;
-      const stacks=Math.min(v.maxStacks,(now<(e.sawBleedUntil||0)?e.sawBleedStacks||0:0)+1);
+      const stacks=Math.min(cap,(now<(e.sawBleedUntil||0)?e.sawBleedStacks||0:0)+g);
       e.sawBleedStacks=stacks;e.sawBleedUntil=now+v.durationMs;
       this.bleed(e,z.owner,Math.max(1,Math.round(z.base*v.power*stacks)),now,v.durationMs);
     }

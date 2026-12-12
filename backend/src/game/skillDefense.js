@@ -152,13 +152,32 @@ const methods=({H,near,wardMs,wardOn,crossedWall})=>({
         this.onResolveBlock(id,sk,mod,now);
         const pr=sk.parry,beat=this.batch26Parry(p,id,sk,mod,pr,now,ev);
         if (own.parryPro) {
-          const v=V.parryPro,add=Math.max(0,Math.min(v.extendMs,v.maxExtendMs-(pr.extended||0)));
+          const v=V.parryPro,ext=Math.round(v.extendMs*(1+(mod.stackRate||0))),maxExt=Math.round(v.maxExtendMs*(mod.stackCapMult||1));
+          const add=Math.max(0,Math.min(ext,maxExt-(pr.extended||0)));
           if (add>0) {
             pr.extended=(pr.extended||0)+add;pr.until+=add;
             for (const g of sk.guards) if (g.skill==='parryStance') g.until+=add;
+            if (sk.parryReadyAt>now) sk.parryReadyAt+=add;
+            sk.parryExtend=(sk.parryExtend||0)+add;
           }
         }
-        this.zones.push({id:`z-${++this.sequence}`,owner:id,skill:'parryStance',look:own.xW02?'parryPerfectBeat':'parryWave',shape:'circle',x:p.x,y:p.y,r:pr.r,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+250,power:pr.power*(own.parryPro?1+V.parryPro.damage:1)*beat,base:pr.base,status:pr.slow?{slow:pr.slow}:null,hitIds:new Set(),counter:true});
+        const shot=ev.shot;
+        if (shot&&!shot.blade&&!shot.prop) {
+          const src=ev.sourceId&&this.byId(ev.sourceId);
+          const validSrc=src&&src.hp>0&&!(src.spawnUntil>now)&&!(src.invulnUntil>now)?src:null;
+          const dx=validSrc?validSrc.x-shot.x:-(shot.vx||0),dy=validSrc?validSrc.y-shot.y:-(shot.vy||0),d=Math.hypot(dx,dy)||1;
+          const spd=Math.max(600,Math.hypot(shot.vx||0,shot.vy||0));
+          const dmg=Math.max(1,Math.round(pr.base*pr.power*(own.parryPro?1+V.parryPro.damage:1)*beat));
+          const flight={vx:dx/d*spd,vy:dy/d*spd,damage:dmg,until:now+1800,hitIds:[],crit:!!own.deadlyReflect};
+          if (shot.pierce) {
+            this.projectiles.push(Object.assign({},shot,{id:`parryRef-${++this.sequence}`,pierce:false,hitIds:[]},flight,{owner:'player',sourceId:id}));
+          } else {
+            this.reflectShot(shot,id,now,mod,flight);
+          }
+          this.reward(id).hits.push({id:shot.id,x:shot.x,y:shot.y,damage:0,deflect:true});
+        } else {
+          this.zones.push({id:`z-${++this.sequence}`,owner:id,skill:'parryStance',look:own.xW02?'parryPerfectBeat':'parryWave',shape:'circle',x:p.x,y:p.y,r:pr.r,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+250,power:pr.power*(own.parryPro?1+V.parryPro.damage:1)*beat,base:pr.base,status:pr.slow?{slow:pr.slow}:null,hitIds:new Set(),counter:true});
+        }
         if (own.parryStride) sk.flags.parryStride=V.parryStride.durationMs;
         if (own.parryCritCounter) sk.parryCritUntil=now+V.parryCritCounter.buffMs;
         if (own.parryDash&&!pr.dashed) {
@@ -212,14 +231,18 @@ const methods=({H,near,wardMs,wardOn,crossedWall})=>({
         for (const e of this.enemies) if (e.hp>0&&Math.hypot(e.x-p.x,e.y-p.y)<=V.exhaustAutoWard.nearRadius+e.r) {e.exhaustUntil=Math.max(e.exhaustUntil||0,now+V.exhaustAutoWard.autoDurationMs);e.exhaustBy=id;}
       }
       if (own.veilAutoAegis&&amount>0&&(p.hp||0)-amount<=h*V.veilAutoAegis.hpThreshold&&this.icd(sk,'veilAutoAegis',V.veilAutoAegis.autoIcdMs,now)) {
+        const veilPct=rules.SPELLS.find(s=>s.id==='bladeVeil').fx[0].pct;
         sk.veilUntil=Math.max(sk.veilUntil||0,now+V.veilAutoAegis.autoDurationMs);
-        this.giveShield({player:p,id,sk,mod,now},0.2*h,V.veilAutoAegis.autoDurationMs,'veil');
+        sk.flags.autoVeilMs=V.veilAutoAegis.autoDurationMs;
+        this.giveShield({player:p,id,sk,mod,now},veilPct*h,V.veilAutoAegis.autoDurationMs,'veil');
       }
       if (own.ghostAutoPhase&&amount>0&&(p.hp||0)-amount<=h*V.ghostAutoPhase.hpThreshold&&this.icd(sk,'ghostAutoPhase',V.ghostAutoPhase.autoIcdMs,now)) sk.ghostUntil=Math.max(sk.ghostUntil||0,now+V.ghostAutoPhase.autoDurationMs);
-      if (own.bloodFuelEmergencyTransfusion&&amount>0&&(p.hp||0)-amount<=h*V.bloodFuelEmergencyTransfusion.hpThreshold&&this.icd(sk,'bloodFuelAuto',V.bloodFuelEmergencyTransfusion.autoIcdMs,now)) sk.bloodFuelUntil=Math.max(sk.bloodFuelUntil||0,now+V.bloodFuelEmergencyTransfusion.autoDurationMs);
+      if (own.bloodFuelEmergencyTransfusion&&amount>0&&(p.hp||0)-amount<=h*V.bloodFuelEmergencyTransfusion.hpThreshold&&this.icd(sk,'bloodFuelAuto',V.bloodFuelEmergencyTransfusion.autoIcdMs,now)) {sk.bloodFuelUntil=Math.max(sk.bloodFuelUntil||0,now+V.bloodFuelEmergencyTransfusion.autoDurationMs);sk.flags.autoBloodFuelMs=V.bloodFuelEmergencyTransfusion.autoDurationMs;}
       if (own.healAutoTrigger&&amount>0&&(p.hp||0)-amount<=h*V.healAutoTrigger.hpThreshold&&this.icd(sk,'healAutoTrigger',V.healAutoTrigger.autoIcdMs,now)) {
+        const healDef=rules.SPELLS.find(s=>s.id==='heal'),ticks=Math.max(1,Math.round(healDef.duration/1000)),pct=healDef.amount/ticks;
         sk.healUntil=Math.max(sk.healUntil||0,now+V.healAutoTrigger.autoDurationMs);
-        sk.hot={pct:0.05,last:0.05,left:4,nextAt:now+1000,skill:'heal'};
+        sk.flags.autoHealMs=V.healAutoTrigger.autoDurationMs;
+        sk.hot={pct,last:pct,left:ticks,nextAt:now+1000,skill:'heal'};
         this.invulnerableUntil.set(id,Math.max(this.invulnerableUntil.get(id)||0,now+V.healAutoTrigger.invulnMs));
       }
       if (own.healInstantBurst&&now<(sk.healUntil||0)) dr=1-(1-dr)*(1-V.healInstantBurst.damageCut);
@@ -264,8 +287,8 @@ const methods=({H,near,wardMs,wardOn,crossedWall})=>({
         if (own.veilRetaliateWave&&this.icd(sk,'veilRetaliateWave',V.veilRetaliateWave.icdMs,now)) {
           this.zones.push({id:`z-${++this.sequence}`,owner:id,skill:'bladeVeil',look:'ringBurst',tag:'veilRetaliate',shape:'circle',x:p.x,y:p.y,r:V.veilRetaliateWave.radius,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+220,power:V.veilRetaliateWave.power,push:V.veilRetaliateWave.push,pushOut:true,base:this.skillBase(p,mod,sk,now),hitIds:new Set(),aug:true});
         }
-        if (own.veilOverloadSpin&&this.icd(sk,'veilOverloadSpin',200,now)) {sk.veilOverloadStacks=Math.min(V.veilOverloadSpin.maxStacks,(sk.veilOverloadStacks||0)+1);this.batch35VeilSpin(sk,now);}
-        if (own.veilCounterDischarge) sk.veilDischargeStacks=Math.min(V.veilCounterDischarge.maxStacks,(sk.veilDischargeStacks||0)+1);
+        if (own.veilOverloadSpin&&this.icd(sk,'veilOverloadSpin',200,now)) {sk.veilOverloadStacks=Math.min(this.stackCap(V.veilOverloadSpin.maxStacks,mod),(sk.veilOverloadStacks||0)+Math.max(1,this.stackStep(sk,'veilOverloadSpin',1,mod)));this.batch35VeilSpin(sk,now);}
+        if (own.veilCounterDischarge) sk.veilDischargeStacks=Math.min(this.stackCap(V.veilCounterDischarge.maxStacks,mod),(sk.veilDischargeStacks||0)+Math.max(1,this.stackStep(sk,'veilCounterDischarge',1,mod)));
         if (amount>shield) amount=shield;
       }
       // A shield swallows the whole hit that breaks it (resolveDamage), so only an unshielded hit can be lethal.
@@ -369,7 +392,7 @@ const methods=({H,near,wardMs,wardOn,crossedWall})=>({
       for (let i=0;i<v.count;i++) this.zones.push({id:`z-${++this.sequence}`,owner:id,skill:'mirrorShard',look:'glassShard',shape:'line',x:p.x,y:p.y,angle:i*Math.PI*2/v.count,len:v.length,w:v.width,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+260,power:v.power,base,hitIds:new Set(),aug:true});
     }
     if (own.emergencyBrake) this.batch31Brake(p,id,sk,now);
-    if (own.shockAbsorb) sk.stored=Math.min(V.shockAbsorb.cap*base,(sk.stored||0)+amount*V.shockAbsorb.share);
+    if (own.shockAbsorb) sk.stored=Math.min(V.shockAbsorb.cap*(mod.stackCapMult||1)*base,(sk.stored||0)+amount*V.shockAbsorb.share*(1+(mod.stackRate||0)));
     if (own.oathReflect&&now<sk.undyingUntil) {
       const v=V.oathReflect,t=this.enemies.filter(e=>!(e.spawnUntil>now)&&!(e.invulnUntil>now)&&e.hp>0&&near(e,p)<v.range+e.r).sort((a,b)=>near(a,p)-near(b,p))[0];
       if (t) this.damageEnemy(t,Math.max(1,Math.round(amount*v.share)),id,{flags:{aug:'oathReflect',fromX:p.x,fromY:p.y}},now);
@@ -541,17 +564,18 @@ const methods=({H,near,wardMs,wardOn,crossedWall})=>({
   overdriveTick(p,sk,now){
     const od=sk.overdrive,v=V.bloodFuelOverdrive;
     if (now>=od.until) {
-      sk.pendingHeal=(sk.pendingHeal||0)+od.spent;
+      sk.pendingHeal=(sk.pendingHeal||0)+Math.round(od.spent*(modifiers(p.augments).healScale||1));
       sk.overdrive=null;
       return;
     }
+    const mod=modifiers(p.augments),stepMs=Math.max(80,Math.round(v.intervalMs/(1+(mod.stackRate||0)))),cap=this.stackCap(v.maxStacks,mod);
     while (now>=od.nextAt) {
-      od.nextAt+=v.intervalMs;
-      if (od.stacks>=v.maxStacks) continue;
+      od.nextAt+=stepMs;
+      if (od.stacks>=cap) continue;
       const spend=Math.max(0,Math.min(Math.round(H(p)*v.hpBurn),(p.hp||0)-1-(sk.hpCost||0)));
       if (!(spend>0)) continue;
       sk.hpCost=(sk.hpCost||0)+spend;od.spent+=spend;
-      od.stacks=Math.min(v.maxStacks,od.stacks+1);
+      od.stacks=Math.min(cap,od.stacks+1);
       od.buff.dmg=od.stacks*v.damage;
     }
   },

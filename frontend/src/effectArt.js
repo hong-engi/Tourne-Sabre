@@ -388,6 +388,17 @@ import sawKingExpirationUrl from './assets/pixel/effects/639-saw-king-expiration
 import parryPerfectBeatUrl from './assets/pixel/effects/640-parry-perfect-beat.png';
 import lavaPuddleUrl from './assets/pixel/effects/863-lava-puddle-pool.png';
 import knotstumpRootTetherUrl from './assets/pixel/effects/864-knotstump-root-tether.png';
+import miniShieldBucklerUrl from './assets/pixel/effects/1188-mini-shield-buckler.png';
+import stormTrailZoneUrl from './assets/pixel/effects/1189-storm-trail-zone.png';
+import guardianAuraRingUrl from './assets/pixel/effects/1190-guardian-aura-ring.png';
+import bloodFuelAuraUrl from './assets/pixel/effects/1191-blood-fuel-aura.png';
+import healPulseNovaUrl from './assets/pixel/effects/1192-heal-pulse-nova.png';
+import ghostSpiritWaveUrl from './assets/pixel/effects/1193-ghost-spirit-wave.png';
+import bladeVeilAuraUrl from './assets/pixel/effects/1194-blade-veil-aura.png';
+import needleSplinterBurstUrl from './assets/pixel/effects/1195-needle-splinter-burst.png';
+import glitchAnomalyPulseUrl from './assets/pixel/effects/1196-glitch-anomaly-pulse.png';
+import elementalistVineZoneUrl from './assets/pixel/effects/1197-elementalist-vine-zone.png';
+import decoyVortexPulseUrl from './assets/pixel/effects/1198-decoy-vortex-pulse.png';
 
 export const effectArt={
   frozenGardenRelease: {url:frozenGardenReleaseUrl,frames:4,duration:250,mode:'once'},
@@ -774,4 +785,15 @@ export const effectArt={
   fieldRiftCrack: {url:fieldRiftCrackUrl,frames:4,cols:4,rows:1,duration:0,mode:'variants'},
   fieldBloodAltar: {url:fieldBloodAltarUrl,frames:4,cols:2,rows:2,duration:900,mode:'loop'},
   fieldWardDoll: {url:fieldWardDollUrl,frames:4,cols:4,rows:1,duration:0,mode:'variants'},
+  miniShieldBuckler: {url:miniShieldBucklerUrl,frames:1,duration:0,mode:'static'},
+  stormTrailZone: {url:stormTrailZoneUrl,frames:4,duration:440,mode:'loop'},
+  guardianAuraRing: {url:guardianAuraRingUrl,frames:4,duration:720,mode:'loop'},
+  bloodFuelAura: {url:bloodFuelAuraUrl,frames:4,duration:320,mode:'once'},
+  healPulseNova: {url:healPulseNovaUrl,frames:4,duration:340,mode:'once'},
+  ghostSpiritWave: {url:ghostSpiritWaveUrl,frames:4,duration:340,mode:'once'},
+  bladeVeilAura: {url:bladeVeilAuraUrl,frames:4,duration:300,mode:'once'},
+  needleSplinterBurst: {url:needleSplinterBurstUrl,frames:4,duration:260,mode:'once'},
+  glitchAnomalyPulse: {url:glitchAnomalyPulseUrl,frames:4,duration:300,mode:'once'},
+  elementalistVineZone: {url:elementalistVineZoneUrl,frames:4,duration:640,mode:'loop'},
+  decoyVortexPulse: {url:decoyVortexPulseUrl,frames:4,duration:340,mode:'once'},
 };

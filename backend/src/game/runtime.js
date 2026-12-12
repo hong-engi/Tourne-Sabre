@@ -155,6 +155,7 @@ function filterStateForPlayer(state, me, range = 1600) {
     walls: state.walls.filter(w => inRange(w.x, w.y, w.length || 0)),
     decoys: state.decoys.filter(d => inRange(d.x, d.y)),
     tamedVariants: (state.tamedVariants || []).filter(a => inRange(a.x, a.y, a.r)),
+    variantCores: (state.variantCores || []).filter(c => inRange(c.x, c.y, 40)),
     orbs: (state.orbs || []).filter(o => (!o.owner || o.owner === String(me._id)) && (o.kind === 'capture' || inRange(o.x, o.y, o.r || 0))),
   };
 }

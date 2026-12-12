@@ -284,6 +284,8 @@ function sheetKey(e,art,now){
       if((ph==='windup'||ph==='recover')&&e.pattern===1)return 'vanguardFanShot';
       break;
     case 'charger':
+      if(ph==='windup'||ph==='charge'||ph==='recover'||acted)return 'chargerChargeDash';
+      if(moving)return 'chargerWalk';
       return 'chargerChargeDash';
     case 'bomber':
       if(e.fuseLeft>0)return 'bomberFuseSwell';

@@ -94,6 +94,16 @@ const methods={
         this.giveShield({sk,player,now},Math.min(v.max,r.seen.size*v.shield)*H(player),v.shieldMs);
       }
     }
+    if (own.reverseMomentum) {
+      const v=V.reverseMomentum;
+      let rm=sk.revMom;
+      if (!rm||rm.token!==skill.reverseToken) rm=sk.revMom={token:skill.reverseToken,seen:new Set(),refunded:0};
+      if (!rm.seen.has(e.id)&&rm.refunded<v.maxRefund) {
+        rm.seen.add(e.id);
+        const pct=Math.min(v.perHitRefund,v.maxRefund-rm.refunded);
+        if (pct>0) {rm.refunded+=pct;sk.refunds.push({id:'reverse',pct});}
+      }
+    }
   },
   batch30Reflect(s,id,base,now,mod){
     const v=V.headwindReflect;

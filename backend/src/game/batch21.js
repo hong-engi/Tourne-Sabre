@@ -10,7 +10,7 @@ const STRUCTURES=new Set(['stake','pillar','resobell','knot','cannon']);
 const STATUS_KEYS=['root','stun','slow','burn','bleed'];
 const foe=e=>e.hp>0&&!e.part;
 const regularFoe=e=>e.hp>0&&!e.tier&&!e.part&&!e.parentId&&!e.fixed&&e.type!=='segment';
-const slowed=(e,now)=>e.skSlowUntil>now||e.rootedUntil>now||e.exhaustUntil>now||e.frozenUntil>now;
+const slowed=(e,now)=>e.skSlowUntil>now||e.rootedUntil>now||e.exhaustUntil>now||e.frozenUntil>now||(e.overheated&&e.burnUntil>now);
 
 const methods={
   batch21Periodic(p,id,sk,mod,now){
@@ -103,12 +103,12 @@ const methods={
     if (own.overloadReact&&lightning&&e.burnUntil>now&&now>=(e.overloadCd||0)) {
       const v=V.overloadReact;
       e.overloadCd=now+v.cooldownMs;
-      this.boom(credit,'overloadReact',e,v.radius,v.power,now,{look:'overloadReact',tag:'overload',push:v.push,pushOut:true,hitIds:new Set([e.id]),once:true});
+      this.boom(credit,'overloadReact',e,v.radius,v.power,now,{look:'overloadReact',tag:'overload',fire:true,push:v.push,pushOut:true,hitIds:new Set([e.id]),once:true});
     }
     if (own.meltReact&&f.burn&&slowed(e,now)&&now>=(e.meltCd||0)) {
       const v=V.meltReact;
       e.meltCd=now+v.cooldownMs;
-      this.boom(credit,'meltReact',e,v.radius,v.power,now,{look:'meltReact',tag:'melt',hitIds:new Set([e.id]),once:true});
+      this.boom(credit,'meltReact',e,v.radius,v.power,now,{look:'meltReact',tag:'melt',fire:true,hitIds:new Set([e.id]),once:true});
     }
     if (own.superconductReact&&lightning&&(e.skSlowUntil>now||e.rootedUntil>now)) {
       e.superconductUntil=now+V.superconductReact.durationMs;
@@ -130,10 +130,10 @@ const methods={
         this.cancelHazards(e.id);
       }
     }
-    if (own.triElementBlast&&e.hp>0&&e.burnUntil>now&&e.bleedUntil>now&&(e.skSlowUntil>now||e.exhaustUntil>now)&&now>=(e.triElemCd||0)) {
+    if (own.triElementBlast&&e.hp>0&&e.burnUntil>now&&e.bleedUntil>now&&(e.skSlowUntil>now||e.exhaustUntil>now||(e.overheated&&e.burnUntil>now))&&now>=(e.triElemCd||0)) {
       const v=V.triElementBlast;
       e.triElemCd=now+v.cooldownMs;
-      this.boom(by,'triElementBlast',e,v.radius,v.power,now,{look:'triElementBlast',tag:'triBlast'});
+      this.boom(by,'triElementBlast',e,v.radius,v.power,now,{look:'triElementBlast',tag:'triBlast',fire:true});
     }
   },
   batch21Kill(e,mod,sk){

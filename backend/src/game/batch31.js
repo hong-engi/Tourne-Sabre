@@ -3,7 +3,8 @@ const rules=require('../../../frontend/src/gameRules');
 const V=rules.AUGMENT_VALS;
 const {modifiers}=rules;
 const def=id=>rules.SKILLS.find(s=>s.id===id);
-const SWORD_LEN=110;
+const SWORD_LEN=rules.PLAYER_BASE.swLength;
+const SWORD_W=rules.PLAYER_BASE.swWidth;
 const THRUST_LEN=255;
 const SERVER_KEYS=['pinUntil','pinBy','pinX','pinY','gearBy','gearId','gearAt','gearStacks','flashUntil','smiteCharge','launch'];
 
@@ -30,18 +31,24 @@ const methods={
     }
     return out;
   },
+  windBladeWidth(o,base){
+    const scale=Number.isFinite(o&&o.sw_w)&&o.sw_w>0?o.sw_w/SWORD_W:(o&&o.augments?modifiers(o.augments).width:1);
+    return Math.max(1,Math.round(base*scale));
+  },
   // Move a wind blade so it starts at the sabre tip of `o` (a player row with its live blade pose).
   windBladeTip(z,o,x,y){
     const reach=(o.r||25)+(Number.isFinite(o.sw_r)?o.sw_r:15+55)+(Number.isFinite(o.sw_h)?o.sw_h:110)/2;
     z.x=x+Math.cos(z.angle)*reach;z.y=y+Math.sin(z.angle)*reach;
+    if (z.skill==='reverseWindBlade') z.w=this.windBladeWidth(o,V.reverseWindBlade.width);
   },
   fireWindBlade(ctx,b,followOwner){
     const v=V.reverseWindBlade,angle=Math.atan2(ctx.dy,ctx.dx)+b.angle;
-    const z=this.addTravelingLine(ctx,'reverseWindBlade',{look:'windBlade',length:v.len,width:v.width,
-      speed:2400,power:v.power,delay:b.delay,tag:'windBlade'},
+    const owner=this.playerInfo.get(ctx.id)||ctx.player;
+    const z=this.addTravelingLine(ctx,'reverseWindBlade',{look:'windBlade',length:v.len,width:this.windBladeWidth(owner,v.width),
+      speed:v.speed||1100,power:v.power,delay:b.delay,tag:'windBlade'},
     {angle,dirX:Math.cos(angle),dirY:Math.sin(angle),hitIds:b.seen,followOwner,bladeTip:true,aug:true});
     z.len=0;
-    if (!followOwner) this.windBladeTip(z,this.playerInfo.get(ctx.id)||ctx.player,z.x,z.y);
+    this.windBladeTip(z,owner,z.x,z.y);
     return z;
   },
   batch31Cast(ctx,skill){
@@ -68,7 +75,7 @@ const methods={
         (sk.later||(sk.later=[])).push({at:now+dur,run:t=>{
           if (sk.overload31!==run) return;
           sk.overload31=null;
-          const p=this.playerInfo.get(id),power=Math.min(v.max,run.hits*v.perHit);
+          const p=this.playerInfo.get(id),power=Math.min(v.max*(mod.stackCapMult||1),run.hits*v.perHit);
           if (p&&p.hp>0&&power>0) this.boom(id,'accelOverload',{x:p.x,y:p.y},v.radius,power,t,{look:'accelOverload',tag:'overload'});
         }});
       }
@@ -148,13 +155,13 @@ const methods={
       if (own.gearTeeth) {
         const v=V.gearTeeth,session=sk.fastId31||0;
         if (e.gearBy!==id||e.gearId!==session) {e.gearBy=id;e.gearId=session;e.gearStacks=0;}
-        else if (now-e.gearAt<=v.windowMs) e.gearStacks=Math.min(v.maxStacks,e.gearStacks+1);
+        else if (now-e.gearAt<=v.windowMs) e.gearStacks=Math.min(this.stackCap(v.maxStacks,mod),e.gearStacks+Math.max(1,this.stackStep(sk,'gearTeeth',1,mod)));
         e.gearAt=now;
         factor*=1+e.gearStacks*v.damage;
       }
     }
     if (own.stakePin&&e.pinBy===id&&e.pinUntil>now) factor*=V.stakePin.damage;
-    if (own.accelOverload&&skill.fast&&sk.overload31) sk.overload31.hits++;
+    if (own.accelOverload&&skill.fast&&sk.overload31) sk.overload31.hits+=Math.max(1,this.stackStep(sk,'accelOverload',1,mod));
     if (own.reverseRebound&&ctx.blade==='main'&&skill.whirl&&!skill.thrust&&!skill.dash&&sk.rebound31) {
       ctx.after.push(landed=>{
         if (!(landed>0)||sk.rebound31.has(e.id)) return;

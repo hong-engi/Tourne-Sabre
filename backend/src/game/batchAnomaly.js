@@ -34,7 +34,7 @@ const methods={
     const own=mod.own;
     if (own.goldenAge&&this.variantsAllowed()) {
       const v=V.goldenAge;
-      if (e.variant==='golden') killer.goldenKills=Math.min(v.max,(killer.goldenKills||0)+1);
+      if (e.variant==='golden') killer.goldenKills=Math.min(this.stackCap(v.max,mod),(killer.goldenKills||0)+Math.max(1,this.stackStep(sk,'goldenAge',1,mod)));
       else if (!e.variant&&!e.big&&!e.tier&&!e.part&&!e.parentId&&!e.splitChild&&!e.fixed&&e.type!=='bomber'&&this.random()<this.luckChance(mod,v.chance)) {
         const gold=this.spawn(killer,e.type,now,{x:e.x,y:e.y},e.level);
         if (gold) this.applyVariant(gold,'golden',now);

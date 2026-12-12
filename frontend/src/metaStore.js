@@ -390,8 +390,9 @@ function upgradeMetaNode(nodeId) {
 function respecMetaTree() {
   if (localUnlockMode) return false;
   const state = getMetaState();
+  const hasRanks = Object.keys(state.ranks || {}).some(k => (state.ranks[k] || 0) > 0);
   const res = respecState(state);
-  if (!res.refund.shards && !res.refund.seals && !res.refund.essences) return false;
+  if (!hasRanks && !res.refund.shards && !res.refund.seals && !res.refund.essences) return false;
   if (accountId) return postAccountMeta('/meta/respec', 'POST', {}).then(Boolean);
   const wallet = readWallet();
   writeWallet({

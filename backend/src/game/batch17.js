@@ -36,7 +36,7 @@ const methods={
       const v=V.elementalist,k=sk.elemIdx||0,at={x:p.x,y:p.y};
       sk.elemIdx=(k+1)%4;
       const extra={look:['elementalistFire','elementalistVine','elementalistBolt','elementalistFrost'][k],tag:'elem'+k};
-      if (k===0) extra.status={burn:[v.burn,v.burnMs]};
+      if (k===0) {extra.status={burn:[v.burn,v.burnMs]};extra.fire=true;}
       else if (k===1) extra.status={root:v.rootMs};
       else if (k===3) {extra.push=v.push;extra.pushOut=true;}
       this.boom(id,'elementalist',at,v.radius,v.power,now,extra);
@@ -120,12 +120,16 @@ const methods={
         if (now-(m.trainMoveAt??-Infinity)>TRAIN_GRACE_MS) {m.anchor=null;m.th=null;m.hAcc=null;}
         else if (m.th&&(!m.anchor||m.anchor.dx*m.th.dx+m.anchor.dy*m.th.dy<v.maxTurnCos)) {m.anchor={dx:m.th.dx,dy:m.th.dy};m.since=now;}
         if (m.anchor&&m.th&&now-m.since>=v.chargeMs) {
-          const front={x:p.x+m.th.dx*((p.r||25)+v.radius),y:p.y+m.th.dy*((p.r||25)+v.radius)},base=this.skillBase(p,modifiers(p.augments),sk,now);
+          const mod=modifiers(p.augments),front={x:p.x+m.th.dx*((p.r||25)+v.radius),y:p.y+m.th.dy*((p.r||25)+v.radius)},base=this.skillBase(p,mod,sk,now);
           for (const e of this.enemies) {
             if (!(e.hp>0)||e.part||now<(e.trainAt||0)||near(e,front)>=v.radius+e.r) continue;
             e.trainAt=now+v.rehitMs;
             this.damageEnemy(e,Math.max(1,Math.round(base*v.power)),id,{flags:{aug:'runawayTrain',fromX:p.x,fromY:p.y}},now);
-            if (e.hp>0&&!e.fixed) {const k=v.push*(e.tier==='boss'?.35:1)/Math.max(.5,e.mass||1);e.pushVx=(e.pushVx||0)+m.th.dx*k;e.pushVy=(e.pushVy||0)+m.th.dy*k;e.staggerUntil=Math.max(e.staggerUntil||0,now+300);}
+            if (e.hp>0&&!e.fixed) {
+              const k=v.push*(1+(mod.cartoonKnockback||0))*(e.tier==='boss'?.35:1)/Math.max(.5,e.mass||1);
+              e.pushVx=(e.pushVx||0)+m.th.dx*k;e.pushVy=(e.pushVy||0)+m.th.dy*k;e.staggerUntil=Math.max(e.staggerUntil||0,now+300);
+              if ((mod.synergy?.cartoon||0)>=6&&e.tier!=='boss') e.cartoonKnock={by:id,until:now+1500,base};
+            }
           }
           if (this.icd(sk,'trainFx',250,now)) this.boom(id,'runawayTrain',front,v.radius,0,now,{look:'trainShield',tag:'train',angle:Math.atan2(m.th.dy,m.th.dx),fx:true});
         }
@@ -158,7 +162,12 @@ const methods={
           if (!(e.hp>0)||e.part||b.hit.has(e.id)||near(e,b)>=v.radius+e.r) continue;
           b.hit.add(e.id);
           this.damageEnemy(e,Math.max(1,Math.round(b.base*v.power)),b.owner,{flags:{aug:'giantBoulder',fromX:b.x-b.dx*v.radius,fromY:b.y-b.dy*v.radius}},now);
-          if (e.hp>0&&!e.fixed) {const k=v.push/Math.max(.5,e.mass||1);e.pushVx=(e.pushVx||0)+b.dx*k;e.pushVy=(e.pushVy||0)+b.dy*k;e.staggerUntil=Math.max(e.staggerUntil||0,now+300);}
+          if (e.hp>0&&!e.fixed) {
+            const bp=this.players.get(b.owner),bmod=bp&&modifiers(bp.augments);
+            const k=v.push*(1+(bmod?.cartoonKnockback||0))/Math.max(.5,e.mass||1);
+            e.pushVx=(e.pushVx||0)+b.dx*k;e.pushVy=(e.pushVy||0)+b.dy*k;e.staggerUntil=Math.max(e.staggerUntil||0,now+300);
+            if ((bmod?.synergy?.cartoon||0)>=6&&e.tier!=='boss') e.cartoonKnock={by:b.owner,until:now+1500,base:b.base};
+          }
         }
         const me=this.playerInfo.get(b.owner);
         if (me&&!b.hitMe&&near(me,b)<v.radius+(me.r||25)) {

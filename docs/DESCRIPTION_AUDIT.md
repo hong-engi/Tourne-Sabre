@@ -24,7 +24,12 @@
 4. **아이콘과 부호 (사용자 결정, DESCRIPTION_STYLE에 반영)**: 아이콘이 능력치 낱말을 대신한다. 값 없는 아이콘 97곳은 그대로 맞다. `이동 속도가 {speed=…}`처럼 겹친 낱말 12곳을 지웠다. 빨라지는 수치의 + 부호를 빼고, 합연산은 `{speed=15%}`, 따로 곱하는 버프는 `{speed=1.15배}`로 바꿨다(39곳, 합·곱은 코드에서 하나씩 확인). 고속 급소는 효과가 아직 없어 합연산 표기로 두었으니 구현할 때 맞춘다.
    - 같은 규칙을 모든 아이콘에 적용했다(390개 설명): 겹친 낱말 367곳(재사용 대기시간·피해·검 피해·받는 피해·치명타 확률·치명타 피해·검 길이·회전 속도·체력)을 지우고, + 부호 321곳을 뺐다. 그중 따로 곱해지는 92곳은 `1.15배`처럼 배로 바꿨다. 합·곱은 코드에서 확인했다(피해·검 피해·받는 피해는 대부분 따로 곱하고, 회전 속도·검 길이·치명타·체력은 대부분 합연산). 여러 번 고르거나 쌓으면 퍼센트가 더해지는 증강은 퍼센트로 두었다.
    - 코드에 없던 늘어나는 효과 13개(giantProjectileCleave·accelCentrifugalReach·ghostPhaseDodge·healOverhealFury 피해, ignitePyreExecute 화상 피해, healSanctuaryTrail·bloodFuelCrimsonWave 받는 피해, turretOverclock·decoySoulLink·veilOverloadSpin·exhaustPowerTheft 회전 속도, giantVitality·exhaustPowerTheft 검 길이)는 2026-12-11 구현했고, 따로 곱해지는 것은 설명을 `~배`로 고쳤다.
-5. **수치 불일치 의심(부분 확인)**: 무한 제재소(sawMillCore) 크기·지속·위력 미구현, overCrit 15%가 검 외 피해에도 적용, 운석 내려찍기 “3배” vs 약 3.4배, b3_magnet_jackpot “+25%” vs 랭크당 +35px, b3_lucky_reroll이 행운에 비례, b3_synergy_focus가 선택지 2개에서도 발동. 하위 탐색 결과라 고치기 전에 한 번 더 확인할 것.
+5. **수치 불일치 의심(2026-12-12 해결)**:
+   - `sawMillCore`: '무한 회전톱'(거대 톱날)으로 개명하고 `tuneSawThrow`에 크기 1.6배·4초·0.25초·65% 피해 구현.
+   - `overCrit`·`critLord`: 오브·하트 타격 예외 제거해 검 전용 치명타로 통일.
+   - `meteorSlam`: 고정 `areaRadius: 780`을 `areaRadiusScale: 3`(`SLAM_RADIUS * 3`)으로 연동하고, `crackedEarth`·`reboundSlam`·`fallingSlamBlades` 등 구 스킬 상수 하드코딩 및 `comboIaidoSaw` 0피해 버그까지 일괄 정리.
+   - `b3_magnet_jackpot`: 랭크당 `+25%` 배율로 바꾸고 처치 오브·필드 경험치 조각 모두에 적용.
+   - `b3_lucky_reroll`(운은 일반 규칙), `b3_synergy_focus`(풀 고갈 불가): 사용자 결정으로 유지.
 
 ## 손대지 않은 것
 

@@ -74434,8 +74434,8 @@
     "asset_type": "icon",
     "priority": "A",
     "frame_size": [
-      40,
-      40
+      128,
+      128
     ],
     "frames": 1,
     "columns": 1,
@@ -74443,27 +74443,32 @@
     "mode": "static",
     "duration_ms": 0,
     "sheet_size": [
-      40,
-      40
+      128,
+      128
     ],
     "source_request_size": [
-      40,
-      40
+      128,
+      128
     ],
     "source_scale": 1,
     "sources": [
       "frontend/src/SkillIcon.js · ICONS.reverse",
       "frontend/src/assets/pixel/skills/reverse.png"
     ],
-    "reason": "스킬·주문 아이콘 전체 다시 그리기(2026-12-11, 사용자 요청): 기존 reverse.png는 큰 원본을 줄여 격자를 복원하는 과정에서 형태가 찌그러졌습니다. 처음부터 40×40 픽셀 격자로 다시 생성하고, 기존 아이콘은 아이디어와 색감의 예시로만 씁니다. 40px 표시에서 skillIconOutline.js가 색칠된 부분을 34×34에 맞추고 1px 외곽선과 2px 여백을 두므로, 같은 배치로 그려 배율 변환 없이 1:1로 보이게 합니다.",
+    "reason": "128×128 상향 및 화살표 제거 재제작(2026-12-12, 사용자 요청): 화살표 기호 대신 굵은 이중 검기 호로 역회전을 표현합니다.",
     "frames_description": [
-      "스킬 '역회전 베기' 아이콘 1장. 짧은 검 한 자루를 위아래에서 감싸는, 서로 반대 방향으로 도는 두 개의 굵은 휘어진 화살표. 검이 반대로 한 바퀴 휘둘러진다는 뜻. 색감: 산호빛 빨강 화살표, 은백색 칼날."
+      "스킬 '역회전 베기' 아이콘 1장(128×128). 가운데 놓인 용사의 직선 검 한 자루를 중심으로, 서로 엇갈리며 둥글게 휘몰아치는 굵은 이중 검기 호(소용돌이처럼 감기는 두 줄의 날카로운 초승달 베기 궤적). 검이 반대 방향으로 강하게 한 바퀴 휘둘러진다는 뜻. 화살표 머리나 꺾쇠 기호는 절대 그리지 않습니다. 색감: 은백색 직선 검과 금빛 가드, 이중 검기 호는 선명한 산호빛 빨강·주황과 순백 날끝으로 칠합니다."
     ],
     "attachments": [
       {
-        "path": "attachments/orig-skill-reverse-8x.png",
-        "label": "예시 그림 (기존 아이콘)",
-        "description": "지금 게임의 스킬 '역회전 베기' 아이콘(reverse.png, 39×39px)을 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 원본은 큰 그림을 줄이는 변환 과정에서 형태가 찌그러지고 뭉개졌습니다. 무엇을 그린 아이콘인지(아이디어)와 색감만 참고하고, 모양·윤곽선·비율·구도·자세·잡점은 따라 그리지 않습니다."
+        "path": "attachments/ref-knight-swordsaint-8x.png",
+        "label": "사용하는 용사 (기본 플레이어 기사)",
+        "description": "이 스킬을 사용하는 기본 플레이어 용사(기사) 스프라이트를 8배로 키운 참고 이미지입니다. 용사의 화풍·선 굵기·명암 느낌에 맞춰 픽셀 격자로 새로 그립니다."
+      },
+      {
+        "path": "attachments/swordsaint-sword-8x.png",
+        "label": "용사의 직선 검",
+        "description": "용사가 실제로 휘두르는 은백색 직선 검 스프라이트를 8배로 키운 참고 이미지입니다. 휘어진 낫이나 일본도가 아니라 이 직선 검의 비율과 모양을 따릅니다."
       }
     ],
     "prompt": "prompts/1100-reverse-icon.txt",
@@ -74472,15 +74477,15 @@
       "output": "processed/1100-reverse-icon.png",
       "preview": "previews/1100-reverse-icon.gif",
       "frame_size": [
-        40,
-        40
+        128,
+        128
       ],
       "frames": 1,
       "columns": 1,
       "rows": 1,
       "sheet_size": [
-        40,
-        40
+        128,
+        128
       ],
       "status": "가공 완료",
       "source": "sources/1100-reverse-icon.png"
@@ -74497,8 +74502,8 @@
     "asset_type": "icon",
     "priority": "A",
     "frame_size": [
-      40,
-      40
+      128,
+      128
     ],
     "frames": 1,
     "columns": 1,
@@ -74506,27 +74511,32 @@
     "mode": "static",
     "duration_ms": 0,
     "sheet_size": [
-      40,
-      40
+      128,
+      128
     ],
     "source_request_size": [
-      40,
-      40
+      128,
+      128
     ],
     "source_scale": 1,
     "sources": [
       "frontend/src/SkillIcon.js · ICONS.giant",
       "frontend/src/assets/pixel/skills/giant.png"
     ],
-    "reason": "스킬·주문 아이콘 전체 다시 그리기(2026-12-11, 사용자 요청): 기존 giant.png는 큰 원본을 줄여 격자를 복원하는 과정에서 형태가 찌그러졌습니다. 처음부터 40×40 픽셀 격자로 다시 생성하고, 기존 아이콘은 아이디어와 색감의 예시로만 씁니다. 40px 표시에서 skillIconOutline.js가 색칠된 부분을 34×34에 맞추고 1px 외곽선과 2px 여백을 두므로, 같은 배치로 그려 배율 변환 없이 1:1로 보이게 합니다.",
+    "reason": "128×128 상향 및 화살표 제거 재제작(2026-12-12, 사용자 요청): 양쪽 화살표를 빼고 거대한 대검과 바깥 확장 윤곽으로 표현합니다.",
     "frames_description": [
-      "스킬 '거대 검' 아이콘 1장. 대각선으로 놓인 폭 넓은 큰 검 한 자루와, 검 양옆에서 바깥쪽으로 뻗는 확장 화살표 두 개. 검이 커지고 길어진다는 뜻. 색감: 은회색 칼날, 금빛 손잡이·가드·화살표."
+      "스킬 '거대 검' 아이콘 1장(128×128). 화면을 대각선으로 꽉 채울 만큼 압도적으로 굵고 거대한 직선 대검 한 자루와, 칼날 바깥으로 겹쳐 퍼지는 두 겹의 확장 잔상 윤곽(검이 커지는 파동 실루엣). 화살표는 절대 그리지 않습니다. 색감: 묵직한 은백·강철 대검과 금빛 가드, 바깥 확장 잔상 윤곽은 따뜻한 황금빛·연금색으로 칠합니다."
     ],
     "attachments": [
       {
-        "path": "attachments/orig-skill-giant-8x.png",
-        "label": "예시 그림 (기존 아이콘)",
-        "description": "지금 게임의 스킬 '거대 검' 아이콘(giant.png, 43×43px)을 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 원본은 큰 그림을 줄이는 변환 과정에서 형태가 찌그러지고 뭉개졌습니다. 무엇을 그린 아이콘인지(아이디어)와 색감만 참고하고, 모양·윤곽선·비율·구도·자세·잡점은 따라 그리지 않습니다."
+        "path": "attachments/ref-knight-swordsaint-8x.png",
+        "label": "사용하는 용사 (기본 플레이어 기사)",
+        "description": "이 스킬을 사용하는 기본 플레이어 용사(기사) 스프라이트를 8배로 키운 참고 이미지입니다. 용사의 화풍·선 굵기·명암 느낌에 맞춰 픽셀 격자로 새로 그립니다."
+      },
+      {
+        "path": "attachments/swordsaint-sword-8x.png",
+        "label": "용사의 직선 검",
+        "description": "용사가 실제로 휘두르는 은백색 직선 검 스프라이트를 8배로 키운 참고 이미지입니다. 휘어진 낫이나 일본도가 아니라 이 직선 검의 비율과 모양을 따릅니다."
       }
     ],
     "prompt": "prompts/1101-giant-icon.txt",
@@ -74535,15 +74545,15 @@
       "output": "processed/1101-giant-icon.png",
       "preview": "previews/1101-giant-icon.gif",
       "frame_size": [
-        40,
-        40
+        128,
+        128
       ],
       "frames": 1,
       "columns": 1,
       "rows": 1,
       "sheet_size": [
-        40,
-        40
+        128,
+        128
       ],
       "status": "가공 완료",
       "source": "sources/1101-giant-icon.png"
@@ -74560,8 +74570,8 @@
     "asset_type": "icon",
     "priority": "A",
     "frame_size": [
-      40,
-      40
+      80,
+      80
     ],
     "frames": 1,
     "columns": 1,
@@ -74569,12 +74579,12 @@
     "mode": "static",
     "duration_ms": 0,
     "sheet_size": [
-      40,
-      40
+      80,
+      80
     ],
     "source_request_size": [
-      40,
-      40
+      80,
+      80
     ],
     "source_scale": 1,
     "sources": [
@@ -74598,15 +74608,15 @@
       "output": "processed/1102-accel-icon.png",
       "preview": "previews/1102-accel-icon.gif",
       "frame_size": [
-        40,
-        40
+        80,
+        80
       ],
       "frames": 1,
       "columns": 1,
       "rows": 1,
       "sheet_size": [
-        40,
-        40
+        80,
+        80
       ],
       "status": "가공 완료",
       "source": "sources/1102-accel-icon.png"
@@ -74623,8 +74633,8 @@
     "asset_type": "icon",
     "priority": "A",
     "frame_size": [
-      40,
-      40
+      128,
+      128
     ],
     "frames": 1,
     "columns": 1,
@@ -74632,12 +74642,12 @@
     "mode": "static",
     "duration_ms": 0,
     "sheet_size": [
-      40,
-      40
+      128,
+      128
     ],
     "source_request_size": [
-      40,
-      40
+      128,
+      128
     ],
     "source_scale": 1,
     "sources": [
@@ -74656,20 +74666,20 @@
       }
     ],
     "prompt": "prompts/1103-thrust-icon.txt",
-    "status": "적용·검증 완료",
+    "status": "가공 완료",
     "processing": {
       "output": "processed/1103-thrust-icon.png",
       "preview": "previews/1103-thrust-icon.gif",
       "frame_size": [
-        40,
-        40
+        128,
+        128
       ],
       "frames": 1,
       "columns": 1,
       "rows": 1,
       "sheet_size": [
-        40,
-        40
+        128,
+        128
       ],
       "status": "가공 완료",
       "source": "sources/1103-thrust-icon.png"
@@ -74686,8 +74696,8 @@
     "asset_type": "icon",
     "priority": "A",
     "frame_size": [
-      40,
-      40
+      80,
+      80
     ],
     "frames": 1,
     "columns": 1,
@@ -74695,12 +74705,12 @@
     "mode": "static",
     "duration_ms": 0,
     "sheet_size": [
-      40,
-      40
+      80,
+      80
     ],
     "source_request_size": [
-      40,
-      40
+      80,
+      80
     ],
     "source_scale": 1,
     "sources": [
@@ -74724,15 +74734,15 @@
       "output": "processed/1104-twin-blade-icon.png",
       "preview": "previews/1104-twin-blade-icon.gif",
       "frame_size": [
-        40,
-        40
+        80,
+        80
       ],
       "frames": 1,
       "columns": 1,
       "rows": 1,
       "sheet_size": [
-        40,
-        40
+        80,
+        80
       ],
       "status": "가공 완료",
       "source": "sources/1104-twin-blade-icon.png"
@@ -74749,8 +74759,8 @@
     "asset_type": "icon",
     "priority": "A",
     "frame_size": [
-      40,
-      40
+      128,
+      128
     ],
     "frames": 1,
     "columns": 1,
@@ -74758,46 +74768,46 @@
     "mode": "static",
     "duration_ms": 0,
     "sheet_size": [
-      40,
-      40
+      128,
+      128
     ],
     "source_request_size": [
-      40,
-      40
+      128,
+      128
     ],
     "source_scale": 1,
     "sources": [
       "frontend/src/SkillIcon.js · ICONS.turret",
       "frontend/src/assets/pixel/skills/turret.png"
     ],
-    "reason": "스킬·주문 아이콘 전체 다시 그리기(2026-12-11, 사용자 요청): 기존 turret.png는 큰 원본을 줄여 격자를 복원하는 과정에서 형태가 찌그러졌습니다. 처음부터 40×40 픽셀 격자로 다시 생성하고, 기존 아이콘은 아이디어와 색감의 예시로만 씁니다. 40px 표시에서 skillIconOutline.js가 색칠된 부분을 34×34에 맞추고 1px 외곽선과 2px 여백을 두므로, 같은 배치로 그려 배율 변환 없이 1:1로 보이게 합니다.",
+    "reason": "128×128 상향 및 실제 검 포탑 형태 반영(2026-12-12, 사용자 요청): 바위에 꽂힌 검 대신 실제 sword-turret.png를 간단화한 아이콘으로 재제작합니다.",
     "frames_description": [
-      "스킬 '검 포탑' 아이콘 1장. 돌 받침대 위에 똑바로 꽂혀 선 검 한 자루와, 검 양옆의 짧은 회전 궤적. 검을 휘두르는 포탑을 세운다는 뜻. 색감: 민트색 궤적, 슬레이트 회색 돌 받침, 은색 칼날, 황동 가드."
+      "스킬 '검 포탑' 아이콘 1장(128×128). 첨부 1의 실제 검 포탑(팔각 회색 금속·금빛 테두리 받침대 + 중앙 축에 달려 비스듬히 뻗은 직선 검)의 모습과 비율을 그대로 따르되, 아이콘으로 한눈에 읽히도록 자잘한 장식을 덜어내고 굵고 선명한 실루엣으로 간단화해 그립니다. 바위·돌덩이나 추가 화살표는 그리지 않습니다. 색감: 첨부 1의 색감 그대로(회색 금속·금빛 테두리·민트 포인트·은백색 직선 검) 깨끗한 단색 면으로 칠합니다."
     ],
     "attachments": [
       {
-        "path": "attachments/orig-skill-turret-8x.png",
-        "label": "예시 그림 (기존 아이콘)",
-        "description": "지금 게임의 스킬 '검 포탑' 아이콘(turret.png, 43×43px)을 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 원본은 큰 그림을 줄이는 변환 과정에서 형태가 찌그러지고 뭉개졌습니다. 무엇을 그린 아이콘인지(아이디어)와 색감만 참고하고, 모양·윤곽선·비율·구도·자세·잡점은 따라 그리지 않습니다."
+        "path": "attachments/ref-sword-turret-8x.png",
+        "label": "실제 인게임 검 포탑",
+        "description": "현재 게임에 쓰이는 검 포탑 스프라이트를 8배로 키운 참고 이미지입니다. 이 검 포탑의 팔각 금속·금빛 테두리 받침대와 비스듬히 뻗은 직선 검 형태를 유지하되, 아이콘에 맞게 자잘한 장식을 덜어내 간단화합니다."
       }
     ],
     "prompt": "prompts/1105-turret-icon.txt",
-    "status": "적용·검증 완료",
+    "status": "보류 · 우상단 검 끝 캔버스 가장자리 접촉 및 픽셀 밀도 과다(6/10)",
     "processing": {
       "output": "processed/1105-turret-icon.png",
       "preview": "previews/1105-turret-icon.gif",
       "frame_size": [
-        40,
-        40
+        128,
+        128
       ],
       "frames": 1,
       "columns": 1,
       "rows": 1,
       "sheet_size": [
-        40,
-        40
+        128,
+        128
       ],
-      "status": "가공 완료",
+      "status": "대기",
       "source": "sources/1105-turret-icon.png"
     },
     "game": {
@@ -74812,8 +74822,8 @@
     "asset_type": "icon",
     "priority": "A",
     "frame_size": [
-      40,
-      40
+      128,
+      128
     ],
     "frames": 1,
     "columns": 1,
@@ -74821,46 +74831,51 @@
     "mode": "static",
     "duration_ms": 0,
     "sheet_size": [
-      40,
-      40
+      128,
+      128
     ],
     "source_request_size": [
-      40,
-      40
+      128,
+      128
     ],
     "source_scale": 1,
     "sources": [
       "frontend/src/SkillIcon.js · ICONS.boomerang",
       "frontend/src/assets/pixel/skills/boomerang.png"
     ],
-    "reason": "스킬·주문 아이콘 전체 다시 그리기(2026-12-11, 사용자 요청): 기존 boomerang.png는 큰 원본을 줄여 격자를 복원하는 과정에서 형태가 찌그러졌습니다. 처음부터 40×40 픽셀 격자로 다시 생성하고, 기존 아이콘은 아이디어와 색감의 예시로만 씁니다. 40px 표시에서 skillIconOutline.js가 색칠된 부분을 34×34에 맞추고 1px 외곽선과 2px 여백을 두므로, 같은 배치로 그려 배율 변환 없이 1:1로 보이게 합니다.",
+    "reason": "128×128 상향 및 실제 스킬 형태 반영(2026-12-12, 사용자 요청): 뿔/집게 모양과 화살표를 없애고 실제 직선 검이 회전하며 날아가는 모습으로 재제작합니다.",
     "frames_description": [
-      "스킬 '부메랑' 아이콘 1장. 초승달처럼 휘어진 투척용 칼날 하나와, 그 아래에서 되돌아오는 굵은 휘어진 화살표. 던진 검이 돌아온다는 뜻. 색감: 파랑 손잡이·화살표, 은백색 날, 금빛 포인트."
+      "스킬 '부메랑' 아이콘 1장(128×128). 용사의 은백색 직선 검 한 자루가 공중에서 빠르게 회전하며 칼날 주위로 둥근 원형 회전 궤적(초승달 잔상 두 줄)을 만들고, 그 뒤쪽으로 곧게 뻗는 일직선 비행 잔상 선이 이어지는 모습. 화살표나 초승달 집게·낫·쌍날 무기는 절대 그리지 않습니다. 색감: 은백색 직선 검과 금빛 가드, 회전·직선 비행 궤적은 밝은 하늘색과 순백 하이라이트로 칠합니다."
     ],
     "attachments": [
       {
-        "path": "attachments/orig-skill-boomerang-8x.png",
-        "label": "예시 그림 (기존 아이콘)",
-        "description": "지금 게임의 스킬 '부메랑' 아이콘(boomerang.png, 40×40px)을 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 원본은 큰 그림을 줄이는 변환 과정에서 형태가 찌그러지고 뭉개졌습니다. 무엇을 그린 아이콘인지(아이디어)와 색감만 참고하고, 모양·윤곽선·비율·구도·자세·잡점은 따라 그리지 않습니다."
+        "path": "attachments/ref-knight-swordsaint-8x.png",
+        "label": "사용하는 용사 (기본 플레이어 기사)",
+        "description": "이 스킬을 사용하는 기본 플레이어 용사(기사) 스프라이트를 8배로 키운 참고 이미지입니다. 용사의 화풍·선 굵기·명암 느낌에 맞춰 픽셀 격자로 새로 그립니다."
+      },
+      {
+        "path": "attachments/swordsaint-sword-8x.png",
+        "label": "용사의 직선 검",
+        "description": "용사가 실제로 휘두르는 은백색 직선 검 스프라이트를 8배로 키운 참고 이미지입니다. 휘어진 낫이나 일본도가 아니라 이 직선 검의 비율과 모양을 따릅니다."
       }
     ],
     "prompt": "prompts/1106-boomerang-icon.txt",
-    "status": "적용·검증 완료",
+    "status": "보류 · 좌측 궤적 캔버스 가장자리 잘림 및 잡점(6/10)",
     "processing": {
       "output": "processed/1106-boomerang-icon.png",
       "preview": "previews/1106-boomerang-icon.gif",
       "frame_size": [
-        40,
-        40
+        128,
+        128
       ],
       "frames": 1,
       "columns": 1,
       "rows": 1,
       "sheet_size": [
-        40,
-        40
+        128,
+        128
       ],
-      "status": "가공 완료",
+      "status": "대기",
       "source": "sources/1106-boomerang-icon.png"
     },
     "game": {
@@ -74875,8 +74890,8 @@
     "asset_type": "icon",
     "priority": "A",
     "frame_size": [
-      40,
-      40
+      128,
+      128
     ],
     "frames": 1,
     "columns": 1,
@@ -74884,27 +74899,32 @@
     "mode": "static",
     "duration_ms": 0,
     "sheet_size": [
-      40,
-      40
+      128,
+      128
     ],
     "source_request_size": [
-      40,
-      40
+      128,
+      128
     ],
     "source_scale": 1,
     "sources": [
       "frontend/src/SkillIcon.js · ICONS.slam",
       "frontend/src/assets/pixel/skills/slam.png"
     ],
-    "reason": "스킬·주문 아이콘 전체 다시 그리기(2026-12-11, 사용자 요청): 기존 slam.png는 큰 원본을 줄여 격자를 복원하는 과정에서 형태가 찌그러졌습니다. 처음부터 40×40 픽셀 격자로 다시 생성하고, 기존 아이콘은 아이디어와 색감의 예시로만 씁니다. 40px 표시에서 skillIconOutline.js가 색칠된 부분을 34×34에 맞추고 1px 외곽선과 2px 여백을 두므로, 같은 배치로 그려 배율 변환 없이 1:1로 보이게 합니다.",
+    "reason": "128×128 상향 및 실제 이펙트 색감 반영(2026-12-12, 사용자 요청): 땅에 꽂힌 검 구도는 살리고 화염 폭발 대신 강철·빙청색 충격파와 돌 균열로 재제작합니다.",
     "frames_description": [
-      "스킬 '내려찍기' 아이콘 1장. 칼끝이 아래로 꽂히는 검 한 자루와, 꽂힌 땅에서 터지는 별 모양 충격과 양옆으로 갈라지는 땅 균열. 색감: 주황·호박색 충격, 갈색 균열, 은색 칼날, 금빛 가드."
+      "스킬 '내려찍기' 아이콘 1장(128×128). 용사의 직선 검 한 자루가 칼끝을 아래로 향한 채 바닥에 강하게 수직으로 꽂혀 있고, 꽂힌 지점에서 좌우로 갈라지는 어두운 땅 균열과 사방으로 퍼져 튀어 오르는 날카로운 충격파·파편 조각. 불꽃이나 용암 같은 화염 폭발은 그리지 않습니다. 색감: 은백색 직선 검과 금빛 가드, 충격파와 파편은 차가운 강철빛 파랑·밝은 빙청색·순백 하이라이트, 바닥 균열은 어두운 돌회색으로 칠합니다."
     ],
     "attachments": [
       {
-        "path": "attachments/orig-skill-slam-8x.png",
-        "label": "예시 그림 (기존 아이콘)",
-        "description": "지금 게임의 스킬 '내려찍기' 아이콘(slam.png, 45×45px)을 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 원본은 큰 그림을 줄이는 변환 과정에서 형태가 찌그러지고 뭉개졌습니다. 무엇을 그린 아이콘인지(아이디어)와 색감만 참고하고, 모양·윤곽선·비율·구도·자세·잡점은 따라 그리지 않습니다."
+        "path": "attachments/ref-knight-swordsaint-8x.png",
+        "label": "사용하는 용사 (기본 플레이어 기사)",
+        "description": "이 스킬을 사용하는 기본 플레이어 용사(기사) 스프라이트를 8배로 키운 참고 이미지입니다. 용사의 화풍·선 굵기·명암 느낌에 맞춰 픽셀 격자로 새로 그립니다."
+      },
+      {
+        "path": "attachments/swordsaint-sword-8x.png",
+        "label": "용사의 직선 검",
+        "description": "용사가 실제로 휘두르는 은백색 직선 검 스프라이트를 8배로 키운 참고 이미지입니다. 휘어진 낫이나 일본도가 아니라 이 직선 검의 비율과 모양을 따릅니다."
       }
     ],
     "prompt": "prompts/1107-slam-icon.txt",
@@ -74913,15 +74933,15 @@
       "output": "processed/1107-slam-icon.png",
       "preview": "previews/1107-slam-icon.gif",
       "frame_size": [
-        40,
-        40
+        128,
+        128
       ],
       "frames": 1,
       "columns": 1,
       "rows": 1,
       "sheet_size": [
-        40,
-        40
+        128,
+        128
       ],
       "status": "가공 완료",
       "source": "sources/1107-slam-icon.png"
@@ -74938,8 +74958,8 @@
     "asset_type": "icon",
     "priority": "A",
     "frame_size": [
-      40,
-      40
+      128,
+      128
     ],
     "frames": 1,
     "columns": 1,
@@ -74947,12 +74967,12 @@
     "mode": "static",
     "duration_ms": 0,
     "sheet_size": [
-      40,
-      40
+      128,
+      128
     ],
     "source_request_size": [
-      40,
-      40
+      128,
+      128
     ],
     "source_scale": 1,
     "sources": [
@@ -74971,20 +74991,20 @@
       }
     ],
     "prompt": "prompts/1108-cross-scar-icon.txt",
-    "status": "적용·검증 완료",
+    "status": "가공 완료",
     "processing": {
       "output": "processed/1108-cross-scar-icon.png",
       "preview": "previews/1108-cross-scar-icon.gif",
       "frame_size": [
-        40,
-        40
+        128,
+        128
       ],
       "frames": 1,
       "columns": 1,
       "rows": 1,
       "sheet_size": [
-        40,
-        40
+        128,
+        128
       ],
       "status": "가공 완료",
       "source": "sources/1108-cross-scar-icon.png"
@@ -75001,8 +75021,8 @@
     "asset_type": "icon",
     "priority": "A",
     "frame_size": [
-      40,
-      40
+      80,
+      80
     ],
     "frames": 1,
     "columns": 1,
@@ -75010,12 +75030,12 @@
     "mode": "static",
     "duration_ms": 0,
     "sheet_size": [
-      40,
-      40
+      80,
+      80
     ],
     "source_request_size": [
-      40,
-      40
+      80,
+      80
     ],
     "source_scale": 1,
     "sources": [
@@ -75034,20 +75054,20 @@
       }
     ],
     "prompt": "prompts/1109-needle-rain-icon.txt",
-    "status": "적용·검증 완료",
+    "status": "가공 완료",
     "processing": {
       "output": "processed/1109-needle-rain-icon.png",
       "preview": "previews/1109-needle-rain-icon.gif",
       "frame_size": [
-        40,
-        40
+        80,
+        80
       ],
       "frames": 1,
       "columns": 1,
       "rows": 1,
       "sheet_size": [
-        40,
-        40
+        80,
+        80
       ],
       "status": "가공 완료",
       "source": "sources/1109-needle-rain-icon.png"
@@ -75064,8 +75084,8 @@
     "asset_type": "icon",
     "priority": "A",
     "frame_size": [
-      40,
-      40
+      128,
+      128
     ],
     "frames": 1,
     "columns": 1,
@@ -75073,46 +75093,46 @@
     "mode": "static",
     "duration_ms": 0,
     "sheet_size": [
-      40,
-      40
+      128,
+      128
     ],
     "source_request_size": [
-      40,
-      40
+      128,
+      128
     ],
     "source_scale": 1,
     "sources": [
       "frontend/src/SkillIcon.js · ICONS.iaido",
       "frontend/src/assets/pixel/skills/iaido.png"
     ],
-    "reason": "스킬·주문 아이콘 전체 다시 그리기(2026-12-11, 사용자 요청): 기존 iaido.png는 큰 원본을 줄여 격자를 복원하는 과정에서 형태가 찌그러졌습니다. 처음부터 40×40 픽셀 격자로 다시 생성하고, 기존 아이콘은 아이디어와 색감의 예시로만 씁니다. 40px 표시에서 skillIconOutline.js가 색칠된 부분을 34×34에 맞추고 1px 외곽선과 2px 여백을 두므로, 같은 배치로 그려 배율 변환 없이 1:1로 보이게 합니다.",
+    "reason": "128×128 상향 및 실제 발도 일섬 연출 반영(2026-12-12, 사용자 요청): 일본도·칼집·붉은빛 대신 단순하고 강렬한 백청·민트 일직선 일섬과 4각 별 섬광으로 재제작합니다.",
     "frames_description": [
-      "스킬 '발도' 아이콘 1장. 수평으로 놓인 칼집에서 반쯤 뽑혀 나오는 곧은 칼. 뽑히는 틈에서 붉은 빛이 번쩍임. 색감: 진홍 칼집, 금빛 손잡이 장식, 은색 칼날."
+      "스킬 '발도' 아이콘 1장(128×128). 화면을 대각선으로 한 번에 길게 가르는 굵고 날카로운 일직선 검광 한 줄과, 그 한가운데서 번쩍이는 커다란 4각 별 섬광 하나. 아주 단순하고 강렬한 일섬 실루엣. 칼집·일본도·붉은색·복잡한 배경은 그리지 않습니다. 색감: 순백 코어와 밝은 민트·하늘색 테두리 광채로 깨끗하게 칠합니다."
     ],
     "attachments": [
       {
-        "path": "attachments/orig-skill-iaido-8x.png",
-        "label": "예시 그림 (기존 아이콘)",
-        "description": "지금 게임의 스킬 '발도' 아이콘(iaido.png, 46×46px)을 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 원본은 큰 그림을 줄이는 변환 과정에서 형태가 찌그러지고 뭉개졌습니다. 무엇을 그린 아이콘인지(아이디어)와 색감만 참고하고, 모양·윤곽선·비율·구도·자세·잡점은 따라 그리지 않습니다."
+        "path": "attachments/ref-knight-swordsaint-8x.png",
+        "label": "사용하는 용사 (기본 플레이어 기사)",
+        "description": "이 스킬을 사용하는 기본 플레이어 용사(기사) 스프라이트를 8배로 키운 참고 이미지입니다. 용사의 화풍·선 굵기·명암 느낌에 맞춰 픽셀 격자로 새로 그립니다."
       }
     ],
     "prompt": "prompts/1110-iaido-icon.txt",
-    "status": "적용·검증 완료",
+    "status": "보류 · 검·칼집 없이 별빛 섬광만 있어 발도 식별 불가(4/10)",
     "processing": {
       "output": "processed/1110-iaido-icon.png",
       "preview": "previews/1110-iaido-icon.gif",
       "frame_size": [
-        40,
-        40
+        128,
+        128
       ],
       "frames": 1,
       "columns": 1,
       "rows": 1,
       "sheet_size": [
-        40,
-        40
+        128,
+        128
       ],
-      "status": "가공 완료",
+      "status": "대기",
       "source": "sources/1110-iaido-icon.png"
     },
     "game": {
@@ -75127,8 +75147,8 @@
     "asset_type": "icon",
     "priority": "A",
     "frame_size": [
-      40,
-      40
+      128,
+      128
     ],
     "frames": 1,
     "columns": 1,
@@ -75136,12 +75156,12 @@
     "mode": "static",
     "duration_ms": 0,
     "sheet_size": [
-      40,
-      40
+      128,
+      128
     ],
     "source_request_size": [
-      40,
-      40
+      128,
+      128
     ],
     "source_scale": 1,
     "sources": [
@@ -75160,20 +75180,20 @@
       }
     ],
     "prompt": "prompts/1111-saw-throw-icon.txt",
-    "status": "적용·검증 완료",
+    "status": "가공 완료",
     "processing": {
       "output": "processed/1111-saw-throw-icon.png",
       "preview": "previews/1111-saw-throw-icon.gif",
       "frame_size": [
-        40,
-        40
+        128,
+        128
       ],
       "frames": 1,
       "columns": 1,
       "rows": 1,
       "sheet_size": [
-        40,
-        40
+        128,
+        128
       ],
       "status": "가공 완료",
       "source": "sources/1111-saw-throw-icon.png"
@@ -75190,8 +75210,8 @@
     "asset_type": "icon",
     "priority": "A",
     "frame_size": [
-      40,
-      40
+      128,
+      128
     ],
     "frames": 1,
     "columns": 1,
@@ -75199,27 +75219,32 @@
     "mode": "static",
     "duration_ms": 0,
     "sheet_size": [
-      40,
-      40
+      128,
+      128
     ],
     "source_request_size": [
-      40,
-      40
+      128,
+      128
     ],
     "source_scale": 1,
     "sources": [
       "frontend/src/SkillIcon.js · ICONS.parryStance",
       "frontend/src/assets/pixel/skills/parry-stance.png"
     ],
-    "reason": "스킬·주문 아이콘 전체 다시 그리기(2026-12-11, 사용자 요청): 기존 parry-stance.png는 큰 원본을 줄여 격자를 복원하는 과정에서 형태가 찌그러졌습니다. 처음부터 40×40 픽셀 격자로 다시 생성하고, 기존 아이콘은 아이디어와 색감의 예시로만 씁니다. 40px 표시에서 skillIconOutline.js가 색칠된 부분을 34×34에 맞추고 1px 외곽선과 2px 여백을 두므로, 같은 배치로 그려 배율 변환 없이 1:1로 보이게 합니다.",
+    "reason": "128×128 상향 및 화살표 제거 재제작(2026-12-12, 사용자 요청): 화살표를 빼고 세로 검과 중앙 금빛 충격 섬광으로 막고 받아치는 느낌을 강조합니다.",
     "frames_description": [
-      "스킬 '받아치기' 아이콘 1장. 세로로 곧게 세운 검 한 자루와, 칼날 옆에서 튀는 불꽃 섬광, 되받아치는 짧은 휘어진 화살표. 색감: 은백색 칼날, 금빛 가드, 노랑 불꽃."
+      "스킬 '받아치기' 아이콘 1장(128×128). 세로로 곧게 세워 적의 공격을 막아내는 용사의 직선 검 한 자루와, 칼날 한가운데에서 강하게 부딪혀 사방으로 터지는 굵은 금빛 충격 섬광과 날카로운 불꽃 파편. 화살표는 절대 그리지 않습니다. 색감: 은백색 직선 검과 눈부신 황금색·순백 충격 섬광으로 칠합니다."
     ],
     "attachments": [
       {
-        "path": "attachments/orig-skill-parry-stance-8x.png",
-        "label": "예시 그림 (기존 아이콘)",
-        "description": "지금 게임의 스킬 '받아치기' 아이콘(parry-stance.png, 42×42px)을 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 원본은 큰 그림을 줄이는 변환 과정에서 형태가 찌그러지고 뭉개졌습니다. 무엇을 그린 아이콘인지(아이디어)와 색감만 참고하고, 모양·윤곽선·비율·구도·자세·잡점은 따라 그리지 않습니다."
+        "path": "attachments/ref-knight-swordsaint-8x.png",
+        "label": "사용하는 용사 (기본 플레이어 기사)",
+        "description": "이 스킬을 사용하는 기본 플레이어 용사(기사) 스프라이트를 8배로 키운 참고 이미지입니다. 용사의 화풍·선 굵기·명암 느낌에 맞춰 픽셀 격자로 새로 그립니다."
+      },
+      {
+        "path": "attachments/swordsaint-sword-8x.png",
+        "label": "용사의 직선 검",
+        "description": "용사가 실제로 휘두르는 은백색 직선 검 스프라이트를 8배로 키운 참고 이미지입니다. 휘어진 낫이나 일본도가 아니라 이 직선 검의 비율과 모양을 따릅니다."
       }
     ],
     "prompt": "prompts/1112-parry-stance-icon.txt",
@@ -75228,15 +75253,15 @@
       "output": "processed/1112-parry-stance-icon.png",
       "preview": "previews/1112-parry-stance-icon.gif",
       "frame_size": [
-        40,
-        40
+        128,
+        128
       ],
       "frames": 1,
       "columns": 1,
       "rows": 1,
       "sheet_size": [
-        40,
-        40
+        128,
+        128
       ],
       "status": "가공 완료",
       "source": "sources/1112-parry-stance-icon.png"
@@ -75253,8 +75278,8 @@
     "asset_type": "icon",
     "priority": "A",
     "frame_size": [
-      40,
-      40
+      128,
+      128
     ],
     "frames": 1,
     "columns": 1,
@@ -75262,46 +75287,46 @@
     "mode": "static",
     "duration_ms": 0,
     "sheet_size": [
-      40,
-      40
+      128,
+      128
     ],
     "source_request_size": [
-      40,
-      40
+      128,
+      128
     ],
     "source_scale": 1,
     "sources": [
       "frontend/src/SkillIcon.js · ICONS.swordWall",
       "frontend/src/assets/pixel/skills/sword-wall.png"
     ],
-    "reason": "스킬·주문 아이콘 전체 다시 그리기(2026-12-11, 사용자 요청): 기존 sword-wall.png는 큰 원본을 줄여 격자를 복원하는 과정에서 형태가 찌그러졌습니다. 처음부터 40×40 픽셀 격자로 다시 생성하고, 기존 아이콘은 아이디어와 색감의 예시로만 씁니다. 40px 표시에서 skillIconOutline.js가 색칠된 부분을 34×34에 맞추고 1px 외곽선과 2px 여백을 두므로, 같은 배치로 그려 배율 변환 없이 1:1로 보이게 합니다.",
+    "reason": "128×128 상향 및 실제 검벽 이펙트 반영(2026-12-12, 사용자 요청): 꽂힌 검 3자루 대신 실제 화면의 푸른 검기·바람 장벽 띠로 재제작합니다.",
     "frames_description": [
-      "스킬 '검벽' 아이콘 1장. 칼끝을 아래로 하고 나란히 세로로 꽂혀 벽처럼 선 검 세 자루. 색감: 은회색 칼날, 금빛 손잡이·가드."
+      "스킬 '검벽' 아이콘 1장(128×128). 앞을 가로막고 세로로 굵게 서 있는 반투명한 검기·바람 장벽 띠 하나. 장벽 가운데에 세로로 길게 빛나는 순백 검광 축이 있고, 장벽 표면을 따라 흐르는 날카로운 바람결 줄기와 위로 피어오르는 작은 기운 조각. 땅에 꽂힌 검 세 자루·울타리·방패는 절대 그리지 않습니다. 색감: 빙청색·밝은 하늘색·순백 코어(인게임 검벽 이펙트 색감)로 칠합니다."
     ],
     "attachments": [
       {
-        "path": "attachments/orig-skill-sword-wall-8x.png",
-        "label": "예시 그림 (기존 아이콘)",
-        "description": "지금 게임의 스킬 '검벽' 아이콘(sword-wall.png, 39×39px)을 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 원본은 큰 그림을 줄이는 변환 과정에서 형태가 찌그러지고 뭉개졌습니다. 무엇을 그린 아이콘인지(아이디어)와 색감만 참고하고, 모양·윤곽선·비율·구도·자세·잡점은 따라 그리지 않습니다."
+        "path": "attachments/ref-knight-swordsaint-8x.png",
+        "label": "사용하는 용사 (기본 플레이어 기사)",
+        "description": "이 스킬을 사용하는 기본 플레이어 용사(기사) 스프라이트를 8배로 키운 참고 이미지입니다. 용사의 화풍·선 굵기·명암 느낌에 맞춰 픽셀 격자로 새로 그립니다."
       }
     ],
     "prompt": "prompts/1113-sword-wall-icon.txt",
-    "status": "적용·검증 완료",
+    "status": "보류 · 검 형상 부재(얼음·바람 기둥) 및 좌측 편향 구도(5/10)",
     "processing": {
       "output": "processed/1113-sword-wall-icon.png",
       "preview": "previews/1113-sword-wall-icon.gif",
       "frame_size": [
-        40,
-        40
+        128,
+        128
       ],
       "frames": 1,
       "columns": 1,
       "rows": 1,
       "sheet_size": [
-        40,
-        40
+        128,
+        128
       ],
-      "status": "가공 완료",
+      "status": "대기",
       "source": "sources/1113-sword-wall-icon.png"
     },
     "game": {
@@ -75316,8 +75341,8 @@
     "asset_type": "icon",
     "priority": "A",
     "frame_size": [
-      40,
-      40
+      80,
+      80
     ],
     "frames": 1,
     "columns": 1,
@@ -75325,12 +75350,12 @@
     "mode": "static",
     "duration_ms": 0,
     "sheet_size": [
-      40,
-      40
+      80,
+      80
     ],
     "source_request_size": [
-      40,
-      40
+      80,
+      80
     ],
     "source_scale": 1,
     "sources": [
@@ -75349,20 +75374,20 @@
       }
     ],
     "prompt": "prompts/1114-blink-icon.txt",
-    "status": "적용·검증 완료",
+    "status": "가공 완료",
     "processing": {
       "output": "processed/1114-blink-icon.png",
       "preview": "previews/1114-blink-icon.gif",
       "frame_size": [
-        40,
-        40
+        80,
+        80
       ],
       "frames": 1,
       "columns": 1,
       "rows": 1,
       "sheet_size": [
-        40,
-        40
+        80,
+        80
       ],
       "status": "가공 완료",
       "source": "sources/1114-blink-icon.png"
@@ -75379,8 +75404,8 @@
     "asset_type": "icon",
     "priority": "A",
     "frame_size": [
-      40,
-      40
+      80,
+      80
     ],
     "frames": 1,
     "columns": 1,
@@ -75388,12 +75413,12 @@
     "mode": "static",
     "duration_ms": 0,
     "sheet_size": [
-      40,
-      40
+      80,
+      80
     ],
     "source_request_size": [
-      40,
-      40
+      80,
+      80
     ],
     "source_scale": 1,
     "sources": [
@@ -75412,20 +75437,20 @@
       }
     ],
     "prompt": "prompts/1115-ghost-icon.txt",
-    "status": "적용·검증 완료",
+    "status": "가공 완료",
     "processing": {
       "output": "processed/1115-ghost-icon.png",
       "preview": "previews/1115-ghost-icon.gif",
       "frame_size": [
-        40,
-        40
+        80,
+        80
       ],
       "frames": 1,
       "columns": 1,
       "rows": 1,
       "sheet_size": [
-        40,
-        40
+        80,
+        80
       ],
       "status": "가공 완료",
       "source": "sources/1115-ghost-icon.png"
@@ -75442,8 +75467,8 @@
     "asset_type": "icon",
     "priority": "A",
     "frame_size": [
-      40,
-      40
+      80,
+      80
     ],
     "frames": 1,
     "columns": 1,
@@ -75451,12 +75476,12 @@
     "mode": "static",
     "duration_ms": 0,
     "sheet_size": [
-      40,
-      40
+      80,
+      80
     ],
     "source_request_size": [
-      40,
-      40
+      80,
+      80
     ],
     "source_scale": 1,
     "sources": [
@@ -75475,20 +75500,20 @@
       }
     ],
     "prompt": "prompts/1116-heal-icon.txt",
-    "status": "적용·검증 완료",
+    "status": "가공 완료",
     "processing": {
       "output": "processed/1116-heal-icon.png",
       "preview": "previews/1116-heal-icon.gif",
       "frame_size": [
-        40,
-        40
+        80,
+        80
       ],
       "frames": 1,
       "columns": 1,
       "rows": 1,
       "sheet_size": [
-        40,
-        40
+        80,
+        80
       ],
       "status": "가공 완료",
       "source": "sources/1116-heal-icon.png"
@@ -75505,8 +75530,8 @@
     "asset_type": "icon",
     "priority": "A",
     "frame_size": [
-      40,
-      40
+      80,
+      80
     ],
     "frames": 1,
     "columns": 1,
@@ -75514,12 +75539,12 @@
     "mode": "static",
     "duration_ms": 0,
     "sheet_size": [
-      40,
-      40
+      80,
+      80
     ],
     "source_request_size": [
-      40,
-      40
+      80,
+      80
     ],
     "source_scale": 1,
     "sources": [
@@ -75538,7 +75563,24 @@
       }
     ],
     "prompt": "prompts/1117-ignite-icon.txt",
-    "status": "미제작"
+    "status": "가공 완료",
+    "processing": {
+      "output": "processed/1117-ignite-icon.png",
+      "preview": "previews/1117-ignite-icon.gif",
+      "frame_size": [
+        80,
+        80
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        80,
+        80
+      ],
+      "status": "가공 완료",
+      "source": "sources/1117-ignite-icon.png"
+    }
   },
   {
     "id": "1118-exhaust-icon",
@@ -75546,8 +75588,8 @@
     "asset_type": "icon",
     "priority": "A",
     "frame_size": [
-      40,
-      40
+      128,
+      128
     ],
     "frames": 1,
     "columns": 1,
@@ -75555,31 +75597,48 @@
     "mode": "static",
     "duration_ms": 0,
     "sheet_size": [
-      40,
-      40
+      128,
+      128
     ],
     "source_request_size": [
-      40,
-      40
+      128,
+      128
     ],
     "source_scale": 1,
     "sources": [
       "frontend/src/SkillIcon.js · ICONS.exhaust",
       "frontend/src/assets/pixel/skills/exhaust.png"
     ],
-    "reason": "스킬·주문 아이콘 전체 다시 그리기(2026-12-11, 사용자 요청): 기존 exhaust.png는 큰 원본을 줄여 격자를 복원하는 과정에서 형태가 찌그러졌습니다. 처음부터 40×40 픽셀 격자로 다시 생성하고, 기존 아이콘은 아이디어와 색감의 예시로만 씁니다. 40px 표시에서 skillIconOutline.js가 색칠된 부분을 34×34에 맞추고 1px 외곽선과 2px 여백을 두므로, 같은 배치로 그려 배율 변환 없이 1:1로 보이게 합니다.",
+    "reason": "128×128 상향 및 화살표 제거 재제작(2026-12-12, 사용자 요청): 아래 꺾쇠 화살표 대신 쇠사슬에 감긴 보라 장화로 둔화·약화를 표현합니다.",
     "frames_description": [
-      "주문 '탈진' 아이콘 1장. 무거운 장화 한 짝과 그 위로 아래를 향하는 겹쳐진 꺾쇠 화살표 두 개. 적이 느려지고 약해진다는 뜻. 색감: 라벤더·짙은 보라."
+      "주문 '탈진' 아이콘 1장(128×128). 무거운 쇠사슬(족쇄 고리)이 묵직하게 감겨 짓누르는 어두운 보라색 장화 한 짝과, 위에서 아래로 무겁게 내려앉는 보라빛 약화 기운 줄기. 화살표나 꺾쇠 기호는 절대 그리지 않습니다. 색감: 짙은 보라·연보라와 어두운 철회색 사슬로 칠합니다(하늘색 쓰지 않음)."
     ],
     "attachments": [
       {
-        "path": "attachments/orig-skill-exhaust-8x.png",
-        "label": "예시 그림 (기존 아이콘)",
-        "description": "지금 게임의 주문 '탈진' 아이콘(exhaust.png, 39×39px)을 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 원본은 큰 그림을 줄이는 변환 과정에서 형태가 찌그러지고 뭉개졌습니다. 무엇을 그린 아이콘인지(아이디어)와 색감만 참고하고, 모양·윤곽선·비율·구도·자세·잡점은 따라 그리지 않습니다."
+        "path": "attachments/ref-knight-swordsaint-8x.png",
+        "label": "사용하는 용사 (기본 플레이어 기사)",
+        "description": "이 스킬을 사용하는 기본 플레이어 용사(기사) 스프라이트를 8배로 키운 참고 이미지입니다. 용사의 화풍·선 굵기·명암 느낌에 맞춰 픽셀 격자로 새로 그립니다."
       }
     ],
     "prompt": "prompts/1118-exhaust-icon.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/1118-exhaust-icon.png",
+      "preview": "previews/1118-exhaust-icon.gif",
+      "frame_size": [
+        128,
+        128
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        128,
+        128
+      ],
+      "status": "가공 완료",
+      "source": "sources/1118-exhaust-icon.png"
+    }
   },
   {
     "id": "1119-blade-veil-icon",
@@ -75587,8 +75646,8 @@
     "asset_type": "icon",
     "priority": "A",
     "frame_size": [
-      40,
-      40
+      128,
+      128
     ],
     "frames": 1,
     "columns": 1,
@@ -75596,31 +75655,48 @@
     "mode": "static",
     "duration_ms": 0,
     "sheet_size": [
-      40,
-      40
+      128,
+      128
     ],
     "source_request_size": [
-      40,
-      40
+      128,
+      128
     ],
     "source_scale": 1,
     "sources": [
       "frontend/src/SkillIcon.js · ICONS.bladeVeil",
       "frontend/src/assets/pixel/skills/blade-veil.png"
     ],
-    "reason": "스킬·주문 아이콘 전체 다시 그리기(2026-12-11, 사용자 요청): 기존 blade-veil.png는 큰 원본을 줄여 격자를 복원하는 과정에서 형태가 찌그러졌습니다. 처음부터 40×40 픽셀 격자로 다시 생성하고, 기존 아이콘은 아이디어와 색감의 예시로만 씁니다. 40px 표시에서 skillIconOutline.js가 색칠된 부분을 34×34에 맞추고 1px 외곽선과 2px 여백을 두므로, 같은 배치로 그려 배율 변환 없이 1:1로 보이게 합니다.",
+    "reason": "128×128 상향 및 깔끔한 보호막 연출 반영(2026-12-12, 사용자 요청): 작은 검 8개 고리와 검기를 빼고 보호막 구체 + 안쪽 4각 별로 재제작합니다.",
     "frames_description": [
-      "주문 '검막' 아이콘 1장. 작은 검들이 둥글게 이어 붙은 고리와, 고리 안쪽을 도는 푸른 보호막 궤적, 한가운데의 빛나는 별. 몸을 감싸는 보호막이라는 뜻. 색감: 은색 검 고리, 하늘색 빛, 금빛 포인트."
+      "주문 '검막' 아이콘 1장(128×128). 각진 다면체(수정) 면으로 이루어진 푸른 원형 보호막 구체 하나와, 보호막 안쪽 한가운데서 선명하게 빛나는 순백 4각 별 하나. 검이나 검기 궤적·화살표는 그리지 않습니다. 색감: 짙은 파랑·밝은 빙청색 보호막 면과 순백 테두리 하이라이트, 순백 중앙 4각 별로 칠합니다."
     ],
     "attachments": [
       {
-        "path": "attachments/orig-skill-blade-veil-8x.png",
-        "label": "예시 그림 (기존 아이콘)",
-        "description": "지금 게임의 주문 '검막' 아이콘(blade-veil.png, 38×38px)을 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 원본은 큰 그림을 줄이는 변환 과정에서 형태가 찌그러지고 뭉개졌습니다. 무엇을 그린 아이콘인지(아이디어)와 색감만 참고하고, 모양·윤곽선·비율·구도·자세·잡점은 따라 그리지 않습니다."
+        "path": "attachments/ref-knight-swordsaint-8x.png",
+        "label": "사용하는 용사 (기본 플레이어 기사)",
+        "description": "이 스킬을 사용하는 기본 플레이어 용사(기사) 스프라이트를 8배로 키운 참고 이미지입니다. 용사의 화풍·선 굵기·명암 느낌에 맞춰 픽셀 격자로 새로 그립니다."
       }
     ],
     "prompt": "prompts/1119-blade-veil-icon.txt",
-    "status": "미제작"
+    "status": "보류 · 칼날 대신 보석 구체·별빛만 있어 검막 식별 불가(4/10)",
+    "processing": {
+      "output": "processed/1119-blade-veil-icon.png",
+      "preview": "previews/1119-blade-veil-icon.gif",
+      "frame_size": [
+        128,
+        128
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        128,
+        128
+      ],
+      "status": "대기",
+      "source": "sources/1119-blade-veil-icon.png"
+    }
   },
   {
     "id": "1120-decoy-icon",
@@ -75628,8 +75704,8 @@
     "asset_type": "icon",
     "priority": "A",
     "frame_size": [
-      40,
-      40
+      128,
+      128
     ],
     "frames": 1,
     "columns": 1,
@@ -75637,31 +75713,48 @@
     "mode": "static",
     "duration_ms": 0,
     "sheet_size": [
-      40,
-      40
+      128,
+      128
     ],
     "source_request_size": [
-      40,
-      40
+      128,
+      128
     ],
     "source_scale": 1,
     "sources": [
       "frontend/src/SkillIcon.js · ICONS.decoy",
       "frontend/src/assets/pixel/skills/decoy.png"
     ],
-    "reason": "스킬·주문 아이콘 전체 다시 그리기(2026-12-11, 사용자 요청): 기존 decoy.png는 큰 원본을 줄여 격자를 복원하는 과정에서 형태가 찌그러졌습니다. 처음부터 40×40 픽셀 격자로 다시 생성하고, 기존 아이콘은 아이디어와 색감의 예시로만 씁니다. 40px 표시에서 skillIconOutline.js가 색칠된 부분을 34×34에 맞추고 1px 외곽선과 2px 여백을 두므로, 같은 배치로 그려 배율 변환 없이 1:1로 보이게 합니다.",
+    "reason": "128×128 상향 및 인게임 인형 스프라이트(1220)와 디자인 통일(2026-12-12, 사용자 요청): 하늘색 없이 투구 쓴 훈련용 인형으로 인게임과 아이콘을 함께 재제작합니다.",
     "frames_description": [
-      "주문 '인형 소환' 아이콘 1장. 투구를 쓴 허수아비 인형. 가슴에 과녁 표식, 짚단 몸과 팔, 아래의 나무 기둥. 적이 대신 공격하는 미끼라는 뜻. 색감: 짚 노랑·금색 몸, 회색 투구, 빨간 과녁, 갈색 기둥."
+      "주문 '인형 소환' 아이콘 1장(128×128). 용사(기사)를 흉내 내 만든 훈련용 봉제·허수아비 인형 정면 모습. 약간 헐렁한 회색 철 투구, 따뜻한 베이지·황토색 천과 짚단 몸통, 양옆으로 벌린 짧은 팔, 가슴 한가운데의 선명한 붉은 과녁(또는 붉은 십자 표식), 아래를 받치는 짧은 나무 기둥. 하늘색·푸른 빛·별 반짝임은 절대 넣지 않습니다. 색감: 회색 철 투구, 따뜻한 베이지·황토·갈색 천과 나무, 선명한 붉은 가슴 표식. 하늘색 계열은 전혀 쓰지 않습니다."
     ],
     "attachments": [
       {
-        "path": "attachments/orig-skill-decoy-8x.png",
-        "label": "예시 그림 (기존 아이콘)",
-        "description": "지금 게임의 주문 '인형 소환' 아이콘(decoy.png, 44×44px)을 색 줄임이나 수정 없이 8배로만 키운 그림입니다. 이 원본은 큰 그림을 줄이는 변환 과정에서 형태가 찌그러지고 뭉개졌습니다. 무엇을 그린 아이콘인지(아이디어)와 색감만 참고하고, 모양·윤곽선·비율·구도·자세·잡점은 따라 그리지 않습니다."
+        "path": "attachments/ref-knight-swordsaint-8x.png",
+        "label": "사용하는 용사 (기본 플레이어 기사)",
+        "description": "이 스킬을 사용하는 기본 플레이어 용사(기사) 스프라이트를 8배로 키운 참고 이미지입니다. 용사의 화풍·선 굵기·명암 느낌에 맞춰 픽셀 격자로 새로 그립니다."
       }
     ],
     "prompt": "prompts/1120-decoy-icon.txt",
-    "status": "미제작"
+    "status": "적용·검증 완료",
+    "processing": {
+      "output": "processed/1120-decoy-icon.png",
+      "preview": "previews/1120-decoy-icon.gif",
+      "frame_size": [
+        128,
+        128
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        128,
+        128
+      ],
+      "status": "가공 완료",
+      "source": "sources/1120-decoy-icon.png"
+    }
   },
   {
     "id": "1121-blood-fuel-icon",
@@ -75669,8 +75762,8 @@
     "asset_type": "icon",
     "priority": "A",
     "frame_size": [
-      40,
-      40
+      80,
+      80
     ],
     "frames": 1,
     "columns": 1,
@@ -75678,12 +75771,12 @@
     "mode": "static",
     "duration_ms": 0,
     "sheet_size": [
-      40,
-      40
+      80,
+      80
     ],
     "source_request_size": [
-      40,
-      40
+      80,
+      80
     ],
     "source_scale": 1,
     "sources": [
@@ -75702,7 +75795,24 @@
       }
     ],
     "prompt": "prompts/1121-blood-fuel-icon.txt",
-    "status": "미제작"
+    "status": "가공 완료",
+    "processing": {
+      "output": "processed/1121-blood-fuel-icon.png",
+      "preview": "previews/1121-blood-fuel-icon.gif",
+      "frame_size": [
+        80,
+        80
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        80,
+        80
+      ],
+      "status": "가공 완료",
+      "source": "sources/1121-blood-fuel-icon.png"
+    }
   },
   {
     "id": "1019-skeleton-bone-ring-redraw2",
@@ -78489,10 +78599,35 @@
     ],
     "redraw_of": "901-vanguard-walk",
     "reason": "위협도 3 보스가 돌격수를 참고로 그려져 돌격수와 너무 닮음. 참고 없이 새 디자인으로 재요청.",
-    "frames_description": "1. 왼발이 앞으로 나가며 기병창 끝이 살짝 앞으로 기욺. 군기가 오른쪽으로 날림.\n2. 양발이 모아지며 몸이 1px 올라가는 통과 자세.\n3. 오른발이 앞으로 나가며 팔 대포를 든 오른팔이 살짝 뒤로 흔들림.\n4. 오른발이 체중을 받아 몸이 1px 낮아지고 견갑과 깃털 장식이 흔들림.\n5. 양발이 모아지며 몸이 1px 올라가는 통과 자세. 군기가 왼쪽으로 날림.\n6. 왼발을 내디딜 준비를 하며 1번으로 이어짐.",
+    "frames_description": [
+      "1. 왼발이 앞으로 나가며 기병창 끝이 살짝 앞으로 기욺. 군기가 오른쪽으로 날림.",
+      "2. 양발이 모아지며 몸이 1px 올라가는 통과 자세.",
+      "3. 오른발이 앞으로 나가며 팔 대포를 든 오른팔이 살짝 뒤로 흔들림.",
+      "4. 오른발이 체중을 받아 몸이 1px 낮아지고 견갑과 깃털 장식이 흔들림.",
+      "5. 양발이 모아지며 몸이 1px 올라가는 통과 자세. 군기가 왼쪽으로 날림.",
+      "6. 왼발을 내디딜 준비를 하며 1번으로 이어짐."
+    ],
+    "attach_reference": false,
     "attachments": [],
     "prompt": "prompts/1058-vanguard-walk-redraw.txt",
-    "status": "미제작"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1058-vanguard-walk-redraw.png",
+      "preview": "previews/1058-vanguard-walk-redraw.gif",
+      "frame_size": [
+        56,
+        72
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        336,
+        72
+      ],
+      "status": "가공 완료",
+      "source": "sources/1058-vanguard-walk-redraw.png"
+    }
   },
   {
     "id": "1059-vanguard-charge-redraw",
@@ -78524,10 +78659,35 @@
     ],
     "redraw_of": "902-vanguard-charge",
     "reason": "위협도 3 보스가 돌격수를 참고로 그려져 돌격수와 너무 닮음. 참고 없이 새 디자인으로 재요청.",
-    "frames_description": "1. 기병창을 겨드랑이에 끼워 앞으로 낮게 겨눔. 눈구멍 안광이 밝아짐.\n2. 뒷발로 땅을 차며 몸을 낮춤. 발밑에 작은 흙먼지 2~3px.\n3. 창끝이 붉게 달아오름(예고 최고조).\n4. 창을 앞세워 튀어 나가는 돌진 자세. 몸이 앞으로 기울고 깃털과 군기가 뒤로 길게 날림.\n5. 돌진 유지. 다리가 길게 뻗음.\n6. 돌진을 멈추며 창을 세워 드는 회복 자세.",
+    "frames_description": [
+      "1. 기병창을 겨드랑이에 끼워 앞으로 낮게 겨눔. 눈구멍 안광이 밝아짐.",
+      "2. 뒷발로 땅을 차며 몸을 낮춤. 발밑에 작은 흙먼지 2~3px.",
+      "3. 창끝이 붉게 달아오름(예고 최고조).",
+      "4. 창을 앞세워 튀어 나가는 돌진 자세. 몸이 앞으로 기울고 깃털과 군기가 뒤로 길게 날림.",
+      "5. 돌진 유지. 다리가 길게 뻗음.",
+      "6. 돌진을 멈추며 창을 세워 드는 회복 자세."
+    ],
+    "attach_reference": false,
     "attachments": [],
     "prompt": "prompts/1059-vanguard-charge-redraw.txt",
-    "status": "미제작"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1059-vanguard-charge-redraw.png",
+      "preview": "previews/1059-vanguard-charge-redraw.gif",
+      "frame_size": [
+        56,
+        72
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        336,
+        72
+      ],
+      "status": "가공 완료",
+      "source": "sources/1059-vanguard-charge-redraw.png"
+    }
   },
   {
     "id": "1060-vanguard-fan-shot-redraw",
@@ -78559,10 +78719,33 @@
     ],
     "redraw_of": "903-vanguard-fan-shot",
     "reason": "위협도 3 보스가 돌격수를 참고로 그려져 돌격수와 너무 닮음. 참고 없이 새 디자인으로 재요청.",
-    "frames_description": "1. 오른 팔뚝의 팔 대포를 앞으로 들어 올림. 부채꼴로 벌어진 포구 다섯 개가 보임. 기병창은 왼손에 세워 듦.\n2. 다섯 포구에 붉은 불씨가 모임.\n3. 다섯 포구에서 동시에 짧은 붉은 섬광(발사 순간). 탄 자체는 그리지 않음.\n4. 반동으로 오른팔과 몸이 1px 뒤로 밀림.",
+    "frames_description": [
+      "1. 오른 팔뚝의 팔 대포를 앞으로 들어 올림. 부채꼴로 벌어진 포구 다섯 개가 보임. 기병창은 왼손에 세워 듦.",
+      "2. 다섯 포구에 붉은 불씨가 모임.",
+      "3. 다섯 포구에서 동시에 짧은 붉은 섬광(발사 순간). 탄 자체는 그리지 않음.",
+      "4. 반동으로 오른팔과 몸이 1px 뒤로 밀림."
+    ],
+    "attach_reference": false,
     "attachments": [],
     "prompt": "prompts/1060-vanguard-fan-shot-redraw.txt",
-    "status": "미제작"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1060-vanguard-fan-shot-redraw.png",
+      "preview": "previews/1060-vanguard-fan-shot-redraw.gif",
+      "frame_size": [
+        56,
+        72
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        224,
+        72
+      ],
+      "status": "가공 완료",
+      "source": "sources/1060-vanguard-fan-shot-redraw.png"
+    }
   },
   {
     "id": "1122-charger-side-walk",
@@ -78614,7 +78797,24 @@
       }
     ],
     "prompt": "prompts/1122-charger-side-walk.txt",
-    "status": "미제작"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1122-charger-side-walk.png",
+      "preview": "previews/1122-charger-side-walk.gif",
+      "frame_size": [
+        52,
+        68
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "sheet_size": [
+        312,
+        68
+      ],
+      "status": "가공 완료",
+      "source": "sources/1122-charger-side-walk.png"
+    }
   },
   {
     "id": "1123-stigma-b1-atk",
@@ -78650,7 +78850,24 @@
     ],
     "attachments": [],
     "prompt": "prompts/1123-stigma-b1-atk.txt",
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1123-stigma-b1-atk.png",
+      "preview": "previews/1123-stigma-b1-atk.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        64,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1123-stigma-b1-atk.png"
+    }
   },
   {
     "id": "1124-stigma-b2-crit-chance",
@@ -78686,7 +78903,24 @@
     ],
     "attachments": [],
     "prompt": "prompts/1124-stigma-b2-crit-chance.txt",
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1124-stigma-b2-crit-chance.png",
+      "preview": "previews/1124-stigma-b2-crit-chance.gif",
+      "frame_size": [
+        48,
+        48
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        48,
+        48
+      ],
+      "status": "가공 완료",
+      "source": "sources/1124-stigma-b2-crit-chance.png"
+    }
   },
   {
     "id": "1125-stigma-unlock-diff-easy",
@@ -78722,7 +78956,24 @@
     ],
     "attachments": [],
     "prompt": "prompts/1125-stigma-unlock-diff-easy.txt",
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1125-stigma-unlock-diff-easy.png",
+      "preview": "previews/1125-stigma-unlock-diff-easy.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        64,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1125-stigma-unlock-diff-easy.png"
+    }
   },
   {
     "id": "1126-stigma-b1-hp",
@@ -78758,7 +79009,24 @@
     ],
     "attachments": [],
     "prompt": "prompts/1126-stigma-b1-hp.txt",
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1126-stigma-b1-hp.png",
+      "preview": "previews/1126-stigma-b1-hp.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        64,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1126-stigma-b1-hp.png"
+    }
   },
   {
     "id": "1127-stigma-unlock-slot-skill4",
@@ -78794,7 +79062,24 @@
     ],
     "attachments": [],
     "prompt": "prompts/1127-stigma-unlock-slot-skill4.txt",
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1127-stigma-unlock-slot-skill4.png",
+      "preview": "previews/1127-stigma-unlock-slot-skill4.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        64,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1127-stigma-unlock-slot-skill4.png"
+    }
   },
   {
     "id": "1128-stigma-b1-length",
@@ -78830,7 +79115,24 @@
     ],
     "attachments": [],
     "prompt": "prompts/1128-stigma-b1-length.txt",
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1128-stigma-b1-length.png",
+      "preview": "previews/1128-stigma-b1-length.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        64,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1128-stigma-b1-length.png"
+    }
   },
   {
     "id": "1129-stigma-unlock-skills-tactical",
@@ -78866,7 +79168,24 @@
     ],
     "attachments": [],
     "prompt": "prompts/1129-stigma-unlock-skills-tactical.txt",
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1129-stigma-unlock-skills-tactical.png",
+      "preview": "previews/1129-stigma-unlock-skills-tactical.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        64,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1129-stigma-unlock-skills-tactical.png"
+    }
   },
   {
     "id": "1130-stigma-unlock-skill-upgrade-max",
@@ -78902,7 +79221,24 @@
     ],
     "attachments": [],
     "prompt": "prompts/1130-stigma-unlock-skill-upgrade-max.txt",
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1130-stigma-unlock-skill-upgrade-max.png",
+      "preview": "previews/1130-stigma-unlock-skill-upgrade-max.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        64,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1130-stigma-unlock-skill-upgrade-max.png"
+    }
   },
   {
     "id": "1131-stigma-unlock-skills-arcane",
@@ -78938,7 +79274,24 @@
     ],
     "attachments": [],
     "prompt": "prompts/1131-stigma-unlock-skills-arcane.txt",
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1131-stigma-unlock-skills-arcane.png",
+      "preview": "previews/1131-stigma-unlock-skills-arcane.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        64,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1131-stigma-unlock-skills-arcane.png"
+    }
   },
   {
     "id": "1132-stigma-unlock-start-skill-pick",
@@ -78974,7 +79327,24 @@
     ],
     "attachments": [],
     "prompt": "prompts/1132-stigma-unlock-start-skill-pick.txt",
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1132-stigma-unlock-start-skill-pick.png",
+      "preview": "previews/1132-stigma-unlock-start-skill-pick.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        64,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1132-stigma-unlock-start-skill-pick.png"
+    }
   },
   {
     "id": "1133-stigma-unlock-diff-hard",
@@ -79010,7 +79380,24 @@
     ],
     "attachments": [],
     "prompt": "prompts/1133-stigma-unlock-diff-hard.txt",
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1133-stigma-unlock-diff-hard.png",
+      "preview": "previews/1133-stigma-unlock-diff-hard.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        64,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1133-stigma-unlock-diff-hard.png"
+    }
   },
   {
     "id": "1134-stigma-unlock-synergy-element",
@@ -79046,7 +79433,24 @@
     ],
     "attachments": [],
     "prompt": "prompts/1134-stigma-unlock-synergy-element.txt",
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1134-stigma-unlock-synergy-element.png",
+      "preview": "previews/1134-stigma-unlock-synergy-element.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        64,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1134-stigma-unlock-synergy-element.png"
+    }
   },
   {
     "id": "1135-stigma-unlock-boss-mid",
@@ -79082,7 +79486,24 @@
     ],
     "attachments": [],
     "prompt": "prompts/1135-stigma-unlock-boss-mid.txt",
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1135-stigma-unlock-boss-mid.png",
+      "preview": "previews/1135-stigma-unlock-boss-mid.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        64,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1135-stigma-unlock-boss-mid.png"
+    }
   },
   {
     "id": "1136-stigma-b1-boss-bounty",
@@ -79118,7 +79539,24 @@
     ],
     "attachments": [],
     "prompt": "prompts/1136-stigma-b1-boss-bounty.txt",
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1136-stigma-b1-boss-bounty.png",
+      "preview": "previews/1136-stigma-b1-boss-bounty.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        64,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1136-stigma-b1-boss-bounty.png"
+    }
   },
   {
     "id": "1137-stigma-unlock-boss-late",
@@ -79154,7 +79592,24 @@
     ],
     "attachments": [],
     "prompt": "prompts/1137-stigma-unlock-boss-late.txt",
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1137-stigma-unlock-boss-late.png",
+      "preview": "previews/1137-stigma-unlock-boss-late.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        64,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1137-stigma-unlock-boss-late.png"
+    }
   },
   {
     "id": "1138-stigma-b1-last-stand",
@@ -79190,7 +79645,24 @@
     ],
     "attachments": [],
     "prompt": "prompts/1138-stigma-b1-last-stand.txt",
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1138-stigma-b1-last-stand.png",
+      "preview": "previews/1138-stigma-b1-last-stand.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        64,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1138-stigma-b1-last-stand.png"
+    }
   },
   {
     "id": "1139-stigma-unlock-transcendent-power",
@@ -79226,7 +79698,24 @@
     ],
     "attachments": [],
     "prompt": "prompts/1139-stigma-unlock-transcendent-power.txt",
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1139-stigma-unlock-transcendent-power.png",
+      "preview": "previews/1139-stigma-unlock-transcendent-power.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        64,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1139-stigma-unlock-transcendent-power.png"
+    }
   },
   {
     "id": "1140-stigma-b2-speed",
@@ -79262,7 +79751,24 @@
     ],
     "attachments": [],
     "prompt": "prompts/1140-stigma-b2-speed.txt",
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1140-stigma-b2-speed.png",
+      "preview": "previews/1140-stigma-b2-speed.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        64,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1140-stigma-b2-speed.png"
+    }
   },
   {
     "id": "1141-stigma-b2-spin",
@@ -79298,7 +79804,24 @@
     ],
     "attachments": [],
     "prompt": "prompts/1141-stigma-b2-spin.txt",
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1141-stigma-b2-spin.png",
+      "preview": "previews/1141-stigma-b2-spin.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        64,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1141-stigma-b2-spin.png"
+    }
   },
   {
     "id": "1142-stigma-b2-haste",
@@ -79334,7 +79857,24 @@
     ],
     "attachments": [],
     "prompt": "prompts/1142-stigma-b2-haste.txt",
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1142-stigma-b2-haste.png",
+      "preview": "previews/1142-stigma-b2-haste.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        64,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1142-stigma-b2-haste.png"
+    }
   },
   {
     "id": "1143-stigma-unlock-slot-spell2",
@@ -79370,7 +79910,24 @@
     ],
     "attachments": [],
     "prompt": "prompts/1143-stigma-unlock-slot-spell2.txt",
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1143-stigma-unlock-slot-spell2.png",
+      "preview": "previews/1143-stigma-unlock-slot-spell2.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        64,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1143-stigma-unlock-slot-spell2.png"
+    }
   },
   {
     "id": "1144-stigma-unlock-spells-tactical",
@@ -79406,7 +79963,24 @@
     ],
     "attachments": [],
     "prompt": "prompts/1144-stigma-unlock-spells-tactical.txt",
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1144-stigma-unlock-spells-tactical.png",
+      "preview": "previews/1144-stigma-unlock-spells-tactical.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        64,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1144-stigma-unlock-spells-tactical.png"
+    }
   },
   {
     "id": "1145-stigma-unlock-synergy-tactical",
@@ -79442,7 +80016,24 @@
     ],
     "attachments": [],
     "prompt": "prompts/1145-stigma-unlock-synergy-tactical.txt",
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1145-stigma-unlock-synergy-tactical.png",
+      "preview": "previews/1145-stigma-unlock-synergy-tactical.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        64,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1145-stigma-unlock-synergy-tactical.png"
+    }
   },
   {
     "id": "1146-stigma-b2-crit-dmg",
@@ -79478,7 +80069,24 @@
     ],
     "attachments": [],
     "prompt": "prompts/1146-stigma-b2-crit-dmg.txt",
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1146-stigma-b2-crit-dmg.png",
+      "preview": "previews/1146-stigma-b2-crit-dmg.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        64,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1146-stigma-b2-crit-dmg.png"
+    }
   },
   {
     "id": "1147-stigma-unlock-transcendent-tempo",
@@ -79514,7 +80122,24 @@
     ],
     "attachments": [],
     "prompt": "prompts/1147-stigma-unlock-transcendent-tempo.txt",
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1147-stigma-unlock-transcendent-tempo.png",
+      "preview": "previews/1147-stigma-unlock-transcendent-tempo.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        64,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1147-stigma-unlock-transcendent-tempo.png"
+    }
   },
   {
     "id": "1148-stigma-unlock-variant-t1",
@@ -79550,7 +80175,24 @@
     ],
     "attachments": [],
     "prompt": "prompts/1148-stigma-unlock-variant-t1.txt",
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1148-stigma-unlock-variant-t1.png",
+      "preview": "previews/1148-stigma-unlock-variant-t1.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        64,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1148-stigma-unlock-variant-t1.png"
+    }
   },
   {
     "id": "1149-stigma-unlock-diff-superhard",
@@ -79586,7 +80228,24 @@
     ],
     "attachments": [],
     "prompt": "prompts/1149-stigma-unlock-diff-superhard.txt",
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1149-stigma-unlock-diff-superhard.png",
+      "preview": "previews/1149-stigma-unlock-diff-superhard.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        64,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1149-stigma-unlock-diff-superhard.png"
+    }
   },
   {
     "id": "1150-stigma-unlock-variant-t2",
@@ -79622,7 +80281,24 @@
     ],
     "attachments": [],
     "prompt": "prompts/1150-stigma-unlock-variant-t2.txt",
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1150-stigma-unlock-variant-t2.png",
+      "preview": "previews/1150-stigma-unlock-variant-t2.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        64,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1150-stigma-unlock-variant-t2.png"
+    }
   },
   {
     "id": "1151-stigma-unlock-diff-hell",
@@ -79658,7 +80334,24 @@
     ],
     "attachments": [],
     "prompt": "prompts/1151-stigma-unlock-diff-hell.txt",
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1151-stigma-unlock-diff-hell.png",
+      "preview": "previews/1151-stigma-unlock-diff-hell.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        64,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1151-stigma-unlock-diff-hell.png"
+    }
   },
   {
     "id": "1152-stigma-unlock-contracts",
@@ -79694,7 +80387,24 @@
     ],
     "attachments": [],
     "prompt": "prompts/1152-stigma-unlock-contracts.txt",
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1152-stigma-unlock-contracts.png",
+      "preview": "previews/1152-stigma-unlock-contracts.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        64,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1152-stigma-unlock-contracts.png"
+    }
   },
   {
     "id": "1153-stigma-b3-magnet-jackpot",
@@ -79730,7 +80440,24 @@
     ],
     "attachments": [],
     "prompt": "prompts/1153-stigma-b3-magnet-jackpot.txt",
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1153-stigma-b3-magnet-jackpot.png",
+      "preview": "previews/1153-stigma-b3-magnet-jackpot.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        64,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1153-stigma-b3-magnet-jackpot.png"
+    }
   },
   {
     "id": "1154-stigma-unlock-variant-golden",
@@ -79766,7 +80493,24 @@
     ],
     "attachments": [],
     "prompt": "prompts/1154-stigma-unlock-variant-golden.txt",
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1154-stigma-unlock-variant-golden.png",
+      "preview": "previews/1154-stigma-unlock-variant-golden.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        64,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1154-stigma-unlock-variant-golden.png"
+    }
   },
   {
     "id": "1155-stigma-b3-xp-golden",
@@ -79802,7 +80546,24 @@
     ],
     "attachments": [],
     "prompt": "prompts/1155-stigma-b3-xp-golden.txt",
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1155-stigma-b3-xp-golden.png",
+      "preview": "previews/1155-stigma-b3-xp-golden.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        64,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1155-stigma-b3-xp-golden.png"
+    }
   },
   {
     "id": "1156-stigma-unlock-field-events",
@@ -79838,7 +80599,24 @@
     ],
     "attachments": [],
     "prompt": "prompts/1156-stigma-unlock-field-events.txt",
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1156-stigma-unlock-field-events.png",
+      "preview": "previews/1156-stigma-unlock-field-events.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        64,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1156-stigma-unlock-field-events.png"
+    }
   },
   {
     "id": "1157-stigma-unlock-synergy-fortune",
@@ -79874,7 +80652,24 @@
     ],
     "attachments": [],
     "prompt": "prompts/1157-stigma-unlock-synergy-fortune.txt",
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1157-stigma-unlock-synergy-fortune.png",
+      "preview": "previews/1157-stigma-unlock-synergy-fortune.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        64,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1157-stigma-unlock-synergy-fortune.png"
+    }
   },
   {
     "id": "1158-stigma-b3-synergy-focus",
@@ -79910,7 +80705,24 @@
     ],
     "attachments": [],
     "prompt": "prompts/1158-stigma-b3-synergy-focus.txt",
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1158-stigma-b3-synergy-focus.png",
+      "preview": "previews/1158-stigma-b3-synergy-focus.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        64,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1158-stigma-b3-synergy-focus.png"
+    }
   },
   {
     "id": "1159-stigma-unlock-synergy-chaos",
@@ -79946,7 +80758,24 @@
     ],
     "attachments": [],
     "prompt": "prompts/1159-stigma-unlock-synergy-chaos.txt",
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1159-stigma-unlock-synergy-chaos.png",
+      "preview": "previews/1159-stigma-unlock-synergy-chaos.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        64,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1159-stigma-unlock-synergy-chaos.png"
+    }
   },
   {
     "id": "1160-stigma-b3-lucky-reroll",
@@ -79982,7 +80811,24 @@
     ],
     "attachments": [],
     "prompt": "prompts/1160-stigma-b3-lucky-reroll.txt",
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1160-stigma-b3-lucky-reroll.png",
+      "preview": "previews/1160-stigma-b3-lucky-reroll.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        64,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1160-stigma-b3-lucky-reroll.png"
+    }
   },
   {
     "id": "1161-stigma-b3-ban-extra",
@@ -80018,7 +80864,24 @@
     ],
     "attachments": [],
     "prompt": "prompts/1161-stigma-b3-ban-extra.txt",
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1161-stigma-b3-ban-extra.png",
+      "preview": "previews/1161-stigma-b3-ban-extra.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        64,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1161-stigma-b3-ban-extra.png"
+    }
   },
   {
     "id": "1162-stigma-b3-fate-surge",
@@ -80054,7 +80917,24 @@
     ],
     "attachments": [],
     "prompt": "prompts/1162-stigma-b3-fate-surge.txt",
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1162-stigma-b3-fate-surge.png",
+      "preview": "previews/1162-stigma-b3-fate-surge.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        64,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1162-stigma-b3-fate-surge.png"
+    }
   },
   {
     "id": "1163-stigma-b3-double-pick",
@@ -80090,7 +80970,24 @@
     ],
     "attachments": [],
     "prompt": "prompts/1163-stigma-b3-double-pick.txt",
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1163-stigma-b3-double-pick.png",
+      "preview": "previews/1163-stigma-b3-double-pick.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        64,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1163-stigma-b3-double-pick.png"
+    }
   },
   {
     "id": "1164-stigma-unlock-transcendent-fortune",
@@ -80126,7 +81023,24 @@
     ],
     "attachments": [],
     "prompt": "prompts/1164-stigma-unlock-transcendent-fortune.txt",
-    "status": "원본 수령"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1164-stigma-unlock-transcendent-fortune.png",
+      "preview": "previews/1164-stigma-unlock-transcendent-fortune.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        64,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1164-stigma-unlock-transcendent-fortune.png"
+    }
   },
   {
     "id": "1165-loot-weapon-smith",
@@ -80168,7 +81082,24 @@
       }
     ],
     "prompt": "prompts/1165-loot-weapon-smith.txt",
-    "status": "미제작"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1165-loot-weapon-smith.png",
+      "preview": "previews/1165-loot-weapon-smith.gif",
+      "frame_size": [
+        40,
+        96
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        40,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/1165-loot-weapon-smith.png"
+    }
   },
   {
     "id": "1166-loot-weapon-scrapper",
@@ -80210,7 +81141,24 @@
       }
     ],
     "prompt": "prompts/1166-loot-weapon-scrapper.txt",
-    "status": "미제작"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1166-loot-weapon-scrapper.png",
+      "preview": "previews/1166-loot-weapon-scrapper.gif",
+      "frame_size": [
+        32,
+        96
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        32,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/1166-loot-weapon-scrapper.png"
+    }
   },
   {
     "id": "1167-loot-weapon-gate-marshal",
@@ -80252,7 +81200,24 @@
       }
     ],
     "prompt": "prompts/1167-loot-weapon-gate-marshal.txt",
-    "status": "미제작"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1167-loot-weapon-gate-marshal.png",
+      "preview": "previews/1167-loot-weapon-gate-marshal.gif",
+      "frame_size": [
+        40,
+        104
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        40,
+        104
+      ],
+      "status": "가공 완료",
+      "source": "sources/1167-loot-weapon-gate-marshal.png"
+    }
   },
   {
     "id": "1168-loot-weapon-plate-striker",
@@ -80294,7 +81259,24 @@
       }
     ],
     "prompt": "prompts/1168-loot-weapon-plate-striker.txt",
-    "status": "미제작"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1168-loot-weapon-plate-striker.png",
+      "preview": "previews/1168-loot-weapon-plate-striker.gif",
+      "frame_size": [
+        40,
+        96
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        40,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/1168-loot-weapon-plate-striker.png"
+    }
   },
   {
     "id": "1169-loot-weapon-warden",
@@ -80336,7 +81318,24 @@
       }
     ],
     "prompt": "prompts/1169-loot-weapon-warden.txt",
-    "status": "미제작"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1169-loot-weapon-warden.png",
+      "preview": "previews/1169-loot-weapon-warden.gif",
+      "frame_size": [
+        36,
+        104
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        36,
+        104
+      ],
+      "status": "가공 완료",
+      "source": "sources/1169-loot-weapon-warden.png"
+    }
   },
   {
     "id": "1170-loot-weapon-slag-warden",
@@ -80378,7 +81377,24 @@
       }
     ],
     "prompt": "prompts/1170-loot-weapon-slag-warden.txt",
-    "status": "미제작"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1170-loot-weapon-slag-warden.png",
+      "preview": "previews/1170-loot-weapon-slag-warden.gif",
+      "frame_size": [
+        40,
+        104
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        40,
+        104
+      ],
+      "status": "가공 완료",
+      "source": "sources/1170-loot-weapon-slag-warden.png"
+    }
   },
   {
     "id": "1171-loot-weapon-vent-keeper",
@@ -80420,7 +81436,24 @@
       }
     ],
     "prompt": "prompts/1171-loot-weapon-vent-keeper.txt",
-    "status": "미제작"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1171-loot-weapon-vent-keeper.png",
+      "preview": "previews/1171-loot-weapon-vent-keeper.gif",
+      "frame_size": [
+        40,
+        104
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        40,
+        104
+      ],
+      "status": "가공 완료",
+      "source": "sources/1171-loot-weapon-vent-keeper.png"
+    }
   },
   {
     "id": "1172-loot-weapon-bogroot",
@@ -80462,7 +81495,24 @@
       }
     ],
     "prompt": "prompts/1172-loot-weapon-bogroot.txt",
-    "status": "미제작"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1172-loot-weapon-bogroot.png",
+      "preview": "previews/1172-loot-weapon-bogroot.gif",
+      "frame_size": [
+        40,
+        104
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        40,
+        104
+      ],
+      "status": "가공 완료",
+      "source": "sources/1172-loot-weapon-bogroot.png"
+    }
   },
   {
     "id": "1173-loot-weapon-gale-hunter",
@@ -80504,7 +81554,24 @@
       }
     ],
     "prompt": "prompts/1173-loot-weapon-gale-hunter.txt",
-    "status": "미제작"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1173-loot-weapon-gale-hunter.png",
+      "preview": "previews/1173-loot-weapon-gale-hunter.gif",
+      "frame_size": [
+        28,
+        104
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        28,
+        104
+      ],
+      "status": "가공 완료",
+      "source": "sources/1173-loot-weapon-gale-hunter.png"
+    }
   },
   {
     "id": "1174-loot-weapon-echo-drummer",
@@ -80546,7 +81613,24 @@
       }
     ],
     "prompt": "prompts/1174-loot-weapon-echo-drummer.txt",
-    "status": "미제작"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1174-loot-weapon-echo-drummer.png",
+      "preview": "previews/1174-loot-weapon-echo-drummer.gif",
+      "frame_size": [
+        28,
+        96
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        28,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/1174-loot-weapon-echo-drummer.png"
+    }
   },
   {
     "id": "1175-loot-weapon-mortar-hermit",
@@ -80588,7 +81672,24 @@
       }
     ],
     "prompt": "prompts/1175-loot-weapon-mortar-hermit.txt",
-    "status": "미제작"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1175-loot-weapon-mortar-hermit.png",
+      "preview": "previews/1175-loot-weapon-mortar-hermit.gif",
+      "frame_size": [
+        32,
+        96
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        32,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/1175-loot-weapon-mortar-hermit.png"
+    }
   },
   {
     "id": "1176-loot-weapon-gardener",
@@ -80630,7 +81731,24 @@
       }
     ],
     "prompt": "prompts/1176-loot-weapon-gardener.txt",
-    "status": "미제작"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1176-loot-weapon-gardener.png",
+      "preview": "previews/1176-loot-weapon-gardener.gif",
+      "frame_size": [
+        28,
+        104
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        28,
+        104
+      ],
+      "status": "가공 완료",
+      "source": "sources/1176-loot-weapon-gardener.png"
+    }
   },
   {
     "id": "1177-loot-weapon-alchemist",
@@ -80672,7 +81790,24 @@
       }
     ],
     "prompt": "prompts/1177-loot-weapon-alchemist.txt",
-    "status": "미제작"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1177-loot-weapon-alchemist.png",
+      "preview": "previews/1177-loot-weapon-alchemist.gif",
+      "frame_size": [
+        32,
+        104
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        32,
+        104
+      ],
+      "status": "가공 완료",
+      "source": "sources/1177-loot-weapon-alchemist.png"
+    }
   },
   {
     "id": "1178-loot-weapon-spore-shepherd",
@@ -80714,7 +81849,24 @@
       }
     ],
     "prompt": "prompts/1178-loot-weapon-spore-shepherd.txt",
-    "status": "미제작"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1178-loot-weapon-spore-shepherd.png",
+      "preview": "previews/1178-loot-weapon-spore-shepherd.gif",
+      "frame_size": [
+        32,
+        104
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        32,
+        104
+      ],
+      "status": "가공 완료",
+      "source": "sources/1178-loot-weapon-spore-shepherd.png"
+    }
   },
   {
     "id": "1179-loot-weapon-scrap-captain",
@@ -80756,7 +81908,24 @@
       }
     ],
     "prompt": "prompts/1179-loot-weapon-scrap-captain.txt",
-    "status": "미제작"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1179-loot-weapon-scrap-captain.png",
+      "preview": "previews/1179-loot-weapon-scrap-captain.gif",
+      "frame_size": [
+        36,
+        104
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        36,
+        104
+      ],
+      "status": "가공 완료",
+      "source": "sources/1179-loot-weapon-scrap-captain.png"
+    }
   },
   {
     "id": "1180-loot-weapon-valve-knight",
@@ -80798,7 +81967,24 @@
       }
     ],
     "prompt": "prompts/1180-loot-weapon-valve-knight.txt",
-    "status": "미제작"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1180-loot-weapon-valve-knight.png",
+      "preview": "previews/1180-loot-weapon-valve-knight.gif",
+      "frame_size": [
+        40,
+        104
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        40,
+        104
+      ],
+      "status": "가공 완료",
+      "source": "sources/1180-loot-weapon-valve-knight.png"
+    }
   },
   {
     "id": "1181-loot-weapon-root-binder",
@@ -80840,7 +82026,24 @@
       }
     ],
     "prompt": "prompts/1181-loot-weapon-root-binder.txt",
-    "status": "미제작"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1181-loot-weapon-root-binder.png",
+      "preview": "previews/1181-loot-weapon-root-binder.gif",
+      "frame_size": [
+        28,
+        104
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        28,
+        104
+      ],
+      "status": "가공 완료",
+      "source": "sources/1181-loot-weapon-root-binder.png"
+    }
   },
   {
     "id": "1182-loot-weapon-wind-caller",
@@ -80882,7 +82085,24 @@
       }
     ],
     "prompt": "prompts/1182-loot-weapon-wind-caller.txt",
-    "status": "미제작"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1182-loot-weapon-wind-caller.png",
+      "preview": "previews/1182-loot-weapon-wind-caller.gif",
+      "frame_size": [
+        28,
+        104
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        28,
+        104
+      ],
+      "status": "가공 완료",
+      "source": "sources/1182-loot-weapon-wind-caller.png"
+    }
   },
   {
     "id": "1183-loot-weapon-rubble-guard",
@@ -80924,7 +82144,24 @@
       }
     ],
     "prompt": "prompts/1183-loot-weapon-rubble-guard.txt",
-    "status": "미제작"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1183-loot-weapon-rubble-guard.png",
+      "preview": "previews/1183-loot-weapon-rubble-guard.gif",
+      "frame_size": [
+        40,
+        96
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        40,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/1183-loot-weapon-rubble-guard.png"
+    }
   },
   {
     "id": "1184-loot-weapon-rail-ravager",
@@ -80966,6 +82203,2041 @@
       }
     ],
     "prompt": "prompts/1184-loot-weapon-rail-ravager.txt",
-    "status": "미제작"
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1184-loot-weapon-rail-ravager.png",
+      "preview": "previews/1184-loot-weapon-rail-ravager.gif",
+      "frame_size": [
+        40,
+        104
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        40,
+        104
+      ],
+      "status": "가공 완료",
+      "source": "sources/1184-loot-weapon-rail-ravager.png"
+    }
+  },
+  {
+    "id": "1185-emblem-power",
+    "name": "성운 엠블럼 · 도전의 성운",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      64,
+      64
+    ],
+    "source_request_size": [
+      64,
+      64
+    ],
+    "source_scale": 1,
+    "attach_reference": false,
+    "sources": [
+      "frontend/src/metaArt.js · META_BRANCH_EMBLEMS.power",
+      "frontend/src/MetaTreeModal.js · BRANCH_HEADERS"
+    ],
+    "reason": "성운 엠블럼 고해상도 원형 배지 재제작(2026-12-12, 사용자 요청): 힘 성운(도전의 성운) 로고를 64×64 원형 픽셀 배지로 새로 제작합니다. 기존 엠블럼은 참고 이미지로 첨부하지 않습니다.",
+    "frames_description": [
+      "테두리 없는 황금 성운 밤하늘 배경 중앙에 수직 황금 대검과 별빛 왕관 문장이 빛나는 도전의 성운 원형 픽셀 일러스트"
+    ],
+    "attachments": [],
+    "prompt": "prompts/1185-emblem-power.txt",
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1185-emblem-power.png",
+      "preview": "previews/1185-emblem-power.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        64,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1185-emblem-power.png"
+    }
+  },
+  {
+    "id": "1186-emblem-tempo",
+    "name": "성운 엠블럼 · 변칙의 성운",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      64,
+      64
+    ],
+    "source_request_size": [
+      64,
+      64
+    ],
+    "source_scale": 1,
+    "attach_reference": false,
+    "sources": [
+      "frontend/src/metaArt.js · META_BRANCH_EMBLEMS.tempo",
+      "frontend/src/MetaTreeModal.js · BRANCH_HEADERS"
+    ],
+    "reason": "성운 엠블럼 고해상도 원형 배지 재제작(2026-12-12, 사용자 요청): 기교 성운(변칙의 성운) 로고를 64×64 원형 픽셀 배지로 새로 제작합니다. 기존 엠블럼은 참고 이미지로 첨부하지 않습니다.",
+    "frames_description": [
+      "테두리 없는 에메랄드 성운 은하 배경 중앙에 민트빛 초승달 날개와 질주 성좌 문장이 빛나는 변칙의 성운 원형 픽셀 일러스트"
+    ],
+    "attachments": [],
+    "prompt": "prompts/1186-emblem-tempo.txt",
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1186-emblem-tempo.png",
+      "preview": "previews/1186-emblem-tempo.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        64,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1186-emblem-tempo.png"
+    }
+  },
+  {
+    "id": "1187-emblem-fortune",
+    "name": "성운 엠블럼 · 운명의 성운",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      64,
+      64
+    ],
+    "source_request_size": [
+      64,
+      64
+    ],
+    "source_scale": 1,
+    "attach_reference": false,
+    "sources": [
+      "frontend/src/metaArt.js · META_BRANCH_EMBLEMS.fortune",
+      "frontend/src/MetaTreeModal.js · BRANCH_HEADERS"
+    ],
+    "reason": "성운 엠블럼 고해상도 원형 배지 재제작(2026-12-12, 사용자 요청): 운명 성운(운명의 성운) 로고를 64×64 원형 픽셀 배지로 새로 제작합니다. 기존 엠블럼은 참고 이미지로 첨부하지 않습니다.",
+    "frames_description": [
+      "테두리 없는 자수정 성운 우주 배경 중앙에 연보라 팔각 운명별과 마름모 카드 문장이 빛나는 운명의 성운 원형 픽셀 일러스트"
+    ],
+    "attachments": [],
+    "prompt": "prompts/1187-emblem-fortune.txt",
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1187-emblem-fortune.png",
+      "preview": "previews/1187-emblem-fortune.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        64,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1187-emblem-fortune.png"
+    }
+  },
+  {
+    "id": "1188-mini-shield-buckler",
+    "name": "미니 방패 · 공전 소형 방패",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      32,
+      32
+    ],
+    "source_request_size": [
+      256,
+      256
+    ],
+    "source_scale": 8,
+    "sources": [
+      "frontend/src/defenseFx.js · drawMiniShields",
+      "gameRules.js · miniShield"
+    ],
+    "reason": "미니 방패(miniShield)가 현재 단순 파란 타원(ctx.ellipse)으로만 그려지고 있어, 기사 주위를 공전하는 소형 아이스 블루 버클러 방패 스프라이트로 교체합니다.",
+    "frames_description": [
+      "오른쪽 바깥을 향해 둥글게 휘어진 아이스 블루 소형 버클러 방패 정지 1프레임."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/ctx-1188-mini-shield.png",
+        "label": "현재 게임 화면 (임시 도형·사용 위치 참고)",
+        "description": "기사 주위를 공전하는 소형 방패 3개의 현재 임시 타원 도형과 크기·거리 비율입니다. 현재 코드로 임시 구현된 도형과 사용 위치·비율 참고용이며, 이 모양과 완벽하게 일치할 필요는 없고 더 자연스럽고 멋진 픽셀 아트로 재해석해 그려 주세요. 기사·적·인형·배경 바닥은 출력에 넣지 마세요."
+      }
+    ],
+    "prompt": "prompts/1188-mini-shield-buckler.txt",
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1188-mini-shield-buckler.png",
+      "preview": "previews/1188-mini-shield-buckler.gif",
+      "frame_size": [
+        32,
+        32
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        32,
+        32
+      ],
+      "status": "가공 완료",
+      "source": "sources/1188-mini-shield-buckler.png"
+    }
+  },
+  {
+    "id": "1189-storm-trail-zone",
+    "name": "폭풍의 궤적 · 바람 소용돌이 장판",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 480,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1152,
+      1152
+    ],
+    "source_scale": 6,
+    "sources": [
+      "frontend/src/skillZoneFx.js · stormTrailCircle",
+      "backend/src/game/skillZones.js · stormTrail"
+    ],
+    "reason": "폭풍의 궤적(stormTrail)이 단순 반투명 원판(groundDisk)으로만 그려지고 있어, 이동 경로에 남는 청백색 바람 소용돌이 지면 장판 시트로 교체합니다.",
+    "frames_description": [
+      "청백색 바람 줄기 3가닥이 시계 방향으로 감기며 원형 경계를 이룹니다.",
+      "바람 줄기가 90도 회전하며 바깥 돌풍 꼬리와 작은 흰 바람 알갱이가 이동합니다.",
+      "바람 줄기가 180도 회전하며 중심부 와류가 한층 밝아집니다.",
+      "바람 줄기가 270도 회전하며 첫 프레임 위치로 자연스럽게 이어집니다."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/ctx-1189-storm-trail.png",
+        "label": "현재 게임 화면 (임시 도형·사용 위치 참고)",
+        "description": "이동한 기사 뒤 바닥에 남는 현재 임시 원판 장판 2개와 적 대비 크기 비율입니다. 현재 코드로 임시 구현된 도형과 사용 위치·비율 참고용이며, 이 모양과 완벽하게 일치할 필요는 없고 더 자연스럽고 멋진 픽셀 아트로 재해석해 그려 주세요. 기사·적·인형·배경 바닥은 출력에 넣지 마세요."
+      }
+    ],
+    "prompt": "prompts/1189-storm-trail-zone.txt",
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1189-storm-trail-zone.png",
+      "preview": "previews/1189-storm-trail-zone.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/1189-storm-trail-zone.png"
+    }
+  },
+  {
+    "id": "1190-guardian-aura-ring",
+    "name": "수호의 기운 · 아이스 블루 수호 경계",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 600,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1152,
+      1152
+    ],
+    "source_scale": 6,
+    "sources": [
+      "frontend/src/defenseFx.js · drawWardRing",
+      "gameRules.js · guardianAura"
+    ],
+    "reason": "수호의 기운(guardianAura)이 현재 단순 점선 원(arc)으로만 그려지고 있어, 1회 피해 방어 준비 상태를 깔끔하게 알리는 아이스 블루 수호 경계 시트로 교체합니다.",
+    "frames_description": [
+      "가운데가 빈 아이스 블루 수호 경계 고리와 4방 마름모 수호 문양이 안정적으로 빛납니다.",
+      "수호 문양이 시계 방향으로 살짝 이동하고 대각선 빛 호에 흰 반짝임이 지나갑니다.",
+      "반대쪽 문양 두 곳이 밝아지며 바깥에 아주 작은 청백 빛 조각이 뜹니다.",
+      "빛이 가라앉으며 첫 프레임과 자연스럽게 이어집니다."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/ctx-1190-guardian-aura.png",
+        "label": "현재 게임 화면 (임시 도형·사용 위치 참고)",
+        "description": "기사 둘레에 그려지는 현재 임시 점선 원과 기사 몸체 대비 반경 비율입니다. 현재 코드로 임시 구현된 도형과 사용 위치·비율 참고용이며, 이 모양과 완벽하게 일치할 필요는 없고 더 자연스럽고 멋진 픽셀 아트로 재해석해 그려 주세요. 기사·적·인형·배경 바닥은 출력에 넣지 마세요."
+      }
+    ],
+    "prompt": "prompts/1190-guardian-aura-ring.txt",
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1190-guardian-aura-ring.png",
+      "preview": "previews/1190-guardian-aura-ring.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/1190-guardian-aura-ring.png"
+    }
+  },
+  {
+    "id": "1191-blood-fuel-aura",
+    "name": "피의 연료 · 선혈 파동 오라",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 360,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1152,
+      1152
+    ],
+    "source_scale": 6,
+    "sources": [
+      "frontend/src/skillZoneFx.js · ringBurst",
+      "skillBook.js · bloodFuelBloodBoil / bloodFuelCrimsonLord / bloodFuelCrimsonBlades / bloodFuelCrimsonWave"
+    ],
+    "reason": "피의 연료 계열 증강 4종이 단순 원+8방 직선(ringBurst)으로만 그려지고 있어, 선혈 검기·파동 전용 시트로 교체합니다.",
+    "frames_description": [
+      "중심부에서 밝은 분홍빛 하이라이트를 띤 선혈 소용돌이가 응축되어 터지기 시작합니다.",
+      "날카로운 크림슨 파동 고리가 원형 판정 반경 가까이 빠르게 퍼지며 핏방울 가시가 뻗습니다.",
+      "선혈 파동이 최대 반경에 도달해 가장자리가 가장 선명하게 빛나고 안쪽이 흩어집니다.",
+      "바깥 테두리가 짧은 핏빛 호와 작은 방울 조각으로 갈라지며 사라집니다."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/ctx-1191-blood-fuel-aura.png",
+        "label": "현재 게임 화면 (임시 도형·사용 위치 참고)",
+        "description": "기사를 중심으로 주변 적에게 퍼지는 현재 임시 원+8방 직선 도형과 크기 비율입니다. 현재 코드로 임시 구현된 도형과 사용 위치·비율 참고용이며, 이 모양과 완벽하게 일치할 필요는 없고 더 자연스럽고 멋진 픽셀 아트로 재해석해 그려 주세요. 기사·적·인형·배경 바닥은 출력에 넣지 마세요."
+      }
+    ],
+    "prompt": "prompts/1191-blood-fuel-aura.txt",
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1191-blood-fuel-aura.png",
+      "preview": "previews/1191-blood-fuel-aura.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/1191-blood-fuel-aura.png"
+    }
+  },
+  {
+    "id": "1192-heal-pulse-nova",
+    "name": "회복 · 즉발 치유 파동",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 380,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1152,
+      1152
+    ],
+    "source_scale": 6,
+    "sources": [
+      "frontend/src/skillZoneFx.js · ringBurst",
+      "skillBook.js · healImmortalDawn / healVitalGrowth / healRadiantBlades / healCleansingPulse / healRadiantNova"
+    ],
+    "reason": "회복 계열 즉발 파동 증강 5종이 단순 원+8방 직선(ringBurst)으로만 그려지고 있어, 상쾌한 민트·청백 치유 파동 시트로 교체합니다.",
+    "frames_description": [
+      "중심에서 흰빛 핵과 작은 민트색 빛 고리가 피어오릅니다.",
+      "청백·민트 빛 파동이 원형으로 넓게 퍼지며 작은 십자 반짝임 4~6개가 함께 뻗습니다.",
+      "파동이 최대 반경에 닿아 부드러운 에메랄드 빛 테두리와 반짝이는 입자를 남깁니다.",
+      "빛 고리가 끊어지며 작은 민트 입자 몇 개만 남고 사라집니다."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/ctx-1192-heal-pulse-nova.png",
+        "label": "현재 게임 화면 (임시 도형·사용 위치 참고)",
+        "description": "기사를 중심으로 퍼지는 현재 임시 원+8방 직선 도형과 크기 비율입니다. 현재 코드로 임시 구현된 도형과 사용 위치·비율 참고용이며, 이 모양과 완벽하게 일치할 필요는 없고 더 자연스럽고 멋진 픽셀 아트로 재해석해 그려 주세요. 기사·적·인형·배경 바닥은 출력에 넣지 마세요."
+      }
+    ],
+    "prompt": "prompts/1192-heal-pulse-nova.txt",
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1192-heal-pulse-nova.png",
+      "preview": "previews/1192-heal-pulse-nova.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/1192-heal-pulse-nova.png"
+    }
+  },
+  {
+    "id": "1193-ghost-spirit-wave",
+    "name": "유체화 · 영혼 파동",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 380,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1152,
+      1152
+    ],
+    "source_scale": 6,
+    "sources": [
+      "frontend/src/skillZoneFx.js · ringBurst",
+      "skillBook.js · ghostPhantomLord / ghostHauntMark"
+    ],
+    "reason": "유체화 계열 증강(망령 군주·빙의 표식)의 원형 파동이 단순 ringBurst 도형으로만 그려지고 있어, 영혼 불꽃·유령 파동 전용 시트로 교체합니다.",
+    "frames_description": [
+      "중심에서 연보라·민트빛 영혼 불꽃이 뭉치며 파동이 시작됩니다.",
+      "일렁이는 유령빛 고리가 바깥으로 퍼지며 도깨비불 꼬리가 사방으로 뻗습니다.",
+      "최대 반경에서 청록·보라 영혼 테두리가 가장 선명하게 빛나고 안쪽 불씨가 흩어집니다.",
+      "불꽃 테두리가 얇은 영혼 연기 조각과 점으로 흩어지며 사라집니다."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/ctx-1193-ghost-spirit-wave.png",
+        "label": "현재 게임 화면 (임시 도형·사용 위치 참고)",
+        "description": "기사와 적 주변에 퍼지는 현재 임시 원+8방 직선 도형과 크기 비율입니다. 현재 코드로 임시 구현된 도형과 사용 위치·비율 참고용이며, 이 모양과 완벽하게 일치할 필요는 없고 더 자연스럽고 멋진 픽셀 아트로 재해석해 그려 주세요. 기사·적·인형·배경 바닥은 출력에 넣지 마세요."
+      }
+    ],
+    "prompt": "prompts/1193-ghost-spirit-wave.txt",
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1193-ghost-spirit-wave.png",
+      "preview": "previews/1193-ghost-spirit-wave.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/1193-ghost-spirit-wave.png"
+    }
+  },
+  {
+    "id": "1194-blade-veil-aura",
+    "name": "검막 · 회전 칼날 장막 파동",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 340,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1152,
+      1152
+    ],
+    "source_scale": 6,
+    "sources": [
+      "frontend/src/skillZoneFx.js · ringBurst",
+      "skillBook.js · veilRetaliateWave / veilRazorAura / veilOrbitBlades"
+    ],
+    "reason": "검막 계열 증강 3종(검막 반발·칼날 장막·호위 검막)이 단순 ringBurst 도형으로만 그려지고 있어, 아이스 블루 회전 칼날 파동 시트로 교체합니다.",
+    "frames_description": [
+      "중심 주위에서 날카로운 시안 화이트 검기 호 3줄이 회전하며 형성됩니다.",
+      "회전 참격 호가 판정 반경까지 빠르게 확장되며 바깥에 예리한 칼날 섬광이 튐.",
+      "최대 반경에서 이중 아이스 블루 베기 고리가 선명하게 번뜩입니다.",
+      "베기 호가 가느다란 은청색 잔광 조각으로 끊어지며 사라집니다."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/ctx-1194-blade-veil-aura.png",
+        "label": "현재 게임 화면 (임시 도형·사용 위치 참고)",
+        "description": "기사를 중심으로 주변 적을 베는 현재 임시 원+8방 직선 도형과 크기 비율입니다. 현재 코드로 임시 구현된 도형과 사용 위치·비율 참고용이며, 이 모양과 완벽하게 일치할 필요는 없고 더 자연스럽고 멋진 픽셀 아트로 재해석해 그려 주세요. 기사·적·인형·배경 바닥은 출력에 넣지 마세요."
+      }
+    ],
+    "prompt": "prompts/1194-blade-veil-aura.txt",
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1194-blade-veil-aura.png",
+      "preview": "previews/1194-blade-veil-aura.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/1194-blade-veil-aura.png"
+    }
+  },
+  {
+    "id": "1195-needle-splinter-burst",
+    "name": "바늘비 · 파편 바늘 사방 비산",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 300,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1152,
+      1152
+    ],
+    "source_scale": 6,
+    "sources": [
+      "frontend/src/skillZoneFx.js · ringBurst",
+      "skillBook.js · needleSplinter"
+    ],
+    "reason": "파편 바늘(needleSplinter)이 단순 ringBurst 도형으로만 그려지고 있어, 착탄 지점에서 날카로운 바늘 파편이 사방으로 튕겨 나가는 전용 파열 시트로 교체합니다.",
+    "frames_description": [
+      "중심에서 밝은 은백색 충격 섬광과 함께 짧은 바늘 끝들이 솟아오릅니다.",
+      "날카로운 은청색 바늘 파편 10여 개가 사방으로 길게 튕겨 나가며 궤적을 남깁니다.",
+      "바늘 파편들이 최대 반경 가장자리까지 날아가고 중심 섬광은 옅어집니다.",
+      "바깥쪽 바늘 끝과 작은 금속 불티만 남아 사라집니다."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/ctx-1195-needle-splinter-burst.png",
+        "label": "현재 게임 화면 (임시 도형·사용 위치 참고)",
+        "description": "적 착탄 지점에서 터지는 현재 임시 원+8방 직선 도형과 기사·적 대비 크기 비율입니다. 현재 코드로 임시 구현된 도형과 사용 위치·비율 참고용이며, 이 모양과 완벽하게 일치할 필요는 없고 더 자연스럽고 멋진 픽셀 아트로 재해석해 그려 주세요. 기사·적·인형·배경 바닥은 출력에 넣지 마세요."
+      }
+    ],
+    "prompt": "prompts/1195-needle-splinter-burst.txt",
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1195-needle-splinter-burst.png",
+      "preview": "previews/1195-needle-splinter-burst.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/1195-needle-splinter-burst.png"
+    }
+  },
+  {
+    "id": "1196-glitch-anomaly-pulse",
+    "name": "오류 변칙 · 디지털 글리치 파동",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 340,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1152,
+      1152
+    ],
+    "source_scale": 6,
+    "sources": [
+      "frontend/src/skillZoneFx.js · synAnomalyGlitch",
+      "gameRules.js · codeEcho / glitchClone / frameSkip"
+    ],
+    "reason": "잔상 오류·오류 복제·프레임 스킵(synAnomalyGlitch)이 단순 ringBurst 도형으로만 그려지고 있어, 픽셀 깨짐·글리치 노이즈 파동 시트로 교체합니다.",
+    "frames_description": [
+      "중심에 순백·시안 사각 글리치 블록이 번쩍이며 가로 주사선 조각이 어긋납니다.",
+      "깨진 픽셀 블록과 시안·마젠타 가로 띠가 원형 범위로 빠르게 흩어져 퍼집니다.",
+      "최대 반경에 어긋난 사각 경계 조각과 네온 노이즈 띠가 선명하게 드러납니다.",
+      "작은 시안·마젠타 사각 데이터 조각 몇 개만 남기고 사라집니다."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/ctx-1196-glitch-anomaly-pulse.png",
+        "label": "현재 게임 화면 (임시 도형·사용 위치 참고)",
+        "description": "기사 잔상 위치에서 발동하는 현재 임시 원+8방 직선 도형과 크기 비율입니다. 현재 코드로 임시 구현된 도형과 사용 위치·비율 참고용이며, 이 모양과 완벽하게 일치할 필요는 없고 더 자연스럽고 멋진 픽셀 아트로 재해석해 그려 주세요. 기사·적·인형·배경 바닥은 출력에 넣지 마세요."
+      }
+    ],
+    "prompt": "prompts/1196-glitch-anomaly-pulse.txt",
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1196-glitch-anomaly-pulse.png",
+      "preview": "previews/1196-glitch-anomaly-pulse.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/1196-glitch-anomaly-pulse.png"
+    }
+  },
+  {
+    "id": "1197-elementalist-vine-zone",
+    "name": "원소 술사 · 덩굴 원형 장판",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "loop",
+    "duration_ms": 560,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1152,
+      1152
+    ],
+    "source_scale": 6,
+    "sources": [
+      "frontend/src/skillZoneFx.js · elementalistVine",
+      "gameRules.js · elementalist"
+    ],
+    "reason": "원소 술사(elementalist)의 4속성 중 덩굴 장판(elementalistVine)이 대응 시트 없이 단순 ringBurst로만 그려지고 있어, 가시 덩굴 원형 장판 시트를 제작합니다.",
+    "frames_description": [
+      "밝은 초록 덩굴 줄기가 원형 경계를 따라 얽히고 작은 연두 잎사귀가 돋아 있습니다.",
+      "덩굴 줄기가 꿈틀거리며 가장자리 가시와 잎이 바깥으로 살짝 뻗습니다.",
+      "덩굴 사이에서 밝은 연두빛 작은 꽃눈/포자 점이 반짝입니다.",
+      "덩굴이 제자리로 감기며 첫 프레임으로 자연스럽게 이어집니다."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/ctx-1197-elementalist-vine-zone.png",
+        "label": "현재 게임 화면 (임시 도형·사용 위치 참고)",
+        "description": "적 위치 바닥에 생성되는 현재 임시 초록 원+8방 직선 도형과 기사·적 대비 크기 비율입니다. 현재 코드로 임시 구현된 도형과 사용 위치·비율 참고용이며, 이 모양과 완벽하게 일치할 필요는 없고 더 자연스럽고 멋진 픽셀 아트로 재해석해 그려 주세요. 기사·적·인형·배경 바닥은 출력에 넣지 마세요."
+      }
+    ],
+    "prompt": "prompts/1197-elementalist-vine-zone.txt",
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1197-elementalist-vine-zone.png",
+      "preview": "previews/1197-elementalist-vine-zone.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/1197-elementalist-vine-zone.png"
+    }
+  },
+  {
+    "id": "1198-decoy-vortex-pulse",
+    "name": "인형 소환 · 인형 충격 소용돌이",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "columns": 2,
+    "rows": 2,
+    "mode": "once",
+    "duration_ms": 360,
+    "sheet_size": [
+      192,
+      192
+    ],
+    "source_request_size": [
+      1152,
+      1152
+    ],
+    "source_scale": 6,
+    "sources": [
+      "frontend/src/skillZoneFx.js · ringBurst",
+      "skillBook.js · decoyVortexDoll / decoyMarchingGolem / comboDecoyBlink"
+    ],
+    "reason": "인형 소환 계열 증강(인형 소용돌이·거대 인형 골렘·잔영 인형 돌격)의 충격파가 단순 ringBurst 도형으로만 그려지고 있어, 인형 중심 소용돌이 충격파 시트로 교체합니다.",
+    "frames_description": [
+      "인형 자리에서 밝은 크림·청백 소용돌이 충격이 응축되어 터집니다.",
+      "호박빛 바람 고리가 원형으로 넓게 퍼지며 작은 솜·실밥 파편이 사방으로 튑니다.",
+      "최대 반경에서 소용돌이 테두리가 가장 선명해지고 파편들이 바깥으로 흩어집니다.",
+      "바람 고리가 끊어지며 작은 크림색 솜 조각 몇 개만 남고 사라집니다."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/ctx-1198-decoy-vortex-pulse.png",
+        "label": "현재 게임 화면 (임시 도형·사용 위치 참고)",
+        "description": "소환된 인형을 중심으로 주변 적에게 퍼지는 현재 임시 노랑/주황 원+8방 직선 도형과 비율입니다. 현재 코드로 임시 구현된 도형과 사용 위치·비율 참고용이며, 이 모양과 완벽하게 일치할 필요는 없고 더 자연스럽고 멋진 픽셀 아트로 재해석해 그려 주세요. 기사·적·인형·배경 바닥은 출력에 넣지 마세요."
+      }
+    ],
+    "prompt": "prompts/1198-decoy-vortex-pulse.txt",
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1198-decoy-vortex-pulse.png",
+      "preview": "previews/1198-decoy-vortex-pulse.gif",
+      "frame_size": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "sheet_size": [
+        384,
+        96
+      ],
+      "status": "가공 완료",
+      "source": "sources/1198-decoy-vortex-pulse.png"
+    }
+  },
+  {
+    "id": "1199-stigma-b1-blood-rally",
+    "name": "성흔 로고 · 혈투의 회수",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      64,
+      64
+    ],
+    "source_request_size": [
+      64,
+      64
+    ],
+    "source_scale": 1,
+    "attach_reference": false,
+    "sources": [
+      "frontend/src/metaTree.js · b1_blood_rally",
+      "frontend/src/metaArt.js · META_NODE_ICONS.b1_blood_rally"
+    ],
+    "reason": "신규 성흔 15종 개편(2026-12-12, 사용자 요청): 도전 성운 신규 성흔 '혈투의 회수'(b1_blood_rally)의 64×64 원형 픽셀 아트 아이콘을 신규 제작합니다.",
+    "frames_description": [
+      "도전 성운 '혈투의 회수' 성흔 원형 픽셀 아트 1장. 붉은 심장 결정(또는 금이 간 방패 심장)을 휘감고 되돌아오는 밝은 황금빛 반격 검날과 바깥으로 터지는 충격파 고리."
+    ],
+    "attachments": [],
+    "prompt": "prompts/1199-stigma-b1-blood-rally.txt",
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1199-stigma-b1-blood-rally.png",
+      "preview": "previews/1199-stigma-b1-blood-rally.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        64,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1199-stigma-b1-blood-rally.png"
+    }
+  },
+  {
+    "id": "1200-stigma-b1-blitz-hunt",
+    "name": "성흔 로고 · 속전속결 현상금",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      64,
+      64
+    ],
+    "source_request_size": [
+      64,
+      64
+    ],
+    "source_scale": 1,
+    "attach_reference": false,
+    "sources": [
+      "frontend/src/metaTree.js · b1_blitz_hunt",
+      "frontend/src/metaArt.js · META_NODE_ICONS.b1_blitz_hunt"
+    ],
+    "reason": "신규 성흔 15종 개편(2026-12-12, 사용자 요청): 도전 성운 신규 성흔 '속전속결 현상금'(b1_blitz_hunt)의 64×64 원형 픽셀 아트 아이콘을 신규 제작합니다.",
+    "frames_description": [
+      "도전 성운 '속전속결 현상금' 성흔 원형 픽셀 아트 1장. 모래가 떨어지는 황금빛 모래시계(또는 시계 톱니)를 대각선으로 단숨에 베어 가르는 눈부신 황금 검광과 작은 왕관 실루엣."
+    ],
+    "attachments": [],
+    "prompt": "prompts/1200-stigma-b1-blitz-hunt.txt",
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1200-stigma-b1-blitz-hunt.png",
+      "preview": "previews/1200-stigma-b1-blitz-hunt.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        64,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1200-stigma-b1-blitz-hunt.png"
+    }
+  },
+  {
+    "id": "1201-stigma-b1-ring-crusher",
+    "name": "성흔 로고 · 포위망 분쇄",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      64,
+      64
+    ],
+    "source_request_size": [
+      64,
+      64
+    ],
+    "source_scale": 1,
+    "attach_reference": false,
+    "sources": [
+      "frontend/src/metaTree.js · b1_ring_crusher",
+      "frontend/src/metaArt.js · META_NODE_ICONS.b1_ring_crusher"
+    ],
+    "reason": "신규 성흔 15종 개편(2026-12-12, 사용자 요청): 도전 성운 신규 성흔 '포위망 분쇄'(b1_ring_crusher)의 64×64 원형 픽셀 아트 아이콘을 신규 제작합니다.",
+    "frames_description": [
+      "도전 성운 '포위망 분쇄' 성흔 원형 픽셀 아트 1장. 중앙에서 바깥쪽 둥근 포위 고리를 굵은 대검이 산산조각 내며 뚫고 나가는 강렬한 황금빛 원형 파열 섬광."
+    ],
+    "attachments": [],
+    "prompt": "prompts/1201-stigma-b1-ring-crusher.txt",
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1201-stigma-b1-ring-crusher.png",
+      "preview": "previews/1201-stigma-b1-ring-crusher.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        64,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1201-stigma-b1-ring-crusher.png"
+    }
+  },
+  {
+    "id": "1202-stigma-b1-boss-encore",
+    "name": "성흔 로고 · 연전의 맹세",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      64,
+      64
+    ],
+    "source_request_size": [
+      64,
+      64
+    ],
+    "source_scale": 1,
+    "attach_reference": false,
+    "sources": [
+      "frontend/src/metaTree.js · b1_boss_encore",
+      "frontend/src/metaArt.js · META_NODE_ICONS.b1_boss_encore"
+    ],
+    "reason": "신규 성흔 15종 개편(2026-12-12, 사용자 요청): 도전 성운 신규 성흔 '연전의 맹세'(b1_boss_encore)의 64×64 원형 픽셀 아트 아이콘을 신규 제작합니다.",
+    "frames_description": [
+      "도전 성운 '연전의 맹세' 성흔 원형 픽셀 아트 1장. 바닥에 꽂혀 교차하는 두 자루의 황금빛 쌍검과 그 위로 겹쳐 타오르는 쌍둥이 해골 왕관(도전의 문장) 실루엣."
+    ],
+    "attachments": [],
+    "prompt": "prompts/1202-stigma-b1-boss-encore.txt",
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1202-stigma-b1-boss-encore.png",
+      "preview": "previews/1202-stigma-b1-boss-encore.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        64,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1202-stigma-b1-boss-encore.png"
+    }
+  },
+  {
+    "id": "1203-stigma-b1-arena-clash",
+    "name": "성흔 로고 · 결투장의 패기",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      64,
+      64
+    ],
+    "source_request_size": [
+      64,
+      64
+    ],
+    "source_scale": 1,
+    "attach_reference": false,
+    "sources": [
+      "frontend/src/metaTree.js · b1_arena_clash",
+      "frontend/src/metaArt.js · META_NODE_ICONS.b1_arena_clash"
+    ],
+    "reason": "신규 성흔 15종 개편(2026-12-12, 사용자 요청): 도전 성운 신규 성흔 '결투장의 패기'(b1_arena_clash)의 64×64 원형 픽셀 아트 아이콘을 신규 제작합니다.",
+    "frames_description": [
+      "도전 성운 '결투장의 패기' 성흔 원형 픽셀 아트 1장. 압도적으로 거대하게 빛나는 황금빛 대검이 원형 결투장 벽을 향해 강렬한 투기 오라를 뿜으며 수직으로 솟아오른 실루엣."
+    ],
+    "attachments": [],
+    "prompt": "prompts/1203-stigma-b1-arena-clash.txt",
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1203-stigma-b1-arena-clash.png",
+      "preview": "previews/1203-stigma-b1-arena-clash.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        64,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1203-stigma-b1-arena-clash.png"
+    }
+  },
+  {
+    "id": "1204-stigma-b2-variant-core",
+    "name": "성흔 로고 · 변칙 핵 파쇄",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      64,
+      64
+    ],
+    "source_request_size": [
+      64,
+      64
+    ],
+    "source_scale": 1,
+    "attach_reference": false,
+    "sources": [
+      "frontend/src/metaTree.js · b2_variant_core",
+      "frontend/src/metaArt.js · META_NODE_ICONS.b2_variant_core"
+    ],
+    "reason": "신규 성흔 15종 개편(2026-12-12, 사용자 요청): 변칙 성운 신규 성흔 '변칙 핵 파쇄'(b2_variant_core)의 64×64 원형 픽셀 아트 아이콘을 신규 제작합니다.",
+    "frames_description": [
+      "변칙 성운 '변칙 핵 파쇄' 성흔 원형 픽셀 아트 1장. 불안정하게 빛나는 다면체 변칙 보석 핵을 민트빛 검기가 정확히 두 동강 내며 강렬한 십자 섬광을 터뜨리는 실루엣."
+    ],
+    "attachments": [],
+    "prompt": "prompts/1204-stigma-b2-variant-core.txt",
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1204-stigma-b2-variant-core.png",
+      "preview": "previews/1204-stigma-b2-variant-core.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        64,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1204-stigma-b2-variant-core.png"
+    }
+  },
+  {
+    "id": "1205-stigma-b2-variant-chain",
+    "name": "성흔 로고 · 변칙 연쇄 전염",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      64,
+      64
+    ],
+    "source_request_size": [
+      64,
+      64
+    ],
+    "source_scale": 1,
+    "attach_reference": false,
+    "sources": [
+      "frontend/src/metaTree.js · b2_variant_chain",
+      "frontend/src/metaArt.js · META_NODE_ICONS.b2_variant_chain"
+    ],
+    "reason": "신규 성흔 15종 개편(2026-12-12, 사용자 요청): 변칙 성운 신규 성흔 '변칙 연쇄 전염'(b2_variant_chain)의 64×64 원형 픽셀 아트 아이콘을 신규 제작합니다.",
+    "frames_description": [
+      "변칙 성운 '변칙 연쇄 전염' 성흔 원형 픽셀 아트 1장. 빛나는 민트빛 번개 사슬로 삼각형처럼 연결된 세 개의 변칙 수정 핵이 차례로 공명하며 번쩍이는 실루엣."
+    ],
+    "attachments": [],
+    "prompt": "prompts/1205-stigma-b2-variant-chain.txt",
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1205-stigma-b2-variant-chain.png",
+      "preview": "previews/1205-stigma-b2-variant-chain.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        64,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1205-stigma-b2-variant-chain.png"
+    }
+  },
+  {
+    "id": "1206-stigma-b2-telegraph-graze",
+    "name": "성흔 로고 · 간발의 간파",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      64,
+      64
+    ],
+    "source_request_size": [
+      64,
+      64
+    ],
+    "source_scale": 1,
+    "attach_reference": false,
+    "sources": [
+      "frontend/src/metaTree.js · b2_telegraph_graze",
+      "frontend/src/metaArt.js · META_NODE_ICONS.b2_telegraph_graze"
+    ],
+    "reason": "신규 성흔 15종 개편(2026-12-12, 사용자 요청): 변칙 성운 신규 성흔 '간발의 간파'(b2_telegraph_graze)의 64×64 원형 픽셀 아트 아이콘을 신규 제작합니다.",
+    "frames_description": [
+      "변칙 성운 '간발의 간파' 성흔 원형 픽셀 아트 1장. 위험한 붉은빛 쐐기(경고선) 바로 옆을 종이 한 장 차이로 스치듯 미끄러져 피하는 민트빛 잔상 검객 망토와 날카로운 반짝임."
+    ],
+    "attachments": [],
+    "prompt": "prompts/1206-stigma-b2-telegraph-graze.txt",
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1206-stigma-b2-telegraph-graze.png",
+      "preview": "previews/1206-stigma-b2-telegraph-graze.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        64,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1206-stigma-b2-telegraph-graze.png"
+    }
+  },
+  {
+    "id": "1207-stigma-b2-dual-spell-rhythm",
+    "name": "성흔 로고 · 쌍주문 교차 공명",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      64,
+      64
+    ],
+    "source_request_size": [
+      64,
+      64
+    ],
+    "source_scale": 1,
+    "attach_reference": false,
+    "sources": [
+      "frontend/src/metaTree.js · b2_dual_spell_rhythm",
+      "frontend/src/metaArt.js · META_NODE_ICONS.b2_dual_spell_rhythm"
+    ],
+    "reason": "신규 성흔 15종 개편(2026-12-12, 사용자 요청): 변칙 성운 신규 성흔 '쌍주문 교차 공명'(b2_dual_spell_rhythm)의 64×64 원형 픽셀 아트 아이콘을 신규 제작합니다.",
+    "frames_description": [
+      "변칙 성운 '쌍주문 교차 공명' 성흔 원형 픽셀 아트 1장. 서로 교차하며 맞물려 회전하는 두 개의 빛나는 에메랄드 민트 마법 룬 고리와 교차점에서 터지는 밝은 공명 섬광."
+    ],
+    "attachments": [],
+    "prompt": "prompts/1207-stigma-b2-dual-spell-rhythm.txt",
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1207-stigma-b2-dual-spell-rhythm.png",
+      "preview": "previews/1207-stigma-b2-dual-spell-rhythm.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        64,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1207-stigma-b2-dual-spell-rhythm.png"
+    }
+  },
+  {
+    "id": "1208-stigma-b2-orbit-charge",
+    "name": "성흔 로고 · 원심 충전",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      64,
+      64
+    ],
+    "source_request_size": [
+      64,
+      64
+    ],
+    "source_scale": 1,
+    "attach_reference": false,
+    "sources": [
+      "frontend/src/metaTree.js · b2_orbit_charge",
+      "frontend/src/metaArt.js · META_NODE_ICONS.b2_orbit_charge"
+    ],
+    "reason": "신규 성흔 15종 개편(2026-12-12, 사용자 요청): 변칙 성운 신규 성흔 '원심 충전'(b2_orbit_charge)의 64×64 원형 픽셀 아트 아이콘을 신규 제작합니다.",
+    "frames_description": [
+      "변칙 성운 '원심 충전' 성흔 원형 픽셀 아트 1장. 강렬한 민트빛 회전 궤적 고리를 휘감고 세 단계 빛 구슬이 모인 끝에 번쩍이며 뻗어 나가는 충전된 검날."
+    ],
+    "attachments": [],
+    "prompt": "prompts/1208-stigma-b2-orbit-charge.txt",
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1208-stigma-b2-orbit-charge.png",
+      "preview": "previews/1208-stigma-b2-orbit-charge.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        64,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1208-stigma-b2-orbit-charge.png"
+    }
+  },
+  {
+    "id": "1209-stigma-b3-golden-fever",
+    "name": "성흔 로고 · 황금 열병",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      64,
+      64
+    ],
+    "source_request_size": [
+      64,
+      64
+    ],
+    "source_scale": 1,
+    "attach_reference": false,
+    "sources": [
+      "frontend/src/metaTree.js · b3_golden_fever",
+      "frontend/src/metaArt.js · META_NODE_ICONS.b3_golden_fever"
+    ],
+    "reason": "신규 성흔 15종 개편(2026-12-12, 사용자 요청): 운명 성운 신규 성흔 '황금 열병'(b3_golden_fever)의 64×64 원형 픽셀 아트 아이콘을 신규 제작합니다.",
+    "frames_description": [
+      "운명 성운 '황금 열병' 성흔 원형 픽셀 아트 1장. 화려한 황금빛과 자수정빛이 어우러진 빛나는 왕관 보물 슬라임(또는 날개 달린 황금 주머니)과 사방으로 튀는 별빛 섬광."
+    ],
+    "attachments": [],
+    "prompt": "prompts/1209-stigma-b3-golden-fever.txt",
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1209-stigma-b3-golden-fever.png",
+      "preview": "previews/1209-stigma-b3-golden-fever.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        64,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1209-stigma-b3-golden-fever.png"
+    }
+  },
+  {
+    "id": "1210-stigma-b3-event-miracle",
+    "name": "성흔 로고 · 기적의 전장 변이",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      64,
+      64
+    ],
+    "source_request_size": [
+      64,
+      64
+    ],
+    "source_scale": 1,
+    "attach_reference": false,
+    "sources": [
+      "frontend/src/metaTree.js · b3_event_miracle",
+      "frontend/src/metaArt.js · META_NODE_ICONS.b3_event_miracle"
+    ],
+    "reason": "신규 성흔 15종 개편(2026-12-12, 사용자 요청): 운명 성운 신규 성흔 '기적의 전장 변이'(b3_event_miracle)의 64×64 원형 픽셀 아트 아이콘을 신규 제작합니다.",
+    "frames_description": [
+      "운명 성운 '기적의 전장 변이' 성흔 원형 픽셀 아트 1장. 신비로운 라벤더·황금빛으로 빛나는 별자리 나침반 제단(또는 깃발 탑) 위로 거대한 기적의 십자 별빛이 피어오르는 실루엣."
+    ],
+    "attachments": [],
+    "prompt": "prompts/1210-stigma-b3-event-miracle.txt",
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1210-stigma-b3-event-miracle.png",
+      "preview": "previews/1210-stigma-b3-event-miracle.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        64,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1210-stigma-b3-event-miracle.png"
+    }
+  },
+  {
+    "id": "1211-stigma-b3-chain-upgrade",
+    "name": "성흔 로고 · 기적의 연쇄 승격",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      64,
+      64
+    ],
+    "source_request_size": [
+      64,
+      64
+    ],
+    "source_scale": 1,
+    "attach_reference": false,
+    "sources": [
+      "frontend/src/metaTree.js · b3_chain_upgrade",
+      "frontend/src/metaArt.js · META_NODE_ICONS.b3_chain_upgrade"
+    ],
+    "reason": "신규 성흔 15종 개편(2026-12-12, 사용자 요청): 운명 성운 신규 성흔 '기적의 연쇄 승격'(b3_chain_upgrade)의 64×64 원형 픽셀 아트 아이콘을 신규 제작합니다.",
+    "frames_description": [
+      "운명 성운 '기적의 연쇄 승격' 성흔 원형 픽셀 아트 1장. 아래에서 위로 겹쳐 올라가며 점점 더 밝고 찬란하게 진화하는 세 장의 보석 카드(또는 계단형 상승 화살표와 빛나는 다이아몬드)."
+    ],
+    "attachments": [],
+    "prompt": "prompts/1211-stigma-b3-chain-upgrade.txt",
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1211-stigma-b3-chain-upgrade.png",
+      "preview": "previews/1211-stigma-b3-chain-upgrade.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        64,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1211-stigma-b3-chain-upgrade.png"
+    }
+  },
+  {
+    "id": "1212-stigma-b3-all-silver-sweep",
+    "name": "성흔 로고 · 실버 싹쓸이",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      64,
+      64
+    ],
+    "source_request_size": [
+      64,
+      64
+    ],
+    "source_scale": 1,
+    "attach_reference": false,
+    "sources": [
+      "frontend/src/metaTree.js · b3_all_silver_sweep",
+      "frontend/src/metaArt.js · META_NODE_ICONS.b3_all_silver_sweep"
+    ],
+    "reason": "신규 성흔 15종 개편(2026-12-12, 사용자 요청): 운명 성운 신규 성흔 '실버 싹쓸이'(b3_all_silver_sweep)의 64×64 원형 픽셀 아트 아이콘을 신규 제작합니다.",
+    "frames_description": [
+      "운명 성운 '실버 싹쓸이' 성흔 원형 픽셀 아트 1장. 부채꼴로 활짝 펼쳐진 세 장의 찬란한 은빛 카드를 밝은 라벤더 마력 손길(또는 빛 고리)이 한꺼번에 싹쓸이해 감싸 쥐는 실루엣."
+    ],
+    "attachments": [],
+    "prompt": "prompts/1212-stigma-b3-all-silver-sweep.txt",
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1212-stigma-b3-all-silver-sweep.png",
+      "preview": "previews/1212-stigma-b3-all-silver-sweep.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        64,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1212-stigma-b3-all-silver-sweep.png"
+    }
+  },
+  {
+    "id": "1213-stigma-b3-fusion-intuition",
+    "name": "성흔 로고 · 운명의 융합 직감",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      64,
+      64
+    ],
+    "source_request_size": [
+      64,
+      64
+    ],
+    "source_scale": 1,
+    "attach_reference": false,
+    "sources": [
+      "frontend/src/metaTree.js · b3_fusion_intuition",
+      "frontend/src/metaArt.js · META_NODE_ICONS.b3_fusion_intuition"
+    ],
+    "reason": "신규 성흔 15종 개편(2026-12-12, 사용자 요청): 운명 성운 신규 성흔 '운명의 융합 직감'(b3_fusion_intuition)의 64×64 원형 픽셀 아트 아이콘을 신규 제작합니다.",
+    "frames_description": [
+      "운명 성운 '운명의 융합 직감' 성흔 원형 픽셀 아트 1장. 좌우에서 날아온 두 개의 빛나는 룬 보석이 중앙에서 하나로 합쳐지며 눈부신 라벤더 융합 별빛을 폭발시키는 실루엣."
+    ],
+    "attachments": [],
+    "prompt": "prompts/1213-stigma-b3-fusion-intuition.txt",
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1213-stigma-b3-fusion-intuition.png",
+      "preview": "previews/1213-stigma-b3-fusion-intuition.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        64,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1213-stigma-b3-fusion-intuition.png"
+    }
+  },
+  {
+    "id": "1214-nebula-spiral-power",
+    "name": "나선 성운 배경 · 도전의 성운",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      128,
+      128
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      128,
+      128
+    ],
+    "source_request_size": [
+      128,
+      128
+    ],
+    "source_scale": 1,
+    "sources": [
+      "frontend/src/MetaTreeModal.js · nebula-power",
+      "frontend/src/metaArt.js · META_NEBULA_SPIRALS.power"
+    ],
+    "reason": "성흔 성좌 허브 및 성운 단독 캔버스용 128×128 탑다운 나선은하 픽셀 아트(도전의 성운(황금·호박·불꽃 계열)) 제작.",
+    "frames_description": [
+      "도전의 성운(황금·호박·불꽃 계열) 탑다운 나선은하 픽셀 아트 1장. 투명 배경 위 중앙 밝은 핵에서 3갈래 나선 팔과 별무리가 바깥으로 휘감겨 뻗어나감."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/spiral-galaxy-ref.png",
+        "label": "나선은하 구도 참고",
+        "description": "정면(탑다운)에서 본 나선은하 참고 사진입니다. 중심 핵에서 3~4갈래의 나선 팔이 소용돌이치며 바깥으로 뻗어나가는 구도와 별무리 분포만 참고하고, 사진 화풍은 복사하지 않고 선명한 픽셀 아트로 재해석합니다."
+      }
+    ],
+    "prompt": "prompts/1214-nebula-spiral-power.txt",
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1214-nebula-spiral-power.png",
+      "preview": "previews/1214-nebula-spiral-power.gif",
+      "frame_size": [
+        128,
+        128
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        128,
+        128
+      ],
+      "status": "가공 완료",
+      "source": "sources/1214-nebula-spiral-power.png"
+    }
+  },
+  {
+    "id": "1215-nebula-spiral-tempo",
+    "name": "나선 성운 배경 · 변칙의 성운",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      128,
+      128
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      128,
+      128
+    ],
+    "source_request_size": [
+      128,
+      128
+    ],
+    "source_scale": 1,
+    "sources": [
+      "frontend/src/MetaTreeModal.js · nebula-tempo",
+      "frontend/src/metaArt.js · META_NEBULA_SPIRALS.tempo"
+    ],
+    "reason": "성흔 성좌 허브 및 성운 단독 캔버스용 128×128 탑다운 나선은하 픽셀 아트(변칙의 성운(에메랄드 민트·청록 계열)) 제작.",
+    "frames_description": [
+      "변칙의 성운(에메랄드 민트·청록 계열) 탑다운 나선은하 픽셀 아트 1장. 투명 배경 위 중앙 밝은 핵에서 3갈래 나선 팔과 별무리가 바깥으로 휘감겨 뻗어나감."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/spiral-galaxy-ref.png",
+        "label": "나선은하 구도 참고",
+        "description": "정면(탑다운)에서 본 나선은하 참고 사진입니다. 중심 핵에서 3~4갈래의 나선 팔이 소용돌이치며 바깥으로 뻗어나가는 구도와 별무리 분포만 참고하고, 사진 화풍은 복사하지 않고 선명한 픽셀 아트로 재해석합니다."
+      }
+    ],
+    "prompt": "prompts/1215-nebula-spiral-tempo.txt",
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1215-nebula-spiral-tempo.png",
+      "preview": "previews/1215-nebula-spiral-tempo.gif",
+      "frame_size": [
+        128,
+        128
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        128,
+        128
+      ],
+      "status": "가공 완료",
+      "source": "sources/1215-nebula-spiral-tempo.png"
+    }
+  },
+  {
+    "id": "1216-nebula-spiral-fortune",
+    "name": "나선 성운 배경 · 운명의 성운",
+    "asset_type": "effect",
+    "priority": "A",
+    "frame_size": [
+      128,
+      128
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      128,
+      128
+    ],
+    "source_request_size": [
+      128,
+      128
+    ],
+    "source_scale": 1,
+    "sources": [
+      "frontend/src/MetaTreeModal.js · nebula-fortune",
+      "frontend/src/metaArt.js · META_NEBULA_SPIRALS.fortune"
+    ],
+    "reason": "성흔 성좌 허브 및 성운 단독 캔버스용 128×128 탑다운 나선은하 픽셀 아트(운명의 성운(자수정·라벤더 보라 계열)) 제작.",
+    "frames_description": [
+      "운명의 성운(자수정·라벤더 보라 계열) 탑다운 나선은하 픽셀 아트 1장. 투명 배경 위 중앙 밝은 핵에서 3갈래 나선 팔과 별무리가 바깥으로 휘감겨 뻗어나감."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/spiral-galaxy-ref.png",
+        "label": "나선은하 구도 참고",
+        "description": "정면(탑다운)에서 본 나선은하 참고 사진입니다. 중심 핵에서 3~4갈래의 나선 팔이 소용돌이치며 바깥으로 뻗어나가는 구도와 별무리 분포만 참고하고, 사진 화풍은 복사하지 않고 선명한 픽셀 아트로 재해석합니다."
+      }
+    ],
+    "prompt": "prompts/1216-nebula-spiral-fortune.txt",
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1216-nebula-spiral-fortune.png",
+      "preview": "previews/1216-nebula-spiral-fortune.gif",
+      "frame_size": [
+        128,
+        128
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        128,
+        128
+      ],
+      "status": "가공 완료",
+      "source": "sources/1216-nebula-spiral-fortune.png"
+    }
+  },
+  {
+    "id": "1217-stigma-unlock-diff-superhard-gold",
+    "name": "성흔 로고 · 슈퍼하드 해금 (도전 성운 황금색)",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      64,
+      64
+    ],
+    "source_request_size": [
+      64,
+      64
+    ],
+    "source_scale": 1,
+    "attach_reference": false,
+    "sources": [
+      "frontend/src/metaTree.js · unlock_diff_superhard",
+      "frontend/src/metaArt.js · META_NODE_ICONS.unlock_diff_superhard"
+    ],
+    "reason": "도전의 성운으로 이동된 unlock_diff_superhard 아이콘을 기존 변칙(민트) 색감에서 도전(황금) 색감으로 통일 재제작.",
+    "frames_description": [
+      "도전 성운 '슈퍼하드 해금 (도전 성운 황금색)' 64×64 원형 픽셀 아트 1장. 날카로운 뿔이 돋아난 위압적인 황금빛 악마 투구(또는 해골 투구)와 두 눈에서 번쩍이는 밝은 황금·백금빛 안광."
+    ],
+    "attachments": [],
+    "prompt": "prompts/1217-stigma-unlock-diff-superhard-gold.txt",
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1217-stigma-unlock-diff-superhard-gold.png",
+      "preview": "previews/1217-stigma-unlock-diff-superhard-gold.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        64,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1217-stigma-unlock-diff-superhard-gold.png"
+    }
+  },
+  {
+    "id": "1218-stigma-unlock-diff-hell-gold",
+    "name": "성흔 로고 · 지옥 해금 (도전 성운 황금색)",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      64,
+      64
+    ],
+    "source_request_size": [
+      64,
+      64
+    ],
+    "source_scale": 1,
+    "attach_reference": false,
+    "sources": [
+      "frontend/src/metaTree.js · unlock_diff_hell",
+      "frontend/src/metaArt.js · META_NODE_ICONS.unlock_diff_hell"
+    ],
+    "reason": "도전의 성운으로 이동된 unlock_diff_hell 아이콘을 기존 변칙(민트) 색감에서 도전(황금) 색감으로 통일 재제작.",
+    "frames_description": [
+      "도전 성운 '지옥 해금 (도전 성운 황금색)' 64×64 원형 픽셀 아트 1장. 불타오르는 거대한 황금빛 왕관 악마 두개골(지옥 군주의 형상)과 양옆으로 뻗은 굵은 황금 불꽃 뿔."
+    ],
+    "attachments": [],
+    "prompt": "prompts/1218-stigma-unlock-diff-hell-gold.txt",
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1218-stigma-unlock-diff-hell-gold.png",
+      "preview": "previews/1218-stigma-unlock-diff-hell-gold.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        64,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1218-stigma-unlock-diff-hell-gold.png"
+    }
+  },
+  {
+    "id": "1219-stigma-unlock-contracts-gold",
+    "name": "성흔 로고 · 고난도 계약 해금 (도전 성운 황금색)",
+    "asset_type": "icon",
+    "priority": "A",
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      64,
+      64
+    ],
+    "source_request_size": [
+      64,
+      64
+    ],
+    "source_scale": 1,
+    "attach_reference": false,
+    "sources": [
+      "frontend/src/metaTree.js · unlock_contracts",
+      "frontend/src/metaArt.js · META_NODE_ICONS.unlock_contracts"
+    ],
+    "reason": "도전의 성운으로 이동된 unlock_contracts 아이콘을 기존 변칙(민트) 색감에서 도전(황금) 색감으로 통일 재제작.",
+    "frames_description": [
+      "도전 성운 '고난도 계약 해금 (도전 성운 황금색)' 64×64 원형 픽셀 아트 1장. 붉은 호박색 밀랍 인장이 찍힌 펼쳐진 황금빛 고대 계약 두루마리와 그 위를 가로지르는 밝은 황금 룬 사슬."
+    ],
+    "attachments": [],
+    "prompt": "prompts/1219-stigma-unlock-contracts-gold.txt",
+    "status": "게임 적용 완료",
+    "processing": {
+      "output": "processed/1219-stigma-unlock-contracts-gold.png",
+      "preview": "previews/1219-stigma-unlock-contracts-gold.gif",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        64,
+        64
+      ],
+      "status": "가공 완료",
+      "source": "sources/1219-stigma-unlock-contracts-gold.png"
+    }
+  },
+  {
+    "id": "1220-decoy-sprite",
+    "name": "소환물 스프라이트 · 인형 소환 인게임 인형 (새로 그리기)",
+    "asset_type": "sprite",
+    "priority": "A",
+    "frame_size": [
+      36,
+      48
+    ],
+    "frames": 1,
+    "columns": 1,
+    "rows": 1,
+    "mode": "static",
+    "duration_ms": 0,
+    "sheet_size": [
+      36,
+      48
+    ],
+    "source_request_size": [
+      36,
+      48
+    ],
+    "source_scale": 1,
+    "sources": [
+      "frontend/src/assets/pixel/decoy.png",
+      "frontend/src/drawEnemies.js"
+    ],
+    "reason": "인형 소환 인게임 스프라이트·아이콘 디자인 통일(2026-12-12, 사용자 요청): 기존 갈색 부두 인형과 투구 허수아비 아이콘의 불일치를 없애기 위해 하늘색 없는 투구 훈련용 인형으로 인게임 스프라이트(36×48)와 아이콘(1120)을 함께 재제작합니다.",
+    "frames_description": [
+      "인형 소환 실제 인게임 정면 전신 스프라이트 1장(36×48). 회색 철 투구, 따뜻한 베이지·황토색 천/짚단 몸통, 짧은 양팔, 가슴의 붉은 과녁(십자 표식), 짧은 나무 기둥 받침. 하늘색 없음."
+    ],
+    "attachments": [
+      {
+        "path": "attachments/ref-knight-swordsaint-8x.png",
+        "label": "사용하는 용사 (기본 플레이어 기사)",
+        "description": "이 스킬을 사용하는 기본 플레이어 용사(기사) 스프라이트를 8배로 키운 참고 이미지입니다. 용사의 화풍·선 굵기·명암 느낌에 맞춰 픽셀 격자로 새로 그립니다."
+      }
+    ],
+    "prompt": "prompts/1220-decoy-sprite.txt",
+    "status": "적용·검증 완료",
+    "game": {
+      "connected": true,
+      "asset": "frontend/src/assets/pixel/decoy.png",
+      "renderer": "frontend/src/drawEnemies.js"
+    },
+    "processing": {
+      "output": "processed/1220-decoy-sprite.png",
+      "preview": "previews/1220-decoy-sprite.gif",
+      "frame_size": [
+        36,
+        48
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "sheet_size": [
+        36,
+        48
+      ],
+      "status": "가공 완료",
+      "source": "sources/1220-decoy-sprite.png"
+    }
   }
 ]

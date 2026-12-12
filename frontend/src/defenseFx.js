@@ -29,7 +29,7 @@ export function defenseState(player,now){
 }
 
 // 미니 방패: small shields circling the knight; the server reports which are up and where they are.
-function drawMiniShields(ctx,player,now){
+function drawMiniShields(ctx,player,now,paintFx){
   const v=V.miniShield,mini=player.skills?.mini;
   if(!mini)return;
   const base=(mini.a||0)+v.turnSpeed*Math.max(0,now-mini.at)/1000;
@@ -37,25 +37,28 @@ function drawMiniShields(ctx,player,now){
   for(let i=0;i<count;i++){
     if(mini.up[i]===false)continue;
     const a=base+i*Math.PI*2/count,x=Math.cos(a)*((player.r||25)+v.orbit*sz),y=Math.sin(a)*((player.r||25)+v.orbit*sz);
+    if(paintFx?.(ctx,'miniShieldBuckler',x,y,Math.max(20,v.radius*2*sz),0,{angle:a}))continue;
     ctx.save();ctx.translate(x,y);ctx.rotate(a);
     ctx.beginPath();ctx.ellipse(0,0,3.5*sz,v.radius*.8*sz,0,0,Math.PI*2);
     ctx.fillStyle='#bfe9ff';ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle='#4f94c9';ctx.stroke();
     ctx.restore();
   }
 }
-// 수호의 기운: a thin ring while a block is ready.
-function drawWardRing(ctx,player,now,reduced){
+// 수호의 기운: a thin icy-blue ward ring while a block is ready.
+function drawWardRing(ctx,player,now,reduced,paintFx){
+  const alpha=reduced?.8:.72+Math.sin(now/260)*.16;
+  if(paintFx?.(ctx,'guardianAuraRing',0,0,((player.r||25)+11)*96/43,now,{reduced,alpha}))return;
   ctx.save();
   ctx.globalAlpha=reduced?.7:.55+Math.sin(now/260)*.15;
-  ctx.strokeStyle='#fff1b8';ctx.lineWidth=1.5;ctx.setLineDash([6,5]);
+  ctx.strokeStyle='#b8ecff';ctx.lineWidth=1.5;ctx.setLineDash([6,5]);
   ctx.beginPath();ctx.arc(0,0,(player.r||25)+9,0,Math.PI*2);ctx.stroke();
   ctx.restore();
 }
 
-export function drawDefenseFx(ctx,player,now,reduced){
+export function drawDefenseFx(ctx,player,now,reduced,paintFx){
   const own=modifiers(player.augments).own;
-  if(own.miniShield)drawMiniShields(ctx,player,now);
-  if((own.guardianAura||own.glassCannonApex)&&player.skills?.wardReady)drawWardRing(ctx,player,now,reduced);
+  if(own.miniShield)drawMiniShields(ctx,player,now,paintFx);
+  if(own.guardianAura&&player.skills?.wardReady)drawWardRing(ctx,player,now,reduced,paintFx);
   const states=defenseState(player,now);
   states.forEach((state,i)=>{
     const r=(player.r||25)+15+i*5;

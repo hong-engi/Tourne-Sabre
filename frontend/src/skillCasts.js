@@ -81,7 +81,7 @@ export function castBook(player,id,now){
   if(spec.pveOnly&&player.mode==='pvp')return false;
   const b=bookState(s),mod=modifiers(player.augments),isQ=QWER.has(id),cds=isQ?s.cooldowns:s.spellCooldowns;
   const specialistCut=mod.originSpecialistSkill===id&&V.originSpecialist?V.originSpecialist.cooldownCut:0;
-  const cooldown=player.noCooldown?0:spec.cooldown*(isQ?mod.hasteCooldown:mod.spellCooldown*(id==='bloodFuel'?mod.bloodFuelCooldown:1))*(1-specialistCut);
+  const cooldown=player.noCooldown?0:spec.cooldown*(mod[`${id}Cooldown`]??1)*(isQ?mod.hasteCooldown:mod.spellCooldown)*(1-specialistCut);
   // Recast inside the window instead of a new cast.
   const r=b.recast[id];
   if(r&&now<r.until&&r.left>0){
@@ -119,8 +119,9 @@ export function castBook(player,id,now){
     }
     return false;
   }
-  if(!spec.charges)cds[id]=player.noCooldown?0:now+cooldown;
-  (isQ?s.until:s.spellUntil)[id]=now+(spec.scarSwing?crossScarDuration(spec.scarSwing):spec.duration||0);
+  const dur=spec.scarSwing?crossScarDuration(spec.scarSwing):(spec.duration||0);
+  if(!spec.charges)cds[id]=player.noCooldown?0:now+dur+cooldown;
+  (isQ?s.until:s.spellUntil)[id]=now+dur;
   s.castAt[id]=now;
   applyBuffs(player,spec,now);
   if(id==='markShot')b.mark=null;
@@ -132,16 +133,17 @@ export function castBook(player,id,now){
 // Report casts of the original abilities so server-side augment hooks run,
 // and handle their recasts (X-R02 turret recall).
 // Only augments that react to casts need these reports.
-const CAST_HOOKS=['slamFreeze','xW01','xE02','xR02','tempest','magnetLeap','chainRush','xD01','timeShell','fortress','hookStep','afterimage','retreatGust','beatWalk','turretWell','stormTrail','phoenix','fillGap','fourBreaths','endlessDance','chaosConcert','echoArt','timeSplitter','heatLeft','sheath','dawnForge','tipWatch','moveShot','manaLoop','doubleCast','bodyBash','lastCharge','skillAmp','skillEcho','singleFocus','energyRelease','savedMana','reverseGale','reverseKnockStun','giantPulse','accelBurst','thrustPierce','dashFlame','twinCross','twinCrossBlast','turretBlast','turretSlam','turretLink','boomerangOrbit','boomerangMagnet','boomerangCatch','boomerangSplit','wallBank','wallChase','perfectTiming','mirrorWorld','shockAbsorb','skillCopy','wizard','volleyCast','meteorSlam','ghostRampage','twinOrbitDetour','decoyTurret','throwTurret','turretSupportFire','timeLoop','dashCancel','comboThrustBoomerang','skillEchoMark','boomerangHover','comboBoomerangSaw','skillChainBurst','reverseChainReset','reverseRewind','earthPlant','giantSlayerBlade','centrifugalThrow','emergencyBrake','thousandSpears','giantShatter','turretTeleport','wildBoomerang','crackedEarth','quakeLine','fallingSlamBlades','doubleTremor'];
+const CAST_HOOKS=['slamFreeze','xW01','xE02','xR02','tempest','magnetLeap','chainRush','xD01','timeShell','fortress','hookStep','afterimage','retreatGust','beatWalk','turretWell','stormTrail','phoenix','fillGap','fourBreaths','endlessDance','chaosConcert','echoArt','timeSplitter','heatLeft','sheath','dawnForge','tipWatch','moveShot','manaLoop','doubleCast','bodyBash','lastCharge','skillAmp','skillEcho','singleFocus','energyRelease','savedMana','reverseGale','reverseKnockStun','giantPulse','accelBurst','thrustPierce','dashFlame','twinCross','twinCrossBlast','turretBlast','turretSlam','turretLink','boomerangOrbit','boomerangMagnet','boomerangCatch','boomerangSplit','wallBank','wallChase','perfectTiming','mirrorWorld','shockAbsorb','skillCopy','wizard','volleyCast','meteorSlam','ghostRampage','twinOrbitDetour','decoyTurret','throwTurret','turretSupportFire','timeLoop','dashCancel','comboThrustBoomerang','skillEchoMark','boomerangHover','comboBoomerangSaw','skillChainBurst','reverseChainReset','reverseRewind','earthPlant','giantSlayerBlade','centrifugalThrow','emergencyBrake','thousandSpears','giantShatter','turretTeleport','wildBoomerang','crackedEarth','quakeLine','fallingSlamBlades','doubleTremor','ghostSlipstream','comboHealBlink','comboGhostBlink','ghostBreath','healDurationExtend','burningWeakness'];
 export function castClassic(player,id,now,from,lastCharge,passiveReverse){
   if(id==='reverse'){
     const s=player.skills;
     pushBurst(player,'cast',id,{bladeAngle:player.sw_angle,spinDirection:s.direction,reverseDur:s.reverseDur,reverseTurns:s.reverseTurns,passiveReverse},from);
     return;
   }
-  const own=modifiers(player.augments).own;
+  const mod=modifiers(player.augments),own=mod.own;
   const gambleHook=(own.slotMachine&&SKILLS.some(s=>s.id===id))||(own.wildCardSpell&&SPELLS.some(s=>s.id===id));
-  if(id!=='blink'&&!gambleHook&&!CAST_HOOKS.some(k=>own[k]))return;
+  const chronoHook=(mod.synergy&&mod.synergy.chronomancer||0)>=4;
+  if(id!=='blink'&&!gambleHook&&!chronoHook&&!CAST_HOOKS.some(k=>own[k]))return;
   pushBurst(player,'cast',id,id==='boomerang'&&player.skills.boomWild?{wild:player.skills.boomWild}:id==='turret'&&player.skills.lastTurretId?{turretId:player.skills.lastTurretId}:(lastCharge?{lastCharge:true}:{}),from);
 }
 // A straight dash along the facing (돌격).
@@ -248,26 +250,54 @@ export function bookWeapon(player,now,dt){
     if(own.accelLink){
       const extra=dt*1000*(V.accelLink.rate-1);
       for(const id of Object.keys(s.cooldowns))if(QWER.has(id)&&id!=='accel'&&s.cooldowns[id]>now)s.cooldowns[id]-=extra;
+      for(const id of Object.keys(s.spellCooldowns||{}))if(s.spellCooldowns[id]>now)s.spellCooldowns[id]-=extra;
       for(const id of Object.keys(b.chargeAt))if(QWER.has(id)&&id!=='accel'&&b.chargeAt[id]>now)b.chargeAt[id]-=extra;
       if(s.turretStock&&s.turretStock.next>now)s.turretStock.next-=extra;
       if(s.dashStock&&s.dashStock.next>now)s.dashStock.next-=extra;
+      if(s.blinkStock&&s.blinkStock.next>now)s.blinkStock.next-=extra;
+    }
+    if(own.comboAccelCross){
+      const extra=dt*1000*(V.comboAccelCross.crossCdRate-1);
+      if(s.cooldowns.crossScar>now)s.cooldowns.crossScar-=extra;
+      if(b.chargeAt.crossScar>now)b.chargeAt.crossScar-=extra;
     }
   }
   if(own.ghostSlipstream&&now<(s.spellUntil.ghost||0)){
     const extra=dt*1000*(V.ghostSlipstream.cdRate-1);
     for(const id of Object.keys(s.cooldowns))if(id!=='ghost'&&s.cooldowns[id]>now)s.cooldowns[id]-=extra;
     for(const id of Object.keys(s.spellCooldowns||{}))if(id!=='ghost'&&s.spellCooldowns[id]>now)s.spellCooldowns[id]-=extra;
+    for(const id of Object.keys(b.chargeAt))if(b.chargeAt[id]>now)b.chargeAt[id]-=extra;
+    if(s.turretStock&&s.turretStock.next>now)s.turretStock.next-=extra;
+    if(s.dashStock&&s.dashStock.next>now)s.dashStock.next-=extra;
+    if(s.blinkStock&&s.blinkStock.next>now)s.blinkStock.next-=extra;
   }
-  if(b.windPathUntil>now)speed*=1+V.windPath.movement;
-  // R11: cooldowns recover 25% faster inside the garden.
-  if(b.garden&&now<b.garden.until&&Math.hypot(player.pos.x-b.garden.x,player.pos.y-b.garden.y)<b.garden.r)
-    for(const id of Object.keys(s.cooldowns))if(QWER.has(id)&&s.cooldowns[id]>now)s.cooldowns[id]-=dt*1000*(b.garden.rate-1);
-  if(b.cdRushUntil>now){
-    const extra=dt*1000*(V.warLord.rate-1);
+  const spellCdRate=(own.healAutoTrigger&&now<(s.spellUntil.heal||0)?V.healAutoTrigger.skillCdRate:1)*(own.bloodFuelEmergencyTransfusion&&now<(s.spellUntil.bloodFuel||0)?V.bloodFuelEmergencyTransfusion.skillCdRate:1)*(own.veilAutoAegis&&now<(s.spellUntil.bladeVeil||0)?V.veilAutoAegis.skillCdRate:1);
+  if(spellCdRate>1){
+    const extra=dt*1000*(spellCdRate-1);
     for(const id of Object.keys(s.cooldowns))if(QWER.has(id)&&s.cooldowns[id]>now)s.cooldowns[id]-=extra;
     for(const id of Object.keys(b.chargeAt))if(QWER.has(id)&&b.chargeAt[id]>now)b.chargeAt[id]-=extra;
     if(s.turretStock&&s.turretStock.next>now)s.turretStock.next-=extra;
     if(s.dashStock&&s.dashStock.next>now)s.dashStock.next-=extra;
+  }
+  if(b.windPathUntil>now)speed*=1+V.windPath.movement;
+  // R11: cooldowns recover 25% faster inside the garden.
+  if(b.garden&&now<b.garden.until&&Math.hypot(player.pos.x-b.garden.x,player.pos.y-b.garden.y)<b.garden.r){
+    const extra=dt*1000*(b.garden.rate-1);
+    for(const id of Object.keys(s.cooldowns))if(QWER.has(id)&&s.cooldowns[id]>now)s.cooldowns[id]-=extra;
+    for(const id of Object.keys(s.spellCooldowns||{}))if(s.spellCooldowns[id]>now)s.spellCooldowns[id]-=extra;
+    for(const id of Object.keys(b.chargeAt))if(QWER.has(id)&&b.chargeAt[id]>now)b.chargeAt[id]-=extra;
+    if(s.turretStock&&s.turretStock.next>now)s.turretStock.next-=extra;
+    if(s.dashStock&&s.dashStock.next>now)s.dashStock.next-=extra;
+    if(s.blinkStock&&s.blinkStock.next>now)s.blinkStock.next-=extra;
+  }
+  if(b.cdRushUntil>now){
+    const extra=dt*1000*(V.warLord.rate-1);
+    for(const id of Object.keys(s.cooldowns))if(QWER.has(id)&&s.cooldowns[id]>now)s.cooldowns[id]-=extra;
+    for(const id of Object.keys(s.spellCooldowns||{}))if(s.spellCooldowns[id]>now)s.spellCooldowns[id]-=extra;
+    for(const id of Object.keys(b.chargeAt))if(QWER.has(id)&&b.chargeAt[id]>now)b.chargeAt[id]-=extra;
+    if(s.turretStock&&s.turretStock.next>now)s.turretStock.next-=extra;
+    if(s.dashStock&&s.dashStock.next>now)s.dashStock.next-=extra;
+    if(s.blinkStock&&s.blinkStock.next>now)s.blinkStock.next-=extra;
   }
   // T-04: every 8s a pair of small dolls for 3s.
   if(mod.own.workshopHeart&&now>=b.heartAt){b.heartAt=now+V.workshopHeart.intervalMs;b.blades.heart={count:V.workshopHeart.count,r:V.workshopHeart.radius,w:30,h:64,power:V.workshopHeart.power,born:now,duration:V.workshopHeart.durationMs,until:now+V.workshopHeart.durationMs,speed:1.6,angle:0};}
@@ -349,7 +379,8 @@ export function applyBookResult(player,result,now){
     const spec=specFor(id,player.augments);
     if(spec&&spec.charges&&b.chargeAt[id]){
       const left=Math.max(0,b.chargeAt[id]-now),cut=ms||left*(pct||0);
-      const cd=spec.cooldown*(isQ?mod.hasteCooldown:mod.spellCooldown*(id==='bloodFuel'?mod.bloodFuelCooldown:1));
+      const specialistCut=mod.originSpecialistSkill===id&&V.originSpecialist?V.originSpecialist.cooldownCut:0;
+      const cd=spec.cooldown*(mod[`${id}Cooldown`]??1)*(isQ?mod.hasteCooldown:mod.spellCooldown)*(1-specialistCut);
       b.chargeAt[id]-=cut;
       while((b.charges[id]??spec.charges)<spec.charges&&now>=b.chargeAt[id]&&b.chargeAt[id]){
         b.charges[id]=(b.charges[id]??0)+1;
@@ -406,7 +437,7 @@ export function applyBookResult(player,result,now){
   if(f.counterSpin)b.buffs.push({spin:V.counterRhythm.spin,until:now+f.counterSpin});
   if(f.parryStride)b.buffs.push({speed:1+V.parryStride.speed,until:now+f.parryStride});
   if(f.rebound){b.buffs=b.buffs.filter(x=>!x.rebound);if(f.rebound>1)b.buffs.push({spin:1+(f.rebound-1)*V.reverseRebound.per,until:now+V.reverseRebound.durationMs,rebound:true});}
-  if(f.giantExtend&&now<(s.until.giant||0))s.until.giant+=f.giantExtend;
+  if(f.giantExtend&&now<(s.until.giant||0)){s.until.giant+=f.giantExtend;if(s.cooldowns.giant)s.cooldowns.giant+=f.giantExtend;}
   // 스킬 연계 증강(서버 batch35): 잠깐 붙는 버프, 지속시간 연장, 받아치기 뒤 역회전 베기.
   if(Array.isArray(f.b35))for(const x of f.b35){
     if(x.tag)b.buffs=b.buffs.filter(y=>y.b35!==x.tag);
@@ -435,6 +466,10 @@ export function applyBookResult(player,result,now){
     s.castAt.parryStance=at;
     s.until.parryStance=at+((spec&&spec.duration)||0);
     if(spec&&spec.cleanse)b.cleanseUntil=Math.max(b.cleanseUntil,at+spec.cleanse);
+  }
+  if(f.parryExtend){
+    if(s.until.parryStance)s.until.parryStance+=f.parryExtend;
+    if(s.cooldowns.parryStance)s.cooldowns.parryStance+=f.parryExtend;
   }
   if(f.resetAll){
     for(const id of Object.keys(s.cooldowns))s.cooldowns[id]=0;
@@ -486,10 +521,10 @@ export function applyBookResult(player,result,now){
   }
   if(f.rainSlow&&mod.own.endlessRain){b.buffs=b.buffs.filter(x=>!x.rainSlow);b.buffs.push({speed:V.endlessRain.movement,until:now+f.rainSlow,rainSlow:true});}
   if(f.shotGrow&&mod.own.shotAbsorbBlade){
-    const v=V.shotAbsorbBlade;
+    const v=V.shotAbsorbBlade,cap=Math.max(1,Math.round(v.max*(mod.stackCapMult||1)));
     s.shotGrow=(s.shotGrow||[]).filter(until=>until>now);
     for(let i=0;i<f.shotGrow;i++)s.shotGrow.push(now+v.durationMs);
-    if(s.shotGrow.length>v.max)s.shotGrow.splice(0,s.shotGrow.length-v.max);
+    if(s.shotGrow.length>cap)s.shotGrow.splice(0,s.shotGrow.length-cap);
   }
   if(f.reflux)s.reflux={phase:'back',left:Math.PI};
   if(f.lunge)s.lungeUntil=now+f.lunge;

@@ -343,9 +343,8 @@
 .augment-skill-mark { position:relative; display:inline-flex; flex-direction:column; align-items:center; gap:5px; cursor:help; }
 .touch-ui .augment-skill-mark { cursor:pointer; }
 .augment-skill-frame { display:grid; place-items:center; width:62px; height:62px; background:#0a141a; box-shadow:0 0 0 2px var(--tier-color), inset 0 0 0 2px #ffffff14; }
-.augment-skill-frame .skill-icon { width:48px; height:48px; margin:0; }
+.augment-skill-frame .skill-icon { width:calc(100% - 4px); height:calc(100% - 4px); margin:0; }
 .augment-card-skills-multi .augment-skill-frame { width:46px; height:46px; }
-.augment-card-skills-multi .augment-skill-frame .skill-icon { width:36px; height:36px; }
 .augment-skill-combo-times { display:flex; align-items:center; color:#dbe8d8; font:700 15px/1 var(--font-pixel); }
 .augment-skill-mark:hover .augment-skill-frame { background:#12242e; box-shadow:0 0 0 2px #fbfbef, inset 0 0 0 2px #ffffff2a; }
 .augment-skill-label-col { min-width:0; display:flex; flex-direction:column; gap:4px; }
@@ -394,7 +393,6 @@
 .touch-ui .augment-choice .augment-card-description { line-height:1.5; }
 .touch-ui .augment-choice .augment-card-skill-row { flex-wrap:wrap; gap:8px; }
 .touch-ui .augment-choice .augment-skill-frame { width:38px; height:38px; }
-.touch-ui .augment-choice .augment-skill-frame .skill-icon { width:30px; height:30px; }
 
 .augment-choice:has(> .augment-reroll) .augment-card-head,
 .augment-choice:has(> .augment-reroll) .augment-card:not(:has(> .augment-card-head)) .augment-card-description { min-height:50px; padding-right:56px; }
@@ -415,10 +413,8 @@
 .augment-skill-tooltip .augment-skill-popup-head { padding-right:0; padding-bottom:8px;
   background:linear-gradient(90deg,#5b817055 50%,transparent 0) bottom/6px 2px repeat-x; }
 .augment-skill-tooltip .augment-skill-frame { width:42px; height:42px; --tier-color:#5b8170; }
-.augment-skill-tooltip .augment-skill-frame .skill-icon { width:32px; height:32px; }
 .augment-skill-modal .augment-skill-frame { width:58px; height:58px; }
 .augment-skill-modal-pick { display:block; width:calc(100% - 2*var(--px)); margin-top:12px; }
-.augment-skill-modal .augment-skill-frame .skill-icon { width:46px; height:46px; }
 .augment-skill-popup-name { font-size:16px; font-weight:700; color:#fbfbef; text-shadow:2px 2px 0 var(--ink); }
 .augment-skill-popup-sub { margin-top:3px; font-size:12px; color:var(--tier-color,#ffe28a); }
 .augment-skill-popup-timing { display:flex; flex-wrap:wrap; gap:5px 12px; margin-top:5px; font-size:12px; }
@@ -475,7 +471,6 @@
   14% { transform:translate(-2px,-3px) scale(.88); }
 }
 .augment-learn-head .augment-skill-frame { flex:none; width:58px; height:58px; }
-.augment-learn-head .augment-skill-frame .skill-icon { width:44px; height:44px; }
 .augment-learn-head:hover .augment-skill-frame, .augment-learn-head:focus-visible .augment-skill-frame { background:#12242e; box-shadow:0 0 0 2px #fbfbef, inset 0 0 0 2px #ffffff2a; }
 .augment-learn-head:focus-visible { outline:none; }
 .augment-learn-text { flex:1; min-width:0; display:flex; flex-direction:column; gap:3px; }
@@ -486,7 +481,6 @@
   border-right:2px solid color-mix(in srgb,var(--tier-color) 35%,transparent); }
 .touch-ui .augment-choice .augment-learn-head + .augment-card { padding-left:calc(var(--augment-learn-width) + 16px); }
 .touch-ui .augment-choice .augment-learn-head .augment-skill-frame { width:38px; height:38px; }
-.touch-ui .augment-choice .augment-learn-head .augment-skill-frame .skill-icon { width:30px; height:30px; }
 .touch-ui .augment-learn-text { flex:none; width:100%; text-align:center; }
 .touch-ui .augment-learn-text .augment-card-learn { font-size:13px; white-space:normal; overflow-wrap:anywhere; }
 .touch-ui .augment-learn-text .augment-skill-hint { font-size:11px; }
@@ -516,7 +510,6 @@
 .synergy-focus-count { flex:none; margin-left:auto; align-self:flex-start; font-size:12px; color:#9cb3a7; white-space:nowrap; }
 
 /* 모바일: 선택창을 스크롤 없이 한 화면에 담는다. */
-.touch-ui .augment-skill-tile .augment-skill-frame .skill-icon { width:28px; height:28px; }
 .touch-ui .augment-skill-tile-name { font-size:11px; }
 .touch-ui .synergy-focus-options { grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:8px; margin-top:6px; }
 .touch-ui .synergy-focus-card { gap:6px; padding:8px 9px; }

@@ -27,11 +27,11 @@ const methods={
   batch24Rebound(state,player,mod,burst,hits,now){
     const v=V.reboundSlam;
     if (!mod.own.reboundSlam||burst.kind!=='slam'||burst.source!==undefined||hits<v.minTargets) return;
-    const id=String(player._id);
+    const id=String(player._id),reach=burst.radius||SLAM_RADIUS;
     (this.sk(state).later||(this.sk(state).later=[])).push({at:now+v.delayMs,run:t=>{
       const p=this.playerInfo.get(id);
       if (!p||!(p.hp>0)) return;
-      this.boom(id,'reboundSlam',{x:p.x,y:p.y},v.radius,v.power,t,{look:'reboundSlam',tag:'rebound',warn:true});
+      this.boom(id,'reboundSlam',{x:p.x,y:p.y},reach,v.power,t,{look:'reboundSlam',tag:'rebound',warn:true});
     }});
   },
   // 갈라진 땅: damage dealt by the crack's owner to an enemy standing on it.
@@ -56,7 +56,7 @@ const methods={
     };
     if (own.crackedEarth) {
       const v=V.crackedEarth;
-      add('crackedEarth',{look:'crackedEarth',shape:'circle',at:'self',r:Math.round(v.radius*k),power:0,last:v.durationMs,tag:'crack'},{crack:true});
+      add('crackedEarth',{look:'crackedEarth',shape:'circle',at:'self',r:reach,power:0,last:v.durationMs,tag:'crack'},{crack:true});
     }
     if (own.slamFreeze) {
       const v=V.slamFreeze;
@@ -149,9 +149,10 @@ const methods={
   // Called when an enemy is struck by both lines of one crossScar cast.
   batch24Cross(){},
   // 박힌 바늘: each needle that lands stays in the enemy for a while.
-  batch24Embed(e,now){
+  batch24Embed(e,now,mod,sk){
     const v=V.embeddedNeedles,live=(e.embedded||[]).filter(t=>t>now);
-    if (live.length<v.max) live.push(now+v.durationMs);
+    const cap=mod?this.stackCap(v.max,mod):v.max,g=mod&&sk?Math.max(1,this.stackStep(sk,'embeddedNeedles',1,mod)):1;
+    for (let i=0;i<g&&live.length<cap;i++) live.push(now+v.durationMs);
     e.embedded=live;
   },
   // 벌어진 상처 and 박힌 바늘 on a sword hit: returns the damage factor, the needles go into ctx.extra.

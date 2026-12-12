@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>증강 밸런스 검수</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{
+  --bg:#f4f3ef;--card:#fff;--panel:#f9f8f5;--ink:#1d1b18;--sub:#6c665d;--line:#dfdbd2;
+  --acc:#2f5fd0;--acc-soft:rgba(47,95,208,.11);--stage:#161920;
+  --ok:#1e8e52;--warn:#c77d13;--bad:#d14343;--diff-bg:rgba(47,95,208,.08);
+  --silver:#7f8a96;--gold:#c78e20;--prism:#8c54d0;--trans:#384050;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#141418;--card:#1d1c22;--panel:#25232b;--ink:#eeebe4;--sub:#a19b92;--line:#322f3a;
+    --acc:#7ca2ff;--acc-soft:rgba(124,162,255,.14);--stage:#101218;
+    --ok:#4cd486;--warn:#f0b24b;--bad:#ff6e6e;--diff-bg:rgba(124,162,255,.12);
+    --silver:#a9b4c0;--gold:#f0c36a;--prism:#d6a2ff;--trans:#e8ecf5;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,"Apple SD Gothic Neo",sans-serif}
+header{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 18px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+h1{font-size:17px;margin:0 8px 0 0;white-space:nowrap}
+input,select,textarea,button{font:inherit;color:inherit}
+input[type=search],select{padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);max-width:240px}
+.progress{margin-left:auto;font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums;white-space:nowrap}
+main{max-width:1120px;margin:0 auto;padding:18px 20px 90px}
+.empty{padding:48px 20px;text-align:center;color:var(--sub);background:var(--card);border:1px solid var(--line);border-radius:12px}
+.stage-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:16px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.card-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:12px}
+.order-num{font-size:13px;font-weight:700;color:var(--sub);font-variant-numeric:tabular-nums}
+.card-title{font-size:21px;font-weight:700;margin:0}
+.card-id{font-size:13px;color:var(--sub);font-family:ui-monospace,SFMono-Regular,monospace}
+.badge{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tier-silver{color:var(--silver);border-color:var(--silver)}
+.tier-gold{color:var(--gold);border-color:var(--gold)}
+.tier-prismatic{color:var(--prism);border-color:var(--prism)}
+.tier-transcendent{color:var(--trans);border-color:var(--trans)}
+.verdict-strong{color:var(--bad);border-color:var(--bad)}
+.verdict-weak{color:var(--warn);border-color:var(--warn)}
+.verdict-ok{color:var(--ok);border-color:var(--ok)}
+.decision-pill{margin-left:auto;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--acc-soft);color:var(--acc)}
+.top-grid{display:flex;flex-direction:column;gap:12px}
+.score-box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:13px;display:flex;flex-wrap:wrap;align-items:baseline;gap:10px}
+.score-row{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.score-big{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums}
+.reason{color:var(--sub);font-size:13px;line-height:1.45;flex:1;min-width:240px}
+.compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.panel.proposed{border-color:var(--acc);background:linear-gradient(180deg,var(--diff-bg),transparent 55%),var(--panel)}
+.panel-label{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:var(--sub);display:flex;align-items:center;justify-content:space-between}
+.panel.proposed .panel-label{color:var(--acc)}
+.desc{white-space:pre-line;font-size:15px;line-height:1.6;min-height:48px}
+.desc-effect-button{background:none;border:0;padding:0;color:inherit;font:inherit;font-weight:700;text-decoration:underline dotted;cursor:help}
+.desc-effect-copy:not([hidden]){display:block;padding:4px 0;color:var(--sub);font-size:13.5px}
+.desc-icon{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;position:relative;top:-.07em;width:auto;height:1.22em;margin:0 1px}
+.desc-icon svg{width:auto;height:100%;display:block;image-rendering:pixelated}
+.desc-stat{display:inline-flex;align-items:center;vertical-align:middle;position:relative;top:-.07em;line-height:1;gap:2px;white-space:nowrap}
+.desc-stat .desc-icon{position:static;top:auto;vertical-align:0;margin:0;width:auto;height:1.22em;flex:none}
+.desc-stat-val{display:inline-flex;align-items:center;font-size:.88em;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1}
+.desc-stat-atk{color:#ff6b5b}.desc-stat-hp{color:#63db78}.desc-stat-shield{color:#78caff}.desc-stat-cd{color:#9fd8ff}.desc-stat-crit{color:#ffb347}.desc-stat-speed{color:#b9e874}.desc-stat-spin{color:#c99eff}.desc-stat-len{color:#e0b4ff}.desc-stat-def{color:#ffa06b}.desc-stat-slow{color:#8be4ff}.desc-stat-guard{color:#8ad8a8}
+.vals-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:8px;border-top:1px dashed var(--line)}
+.val-chip{font-size:12px;font-family:ui-monospace,SFMono-Regular,monospace;padding:2px 7px;border-radius:6px;background:var(--card);border:1px solid var(--line)}
+.val-chip.changed{border-color:var(--acc);background:var(--acc-soft);font-weight:700}
+.summary-note{font-size:13px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.dock{border-top:1px solid var(--line);padding-top:14px;display:flex;flex-direction:column;gap:10px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.act-btn{padding:7px 13px;border-radius:8px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:600;font-size:13.5px;transition:all .12s}
+.act-btn:hover{border-color:var(--acc)}
+.act-btn.active{background:var(--acc);color:#fff;border-color:var(--acc)}
+.act-btn.hold.active{background:var(--sub);border-color:var(--sub);color:#fff}
+.act-btn.clear{margin-left:auto;font-weight:500;color:var(--sub)}
+textarea{width:100%;min-height:86px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);resize:vertical;line-height:1.5}
+textarea:focus{outline:2px solid var(--acc);border-color:transparent}
+.nav-row{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+.nav-btn{padding:8px 16px;border-radius:9px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
+.nav-btn:hover:not(:disabled){border-color:var(--acc);color:var(--acc)}
+.nav-btn:disabled{opacity:.4;cursor:not-allowed}
+.save-status{font-size:13px;color:var(--sub)}
+.kbd{font-size:11.5px;padding:1px 5px;border-radius:4px;border:1px solid var(--line);background:var(--panel);font-family:ui-monospace,SFMono-Regular,monospace}
+.strip{display:flex;flex-wrap:wrap;gap:4px;margin-top:14px}
+.dot{width:26px;height:24px;border-radius:6px;border:1px solid var(--line);background:var(--card);font-size:11px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--sub);font-variant-numeric:tabular-nums}
+.dot.cur{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc-soft);color:var(--ink);font-weight:700}
+.dot.decided{background:var(--acc-soft);color:var(--acc);border-color:var(--acc)}
+@media (max-width:860px){.compare-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>증강 밸런스 검수</h1>
+  <select id="groupSel">
+    <option value="pending">검수 대기 전체 (1~4번)</option>
+    <option value="1. NERF_DRAFT 21~29">1. NERF_DRAFT 21~29</option>
+    <option value="2. 재채점 초과 + lootArsenal">2. 재채점 초과 + lootArsenal</option>
+    <option value="3. 재채점 약함 — 초월·자수정">3. 재채점 약함 — 초월·자수정</option>
+    <option value="4. 재채점 약함 — 골드·실버">4. 재채점 약함 — 골드·실버</option>
+    <option value="5. 재채점 적정(ok) 참고">5. 재채점 적정(ok) 참고</option>
+    <option value="all">전체 보기</option>
+  </select>
+  <select id="statusSel">
+    <option value="">모두</option>
+    <option value="todo">미결정만</option>
+    <option value="done">결정함만</option>
+  </select>
+  <input type="search" id="searchInput" placeholder="이름·ID·설명 검색">
+  <select id="jumpSel" title="카드로 바로 이동"></select>
+  <span class="progress" id="progressText"></span>
+</header>
+
+<main>
+  <div id="stage"></div>
+  <div class="strip" id="strip"></div>
+</main>
+
+<script>
+let allItems = [];
+let decisions = {};
+let filtered = [];
+let curId = null;
+let saveTimer = null;
+
+const $ = s => document.querySelector(s);
+const TIER_LABEL = { silver: '실버', gold: '골드', prismatic: '자수정', transcendent: '초월' };
+const TIER_RANGE = { silver: '10 (8~12)', gold: '15 (13~18)', prismatic: '25 (22~30)', transcendent: '50 (40~60)' };
+const VERDICT_LABEL = { strong: '초과', weak: '약함', ok: '적정' };
+
+const STAT_META = {
+  atk:{id:'atk',label:'공격력',vb:'3 0 10 16',w:10,h:16,d:'M7 1h2v1H7zM6 2h4v8H6zM3 10h10v2H3zM7 12h2v2H7zM6 14h4v1H6z'},
+  hp:{id:'hp',label:'체력',vb:'1 0 14 16',w:14,h:16,d:'M3 2h3v1H3zM10 2h3v1h-3zM2 3h5v1H2zM9 3h5v1H9zM1 4h14v3H1zM2 7h12v2H2zM3 9h10v1H3zM4 10h8v1H4zM5 11h6v1H5zM6 12h4v1H6zM7 13h2v1H7z'},
+  shield:{id:'shield',label:'보호막',vb:'2 0 12 16',w:12,h:16,d:'M2 1h12v7H2zM3 8h10v2H3zM4 10h8v2H4zM5 12h6v1H5zM6 13h4v1H6zM7 14h2v1H7z'},
+  cd:{id:'cd',label:'재사용 대기시간',vb:'1 0 14 16',w:14,h:16,d:'M5 1h6v2H5zM3 2h2v2H3zM11 2h2v2h-2zM2 3h2v2H2zM12 3h2v2h-2zM1 5h2v6H1zM13 5h2v6h-2zM2 11h2v2H2zM12 11h2v2h-2zM3 12h2v2H3zM11 12h2v2h-2zM5 13h6v2H5zM7 4h2v5H7zM9 7h3v2H9z'},
+  crit:{id:'crit',label:'치명타',vb:'1 0 14 16',w:14,h:16,d:'M7 1h2v2H7zM6 3h4v2H6zM5 5h6v1H5zM3 6h10v1H3zM1 7h14v2H1zM3 9h10v1H3zM5 10h6v1H5zM6 11h4v2H6zM7 13h2v2H7z'},
+  speed:{id:'speed',label:'이동 속도',vb:'3 0 10 16',w:10,h:16,d:'M8 1h4v2H8zM7 3h4v2H7zM5 5h5v2H5zM3 7h10v2H3zM6 9h5v2H6zM5 11h4v2H5zM4 13h4v2H4z'},
+  spin:{id:'spin',label:'회전 속도',vb:'1 0 14 16',w:14,h:16,d:'M5 1h6v2H5zM3 2h2v2H3zM11 2h2v1h-2zM9 3h5v2H9zM2 4h2v1H2zM1 5h2v6H1zM2 11h2v2H2zM3 12h2v2H3zM5 13h6v2H5zM11 12h2v2h-2zM12 10h2v2h-2z'},
+};
+STAT_META.sword = STAT_META.atk;
+STAT_META.swordCrit = STAT_META.crit;
+STAT_META.critDmg = STAT_META.crit;
+STAT_META.damage = STAT_META.atk;
+STAT_META.damage_minus = STAT_META.atk;
+STAT_META.def = {id:'def',label:'받는 피해 증가',vb:'1 0 14 16',w:14,h:16,d:'M3 2h3v2H3zM10 2h3v2h-3zM1 4h5v4H1zM10 4h5v4h-5zM5 5h6v3H5zM4 8h8v5H4zM3 13h10v2H3z'};
+STAT_META.guard = {id:'guard',label:'받는 피해 감소',vb:'1 0 14 16',w:14,h:16,d:'M3 2h3v2H3zM10 2h3v2h-3zM1 4h5v4H1zM10 4h5v4h-5zM5 5h6v3H5zM4 8h8v5H4zM3 13h10v2H3z'};
+STAT_META.slow = {id:'slow',label:'둔화',vb:'3 0 10 16',w:10,h:16,d:'M8 1h4v2H8zM7 3h4v2H7zM5 5h5v2H5zM3 7h10v2H3zM6 9h5v2H6zM5 11h4v2H5zM4 13h4v2H4z'};
+STAT_META.len = {id:'len',label:'길이',vb:'3 0 10 16',w:10,h:16,d:'M7 1h2v1H7zM6 2h4v8H6zM3 10h10v2H3zM7 12h2v2H7zM6 14h4v1H6z'};
+STAT_META.range = {id:'len',label:'범위',vb:'3 0 10 16',w:10,h:16,d:'M7 1h2v1H7zM6 2h4v8H6zM3 10h10v2H3zM7 12h2v2H7zM6 14h4v1H6z'};
+
+const TOKEN_RE = /(\{detail=(?:[^{}]|\{text=[^}]*\})+\}|\(\{[a-zA-Z0-9_]+(?:=[^}]*)?\}\)|\{\([a-zA-Z0-9_]+(?:=[^)]*)?\)\}|\{[a-zA-Z0-9_]+(?:=[^}]*)?\})/g;
+function statSvg(meta){const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox',meta.vb);svg.setAttribute('width',meta.w);svg.setAttribute('height',meta.h);svg.setAttribute('shape-rendering','crispEdges');svg.setAttribute('aria-hidden','true');const p=document.createElementNS(ns,'path');p.setAttribute('fill','currentColor');p.setAttribute('d',meta.d);svg.appendChild(p);return svg;}
+function statNode(token){let parens=false,inner=token;if(inner.startsWith('({')&&inner.endsWith('})')){parens=true;inner=inner.slice(2,-2);}else if(inner.startsWith('{(')&&inner.endsWith(')}')){parens=true;inner=inner.slice(2,-2);}else if(inner.startsWith('{')&&inner.endsWith('}')){inner=inner.slice(1,-1);}else return document.createTextNode(token);const eq=inner.indexOf('='),rawId=eq>=0?inner.slice(0,eq):inner,meta=STAT_META[rawId];if(!meta)return document.createTextNode(token);let val=eq>=0?inner.slice(eq+1).trim():'';if(!parens&&val.startsWith('(')&&val.endsWith(')')){parens=true;val=val.slice(1,-1).trim();}const icon=document.createElement('span');icon.className='desc-icon';icon.appendChild(statSvg(meta));if(parens){const wrap=document.createElement('span');wrap.className=`desc-stat desc-stat-${meta.id}`;wrap.title=val?`${meta.label} ${val}`:meta.label;icon.setAttribute('aria-hidden','true');const open=document.createElement('span');open.className='desc-stat-val';open.textContent='(';const close=document.createElement('span');close.className='desc-stat-val';close.textContent=val?`${val})`:')';wrap.append(open,icon,close);return wrap;}if(val){const wrap=document.createElement('span');wrap.className=`desc-stat desc-stat-${meta.id}`;wrap.title=`${meta.label} ${val}`;icon.setAttribute('aria-hidden','true');const num=document.createElement('span');num.className='desc-stat-val';num.textContent=val;wrap.append(icon,num);return wrap;}icon.className+=` desc-stat-${meta.id}`;icon.setAttribute('role','img');icon.setAttribute('aria-label',meta.label);icon.title=meta.label;return icon;}
+function descriptionNode(token){
+  const parenthesized=token.startsWith('(')&&token.endsWith(')');
+  const bold=/^\{text=([^}]+)\}$/.exec(parenthesized?token.slice(1,-1):token);
+  if(bold){const strong=document.createElement('strong');strong.textContent=parenthesized?`(${bold[1]})`:bold[1];return strong;}
+  const effect=/^\{detail=([^|]+)\|([\s\S]+)\}$/.exec(token);
+  if(!effect)return statNode(token);
+  const label=document.createElement('span');
+  label.className='desc-effect-button';label.textContent=effect[1];
+  const body=document.createElement('span');
+  body.className='desc-effect-copy';renderDesc(body,effect[2]);body.hidden=false;
+  const wrap=document.createElement('span');wrap.append(label,body);return wrap;
+}
+function renderDesc(el,text){el.textContent='';String(text||'').split(TOKEN_RE).forEach(p=>el.appendChild(descriptionNode(p)));}
+
+function applyFilters(keepId = true) {
+  const g = $('#groupSel').value;
+  const st = $('#statusSel').value;
+  const q = $('#searchInput').value.trim().toLowerCase();
+  filtered = allItems.filter(it => {
+    if (g === 'pending' && it.group.startsWith('5.')) return false;
+    else if (g !== 'pending' && g !== 'all' && it.group !== g) return false;
+    const decided = !!(decisions[it.id] && (decisions[it.id].action || decisions[it.id].text));
+    if (st === 'todo' && decided) return false;
+    if (st === 'done' && !decided) return false;
+    if (q) {
+      const hay = (it.name + ' ' + it.id + ' ' + it.currentDesc + ' ' + (it.proposedDesc || '') + ' ' + it.summary).toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  if (!keepId || !filtered.some(x => x.id === curId)) {
+    curId = filtered.length ? filtered[0].id : null;
+  }
+  renderJump();
+  renderCurrent();
+}
+
+function renderJump() {
+  const sel = $('#jumpSel');
+  sel.innerHTML = '';
+  filtered.forEach((it, idx) => {
+    const d = decisions[it.id];
+    const mark = d && (d.action || d.text) ? '✓ ' : '';
+    const opt = new Option(`${mark}${idx + 1}. ${it.name} (${it.score})`, it.id);
+    sel.add(opt);
+  });
+  if (curId) sel.value = curId;
+  const totalPending = allItems.filter(x => !x.group.startsWith('5.')).length;
+  const decidedPending = allItems.filter(x => !x.group.startsWith('5.') && decisions[x.id] && (decisions[x.id].action || decisions[x.id].text)).length;
+  const idx = filtered.findIndex(x => x.id === curId);
+  $('#progressText').textContent = `${filtered.length ? idx + 1 : 0} / ${filtered.length} · 대기 결정 ${decidedPending} / ${totalPending}`;
+  renderStrip();
+}
+
+function renderStrip() {
+  const strip = $('#strip');
+  strip.innerHTML = '';
+  filtered.forEach((it, idx) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    const d = decisions[it.id];
+    b.className = 'dot' + (it.id === curId ? ' cur' : '') + (d && (d.action || d.text) ? ' decided' : '');
+    b.textContent = String(idx + 1);
+    b.title = `${it.name} (${it.id})`;
+    b.onclick = () => selectCard(it.id);
+    strip.appendChild(b);
+  });
+}
+
+function fmtVal(v) {
+  return typeof v === 'boolean' ? String(v) : String(v);
+}
+
+function renderVals(container, baseVals, nextVals, isProposed) {
+  container.innerHTML = '';
+  const merged = isProposed && nextVals ? { ...baseVals, ...nextVals } : baseVals;
+  const keys = Object.keys(merged);
+  if (!keys.length) {
+    const span = document.createElement('span');
+    span.className = 'val-chip';
+    span.textContent = 'vals 없음';
+    container.appendChild(span);
+    return;
+  }
+  keys.forEach(k => {
+    const span = document.createElement('span');
+    const changed = isProposed && nextVals && Object.prototype.hasOwnProperty.call(nextVals, k) && nextVals[k] !== baseVals[k];
+    span.className = 'val-chip' + (changed ? ' changed' : '');
+    if (changed) {
+      const oldPart = Object.prototype.hasOwnProperty.call(baseVals, k) ? `${fmtVal(baseVals[k])} → ` : '신규 ';
+      span.textContent = `${k}: ${oldPart}${fmtVal(nextVals[k])}`;
+    } else {
+      span.textContent = `${k}: ${fmtVal(merged[k])}`;
+    }
+    container.appendChild(span);
+  });
+}
+
+async function saveCurrent(immediate = false) {
+  if (!curId) return;
+  const ta = $('#fbText');
+  if (!ta) return;
+  const curAction = document.querySelector('.act-btn.active')?.dataset.action || '';
+  const curText = ta.value.trim();
+  const prev = decisions[curId] || { action: '', text: '' };
+  if (prev.action === curAction && prev.text === curText && !immediate) return;
+  const statusEl = $('#saveStatus');
+  if (statusEl) statusEl.textContent = '저장 중…';
+  try {
+    const res = await fetch('/api/decision', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: curId, action: curAction, text: curText }),
+    });
+    if (res.ok) {
+      const data = await res.json();
+      decisions = data.decisions || {};
+      if (statusEl) statusEl.textContent = (curAction || curText) ? '저장됨' : '비워짐';
+      renderJump();
+      updateDecisionPill();
+    } else if (statusEl) {
+      statusEl.textContent = '저장 실패';
+    }
+  } catch (e) {
+    if (statusEl) statusEl.textContent = '저장 오류';
+  }
+}
+
+function updateDecisionPill() {
+  const pill = $('#decisionPill');
+  if (!pill || !curId) return;
+  const d = decisions[curId];
+  if (d && (d.action || d.text)) {
+    pill.textContent = d.action ? `선택: ${d.action}` : '메모 있음';
+    pill.hidden = false;
+  } else {
+    pill.hidden = true;
+  }
+}
+
+async function selectCard(id, focusBox = false) {
+  if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
+  await saveCurrent();
+  curId = id;
+  renderJump();
+  renderCurrent(focusBox);
+}
+
+async function stepCard(delta) {
+  if (!filtered.length) return;
+  const idx = filtered.findIndex(x => x.id === curId);
+  const nextIdx = Math.max(0, Math.min(filtered.length - 1, idx + delta));
+  if (nextIdx === idx) return;
+  const wasFocused = document.activeElement && document.activeElement.id === 'fbText';
+  await selectCard(filtered[nextIdx].id, wasFocused);
+}
+
+function renderCurrent(focusBox = false) {
+  const stage = $('#stage');
+  if (!filtered.length || !curId) {
+    stage.innerHTML = '<div class="empty">조건에 맞는 카드가 없습니다.</div>';
+    return;
+  }
+  const it = filtered.find(x => x.id === curId);
+  const idx = filtered.findIndex(x => x.id === curId);
+  const d = decisions[it.id] || { action: '', text: '' };
+  const actions = it.altOptions && it.altOptions.length
+    ? [...it.altOptions, '보류', '직접 수치']
+    : (it.proposedVals ? ['적용', '보류', '직접 수치'] : ['유지 확인', '직접 수정']);
+
+  stage.innerHTML = `
+    <div class="stage-card">
+      <div class="card-head">
+        <span class="order-num">#${it.order} · ${it.group}</span>
+        <h2 class="card-title">${it.name}</h2>
+        <span class="card-id">${it.id}</span>
+        <span class="badge tier-${it.tier}">${TIER_LABEL[it.tier] || it.tier} · 목표 ${TIER_RANGE[it.tier] || it.target}</span>
+        ${it.requiresName ? `<span class="badge">필요: ${it.requiresName}</span>` : ''}
+        <span class="badge verdict-${it.verdict}">${VERDICT_LABEL[it.verdict] || it.verdict} (${it.score}점)</span>
+        <span class="decision-pill" id="decisionPill" hidden></span>
+      </div>
+
+      <div class="top-grid">
+        <div class="score-box">
+          <div class="score-row">
+            <span class="score-big">${it.score}점</span>
+            <span>/ 목표 ${it.target}</span>
+            ${it.expectedScore != null ? `<span style="color:var(--acc);font-weight:700">→ 제안 ${it.expectedScore}점</span>` : ''}
+          </div>
+          <div class="reason">${it.reason || ''}</div>
+        </div>
+
+        ${it.summary ? `<div class="summary-note"><strong>요약:</strong> ${it.summary}</div>` : ''}
+        <div class="compare-grid">
+          <div class="panel">
+            <div class="panel-label"><span>원래 증강 (현재 게임)</span></div>
+            <div class="desc" id="curDesc"></div>
+            <div class="vals-list" id="curVals"></div>
+          </div>
+          <div class="panel proposed">
+            <div class="panel-label"><span>바뀔 내용 (제안안)</span>${it.expectedScore != null ? `<span>예상 ${it.expectedScore}점</span>` : ''}</div>
+            <div class="desc" id="propDesc"></div>
+            <div class="vals-list" id="propVals"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dock">
+        <div class="actions" id="actionRow">
+          ${actions.map(a => `<button type="button" class="act-btn ${a === '보류' ? 'hold' : ''} ${d.action === a ? 'active' : ''}" data-action="${a}">${a}</button>`).join('')}
+          <button type="button" class="act-btn clear" id="clearBtn">초기화</button>
+        </div>
+        <textarea id="fbText" placeholder="피드백이나 원하는 수치를 적으세요. 자동 저장되며 ⌘← / ⌘→ 로 바로 이전·다음 카드로 넘길 수 있습니다."></textarea>
+        <div class="nav-row">
+          <button type="button" class="nav-btn" id="prevBtn" ${idx <= 0 ? 'disabled' : ''}>← 이전 (<span class="kbd">⌘←</span>)</button>
+          <span class="save-status" id="saveStatus">${(d.action || d.text) ? '저장됨' : '미결정'}</span>
+          <button type="button" class="nav-btn" id="nextBtn" ${idx >= filtered.length - 1 ? 'disabled' : ''}>다음 (<span class="kbd">⌘→</span>) →</button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  renderDesc($('#curDesc'), it.currentDesc);
+  renderVals($('#curVals'), it.currentVals, null, false);
+  renderDesc($('#propDesc'), it.proposedDesc || it.currentDesc);
+  renderVals($('#propVals'), it.currentVals, it.proposedVals, true);
+
+  const ta = $('#fbText');
+  ta.value = d.text || '';
+  ta.oninput = () => {
+    $('#saveStatus').textContent = '작성 중…';
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => saveCurrent(true), 350);
+  };
+  ta.onblur = () => saveCurrent();
+
+  document.querySelectorAll('.act-btn[data-action]').forEach(btn => {
+    btn.onclick = () => {
+      const wasActive = btn.classList.contains('active');
+      document.querySelectorAll('.act-btn[data-action]').forEach(b => b.classList.remove('active'));
+      if (!wasActive) btn.classList.add('active');
+      saveCurrent(true);
+    };
+  });
+  $('#clearBtn').onclick = () => {
+    document.querySelectorAll('.act-btn[data-action]').forEach(b => b.classList.remove('active'));
+    ta.value = '';
+    saveCurrent(true);
+  };
+  $('#prevBtn').onclick = () => stepCard(-1);
+  $('#nextBtn').onclick = () => stepCard(1);
+  updateDecisionPill();
+
+  if (focusBox) {
+    ta.focus();
+    ta.setSelectionRange(ta.value.length, ta.value.length);
+  }
+}
+
+document.addEventListener('keydown', e => {
+  if ((e.metaKey || e.ctrlKey) && e.key === 'ArrowRight') {
+    e.preventDefault();
+    stepCard(1);
+  } else if ((e.metaKey || e.ctrlKey) && e.key === 'ArrowLeft') {
+    e.preventDefault();
+    stepCard(-1);
+  } else if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+    e.preventDefault();
+    saveCurrent(true);
+  }
+});
+
+$('#groupSel').addEventListener('change', () => applyFilters(false));
+$('#statusSel').addEventListener('change', () => applyFilters(false));
+$('#searchInput').addEventListener('input', () => applyFilters(false));
+$('#jumpSel').addEventListener('change', e => selectCard(e.target.value));
+
+async function init() {
+  const res = await (await fetch('/api/items')).json();
+  allItems = res.items || [];
+  decisions = res.decisions || {};
+  applyFilters(false);
+}
+init();
+</script>
+</body>
+</html>

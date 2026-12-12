@@ -248,7 +248,9 @@ const methods=({H,near,SWORD_LEN,SUMMON_SKILLS,isSummonZone})=>({
     timed('doomRoulette',V.doomRoulette.intervalMs,ctx=>{
       const v=V.doomRoulette;
       this.enemies.filter(e=>!(e.spawnUntil>now)&&!(e.invulnUntil>now)&&e.hp>0&&!e.part&&near(e,p)<v.range+e.r).sort((a,b)=>near(a,p)-near(b,p)).slice(0,v.targets).forEach(e=>{
-        this.damageEnemy(e,Math.max(1,Math.round(ctx.base*(v.min+this.random()*(v.max-v.min)))),id,{flags:{aug:'doomRoulette',shock:true,fromX:p.x,fromY:p.y}},now);
+        let roll=this.random();
+        if (roll<0.5&&this.random()<(mod.luck||0)) roll=Math.max(roll,this.random());
+        this.damageEnemy(e,Math.max(1,Math.round(ctx.base*(v.min+roll*(v.max-v.min)))),id,{flags:{aug:'doomRoulette',shock:true,fromX:p.x,fromY:p.y}},now);
       });
     });
   },
@@ -488,7 +490,7 @@ const methods=({H,near,SWORD_LEN,SUMMON_SKILLS,isSummonZone})=>({
         const live=this.enemies.filter(e=>!(e.spawnUntil>now)&&!(e.invulnUntil>now)&&e.hp>0&&!e.part&&near(e,p)<760);
         if (live.length) {
           sk.synResonanceVolleyAt=now+every(iv);
-          const poses=sk.extraBladePoses.slice(0,12);
+          const poses=sk.extraBladePoses.slice(0,srTier>=9?14:10);
           for (const bp of poses) {
             const ox=bp.x??p.x,oy=bp.y??p.y,reach=(p.r||25)+(bp.sw_r||0);
             const bx=ox-Math.sin(bp.sw_angle||0)*reach,by=oy-Math.cos(bp.sw_angle||0)*reach;
@@ -577,13 +579,18 @@ const methods=({H,near,SWORD_LEN,SUMMON_SKILLS,isSummonZone})=>({
       sk.synTitanGiantUntil=now+4000;
       sk.flags.synTitanGiant=4000;
     }
-    // 9. 시간술사 (6+): accelerate server-side skill cooldowns during 시간 왜곡
+    // 9. 시간술사 (6+): accelerate server-side skill & spell cooldowns during 시간 왜곡
     if (syn.chronomancer>=6&&now<(sk.synChronoUntil||0)) {
       const shave=dt*500;
       const st=this.attackState.get(id);
-      for (const sid of rules.validSkills(p.loadout)) {
+      for (const sid of cooldownSync.collectEquippedIds(p,sk,st,rules)) {
         cooldownSync.shaveServerCooldown(st,sk,p,mod,sid,{ms:shave},now,rules,V);
       }
+      if (sk.parryReadyAt>now) sk.parryReadyAt=Math.max(now,sk.parryReadyAt-shave);
+    }
+    const accelRate=cooldownSync.effectiveAccelRate(sk,mod,p,now,rules,V);
+    if (accelRate>1&&sk.parryReadyAt>now) {
+      sk.parryReadyAt=Math.max(now,sk.parryReadyAt-dt*1000*(accelRate-1));
     }
     // 10. 지배자 (9): 절대 지배 viewport bind/stun + forced domination
     if (syn.dominator>=9&&now>=(sk.synDomBindAt||0)) {
@@ -664,7 +671,7 @@ const methods=({H,near,SWORD_LEN,SUMMON_SKILLS,isSummonZone})=>({
         const st=this.attackState.get(e.burnBy),sk=st&&this.sk(st);
         if (sk) {
           const base=this.skillBase(owner,mod,sk,now);
-          this.zones.push({id:`z-${++this.sequence}`,owner:e.burnBy,skill:'synSolarPillar',look:'synSolarPillar',tag:'solarPillar',shape:'circle',x:e.x,y:e.y,r:130,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+420,power:1.5,base,fire:true,status:{burn:[0.35,3000]},hitIds:new Set(),aug:true});
+          this.zones.push({id:`z-${++this.sequence}`,owner:e.burnBy,skill:'synSolarPillar',look:'synSolarPillar',tag:'solarPillar',shape:'circle',x:e.x,y:e.y,r:150,born:now,armAt:now,nextAt:now,ticksLeft:1,until:now+420,power:1.5,base,fire:true,status:{burn:[0.35,3000]},hitIds:new Set(),aug:true});
         }
       }
     }
@@ -717,7 +724,7 @@ const methods=({H,near,SWORD_LEN,SUMMON_SKILLS,isSummonZone})=>({
     sk.immortalHealAcc=(sk.immortalHealAcc||0)+counted;
     if (sk.immortalHealAcc>=threshold&&this.icd(sk,'synLifeWave',350,now)) {
       sk.immortalHealAcc=Math.min(threshold*2,sk.immortalHealAcc-threshold);
-      const r=tier>=9?280:tier>=6?240:180;
+      const r=tier>=9?360:tier>=6?300:220;
       const power=tier>=9?1.6:tier>=6?1.3:0.9;
       const status=tier>=6?{slow:[0.7,2000]}:null;
       const base=this.skillBase(p,mod,sk,now);
@@ -725,10 +732,10 @@ const methods=({H,near,SWORD_LEN,SUMMON_SKILLS,isSummonZone})=>({
       if (tier>=9) {
         this.giveShield({sk,player:p,now},H(p)*0.15,4000);
         const later=sk.later||(sk.later=[]);
-        later.push({at:now+350,run:(t)=>{
+        later.push({at:now+300,run:(t)=>{
           const cur=this.playerInfo.get(id)||p;
           if (!(cur.hp>0)) return;
-          this.zones.push({id:`z-${++this.sequence}`,owner:id,skill:'synLifeWave',look:'synLifeWave',tag:'lifeWave',shape:'circle',x:cur.x,y:cur.y,r:Math.round(r*1.25),born:t,armAt:t,nextAt:t,ticksLeft:1,until:t+380,power,base:this.skillBase(cur,mod,sk,t),status,hitIds:new Set(),aug:true,lifeWaveHeal:true});
+          this.zones.push({id:`z-${++this.sequence}`,owner:id,skill:'synLifeWave',look:'synLifeWave',tag:'lifeWave',shape:'circle',x:cur.x,y:cur.y,r,born:t,armAt:t,nextAt:t,ticksLeft:1,until:t+380,power,base:this.skillBase(cur,mod,sk,t),status,hitIds:new Set(),aug:true,lifeWaveHeal:true});
         }});
       }
     }

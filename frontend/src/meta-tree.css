@@ -106,19 +106,122 @@
   min-width: 820px;
   height: 100%;
   min-height: 520px;
+  overflow: hidden;
 }
 
-.pixel-night-sky,
+.meta-stage-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.meta-stage-hub {
+  z-index: 2;
+  transform-origin: var(--morph-ox, 50%) var(--morph-oy, 50%);
+}
+.meta-stage-nebula {
+  z-index: 3;
+  transform-origin: 50% 50%;
+}
+.meta-stage-layer.is-morph-enter,
+.meta-stage-layer.is-morph-exit {
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.pixel-night-sky {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
 .pixel-links {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+  z-index: 1;
   image-rendering: pixelated;
   pointer-events: none;
 }
 /* 성흔 판의 선은 매끄럽게 그린다(밤하늘은 그대로 픽셀). */
 .pixel-links.is-smooth { image-rendering: auto; }
+
+.meta-constellation-stage.is-nebula-view .meta-nebula-backdrop {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 620px;
+  height: 620px;
+  z-index: 0;
+  pointer-events: none;
+}
+.meta-nebula-spiral-img {
+  display: block;
+  width: 620px;
+  height: 620px;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  image-rendering: auto;
+  opacity: 0.42;
+  pointer-events: none;
+  animation: nebula-spin 110s linear infinite;
+}
+.meta-nebula-spiral-fallback {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  opacity: 0.34;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--b-color, #e8bc77) 44%, transparent) 0%,
+    color-mix(in srgb, var(--b-color, #e8bc77) 18%, transparent) 38%,
+    transparent 72%
+  );
+}
+
+@keyframes nebula-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .meta-stage-nebula.is-morph-enter {
+    animation: meta-nebula-morph-in 360ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .meta-stage-hub.is-morph-enter {
+    animation: meta-hub-zoom-in 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .meta-stage-nebula.is-morph-exit {
+    animation: meta-nebula-morph-out 340ms cubic-bezier(0.4, 0, 0.2, 1) both;
+  }
+  .meta-stage-hub.is-morph-exit {
+    animation: meta-hub-zoom-out 340ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+@keyframes meta-nebula-morph-in {
+  from { transform: translate(var(--morph-dx, 0%), var(--morph-dy, 0%)) scale(0.36); opacity: 0.2; }
+  to { transform: translate(0, 0) scale(1); opacity: 1; }
+}
+@keyframes meta-hub-zoom-in {
+  from { transform: scale(1); opacity: 1; }
+  to { transform: scale(2.2); opacity: 0; }
+}
+@keyframes meta-nebula-morph-out {
+  from { transform: translate(0, 0) scale(1); opacity: 1; }
+  to { transform: translate(var(--morph-dx, 0%), var(--morph-dy, 0%)) scale(0.36); opacity: 0; }
+}
+@keyframes meta-hub-zoom-out {
+  from { transform: scale(1.6); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
 
 .meta-branch-header {
   position: absolute;
@@ -241,6 +344,26 @@
 .meta-node-btn.size-sm { width: 44px; height: 44px; }
 .meta-node-btn.size-md { width: 50px; height: 50px; }
 .meta-node-btn.size-lg { width: 58px; height: 58px; }
+.meta-node-btn.size-root,
+.meta-node-btn.is-nebula-root { width: 68px; height: 68px; }
+
+.meta-node-anchor.is-nebula-root {
+  z-index: 3;
+  filter: drop-shadow(0 0 12px color-mix(in srgb, var(--b-color) 52%, transparent));
+}
+.meta-node-anchor.is-nebula-root::before {
+  content: '';
+  position: absolute;
+  inset: -12px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--b-color) 32%, transparent) 0%,
+    color-mix(in srgb, var(--b-color) 12%, transparent) 52%,
+    transparent 74%
+  );
+}
 
 .meta-node-btn:hover {
   filter: brightness(1.25);
@@ -281,7 +404,10 @@
 }
 
 .meta-node-meta {
-  margin-top: 3px;
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
   padding: 1px 4px;
   background: rgba(6, 11, 16, 0.9);
   color: #94a3b8;
@@ -769,16 +895,18 @@
 .contract-board.is-sealed .contract-core-pct,
 .contract-board.is-sealed .contract-core-tier { color: #4b5a64; }
 
-/* 봉인 상태: 인장은 어두운 실루엣, 가운데 자물쇠는 사슬이 감긴 뒤 쿵 잠기고 숨 쉬듯 깜빡인다. */
+/* 봉인 상태: 인장은 어두운 실루엣, 가운데 자물쇠는 사슬이 가운뎃점에 모일 때 쿵 잠기고 숨 쉬듯 깜빡인다. */
 .contract-board.is-sealed .contract-stage { cursor: pointer; }
-.contract-lock-icon { display: block; flex: 0 0 auto; }
+.contract-lock-icon { display: block; flex: 0 0 auto; overflow: visible; }
 .contract-core-sealed {
   position: relative;
   display: flex;
   filter: drop-shadow(2px 2px 0 #000);
-  animation: contract-lock-slam 360ms steps(6, end) 420ms backwards;
+  animation: contract-lock-slam 320ms steps(6, end) 220ms backwards;
 }
-.contract-core-sealed .contract-lock-icon { color: #8a9aa4; animation: contract-seal-breath 2.4s steps(4, end) 900ms infinite; }
+.contract-core-sealed .contract-lock-icon { color: #8a9aa4; animation: contract-seal-breath 2.4s steps(4, end) 720ms infinite; }
+.contract-lock-intro { display: flex; }
+.contract-lock-intro .contract-lock-shackle { animation: contract-lock-shackle 200ms steps(4, end) 220ms backwards; }
 .contract-lock-rattle { display: flex; animation: contract-lock-rattle 420ms steps(6, end); }
 .contract-board.is-sealed .contract-core { box-shadow: none; }
 .contract-board.is-sealed .contract-socket { filter: grayscale(1) brightness(0.55); }
@@ -800,7 +928,7 @@
   background: #070c11;
   box-shadow: 0 0 0 2px #070c11, 0 0 0 4px #39434a, 0 0 0 6px #070c11;
   white-space: nowrap;
-  animation: contract-sigil-fade 280ms steps(3, end) 540ms backwards;
+  animation: contract-sigil-fade 280ms steps(3, end) 420ms backwards;
 }
 .contract-seal-banner-title { font: 700 18px/1 var(--font-pixel); color: #d3dde2; letter-spacing: 4px; }
 .contract-seal-banner-sub { font: 14px/1 var(--font-pixel-sm); color: #93a4ad; }
@@ -824,11 +952,17 @@
 }
 
 @keyframes contract-lock-slam {
-  0% { opacity: 0; transform: translateY(-18px) scale(1.45); }
-  45% { opacity: 1; transform: translateY(2px) scale(0.92); }
-  65% { transform: translateY(-2px) rotate(-6deg) scale(1.06); }
-  85% { transform: translateY(1px) rotate(4deg) scale(1); }
-  100% { opacity: 1; transform: translateY(0) rotate(0deg) scale(1); }
+  0% { opacity: 0; transform: translateY(-16px) scale(1.4); }
+  38% { opacity: 1; transform: translateY(2px) scale(0.92); filter: drop-shadow(2px 2px 0 #000) brightness(1.45); }
+  62% { transform: translateY(-2px) rotate(-6deg) scale(1.06); filter: drop-shadow(2px 2px 0 #000) brightness(1.1); }
+  84% { transform: translateY(1px) rotate(4deg) scale(1); }
+  100% { opacity: 1; transform: translateY(0) rotate(0deg) scale(1); filter: drop-shadow(2px 2px 0 #000); }
+}
+
+@keyframes contract-lock-shackle {
+  0%, 45% { transform: translateY(-2.5px); }
+  65% { transform: translateY(0.5px); }
+  100% { transform: translateY(0); }
 }
 
 @keyframes contract-lock-rattle {
@@ -847,6 +981,7 @@
 @media (prefers-reduced-motion: reduce) {
   .contract-core-sealed,
   .contract-core-sealed .contract-lock-icon,
+  .contract-lock-intro .contract-lock-shackle,
   .contract-lock-rattle,
   .contract-seal-banner,
   .contract-sigil-canvas { animation: none; }
@@ -1275,9 +1410,39 @@
   }
 }
 
-/* 9. 별자리 펼치기: 성흔은 제자리에 있고, 기원의 별에서 선이 뻗어 닿으면 원이 그려지고 아이콘이 튀어나온다. */
+/* 9. 별자리 펼치기: 모핑으로 별자리(선+별빛 시드)가 먼저 확대 착지한 뒤, 중심→외곽 순으로 노드들이 뿅뿅 튀어나온다. */
+.meta-node-star-seed {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffffff 0%, var(--b-owned, #f5c97a) 48%, transparent 74%);
+  box-shadow: 0 0 12px var(--b-owned, #f5c97a);
+  pointer-events: none;
+  opacity: 0;
+}
+.meta-node-anchor.is-nebula-root .meta-node-star-seed {
+  width: 22px;
+  height: 22px;
+  box-shadow: 0 0 18px var(--b-owned, #f5c97a);
+}
 @property --ring-sweep { syntax: '<angle>'; inherits: false; initial-value: 360deg; }
 @media (prefers-reduced-motion: no-preference) {
+  .meta-stage-nebula .meta-node-anchor .meta-node-star-seed {
+    animation: meta-seed-fade 160ms ease-out both;
+    animation-delay: var(--unfold-delay, 340ms);
+  }
+  .meta-stage-nebula .meta-node-anchor .meta-node-btn {
+    animation: meta-node-pop 230ms cubic-bezier(0.34, 1.65, 0.64, 1) backwards;
+    animation-delay: var(--unfold-delay, 340ms);
+  }
+  .meta-stage-nebula .meta-node-anchor .meta-node-meta {
+    animation: meta-branch-unfold 200ms ease-out backwards;
+    animation-delay: calc(var(--unfold-delay, 340ms) + 80ms);
+  }
   .meta-constellation-stage .meta-node-anchor .pixel-disc {
     -webkit-mask: conic-gradient(#000 var(--ring-sweep), transparent 0);
     mask: conic-gradient(#000 var(--ring-sweep), transparent 0);
@@ -1287,12 +1452,21 @@
   .meta-constellation-stage .meta-node-anchor .meta-node-glyph,
   .meta-constellation-stage .meta-node-anchor .meta-heart-btn {
     animation: meta-glyph-pop 190ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
-    animation-delay: calc(var(--unfold-delay, 0ms) + 50ms);
+    animation-delay: calc(var(--unfold-delay, 0ms) + 40ms);
   }
   .meta-constellation-stage .meta-node-anchor .meta-heart-btn { animation-delay: 0ms; }
   .meta-constellation-stage .meta-branch-header {
     animation: meta-branch-unfold 300ms ease-out 500ms backwards;
   }
+}
+@keyframes meta-seed-fade {
+  from { opacity: 0.92; transform: translate(-50%, -50%) scale(1); }
+  to { opacity: 0; transform: translate(-50%, -50%) scale(1.6); }
+}
+@keyframes meta-node-pop {
+  0% { opacity: 0; transform: scale(0.12); }
+  65% { opacity: 1; transform: scale(1.16); }
+  100% { opacity: 1; transform: scale(1); }
 }
 @keyframes meta-ring-draw {
   from { --ring-sweep: 0deg; }
@@ -1303,4 +1477,321 @@
 }
 @keyframes meta-branch-unfold {
   from { opacity: 0; }
+}
+
+/* 10. 성좌 허브 & 성운 단독 캔버스 내비게이션 */
+.meta-branch-nav {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  right: 54px;
+  z-index: 22;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  pointer-events: none;
+}
+.meta-branch-back-btn {
+  pointer-events: auto;
+  height: 32px;
+  padding: 0 11px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.meta-branch-tabs {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.meta-branch-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 10px;
+  border: 2px solid #233846;
+  background: rgba(8, 15, 22, 0.88);
+  color: #9ab3c2;
+  font: 700 13px/1 var(--font-pixel);
+  cursor: pointer;
+  transition: border-color 120ms ease, color 120ms ease, background-color 120ms ease, transform 120ms ease;
+}
+.meta-branch-tab:hover {
+  border-color: var(--b-tab-color, #9ad2f5);
+  color: #edf7f2;
+  background: rgba(14, 26, 36, 0.95);
+}
+.meta-branch-tab.is-active {
+  border-color: var(--b-tab-color, #f5c97a);
+  color: var(--b-tab-color, #f5c97a);
+  background: rgba(18, 30, 40, 0.96);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--b-tab-color, #f5c97a) 35%, transparent);
+}
+.meta-branch-tab.is-complete {
+  border-color: color-mix(in srgb, var(--b-tab-color, #f5c97a) 75%, #fff);
+}
+.meta-branch-tab-emblem {
+  image-rendering: pixelated;
+  flex-shrink: 0;
+}
+.meta-branch-tab-name {
+  white-space: nowrap;
+}
+.meta-branch-tab-prog {
+  font-size: 11px;
+  opacity: 0.85;
+  font-variant-numeric: tabular-nums;
+}
+.meta-branch-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #34d399;
+  box-shadow: 0 0 6px #34d399;
+  flex-shrink: 0;
+}
+.meta-layout-edit-bar {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+.meta-layout-edit-btn {
+  height: 30px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+.meta-layout-edit-btn.is-active {
+  border-color: #34d399;
+  color: #86efac;
+  background: rgba(12, 42, 30, 0.94);
+  box-shadow: 0 0 10px rgba(52, 211, 153, 0.45);
+}
+.meta-layout-coord-badge {
+  padding: 4px 8px;
+  background: rgba(6, 13, 19, 0.92);
+  border: 1px solid #355a6e;
+  color: #d8eef8;
+  font: 700 11px/1 var(--font-pixel);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.meta-node-btn.is-draggable {
+  cursor: grab;
+  touch-action: none;
+}
+.meta-node-btn.is-draggable:active {
+  cursor: grabbing;
+}
+.meta-constellation-stage.is-layout-edit .meta-node-anchor {
+  z-index: 6;
+}
+
+/* 성좌 허브: 중앙 기원의 별 캡션 & 3개 성운 포털 */
+.meta-heart-caption {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  pointer-events: none;
+  text-shadow: 2px 2px 0 #000;
+  white-space: nowrap;
+}
+.meta-heart-caption-name {
+  font: 700 15px/1.1 var(--font-pixel);
+  color: #f5d27a;
+  letter-spacing: 0.5px;
+}
+.meta-heart-caption-prog {
+  font: 700 12px/1 var(--font-pixel);
+  color: #b7cbd6;
+  font-variant-numeric: tabular-nums;
+}
+
+.meta-hub-portal-anchor {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  z-index: 3;
+}
+.meta-hub-portal-btn {
+  position: relative;
+  width: 228px;
+  height: 228px;
+  padding: 0;
+  border: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  color: var(--b-portal-color, #e8bc77);
+  cursor: pointer;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), filter 35ms linear;
+}
+.meta-hub-portal-btn:hover,
+.meta-hub-portal-btn:focus-visible {
+  transform: scale(1.07);
+  filter: brightness(1.16) drop-shadow(0 0 18px color-mix(in srgb, var(--b-portal-color, #e8bc77) 55%, transparent));
+  outline: none;
+}
+.meta-hub-portal-ring {
+  position: relative;
+  width: 228px;
+  height: 228px;
+  overflow: visible;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+.meta-hub-portal-bg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.meta-hub-portal-spiral {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: auto;
+  opacity: 0.46;
+  transition: opacity 60ms linear;
+  animation: nebula-spin 90s linear infinite;
+}
+.meta-hub-portal-btn:hover .meta-hub-portal-spiral,
+.meta-hub-portal-btn:focus-visible .meta-hub-portal-spiral {
+  opacity: 0.62;
+}
+.meta-hub-portal-spiral-fallback {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, color-mix(in srgb, var(--b-portal-color, #e8bc77) 36%, transparent) 0%, transparent 52%),
+    repeating-conic-gradient(
+      from 0deg,
+      color-mix(in srgb, var(--b-portal-color, #e8bc77) 12%, transparent) 0deg 18deg,
+      transparent 18deg 40deg
+    );
+  opacity: 0.72;
+  animation: nebula-spin 90s linear infinite;
+}
+.meta-hub-mini-constellation {
+  position: relative;
+  z-index: 1;
+  width: 192px;
+  height: 192px;
+  display: block;
+  pointer-events: none;
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--b-portal-color, #e8bc77) 60%, transparent));
+}
+.meta-hub-portal-anchor.is-in-progress .meta-hub-portal-ring {
+  filter: drop-shadow(0 0 12px color-mix(in srgb, var(--b-portal-color, #e8bc77) 36%, transparent));
+}
+.meta-hub-portal-anchor.is-complete .meta-hub-portal-ring {
+  filter: drop-shadow(0 0 18px color-mix(in srgb, var(--b-portal-color, #e8bc77) 68%, transparent));
+}
+.meta-hub-portal-btn:hover .meta-hub-portal-ring {
+  filter: drop-shadow(0 0 16px color-mix(in srgb, var(--b-portal-color, #e8bc77) 52%, transparent));
+}
+.meta-hub-portal-dot {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  z-index: 2;
+  width: 10px;
+  height: 10px;
+  border: 2px solid #071016;
+}
+.meta-hub-portal-label {
+  position: absolute;
+  top: calc(100% - 14px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.meta-hub-portal-title {
+  font: 700 16px/1.1 var(--font-pixel);
+  letter-spacing: 0.5px;
+  text-shadow: 2px 2px 0 #000;
+  white-space: nowrap;
+}
+.meta-hub-portal-prog {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border: 1px solid color-mix(in srgb, var(--b-portal-color, #e8bc77) 45%, #1d3140);
+  background: rgba(7, 13, 18, 0.88);
+  color: #dcebe4;
+  font: 700 12px/1.1 var(--font-pixel);
+  font-variant-numeric: tabular-nums;
+}
+.meta-hub-portal-label-dot {
+  width: 6px;
+  height: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .meta-nebula-spiral-img,
+  .meta-hub-portal-spiral,
+  .meta-hub-portal-spiral-fallback,
+  .meta-stage-nebula.is-morph-enter,
+  .meta-stage-hub.is-morph-enter,
+  .meta-stage-nebula.is-morph-exit,
+  .meta-stage-hub.is-morph-exit {
+    animation: none;
+  }
+}
+
+@media (max-width: 860px), (max-height: 560px) {
+  .meta-branch-nav {
+    top: 8px;
+    left: 8px;
+    right: 46px;
+    gap: 5px;
+  }
+  .meta-branch-back-btn,
+  .meta-branch-tab {
+    height: 28px;
+    padding: 0 8px;
+    font-size: 11px;
+    gap: 4px;
+  }
+  .meta-branch-tab-emblem {
+    width: 14px;
+    height: 14px;
+  }
+  .meta-hub-portal-anchor {
+    transform: translate(-50%, -50%) scale(0.86);
+  }
+  .meta-heart-caption-name {
+    font-size: 13px;
+  }
+}
+@media (max-width: 560px), (max-height: 420px) {
+  .meta-branch-tab-name {
+    display: none;
+  }
+  .meta-hub-portal-anchor {
+    transform: translate(-50%, -50%) scale(0.76);
+  }
 }

@@ -362,16 +362,44 @@ function drawLowHealthEdge(ctx,size,me,time,reduced){
   edge.addColorStop(1,`rgba(190,20,20,${(.28+.3*severity+.14*pulse).toFixed(3)})`);
   ctx.save();ctx.fillStyle=edge;ctx.fillRect(0,0,w,h);ctx.restore();
 }
+function drawBlitzBadge(ctx,cx,cy,blitz,time,reduced){
+  if(!blitz||!(blitz.remainMs>0))return;
+  const text=`속전속결 ${(blitz.remainMs/1000).toFixed(1)}s`;
+  const urgent=blitz.remainMs<5000;
+  const pulse=!reduced&&urgent?0.75+0.25*Math.sin(time/120):1;
+  ctx.save();
+  ctx.font='700 12px Galmuri11, system-ui, sans-serif';
+  const tw=ctx.measureText(text).width;
+  const bw=Math.max(108,tw+18),bh=22,bx=cx-bw/2,by=cy-bh/2;
+  ctx.globalAlpha=pulse;
+  ctx.fillStyle='rgba(10, 18, 26, 0.86)';
+  ctx.fillRect(bx,by,bw,bh);
+  ctx.strokeStyle='#ffd43b';
+  ctx.lineWidth=1.5;
+  ctx.strokeRect(bx,by,bw,bh);
+  ctx.textAlign='center';
+  ctx.textBaseline='middle';
+  ctx.fillStyle='#ffd43b';
+  ctx.shadowColor='#050b10';
+  ctx.shadowBlur=4;
+  ctx.fillText(text,cx,cy+0.5);
+  ctx.restore();
+}
 function bossBar(ctx,size,me,zoom,time,reduced,pointerScale){
   const statusTime=map.enemyMotion.stampAt(time)??map.serverNow();
   const boss=drawState.renderEnemies.find(e=>e.tier==='boss'&&e.hp>0&&!(e.spawnUntil>statusTime));
-  if(!boss)return;
+  const blitz=map.blitzTimer;
+  const y=(size.width<640||size.height<520)?74:86;
+  if(!boss){
+    if(blitz&&blitz.remainMs>0)drawBlitzBadge(ctx,size.width/2,y,blitz,time,reduced);
+    return;
+  }
   // 문지기 한 쌍과 1+1 쌍둥이 보스는 체력바 하나를 함께 쓴다.
   const paired=!!boss.pairId;
   const group=drawState.renderEnemies.filter(e=>e.hp>0&&(e.id===boss.id||(paired&&e.id===boss.pairId)));
   const health=group.reduce((n,e)=>n+e.hp,0),maximum=boss.hpmax*(paired?2:1);
   const plate=group.reduce((n,e)=>n+(e.plate||0),0),plateMax=group.reduce((n,e)=>n+(e.platemax||0),0)*(paired&&group.length<2?2:1);
-  let w=Math.min(520,size.width-48),x=(size.width-w)/2;const y=(size.width<640||size.height<520)?74:86;
+  let w=Math.min(520,size.width-48),x=(size.width-w)/2;
   // Keep clear of the top-right minimap: on narrow screens centre the bar in
   // the space left of it instead.
   const reserve=(size.width<=410||size.height<=430||size.width<640)?132:172;
@@ -388,6 +416,11 @@ function bossBar(ctx,size,me,zoom,time,reduced,pointerScale){
   if(isVariant)drawVariantHealthMark(ctx,x-6,y+4,group.find(hasEnemyVariant));
   ctx.font='600 13px system-ui, sans-serif';ctx.textAlign='center';ctx.fillStyle='#f3e2c8';ctx.shadowColor='#050b10';ctx.shadowBlur=4;
   ctx.fillText(ENEMY_NAMES[boss.type]||boss.type,x+w/2-(isVariant?11:0),y-8);
+  if(blitz&&blitz.remainMs>0){
+    const badgeW=116;
+    if(x+w+12+badgeW<=size.width-reserve)drawBlitzBadge(ctx,x+w+12+badgeW/2,y+4,blitz,time,reduced);
+    else drawBlitzBadge(ctx,x+w-badgeW/2,y+24,blitz,time,reduced);
+  }
   if(me&&me.pos){
     const dx=(boss.x-me.pos.x)*zoom,dy=(boss.y-me.pos.y)*zoom;
     const sx=size.width/2+dx,sy=size.height/2+dy,pad=38;
@@ -688,6 +721,12 @@ function drawFeedback(ctx,camera,width,height,time,reduced,slamPalette){
         {left:480-elapsed,reduced,frame:reduced?2:undefined});
       if(!drawn||(!reduced&&elapsed<480/4))circle(ctx,x,y,fx.r,null,`rgba(246,194,138,${.65*(1-elapsed/480)})`,2);
     }
+    if(fx.type==='corpse'&&elapsed<420){
+      const radius=fx.r||120;
+      const drawn=paintProcessedEffect(ctx,'art388',x,y,radius*2,elapsed,
+        {left:420-elapsed,reduced,frame:reduced?1:undefined});
+      if(!drawn)circle(ctx,x,y,radius*(.25+.75*(elapsed/420)),null,'#d9a7ff',4*(1-elapsed/420)+.5);
+    }
     if(fx.type==='shotBurst'&&elapsed<280){
       paintProcessedEffect(ctx,'art405',x,y,fx.r*2,elapsed,{reduced});
     }
@@ -757,7 +796,7 @@ function drawFeedback(ctx,camera,width,height,time,reduced,slamPalette){
         });
         ctx.restore();
       }
-      const RINGS={turret:[34,'#e6c87f',350],ignite:[50,'#ff8a3d',500],corpse:[90,'#d9a7ff',450]};
+      const RINGS={turret:[34,'#e6c87f',350],ignite:[50,'#ff8a3d',500]};
       const ring=RINGS[fx.type];
       if(ring&&elapsed<ring[2]){const t=elapsed/ring[2];circle(ctx,x,y,ring[0]*(.25+.75*t),null,ring[1],4*(1-t)+.5);}
       if(fx.type==='balloonPop'&&elapsed<240){
@@ -955,9 +994,62 @@ function fieldLabel(ctx,text,x,y){
   ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#172127';ctx.fillStyle='#fff2c6';
   ctx.strokeText(text,x,y);ctx.fillText(text,x,y);
 }
+const VARIANT_CORE_COLORS={element:'#ff8a4c',space:'#b980ff',agile:'#3ef0ad'};
+function drawBossEncore(ctx,encore,camera,width,height,t=performance.now()){
+  if(!encore||!(encore.remainMs>0))return;
+  const dx=encore.x-camera.x,dy=encore.y-camera.y;
+  const x0=width/2+dx,y0=height/2+dy,r=encore.r||90;
+  if(Math.abs(dx)>width/2+r+40||Math.abs(dy)>height/2+r+40)return;
+  ctx.save();
+  circle(ctx,x0,y0,r,'rgba(255,90,95,0.14)');
+  ctx.strokeStyle='#ff5a5f';ctx.lineWidth=2.5;ctx.setLineDash([8,6]);ctx.lineDashOffset=-t/60;
+  ctx.beginPath();ctx.arc(x0,y0,r,0,TAU);ctx.stroke();ctx.setLineDash([]);
+  const pct=Math.max(0,Math.min(1,encore.pct||0));
+  if(pct>0){
+    ctx.strokeStyle='#ffd43b';ctx.lineWidth=4.5;
+    ctx.beginPath();ctx.arc(x0,y0,r+6,-Math.PI/2,-Math.PI/2+TAU*pct);ctx.stroke();
+  }
+  fieldLabel(ctx,`연전의 맹세 (${(encore.remainMs/1000).toFixed(1)}s)`,x0,y0-r-14);
+  ctx.restore();
+}
+function drawVariantCores(ctx,cores,camera,width,height,t=performance.now()){
+  if(!Array.isArray(cores)||!cores.length)return;
+  for(let i=0;i<cores.length;i++){
+    const core=cores[i];
+    if(!core)continue;
+    const dx=core.x-camera.x,dy=core.y-camera.y;
+    if(Math.abs(dx)>width/2+40||Math.abs(dy)>height/2+40)continue;
+    const x0=width/2+dx,y0=height/2+dy;
+    const color=VARIANT_CORE_COLORS[core.axis]||VARIANT_CORE_COLORS[core.kind]||'#3ef0ad';
+    const expiring=(core.remainMs||0)>0&&core.remainMs<3000;
+    const blink=expiring?(Math.floor(t/120)%2===0?0.35:1):1;
+    const pulse=0.88+0.12*Math.sin(t/220+i);
+    const angle=(t/700+i*1.1)%TAU;
+    ctx.save();
+    ctx.globalAlpha=blink;
+    ctx.translate(x0,y0);
+    ctx.shadowColor=color;ctx.shadowBlur=14;
+    ctx.strokeStyle=color;ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.arc(0,0,15*pulse,0,TAU);ctx.stroke();
+    ctx.rotate(angle);
+    const s=10*pulse;
+    ctx.fillStyle=color;
+    ctx.beginPath();
+    ctx.moveTo(0,-s*1.25);ctx.lineTo(s*0.85,0);ctx.lineTo(0,s*1.25);ctx.lineTo(-s*0.85,0);ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle='#ffffff';
+    ctx.globalAlpha=blink*0.75;
+    ctx.beginPath();
+    ctx.moveTo(0,-s*0.55);ctx.lineTo(s*0.35,0);ctx.lineTo(0,s*0.55);ctx.lineTo(-s*0.35,0);ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+}
 let cartHits={id:null,hits:0,at:0,x:0,left:false},dollHits={id:null,hp:0,at:-1e9},endSeen={key:null,at:0};
 function drawFieldEvent(ctx,event,camera,width,height,end){
   const t=performance.now();
+  drawBossEncore(ctx,map.bossEncore,camera,width,height,t);
+  drawVariantCores(ctx,map.variantCores,camera,width,height,t);
   if (end) {
     const key=`${end.kind}:${end.x}:${end.y}`;
     if (endSeen.key!==key) endSeen={key,at:t-(end.age||0)};
@@ -972,12 +1064,18 @@ function drawFieldEvent(ctx,event,camera,width,height,end){
     ctx.restore();
   }
   if (!event) return;
+  const golden=!!event.golden;
+  const goldenPrefix=golden?'★ 황금 ':'';
   const dx=event.x-camera.x,dy=event.y-camera.y;
   const x0=width/2+dx,y0=height/2+dy;
   ctx.save();
   if (event.kind==='rush') {
     drawRift(ctx,x0,y0,event.inner||560,event.outer||740,t);
-    fieldLabel(ctx,`${FIELD_EVENT_LABELS.rush} · ${event.left}초 · ${event.kills||0}/${event.goal||0}`,width/2,60);
+    if (golden) {
+      ctx.strokeStyle='#ffd43b';ctx.lineWidth=3;ctx.setLineDash([12,8]);ctx.lineDashOffset=-t/50;
+      ctx.beginPath();ctx.arc(x0,y0,event.outer||740,0,TAU);ctx.stroke();ctx.setLineDash([]);
+    }
+    fieldLabel(ctx,`${goldenPrefix}${FIELD_EVENT_LABELS.rush} · ${event.left}초 · ${event.kills||0}/${event.goal||0}`,width/2,60);
     ctx.restore();
     return;
   }
@@ -985,9 +1083,9 @@ function drawFieldEvent(ctx,event,camera,width,height,end){
   const onScreen=Math.abs(dx)<=width/2+margin&&Math.abs(dy)<=height/2+margin;
   if (onScreen) {
     if (event.r&&event.kind!=='convoy') {
-      const color=event.kind==='blood'?'#ff9586':'#92e4d3';
-      circle(ctx,x0,y0,event.r,event.kind==='blood'?'#ff958618':'#92e4d318');
-      ctx.strokeStyle=color;ctx.lineWidth=2;ctx.setLineDash([8,6]);ctx.lineDashOffset=-t/60;
+      const color=golden?'#ffd43b':event.kind==='blood'?'#ff9586':'#92e4d3';
+      circle(ctx,x0,y0,event.r,golden?'#ffd43b24':event.kind==='blood'?'#ff958618':'#92e4d318');
+      ctx.strokeStyle=color;ctx.lineWidth=golden?3:2;ctx.setLineDash([8,6]);ctx.lineDashOffset=-t/60;
       ctx.beginPath();ctx.arc(x0,y0,event.r,0,TAU);ctx.stroke();ctx.setLineDash([]);
       if (event.progress>0) {
         ctx.strokeStyle=color;ctx.lineWidth=4;
@@ -998,6 +1096,10 @@ function drawFieldEvent(ctx,event,camera,width,height,end){
       if (cartHits.id!==event.id) cartHits={id:event.id,hits:0,at:0,x:event.x,left:false};
       if ((event.hits||0)>cartHits.hits) {cartHits.hits=event.hits;cartHits.at=t;}
       if (Math.abs(event.x-cartHits.x)>1) {cartHits.left=event.x<cartHits.x;cartHits.x=event.x;}
+      if (golden) {
+        ctx.save();ctx.strokeStyle='#ffd43b';ctx.lineWidth=2.5;ctx.shadowColor='#ffd43b';ctx.shadowBlur=10;
+        ctx.beginPath();ctx.arc(x0,y0,32,0,TAU);ctx.stroke();ctx.restore();
+      }
       drawTreasureCart(ctx,x0,y0,t,Math.max(0,1-(t-cartHits.at)/250),cartHits.left);
     } else if (event.kind==='blood') drawBloodAltar(ctx,x0,y0,t,event.progress||0);
     else {
@@ -1011,12 +1113,12 @@ function drawFieldEvent(ctx,event,camera,width,height,end){
     const scale=Math.min(Math.max(1,width/2-72)/Math.abs(dx),Math.max(1,height/2-42)/Math.abs(dy));
     const ax=width/2+dx*scale,ay=height/2+dy*scale;
     ctx.save();ctx.translate(ax,ay);ctx.rotate(Math.atan2(dy,dx));
-    ctx.fillStyle=FIELD_EVENT_COLORS[event.kind]||'#ffe395';
+    ctx.fillStyle=golden?'#ffd43b':(FIELD_EVENT_COLORS[event.kind]||'#ffe395');
     ctx.beginPath();ctx.moveTo(10,0);ctx.lineTo(-7,-6);ctx.lineTo(-7,6);ctx.fill();
     ctx.restore();
   }
   const progress=event.kind==='convoy'?` · ${event.hits||0}/18`:event.kind==='ward'&&event.armed?` · ${Math.floor((event.progress||0)*8)}/8초`:'';
-  const label=`${FIELD_EVENT_LABELS[event.kind]} · ${event.left}초${progress}`;
+  const label=`${goldenPrefix}${FIELD_EVENT_LABELS[event.kind]} · ${event.left}초${progress}`;
   const lx=Math.max(84,Math.min(width-84,onScreen?x0:width/2+dx*Math.min(1,Math.max(1,width/2-72)/Math.abs(dx||1))));
   const ly=Math.max(16,Math.min(height-8,onScreen?y0-(event.kind==='ward'?58:event.kind==='convoy'?46:(event.r||0)+14):height/2+dy*Math.min(1,Math.max(1,height/2-42)/Math.abs(dy||1))-14));
   fieldLabel(ctx,label,lx,ly);
@@ -1029,5 +1131,5 @@ export {
   drawAugmentGem, crystal, floor,
   bossEncounterId, drawBossIntro, finePointer, drawGoldenPointers, bossBar, drawPickupPointers, drawLowHealthEdge,
   drawHitContacts, feedback, drawPixelLevelUpAura, showShieldBreak,
-  drawChest, drawPracticeTarget, drawFieldEvent,
+  drawChest, drawPracticeTarget, drawFieldEvent, drawBossEncore, drawVariantCores,
 };

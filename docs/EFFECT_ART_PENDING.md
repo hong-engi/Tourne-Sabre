@@ -30,28 +30,23 @@
 ### A. 전용 도형식 장판·투사체·오브젝트가 있는 증강
 - **원소 술사 (`elementalist`)** — `frontend/src/skillZoneFx.js:2334-2337`: `elementalistFire` / `Vine` / `Bolt` / `Frost` 모두 `generic` (`ringBurstDraw`: 원 + 8개 직선), 번개 연쇄(`batch17.js:45`)는 `lightning` 지그재그 선.
 - **거울 세계의 검 (`mirrorGiant`)** — `frontend/src/skillZoneFx.js:465-476` (`spaceLine(q,f,false)`): 반투명 사각형 채우기 + 가로선 1개 + 대각선 1개.
-- **거울 방패 (`mirrorGuard`)** — `frontend/src/skillZoneFx.js:766-779` (`mirrorGuardShards`): `art421` 스프라이트가 있으나 외곽에 단순 링(`arc`)을 함께 그림.
+- **거울 방패 (`mirrorGuard`)** — `frontend/src/skillZoneFx.js`: `art421` 스프라이트만 표시하도록 외곽 링(`arc`) 제거 완료 (2026-12-12).
 - **시계바늘 (`clockHands`)** — `frontend/src/skillZoneFx.js:478-482` (`clockHandsLine`): 굵은 직선 1개 + 수직 눈금 선 4개.
-- **미니 방패 (`miniShield`)** — `frontend/src/defenseFx.js:32-45` (`drawMiniShields`): 회전하는 파란색 `ctx.ellipse` 타원 도형.
-- **수호의 기운 (`guardianAura`) / 유리 대포의 극치 (`glassCannonApex`)** — `frontend/src/defenseFx.js:47-53` (`drawWardRing`): 캐릭터 주위 점선 원(`arc` + `setLineDash`) 1개.
-- **폭풍의 궤적 (`stormTrail`)** — `frontend/src/skillZoneFx.js:811-815` (`stormTrailCircle`): 단순 반투명 원판(`groundDisk`).
-- **중심 붕괴 (`collapse`)** — `backend/src/game/skillEngine.js:3853` → `frontend/src/mapdraw.js:5080-5082`: `burst: 'corpse'` (`RINGS.corpse`: 반지름 90px 보라색 원 테두리 1개).
+- **미니 방패 (`miniShield`)** — `frontend/src/defenseFx.js:32-45` (`drawMiniShields`): 회전하는 파란색 `ctx.ellipse` 타원 도형. *(Web UI 신규 제작 후보)*
+- **수호의 기운 (`guardianAura`)** — `frontend/src/defenseFx.js:47-53` (`drawWardRing`): 아이스 블루 점선 원(`arc` + `setLineDash`) 1개 (`glassCannonApex` 링 제거 완료, Web UI 신규 제작 후보).
+- **폭풍의 궤적 (`stormTrail`)** — `frontend/src/skillZoneFx.js:811-815` (`stormTrailCircle`): 단순 반투명 원판(`groundDisk`). *(Web UI 신규 제작 후보)*
 - **포탑 관문 (초월) (`turretGate`)** — `frontend/src/mapdraw.js:670-680` (`drawTurretGate`): 2개의 수축/확장 원 + 점선 연결선 1개.
 - **기사와 포탑 (`turretBond`)** — `frontend/src/mapdraw.js:2189-2216`: 점선 연결선 + 원 + 쿨다운 호.
-- **잔상 오류 (`codeEcho`) / 오류 복제 (`glitchClone`) / 프레임 스킵 (`frameSkip`)** — `frontend/src/skillZoneFx.js:2331`: 모두 `synAnomalyGlitch` (`generic`: 원 + 8개 직선) 사용.
-- **시간을 가르는 자 (`timeSplitter`) / 스킬 궤적 저장 (`skillEchoMark`)** — `frontend/src/skillZoneFx.js:2396,2408`: `echoThrust` / `echoBoomerang` / `echoDash`는 `plain` (단순 외곽선 도형), `echoReverse`는 `instantDisc` (단순 원반+링).
-- **즉석 복권 (`scratchTicket`) 돌팔매** — `backend/src/game/batch29.js:39` → `frontend/src/mapdraw.js:3283-3290`: `kind: 'scratchStone'`이 `PROJECTILE_ART`에 없어 단순 원형 점(`circle`)으로 그려짐.
-- **십자 검흔의 시대 (`eraOfCross`) 예고·장판** — `frontend/src/skillZoneFx.js:2083`: `eraOfCross` look 자체가 `plain` (단순 외곽선 도형).
+- **잔상 오류 (`codeEcho`) / 오류 복제 (`glitchClone`) / 프레임 스킵 (`frameSkip`)** — `frontend/src/skillZoneFx.js:2331`: 모두 `synAnomalyGlitch` (`generic`: 원 + 8개 직선) 사용. *(Web UI 신규 제작 후보)*
+- **시간을 가르는 자 (`timeSplitter`) / 스킬 궤적 저장 (`skillEchoMark`)** — `echoMark`는 `art474` 연결 완료; 발동 존 `echoThrust` / `echoBoomerang` / `echoDash`는 `plain`, `echoReverse`는 `instantDisc`.
 
-### B. `ringBurst` (단순 원 + 8방 직선) 장판을 그대로 쓰는 증강들
-`frontend/src/skillZoneFx.js:335-353, 1893` (`ringBurstDraw`) 호출:
-- **피의 연료 계열**: `bloodFuelBloodBoil` (끓어오르는 피), `bloodFuelCrimsonLord` (선혈의 화신), `bloodFuelCrimsonBlades` (선혈 검진)
-- **인형 소환 계열**: `comboDecoyBlink` (잔영 인형 돌격), `decoyFireworks` (불꽃 인형), `decoyMarchingGolem` (거대 인형 골렘), `decoyVortexDoll` (인형 소용돌이)
+### B. `ringBurst` (단순 원 + 8방 직선) 장판을 그대로 쓰는 증강들 (미교체 잔여분)
+`frontend/src/skillZoneFx.js` (`ringBurstDraw`) 호출 *(점화 3종·탈진 3종·지진 3종·공명 검벽·회복 장판 2종·불꽃 인형은 2026-12-12 기존 시트로 교체 완료)*:
+- **피의 연료 계열**: `bloodFuelBloodBoil` (끓어오르는 피), `bloodFuelCrimsonLord` (선혈의 화신), `bloodFuelCrimsonBlades` (선혈 검진), `bloodFuelCrimsonWave` (선혈 파동)
+- **인형 소환 계열**: `comboDecoyBlink` (잔영 인형 돌격), `decoyMarchingGolem` (거대 인형 골렘), `decoyVortexDoll` (인형 소용돌이)
 - **유체화 계열**: `ghostPhantomLord` (망령 군주), `ghostHauntMark` (빙의 표식)
-- **회복 계열**: `healImmortalDawn` (불멸의 여명), `healVitalGrowth` (생명의 뿌리), `healRadiantBlades` (성광 검진), `healCleansingPulse` (정화의 파동), `healSanctuaryTrail` (치유의 화단), `healEternalSpring` (영원한 생명의 샘)
-- **탈진 계열**: `exhaustMiasmaAura` (권태의 안개), `exhaustCurseDomain` (영원한 탈진의 영역), `exhaustWideWave` (넓어지는 탈진)
-- **점화 계열**: `ignitePyreExecute` (화장터), `igniteSolarBlade` (태양의 검), `igniteSupernova` (초신성 연소)
-- **내려찍기·검벽·거대 검·회전 가속 계열**: `comboSlamIgnite` (화산 분출), `slamShatterWave` (지진 쇄도), `wallResonancePulse` (공명 검벽), `giantSeismicHits` (거신의 진동), `accelPhantomOrbit` (잔상 궤도)
+- **회복 즉발 파동 계열**: `healImmortalDawn` (불멸의 여명), `healVitalGrowth` (생명의 뿌리), `healRadiantBlades` (성광 검진), `healCleansingPulse` (정화의 파동), `healRadiantNova` (치유의 빛줄기)
+- **가속 계열**: `accelPhantomOrbit` (잔상 궤도)
 - **검막 계열**: `veilRetaliateWave` (검막 반발), `veilRazorAura` (칼날 장막), `veilOrbitBlades` (호위 검막)
 - **바늘비 계열**: `needleSplinter` (파편 바늘)
 
@@ -69,7 +64,6 @@
 
 ---
 
-## 연출 보강 후보 (2026-12-04 감사 통합)
-기존 시트 재사용 원칙(`PENDING.md`)에 맞춰, 별도 도형 목록 외에 시인성·구분감 보강 여지가 남은 항목들:
-- **플래그·시트 재사용 혼동**: `overkill`(과잉 살상)·`critChain`(치명 연쇄)의 `lightning` 선 재사용, `titanSteps`(거인의 발걸음)의 `gatekeeperSlam` 재사용, `emergencyBrake`(급제동)의 파란 `bombExplosion` 재사용, `stone`/`crystal`/`iceSlide` 등.
-- **시각 연출 누락/약함**: `flexBlade`(유연한 검신 휨 호), `executionerEye`(처형인의 눈)·`carvedX`(새겨진 X)·`embeddedNeedles`(박힌 바늘)·`threadBind`(실 꿰기)의 적 표식·연결선, `perfectFinale`·`colossusDescent`·`flashSlash`·`parryDash`·`blinkPinball`·`houndDash`·`devourerStar` 등의 전용 타격/궤적 연출.
+## 연출 보강 후보 (2026-12-04 감사 통합 — 2026-12-12 재확인)
+- **연결 완료 확인**: `scratchTicket`(`art487`/`art488`), `collapse`(`art388`), `eraOfCross`(`art505`), `overkill`/`critChain`(`art395`), `titanSteps`(`art516`), `flexBlade`(`art396`), `executionerEye`(`executionerEyeMark`), `embeddedNeedles`(`art417`), `threadBind`(`art420`). *(은퇴 제외: `emergencyBrake`, `carvedX`, `houndDash`)*
+- **잔여 후보**: `stone`/`crystal`/`iceSlide` 재사용 구분, `perfectFinale`·`colossusDescent`·`flashSlash`·`parryDash`·`blinkPinball`·`devourerStar`의 연출 강도 점검.

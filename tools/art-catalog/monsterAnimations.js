@@ -44,7 +44,7 @@ const MONSTER_EXTRA_SHEETS = {
   // Regular monsters
   vanguard: ['vanguardCharge', 'vanguardFanShot'],
   stalker: ['stalkerWalk'],
-  charger: ['chargerChargeDash'],
+  charger: ['chargerWalk', 'chargerChargeDash'],
   bomber: ['bomberFuseSwell'],
   spitter: ['spitterShotFire'],
   splitter: ['splitterCrystalHop'],
@@ -117,7 +117,7 @@ const MONSTER_ANIMATIONS = {
       { frame: 3, ms: 380 },
       { frame: 4, ms: 280 },
     ]),
-    holdAnim('walk_temp', '이동 중 (3/4 측면 걷기 1122 제작 전 임시 자세)', 'chargerChargeDash', 1),
+    loopAnim('walk', '이동 중 (3/4 측면 걷기)', 'chargerWalk', LOOP_6_SEQ, 120, '6프레임 720ms 순환'),
     holdAnim('idle', '정지 대기·복귀 (3/4 측면)', 'chargerChargeDash', 1),
   ],
   stalker: [

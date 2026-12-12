@@ -18,7 +18,7 @@ const SERVER_ONLY=new Set(['fieldEventId','stuckAt','detourUntil','detourDir','d
   'sutureDamage','sutureHits','featherSecondWarnAt','featherIndices','secondNoteAngle','turretWarnAt','enragePattern',
   'forgeAct','forgeCd','forgeLast','beamHazard','beamSecond','beamLocked','lockLeft','chargeLeft','chargeSecond','chargeV','chargeStep','chargeHazard','chargePrevX','chargePrevY','trailLeft','ventHazards','purgeSweep','shotAngle',
   'scrapWindupAt','isSplit','shotPlans','bankHitId','bankAngle','bankObsId','bankObsAt','splitStreak',
-  'bellBeats','houndAccelTime','sabreBlades','pulseUntil']);
+  'bellBeats','houndAccelTime','sabreBlades','pulseUntil','variantChain','_blitzCleared','ringWaveId','goldenFeverChild']);
 // Two decimals are plenty on screen and halve the size of every float.
 const wire=v=>typeof v==='number'&&!Number.isInteger(v)?Math.round(v*100)/100:v;
 const wireMotion=new WeakMap();
@@ -199,6 +199,7 @@ function install(EnemyArena, ctx) {
       }
       if (e.type==='stake'&&e.pulseUntil>now) row.pulsing=1;
       if (e.stolenOrbs&&e.stolenOrbs.length>0) row.stolenCount=e.stolenOrbs.length;
+      if (e.variantChain&&now<e.variantChain.until) row.variantChain=e.variantChain.step;
       return row;
     });},
     fieldEventSnapshot(now){
@@ -207,13 +208,25 @@ function install(EnemyArena, ctx) {
       return compactObj({id:event.id,kind:event.kind,x:wire(event.x),y:wire(event.y),r:event.r,inner:event.inner,outer:event.outer,
         left:Math.max(0,Math.ceil((event.endsAt-now)/1000)),kills:event.goal?event.kills:undefined,goal:event.goal||undefined,
         hits:event.kind==='convoy'?event.hits:undefined,armed:event.armedAt?1:undefined,hp:event.dollHp,hpmax:event.dollHpMax,
-        lock:blood||ward?1:undefined,progress:Math.min(1,Math.max(0,progress))});
+        lock:blood||ward?1:undefined,progress:Math.min(1,Math.max(0,progress)),golden:event.golden?1:undefined});
     },
     fieldEventEndSnapshot(now){
       const end=this.fieldEventEnd;
       return end&&now-end.at<1500?{kind:end.kind,x:wire(end.x),y:wire(end.y),ok:end.ok?1:0,age:Math.round(now-end.at)}:null;
     },
     state(now) {
+      let blitzTimer=null;
+      if ((this.lastPlayers||[]).some(p=>p&&p.meta&&p.meta.blitzHuntRank>0)) {
+        if (this.blitzBoss&&this.blitzBoss.active&&now<this.blitzBoss.endsAt) {
+          blitzTimer={kind:'boss',remainMs:Math.max(0,Math.round(this.blitzBoss.endsAt-now)),totalMs:this.blitzBoss.totalMs||Math.max(1,Math.round(this.blitzBoss.endsAt-(this.blitzBoss.startedAt||now)))};
+        } else if (this.blitzElite&&this.blitzElite.active&&now<this.blitzElite.endsAt) {
+          blitzTimer={kind:'elite',remainMs:Math.max(0,Math.round(this.blitzElite.endsAt-now)),totalMs:this.blitzElite.totalMs||Math.max(1,Math.round(this.blitzElite.endsAt-(this.blitzElite.startedAt||now)))};
+        }
+      }
+      const bossEncore=this.bossEncore&&now<this.bossEncore.until
+        ?{x:wire(this.bossEncore.x),y:wire(this.bossEncore.y),r:this.bossEncore.r,remainMs:Math.max(0,Math.round(this.bossEncore.until-now)),pct:Math.min(1,(this.bossEncore.held||0)/1500)}
+        :null;
+      const variantCores=(this.variantCores||[]).filter(c=>now<c.until).map(c=>({id:c.id,x:wire(c.x),y:wire(c.y),kind:c.kind,axis:c.axis,remainMs:Math.max(0,Math.round(c.until-now))}));
       return {enemies:this.snapshot(now),
         projectiles:this.projectiles.map(({id,owner,x,y,vx,vy,r,kind,sourceType,sourceId,slow,sizeScale,red,swattable,spinAngle,spinMs,turnStart,turnAim,turnMs,vfx,aug,scar,carveAt,returnStart})=>({id,owner,...(vfx?{vfx}:{}),...(aug==='recycleShot'?{art:aug}:{}),x:wire(x),y:wire(y),vx:wire(vx*(slow||1)),vy:wire(vy*(slow||1)),r,spinAngle,...(spinMs?{spinMs:Math.round(spinMs)}:{}),...(turnStart!=null?{turnAim:Math.round(turnAim*1000)/1000,turnT:Math.round(now-turnStart),turnMs}:{}),...(kind==='clockhand'&&scar&&now>=carveAt?{carveT:Math.round(now-carveAt),carveMs:Math.round(returnStart!=null?returnStart-carveAt:scar.arc*spinMs)}:{}),...(sizeScale?{sizeScale}:{}),...(red?{red:true}:{}),...(owner==='enemy'&&swattable?{swattable:true}:{}),
           kind:kind||(sourceType==='spitter:shot'?'spit':undefined),...(kind==='sabreWave'&&sourceType?{sourceType}:{}),...(owner==='player'&&sourceId!=null?{by:String(sourceId)}:{})})),
@@ -224,13 +237,13 @@ function install(EnemyArena, ctx) {
         blasts:this.blasts.map(({id,x,y,r,kind,art})=>compactObj({id,x,y,r,kind,art})),threat:this.threatPreview(now),
         // Player skill areas, drawn in the owner's colours (timing relative).
         tamedVariants:this.tamedVariantRows(now),
-        skillZones:this.zones.filter(z=>!z.hideScarStroke&&(!z.needleFlight||z.travelLeft!==undefined||z.echo)
+        skillZones:this.zones.filter(z=>!z.hideScarStroke&&(!z.needleFlight||z.travelLeft!==undefined||z.echo)&&!((z.followOwner||z.autoAim)&&now<z.armAt&&!z.warn&&!z.echo)
           &&(z.power>0||z.fx||z.status||z.pull||z.sanctum||z.banner||z.portal||z.crack||(z.look==='concaveMirror'&&z.until>now))).map(z=>{const row=compactObj({id:z.id,owner:z.owner,skill:z.skill,look:zoneLook(z),kind:z.shape,x:z.x,y:z.y,r:z.r,ring:z.ring,angle:z.angle??(z.flight&&z.dirX!=null?Math.atan2(z.dirY,z.dirX):undefined),length:z.len,width:z.w,spread:z.spread,
           age:Math.round(now-z.born),every:z.every,tag:z.tag,ticks:z.look==='gale'?V.reverseGale.ticks:undefined,bladeAngle:z.bladeAngle,spinDirection:z.spinDirection,armIn:Math.round(z.armAt-now),left:Math.round(z.until-now),warn:!!z.warn,support:!!(z.sanctum||z.banner),red:!!z.red,
           mine:!!z.mine,moving:!!(z.flight&&!z.landed),impactAge:z.impactAt!=null?Math.max(0,Math.round(now-z.impactAt)):undefined,umbrella:z.umbrellaUntil>now?1:undefined,outline:z.outline,corpseType:z.corpseType,horizonCut:z.horizonCut,sheath:z.sheath,specialNeedle:z.specialNeedle||undefined,
           iaidoAim:z.iaidoAim&&!z.copy,
           scarSweep:z.scarSweep,scarReverse:z.scarReverse,crossStrokes:z.crossStrokes,crossSwing:z.copy?undefined:z.crossSwing,
-          echo:z.echo||null,follow:(z.follow||z.followOwner&&now>=z.armAt)&&!z.drift&&!z.flight?1:undefined,...(z.echo||z.look==='lob'?{castX:z.castX,castY:z.castY}:{})});if(z.echo)row.echoLead=!!z.echoLead;const speed=z.flight&&!z.landed?z.flight.speed:z.drift;if(speed&&z.dirX!=null&&!row.follow){row.vx=wire(z.dirX*speed/1000);row.vy=wire(z.dirY*speed/1000);if(z.flight&&!z.landed)row.moveLeft=Math.round((z.flight.range-z.flight.traveled)/speed*1000);else if(z.travelLeft!==undefined){row.moveLeft=Math.round(z.travelLeft/speed*1000);if(now<z.armAt){delete row.vx;delete row.vy;}}}else if(!row.follow){const m=wireVelocity(z,z.x,z.y,now);if(m){row.vx=wire(m.vx);row.vy=wire(m.vy);}}return row;})
+          echo:z.echo||null,follow:(z.follow||z.followOwner&&now>=z.armAt)&&!z.drift&&!z.flight?1:undefined,...(z.echo||z.look==='lob'?{castX:z.castX,castY:z.castY}:{})});if(z.echo)row.echoLead=!!z.echoLead;const speed=z.flight&&!z.landed?z.flight.speed:z.drift;if(speed&&z.dirX!=null&&!row.follow){row.vx=wire(z.dirX*speed/1000);row.vy=wire(z.dirY*speed/1000);if(z.flight&&!z.landed)row.moveLeft=Math.round((z.flight.range-z.flight.traveled)/speed*1000);else if(z.travelLeft!==undefined){row.moveLeft=Math.round(z.travelLeft/speed*1000);}}else if(!row.follow){const m=wireVelocity(z,z.x,z.y,now);if(m){row.vx=wire(m.vx);row.vy=wire(m.vy);}}return row;})
           .concat((this.boulders||[]).map((b,i)=>{const v=V.giantBoulder;return {id:`boulder-${b.id||i}`,owner:b.owner,skill:'giantBoulder',look:'boulderRoll',kind:'circle',tag:'giantBoulder',renderOnly:1,x:wire(b.x),y:wire(b.y),r:v.radius,moving:1,vx:wire(b.dx*v.speed/1000),vy:wire(b.dy*v.speed/1000),age:Math.max(0,Math.round(now-(b.born||now))),left:Math.max(0,Math.round((v.range-b.traveled)/v.speed*1000))};}))
           .concat((this.renderZones||[]).filter(z=>z.until>now).map(z=>compactObj({id:z.id,owner:z.owner,skill:z.skill,look:zoneLook(z),kind:z.kind||'circle',tag:z.tag,renderOnly:1,x:z.x,y:z.y,r:z.r,angle:z.angle,age:Math.max(0,Math.round(now-z.born)),armIn:z.armAt==null?undefined:Math.round(z.armAt-now),left:Math.max(0,Math.round(z.until-now)),variant:z.variant,follow:z.follow?1:undefined})))
           .concat([...this.attackState.entries()].flatMap(([owner,state])=>{
@@ -271,6 +284,9 @@ function install(EnemyArena, ctx) {
         fieldEventEnd:this.fieldEventEndSnapshot(now),
         physics:Object.fromEntries(this.physicsLedger||[]),
         ...(this.bossRing?{bossRing:this.bossArenaSnapshot(now)}:{}),
+        ...(blitzTimer?{blitzTimer}:{}),
+        bossEncore,
+        variantCores,
         ...(this.stageTheme()?{stageTheme:this.stageTheme()}:{})};
     },
   });

@@ -1,0 +1,2051 @@
+[
+ {
+  "id": "rainbowKing",
+  "group": "1. NERF_DRAFT 21~29",
+  "order": 1,
+  "tier": "transcendent",
+  "requires": null,
+  "needsAugment": null,
+  "currentVals": {
+   "blades": 2,
+   "hits": 77,
+   "durationMs": 7000,
+   "novaRadius": 320,
+   "novaPower": 5,
+   "novaPush": 600,
+   "damage": 0.77,
+   "spinScale": 1.77,
+   "heal": 0.15,
+   "shield": 0.2,
+   "speedScale": 1.77,
+   "boltRange": 420,
+   "boltCount": 7,
+   "boltPower": 7.77,
+   "rainRadius": 340,
+   "rainIntervalMs": 1000,
+   "rainTicks": 7,
+   "rainPower": 1.2,
+   "rainSlow": 0.6,
+   "rainSlowMs": 700,
+   "needleSpread": 10,
+   "needleLength": 520,
+   "needleWidth": 48,
+   "needlePower": 4.9,
+   "needlePush": 520,
+   "knockback": 1100,
+   "giantPower": 2,
+   "bladePower": 0.6
+  },
+  "currentDesc": "{text=같은 크기의 검 2자루가 더 생겨} 모든 검이 무지개빛으로 빛납니다. 검으로 77번 맞힐 때마다 뭔가 터집니다!",
+  "score": 74,
+  "target": 50,
+  "verdict": "strong",
+  "reason": "같은 크기 검 2자루=검 +140%×0.35(+49), 77타마다 폭발(검 3자루×1.6타=4.8타/s→16초마다, 평균 공20)=공1.25/s(+25)",
+  "proposedVals": {
+   "blades": 1
+  },
+  "proposedDesc": "{text=같은 크기의 검 1자루가 더 생겨} 모든 검이 무지개빛으로 빛납니다. 검으로 77번 맞힐 때마다 뭔가 터집니다!",
+  "expectedScore": 42,
+  "altOptions": null,
+  "summary": "추가 검 2자루 → 1자루 (설명 수정 포함)"
+ },
+ {
+  "id": "elasticArm",
+  "group": "1. NERF_DRAFT 21~29",
+  "order": 2,
+  "tier": "prismatic",
+  "requires": null,
+  "needsAugment": null,
+  "currentVals": {
+   "intervalMs": 3000,
+   "power": 2,
+   "range": 850,
+   "width": 52,
+   "extendMs": 250,
+   "retractMs": 200
+  },
+  "currentDesc": "3초마다 검이 {text=가장 먼 적을 향해 길게 늘어나며} 닿는 적마다 {atk=200%} 피해를 한 번 주고 돌아옵니다.",
+  "score": 40,
+  "target": 25,
+  "verdict": "strong",
+  "reason": "3초마다 가장 먼 적까지 직선 공200%×약3명=6atk→2atk/s×20=+40",
+  "proposedVals": {
+   "intervalMs": 5000
+  },
+  "proposedDesc": "5초마다 검이 {text=가장 먼 적을 향해 길게 늘어나며} 닿는 적마다 {atk=200%} 피해를 한 번 주고 돌아옵니다.",
+  "expectedScore": 24,
+  "altOptions": null,
+  "summary": "발동 주기 3초 → 5초 (설명 수정 포함)"
+ },
+ {
+  "id": "aoeAbsorb",
+  "group": "1. NERF_DRAFT 21~29",
+  "order": 3,
+  "tier": "gold",
+  "requires": null,
+  "needsAugment": null,
+  "currentVals": {
+   "power": 2,
+   "cooldownMs": 4000
+  },
+  "currentDesc": "{text=적의 광역 피해를 막고 공격 범위를 저장}합니다(4초마다, 하나만 저장). {text=다음 검 적중 지점}에 같은 크기로 폭발을 일으켜 {atk=200%} 피해를 줍니다.",
+  "score": 24,
+  "target": 15,
+  "verdict": "strong",
+  "reason": "4초마다 적 광역 1회 막기: 받는 피해 약-15%×0.6=+9(추정), 저장 폭발 200%×약3명을 약8초마다=0.75atk/s×20=+15",
+  "proposedVals": {
+   "power": 1
+  },
+  "proposedDesc": "{text=적의 광역 피해를 막고 공격 범위를 저장}합니다(4초마다, 하나만 저장). {text=다음 검 적중 지점}에 같은 크기로 폭발을 일으켜 {atk=100%} 피해를 줍니다.",
+  "expectedScore": 17,
+  "altOptions": null,
+  "summary": "저장 폭발 피해 200% → 100% (설명 수정 포함)"
+ },
+ {
+  "id": "bossTransform",
+  "group": "1. NERF_DRAFT 21~29",
+  "order": 4,
+  "tier": "prismatic",
+  "requires": null,
+  "needsAugment": null,
+  "currentVals": {
+   "intervalMs": 20000,
+   "durationMs": 8000,
+   "size": 2,
+   "damage": 1.75
+  },
+  "currentDesc": "20초마다 {text=8초 동안 보스처럼 거대해져} 몸과 검의 길이·굵기가 2배가 되고 {text=주는 피해가} {damage=1.75배}로 늘어납니다.",
+  "score": 40,
+  "target": 25,
+  "verdict": "strong",
+  "reason": "가동률 8/20=0.4: 피해 +75%×0.4=+30, 검 길이 2배(검 +70%)×0.35×0.4=+10",
+  "proposedVals": {
+   "damage": 1.4
+  },
+  "proposedDesc": "20초마다 {text=8초 동안 보스처럼 거대해져} 몸과 검의 길이·굵기가 2배가 되고 {text=주는 피해가} {damage=1.4배}로 늘어납니다.",
+  "expectedScore": 26,
+  "altOptions": null,
+  "summary": "변신 중 피해 1.75배 → 1.4배 (설명 수정 포함)"
+ },
+ {
+  "id": "parryPro",
+  "group": "1. NERF_DRAFT 21~29",
+  "order": 5,
+  "tier": "prismatic",
+  "requires": "parryStance",
+  "needsAugment": null,
+  "currentVals": {
+   "extendMs": 500,
+   "maxExtendMs": 3000,
+   "damage": 0.25,
+   "cooldownCut": 0.1
+  },
+  "currentDesc": "'받아치기' 동안 {text=공격을 막을 때마다 지속시간이 0.5초 늘어납니다}({text=최대 +3초}). 반격 {damage=25%} 늘어납니다.\n{cd=-10%}",
+  "score": 40,
+  "target": 25,
+  "verdict": "strong",
+  "reason": "막을 때마다 연장으로 평균 지속 0.7→1.4초(반격 2배)×반격 피해 1.25×쿨감 1.111=2.78배=+178%×0.20(+36), 방어 시간 증가 추정 +4",
+  "proposedVals": {
+   "maxExtendMs": 1500
+  },
+  "proposedDesc": "'받아치기' 동안 {text=공격을 막을 때마다 지속시간이 0.5초 늘어납니다}({text=최대 +1.5초}). 반격 {damage=25%} 늘어납니다.\n{cd=-10%}",
+  "expectedScore": 27,
+  "altOptions": null,
+  "summary": "최대 연장 +3초 → +1.5초 (설명 수정 포함)"
+ },
+ {
+  "id": "glassCannonApex",
+  "group": "1. NERF_DRAFT 21~29",
+  "order": 6,
+  "tier": "transcendent",
+  "requires": null,
+  "needsAugment": null,
+  "currentVals": {
+   "hpScale": 0.25,
+   "wardIntervalMs": 3000,
+   "damage": 2
+  },
+  "currentDesc": "최대 {hp=25%}로 {text=줄어드는 대신} {text=3초마다 공격 1회를 막는 방어막}을 얻고 주는 모든 {damage=2배}로 늘어납니다.",
+  "score": 75,
+  "target": 50,
+  "verdict": "strong",
+  "reason": "모든 피해 2배=+100, 최대 체력 -75%×0.5=-37, 3초마다 1회 막는 방어막 +12(추정)",
+  "proposedVals": {
+   "damage": 1.75
+  },
+  "proposedDesc": "최대 {hp=25%}로 {text=줄어드는 대신} {text=3초마다 공격 1회를 막는 방어막}을 얻고 주는 모든 {damage=1.75배}로 늘어납니다.",
+  "expectedScore": 50,
+  "altOptions": null,
+  "summary": "모든 피해 2배 → 1.75배 (설명 수정 포함)"
+ },
+ {
+  "id": "critLotto",
+  "group": "1. NERF_DRAFT 21~29",
+  "order": 7,
+  "tier": "transcendent",
+  "requires": null,
+  "needsAugment": null,
+  "currentVals": {
+   "chance": 0.1,
+   "critDamage": 5
+  },
+  "currentDesc": "기본 {crit=10%}, {critDmg=5배}가 됩니다. {text=10%를 넘긴 치명타 확률 1%마다} {critDmg=0.5%} 늘어납니다.",
+  "score": 65,
+  "target": 50,
+  "verdict": "strong",
+  "reason": "다른 치명 10% 가정→치명 20%·치명 피해 5배(초과 10%p로 5.05배): (1+0.2×4.05)/(1+0.1)=1.65배=+65; 다른 치명 없으면 +40",
+  "proposedVals": {
+   "critDamage": 4.5
+  },
+  "proposedDesc": "기본 {crit=10%}, {critDmg=4.5배}가 됩니다. {text=10%를 넘긴 치명타 확률 1%마다} {critDmg=0.5%} 늘어납니다.",
+  "expectedScore": 55,
+  "altOptions": null,
+  "summary": "기본 치명타 피해 5배 → 4.5배 (설명 수정 포함)"
+ },
+ {
+  "id": "turretLegion",
+  "group": "1. NERF_DRAFT 21~29",
+  "order": 8,
+  "tier": "transcendent",
+  "requires": "turret",
+  "needsAugment": null,
+  "currentVals": {
+   "max": 4,
+   "damage": 0.7,
+   "orbitRadius": 260,
+   "followSpeed": 340
+  },
+  "currentDesc": "'검 포탑'이 {text=사라지지 않고 최대 포탑 수가 3개 늘어나} {text=나를 따라다니며 싸웁니다}. 포탑 피해가 {damage_minus=30%} 줄어듭니다.",
+  "score": 74,
+  "target": 50,
+  "verdict": "strong",
+  "reason": "포탑 영구·최대 4개×피해 0.7=2.8배, 따라다녀 효율 +30%→3.64배=포탑 +264%×0.28",
+  "proposedVals": {
+   "max": 3
+  },
+  "proposedDesc": "'검 포탑'이 {text=사라지지 않고 최대 포탑 수가 2개 늘어나} {text=나를 따라다니며 싸웁니다}. 포탑 피해가 {damage_minus=30%} 줄어듭니다.",
+  "expectedScore": 48,
+  "altOptions": null,
+  "summary": "최대 포탑 4개(추가 3개) → 3개(추가 2개) (설명 수정 포함)"
+ },
+ {
+  "id": "thousandScars",
+  "group": "1. NERF_DRAFT 21~29",
+  "order": 9,
+  "tier": "transcendent",
+  "requires": "crossScar",
+  "needsAugment": null,
+  "currentVals": {
+   "targets": 3,
+   "damageScale": 1.5,
+   "range": 520
+  },
+  "currentDesc": "'십자참'이 {text=가까운 적 최대 3명에게 동시에 그어지고} 각 줄이 {damage=1.5배} 피해를 줍니다. 같은 적은 십자참 한 개의 피해만 받습니다.",
+  "score": 58,
+  "target": 50,
+  "verdict": "ok",
+  "reason": "최대 3명 동시 십자참, 적중 1.8배×줄 피해 1.5배=2.7배→+170%×0.34(4차 십자참 비중 0.34)",
+  "proposedVals": {
+   "damageScale": 1.3
+  },
+  "proposedDesc": "'십자참'이 {text=가까운 적 최대 3명에게 동시에 그어지고} 각 줄이 {damage=1.3배} 피해를 줍니다. 같은 적은 십자참 한 개의 피해만 받습니다.",
+  "expectedScore": 46,
+  "altOptions": [
+   "초안 1.3배 (46점)",
+   "현행 1.5배 유지 (58점)"
+  ],
+  "summary": "새 십자참 비중(0.34) 기준 현행 1.5배도 58점(적정 범위 40~60 안). 1.3배로 내리면 46점"
+ },
+ {
+  "id": "pursuit",
+  "group": "2. 재채점 초과 + lootArsenal",
+  "order": 10,
+  "tier": "silver",
+  "requires": "thrust",
+  "needsAugment": null,
+  "currentVals": {
+   "cooldownCut": 0.05,
+   "durationMs": 3000,
+   "movement": 1.5
+  },
+  "currentDesc": "'찌르기'를 쓰면 {text=3초 동안} {speed=1.5배} 빨라집니다. 찌르기의 {cd=5%} 감소합니다.",
+  "score": 26,
+  "target": 10,
+  "verdict": "strong",
+  "reason": "찌르기 주기 2.25초(쿨감 5%)에 이속 1.5배 3초→상시 가동(100%): +50%×0.5(+25), 쿨감(+0.5)",
+  "proposedVals": {
+   "durationMs": 1100
+  },
+  "proposedDesc": "'찌르기'를 쓰면 {text=1.1초 동안} {speed=1.5배} 빨라집니다. 찌르기의 {cd=5%} 감소합니다.",
+  "expectedScore": 12,
+  "altOptions": [
+   "안 A: 지속 1.1초 (12점)",
+   "안 B: 이속 1.2배 (11점)"
+  ],
+  "summary": "찌르기 주기 2.25초 < 버프 3초로 상시 +50% 이속이 되어 26점. 지속을 1.1초로 줄이거나(12점) 이속을 1.2배(11점)로 조정"
+ },
+ {
+  "id": "openWound",
+  "group": "2. 재채점 초과 + lootArsenal",
+  "order": 11,
+  "tier": "silver",
+  "requires": "crossScar",
+  "needsAugment": null,
+  "currentVals": {
+   "bleedBonus": 0.6,
+   "vuln": 0.15,
+   "cooldownCut": 0.05
+  },
+  "currentDesc": "'십자참'의 출혈이 {damage=1.6배} 늘어나고, {text=출혈 중인 적이 받는 모든 피해가} {def=1.15배} 늘어납니다.\n{cd=-5%}",
+  "score": 16,
+  "target": 10,
+  "verdict": "strong",
+  "reason": "출혈(십자참의 45.5%) +60%=+27.3%×쿨감 1.053=+34%×0.34(+11.6), 출혈 적 몫 30%×받피 +15%(+4.5)",
+  "proposedVals": {
+   "bleedBonus": 0.4,
+   "vuln": 0.1
+  },
+  "proposedDesc": "'십자참'의 출혈이 {damage=1.4배} 늘어나고, \n{text=출혈 중인 적이 받는 모든 피해가} {def=1.1배} 늘어납니다.\n{cd=-5%}",
+  "expectedScore": 11,
+  "altOptions": [
+   "유지 (16점)",
+   "초안 하향: 출혈 1.4배·받피 1.1배 (11점)"
+  ],
+  "summary": "11~20번에서 유지 결정했던 카드(새 십자참 기준 16점). 유지할지 NERF_DRAFT안 적용할지 선택"
+ },
+ {
+  "id": "crossExecution",
+  "group": "2. 재채점 초과 + lootArsenal",
+  "order": 12,
+  "tier": "prismatic",
+  "requires": "crossScar",
+  "needsAugment": null,
+  "currentVals": {
+   "hpBelow": 0.25,
+   "bossDamage": 2,
+   "refundPct": 0.3,
+   "cooldownCut": 0.1
+  },
+  "currentDesc": "'십자참'이 {text=남은 체력이 25%를 넘지 않는 일반·정예 적을 처형하고} 남은 대기시간을 30% 줄입니다. 보스에게 {damage=2배} 피해를 줍니다.\n{cd=-10%}",
+  "score": 31,
+  "target": 25,
+  "verdict": "strong",
+  "reason": "처형 +15%×쿨 환급(×1.18)×쿨감 1.111=+51%×0.34(+17.3), 보스 2배 +100%×0.34×0.4(+13.6)",
+  "proposedVals": {
+   "hpBelow": 0.2
+  },
+  "proposedDesc": "'십자참'이 {text=남은 체력이 20%를 넘지 않는 일반·정예 적을 처형하고} 남은 대기시간을 30% 줄입니다. 보스에게 {damage=2배} 피해를 줍니다.\n{cd=-10%}",
+  "expectedScore": 28,
+  "altOptions": [
+   "안 A: 처형 20% (28점)",
+   "안 B: 보스 1.75배 (28점)",
+   "현행 유지 (31점)"
+  ],
+  "summary": "상한 30에서 1점 초과(31점). 처형 기준 20% 또는 보스 피해 1.75배로 조정하거나 유지"
+ },
+ {
+  "id": "crossWideCut",
+  "group": "2. 재채점 초과 + lootArsenal",
+  "order": 13,
+  "tier": "silver",
+  "requires": "crossScar",
+  "needsAugment": null,
+  "currentVals": {
+   "widthScale": 1.45,
+   "slow": 0.6,
+   "slowMs": 2000,
+   "cooldownCut": 0.05
+  },
+  "currentDesc": "'십자참'의 {text=검흔 폭이 45% 넓어지고}, 교차점에 맞은 적은 2초 동안 {slow=40%} 느려집니다. 십자참의 {cd=5%} 감소합니다.",
+  "score": 13,
+  "target": 10,
+  "verdict": "strong",
+  "reason": "검흔 폭 +45% 길이 환산 +31.5%×0.34(+10.7), 교차점 둔화 +0.8, 쿨감 5%(+1.8)",
+  "proposedVals": {
+   "widthScale": 1.35
+  },
+  "proposedDesc": "'십자참'의 {text=검흔 폭이 35% 넓어지고}, 교차점에 맞은 적은 2초 동안 {slow=40%} 느려집니다. 십자참의 {cd=5%} 감소합니다.",
+  "expectedScore": 11,
+  "altOptions": [
+   "폭 1.35배 (11점)",
+   "현행 유지 (13점)"
+  ],
+  "summary": "상한 12에서 1점 초과(13점). 폭 35%로 조정하거나 1점 오차로 유지"
+ },
+ {
+  "id": "shadowTwinBlade",
+  "group": "2. 재채점 초과 + lootArsenal",
+  "order": 14,
+  "tier": "gold",
+  "requires": "twinBlade",
+  "needsAugment": null,
+  "currentVals": {
+   "delayMs": 300,
+   "windowMs": 1000,
+   "damage": 1.13,
+   "cooldownCut": 0.075
+  },
+  "currentDesc": "'쌍검'의 추가 검이 다른 검을 0.3초 늦게 따라갑니다. 다른 검에 맞은 적을 {text=1초 안에 다시 맞히면 확정 치명타}로 {sword=1.13배} 피해를 줍니다.\n{cd=-7.5%}",
+  "score": 32,
+  "target": 15,
+  "verdict": "strong",
+  "reason": "코드 기준 재적중 시 확정 치명타(2배)×1.13=2.26배: 추가 검 재적중 90%×+126%=쌍검 +113%×0.27(+30.6), 쿨감 7.5%(+1.1)",
+  "proposedVals": {
+   "damage": 1.65
+  },
+  "proposedDesc": "'쌍검'의 추가 검이 다른 검을 0.3초 늦게 따라갑니다. 다른 검에 맞은 적을 {text=1초 안에 다시 맞히면} {sword=1.65배} 피해를 줍니다.\n{cd=-7.5%}",
+  "expectedScore": 16,
+  "altOptions": [
+   "안 A: 치명 제거·1.65배 (16점)",
+   "안 B: 치명 유지·damage 0.8 (총 1.6배, 15점)"
+  ],
+  "summary": "코드 버그/차이: 실제론 확정 치명(2배)×1.13 = 2.26배(32점) 적용 중. 확정 치명 빼고 1.65배 또는 치명 포함 0.8배(총 1.6배) 제안"
+ },
+ {
+  "id": "lootArsenal",
+  "group": "2. 재채점 초과 + lootArsenal",
+  "order": 15,
+  "tier": "transcendent",
+  "requires": null,
+  "needsAugment": null,
+  "currentVals": {
+   "power": 1
+  },
+  "currentDesc": "{text=정예를 처치하면} 반드시 전리품 무기를 떨어뜨립니다. 주운 무기는 {text=20초 동안 내 주위를 돌며} {atk=80%} 피해를 줍니다(평소 40%).",
+  "score": 6,
+  "target": 50,
+  "verdict": "weak",
+  "reason": "정예 2마리/약 185초 기준: 드롭률 35%→100%·피해 40%→80%(지속 25초)로 평균 궤도 무기 0.095→0.27자루(+0.29atk/s=+5.7)",
+  "proposedVals": {
+   "power": 1,
+   "permanent": true
+  },
+  "proposedDesc": "{text=정예를 처치하면} 반드시 전리품 무기를 떨어뜨립니다. 주운 무기는 {text=사라지지 않고 내 주위를 돌며} {atk=80%} 피해를 줍니다(평소 40%).",
+  "expectedScore": 48,
+  "altOptions": [
+   "안 A: 주운 무기 영구 지속·최대 4자루 (약 48점)",
+   "안 B: 보스·변칙 드롭+15초마다 자동 장착 (약 45점)"
+  ],
+  "summary": "정예가 약 185초마다 2마리만 나와 현재 +6점 수준(또한 LOOT_WEAPON 기본 지속은 25초인데 설명엔 20초로 적혀 있음). 영구 지속(최대 4자루) 또는 보스·변칙 드롭/주기 소환 제안"
+ },
+ {
+  "id": "thousandSpears",
+  "group": "3. 재채점 약함 — 초월·자수정",
+  "order": 16,
+  "tier": "transcendent",
+  "requires": "thrust",
+  "needsAugment": null,
+  "currentVals": {
+   "count": 5,
+   "spreadDeg": 16,
+   "rangeScale": 1.6,
+   "damageScale": 1.5
+  },
+  "currentDesc": "'찌르기'가 {text=5갈래로 나가 사거리가 1.6배로 늘고} {damage=1.5배} 피해를 줍니다. 적마다 한 번 맞으며, 가운데 갈래는 기절시킵니다.",
+  "score": 38,
+  "target": 50,
+  "verdict": "weak",
+  "reason": "5갈래 ×2.2×사거리 1.6(×1.3)×피해 1.5=4.29배→+329%×0.11(+36.2), 가운데 기절 +2(추정)",
+  "proposedVals": {
+   "damageScale": 2
+  },
+  "proposedDesc": "'찌르기'가 {text=5갈래로 나가 사거리가 1.6배로 늘고} {damage=2배} 피해를 줍니다. 적마다 한 번 맞으며, 가운데 갈래는 기절시킵니다.",
+  "expectedScore": 49,
+  "altOptions": null,
+  "summary": "찌르기 비중 하락(0.15→0.11)으로 38점. 피해 1.5배 → 2배 상향 제안"
+ },
+ {
+  "id": "rethrust",
+  "group": "3. 재채점 약함 — 초월·자수정",
+  "order": 17,
+  "tier": "transcendent",
+  "requires": "thrust",
+  "needsAugment": null,
+  "currentVals": {
+   "maxExtra": 2,
+   "delayMs": 400,
+   "power": 0.6,
+   "width": 44
+  },
+  "currentDesc": "'찌르기'가 적에게 적중하면 {text=0.4초 뒤 같은 방향으로 60% 위력의 찌르기가 한 번 더 나갑니다}(연속 최대 2회 추가).",
+  "score": 12,
+  "target": 50,
+  "verdict": "weak",
+  "reason": "적중 시 60% 추가 찌르기 최대 2회 평균 +110%×0.11(새 찌르기 비중 0.11)",
+  "proposedVals": {
+   "maxExtra": 3,
+   "power": 1.5,
+   "cooldownCut": 0.25
+  },
+  "proposedDesc": "'찌르기'가 적에게 적중하면 {text=0.4초 뒤 같은 방향으로 150% 위력의 찌르기가 한 번 더 나갑니다}(연속 최대 3회 추가).\n{cd=-25%}",
+  "expectedScore": 45,
+  "altOptions": null,
+  "summary": "찌르기 비중 0.11 기준 12점. 추가 찌르기 150%·최대 3회·쿨감 25%로 상향 제안"
+ },
+ {
+  "id": "boomerangPingPong",
+  "group": "3. 재채점 약함 — 초월·자수정",
+  "order": 18,
+  "tier": "transcendent",
+  "requires": "boomerang",
+  "needsAugment": null,
+  "currentVals": {
+   "bounces": 10,
+   "power": 0.5,
+   "range": 420,
+   "speed": 900,
+   "radius": 42
+  },
+  "currentDesc": "'부메랑'이 {text=최대 거리에서 바로 돌아오지 않고 적과 적 사이를 최대 10번 튕기며} {atk=50%} {text=피해를 줍니다}.",
+  "score": 21,
+  "target": 50,
+  "verdict": "weak",
+  "reason": "최대 10회 튕김×50%×적중 80%=4.0atk/투척, 주기 3.9초(비행 3.1초<주기)→+1.03atk/s(+20.5)",
+  "proposedVals": {
+   "bounces": 12,
+   "power": 1.1
+  },
+  "proposedDesc": "'부메랑'이 {text=최대 거리에서 바로 돌아오지 않고 적과 적 사이를 최대 12번 튕기며} {atk=110%} {text=피해를 줍니다}.",
+  "expectedScore": 45,
+  "altOptions": null,
+  "summary": "주기 3.9초 기준 21점. 피해 50%→110%·12회로 상향 제안"
+ },
+ {
+  "id": "myriadBladeDance",
+  "group": "3. 재채점 약함 — 초월·자수정",
+  "order": 19,
+  "tier": "transcendent",
+  "requires": "twinBlade",
+  "needsAugment": null,
+  "currentVals": {
+   "durationMs": 4000,
+   "mult": 2,
+   "power": 0.5
+  },
+  "currentDesc": "'쌍검'의 지속시간이 4초가 되고, 쌍검을 켠 동안 {text=가진 모든 검이 2배로 늘어납니다}. 늘어난 검은 각각 {atk=50%} 피해를 줍니다.",
+  "score": 21,
+  "target": 50,
+  "verdict": "weak",
+  "reason": "지속 4초·쿨 3초(가동 57.1%): 추가 2자루×0.7×50%=검 +70%×0.35×0.571(+14.0), 가동 +14.3%×0.27(+3.9), 추가 검 연계 +3.5",
+  "proposedVals": {
+   "durationMs": 5000,
+   "power": 1
+  },
+  "proposedDesc": "'쌍검'의 지속시간이 5초가 되고, 쌍검을 켠 동안 {text=가진 모든 검이 2배로 늘어납니다}. 늘어난 검은 각각 {atk=100%} 피해를 줍니다.",
+  "expectedScore": 46,
+  "altOptions": null,
+  "summary": "지속 4초·50% 기준 21점. 지속 5초·추가 검 100% 피해로 상향 제안"
+ },
+ {
+  "id": "thrustLanceClear",
+  "group": "3. 재채점 약함 — 초월·자수정",
+  "order": 20,
+  "tier": "prismatic",
+  "requires": "thrust",
+  "needsAugment": null,
+  "currentVals": {
+   "backPowerScale": 1,
+   "shield": 0.08,
+   "shieldMs": 3000,
+   "cooldownCut": 0.1
+  },
+  "currentDesc": "'찌르기'가 {text=앞뒤 양방향으로 동시에 나가며} 경로의 적 투사체를 지웁니다. {text=투사체를 1개 이상 지우면} 3초 동안 {shield=8%}를 얻습니다.\n{cd=-10%}",
+  "score": 16,
+  "target": 25,
+  "verdict": "weak",
+  "reason": "뒤쪽 찌르기 +60%×1.093×0.11(+7.2), 2.15초마다 투사체 소거 추정(+2.5)+상시 보호막 8%(+4.8), 쿨감(+1.0)",
+  "proposedVals": {
+   "backPowerScale": 2,
+   "shield": 0.12
+  },
+  "proposedDesc": "'찌르기'가 {text=앞뒤 양방향으로 동시에 나가며} 경로의 적 투사체를 지웁니다. {text=투사체를 1개 이상 지우면} 3초 동안 {shield=12%}를 얻습니다.\n{cd=-10%}",
+  "expectedScore": 24,
+  "altOptions": null,
+  "summary": "뒤쪽 찌르기 피해 2배·보호막 12%로 상향 제안"
+ },
+ {
+  "id": "boomerangTether",
+  "group": "3. 재채점 약함 — 초월·자수정",
+  "order": 21,
+  "tier": "prismatic",
+  "requires": "boomerang",
+  "needsAugment": null,
+  "currentVals": {
+   "everyMs": 250,
+   "power": 0.45,
+   "width": 28,
+   "slow": 0.7,
+   "slowMs": 1000,
+   "maxLinks": 1,
+   "cooldownCut": 0.1
+  },
+  "currentDesc": "'부메랑'이 날아가는 동안 {text=나와 부메랑 사이에 검실이 이어져}, 닿은 적에게 0.25초마다 {atk=45%} 피해를 주고 1초 동안 {slow=30%} 느리게 합니다.\n{cd=-10%}",
+  "score": 16,
+  "target": 25,
+  "verdict": "weak",
+  "reason": "부메랑 3.6초마다 0.9초 비행: 3.6틱×45%×1.5명=2.43atk/3.6s·과잉20%(+10.8), 둔화 +2(추정), 쿨감 10%(8.3%×0.32=+2.7)",
+  "proposedVals": {
+   "power": 0.8
+  },
+  "proposedDesc": "'부메랑'이 날아가는 동안 {text=나와 부메랑 사이에 검실이 이어져}, 닿은 적에게 0.25초마다 {atk=80%} 피해를 주고 1초 동안 {slow=30%} 느리게 합니다.\n{cd=-10%}",
+  "expectedScore": 25,
+  "altOptions": null,
+  "summary": "주기 3.6초 기준 16점. 검실 피해 45% → 80%로 상향 제안"
+ },
+ {
+  "id": "prismBoomerang",
+  "group": "3. 재채점 약함 — 초월·자수정",
+  "order": 22,
+  "tier": "prismatic",
+  "requires": "boomerang",
+  "needsAugment": null,
+  "currentVals": {
+   "burn": 0.35,
+   "bleed": 0.35,
+   "dotMs": 3000,
+   "shock": 0.4,
+   "slow": 0.5,
+   "slowMs": 1500,
+   "stunMs": 600,
+   "pull": 420,
+   "cooldownCut": 0.1
+  },
+  "currentDesc": "'부메랑'은 던질 때마다 {text=여섯 빛깔 중 두 가지를 띱니다}. {text=돌아오는 부메랑에 맞은 적은} 그 두 빛깔의 효과를 받습니다.\n{detail=빛깔|빨강 화상·주황 출혈(3초간 매초 {atk=35%}), 노랑 감전({atk=40%}), 하늘 둔화({slow=50%} 1.5초), 파랑 기절(0.6초), 보라 끌어당김.}\n{cd=-10%}",
+  "score": 12,
+  "target": 25,
+  "verdict": "weak",
+  "reason": "색 2개 평균 0.83atk×귀환 1.5명=1.25atk/3.6초=0.35atk/s(+6.9), 제어 +2.5 추정, 쿨감 10%(+2.7)",
+  "proposedVals": {
+   "burn": 0.7,
+   "bleed": 0.7,
+   "shock": 0.9
+  },
+  "proposedDesc": "'부메랑'은 던질 때마다 {text=여섯 빛깔 중 두 가지를 띱니다}. {text=돌아오는 부메랑에 맞은 적은} 그 두 빛깔의 효과를 받습니다.\n{detail=빛깔|빨강 화상·주황 출혈(3초간 매초 {atk=70%}), 노랑 감전({atk=90%}), 하늘 둔화({slow=50%} 1.5초), 파랑 기절(0.6초), 보라 끌어당김.}\n{cd=-10%}",
+  "expectedScore": 24,
+  "altOptions": null,
+  "summary": "색 도트·감전 피해 약 2배 상향 제안"
+ },
+ {
+  "id": "returnStrike",
+  "group": "3. 재채점 약함 — 초월·자수정",
+  "order": 23,
+  "tier": "prismatic",
+  "requires": "boomerang",
+  "needsAugment": null,
+  "currentVals": {
+   "perHit": 0.175,
+   "max": 0.7,
+   "charges": 3,
+   "cooldownCut": 0.1
+  },
+  "currentDesc": "'부메랑'이 돌아오면 이번 투척의 적중 횟수당 {text=다음 검 적중 3회의 피해가} {sword=17.5%} 늘어납니다(최대 +70%).\n{cd=-10%}",
+  "score": 12,
+  "target": 25,
+  "verdict": "weak",
+  "reason": "투척당 약 3적중→다음 검 3타 +52.5%=1.58atk/3.6초=0.44atk/s(+8.8), 쿨감 10%(+2.7)",
+  "proposedVals": {
+   "perHit": 0.35,
+   "max": 1.4,
+   "charges": 4
+  },
+  "proposedDesc": "'부메랑'이 돌아오면 이번 투척의 적중 횟수당 {text=다음 검 적중 4회의 피해가} {sword=35%} 늘어납니다(최대 +140%).\n{cd=-10%}",
+  "expectedScore": 24,
+  "altOptions": null,
+  "summary": "적중당 +35%·최대 +140%·4회로 상향 제안"
+ },
+ {
+  "id": "crossDominoCut",
+  "group": "3. 재채점 약함 — 초월·자수정",
+  "order": 24,
+  "tier": "prismatic",
+  "requires": "crossScar",
+  "needsAugment": null,
+  "currentVals": {
+   "maxTargets": 2,
+   "range": 380,
+   "powerScale": 0.7,
+   "soloBonusPower": 0.9,
+   "cooldownCut": 0.1
+  },
+  "currentDesc": "'십자참'의 교차점에 적을 맞히거나 보스·정예를 맞히면, {text=주변 다른 적 최대 2명에게} {damage=0.7배} 위력의 십자참이 함께 그어집니다. {text=주변에 다른 적이 없으면} 대상에게 {atk=90%} 추가 피해를 줍니다(추가 십자참은 연쇄되지 않음).\n{cd=-10%}",
+  "score": 21,
+  "target": 25,
+  "verdict": "weak",
+  "reason": "교차점 적중 70% 가정: 0.7배 2개(적중 절반)=+49%×0.34(+16.7), 홀로 적 보너스 +0.8, 쿨감 10%(11.1%×0.34=+3.8)",
+  "proposedVals": {
+   "powerScale": 0.85
+  },
+  "proposedDesc": "'십자참'의 교차점에 적을 맞히거나 보스·정예를 맞히면, {text=주변 다른 적 최대 2명에게} {damage=0.85배} 위력의 십자참이 함께 그어집니다. {text=주변에 다른 적이 없으면} 대상에게 {atk=90%} 추가 피해를 줍니다(추가 십자참은 연쇄되지 않음).\n{cd=-10%}",
+  "expectedScore": 25,
+  "altOptions": null,
+  "summary": "연쇄 십자참 위력 0.7배 → 0.85배 상향 제안"
+ },
+ {
+  "id": "twinBladeParry",
+  "group": "3. 재채점 약함 — 초월·자수정",
+  "order": 25,
+  "tier": "prismatic",
+  "requires": "twinBlade",
+  "needsAugment": null,
+  "currentVals": {
+   "reflectPower": 0.9,
+   "speedScale": 1.25,
+   "flightMs": 1800,
+   "extendMs": 400,
+   "maxExtendMs": 2000,
+   "cooldownCut": 0.1
+  },
+  "currentDesc": "'쌍검'의 추가 검이 닿은 {text=적 투사체를 되돌려 보내} {atk=90%} 피해를 줍니다. 투사체를 반사할 때마다 쌍검 지속시간이 0.4초 늘어납니다(시전당 최대 2초).\n{cd=-10%}",
+  "score": 14,
+  "target": 25,
+  "verdict": "weak",
+  "reason": "쌍검 가동 50%(연장 포함 57%): 반사 0.5발/s×90%×0.57(+5.1), 투사체 차단 +4.0, 지속 연장(+3.8), 쿨감 10%(5.3%×0.27=+1.4)",
+  "proposedVals": {
+   "reflectPower": 1.8,
+   "extendMs": 600
+  },
+  "proposedDesc": "'쌍검'의 추가 검이 닿은 {text=적 투사체를 되돌려 보내} {atk=180%} 피해를 줍니다. 투사체를 반사할 때마다 쌍검 지속시간이 0.6초 늘어납니다(시전당 최대 2초).\n{cd=-10%}",
+  "expectedScore": 24,
+  "altOptions": null,
+  "summary": "반사 피해 90% → 180%, 연장 0.4초 → 0.6초 상향 제안"
+ },
+ {
+  "id": "bladeDanceCycle",
+  "group": "3. 재채점 약함 — 초월·자수정",
+  "order": 26,
+  "tier": "prismatic",
+  "requires": "twinBlade",
+  "needsAugment": null,
+  "currentVals": {
+   "durationMs": 6000,
+   "damageScale": 0.88
+  },
+  "currentDesc": "'쌍검'이 {text=6초 동안 지속}되며 검마다 {sword=0.88배} 피해를 줍니다.",
+  "score": 6,
+  "target": 25,
+  "verdict": "weak",
+  "reason": "쿨 3초가 지속 6초 뒤 돌아 가동 66.7%(기존 50% 대비 +33%×0.27=+9.0), 쌍검 중 전체 검 0.88배로 본체 검 손실(-12%×0.35×0.67=-2.8)",
+  "proposedVals": {
+   "durationMs": 8000,
+   "damageScale": 1,
+   "cooldownCut": 0.2
+  },
+  "proposedDesc": "'쌍검'이 {text=8초 동안 지속}됩니다.\n{cd=-20%}",
+  "expectedScore": 24,
+  "altOptions": null,
+  "summary": "현재 쿨 3초가 지속 6초 뒤 돌아 가동 66.7%뿐이고 본체 검까지 0.88배로 깎임(6점). 0.88배 페널티 제거+지속 8초+쿨감 20% 제안"
+ },
+ {
+  "id": "houndTwinBlade",
+  "group": "3. 재채점 약함 — 초월·자수정",
+  "order": 27,
+  "tier": "prismatic",
+  "requires": "twinBlade",
+  "needsAugment": null,
+  "currentVals": {
+   "damageScale": 0.88,
+   "range": 480,
+   "moveSpeed": 1050,
+   "moveAccel": 6500,
+   "arrivalRadius": 6,
+   "turnSpeed": 20,
+   "standoff": 38,
+   "halfArc": 1.1,
+   "swingAdvance": 32,
+   "swingSlide": 94,
+   "windupMs": 110,
+   "swingMs": 220,
+   "recoveryMs": 300,
+   "cooldownCut": 0.1
+  },
+  "currentDesc": "'쌍검'의 추가 검이 {text=가까운 적에게 날아가} 직접 휘둘러 벱니다. 대상이 쓰러지면 다음 적을 찾아갑니다. 쌍검의 검이 {sword=0.88배} 피해를 줍니다.\n{cd=-10%}",
+  "score": 16,
+  "target": 25,
+  "verdict": "weak",
+  "reason": "사냥개 검 적중 1.8배×0.88=1.58배×쿨감 1.053=쌍검 +67%×0.27(+18.0), 본체 검 쌍검 중 0.88배 손실(-2.2)",
+  "proposedVals": {
+   "damageScale": 1
+  },
+  "proposedDesc": "'쌍검'의 추가 검이 {text=가까운 적에게 날아가} 직접 휘둘러 벱니다. 대상이 쓰러지면 다음 적을 찾아갑니다.\n{cd=-10%}",
+  "expectedScore": 24,
+  "altOptions": null,
+  "summary": "본체 검까지 0.88배로 깎이던 페널티 제거(damageScale 0.88 → 1.0)만으로 약 24점"
+ },
+ {
+  "id": "reach",
+  "group": "4. 재채점 약함 — 골드·실버",
+  "order": 28,
+  "tier": "silver",
+  "requires": "thrust",
+  "needsAugment": null,
+  "currentVals": {
+   "range": 0.75,
+   "cooldownCut": 0.05
+  },
+  "currentDesc": "'찌르기'의 {text=사거리가 +75%} 늘어납니다. 찌르기의 {cd=5%} 감소합니다.",
+  "score": 5,
+  "target": 10,
+  "verdict": "weak",
+  "reason": "사거리 +75% 관통 적 증가 찌르기 +40% 추정×쿨감 1.044=+46%×0.11(새 찌르기 비중 0.11)",
+  "proposedVals": {
+   "range": 1.2,
+   "cooldownCut": 0.15
+  },
+  "proposedDesc": "'찌르기'의 {text=사거리가 +120%} 늘어납니다. 찌르기의 {cd=15%} 감소합니다.",
+  "expectedScore": 10,
+  "altOptions": null,
+  "summary": "사거리 +75%·쿨 5% → 사거리 +120%·쿨 15%"
+ },
+ {
+  "id": "pierce",
+  "group": "4. 재채점 약함 — 골드·실버",
+  "order": 29,
+  "tier": "silver",
+  "requires": "thrust",
+  "needsAugment": null,
+  "currentVals": {
+   "damage": 0.25,
+   "cooldownCut": 0.05
+  },
+  "currentDesc": "'찌르기' {damage=25%} 늘어납니다. 찌르기의 {cd=5%} 감소합니다.",
+  "score": 3,
+  "target": 10,
+  "verdict": "weak",
+  "reason": "찌르기 1.25×쿨감 1.044=+30.5%×0.11(새 찌르기 비중 0.11)",
+  "proposedVals": {
+   "damage": 0.7,
+   "cooldownCut": 0.15
+  },
+  "proposedDesc": "'찌르기' {damage=70%} 늘어납니다. 찌르기의 {cd=15%} 감소합니다.",
+  "expectedScore": 11,
+  "altOptions": null,
+  "summary": "피해 +25%·쿨 5% → 피해 +70%·쿨 15%"
+ },
+ {
+  "id": "execute",
+  "group": "4. 재채점 약함 — 골드·실버",
+  "order": 30,
+  "tier": "silver",
+  "requires": "thrust",
+  "needsAugment": null,
+  "currentVals": {
+   "charges": 1,
+   "refundPct": 0.3
+  },
+  "currentDesc": "'찌르기'로 {text=적을 처치할 때마다} 찌르기의 남은 {cd=30%} 감소합니다.",
+  "score": 2,
+  "target": 10,
+  "verdict": "weak",
+  "reason": "찌르기 처치 확률 70% 가정, 남은 쿨 30%↓→실질 쿨감 21%(+22%)×0.11",
+  "proposedVals": {
+   "charges": 2,
+   "refundPct": 0.5,
+   "cooldownCut": 0.15
+  },
+  "proposedDesc": "'찌르기' 최대 충전량이 2회로 늘고, {text=적을 처치할 때마다} 찌르기의 남은 {cd=50%} 감소합니다.\n{cd=-15%}",
+  "expectedScore": 10,
+  "altOptions": null,
+  "summary": "충전 1→2회·처치 환급 30%→50%·쿨감 15% 추가"
+ },
+ {
+  "id": "xQ02",
+  "group": "4. 재채점 약함 — 골드·실버",
+  "order": 31,
+  "tier": "gold",
+  "requires": "thrust",
+  "needsAugment": null,
+  "currentVals": {
+   "cooldownCut": 0.1,
+   "power": 0.23,
+   "durationMs": 3000
+  },
+  "currentDesc": "'찌르기'에 맞은 적은 {text=3초 동안 매초} {atk=23%}에 해당하는 {text=출혈 피해를 받습니다}. 찌르기의 {cd=10%} 감소합니다.",
+  "score": 9,
+  "target": 15,
+  "verdict": "weak",
+  "reason": "찌르기 2.15초마다 2명 출혈(덮어쓰기 감안 평균 0.58atk/명)=0.54atk/s·과잉25%(+8.1), 쿨감 10%(+1.0)",
+  "proposedVals": {
+   "power": 0.4
+  },
+  "proposedDesc": "'찌르기'에 맞은 적은 {text=3초 동안 매초} {atk=40%}에 해당하는 {text=출혈 피해를 받습니다}. 찌르기의 {cd=10%} 감소합니다.",
+  "expectedScore": 15,
+  "altOptions": null,
+  "summary": "출혈 매초 23% → 40%"
+ },
+ {
+  "id": "thrustPierce",
+  "group": "4. 재채점 약함 — 골드·실버",
+  "order": 32,
+  "tier": "silver",
+  "requires": "thrust",
+  "needsAugment": null,
+  "currentVals": {
+   "cooldownCut": 0.05,
+   "range": 0.3
+  },
+  "currentDesc": "'찌르기'의 사거리가 +30% 늘어나고, 맞은 적을 {text=밀쳐내지 않고 뚫고 지나갑니다}.\n{cd=-5%}",
+  "score": 4,
+  "target": 10,
+  "verdict": "weak",
+  "reason": "사거리 +30%·관통으로 찌르기 +30% 추정×쿨감 1.044=+36%×0.11",
+  "proposedVals": {
+   "range": 0.8,
+   "cooldownCut": 0.15
+  },
+  "proposedDesc": "'찌르기'의 사거리가 +80% 늘어나고, 맞은 적을 {text=밀쳐내지 않고 뚫고 지나갑니다}.\n{cd=-15%}",
+  "expectedScore": 10,
+  "altOptions": null,
+  "summary": "사거리 +30%·쿨 5% → 사거리 +80%·쿨 15%"
+ },
+ {
+  "id": "stakePin",
+  "group": "4. 재채점 약함 — 골드·실버",
+  "order": 33,
+  "tier": "gold",
+  "requires": "thrust",
+  "needsAugment": null,
+  "currentVals": {
+   "pinMs": 2500,
+   "damage": 1.5,
+   "cooldownCut": 0.075
+  },
+  "currentDesc": "'찌르기'에 맞은 적은 2.5초 동안 {text=그 자리에 박혀 기절합니다}. {text=박힌 적을 검으로 베면} {sword=1.5배} 피해를 줍니다.\n{cd=-7.5%}",
+  "score": 9,
+  "target": 15,
+  "verdict": "weak",
+  "reason": "찌르기 2.20초마다 2명 2.5초 박힘(상시 유지)→검 적중 25%에 1.5배=검 +12.5%×0.35(+4.4), 기절 제어 +3.5(추정), 쿨감(+0.7)",
+  "proposedVals": {
+   "damage": 2.2
+  },
+  "proposedDesc": "'찌르기'에 맞은 적은 2.5초 동안 {text=그 자리에 박혀 기절합니다}. {text=박힌 적을 검으로 베면} {sword=2.2배} 피해를 줍니다.\n{cd=-7.5%}",
+  "expectedScore": 15,
+  "altOptions": null,
+  "summary": "박힌 적 검 피해 1.5배 → 2.2배"
+ },
+ {
+  "id": "pierceLance",
+  "group": "4. 재채점 약함 — 골드·실버",
+  "order": 34,
+  "tier": "gold",
+  "requires": "thrust",
+  "needsAugment": null,
+  "currentVals": {
+   "perEnemy": 0.05,
+   "max": 0.25,
+   "cooldownCut": 0.075
+  },
+  "currentDesc": "'찌르기'가 적을 밀쳐내지 않고, {text=먼저 맞힌 적 하나당 뒤쪽 적에게 주는 피해가} {damage=5%} 늘어납니다(최대 +25%).\n{cd=-7.5%}",
+  "score": 1,
+  "target": 15,
+  "verdict": "weak",
+  "reason": "줄 평균 3명 적중 평균 +5%×0.11(+0.55), 쿨감 7.5%(+0.75)",
+  "proposedVals": {
+   "perEnemy": 0.4,
+   "max": 1.6,
+   "cooldownCut": 0.25
+  },
+  "proposedDesc": "'찌르기'가 적을 밀쳐내지 않고, {text=먼저 맞힌 적 하나당 뒤쪽 적에게 주는 피해가} {damage=40%} 늘어납니다(최대 +160%).\n{cd=-25%}",
+  "expectedScore": 13,
+  "altOptions": null,
+  "summary": "관통당 +5%(최대 25%)·쿨 7.5% → +40%(최대 160%)·쿨 25%"
+ },
+ {
+  "id": "piercingExecute",
+  "group": "4. 재채점 약함 — 골드·실버",
+  "order": 35,
+  "tier": "gold",
+  "requires": "thrust",
+  "needsAugment": "execute",
+  "currentVals": {
+   "power": 0.9,
+   "maxChains": 2,
+   "len": 240,
+   "width": 48,
+   "cooldownCut": 0.075
+  },
+  "currentDesc": "'찌르기'로 {text=적을 처치하면 그 적을 지나 같은 방향으로 한 번 더 뻗어} {atk=90%} 피해를 줍니다(시전당 최대 2회).\n{cd=-7.5%}",
+  "score": 8,
+  "target": 15,
+  "verdict": "weak",
+  "reason": "처형 선행 기준 주기 약 1.8초: 처치 0.5회/시전×90%×1.5명=0.38atk/s(+7.5), 쿨감 7.5%(+0.75)",
+  "proposedVals": {
+   "power": 1.8,
+   "maxChains": 3
+  },
+  "proposedDesc": "'찌르기'로 {text=적을 처치하면 그 적을 지나 같은 방향으로 한 번 더 뻗어} {atk=180%} 피해를 줍니다(시전당 최대 3회).\n{cd=-7.5%}",
+  "expectedScore": 15,
+  "altOptions": null,
+  "summary": "추가 뻗기 피해 90%→180%·최대 2회→3회"
+ },
+ {
+  "id": "pullStitches",
+  "group": "4. 재채점 약함 — 골드·실버",
+  "order": 36,
+  "tier": "silver",
+  "requires": "thrust",
+  "needsAugment": "xQ02",
+  "currentVals": {
+   "cooldownMs": 2000,
+   "cooldownCut": 0.05
+  },
+  "currentDesc": "출혈 중인 적을 '찌르기'로 다시 맞히면 {text=남은 출혈 피해를 한꺼번에 주고 출혈을 새로 겁니다}(적마다 2초에 한 번).\n{cd=-5%}",
+  "score": 5,
+  "target": 10,
+  "verdict": "weak",
+  "reason": "꿰맨 상처 선행 기준 2.05초마다 남은 ~1초 출혈 0.23atk×2명=0.46atk/2.05s(+4.5), 쿨감 5%(+0.5)",
+  "proposedVals": {
+   "cooldownCut": 0.15,
+   "burstPower": 0.45
+  },
+  "proposedDesc": "출혈 중인 적을 '찌르기'로 다시 맞히면 {text=남은 출혈 피해를 한꺼번에 주고 출혈을 새로 걸며} {atk=45%} 추가 피해를 줍니다(적마다 2초에 한 번).\n{cd=-15%}",
+  "expectedScore": 10,
+  "altOptions": null,
+  "summary": "쿨 5%→15% + 터뜨림 시 추가 피해 45% 제안"
+ },
+ {
+  "id": "xQ03",
+  "group": "4. 재채점 약함 — 골드·실버",
+  "order": 37,
+  "tier": "gold",
+  "requires": "boomerang",
+  "needsAugment": null,
+  "currentVals": {
+   "refundMs": 130
+  },
+  "currentDesc": "'부메랑'이 {text=적을 맞힐 때마다} 부메랑의 {cd=0.13초} 줄어듭니다.",
+  "score": 6,
+  "target": 15,
+  "verdict": "weak",
+  "reason": "부메랑 적중 약 4.5회×0.13초=0.59초 반환: 주기 3.9→3.31초(+17.6%×0.32)",
+  "proposedVals": {
+   "refundMs": 260
+  },
+  "proposedDesc": "'부메랑'이 {text=적을 맞힐 때마다} 부메랑의 {cd=0.26초} 줄어듭니다.",
+  "expectedScore": 14,
+  "altOptions": null,
+  "summary": "적중당 쿨 반환 0.13초 → 0.26초"
+ },
+ {
+  "id": "splitSword",
+  "group": "4. 재채점 약함 — 골드·실버",
+  "order": 38,
+  "tier": "silver",
+  "requires": "boomerang",
+  "needsAugment": null,
+  "currentVals": {
+   "power": 0.35,
+   "cooldownCut": 0.05
+  },
+  "currentDesc": "'부메랑'을 던져도 몸 주위에 {text=예비 검 1자루가 남아 계속 돌며} {atk=35%} {text=피해를 줍니다}.\n{cd=-5%}",
+  "score": 4,
+  "target": 10,
+  "verdict": "weak",
+  "reason": "부메랑 비행 0.9/3.75초(가동 0.24) 동안 35% 예비 검: 검 0.35×0.24×0.35(+2.9), 쿨감 5%(4.0%×0.32=+1.3)",
+  "proposedVals": {
+   "power": 0.8,
+   "cooldownCut": 0.1
+  },
+  "proposedDesc": "'부메랑'을 던져도 몸 주위에 {text=예비 검 1자루가 남아 계속 돌며} {atk=80%} {text=피해를 줍니다}.\n{cd=-10%}",
+  "expectedScore": 10,
+  "altOptions": null,
+  "summary": "예비 검 피해 35%→80%, 쿨 5%→10%"
+ },
+ {
+  "id": "boomerangOrbit",
+  "group": "4. 재채점 약함 — 골드·실버",
+  "order": 39,
+  "tier": "gold",
+  "requires": "boomerang",
+  "needsAugment": null,
+  "currentVals": {
+   "cooldownCut": 0.075,
+   "range": 0.2,
+   "turns": 1
+  },
+  "currentDesc": "'부메랑'이 던진 자리에서 원을 {text=한 바퀴 넓혀 나갔다가 한 바퀴 좁히며 돌아옵니다}. 사거리가 20% 늘어납니다.\n{cd=-7.5%}",
+  "score": 10,
+  "target": 15,
+  "verdict": "weak",
+  "reason": "원형 궤도 적중 +15%×사거리 +20%(+7%)×쿨감 1.061=+30.6%×0.32",
+  "proposedVals": {
+   "range": 0.4,
+   "cooldownCut": 0.15
+  },
+  "proposedDesc": "'부메랑'이 던진 자리에서 원을 {text=한 바퀴 넓혀 나갔다가 한 바퀴 좁히며 돌아옵니다}. 사거리가 40% 늘어납니다.\n{cd=-15%}",
+  "expectedScore": 15,
+  "altOptions": null,
+  "summary": "사거리 +20%→+40%, 쿨 7.5%→15%"
+ },
+ {
+  "id": "boomerangMagnet",
+  "group": "4. 재채점 약함 — 골드·실버",
+  "order": 40,
+  "tier": "silver",
+  "requires": "boomerang",
+  "needsAugment": null,
+  "currentVals": {
+   "cooldownCut": 0.05,
+   "radius": 90
+  },
+  "currentDesc": "'부메랑'이 {text=돌아오며 주변의 경험치 결정과 아이템을 회수합니다}. 부메랑의 {cd=5%} 감소합니다.",
+  "score": 5,
+  "target": 10,
+  "verdict": "weak",
+  "reason": "경험치 회수 편의 ≈경험치 +7% 추정×0.5(+3.5), 쿨감 5%(+1.3)",
+  "proposedVals": {
+   "radius": 140,
+   "cooldownCut": 0.15
+  },
+  "proposedDesc": "'부메랑'이 {text=더 넓은 범위의 경험치 결정과 아이템을 회수합니다}. 부메랑의 {cd=15%} 감소합니다.",
+  "expectedScore": 9,
+  "altOptions": null,
+  "summary": "회수 반경 90→140, 쿨 5%→15%"
+ },
+ {
+  "id": "boomerangCatch",
+  "group": "4. 재채점 약함 — 골드·실버",
+  "order": 41,
+  "tier": "silver",
+  "requires": "boomerang",
+  "needsAugment": null,
+  "currentVals": {
+   "catchCut": 0.3,
+   "awayDistance": 140,
+   "catchRadius": 60
+  },
+  "currentDesc": "돌아오는 '부메랑'을 던진 자리에서 벗어나 {text=직접 마중 나가 받으면} 부메랑의 남은 {cd=30%} 감소합니다.",
+  "score": 3,
+  "target": 10,
+  "verdict": "weak",
+  "reason": "마중 성공 50%×남은 쿨 2.1초의 30%(−0.63초→주기 3.9→3.27초 +19.3%)×0.5×0.32",
+  "proposedVals": {
+   "catchCut": 0.65,
+   "catchRadius": 95
+  },
+  "proposedDesc": "돌아오는 '부메랑'을 던진 자리에서 벗어나 {text=직접 마중 나가 받으면} 부메랑의 남은 {cd=65%} 감소합니다.",
+  "expectedScore": 10,
+  "altOptions": null,
+  "summary": "마중 쿨감 30%→65%, 판정 반경 60→95"
+ },
+ {
+  "id": "boomerangSplit",
+  "group": "4. 재채점 약함 — 골드·실버",
+  "order": 42,
+  "tier": "silver",
+  "requires": "boomerang",
+  "needsAugment": null,
+  "currentVals": {
+   "cooldownCut": 0.05,
+   "power": 0.55,
+   "range": 340,
+   "speed": 980,
+   "radius": 26
+  },
+  "currentDesc": "'부메랑'이 {text=한 번 던진 검이 각 적에게 처음 닿을 때 파편 2개가} {text=양옆으로 튕겨 나가} 각각 {atk=55%} 피해를 줍니다.\n{cd=-5%}",
+  "score": 7,
+  "target": 10,
+  "verdict": "weak",
+  "reason": "투척당 2명×파편 2개×적중 50%×55%=1.1atk/3.75초=0.29atk/s(+5.9), 쿨감 5%(+1.3)",
+  "proposedVals": {
+   "power": 0.8
+  },
+  "proposedDesc": "'부메랑'이 {text=한 번 던진 검이 각 적에게 처음 닿을 때 파편 2개가} {text=양옆으로 튕겨 나가} 각각 {atk=80%} 피해를 줍니다.\n{cd=-5%}",
+  "expectedScore": 10,
+  "altOptions": null,
+  "summary": "파편 피해 55% → 80%"
+ },
+ {
+  "id": "boomerangDrag",
+  "group": "4. 재채점 약함 — 골드·실버",
+  "order": 43,
+  "tier": "silver",
+  "requires": "boomerang",
+  "needsAugment": null,
+  "currentVals": {
+   "cooldownCut": 0.05,
+   "push": 520,
+   "durationMs": 400
+  },
+  "currentDesc": "'부메랑'에 맞은 일반 적이 0.4초 동안 {text=부메랑이 날아가는 방향으로 끌려갑니다}.\n{cd=-5%}",
+  "score": 4,
+  "target": 10,
+  "verdict": "weak",
+  "reason": "맞은 적 경로 끌기 +8% 추정×쿨감 1.04=+12.3%×0.32",
+  "proposedVals": {
+   "cooldownCut": 0.15,
+   "damageBonus": 0.25
+  },
+  "proposedDesc": "'부메랑'에 맞은 일반 적이 0.4초 동안 {text=부메랑이 날아가는 방향으로 끌려가고} 부메랑 {damage=25%} 늘어납니다.\n{cd=-15%}",
+  "expectedScore": 10,
+  "altOptions": null,
+  "summary": "쿨 5%→15% + 부메랑 피해 +25% 추가 제안"
+ },
+ {
+  "id": "ricochetBoomerang",
+  "group": "4. 재채점 약함 — 골드·실버",
+  "order": 44,
+  "tier": "gold",
+  "requires": "boomerang",
+  "needsAugment": null,
+  "currentVals": {
+   "bounces": 3,
+   "power": 0.53,
+   "range": 340,
+   "speed": 840,
+   "radius": 42,
+   "cooldownCut": 0.075
+  },
+  "currentDesc": "'부메랑'이 최대 거리에 이르면 {text=가까운 적 사이를 최대 3번 튕기며} {atk=53%} 피해를 줍니다.\n{cd=-7.5%}",
+  "score": 9,
+  "target": 15,
+  "verdict": "weak",
+  "reason": "최대 거리 3회 튕김×0.8×53%=1.27atk/3.68초=0.35atk/s(+6.9), 쿨감 7.5%(6.1%×0.32=+2.0)",
+  "proposedVals": {
+   "bounces": 4,
+   "power": 0.75
+  },
+  "proposedDesc": "'부메랑'이 최대 거리에 이르면 {text=가까운 적 사이를 최대 4번 튕기며} {atk=75%} 피해를 줍니다.\n{cd=-7.5%}",
+  "expectedScore": 15,
+  "altOptions": null,
+  "summary": "튕김 3회→4회, 피해 53%→75%"
+ },
+ {
+  "id": "emptyHandWeight",
+  "group": "4. 재채점 약함 — 골드·실버",
+  "order": 45,
+  "tier": "gold",
+  "requires": "boomerang",
+  "needsAugment": null,
+  "currentVals": {
+   "spin": 0.5,
+   "damage": 0.15,
+   "cooldownCut": 0.075
+  },
+  "currentDesc": "'부메랑'이 {text=날아가 있는 동안 몸 주위에 남은 검이} {spin=50%} 빨리 돌고 {sword=1.15배} 늘어납니다.\n{cd=-7.5%}",
+  "score": 8,
+  "target": 15,
+  "verdict": "weak",
+  "reason": "비행 0.9/3.68초=가동 0.245: 회전 +50%·검 +15%=검 +72.5%×0.35×0.245(+6.2), 쿨감 7.5%(+2.0)",
+  "proposedVals": {
+   "spin": 0.85,
+   "damage": 0.4
+  },
+  "proposedDesc": "'부메랑'이 {text=날아가 있는 동안 몸 주위에 남은 검이} {spin=85%} 빨리 돌고 {sword=1.4배} 늘어납니다.\n{cd=-7.5%}",
+  "expectedScore": 15,
+  "altOptions": null,
+  "summary": "비행 중 회전 +50%→+85%, 검 피해 +15%→+40%"
+ },
+ {
+  "id": "wildBoomerang",
+  "group": "4. 재채점 약함 — 골드·실버",
+  "order": 46,
+  "tier": "gold",
+  "requires": "boomerang",
+  "needsAugment": null,
+  "currentVals": {
+   "goldDamage": 1.3,
+   "goldCrystalXp": 8,
+   "goldMaxCrystals": 3,
+   "giantSize": 1.3,
+   "giantStunMs": 1000,
+   "dudSize": 0.7,
+   "dudRefund": 0.5,
+   "cooldownCut": 0.075
+  },
+  "currentDesc": "'부메랑'을 {text=던질 때마다} 무작위 효과를 얻습니다.\n{detail=황금|부메랑이 {text=1.3배 피해}를 주고, 적중하면 경험치 결정을 떨어뜨립니다({text=최대 3개}).} · {detail=거대|부메랑이 1.3배 커지고 적을 {text=1초 동안 기절}시킵니다.} · {detail=불발|부메랑 크기가 0.7배가 되고 {text=남은 대기시간이 절반}으로 줄어듭니다.}\n{cd=-7.5%}",
+  "score": 12,
+  "target": 15,
+  "verdict": "weak",
+  "reason": "황금 1.3·거대 1.3(+15%)·불발 0.8 평균 1.08×불발 쿨 반환(×1.16)×쿨감(×1.06)=+33%×0.32(+10.6), 경험치·기절 +1.5",
+  "proposedVals": {
+   "goldDamage": 1.5,
+   "giantSize": 1.5
+  },
+  "proposedDesc": "'부메랑'을 {text=던질 때마다} 무작위 효과를 얻습니다.\n{detail=황금|부메랑이 {text=1.5배 피해}를 주고, 적중하면 경험치 결정을 떨어뜨립니다({text=최대 3개}).} · {detail=거대|부메랑이 1.5배 커지고 적을 {text=1초 동안 기절}시킵니다.} · {detail=불발|부메랑 크기가 0.7배가 되고 {text=남은 대기시간이 절반}으로 줄어듭니다.}\n{cd=-7.5%}",
+  "expectedScore": 15,
+  "altOptions": null,
+  "summary": "4차 부메랑 비중 기준 12점. 황금·거대 배율 1.3→1.5로 상향 제안"
+ },
+ {
+  "id": "homingBoomerang",
+  "group": "4. 재채점 약함 — 골드·실버",
+  "order": 47,
+  "tier": "silver",
+  "requires": "boomerang",
+  "needsAugment": null,
+  "currentVals": {
+   "speedCut": 0.2,
+   "cooldownCut": 0.05
+  },
+  "currentDesc": "'부메랑'의 {text=비행 시간이 20% 감소합니다}. 부메랑의 {cd=5%} 감소합니다.",
+  "score": 3,
+  "target": 10,
+  "verdict": "weak",
+  "reason": "비행 20% 단축 주기 3.9→3.72초(+4.8%)×쿨감 1.04=+9%×0.32",
+  "proposedVals": {
+   "speedCut": 0.35,
+   "cooldownCut": 0.15
+  },
+  "proposedDesc": "'부메랑'의 {text=비행 시간이 35% 감소합니다}. 부메랑의 {cd=15%} 감소합니다.",
+  "expectedScore": 9,
+  "altOptions": null,
+  "summary": "비행 단축 20%→35%, 쿨 5%→15%"
+ },
+ {
+  "id": "boomerangHover",
+  "group": "4. 재채점 약함 — 골드·실버",
+  "order": 48,
+  "tier": "gold",
+  "requires": "boomerang",
+  "needsAugment": null,
+  "currentVals": {
+   "durationMs": 1000,
+   "everyMs": 200,
+   "power": 0.25,
+   "radius": 80,
+   "cooldownCut": 0.075
+  },
+  "currentDesc": "'부메랑'이 {text=최대 거리에 닿는 지점에 1초 동안 소용돌이가 남아} 0.2초마다 {atk=25%} 피해를 줍니다.\n{cd=-7.5%}",
+  "score": 12,
+  "target": 15,
+  "verdict": "weak",
+  "reason": "소용돌이 5틱×25%×1.5명=1.9atk/3.68초=0.52atk/s(+10.3), 쿨감 7.5%(+2.0)",
+  "proposedVals": {
+   "power": 0.35
+  },
+  "proposedDesc": "'부메랑'이 {text=최대 거리에 닿는 지점에 1초 동안 소용돌이가 남아} 0.2초마다 {atk=35%} 피해를 줍니다.\n{cd=-7.5%}",
+  "expectedScore": 16,
+  "altOptions": null,
+  "summary": "소용돌이 틱 피해 25% → 35%"
+ },
+ {
+  "id": "xQ05",
+  "group": "4. 재채점 약함 — 골드·실버",
+  "order": 49,
+  "tier": "gold",
+  "requires": "crossScar",
+  "needsAugment": null,
+  "currentVals": {
+   "stunMs": 600,
+   "fullStunMs": 1600
+  },
+  "currentDesc": "'십자참'의 한 줄에만 맞아도 0.6초 기절하고, {text=교차점에 맞은 적은 1.6초 기절합니다}.\n{cd=-10%}",
+  "score": 8,
+  "target": 15,
+  "verdict": "weak",
+  "reason": "십자참 4.5초마다 한 줄 0.6초·교차 1.6초 기절 제어 추정 +4.5, 쿨감 10%(11.1%×0.34=+3.8)",
+  "proposedVals": {
+   "cooldownCut": 0.15,
+   "centerBonus": 0.45
+  },
+  "proposedDesc": "'십자참'의 한 줄에만 맞아도 0.6초 기절하고, {text=교차점에 맞은 적은 1.6초 기절하며} {atk=45%} 추가 피해를 받습니다.\n{cd=-15%}",
+  "expectedScore": 15,
+  "altOptions": null,
+  "summary": "쿨 10%→15% + 교차점 추가 피해 45% 제안"
+ },
+ {
+  "id": "rescar",
+  "group": "4. 재채점 약함 — 골드·실버",
+  "order": 50,
+  "tier": "gold",
+  "requires": "crossScar",
+  "needsAugment": null,
+  "currentVals": {
+   "power": 0.6,
+   "delayMs": 150,
+   "cooldownCut": 0.075
+  },
+  "currentDesc": "'십자참'으로 {text=적을 처치하면 그 자리에 0.6배 피해로 한 번 더 발동합니다}. 추가 십자참은 연쇄되지 않습니다.\n{cd=-7.5%}",
+  "score": 11,
+  "target": 15,
+  "verdict": "weak",
+  "reason": "줄 피해 90% 기준 처치 약 0.54회/시전×0.6배×새 적 70%=+22.7%×쿨감 1.081=+32.6%×0.34",
+  "proposedVals": {
+   "power": 0.85
+  },
+  "proposedDesc": "'십자참'으로 {text=적을 처치하면 그 자리에 0.85배 피해로 한 번 더 발동합니다}. 추가 십자참은 연쇄되지 않습니다.\n{cd=-7.5%}",
+  "expectedScore": 15,
+  "altOptions": null,
+  "summary": "재발동 위력 0.6배 → 0.85배"
+ },
+ {
+  "id": "lingeringScar",
+  "group": "4. 재채점 약함 — 골드·실버",
+  "order": 51,
+  "tier": "gold",
+  "requires": "crossScar",
+  "needsAugment": null,
+  "currentVals": {
+   "durationMs": 3000,
+   "everyMs": 500,
+   "power": 0.125,
+   "slow": 0.3,
+   "slowMs": 600,
+   "cooldownCut": 0.075
+  },
+  "currentDesc": "'십자참'이 {text=3초 동안 남아 지나가는 적에게} 0.5초마다 {atk=12.5%} 피해를 줍니다. 남은 검흔에 닿은 적은 {slow=70%} 느려집니다.\n{cd=-7.5%}",
+  "score": 12,
+  "target": 15,
+  "verdict": "weak",
+  "reason": "검흔 6틱×12.5%×2명=1.5atk/4.16초=0.36atk/s(+7.2), 둔화 제어 +1.8, 쿨감 7.5%(8.1%×0.34=+2.8)",
+  "proposedVals": {
+   "power": 0.18
+  },
+  "proposedDesc": "'십자참'이 {text=3초 동안 남아 지나가는 적에게} 0.5초마다 {atk=18%} 피해를 줍니다. 남은 검흔에 닿은 적은 {slow=70%} 느려집니다.\n{cd=-7.5%}",
+  "expectedScore": 15,
+  "altOptions": null,
+  "summary": "검흔 틱 피해 12.5% → 18%"
+ },
+ {
+  "id": "crossBloodSip",
+  "group": "4. 재채점 약함 — 골드·실버",
+  "order": 52,
+  "tier": "silver",
+  "requires": "crossScar",
+  "needsAugment": null,
+  "currentVals": {
+   "healPerHit": 0.01,
+   "maxHealPerCast": 0.03,
+   "bleedRefundMs": 400,
+   "cooldownCut": 0.05
+  },
+  "currentDesc": "'십자참'으로 적을 맞히면 적 1명당 {hp=1%}를 회복합니다(시전당 최대 3%). {text=이미 출혈 중인 적을 맞히면} 십자참의 남은 {cd=0.4초} 줄어듭니다(시전당 1회).\n{cd=-5%}",
+  "score": 5,
+  "target": 10,
+  "verdict": "weak",
+  "reason": "주기 4.27초>출혈 3초라 환급 가끔(30%) 발동(+0.9), 시전당 회복 3% 추정 +2.2, 쿨감 5%(+1.8)",
+  "proposedVals": {
+   "maxHealPerCast": 0.06,
+   "bleedRefundMs": 1000,
+   "cooldownCut": 0.1
+  },
+  "proposedDesc": "'십자참'으로 적을 맞히면 적 1명당 {hp=1%}를 회복합니다(시전당 최대 6%). {text=이미 출혈 중인 적을 맞히면} 십자참의 남은 {cd=1초} 줄어듭니다(시전당 1회).\n{cd=-10%}",
+  "expectedScore": 10,
+  "altOptions": null,
+  "summary": "회복 상한 3%→6%, 출혈 적중 쿨 환급 0.4초→1초, 쿨 5%→10%"
+ },
+ {
+  "id": "crossSearingX",
+  "group": "4. 재채점 약함 — 골드·실버",
+  "order": 53,
+  "tier": "gold",
+  "requires": "crossScar",
+  "needsAugment": null,
+  "currentVals": {
+   "burnPower": 0.3,
+   "burnMs": 3000,
+   "dualDotMult": 1.3,
+   "cooldownCut": 0.075
+  },
+  "currentDesc": "'십자참'에 맞은 적은 3초 동안 매초 {atk=30%} 화상 피해를 받습니다. {text=출혈과 화상이 함께 걸린 적에게는} 십자참이 {damage=1.3배} 피해를 줍니다.\n{cd=-7.5%}",
+  "score": 12,
+  "target": 15,
+  "verdict": "weak",
+  "reason": "화상 0.9atk×2.5명×0.7=1.58atk/4.16초=0.38atk/s(+7.6), 출혈+화상 적 20% 1.3배(+2.0), 쿨감 7.5%(+2.8)",
+  "proposedVals": {
+   "burnPower": 0.42
+  },
+  "proposedDesc": "'십자참'에 맞은 적은 3초 동안 매초 {atk=42%} 화상 피해를 받습니다. {text=출혈과 화상이 함께 걸린 적에게는} 십자참이 {damage=1.3배} 피해를 줍니다.\n{cd=-7.5%}",
+  "expectedScore": 15,
+  "altOptions": null,
+  "summary": "화상 피해 30% → 42%/초"
+ },
+ {
+  "id": "crossRupture",
+  "group": "4. 재채점 약함 — 골드·실버",
+  "order": 54,
+  "tier": "gold",
+  "requires": "crossScar",
+  "needsAugment": null,
+  "currentVals": {
+   "extraBleedMs": 1000,
+   "detonateScale": 1.2,
+   "icdMs": 3000,
+   "cooldownCut": 0.075
+  },
+  "currentDesc": "'십자참'의 출혈 지속시간이 1초 늘어납니다. {text=출혈 중인 적을 십자참으로 맞히면} 남은 출혈 피해를 1.2배로 즉시 한꺼번에 주고 출혈을 새로 겁니다(적마다 3초).\n{cd=-7.5%}",
+  "score": 8,
+  "target": 15,
+  "verdict": "weak",
+  "reason": "출혈 3→4초로 4.16초 주기 덮어쓰기/재적중 발동 약 30%: 출혈 +33%(십자참 몫 45.5%)=+15%×0.34(+5.1), 쿨감 7.5%(+2.8)",
+  "proposedVals": {
+   "extraBleedMs": 2000,
+   "detonateScale": 1.5
+  },
+  "proposedDesc": "'십자참'의 출혈 지속시간이 2초 늘어납니다. {text=출혈 중인 적을 십자참으로 맞히면} 남은 출혈 피해를 1.5배로 즉시 한꺼번에 주고 출혈을 새로 겁니다(적마다 3초).\n{cd=-7.5%}",
+  "expectedScore": 15,
+  "altOptions": null,
+  "summary": "출혈 연장 1→2초(쿨 4.16초 덮어쓰기 가능), 파열 배율 1.2→1.5배"
+ },
+ {
+  "id": "frenzy",
+  "group": "4. 재채점 약함 — 골드·실버",
+  "order": 55,
+  "tier": "silver",
+  "requires": "twinBlade",
+  "needsAugment": null,
+  "currentVals": {
+   "cooldownCut": 0.05,
+   "extendMs": 500
+  },
+  "currentDesc": "'쌍검'을 켠 동안 {text=적을 처치하면 지속시간이 0.5초 늘어납니다}. 쌍검의 {cd=5%} 감소합니다.",
+  "score": 4,
+  "target": 10,
+  "verdict": "weak",
+  "reason": "쌍검 쿨 3초·지속 3초(기본 가동 50%): 처치로 평균 +0.75초 연장 시 가동 56.8%(+13.6%), 쿨감 5%(+2.6%)→+16.5%×0.27",
+  "proposedVals": {
+   "extendMs": 1000,
+   "cooldownCut": 0.15
+  },
+  "proposedDesc": "'쌍검'을 켠 동안 {text=적을 처치하면 지속시간이 1초 늘어납니다}. 쌍검의 {cd=15%} 감소합니다.",
+  "expectedScore": 9,
+  "altOptions": null,
+  "summary": "처치 연장 0.5초→1초, 쿨 5%→15%"
+ },
+ {
+  "id": "twinCrossGuard",
+  "group": "4. 재채점 약함 — 골드·실버",
+  "order": 56,
+  "tier": "silver",
+  "requires": "twinBlade",
+  "needsAugment": null,
+  "currentVals": {
+   "shield": 0.06,
+   "shieldMs": 3000,
+   "damageCut": 0.1,
+   "cooldownCut": 0.05
+  },
+  "currentDesc": "'쌍검'을 쓰면 3초 동안 {shield=6%}를 얻습니다. 쌍검을 켠 동안 피해를 {guard=10%} 방어합니다.\n{cd=-5%}",
+  "score": 6,
+  "target": 10,
+  "verdict": "weak",
+  "reason": "쌍검 가동 50%: 방어 10%×0.5×0.6(+3.0), 5.85초마다 3초 보호막 6%(+2.5 추정), 쿨감 5%(+0.7)",
+  "proposedVals": {
+   "shield": 0.1,
+   "damageCut": 0.15
+  },
+  "proposedDesc": "'쌍검'을 쓰면 3초 동안 {shield=10%}를 얻습니다. 쌍검을 켠 동안 피해를 {guard=15%} 방어합니다.\n{cd=-5%}",
+  "expectedScore": 9,
+  "altOptions": null,
+  "summary": "보호막 6%→10%, 피해 감소 10%→15%"
+ },
+ {
+  "id": "twinCritSync",
+  "group": "4. 재채점 약함 — 골드·실버",
+  "order": 57,
+  "tier": "silver",
+  "requires": "twinBlade",
+  "needsAugment": null,
+  "currentVals": {
+   "critChance": 0.1,
+   "refundMs": 200,
+   "maxProcsPerCast": 5,
+   "cooldownCut": 0.05
+  },
+  "currentDesc": "'쌍검'을 켠 동안 {crit=10%} 높아집니다. {text=쌍검 중 치명타가 적중하면} 쌍검의 남은 {cd=0.2초} 줄어듭니다(시전당 최대 5회).\n{cd=-5%}",
+  "score": 5,
+  "target": 10,
+  "verdict": "weak",
+  "reason": "쌍검 가동 50%: 치명 +10%×(0.35+0.27)×0.5(+3.1), 쿨 0.3초+5% 단축(주기 6→5.55초=+8.1%×0.27=+2.2)",
+  "proposedVals": {
+   "critChance": 0.2,
+   "refundMs": 300
+  },
+  "proposedDesc": "'쌍검'을 켠 동안 {crit=20%} 높아집니다. {text=쌍검 중 치명타가 적중하면} 쌍검의 남은 {cd=0.3초} 줄어듭니다(시전당 최대 5회).\n{cd=-5%}",
+  "expectedScore": 10,
+  "altOptions": null,
+  "summary": "치명타 +10%→+20%, 쿨 환급 0.2초→0.3초"
+ },
+ {
+  "id": "xR01",
+  "group": "4. 재채점 약함 — 골드·실버",
+  "order": 58,
+  "tier": "gold",
+  "requires": "twinBlade",
+  "needsAugment": null,
+  "currentVals": {
+   "cooldownCut": 0.05,
+   "firstHit": 1.5
+  },
+  "currentDesc": "'쌍검' 중 {text=검의 절반이 반대로 돕니다}. {text=적마다 반대로 도는 검에 처음 맞을 때} {sword=1.5배} 피해를 받습니다.\n{cd=-5%}",
+  "score": 10,
+  "target": 15,
+  "verdict": "weak",
+  "reason": "쌍검 5.85초마다 적 5명 첫 역방향 적중 1.5배=+2.5atk/5.85s=0.43atk/s(+8.5), 적중 분산 +1 추정, 쿨감 5%(+0.7)",
+  "proposedVals": {
+   "firstHit": 1.85,
+   "cooldownCut": 0.1
+  },
+  "proposedDesc": "'쌍검' 중 {text=검의 절반이 반대로 돕니다}. {text=적마다 반대로 도는 검에 처음 맞을 때} {sword=1.85배} 피해를 받습니다.\n{cd=-10%}",
+  "expectedScore": 15,
+  "altOptions": null,
+  "summary": "첫 역방향 적중 1.5배→1.85배, 쿨 5%→10%"
+ },
+ {
+  "id": "twinCross",
+  "group": "4. 재채점 약함 — 골드·실버",
+  "order": 59,
+  "tier": "gold",
+  "requires": "twinBlade",
+  "needsAugment": null,
+  "currentVals": {
+   "cooldownCut": 0.075,
+   "power": 1,
+   "radius": 240
+  },
+  "currentDesc": "'쌍검'이 {text=끝날 때 두 검이 합쳐지며} {text=주변을 크게 베어} {atk=100%} 피해를 줍니다.\n{cd=-7.5%}",
+  "score": 10,
+  "target": 15,
+  "verdict": "weak",
+  "reason": "쌍검 끝 100%×2.5명=2.5atk/5.78초=0.43atk/s(+8.7), 쿨감 7.5%(3.9%×0.27=+1.1)",
+  "proposedVals": {
+   "power": 1.6
+  },
+  "proposedDesc": "'쌍검'이 {text=끝날 때 두 검이 합쳐지며} {text=주변을 크게 베어} {atk=160%} 피해를 줍니다.\n{cd=-7.5%}",
+  "expectedScore": 15,
+  "altOptions": null,
+  "summary": "종료 베기 피해 100% → 160%"
+ },
+ {
+  "id": "twinCrossBlast",
+  "group": "4. 재채점 약함 — 골드·실버",
+  "order": 60,
+  "tier": "gold",
+  "requires": "twinBlade",
+  "needsAugment": null,
+  "currentVals": {
+   "cooldownCut": 0.075,
+   "windowMs": 1500,
+   "intervalMs": 2000,
+   "power": 0.25,
+   "radius": 130
+  },
+  "currentDesc": "'쌍검'의 두 검으로 {text=1.5초 안에 같은 적을 맞히면} {text=주변에} {atk=25%} 피해를 주는 충격파가 터집니다(적마다 2초).\n{cd=-7.5%}",
+  "score": 8,
+  "target": 15,
+  "verdict": "weak",
+  "reason": "쌍검 중 연속 적중 4회×25%×2명=2.0atk/5.78초=0.35atk/s(+6.9), 쿨감 7.5%(+1.1)",
+  "proposedVals": {
+   "power": 0.5
+  },
+  "proposedDesc": "'쌍검'의 두 검으로 {text=1.5초 안에 같은 적을 맞히면} {text=주변에} {atk=50%} 피해를 주는 충격파가 터집니다(적마다 2초).\n{cd=-7.5%}",
+  "expectedScore": 15,
+  "altOptions": null,
+  "summary": "충격파 피해 25% → 50%"
+ },
+ {
+  "id": "lingeringTwin",
+  "group": "4. 재채점 약함 — 골드·실버",
+  "order": 61,
+  "tier": "gold",
+  "requires": "twinBlade",
+  "needsAugment": null,
+  "currentVals": {
+   "durationMs": 3000,
+   "size": 0.6,
+   "power": 0.38,
+   "cooldownCut": 0.075
+  },
+  "currentDesc": "'쌍검'이 끝나도 추가 검이 크기 0.6배로 {text=3초 동안 남아} {atk=38%} 피해를 줍니다.\n{cd=-7.5%}",
+  "score": 5,
+  "target": 15,
+  "verdict": "weak",
+  "reason": "쌍검 끝 뒤 3초(쿨 2.78초 동안 유지, 가동 48%) 0.6배(적중 0.7)×38%×1.6타/s=0.20atk/s(+4.1), 쿨감 7.5%(+1.1)",
+  "proposedVals": {
+   "size": 0.9,
+   "power": 0.9
+  },
+  "proposedDesc": "'쌍검'이 끝나도 추가 검이 크기 0.9배로 {text=3초 동안 남아} {atk=90%} 피해를 줍니다.\n{cd=-7.5%}",
+  "expectedScore": 14,
+  "altOptions": null,
+  "summary": "남은 검 크기 0.6→0.9배, 피해 38%→90%"
+ },
+ {
+  "id": "twinOrbitDetour",
+  "group": "4. 재채점 약함 — 골드·실버",
+  "order": 62,
+  "tier": "gold",
+  "requires": "twinBlade",
+  "needsAugment": null,
+  "currentVals": {
+   "durationMs": 1500,
+   "dist": 220,
+   "power": 0.38,
+   "everyMs": 300,
+   "radius": 95,
+   "cooldownCut": 0.075
+  },
+  "currentDesc": "'쌍검'이 끝날 때 추가 검이 {text=이동 방향으로 날아가} 1.5초 동안 그 자리에서 돌며 0.3초마다 {atk=38%} 피해를 줍니다.\n{cd=-7.5%}",
+  "score": 11,
+  "target": 15,
+  "verdict": "weak",
+  "reason": "쌍검 끝 1.5초간 5틱×38%×1.5명=2.85atk/5.78초=0.49atk/s(+9.9), 쿨감 7.5%(+1.1)",
+  "proposedVals": {
+   "power": 0.55
+  },
+  "proposedDesc": "'쌍검'이 끝날 때 추가 검이 {text=이동 방향으로 날아가} 1.5초 동안 그 자리에서 돌며 0.3초마다 {atk=55%} 피해를 줍니다.\n{cd=-7.5%}",
+  "expectedScore": 15,
+  "altOptions": null,
+  "summary": "궤도 이탈 틱 피해 38% → 55%"
+ },
+ {
+  "id": "growingTwinBlades",
+  "group": "4. 재채점 약함 — 골드·실버",
+  "order": 63,
+  "tier": "gold",
+  "requires": "twinBlade",
+  "needsAugment": null,
+  "currentVals": {
+   "durationMs": 2000,
+   "max": 3,
+   "power": 0.38,
+   "cooldownCut": 0.075
+  },
+  "currentDesc": "'쌍검' 동안 {text=적을 처치할 때마다} 2초 동안 {atk=38%} 피해를 주는 추가 검이 1자루 더 생깁니다({text=최대 3자루}).\n{cd=-7.5%}",
+  "score": 7,
+  "target": 15,
+  "verdict": "weak",
+  "reason": "쌍검 3초 중 처치 1.5회→3검·초×38%×1.6타/s=1.82atk/5.78초=0.32atk/s(+6.3), 쿨감 7.5%(+1.1)",
+  "proposedVals": {
+   "durationMs": 3000,
+   "power": 0.8
+  },
+  "proposedDesc": "'쌍검' 동안 {text=적을 처치할 때마다} 3초 동안 {atk=80%} 피해를 주는 추가 검이 1자루 더 생깁니다({text=최대 3자루}).\n{cd=-7.5%}",
+  "expectedScore": 15,
+  "altOptions": null,
+  "summary": "지속 2→3초, 추가 검 피해 38%→80%"
+ },
+ {
+  "id": "critThrust",
+  "group": "5. 재채점 적정(ok) 참고",
+  "order": 64,
+  "tier": "gold",
+  "requires": "thrust",
+  "needsAugment": null,
+  "currentVals": {
+   "cooldownCut": 0.1
+  },
+  "currentDesc": "'찌르기'가 {text=확정} {crit}로 들어갑니다. 찌르기의 {cd=10%} 감소합니다.",
+  "score": 13,
+  "target": 15,
+  "verdict": "ok",
+  "reason": "확정 치명 2배×쿨감 10%(주기 2.35→2.15초, 1.093)=+119%×0.11(새 찌르기 비중 0.11)",
+  "proposedVals": null,
+  "proposedDesc": null,
+  "expectedScore": null,
+  "altOptions": null,
+  "summary": "새 RUBRIC 비중 기준 허용 범위 안 — 조정 불필요"
+ },
+ {
+  "id": "thrustRipOut",
+  "group": "5. 재채점 적정(ok) 참고",
+  "order": 65,
+  "tier": "prismatic",
+  "requires": "thrust",
+  "needsAugment": null,
+  "currentVals": {
+   "vuln": 0.2,
+   "vulnMs": 4000,
+   "power": 1.1,
+   "radius": 140,
+   "cooldownCut": 0.1
+  },
+  "currentDesc": "'찌르기'의 {text=회수 타격이 적중하면} 적이 4초 동안 {def=1.2배} 늘어나고, 주변에 파열 충격이 일어나 {atk=110%} 피해를 줍니다.\n{cd=-10%}",
+  "score": 25,
+  "target": 25,
+  "verdict": "ok",
+  "reason": "찌르기 2.15초마다 회수 적중 80%: 110%×2.5명×0.8·과잉20%=0.82atk/s(+16.4), 받피+20% 4초 사실상 상시(대상 40%, +8.0), 쿨감(+1.0)",
+  "proposedVals": null,
+  "proposedDesc": null,
+  "expectedScore": null,
+  "altOptions": null,
+  "summary": "새 RUBRIC 비중 기준 허용 범위 안 — 조정 불필요"
+ },
+ {
+  "id": "returningFlames",
+  "group": "5. 재채점 적정(ok) 참고",
+  "order": 66,
+  "tier": "gold",
+  "requires": "thrust",
+  "needsAugment": "phoenix",
+  "currentVals": {
+   "power": 0.5,
+   "delayMs": 450,
+   "cooldownCut": 0.075
+  },
+  "currentDesc": "'불사조 검무'의 불꽃 검풍이 돌아오며 {atk=50%} 피해를 주고, 맞은 적의 {text=남은 화상 피해를 한꺼번에 터뜨립니다}.\n{cd=-7.5%}",
+  "score": 13,
+  "target": 15,
+  "verdict": "ok",
+  "reason": "불사조 검무 선행 기준 주기 약 2.0초: 귀환 50%×2명+화상 소폭=약 1.2atk/2.0초=0.60atk/s(+12.0), 쿨감(+0.8)",
+  "proposedVals": null,
+  "proposedDesc": null,
+  "expectedScore": null,
+  "altOptions": null,
+  "summary": "새 RUBRIC 비중 기준 허용 범위 안 — 조정 불필요"
+ },
+ {
+  "id": "phoenix",
+  "group": "5. 재채점 적정(ok) 참고",
+  "order": 67,
+  "tier": "prismatic",
+  "requires": "thrust",
+  "needsAugment": null,
+  "currentVals": {
+   "power": 0.75,
+   "length": 360,
+   "width": 60,
+   "spread": 20,
+   "burn": 0.2,
+   "burnMs": 3000,
+   "cooldownCut": 0.1
+  },
+  "currentDesc": "'찌르기'를 할 때마다 {atk=75%} 피해를 주는 {text=불꽃 검풍 3갈래가 함께 나갑니다}. {text=맞은 적은 3초간} 매초 {atk=20%} 화상 피해를 받습니다.\n{cd=-10%}",
+  "score": 28,
+  "target": 25,
+  "verdict": "ok",
+  "reason": "찌르기 주기 2.15초(쿨감 10%): 검풍 3타 2.25atk+화상 ~1.0atk=3.25atk/2.15s·과잉10%=1.36atk/s(+27.2), 쿨감(+1.0)",
+  "proposedVals": null,
+  "proposedDesc": null,
+  "expectedScore": null,
+  "altOptions": null,
+  "summary": "새 RUBRIC 비중 기준 허용 범위 안 — 조정 불필요"
+ },
+ {
+  "id": "longThrow",
+  "group": "5. 재채점 적정(ok) 참고",
+  "order": 68,
+  "tier": "silver",
+  "requires": "boomerang",
+  "needsAugment": null,
+  "currentVals": {
+   "distance": 0.25,
+   "size": 0.15,
+   "cooldownCut": 0.05
+  },
+  "currentDesc": "'부메랑'이 {text=날아가는 거리가 +25%, 크기가 +15%} 증가합니다. 부메랑의 {cd=5%} 감소합니다.",
+  "score": 8,
+  "target": 10,
+  "verdict": "ok",
+  "reason": "거리 +25%(+8% 추정)×크기 +15%(+12%)×쿨감 1.04=+25.8%×0.32(4차 부메랑 비중 0.32)",
+  "proposedVals": null,
+  "proposedDesc": null,
+  "expectedScore": null,
+  "altOptions": null,
+  "summary": "새 RUBRIC 비중 기준 허용 범위 안 — 조정 불필요"
+ },
+ {
+  "id": "boomerangSwarm",
+  "group": "5. 재채점 적정(ok) 참고",
+  "order": 69,
+  "tier": "prismatic",
+  "requires": "boomerang",
+  "needsAugment": null,
+  "currentVals": {
+   "count": 3,
+   "spreadDeg": 60,
+   "damageCut": 0.3,
+   "cooldownCut": 0.1
+  },
+  "currentDesc": "'부메랑'을 던질 때 {text=3개가 넓은 부채꼴로 날아갑니다}. 부메랑마다 피해가 {damage_minus=30%} 줄어듭니다. 부메랑의 {cd=10%} 감소합니다.",
+  "score": 29,
+  "target": 25,
+  "verdict": "ok",
+  "reason": "2026-12-12 조정(3개, 60° 간격, 피해 -30%, 4차 부메랑 비중 0.32): 3개×0.70=2.10배, 겹침 감안 실효 1.78배×쿨감 1.083(주기 3.9→3.6초)=+92.5%×0.32",
+  "proposedVals": null,
+  "proposedDesc": null,
+  "expectedScore": null,
+  "altOptions": null,
+  "summary": "새 RUBRIC 비중 기준 허용 범위 안 — 조정 불필요"
+ },
+ {
+  "id": "crossStar",
+  "group": "5. 재채점 적정(ok) 참고",
+  "order": 70,
+  "tier": "silver",
+  "requires": "crossScar",
+  "needsAugment": null,
+  "currentVals": {
+   "cooldownCut": 0.05,
+   "power": 0.5
+  },
+  "currentDesc": "'십자참'에 {text=선이 2줄 더 추가되어 별 모양으로 벱니다}. 추가된 선은 각각 {atk=50%} 피해를 줍니다.\n{cd=-5%}",
+  "score": 11,
+  "target": 10,
+  "verdict": "ok",
+  "reason": "추가 선 2줄×50%=1.0atk/기본 3.3atk=+30%, 겹침 감안 +25%×쿨감 1.053=+31.6%×0.34",
+  "proposedVals": null,
+  "proposedDesc": null,
+  "expectedScore": null,
+  "altOptions": null,
+  "summary": "새 RUBRIC 비중 기준 허용 범위 안 — 조정 불필요"
+ },
+ {
+  "id": "chainStroke",
+  "group": "5. 재채점 적정(ok) 참고",
+  "order": 71,
+  "tier": "silver",
+  "requires": "crossScar",
+  "needsAugment": null,
+  "currentVals": {
+   "length": 0.4,
+   "cooldownCut": 0.05
+  },
+  "currentDesc": "'십자참'의 {text=줄 길이가 +40% 늘어납니다}. 십자참의 {cd=5%} 감소합니다.",
+  "score": 12,
+  "target": 10,
+  "verdict": "ok",
+  "reason": "줄 길이 +40%→적중 +28%×쿨감 1.053=+34.8%×0.34(4차 십자참 비중 0.34)",
+  "proposedVals": null,
+  "proposedDesc": null,
+  "expectedScore": null,
+  "altOptions": null,
+  "summary": "새 RUBRIC 비중 기준 허용 범위 안 — 조정 불필요"
+ },
+ {
+  "id": "crossBurst",
+  "group": "5. 재채점 적정(ok) 참고",
+  "order": 72,
+  "tier": "silver",
+  "requires": "crossScar",
+  "needsAugment": null,
+  "currentVals": {
+   "power": 0.45,
+   "radius": 115,
+   "icdMs": 1000,
+   "cooldownCut": 0.05
+  },
+  "currentDesc": "출혈 중인 적을 내 검으로 맞히면 적 주변에 {text=폭발이 일어나} {atk=45%} 피해를 줍니다(적마다 1초에 1회).\n{cd=-5%}",
+  "score": 10,
+  "target": 10,
+  "verdict": "ok",
+  "reason": "십자참 주기 4.27초(출혈 가동 ~0.70)→출혈 적 검 적중 0.45회/s×45%×2명=0.41atk/s(+8.1), 쿨감 5%(+1.8)",
+  "proposedVals": null,
+  "proposedDesc": null,
+  "expectedScore": null,
+  "altOptions": null,
+  "summary": "새 RUBRIC 비중 기준 허용 범위 안 — 조정 불필요"
+ },
+ {
+  "id": "critRhythmCross",
+  "group": "5. 재채점 적정(ok) 참고",
+  "order": 73,
+  "tier": "prismatic",
+  "requires": "crossScar",
+  "needsAugment": null,
+  "currentVals": {
+   "critChance": 0.5,
+   "buffMs": 5000,
+   "refundPct": 0.15
+  },
+  "currentDesc": "'십자참'을 시전하면 5초간 {swordCrit=50%} 높아지고, {text=검 치명타마다 십자참의 남은 대기시간이 15% 줄어듭니다}.",
+  "score": 26,
+  "target": 25,
+  "verdict": "ok",
+  "reason": "2026-12-12 조정(5초 검 치명 +50%, 검 치명마다 십자참 남은 쿨 -15%, 4차 십자참 비중 0.34): 가동 100% 검 치명 +50%×0.35(+17.5), 검 치명 환급 약 +24%×0.34(+8.2)",
+  "proposedVals": null,
+  "proposedDesc": null,
+  "expectedScore": null,
+  "altOptions": null,
+  "summary": "새 RUBRIC 비중 기준 허용 범위 안 — 조정 불필요"
+ },
+ {
+  "id": "crossGravitySnap",
+  "group": "5. 재채점 적정(ok) 참고",
+  "order": 74,
+  "tier": "gold",
+  "requires": "crossScar",
+  "needsAugment": null,
+  "currentVals": {
+   "pull": 380,
+   "centerPower": 0.65,
+   "centerRadius": 95,
+   "cooldownCut": 0.075
+  },
+  "currentDesc": "'십자참'이 {text=검흔에 닿은 일반 적을 교차점으로 끌어당기고}, 교차점의 모든 적에게 {atk=65%} 추가 피해를 줍니다.\n{cd=-7.5%}",
+  "score": 16,
+  "target": 15,
+  "verdict": "ok",
+  "reason": "검흔 3명 끌기 65%×3+출혈 추가 약1atk, 처치 0.8=2.36atk/4.16초=0.57atk/s(+11.3), 기절 +1.5, 쿨감 7.5%(+2.8)",
+  "proposedVals": null,
+  "proposedDesc": null,
+  "expectedScore": null,
+  "altOptions": null,
+  "summary": "새 RUBRIC 비중 기준 허용 범위 안 — 조정 불필요"
+ },
+ {
+  "id": "twinSwiftStep",
+  "group": "5. 재채점 적정(ok) 참고",
+  "order": 75,
+  "tier": "silver",
+  "requires": "twinBlade",
+  "needsAugment": null,
+  "currentVals": {
+   "speed": 0.18,
+   "spin": 0.15,
+   "cooldownCut": 0.05
+  },
+  "currentDesc": "'쌍검'을 켠 동안 {speed=18%} 빨라지고 검이 {spin=15%} 빨리 돕니다. 쌍검의 {cd=5%} 감소합니다.",
+  "score": 10,
+  "target": 10,
+  "verdict": "ok",
+  "reason": "쌍검 가동 50%: 이속 18%×0.5×0.5(+4.5), 회전 15%×(0.35+0.27)×0.5(+4.7), 쿨감 5%(2.6%×0.27=+0.7)",
+  "proposedVals": null,
+  "proposedDesc": null,
+  "expectedScore": null,
+  "altOptions": null,
+  "summary": "새 RUBRIC 비중 기준 허용 범위 안 — 조정 불필요"
+ },
+ {
+  "id": "twinLongEdge",
+  "group": "5. 재채점 적정(ok) 참고",
+  "order": 76,
+  "tier": "silver",
+  "requires": "twinBlade",
+  "needsAugment": null,
+  "currentVals": {
+   "extraLength": 0.3,
+   "slow": 0.7,
+   "slowMs": 1500,
+   "cooldownCut": 0.05
+  },
+  "currentDesc": "'쌍검'의 {text=추가 검이} {len=1.3배} 길어지고, 추가 검에 맞은 적은 1.5초 동안 {slow=30%} 느려집니다.\n{cd=-5%}",
+  "score": 8,
+  "target": 10,
+  "verdict": "ok",
+  "reason": "쌍검 추가 검 길이 +30%→피해 +21%×0.27(+5.7), 둔화 30%(가동 50%+1.5초) +2.0 추정, 쿨감 5%(+0.7)",
+  "proposedVals": null,
+  "proposedDesc": null,
+  "expectedScore": null,
+  "altOptions": null,
+  "summary": "새 RUBRIC 비중 기준 허용 범위 안 — 조정 불필요"
+ },
+ {
+  "id": "twinResonanceWave",
+  "group": "5. 재채점 적정(ok) 참고",
+  "order": 77,
+  "tier": "prismatic",
+  "requires": "twinBlade",
+  "needsAugment": null,
+  "currentVals": {
+   "hitsPerProc": 6,
+   "power": 1.2,
+   "len": 280,
+   "width": 54,
+   "vuln": 0.2,
+   "vulnMs": 3000,
+   "icdMs": 800,
+   "cooldownCut": 0.1
+  },
+  "currentDesc": "'쌍검'을 켠 동안 {text=검이 6번 적중할 때마다} 내 주변에 십자 검기가 퍼져 {atk=120%} 피해를 주고, 맞은 적이 3초 동안 {def=1.2배} 늘어납니다(0.8초마다).\n{cd=-10%}",
+  "score": 24,
+  "target": 25,
+  "verdict": "ok",
+  "reason": "쌍검 가동 52.6%(쿨감): 적중 4회/s→0.67회/s×120%×2.5명·과잉30%=0.74atk/s(+14.7), 받피+20%(+7.8), 쿨감 10%(+1.4)",
+  "proposedVals": null,
+  "proposedDesc": null,
+  "expectedScore": null,
+  "altOptions": null,
+  "summary": "새 RUBRIC 비중 기준 허용 범위 안 — 조정 불필요"
+ }
+]

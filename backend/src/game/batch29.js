@@ -29,9 +29,11 @@ exports.install = function(EnemyArena) {
             len: f.len ? Math.round(f.len * v.jackpotScale) : f.len,
             w: f.w ? Math.round(f.w * v.jackpotScale) : f.w,
           }));
+          this.gamblerProcDrop(ctx.id, mod, sk, ctx.pos, now);
         } else if (r < jackpotChance + waveChance) {
           sk.flags.scratchTicket = { kind: 'wave' };
           this.zones.push({ id: `z-${++this.sequence}`, owner: ctx.id, skill: 'scratchTicket',look:'scratchTicket', tag: 'scratchWave', shape: 'circle', x: ctx.pos.x, y: ctx.pos.y, r: v.waveRadius, born: now, armAt: now, nextAt: now, ticksLeft: 1, until: now + 320, power: v.wavePower, base: ctx.base, hitIds: new Set(), aug: true });
+          this.gamblerProcDrop(ctx.id, mod, sk, ctx.pos, now);
         } else {
           sk.flags.scratchTicket = { kind: 'stone' };
           const target = this.enemies.filter(e => !(e.spawnUntil>now)&&!(e.invulnUntil>now)&&e.hp > 0 && !e.part && near(e, ctx.player) < v.stoneRange + (e.r || 0)).sort((a, b) => near(a, ctx.player) - near(b, ctx.player))[0];
@@ -48,7 +50,7 @@ exports.install = function(EnemyArena) {
         for (let p = 0; p < picks && pool.length; p++) {
           const idx = pool.splice(Math.floor(this.random() * pool.length), 1)[0];
           clone[idx] = Object.assign({}, clone[idx], {
-            power: (clone[idx].power || 0.4) * v.specialDamage,
+            power: (clone[idx].power || SKILLS.find(s => s.id === 'needleRain').fx[0].power) * v.specialDamage,
             status: Object.assign({}, clone[idx].status || {}, { stun: v.stunMs }),
             russianSpecial: true,
           });
@@ -65,7 +67,11 @@ exports.install = function(EnemyArena) {
       if (skill === 'boomerang' && own.wildBoomerang && !ctx.copy && !ctx.source) {
         const v = V.wildBoomerang;
         const valid = ['gold', 'giant', 'dud'];
-        const mode = valid.includes(ctx.burst && ctx.burst.wild) ? ctx.burst.wild : valid[Math.floor(this.random() * 3)];
+        const hasClientWild = valid.includes(ctx.burst && ctx.burst.wild);
+        let mode = hasClientWild ? ctx.burst.wild : valid[Math.floor(this.random() * 3)];
+        if (!hasClientWild && mode === 'dud' && this.random() < (mod.luck || 0)) {
+          mode = this.random() < 0.5 ? 'gold' : 'giant';
+        }
         sk.wildBoom = { mode, dropped: 0 };
         sk.flags.wildBoomerang = mode;
         if (mode === 'dud') {
@@ -125,6 +131,7 @@ exports.install = function(EnemyArena) {
             }
           }
           sk.flags.slotMachine = { reels, winSym, winCount };
+          if (winCount >= 2) this.gamblerProcDrop(ctx.id, mod, sk, ctx.pos, now);
           const variant = syms.indexOf(r0) + 3 * syms.indexOf(r1) + 9 * syms.indexOf(r2);
           this.addRenderZone('slotMachine','slotMachineReel',ctx.player,now,520,{owner:ctx.id,look:'slotMachineReel',follow:true,r:16,variant});
         }
@@ -144,6 +151,7 @@ exports.install = function(EnemyArena) {
         if (pool.length) {
           const pick = pool[Math.floor(this.random() * pool.length)];
           sk.flags.wildCardSpell = { kind: 'free', id: pick.id };
+          this.gamblerProcDrop(ctx.id, mod, sk, ctx.pos, now);
           if (SERVER_SPELLS.has(pick.id)) {
             const refund = sk.spellRefund;
             this.castSpell(ctx.player, pick.id, now);
@@ -168,6 +176,7 @@ exports.install = function(EnemyArena) {
         const cd = (spDef?.cooldown || 15000) * (mod.spellCooldown || 1);
         this.shaveCooldowns(ctx, Math.round(cd * v.refundCut));
         sk.flags.wildCardSpell = { kind: 'refund', id: spellId };
+        this.gamblerProcDrop(ctx.id, mod, sk, ctx.pos, now);
       } else {
         this.zones.push({ id: `z-${++this.sequence}`, owner: ctx.id, skill: 'wildCardSpell',look:'wildCardSpell', tag: 'jokerBlast', shape: 'circle', x: ctx.pos.x, y: ctx.pos.y, r: v.blastRadius, born: now, armAt: now, nextAt: now, ticksLeft: 1, until: now + 320, power: v.blastPower, push: v.blastPush, base: ctx.base, hitIds: new Set(), aug: true, isExplosion: true });
         sk.flags.wildCardSpell = { kind: 'blast', id: spellId };
@@ -182,6 +191,7 @@ exports.install = function(EnemyArena) {
           sk.donWins = Math.min(v.maxWins, (sk.donWins || 0) + 1);
           sk.donBustUntil = 0;
           sk.flags.doubleOrNothing = { win: true, wins: sk.donWins };
+          this.gamblerProcDrop(id, mod, sk, p, now);
           this.addRenderZone('doubleOrNothing','doubleOrNothingStreak',p,now,800,{owner:id,look:'doubleOrNothingStreak',follow:true,r:34});
         } else {
           sk.donWins = 0;
@@ -203,6 +213,7 @@ exports.install = function(EnemyArena) {
         if (mode === 'edge') {
           this.addRenderZone('goldenCoinFlip','goldenCoinEdge',p,now,720,{owner:id,look:'goldenCoinEdge',follow:true,r:31});
           this.shaveCooldowns(ctx, v.edgeRefundMs);
+          this.gamblerProcDrop(id, mod, sk, p, now);
         }
       });
 
@@ -215,6 +226,7 @@ exports.install = function(EnemyArena) {
         sk.d20 = { roll, until: now + v.durationMs };
         sk.flags.cursedDice = { roll, ms: v.durationMs };
         this.addRenderZone('cursedDice','cursedDiceRoll',p,now,750,{owner:id,look:'cursedDiceRoll',follow:true,r:28});
+        if (roll > 10) this.gamblerProcDrop(id, mod, sk, p, now);
         if (roll === 20) {
           this.invulnerableUntil.set(id, Math.max(this.invulnerableUntil.get(id) || 0, now + v.nat20InvulnMs));
           p.invulnerableUntil = Math.max(p.invulnerableUntil || 0, now + v.nat20InvulnMs);
@@ -234,7 +246,11 @@ exports.install = function(EnemyArena) {
         timed('casinoRoyale', V.casinoRoyale.intervalMs, () => {
           const v = V.casinoRoyale;
           const rulesList = ['gold', 'allIn', 'blackjack', 'bust'];
-          const rule = rulesList[Math.floor(this.random() * rulesList.length)];
+          let rule = rulesList[Math.floor(this.random() * rulesList.length)];
+          if (rule === 'bust' && this.random() < (mod.luck || 0)) {
+            const good = ['gold', 'allIn', 'blackjack'];
+            rule = good[Math.floor(this.random() * good.length)];
+          }
           sk.casino = { rule, until: now + v.durationMs, hit: false, settled: false };
           sk.flags.casinoRoyale = { rule, ms: v.durationMs };
           const variant = rulesList.indexOf(rule);
@@ -360,6 +376,7 @@ exports.install = function(EnemyArena) {
               sk.flags.jackpotFever = v.feverMs;
             }
             sk.flags.jackpot777 = { x: Math.round(e.x), y: Math.round(e.y) };
+            this.gamblerProcDrop(credit, mod, sk, e, now);
           }
         }
       }
@@ -371,6 +388,7 @@ exports.install = function(EnemyArena) {
         sk.fervorStacks = Math.min(cap, (sk.fervorStacks || 0) + gain);
         if (sk.fervorStacks >= cap) {
           sk.fervorStacks = 0;
+          sk.fervorFullUntil = now + 5000;
           this.boom(credit, 'risingFervor', attacker, v.blastRadius, v.blastPower, now, {look:'risingFervor', tag: 'fervorBlast' });
           for (let i = 0; i < v.crystals; i++) {
             const a = this.random() * Math.PI * 2;

@@ -155,9 +155,9 @@ function buildDifficultyRows() {
   const baseDrop = DIFFICULTY_DROPS.normal;
   const sealTotal = drop =>
     [1, 1, 2, 2].reduce((sum, b) => sum + (drop.bossSealFixed != null ? drop.bossSealFixed : b + (drop.bossSealBonus || 0)), 0)
-    + 4 * (1 + (drop.elitePackSealBonus || 0));
+    + 12 * 0.35 * (1 + (drop.elitePackSealBonus || 0));
   const essenceTotal = drop =>
-    drop.bossEssenceByIndex.reduce((a, b) => a + b, 0) + 4 * (drop.elitePackEssenceChance || 0);
+    drop.bossEssenceByIndex.reduce((a, b) => a + b, 0) + 12 * (drop.elitePackEssenceChance || 0);
   const baseSeal = sealTotal(baseDrop);
   const baseEssence = essenceTotal(baseDrop);
 

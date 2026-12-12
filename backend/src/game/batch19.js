@@ -34,7 +34,7 @@ const methods={
       sk.piggyPool=0;
       if (pool>0) {
         const base=Math.max(1,this.skillBase(p,mod,sk,now));
-        this.boom(id,'damagePiggyBank',{x:p.x,y:p.y},v.radius,Math.min(v.cap,pool*v.share/base),now,{look:'damagePiggyBank',tag:'piggy'});
+        this.boom(id,'damagePiggyBank',{x:p.x,y:p.y},v.radius,Math.min(v.cap*(mod.stackCapMult||1),pool*v.share/base),now,{look:'damagePiggyBank',tag:'piggy'});
       }
     }
     timed('randomAugmentTrial',V.randomAugmentTrial.intervalMs,()=>{
@@ -97,7 +97,7 @@ const methods={
     const owner=this.playerInfo.get(credit);
     if (!owner) return;
     const sk=this.sk(this.combatState(credit,owner.lv||1));
-    sk.piggyPool=(sk.piggyPool||0)+dealt;
+    sk.piggyPool=(sk.piggyPool||0)+dealt*(1+(mod.stackRate||0));
   },
   batch19Kill(e,credit,killer,mod,sk,now,boost){
     if (mod.own.bloodAltar&&!e.part) sk.pendingHeal=(sk.pendingHeal||0)+Math.round(H(killer)*V.bloodAltar.killHeal*boost*mod.healScale);
@@ -177,9 +177,12 @@ const methods={
     }
   },
   // Rehit interval override for a blade, or 0 for the default.
-  batch19Rehit(blade,mod,poses){
+  batch19Rehit(blade,mod,poses,state,now){
     if (mod.own.shurikenForm&&/^storm-\d+$/.test(blade)) return V.shurikenForm.rehitMs;
-    if (mod.own.spiralDrill&&blade==='main'&&poses[poses.length-1].skillState?.drill===true) return V.spiralDrill.rehitMs;
+    if (mod.own.spiralDrill&&blade==='main'&&poses[poses.length-1].skillState?.drill===true) {
+      const sp=Math.max(0.5,(mod.spin||1)*(mod.synergy?.spinManiac>=9&&now&&now<(state?.sk?.synSpinOverdriveUntil||0)?2:1));
+      return Math.max(50,Math.round(V.spiralDrill.rehitMs/sp));
+    }
     return 0;
   },
 };

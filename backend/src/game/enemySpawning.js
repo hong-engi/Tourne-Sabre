@@ -140,7 +140,8 @@ function enemyXp(spec,threat,mode) {
   const level=Math.max(baseLevel,encounterLevel);
   const cost=xpForLevel(level+1)-xpForLevel(level);
   const baseCost=xpForLevel(baseLevel+1)-xpForLevel(baseLevel);
-  return Math.round(spec.xp*cost/baseCost);
+  const xp=Math.round(spec.xp*cost/baseCost);
+  return mode==='pve'&&!spec.miniboss?Math.max(1,Math.round(xp*.35)):xp;
 }
 // Spawning cadence for a threat level (also used by tests and ENEMIES.md).
 // Hard ceiling on ordinary enemies alive at once: past this the screen is too
@@ -208,7 +209,9 @@ function install(EnemyArena, ctx) {
       const meta=killer.meta&&killer.meta.enabled?killer.meta:null;
       const contractMult=(diff!=='easy'&&meta)?meta.contractRewardMult||1:1;
       const shardBonus=meta?1+(meta.globalShardBonus||0):1;
-      let shards=0,seals=0,essences=0;
+      const chainActive=!!(e.variantChain&&now<=e.variantChain.until&&meta&&meta.variantChainRank>0);
+      const chainEssenceMult=chainActive?(1+meta.variantChainRank*0.33):1;
+      let shards=0,seals=0,essences=0,blitzBonusShards=0;
       let autoCollectAt=0;
 
       if (e.tier==='boss'&&encounterComplete) {
@@ -218,17 +221,35 @@ function install(EnemyArena, ctx) {
         seals=dDrop.bossSealFixed!=null?dDrop.bossSealFixed:baseSeal+(dDrop.bossSealBonus||0);
         const essArr=dDrop.bossEssenceByIndex||[0,1,2,3];
         essences=essArr[Math.min(essArr.length-1,bossIndex-1)]||0;
+        if (e._blitzCleared&&meta&&meta.blitzHuntRank>0) {
+          const bChance=[0,0.4,0.7,1.0][meta.blitzHuntRank]||0;
+          if (bChance>0&&this.random()<bChance) seals+=1;
+        }
+        if (e.encoreBoss) {
+          if (diff==='easy') seals+=1;
+          else essences+=1;
+        }
         autoCollectAt=now+800;
       } else if (e.tier==='elite') {
-        shards=5+Math.floor(Math.max(0,(e.level||1)-1)/5);
+        const baseShards=5+Math.floor(Math.max(0,(e.level||1)-1)/5);
+        shards=e.miniboss?baseShards:Math.max(2,Math.round(baseShards/3));
         const aliveElites=this.enemies.filter(o=>o!==e&&o.hp>0&&o.tier==='elite').length;
         if (aliveElites===0) {
-          seals=1+(dDrop.elitePackSealBonus||0);
-          if (dDrop.elitePackEssenceChance>0&&this.random()<dDrop.elitePackEssenceChance) essences=1;
+          if (e.miniboss||this.random()<0.35) seals=1+(dDrop.elitePackSealBonus||0);
+          if (dDrop.elitePackEssenceChance>0&&this.random()<dDrop.elitePackEssenceChance*chainEssenceMult) essences=1;
+          if (this.blitzElite&&this.blitzElite.active&&now<=this.blitzElite.endsAt&&meta&&meta.blitzHuntRank>0) {
+            const bRank=meta.blitzHuntRank;
+            blitzBonusShards=[0,5,8,12][bRank]||0;
+            this.blitzElite.active=false;
+            if (killer.skillState) killer.skillState.blitzFrenzyUntil=now+8000;
+            else killer.skillState={blitzFrenzyUntil:now+8000};
+            const kSt=this.attackState.get(String(killer._id));
+            if (kSt&&kSt.sk) kSt.sk.blitzFrenzyUntil=now+8000;
+          }
         }
       } else if (e.variant==='golden') {
         shards=e.convoy?6:8;
-        const gChance=e.convoy?0.20:(dDrop.goldenEssenceChance||0.30);
+        const gChance=(e.convoy?0.20:(dDrop.goldenEssenceChance||0.30))*chainEssenceMult;
         if (this.random()<gChance) essences=1;
       } else if (e.variant||e.big) {
         const vChance=PVE_DIFFICULTIES[diff]?.variantChance||0.25;
@@ -243,13 +264,15 @@ function install(EnemyArena, ctx) {
       if ((e.variant||e.big)&&meta) {
         flatVariantShard=meta.variantBonusShard||0;
         const cap=meta.variantEssenceCap!=null?meta.variantEssenceCap:5;
-        if (!essences&&meta.variantEssenceChance>0&&(this.variantEssenceDrops||0)<cap&&this.random()<meta.variantEssenceChance) {
+        if (!essences&&meta.variantEssenceChance>0&&(this.variantEssenceDrops||0)<cap&&this.random()<meta.variantEssenceChance*chainEssenceMult) {
           essences=1;
           this.variantEssenceDrops=(this.variantEssenceDrops||0)+1;
         }
       }
       if (shards>0) shards=Math.max(1,Math.round(shards*dDrop.shardMult*shardBonus*contractMult));
       if (flatVariantShard>0) shards+=flatVariantShard;
+      if (blitzBonusShards>0) shards+=blitzBonusShards;
+      if (chainActive) shards+=Math.min(3,e.variantChain.step||1);
       if (seals>0&&contractMult>1) seals=Math.max(1,Math.round(seals*(1+0.5*(contractMult-1))));
       if (essences>0&&contractMult>1) essences=Math.max(1,Math.round(essences*contractMult));
 
@@ -428,7 +451,9 @@ function install(EnemyArena, ctx) {
       const theme=bestiary.THEME_ELITES[enc.boss]||[];
       const pool=theme.length?theme.slice():[this.eliteFor(m),...this.eliteOrder.filter(t=>t!==this.eliteFor(m))];
       const first=theme.length?Math.floor(this.random()*pool.length):0;
-      return Array.from({length:enc.count||1},(_,i)=>pool[(first+i)%pool.length]);
+      const min=enc.count||1,max=enc.maxCount||min;
+      const count=max>min?min+Math.floor(this.random()*(max-min+1)):min;
+      return Array.from({length:count},(_,i)=>pool[(first+i)%pool.length]);
     },
     // Threat 3, 8, 13 each get a different elite, in an order shuffled per run.
     eliteFor(m){
@@ -460,7 +485,7 @@ function install(EnemyArena, ctx) {
     },
     pveEncounter(level){
       if (level===3) return bestiary.encounterFor(level,null);
-      if (level<4||((level-4)%5!==2&&(level-4)%5!==4)) return null;
+      if (level<4||(level-4)%5===0) return null;
       return bestiary.encounterFor(level,this.pveBossAt(level));
     },
     // 로비: 화면 밖 적은 척력으로 화면 안으로 밀려 들어오고, 안에 있는 적은 화면 밖으로 나가지 못한다.
@@ -856,16 +881,38 @@ function install(EnemyArena, ctx) {
       const fx=FIELD_FX[event.kind],player=(this.lastPlayers||[]).find(p=>String(p._id)===String(playerId));
       if (player&&(fx.rewardShards||fx.rewardSeals||fx.rewardXp)) {
         const at=event.kind==='rush'?player:event;
-        this.dropFieldReward(player,at.x,at.y,{shards:fx.rewardShards,seals:fx.rewardSeals,
+        let rewardShards=fx.rewardShards||0;
+        let rewardSeals=fx.rewardSeals||0;
+        if (event.golden&&event.kind==='rush'&&rewardShards>0) {
+          rewardShards=Math.round(rewardShards*1.5);
+        }
+        if (event.golden&&event.kind==='ward') {
+          if (rewardShards>0) rewardShards=Math.round(rewardShards*1.5);
+          if (rewardSeals>0) {
+            const extra=Math.max(0,Math.round(rewardSeals*1.5)-rewardSeals);
+            const room=Math.max(0,2-(this.miracleSealsGiven||0));
+            const add=Math.min(extra,room);
+            if (add>0) {rewardSeals+=add;this.miracleSealsGiven=(this.miracleSealsGiven||0)+add;}
+          }
+          const shieldAmt=Math.round((player.hpmax||100)*0.30);
+          const curShield=(player.shieldUntil||0)>now?(player.shield||0):0;
+          player.shield=Math.max(curShield,shieldAmt);
+          player.shieldUntil=Math.max(player.shieldUntil||0,now+8000);
+        }
+        this.dropFieldReward(player,at.x,at.y,{shards:rewardShards,seals:rewardSeals,
           xp:fx.rewardXp?Math.round(xpForLevel(player.lv||1)*fx.rewardXp):0},now);
       }
       this.onFieldEventClear?.(playerId);
     },
     startFieldEvent(kind,player,now){
       const fx=FIELD_FX[kind];
-      const base={id:++this.sequence,playerId:String(player._id),kind,startedAt:now,endsAt:now+fx.durationMs,spawned:0,kills:0,held:0,goal:0};
+      const miracleRank=(player?.meta?.enabled&&player.meta.eventMiracleRank)||0;
+      const miracleChance=[0,0.15,0.25,0.35][miracleRank]||0;
+      const golden=miracleChance>0&&this.random()<miracleChance;
+      const base={id:++this.sequence,playerId:String(player._id),kind,startedAt:now,endsAt:now+fx.durationMs,spawned:0,kills:0,held:0,goal:0,...(golden?{golden:true}:{})};
       if (kind==='rush') {
         this.ringWave=null;
+        this.ringWaveChallenge=null;
         const goal=fx.goal[Math.min(fx.goal.length-1,this.fieldRushCount++)];
         return {...base,x:player.x,y:player.y,r:0,inner:fx.inner,outer:fx.outer,goal};
       }
@@ -888,7 +935,9 @@ function install(EnemyArena, ctx) {
       if (!player||bossUp||this.bossDelay) return;
       if (!this.fieldEvent&&this.fieldEventStage!==level&&(level<=3?level===2:((level-4)%5===1||(level-4)%5===3))&&elapsed>=threatStartMs(level)+pveWaveMs(level)*.4) {
         this.fieldEventStage=level;
-        if (!this.fieldEventOrder.length) this.fieldEventOrder=FIELD_EVENTS.slice();
+        const allowed=Array.isArray(player.meta.enabledFieldEvents)&&player.meta.enabledFieldEvents.length?player.meta.enabledFieldEvents:FIELD_EVENTS;
+        this.fieldEventOrder=this.fieldEventOrder.filter(k=>allowed.indexOf(k)>=0);
+        if (!this.fieldEventOrder.length) this.fieldEventOrder=allowed.slice();
         const [kind]=this.fieldEventOrder.splice(Math.floor(this.random()*this.fieldEventOrder.length),1);
         this.fieldEvent=this.startFieldEvent(kind,player,now);
       }
@@ -918,8 +967,14 @@ function install(EnemyArena, ctx) {
       event.nextHitAt=now+fx.hitEveryMs;
       event.hits++;
       const a=this.random()*Math.PI*2;
-      this.dropFieldReward(player,event.x+Math.cos(a)*(event.r+16),event.y+Math.sin(a)*(event.r+16),{shards:fx.shardsPerHit},now);
-      if (event.hits>=fx.maxHits) this.finishFieldEvent(event.playerId,now);
+      this.dropFieldReward(player,event.x+Math.cos(a)*(event.r+16),event.y+Math.sin(a)*(event.r+16),{shards:fx.shardsPerHit*(event.golden?2:1)},now);
+      if (event.hits>=fx.maxHits) {
+        if (event.golden&&(this.miracleSealsGiven||0)<2) {
+          this.miracleSealsGiven=(this.miracleSealsGiven||0)+1;
+          this.dropFieldReward(player,event.x,event.y,{seals:1},now);
+        }
+        this.finishFieldEvent(event.playerId,now);
+      }
     },
     // 무쌍 러시: 시작 자리를 둘러싼 도넛 균열에서 변칙 개체가 섞인 무리가 몰려나온다.
     stepRushRift(event,player,now,level){
@@ -934,7 +989,10 @@ function install(EnemyArena, ctx) {
         const e=this.spawn(player,type,now,{x:clampWorld(event.x+Math.cos(a)*d,this.mode,32),y:clampWorld(event.y+Math.sin(a)*d,this.mode,32)},level);
         if (!e) {event.goal--;continue;}
         e.fieldEventId=event.id;
-        if (this.random()<fx.variantShare) this.forceVariant(e,now);
+        if (event.golden&&(event.goldenSpawned||0)<2) {
+          event.goldenSpawned=(event.goldenSpawned||0)+1;
+          this.applyVariant(e,'golden',now);
+        } else if (this.random()<fx.variantShare) this.forceVariant(e,now);
       }
     },
     // 피의 제단: 2초 동안 올라서 있으면 최대 체력 20%를 내고 증강을 한 장 더 고른다.
@@ -943,9 +1001,10 @@ function install(EnemyArena, ctx) {
       const inside=Math.hypot(player.x-event.x,player.y-event.y)<=event.r;
       event.held=inside?Math.min(fx.holdMs,event.held+dt*1000):0;
       if (event.held<fx.holdMs) return;
-      const cost=Math.ceil(player.hpmax*fx.costPct);
-      if (player.hp>cost&&this.grantFieldOffer?.(id)) {
-        player.hp-=cost;
+      const cost=event.golden?0:Math.ceil(player.hpmax*fx.costPct);
+      const offerOpts=event.golden?{minTier:'prismatic',prismatic:true}:undefined;
+      if (player.hp>cost&&this.grantFieldOffer?.(id,offerOpts)) {
+        if (cost>0) player.hp-=cost;
         this.finishFieldEvent(id,now);
       }
     },
@@ -982,12 +1041,47 @@ function install(EnemyArena, ctx) {
       }
       return n;
     },
+    stepBossEncore(player,now,dt){
+      const encore=this.bossEncore;
+      if (!encore) return;
+      if (now>=encore.until) {
+        this.bossEncore=null;
+        return;
+      }
+      if (!player||player.choosingAugment) return;
+      const r=encore.r||95;
+      const inside=Math.hypot(player.x-encore.x,player.y-encore.y)<=r;
+      encore.held=inside?Math.min(1500,(encore.held||0)+dt*1000):Math.max(0,(encore.held||0)-dt*600);
+      if (encore.held>=1500) {
+        this.bossEncore=null;
+        const pool=(this.pveBossPool||[]).filter(t=>t!==encore.prevBossType);
+        const bossType=pool.length?pool[Math.floor(this.random()*pool.length)]:encore.prevBossType;
+        const foe=this.spawn(player,bossType,now,this.aroundPlayer(player,520),encore.level||this.threatLevel||5);
+        if (foe) {
+          foe.hp=foe.hpmax=Math.max(1,Math.round(foe.hpmax*0.75));
+          foe.encoreBoss=true;
+          if (foe.pairId) {
+            const twin=this.byId(foe.pairId);
+            if (twin) {twin.hp=twin.hpmax=Math.max(1,Math.round(twin.hpmax*0.75));twin.encoreBoss=true;}
+          }
+          this.bossRing=this.makeBossRing(player,foe,now);
+          this.pveBossRestUntil=null;
+        }
+      }
+    },
     stepRingWave(players,level,now,bossUp){
-      if (this.ringWave&&this.ringWave.level!==level) this.ringWave=null;
+      if (this.ringWaveChallenge&&now>=this.ringWaveChallenge.endsAt) this.ringWaveChallenge=null;
+      if (this.ringWave&&this.ringWave.level!==level) {this.ringWave=null;this.ringWaveChallenge=null;}
       if (this.ringWave&&now>=this.ringWave.at) {
         const w=this.ringWave;this.ringWave=null;
         const player=players.find(p=>String(p._id)===w.playerId)||players[0];
-        for (const s of w.spots) this.spawn(player,s.type,now,{x:s.x,y:s.y},level);
+        const waveId=++this._ringWaveSeq||(this._ringWaveSeq=1);
+        let spawnedCount=0;
+        for (const s of w.spots) {
+          const foe=this.spawn(player,s.type,now,{x:s.x,y:s.y},level);
+          if (foe) {foe.ringWaveId=waveId;spawnedCount++;}
+        }
+        if (spawnedCount>0) this.ringWaveChallenge={id:waveId,alive:spawnedCount,endsAt:now+7000};
       }
       if (level<2||bossUp||this.bossDelay) {if (this.nextRingWave!=null&&bossUp) this.nextRingWave=Math.max(this.nextRingWave,now+RING_WAVE_FIRST_MS);return;}
       if (this.nextRingWave==null) {this.nextRingWave=now+RING_WAVE_FIRST_MS;return;}

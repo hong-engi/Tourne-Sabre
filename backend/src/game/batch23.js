@@ -50,7 +50,7 @@ const methods={
     if (sk.rsSeen===undefined||now-sk.rsSeen<300) return;
     const v=V.returnStrike;
     sk.rsSeen=undefined;
-    if (sk.boomHits>0) sk.returnStrike={bonus:Math.min(v.max,sk.boomHits*v.perHit),left:v.charges};
+    if (sk.boomHits>0) sk.returnStrike={bonus:Math.min(v.max*(mod.stackCapMult||1),sk.boomHits*v.perHit),left:v.charges};
     sk.boomHits=0;
   },
   batch23Blade(e,blade,id,mod,state,now,hit){
@@ -59,7 +59,7 @@ const methods={
     if (mod.own.returnStrike) {
       const sk=this.sk(state);
       if (sk.rsTurn!==pose.turn) {sk.rsTurn=pose.turn;sk.boomHits=0;}
-      sk.boomHits=(sk.boomHits||0)+1;
+      sk.boomHits=(sk.boomHits||0)+Math.max(1,this.stackStep(sk,'returnStrike',1,mod));
     }
     if (mod.own.boomerangPull&&pose.phase==='back'&&regularFoe(e)) {
       const p=this.playerInfo.get(id);

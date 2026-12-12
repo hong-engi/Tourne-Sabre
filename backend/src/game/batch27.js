@@ -115,8 +115,8 @@ const methods={
     } else {
       const d=def(skill),delay=v.delayMs;
       let f=null;
-      if (skill==='reverse') f={look:'echoReverse',shape:'circle',at:'self',r:170,delay,last:300,power:v.power};
-      else if (skill==='thrust') f={look:'echoThrust',shape:'line',at:'self',len:Math.round(255*mod.reach),w:44,delay,power:v.power*d.damageScale*mod.pierce};
+      if (skill==='reverse') f={look:'echoReverse',shape:'circle',at:'self',r:170,delay,last:300,power:v.power*d.damageScale};
+      else if (skill==='thrust') f={look:'echoThrust',shape:'line',at:'self',len:Math.round(255*mod.reach),w:rules.PLAYER_BASE.swWidth,delay,power:v.power*d.damageScale*mod.pierce};
       else if (skill==='blink') f={look:'echoDash',shape:'cone',at:'self',len:Math.round(220*mod.length),spread:140*Math.PI/180,delay,power:v.power*d.damageScale*mod.momentumDamage};
       else if (skill==='boomerang') f={look:'echoBoomerang',shape:'line',at:'self',len:Math.min(650,Math.round(d.distance*mod.longThrow)),w:Math.round(45*mod.throwSize*mod.length),delay,power:v.power*d.damageScale};
       else if (skill==='slam') f={look:'outline',shape:'circle',at:'self',r:d.radius,delay,power:v.power*d.power};
