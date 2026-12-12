@@ -1,5 +1,6 @@
 // Generated from VERSION_HISTORY.md by npm run version:sync.
 export const RELEASES = [
+  {"version":"0.10.24.36","changes":["일시정지의 능력치 탭에 기본값, 증가량, 배수를 표시합니다."]},
   {"version":"0.10.24.35","changes":["반격 발도 툴팁에 발도 준비 중 단 1회만 반격한다는 설명을 추가했습니다."]},
   {"version":"0.10.24.34","changes":["일시정지의 증강 탭에서 보유 증강 목록을 항상 표시합니다."]},
   {"version":"0.10.24.33","changes":["일시정지의 스킬/주문 탭에서 적용 증강 설명을 증강 이름 아래에 표시합니다."]},

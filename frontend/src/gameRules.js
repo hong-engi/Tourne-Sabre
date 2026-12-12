@@ -1422,7 +1422,8 @@ function modifiers(owned) {
     synergy[syn.id]=tier;
   }
   const thorns=has('thornBastion')?v('thornBastion'):has('thorns')?v('thorns'):null;
-  const movement=(1+(meta?meta.moveSpeed:0)+v('fleet').movement*n('fleet')+v('originSpeed').movement*n('originSpeed')+v('lightWrist').movement*n('lightWrist')+(has('bodyBlade')?v('bodyBlade').movement:0)+(has('antBody')?v('antBody').movement:0)+(has('speedrunMode')?v('speedrunMode').movement:0)+(synergy.speedDemon>=2?0.15:0)+(synergy.toy>=2?0.1:0))*scale('titanForm','movement')*(1+collected*(has('collectorDream')?v('collectorDream').movePer:0));
+  const movementBase=1+(meta?meta.moveSpeed:0)+v('fleet').movement*n('fleet')+v('originSpeed').movement*n('originSpeed')+v('lightWrist').movement*n('lightWrist')+(has('bodyBlade')?v('bodyBlade').movement:0)+(has('antBody')?v('antBody').movement:0)+(has('speedrunMode')?v('speedrunMode').movement:0)+(synergy.speedDemon>=2?0.15:0)+(synergy.toy>=2?0.1:0);
+  const movement=movementBase*scale('titanForm','movement')*(1+collected*(has('collectorDream')?v('collectorDream').movePer:0));
   const silverCount=has('creatorGift')?Math.min(v('creatorGift').maxSilver,list.filter(id=>SILVER_IDS.has(id)).length):0;
   const wristSpin=has('lightWrist')?Math.min(v('lightWrist').maxSpin,Math.max(0,movement-1)*v('lightWrist').conversion):0;
   const swordCount=(has('extraBlade')?v('extraBlade').blades:0)+(has('bladeStorm')?v('bladeStorm').blades:0)+(has('rainbowKing')?v('rainbowKing').blades:0)+(has('vitalSplit')?v('vitalSplit').blades:0);
@@ -1440,8 +1441,13 @@ function modifiers(owned) {
   const anomalyDamage=synergy.anomaly>=2?0.1:0;
   const cartoonKnockback=synergy.cartoon>=6?0.5:synergy.cartoon>=2?0.15:0;
   const cartoonSwordDamage=synergy.cartoon>=2?0.1:0;
+  const spinBase=1+(meta?meta.spin:0)+v('spin').speed*n('spin')+wristSpin+(has('speedrunMode')?v('speedrunMode').spin:0)+silverCount*(has('creatorGift')?v('creatorGift').spinPerSilver:0)+(synergy.spinManiac>=2?0.15:0)+(synergy.toy>=2?0.1:0);
+  const swordDamageBase=1+silverCount*(has('creatorGift')?v('creatorGift').damagePerSilver:0)+anomalyDamage;
+  const critChanceScale=blessed||inverted?1:1+luck;
+  const critDamageScale=lotto?1:scale('critLord','critDamage')*scale('critConversion','critDamage');
   const result={own, originSpecialistSkill, synergyCounts:sCounts, synergy, luck, stackRate, stackCapMult, stackFullDamage, anomalyDodge, anomalyDamage, cartoonKnockback, cartoonSwordDamage, collected, silverCount,
-    spin:(1+(meta?meta.spin:0)+v('spin').speed*n('spin')+wristSpin+(has('speedrunMode')?v('speedrunMode').spin:0)+silverCount*(has('creatorGift')?v('creatorGift').spinPerSilver:0)+(synergy.spinManiac>=2?0.15:0)+(synergy.toy>=2?0.1:0))*scale('disarm','spin')*scale('screenSword','spin')*scale('fanBlade','spin')*scale('gravityGod','spin')*(1+collected*(has('collectorDream')?v('collectorDream').spinPer:0)),
+    spinBase, swordDamageBase, critChanceScale, critDamageScale,
+    spin:spinBase*scale('disarm','spin')*scale('screenSword','spin')*scale('fanBlade','spin')*scale('gravityGod','spin')*(1+collected*(has('collectorDream')?v('collectorDream').spinPer:0)),
     hasteCooldown:(meta?1-meta.cooldownCut:1)*cut('originHaste')*cut('haste')*cut('perpetual')*cut('cooldownDecor')*cut('timeSplitter')*cut('singleFocus')*cut('wizard')*cut('invertedControls')*(synergy.chronomancer>=2?0.9:1), spellCooldown:(meta?1-meta.cooldownCut:1)*cut('originHaste')*cut('cooldownDecor')*cut('wizard')*cut('invertedControls'),
     lengthFlat, lengthScale, length, width,
     heartTwin:has('originTwin')?v('originTwin'):null,
@@ -1464,7 +1470,7 @@ function modifiers(owned) {
     slamCooldown:cut('xR03')*cut('aftershock')*cut('slamPullRim')*cut('crackedEarth')*cut('quakeLine')*cut('reboundSlam')*cut('slamInterrupt')*cut('fallingSlamBlades')*cut('chargedSlam')*cut('doubleTremor')*cut('leapSlam')*cut('followingAftershock')*cut('wideSlam')*cut('slamEcho')*cut('slamFreeze')*cut('slamBastion')*cut('slamShatterWave')*cut('slamLaunch'),
     dashInvulnerable:(has('highwayDash')?v('highwayDash').invulnerableMs:SPELLS.find(s=>s.id==='blink').invulnerable)+(has('hookStep')?v('hookStep').invulnerableMs:0)+(has('chainRush')?v('chainRush').invulnerableMs:0), fortressLength:scale('fortress','lengthScale'), reach:(1+v('reach').range*n('reach')+(has('thrustPierce')?v('thrustPierce').range:0))*scale('thousandSpears','rangeScale'), pierce:1+v('pierce').damage*n('pierce'),
     hpScale:scale('originMaxHp','hpScale')*scale('colossus','hpScale')*scale('untouchable','hpScale')*scale('invisibleGiantBlade','hpScale')*scale('allIn','hpScale')*scale('shieldDump','hpScale')*scale('glassCannonApex','hpScale')*scale('oneShotDuel','hpScale')*scale('vitalSplit','hpScale')*(synergy.resolve>=9?1.3:synergy.resolve>=2?1.15:1), hpCapRatio:scale('glassCannon','hpCap'), bodyScale:scale('antBody','bodyScale')*scale('invisibleGiantBlade','bodyScale'),
-    movement,
+    movement, movementBase,
     damageTaken:((1-v('originGuard').damageCut)**n('originGuard'))*((1-v('armor').damageCut)**n('armor'))*(synergy.resolve>=9?0.85:synergy.resolve>=2?0.92:1), thornsPower:thorns?.power||0,
     lightningChance:has('lightning')?v('lightning').chance:0, corpseBomb:has('corpseBomb')?v('corpseBomb').power:0, orbs:has('orb')?(has('orbPrism')?v('orbPrism').count:v('orb').count):0, orbRegen:has('orbVolley')?v('orbVolley').regenMs:has('orbPrism')?v('orbPrism').regenMs:v('orb').regenMs,
     swordCrit, critChance:lotto||blessed||inverted?0:convertedCrit||steady?0:swordCrit*(1+luck), allCritChance:lotto?v('critLotto').chance*(1+luck):blessed?v('critBlessing').chance:inverted?1:allCritChance*(1+luck),
@@ -1472,7 +1478,7 @@ function modifiers(owned) {
     blinkCooldown:cut('blinkStrike')*cut('dashReflect')*cut('dashGuard')*cut('dashMark')*cut('dashRefund')*cut('momentum')*cut('xE02')*cut('pursuitDash')*cut('mirrorDash')*cut('dashFlame')*cut('dashCancel')*cut('windPath')*cut('twinEndBlink')*cut('xD01')*cut('blinkCharge')*cut('blinkReturn')*cut('dashCharge')*cut('curveDash')*cut('dashPathEcho'), ghostCooldown:cut('xD02')*cut('ghostPhaseSpin')*cut('ghostBreath')*cut('ghostWispBarrier')*cut('ghostChillPass')*cut('ghostReapCd')*cut('ghostCritAmbush')*cut('ghostPhaseDodge')*cut('ghostSoulSiphon')*cut('ghostPhantomClone')*cut('ghostSlipstream')*cut('ghostSpectralBlades')*cut('ghostHauntMark')*cut('ghostAfterimageNova')*cut('ghostAutoPhase'), igniteCooldown:cut('wildfire')*cut('igniteQuickSpark')*cut('igniteLongFlame')*cut('igniteAshGuard')*cut('igniteCinderRefund')*cut('igniteScorchCrit')*cut('igniteFlameWave')*cut('igniteStackingBurn')*cut('igniteCauterize')*cut('igniteFireTrail')*cut('ignitePyreExecute')*cut('burningWeakness'), exhaustCooldown:cut('exhaustFragile')*cut('exhaustSiphonSpeed')*cut('exhaustWideWave')*cut('exhaustDullShots')*cut('exhaustShatterCd')*cut('exhaustDrainTouch')*cut('exhaustCritPunish')*cut('exhaustWitherDot')*cut('exhaustWeightCrush')*cut('exhaustShieldSteal')*cut('exhaustChainCollapse')*cut('exhaustMiasmaAura')*cut('exhaustPowerTheft')*cut('exhaustAutoWard')*cut('exhaustResonanceBreak'), bloodFuelCooldown:cut('bloodFuelRush'), healCooldown:cut('healInstantBurst')*cut('healDurationExtend')*cut('healVitalEdge')*cut('healCrisisBoost')*cut('healCleansingPulse')*cut('healKillRefund')*cut('healRadiantNova')*cut('healCritBlessing')*cut('healOverhealFury')*cut('healSanctuaryTrail')*cut('healBulletPurge')*cut('healAutoTrigger')*cut('healRadiantBlades')*cut('healVitalGrowth')*cut('healBeamSmite'),
     vampireHeal:v('vampire').heal*n('vampire'), longThrow:1+v('longThrow').distance*n('longThrow')+(has('boomerangOrbit')?v('boomerangOrbit').range:0), throwSize:1+v('longThrow').size*n('longThrow'), boomerangCooldown:cut('longThrow')*cut('boomerangOrbit')*cut('boomerangMagnet')*cut('boomerangSplit')*cut('boomerangSwarm')*cut('boomerangDrag')*cut('boomerangPull')*cut('ricochetBoomerang')*cut('emptyHandWeight')*cut('returnStrike')*cut('homingBoomerang')*cut('boomerangHover')*cut('wildBoomerang')*cut('prismBoomerang')*cut('boomerangTether'),
     momentum:(1+v('momentum').distance*n('momentum'))*scale('flashSlash','distScale'), momentumDamage:1+v('momentum').damage*n('momentum'), dashCooldown:1, xpScale:scale('harvest','xp')*scale('scent','xp')*scale('endlessLevelUp','xp'), pveXpScale:scale('brobdingnag','xp')*scale('speedrunMode','xp')*scale('endlessLevelUp','xp'), statScale:scale('endlessLevelUp','statScale'), contactTaken:thorns?.contactTaken??1, contactGap:has('untouchable')?v('untouchable').gap:0,
-    damageScale:scale('originDamage','damage')*(1+silverCount*(has('creatorGift')?v('creatorGift').damagePerSilver:0)+anomalyDamage)*scale('glassCannon','damage')*scale('invertedControls','damage')*scale('glassCannonApex','damage')*scale('titanForm','damage')*scale('debt','damage')*scale('disarm','damage')*scale('screenSword','damage')*scale('bloodAltar','damage')*(1+collected*(has('collectorDream')?v('collectorDream').damagePer:0)),
+    damageScale:scale('originDamage','damage')*swordDamageBase*scale('glassCannon','damage')*scale('invertedControls','damage')*scale('glassCannonApex','damage')*scale('titanForm','damage')*scale('debt','damage')*scale('disarm','damage')*scale('screenSword','damage')*scale('bloodAltar','damage')*(1+collected*(has('collectorDream')?v('collectorDream').damagePer:0)),
     healScale:scale('debt','heal')*(synergy.immortal>=9?1.3:synergy.immortal>=2?1.15:1), magnet:has('scent'),
     twinScale:has('bladeDanceCycle')?v('bladeDanceCycle').damageScale:has('houndTwinBlade')?v('houndTwinBlade').damageScale:0,
     thrustCharges:1, extraBlades:has('giantSatellite')?Math.min(1,swordCount):swordCount,
@@ -1528,15 +1534,26 @@ function normalizeDifficulty(value) {
   if (value==='easy'||value==='super-hard'||value==='hell') return value;
   return value==='hard'||value===true?'hard':'normal';
 }
-function stats(level,owned,difficulty,pvp=false,metaArg) {
+function stats(level,owned,difficulty,pvp=false,metaArg,breakdown=false) {
   const profile=pvp?BASE_RULES:PVE_DIFFICULTIES[normalizeDifficulty(difficulty)];
   const mod=modifiers(owned);
   const meta=pvp?null:getMeta(owned,metaArg);
   const legacyBase=pvp||(meta&&meta.enabled===false);
-  const baseHp=legacyBase?100:PLAYER_BASE.hp+(meta&&meta.enabled?meta.flatHp||0:0);
-  const baseDamage=legacyBase?15:PLAYER_BASE.damage+(meta&&meta.enabled?meta.flatDamage||0:0);
+  const baseHp=legacyBase?100:PLAYER_BASE.hp;
+  const baseDamage=legacyBase?15:PLAYER_BASE.damage;
+  const flatHp=meta&&meta.enabled?meta.flatHp||0:0;
+  const flatDamage=meta&&meta.enabled?meta.flatDamage||0:0;
   const gainedLevels=Math.max(0,(level||1)-1);
-  return {hpmax:Math.max(1,Math.round((baseHp+PLAYER_BASE.hpPerLevel*gainedLevels*(pvp?1:mod.statScale))*mod.hpScale*profile.playerHp)), damage:(baseDamage+PLAYER_BASE.damagePerLevel*gainedLevels*(pvp?1:mod.statScale))*profile.attack};
+  const levelHp=PLAYER_BASE.hpPerLevel*gainedLevels*(pvp?1:mod.statScale);
+  const levelDamage=PLAYER_BASE.damagePerLevel*gainedLevels*(pvp?1:mod.statScale);
+  const hpmax=Math.max(1,Math.round((baseHp+flatHp+levelHp)*mod.hpScale*profile.playerHp));
+  const damage=(baseDamage+flatDamage+levelDamage)*profile.attack;
+  if (breakdown) return {
+    hpmax, damage,
+    hpParts:{base:baseHp, add:flatHp+levelHp, multiplier:mod.hpScale*profile.playerHp},
+    damageParts:{base:baseDamage, add:flatDamage+levelDamage, multiplier:profile.attack},
+  };
+  return {hpmax, damage};
 }
 function incomingDamageScale(p) {
   const mod=modifiers(p.augments);

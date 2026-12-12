@@ -21,29 +21,37 @@ function QuitControl({onQuit}) {
 }
 
 const PAUSE_TABS = [['skills', '스킬/주문'], ['augments', '증강'], ['stats', '능력치'], ['settings', '설정']];
-const signedPercent = v => `${v >= 0 ? '+' : ''}${Math.round(v * 100)}%`;
 const finite = (v, fallback) => Number.isFinite(v) ? v : fallback;
+const roundStat = value => Math.round(value * 100) / 100;
 
-// 일시정지 능력치 탭: 증강이 없을 때와 비교한 현재 능력치. 배율은 변화량만 보여 준다.
 export function pauseStatLines(owned, level, difficulty) {
   const mod = rules.modifiers(owned);
-  const now = rules.stats(level, owned, difficulty), base = rules.stats(level, [], difficulty);
-  const scaled = (icon, label, value, lowerBetter = false) => ({icon, label, value: signedPercent(finite(value, 1) - 1), change: finite(value, 1) - 1, lowerBetter});
-  const crit = Math.min(1, finite(mod.critChance, 0) + finite(mod.allCritChance, 0));
+  const now = rules.stats(level, owned, difficulty, false, undefined, true);
+  const unmodified = rules.stats(level, [], difficulty);
+  const scaled = (icon, label, value, beforeMultiplier = 1, lowerBetter = false) => ({
+    icon, label, base: 100, add: (beforeMultiplier - 1) * 100,
+    multiplier: finite(value / beforeMultiplier, 1),
+    unit: '%', addUnit: '%p', change: value - 1, lowerBetter,
+  });
+  const crit = finite(mod.critChance, 0) + finite(mod.allCritChance, 0);
+  const critDamage = finite(mod.critDamage, 2);
+  const extraBlades = mod.extraBlades || 0;
   return [
-    {icon: 'atk', label: '공격력', value: String(Math.round(now.damage * 10) / 10), base: String(Math.round(base.damage * 10) / 10), change: now.damage / base.damage - 1},
-    {icon: 'hp', label: '최대 체력', value: String(now.hpmax), base: String(base.hpmax), change: now.hpmax / base.hpmax - 1},
-    scaled('sword', '검 피해', mod.damageScale),
-    scaled('spin', '회전 속도', mod.spin),
-    scaled('len', '검 길이', mod.length),
+    {icon: 'atk', label: '공격력', ...now.damageParts, change: now.damage / unmodified.damage - 1},
+    {icon: 'hp', label: '최대 체력', ...now.hpParts, change: now.hpmax / unmodified.hpmax - 1},
+    scaled('sword', '검 피해', mod.damageScale, mod.swordDamageBase),
+    scaled('spin', '회전 속도', mod.spin, mod.spinBase),
+    scaled('len', '검 길이', mod.length, 1 + mod.lengthFlat),
     scaled('sword', '검 굵기', mod.width),
-    {icon: 'sword', label: '추가 검', value: `${mod.extraBlades || 0}자루`, change: mod.extraBlades || 0},
-    {icon: 'swordCrit', label: '검 치명타 확률', value: `${Math.round(crit * 100)}%`, change: crit},
-    {icon: 'critDmg', label: '치명타 피해', value: `${Math.round(finite(mod.critDamage, 2) * 100)}%`, base: '200%', change: finite(mod.critDamage, 2) / 2 - 1},
-    scaled('cd', '스킬 재사용 대기시간', mod.hasteCooldown, true),
-    scaled('cd', '주문 재사용 대기시간', mod.spellCooldown, true),
-    scaled('speed', '이동 속도', mod.movement),
-    scaled('def', '받는 피해', mod.damageTaken, true),
+    {icon: 'sword', label: '추가 검', base: 0, add: extraBlades, multiplier: 1, change: extraBlades},
+    {icon: 'swordCrit', label: '검 치명타 확률', base: 0, add: crit * 100 / mod.critChanceScale,
+      multiplier: mod.critChanceScale, unit: '%', addUnit: '%p', change: Math.min(1, crit)},
+    {icon: 'critDmg', label: '치명타 피해', base: 200, add: (critDamage / mod.critDamageScale - 2) * 100,
+      multiplier: mod.critDamageScale, unit: '%', addUnit: '%p', change: critDamage / 2 - 1},
+    scaled('cd', '스킬 재사용 대기시간', mod.hasteCooldown, 1, true),
+    scaled('cd', '주문 재사용 대기시간', mod.spellCooldown, 1, true),
+    scaled('speed', '이동 속도', mod.movement, mod.movementBase),
+    scaled('def', '받는 피해', mod.damageTaken, 1, true),
     scaled('hp', '회복량', mod.healScale),
     scaled('range', '경험치 획득', mod.xpScale),
   ];
@@ -56,9 +64,12 @@ function StatsTab({augments, level, difficulty}) {
     <ul className="pause-stat-list">{lines.map(line => {
       const changed = Math.abs(line.change) > 0.0005;
       const good = line.lowerBetter ? line.change < 0 : line.change > 0;
+      const add = roundStat(line.add);
       return <li key={line.label} className={changed ? (good ? 'pause-stat-up' : 'pause-stat-down') : 'pause-stat-same'}>
         <span className="pause-stat-label"><DescIcon id={line.icon}/>{line.label}</span>
-        <span className="pause-stat-value">{line.value}{line.base && changed && <small> (기본 {line.base})</small>}</span>
+        <span className="pause-stat-value">
+          ({roundStat(line.base)}{line.unit}({add < 0 ? '' : '+'}{add}{line.addUnit}))(x{roundStat(line.multiplier)})
+        </span>
       </li>;
     })}</ul>
   </div>;
