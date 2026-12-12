@@ -1,7 +1,7 @@
 {
   "name": "arcblade",
   "version": "0.10.24",
-  "gameRevision": 36,
+  "gameRevision": 40,
   "private": true,
   "dependencies": {
     "@emotion/react": "^11.7.0",

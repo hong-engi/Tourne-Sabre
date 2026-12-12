@@ -259,7 +259,7 @@ function castAs(player, code) {
       if (cast==='heal') addEffect('heal',{...current.pos,id:current.id},spellName);void before;
       if (cast==='barrier') addEffect('shield',current.pos,spellName);
       if (cast==='ignite') noteTutorialCast(current,cast);
-    }).catch(err=>console.warn('Spell:',err.message));
+    }).catch(err=>{if(current!==lobbyBot)console.warn('Spell:',err.message);});
   }
 }
 const TUTORIAL_CASTS=[null,'thrust','reverse','ignite','reverse','reverse'];
@@ -306,14 +306,16 @@ export async function finishTutorial(restart){
     setManualPause(false);
   }
 }
+const lobbyAutoCastAt = {};
 export function runAutoCast(now = performance.now(), targetPlayer = player, castFn = activateSkill, mapAuto = autoCast) {
   if (!targetPlayer) return [];
   const learningIgnite = targetPlayer.tutorialPhase === 'ignite' || targetPlayer.tutorialPhase === 'igniteSpread';
   const enemyInReach = !learningIgnite || map.enemyList.some(enemy => enemy.hp>0
     && Math.hypot(enemy.x-targetPlayer.pos.x,enemy.y-targetPlayer.pos.y)<140+enemy.r);
-  const castCodes = nextAutoCastCodes(targetPlayer, enemyInReach ? mapAuto : {...mapAuto, KeyD:false}, now, lastAutoCastAt);
+  const castAt = targetPlayer === lobbyBot ? lobbyAutoCastAt : lastAutoCastAt;
+  const castCodes = nextAutoCastCodes(targetPlayer, enemyInReach ? mapAuto : {...mapAuto, KeyD:false}, now, castAt);
   for (const code of castCodes) {
-    lastAutoCastAt[code] = now;
+    castAt[code] = now;
     castFn(code);
   }
   return castCodes;

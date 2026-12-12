@@ -118914,6 +118914,11 @@
       }
     ],
     "edits": [],
+    "palette_edit": {
+      "before": "#F43141",
+      "after": "#FFFFFF",
+      "pixels": 191
+    },
     "frame_size": [
       64,
       64
