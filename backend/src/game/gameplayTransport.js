@@ -133,6 +133,10 @@ function attachGameplay(io, { reconnectGraceMs = RECONNECT_GRACE_MS, allowDpsPra
           } else {
             const resume = payload.rejoin && !record.tutorial && !record.lobby && payload.resume;
             const resumed = resume && runResume.apply(record, resume, now);
+            if (payload.rejoin) {
+              const replaced = resumed ? record.replacedRunAugments : payload.replacedRunAugments;
+              record.replacedRunAugments = Array.isArray(replaced) ? replaced.filter(id => typeof id === 'string') : [];
+            }
             if (resumed) progression.ensureOfferSync(record._id);
             const startingAugments = rules.PVE_DIFFICULTIES[record.difficulty].startingAugments;
             if (!record.tutorial && !record.lobby) {
@@ -271,6 +275,12 @@ function attachGameplay(io, { reconnectGraceMs = RECONNECT_GRACE_MS, allowDpsPra
         result = {
           runWallet: { ...(p.runWallet || { shards: 0, seals: 0, essences: 0 }) },
           recap: { takenBySource: { ...(p.runTakenBySource || {}) }, deathSource: p.runDeathSource || null },
+          build: {
+            originBlessings: p.originBlessings || [],
+            skills: p.loadout || [],
+            spells: p.spells || [],
+            augments: (p.augments || []).concat(p.replacedRunAugments || []),
+          },
         };
       }
       const summary = playLog.end(id, payload && payload.reason === 'quit' ? 'quit' : 'kill');

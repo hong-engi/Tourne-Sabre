@@ -6,6 +6,8 @@
    - text is 12px or 24px Galmuri11, small labels 10px Galmuri9;
    - no gradients, blur, or rounded corners; buttons sink one unit when pressed. */
 
+:root { --panel-frame: #526575; }
+
 .game-shell { font-family: var(--font-pixel); }
 .game-shell textarea, .game-shell select { font-family: var(--font-pixel); }
 .game-shell { -webkit-font-smoothing: none; font-smooth: never; }
@@ -15,7 +17,7 @@
 .mode-badge, .mode-switch-btn, .control-mode-toggle,
 .skill-picker, .skill-card, .skill-card-icon, .skill-picker-close, .pause-memo-text, .pause-memo-augments,
 .touch-skill-btn, .touch-joystick-base, .touch-joystick-knob {
-  --frame: #56736a;
+  --frame: var(--panel-frame);
   border: 0 !important;
   border-radius: 0 !important;
   box-shadow:
@@ -85,7 +87,7 @@
 
 /* ---------- lobby ---------- */
 .lobby-layer { background: #050a0ea6; }
-.lobby-card { --frame: #5f8a72; --card-accent: #b7d993; --px: 3px; background: linear-gradient(var(--card-accent), var(--card-accent)) top / 100% 3px no-repeat, #101d23; filter: drop-shadow(6px 6px 0 #07101899); }
+.lobby-card { --frame: var(--panel-frame); --card-accent: #b7d993; --px: 3px; background: linear-gradient(var(--card-accent), var(--card-accent)) top / 100% 3px no-repeat, #101d23; filter: drop-shadow(6px 6px 0 #07101899); }
 h1 { font: 24px/1.3 var(--font-pixel); letter-spacing: 0; font-weight: 700; }
 .lobby-kicker, .eyebrow, .loadout-label, .lobby-rules { font: 10px/1.4 var(--font-pixel-sm); letter-spacing: 1px; }
 .lobby-kicker > span { width: 6px; height: 6px; }
@@ -93,7 +95,7 @@ h1 { font: 24px/1.3 var(--font-pixel); letter-spacing: 0; font-weight: 700; }
 .join-form button:hover:enabled { transform: none; --frame: #d0e8af; }
 .join-form button span { font-size: 12px; }
 .join-form .arena-entry-label { font: inherit; }
-.join-form .loadout-slot { --frame: #56736a; --px: 2px; }
+.join-form .loadout-slot { --frame: var(--panel-frame); --px: 2px; }
 .join-form .loadout-slot:hover:enabled { --frame: var(--slot-color); transform: translateY(-2px); }
 .join-form .loadout-slot kbd { --state-color: var(--slot-color); padding: 0 3px; }
 .join-form .loadout-slot .spell-auto-label { position: absolute; top: 5px; left: 5px; }
@@ -105,7 +107,7 @@ h1 { font: 24px/1.3 var(--font-pixel); letter-spacing: 0; font-weight: 700; }
 .join-error { font: 12px var(--font-pixel); }
 
 /* ---------- skill picker (lobby loadout) ---------- */
-.skill-picker { --frame: #5f8a72; background: linear-gradient(var(--accent), var(--accent)) top / 100% 3px no-repeat, #102029; filter: drop-shadow(6px 6px 0 #07101899); }
+.skill-picker { --frame: var(--panel-frame); background: linear-gradient(var(--accent), var(--accent)) top / 100% 3px no-repeat, #102029; filter: drop-shadow(6px 6px 0 #07101899); }
 .skill-picker h2 { font: 700 24px/1.2 var(--font-pixel); }
 .skill-picker h2 kbd { border: 0; background: var(--accent); color: #08141c; font: 700 12px var(--font-pixel); }
 .skill-picker header p, .skill-card-desc { font: 12px/1.6 var(--font-pixel); }
@@ -160,7 +162,7 @@ h1 em { font-style: normal; }
 .lobby-emblem + .join-form, .lobby-emblem + form { margin-top: 8px; }
 
 .join-form .tutorial-entry-button {
-  --frame: #56736a; --hi: #ffffff12; --lo: #071018;
+  --frame: var(--panel-frame); --hi: #ffffff12; --lo: #071018;
   justify-content: center; background: #172b33; color: #d0e8af;
   min-height: 44px; padding: 8px 12px; letter-spacing: 0;
 }
@@ -255,7 +257,7 @@ h1 em { font-style: normal; }
 
 /* ---------- Settings toggle ---------- */
 .setting-toggle {
-  --frame: #56736a; --px: 2px; --hi: #ffffff14; --lo: #00000055;
+  --frame: var(--panel-frame); --px: 2px; --hi: #ffffff14; --lo: #00000055;
   display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 12px; row-gap: 4px;
   align-items: center; justify-items: start; text-align: left;
   padding: 10px 12px; margin-top: 12px; background: #0c171c; color: #b7c8be;
@@ -265,7 +267,7 @@ h1 em { font-style: normal; }
 .setting-toggle .setting-desc { grid-column: 2; font: 10px/1.3 var(--font-pixel-sm); color: #839a8f; letter-spacing: 0; }
 .setting-toggle .setting-switch {
   grid-row: 1 / span 2; position: relative; width: 34px; height: 18px; background: #1f2f36;
-  box-shadow: 0 -2px 0 #56736a, 0 2px 0 #56736a, -2px 0 0 #56736a, 2px 0 0 #56736a;
+  box-shadow: 0 -2px 0 var(--panel-frame), 0 2px 0 var(--panel-frame), -2px 0 0 var(--panel-frame), 2px 0 0 var(--panel-frame);
 }
 .setting-toggle .setting-switch span { position: absolute; top: 3px; left: 3px; width: 12px; height: 12px; background: #839a8f; }
 .setting-toggle.setting-on { --frame: #f0c66e; --hi: #f0c66e33; background: #2a2414; }
@@ -289,14 +291,14 @@ h1 em { font-style: normal; }
 
 /* ---------- lobby scoreboard ---------- */
 .scoreboard, .scoreboard-tab {
-  --frame: #56736a;
+  --frame: var(--panel-frame);
   border: 0 !important; border-radius: 0 !important;
   box-shadow:
     0 calc(-1 * var(--px)) 0 var(--frame), 0 var(--px) 0 var(--frame),
     calc(-1 * var(--px)) 0 0 var(--frame), var(--px) 0 0 var(--frame),
     inset var(--px) var(--px) 0 var(--hi), inset calc(-1 * var(--px)) calc(-1 * var(--px)) 0 var(--lo) !important;
 }
-.scoreboard { --frame: #5f8a72; --px: 3px; background: linear-gradient(#eacb79, #eacb79) top / 100% 3px no-repeat, #101d23; filter: drop-shadow(6px 6px 0 #07101899); }
+.scoreboard { --frame: var(--panel-frame); --px: 3px; background: linear-gradient(#eacb79, #eacb79) top / 100% 3px no-repeat, #101d23; filter: drop-shadow(6px 6px 0 #07101899); }
 .scoreboard-head h2 { font: 700 12px/1.3 var(--font-pixel); }
 .scoreboard-tab { --px: 2px; font: 10px/1.2 var(--font-pixel-sm); }
 .scoreboard-tab:active { transform: translateY(var(--px)); }
@@ -306,7 +308,7 @@ h1 em { font-style: normal; }
 
 /* ---------- minimap (top-right, above the mode badges) ---------- */
 .minimap {
-  --px: 2px; --frame: #56736a;
+  --px: 2px; --frame: var(--panel-frame);
   pointer-events: none; line-height: 0; padding: 2px; background: #0b1620;
   box-shadow:
     0 calc(-1 * var(--px)) 0 var(--frame), 0 var(--px) 0 var(--frame),
@@ -379,11 +381,12 @@ h1 em { font-style: normal; }
 .settings-option-on { --frame: #82d9ba; --hi: #82d9ba33; background: #142c33; color: #a8f0d4; }
 
 /* ---------- lobby difficulty selector ---------- */
-.lobby-difficulty { display: flex; flex-direction: column; align-items: center; gap: 10px; margin: 0 0 6px; }
-/* 다섯 난이도가 입장 버튼 너비 안에서 한 줄로 고르게 나뉜다. */
-.lobby-difficulty { align-self: stretch; }
-.lobby-difficulty .settings-segment { flex-wrap: nowrap; justify-content: center; gap: 6px; padding-top: 8px; width: 100%; }
-.lobby-difficulty .settings-option { position: relative; flex: 1; min-width: 0; justify-content: center; padding: 6px 4px 8px; }
+.lobby-difficulty { position: relative; align-self: stretch; margin: 0 0 6px; }
+.lobby-difficulty .settings-segment { flex-wrap: nowrap; justify-content: center; padding-top: 8px; width: 100%; }
+.lobby-difficulty .settings-option {
+  position: relative; flex: 1; min-width: 0; justify-content: center; padding: 6px 4px 8px;
+  user-select: none; -webkit-touch-callout: none;
+}
 /* 픽셀 테두리 색(--frame)을 색으로 등록해 두어야 테두리가 서서히 바뀔 수 있다. 값은 모두 색이다. */
 @property --frame { syntax: '<color>'; inherits: true; initial-value: transparent; }
 /* 난이도 버튼을 고르면 바탕·글자·테두리가 서서히 켜지고 꺼진다. */
@@ -460,30 +463,31 @@ h1 em { font-style: normal; }
   --frame: var(--difficulty-frame, #8fc8f4); --px: 2px; --difficulty-note-shift: 0px;
   position: absolute; z-index: 30; bottom: calc(100% + 12px); left: 50%;
   transform: translateX(calc(-50% + var(--difficulty-note-shift)));
-  display: inline-flex; align-items: center; gap: 8px;
   width: max-content; max-width: min(272px, 78vw); padding: 8px 10px; background: var(--difficulty-bg, #09151d);
   font: 12px/1.4 var(--font-pixel); text-align: center; word-break: keep-all; overflow-wrap: break-word; text-wrap: balance;
   box-shadow: 0 -2px 0 var(--frame), 0 2px 0 var(--frame), -2px 0 0 var(--frame), 2px 0 0 var(--frame);
-  filter: drop-shadow(3px 3px 0 #000a); pointer-events: auto;
+  filter: drop-shadow(3px 3px 0 #000a); pointer-events: none;
 }
 .lobby-difficulty-note::before {
   content: ''; position: absolute; top: 100%; width: 0; height: 0; transform: translateX(-50%);
   left: clamp(10px, calc(50% - var(--difficulty-note-shift)), calc(100% - 10px));
   border: 6px solid transparent; border-bottom: 0; border-top-color: var(--frame); margin-top: 2px;
 }
-.lobby-difficulty-note::after {
-  content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 14px;
-}
-.lobby-difficulty-note-text { flex: 1 1 auto; min-width: 0; }
 .difficulty-info-button {
-  flex: 0 0 auto; width: 18px; height: 18px; padding: 0; border-radius: 50%;
-  border: 1.5px solid var(--frame); background: #0a141b; color: var(--difficulty-ink, #d0e8af);
-  font: 700 11px/1 var(--font-pixel); display: inline-flex; align-items: center; justify-content: center;
-  cursor: pointer;
+  position: absolute; inset-inline-start: calc(100% + 9px); inset-block: 8px 0;
+  display: grid; place-items: center; width: 15px; padding: 0; border: 0;
+  background: transparent; color: #101d23; cursor: pointer;
 }
-.difficulty-info-button:hover,
+.difficulty-info-button::before {
+  content: ''; grid-area: 1 / 1; width: 100%; aspect-ratio: 1; background: #fff;
+  clip-path: polygon(2px 0, 13px 0, 13px 2px, 100% 2px, 100% 13px, 13px 13px, 13px 100%,
+    2px 100%, 2px 13px, 0 13px, 0 2px, 2px 2px);
+}
+.difficulty-info-button svg { grid-area: 1 / 1; position: relative; }
+.difficulty-info-button:hover::before { background: #e1e9ee; }
+.difficulty-info-button:active::before { background: #cbd7df; }
 .difficulty-info-button:focus-visible {
-  background: var(--frame); color: #09151d; outline: none;
+  outline: 2px solid #fff; outline-offset: 1px;
 }
 .difficulty-info-backdrop {
   position: fixed; inset: 0; z-index: 200; background: #050a0ecc;
@@ -492,7 +496,7 @@ h1 em { font-style: normal; }
 .difficulty-info-modal {
   width: min(680px, 100%); max-height: calc(100vh - 32px);
   display: flex; flex-direction: column;
-  border: 2px solid #5f8a72; border-top-color: #b7d993; box-shadow: 6px 6px 0 #07101899;
+  border: 2px solid var(--panel-frame); border-top-color: #91a9be; box-shadow: 6px 6px 0 #07101899;
   background: #101d23; color: #e2eee0; font: 12px/1.5 var(--font-pixel);
 }
 .difficulty-info-header {
@@ -918,7 +922,7 @@ h1 em { font-style: normal; }
 .lobby-credits button:hover, .version-history-header button:hover { color: #f3ffd9; }
 .version-history {
   width: min(520px, calc(100% - 32px)); max-height: calc(100% - 32px); padding: 0;
-  border: 2px solid #5f8a72; border-top-color: #b7d993; box-shadow: 6px 6px 0 #07101899;
+  border: 2px solid var(--panel-frame); border-top-color: #91a9be; box-shadow: 6px 6px 0 #07101899;
   background: #101d23; color: #e2eee0; font: 12px/1.75 var(--font-pixel);
   overflow: hidden;
   user-select: text; -webkit-user-select: text;
@@ -1003,6 +1007,8 @@ h1 em { font-style: normal; }
 @media (max-width: 540px) {
   .lobby-layer { padding: 12px; }
   .lobby-card { padding: 14px 18px 18px; }
+  /* 카드 안쪽 여백이 좁아도 난이도 버튼 너비와 정보 버튼 사이 간격을 유지한다. */
+  .lobby-difficulty { inset-inline-start: -6px; }
   .lobby-emblem { height: 44px; margin: 0 auto 14px; }
   .lobby-emblem img { width: 16px; height: 44px; }
   .lobby-settings-back { top: 10px; right: 10px; }

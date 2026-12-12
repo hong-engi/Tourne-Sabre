@@ -259,7 +259,21 @@ function spriteBucket(size) {
   const step = 2 ** (Math.floor(Math.log2(n)) - 4);
   return Math.ceil(n / step) * step;
 }
-function getPreparedSprite(ctx, key, width, height, filter, frame=0, frames=1, slices, bucket=false) {
+function applySplitPalette(ctx, width, height, palette) {
+  const image = ctx.getImageData(0, 0, width, height);
+  const pixels = image.data;
+  const midpoint = Math.round(height / 2) * width * 4;
+  for (let i = 0; i < pixels.length; i += 4) {
+    if (!pixels[i + 3]) continue;
+    const color = palette[i < midpoint ? 0 : 1];
+    const light = (pixels[i] * .2126 + pixels[i + 1] * .7152 + pixels[i + 2] * .0722) / 255;
+    pixels[i] = color[0] * light;
+    pixels[i + 1] = color[1] * light;
+    pixels[i + 2] = color[2] * light;
+  }
+  ctx.putImageData(image, 0, 0);
+}
+function getPreparedSprite(ctx, key, width, height, filter, frame=0, frames=1, slices, bucket=false, splitPalette) {
   const img = sprites[key];
   if (!img || img.complete === false || !(img.naturalWidth || img.width)) return null;
   const sourceW = (img.naturalWidth || img.width) / frames;
@@ -272,23 +286,24 @@ function getPreparedSprite(ctx, key, width, height, filter, frame=0, frames=1, s
   const exact = slices || !bucket;
   const w = exact ? Math.max(1, Math.round(width * dpr)) : spriteBucket(width * dpr);
   const h = exact ? Math.max(1, Math.round(height * dpr)) : spriteBucket(height * dpr);
-  const cacheKey = `${key}:${frame}:${w}:${h}:${filter}${slices?':sliced':''}`;
+  const cacheKey = `${key}:${frame}:${w}:${h}:${filter}${slices?':sliced':''}${splitPalette ? `:palette:${splitPalette}` : ''}`;
   let prepared = cachedSprite(cacheKey);
   if (!prepared) {
     prepared = document.createElement('canvas');
     prepared.width = w; prepared.height = h;
-    const buffer = prepared.getContext('2d');
+    const buffer = prepared.getContext('2d', splitPalette ? {willReadFrequently: true} : undefined);
     if (!buffer) return null;
     buffer.imageSmoothingEnabled = false;
     if (filter) buffer.filter = filter;
     if (slices) drawSabrePixels(buffer,img,frame*sourceW,sourceW,w,h,slices);
     else if (frames > 1) buffer.drawImage(img, frame * sourceW, 0, sourceW, sourceH, 0, 0, w, h);
     else buffer.drawImage(img, 0, 0, w, h);
+    if (splitPalette) applySplitPalette(buffer, w, h, splitPalette);
     cacheSprite(cacheKey, prepared);
   }
   return prepared;
 }
-function sprite(ctx, key, x, y, width, height, frame=0, frames=1, slices) {
+function sprite(ctx, key, x, y, width, height, frame=0, frames=1, slices, splitPalette) {
   const img = sprites[key];
   if (!img || img.complete === false || !(img.naturalWidth || img.width)) return;
   // A NaN/Infinity size would bake a 0x0 canvas that drawImage rejects.
@@ -305,7 +320,7 @@ function sprite(ctx, key, x, y, width, height, frame=0, frames=1, slices) {
   // A CSS filter on the live canvas is re-run on every draw (the mirror clone's
   // trail drew dozens of filtered blades a frame), so bake it into the cache.
   const filter = typeof ctx.filter === 'string' && ctx.filter !== 'none' ? ctx.filter : '';
-  const prepared = getPreparedSprite(ctx, key, width, height, filter, frame, frames, slices, true);
+  const prepared = getPreparedSprite(ctx, key, width, height, filter, frame, frames, slices, true, splitPalette);
   if (!prepared) return;
   if (filter) {
     ctx.save();

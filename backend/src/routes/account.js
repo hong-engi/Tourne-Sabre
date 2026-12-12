@@ -2,6 +2,7 @@ const express = require('express');
 const mongoose = require('mongoose');
 const { createHash, randomBytes } = require('node:crypto');
 const { PVE_DIFFICULTIES } = require('../../../frontend/src/gameRules');
+const { CURRENCY_GAIN_MULTIPLIER, scaleCurrencyReward } = require('../../../frontend/src/almighty');
 const {
   FIRST_KILL_BOSSES,
   META_NODES,
@@ -544,6 +545,7 @@ function accountRoutes({ clientId = process.env.GOOGLE_CLIENT_ID, origin = proce
       if (session.accountId !== req.body?.accountId) return res.status(409).end();
       const id = req.body?.achievementId;
       if (!all && (typeof id !== 'string' || !Object.hasOwn(ACHIEVEMENT_MAP, id))) return res.status(400).end();
+      const multiplier = req.body?.currencyGainBoost === true ? CURRENCY_GAIN_MULTIPLIER : 1;
 
       const existing = await Account.findById(session.accountId).lean();
       const result = await updateAccountAchievements(existing, account => {
@@ -552,7 +554,7 @@ function accountRoutes({ clientId = process.env.GOOGLE_CLIENT_ID, origin = proce
         const applied = all ? applyClaimAllAchievements(ach, meta) : applyClaimAchievement(id, ach, meta);
         if (!applied) return { invalid: true };
         const claimedIds = all ? applied.claimedIds : [id];
-        const { reward } = applied;
+        const reward = scaleCurrencyReward(applied.reward, multiplier);
         if (!claimedIds.length) return { claimedIds, reward };
 
         const inc = {};

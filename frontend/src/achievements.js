@@ -537,7 +537,7 @@ const ACHIEVEMENTS = [
       "shards": 120,
       "seals": 4,
       "essences": 3,
-      "coins": 1,
+      "coins": 5,
       "titleId": "title_boss_slayer",
       "skinId": "skin_crimson_sovereign"
     },
@@ -591,7 +591,7 @@ const ACHIEVEMENTS = [
       "shards": 20,
       "seals": 0,
       "essences": 0,
-      "coins": 1,
+      "coins": 5,
       "titleId": null,
       "skinId": null
     },
@@ -672,7 +672,7 @@ const ACHIEVEMENTS = [
       "shards": 30,
       "seals": 1,
       "essences": 0,
-      "coins": 1,
+      "coins": 5,
       "titleId": null,
       "skinId": null
     },
@@ -780,7 +780,7 @@ const ACHIEVEMENTS = [
       "shards": 40,
       "seals": 1,
       "essences": 1,
-      "coins": 1,
+      "coins": 5,
       "titleId": "title_blade_dancer",
       "skinId": null
     },
@@ -809,7 +809,7 @@ const ACHIEVEMENTS = [
       "shards": 65,
       "seals": 1,
       "essences": 1,
-      "coins": 1,
+      "coins": 5,
       "titleId": null,
       "skinId": null
     },
@@ -836,7 +836,7 @@ const ACHIEVEMENTS = [
       "shards": 120,
       "seals": 2,
       "essences": 3,
-      "coins": 1,
+      "coins": 5,
       "titleId": "title_endless_blade",
       "skinId": "skin_astral_eclipse"
     },
@@ -1111,7 +1111,7 @@ const ACHIEVEMENTS = [
       "shards": 120,
       "seals": 2,
       "essences": 2,
-      "coins": 1,
+      "coins": 5,
       "titleId": "title_grand_theorist",
       "skinId": null
     },
@@ -1175,7 +1175,7 @@ const ACHIEVEMENTS = [
       "shards": 35,
       "seals": 1,
       "essences": 0,
-      "coins": 1,
+      "coins": 5,
       "titleId": null,
       "skinId": null
     },
@@ -1355,7 +1355,7 @@ const ACHIEVEMENTS = [
       "shards": 70,
       "seals": 1,
       "essences": 1,
-      "coins": 1,
+      "coins": 5,
       "titleId": "title_hellwalker",
       "skinId": "skin_hellfire_obsidian"
     },
@@ -1392,7 +1392,7 @@ const ACHIEVEMENTS = [
       "shards": 120,
       "seals": 1,
       "essences": 2,
-      "coins": 2,
+      "coins": 10,
       "titleId": "title_oathbound",
       "skinId": "skin_gilded_aegis"
     },
@@ -1419,7 +1419,7 @@ const ACHIEVEMENTS = [
       "shards": 20,
       "seals": 0,
       "essences": 0,
-      "coins": 1,
+      "coins": 5,
       "titleId": null,
       "skinId": null
     },
@@ -1525,7 +1525,7 @@ const ACHIEVEMENTS = [
       "shards": 30,
       "seals": 0,
       "essences": 0,
-      "coins": 1,
+      "coins": 5,
       "titleId": null,
       "skinId": null
     },
@@ -1616,7 +1616,7 @@ const ACHIEVEMENTS = [
       "shards": 90,
       "seals": 1,
       "essences": 2,
-      "coins": 1,
+      "coins": 5,
       "titleId": null,
       "skinId": null
     },
@@ -1819,7 +1819,7 @@ const ACHIEVEMENTS = [
       "shards": 90,
       "seals": 1,
       "essences": 1,
-      "coins": 1,
+      "coins": 5,
       "titleId": null,
       "skinId": null
     },

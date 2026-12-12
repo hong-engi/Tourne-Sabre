@@ -62416,10 +62416,10 @@
     ]
   },
   "1121-blood-fuel-icon": {
-    "sha256": "ff34bba652abb5b57af6cbc1fb4dc8e16945c5ae247badc9b454cb21775316dd",
+    "sha256": "f2fe6986925ad4227e8b32e6b9ad06945ffef7de9c47b3ddba039cda56c507ab",
     "source_size": [
-      2048,
-      2048
+      1254,
+      1254
     ],
     "source_grid": [
       1,
@@ -62429,18 +62429,21 @@
       [
         0,
         0,
-        2048,
-        2048
+        1254,
+        1254
       ]
     ],
     "source_cell_bounds": [
       [
-        512,
-        192,
-        1536,
-        1600
+        204,
+        76,
+        1050,
+        1210
       ]
-    ]
+    ],
+    "original_name": "exec-584be070-d3fe-43c8-8777-a329852def74.png",
+    "received": "2026-12-13",
+    "generation_prompt": "prompts/1121-blood-fuel-icon-imagegen.txt"
   },
   "1217-stigma-unlock-diff-superhard-gold": {
     "sha256": "9f538f553d62a80915e46af6c27cf2d47e74b6b916a15c30fd23813f7c8a07e6",

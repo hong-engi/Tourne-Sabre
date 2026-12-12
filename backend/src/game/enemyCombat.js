@@ -1534,7 +1534,13 @@ function install(EnemyArena, ctx) {
           e.pushVy=(e.pushVy||0)+dy/distance*push;
           if(e.phase==='hunt'&&e.tier!=='boss')e.basicSwordRecoilUntil=now+BASIC_SWORD_RECOIL_MS;
         }
-        if (main && skill.giant && e.hp>0 && invMass>0 && !(mod.own.tipWeight&&inner)) {const {knockback,staggerMs}=skillDefs.giant;e.pushVx=(e.pushVx||0)+dx/distance*knockback*invMass;e.pushVy=(e.pushVy||0)+dy/distance*knockback*invMass;e.staggerUntil=Math.max(e.staggerUntil||0,now+staggerMs);}
+        if (main && skill.giant && e.hp>0 && invMass>0 && !(mod.own.tipWeight&&inner)) {
+          const {knockback,staggerMs}=skillDefs.giant;
+          const push=knockback*invMass*(mod.own.fixedGiantBlade?V.fixedGiantBlade.knockbackScale:1);
+          e.pushVx=(e.pushVx||0)+dx/distance*push;
+          e.pushVy=(e.pushVy||0)+dy/distance*push;
+          e.staggerUntil=Math.max(e.staggerUntil||0,now+staggerMs);
+        }
         // Dash slash launches what it hits (scaled by mass).
         if (caster && skill.dash && e.hp>0 && invMass>0) {e.pushVx=(e.pushVx||0)+dx/distance*spellDefs.blink.knockback*invMass;e.pushVy=(e.pushVy||0)+dy/distance*spellDefs.blink.knockback*invMass;e.staggerUntil=now+spellDefs.blink.staggerMs;}
         if (landed&&e.hp>0) {

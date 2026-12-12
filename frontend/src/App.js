@@ -51,11 +51,6 @@ import RunResults from './RunResults';
 const {offerCount,xpForLevel}=require('./gameRules');
 const {compileMeta,isDifficultyUnlocked}=require('./metaTree');
 const {getWallet, getMetaState, subscribeMeta} = require('./metaStore');
-// 판 끝 요약과 결과 창(docs/RUN_RESULTS.md). App 본문의 분기를 줄이려고(rules-of-hooks 경로 수 오탐) 따로 둔다.
-function RunResultSummary({run, shown, emblemSword}) {
-  if (!shown || !run) return null;
-  return <RunResults run={run} emblemSword={emblemSword}/>;
-}
 const LOW_SPEC_KEY = 'arcblade-low-spec-mode';
 const TITLE_LOGOS = [
   ['easy', arcbladeTitleLogoEasy],
@@ -64,6 +59,37 @@ const TITLE_LOGOS = [
   ['super-hard', arcbladeTitleLogoSuperHard],
   ['hell', arcbladeTitleLogoHell],
 ];
+
+// App 본문의 분기를 줄여 rules-of-hooks의 경로 수 오탐을 피한다.
+function LobbyStart({settingsOpen, difficulty, unlockedDifficulties, onChangeDifficulty, run, emblemSword, transportError}) {
+  if (settingsOpen) return null;
+  return <>
+    <h1 id="lobby-title" className="lobby-wordmark" aria-label="ArcBlade">
+      <span className="lobby-wordmark-stack">
+        {TITLE_LOGOS.map(([key, src]) => (
+          <img key={key} className={`lobby-wordmark-logo pixel-sprite${difficulty === key ? ' is-active' : ''}`}
+            src={src} width="239" height="139" alt={key === 'normal' ? 'ArcBlade' : ''} aria-hidden={key === 'normal' ? undefined : true}/>
+        ))}
+      </span>
+    </h1>
+    {run && <RunResults run={run} emblemSword={emblemSword}/>}
+    {transportError && <p role="alert">로컬 게임을 시작할 수 없습니다: {transportError}</p>}
+    {localUnlockMode && <p className="mode-badge">로컬 전체 해금 · 기록 미반영</p>}
+    <DifficultySelector difficulty={difficulty} unlockedDifficulties={unlockedDifficulties} onChange={onChangeDifficulty}/>
+  </>;
+}
+
+function LobbyLoading({error, onRetry}) {
+  return <div className="lobby-ui">
+    <div className="lobby-layer"><section className="lobby-card" aria-label="ArcBlade">
+      {error ? <>
+        <p role="alert">{error}</p>
+        <button type="button" className="mode-switch-btn" onClick={onRetry}>다시 시도</button>
+      </> : <p role="status">게임 정보를 불러오는 중…</p>}
+    </section></div>
+  </div>;
+}
+
 const CURRENCY_DISPLAY_MS = 1500;
 const COMBAT_CURRENCIES = [
   {key: 'coins', label: '코인', Icon: CoinIcon},
@@ -244,7 +270,7 @@ export default function App({dpsPractice = false}) {
   const myref = useRef({});
   const [guestNickname, setGuestNickname] = useState(() => dpsPractice ? '' : loadNickname());
   const account = useAccount(!dpsPractice && !localUnlockMode, guestNickname);
-  const {tutorialCompleted, rememberTutorial} = account;
+  const {coinsReady: lobbyReady, tutorialCompleted, rememberTutorial} = account;
   const openAccountMenu = useRef(null);
   const nickname = account.nickname ?? guestNickname;
   const changeNickname = value => {
@@ -353,6 +379,7 @@ export default function App({dpsPractice = false}) {
   }, [activeLobbyModal, closeLobbyModal, openLobbyModal]);
 
   useEffect(() => {
+    if (!lobbyReady) return;
     const pending = consumePendingMetaTree();
     if (pending) openLobbyModal(pending);
     const onOpenMeta = e => {
@@ -366,7 +393,7 @@ export default function App({dpsPractice = false}) {
       window.removeEventListener('open-meta-tree', onOpenMeta);
       window.removeEventListener('arcblade-open-achievements', onOpenAch);
     };
-  }, [openLobbyModal]);
+  }, [lobbyReady, openLobbyModal]);
 
   useLayoutEffect(() => {
     if (!renderedLobbyModal || closingLobbyModal) return undefined;
@@ -680,7 +707,7 @@ export default function App({dpsPractice = false}) {
 
   // 적어 둔 판이 있으면 로비 대신 그 판을 일시정지 화면으로 다시 연다.
   useEffect(() => {
-    if (!connected || active || dpsPractice || resumeTried.current) return;
+    if (!lobbyReady || !connected || active || dpsPractice || resumeTried.current) return;
     resumeTried.current = true;
     if (!pendingRunResume()) return;
     resumeRun().then(id => {
@@ -688,7 +715,7 @@ export default function App({dpsPractice = false}) {
       joinRunRef.current(id, false);
       setPauseMenuOpen(true);
     }).catch(() => {});
-  }, [connected, active, dpsPractice]);
+  }, [lobbyReady, connected, active, dpsPractice]);
 
   useEffect(() => {
     if (!FEEDBACK_ENABLED || memo) return;
@@ -703,7 +730,6 @@ export default function App({dpsPractice = false}) {
 
   const recommendations = [];
   if (lastRun?.slowFrames && !lowSpec && !dismissed.includes('lowSpec')) recommendations.push('lowSpec');
-  const recommendationKey = recommendations.join('|');
 
   const changeLobbyView = useCallback((open, animate = true) => {
     previousLobbyHeight.current = animate ? lobbyCard.current?.getBoundingClientRect().height : null;
@@ -727,10 +753,6 @@ export default function App({dpsPractice = false}) {
   }, [settingsOpen]);
 
   useEffect(() => {
-    if (recommendationKey) changeLobbyView(true);
-  }, [recommendationKey, changeLobbyView]);
-
-  useEffect(() => {
     if (!settingsOpen) return undefined;
     const onKey = event => {
       if (event.defaultPrevented || event.key !== 'Escape') return;
@@ -742,7 +764,7 @@ export default function App({dpsPractice = false}) {
   }, [settingsOpen, changeLobbyView]);
 
   useEffect(() => {
-    if (active || dpsPractice || entering || settingsOpen || activeLobbyModal || exchangeOpen || reviewOpen || memo) return;
+    if (!lobbyReady || active || dpsPractice || entering || settingsOpen || activeLobbyModal || exchangeOpen || reviewOpen || memo) return;
     const onKeyDown = event => {
       if (event.defaultPrevented || event.repeat || event.isComposing) return;
       if (event.key !== 'Escape' && event.code !== 'Escape') return;
@@ -753,7 +775,7 @@ export default function App({dpsPractice = false}) {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [active, dpsPractice, entering, settingsOpen, activeLobbyModal, exchangeOpen, reviewOpen, memo, watchingLobbyBattle]);
+  }, [lobbyReady, active, dpsPractice, entering, settingsOpen, activeLobbyModal, exchangeOpen, reviewOpen, memo, watchingLobbyBattle]);
 
   useBlankTapEscape({active});
 
@@ -801,11 +823,6 @@ export default function App({dpsPractice = false}) {
   const emblemSword = meta.equippedSkin === SWORDSAINT_SKIN
     ? swordsaintSwordSprite
     : swordSkinArt[meta.equippedSkin]?.url || sabreSprite;
-  const emblem = <span ref={lobbyEmblem} className="lobby-emblem" aria-hidden="true">
-    <img className="pixel-sprite" src={emblemSword} alt=""/>
-    <img className="pixel-sprite" src={emblemSword} alt=""/>
-  </span>;
-
   const tutorialInPicker = tutorialStep === 'pick';
   const tutorial = tutorialStep && !menuBlocked && !grantShown && !hud?.intro
     ? <ControlsTutorial step={tutorialStep} picks={hud.augments?.length || 0} cast={hud.tutorialCast} carouselCasts={hud.tutorialCarouselCasts} emberPending={hud.tutorialEmberPending} result={hud.tutorialResult}
@@ -822,35 +839,16 @@ export default function App({dpsPractice = false}) {
   return <main className={`game-shell${touchMode ? ' touch-ui' : ''}${highlightExperience ? ' tutorial-experience-active' : ''}`}>
     <Canvas myref={myref} onStatus={onStatus} lowSpec={lowSpec}/>
     {!active && dpsPractice && <DpsLobby result={lastRun} connected={connected} transportError={transportError} onJoin={joinDps}/>}
-    {!active && !dpsPractice && <>
+    {!active && !dpsPractice && (lobbyReady ? <>
     <div className="lobby-ui" inert={watchingLobbyBattle ? '' : undefined}>
-    <div className={`lobby-layer${showResults ? ' lobby-layer-results' : ''}`}><div className={`lobby-columns${scoreboardOpen ? ' lobby-columns-open' : ''}`} data-lobby-difficulty={difficulty}><section ref={lobbyCard} className={`lobby-card${settingsOpen ? ' lobby-card-settings' : ''}${activeLobbyModal || exchangeOpen ? ' lobby-card-morphed' : closingLobbyModal || exchangeClosing ? ' lobby-card-returning' : ''}`} aria-label={settingsOpen ? '설정' : showResults ? 'Reign Ended' : 'ArcBlade'}>
-      {(account.coinsReady || localUnlockMode) && <div className="lobby-currencies" role="group" aria-label="보유 재화">
+    <div className="lobby-layer"><div className={`lobby-columns${scoreboardOpen ? ' lobby-columns-open' : ''}`} data-lobby-difficulty={difficulty}><section ref={lobbyCard} className={`lobby-card${settingsOpen ? ' lobby-card-settings' : ''}${activeLobbyModal || exchangeOpen ? ' lobby-card-morphed' : closingLobbyModal || exchangeClosing ? ' lobby-card-returning' : ''}`} aria-label={settingsOpen ? '설정' : 'ArcBlade'}>
+      <div className="lobby-currencies" role="group" aria-label="보유 재화">
         <CoinCounter/>
         <ShardCounter/>
         <MetaExchangeButton onSelect={openExchange}/>
-      </div>}
-      {!settingsOpen && <>
-        {showResults ? <>{emblem}<h1 id="lobby-title">Reign Ended</h1></> : (
-          <h1 id="lobby-title" className="lobby-wordmark" aria-label="ArcBlade">
-            <span className="lobby-wordmark-stack">
-              {TITLE_LOGOS.map(([key, src]) => (
-                <img key={key} className={`lobby-wordmark-logo pixel-sprite${difficulty === key ? ' is-active' : ''}`}
-                  src={src} width="239" height="139" alt={key === 'normal' ? 'ArcBlade' : ''} aria-hidden={key === 'normal' ? undefined : true}/>
-              ))}
-            </span>
-          </h1>
-        )}
-        <RunResultSummary run={lastRun} shown={showResults} emblemSword={emblemSword}/>
-        {guestScoreDifficulty && account.canSignIn && <div className="run-score-save">
-          <span>다른 기기에서도 최고 점수를 확인하세요.</span>
-          <button type="button" className="mode-switch-btn" aria-haspopup="dialog"
-            onClick={() => openAccountMenu.current?.()}>Google로 기록 저장</button>
-        </div>}
-        {!connected && transportError && <p role="alert">로컬 게임을 시작할 수 없습니다: {transportError}</p>}
-        {localUnlockMode && <p className="mode-badge">로컬 전체 해금 · 기록 미반영</p>}
-        <DifficultySelector difficulty={difficulty} unlockedDifficulties={meta.unlockedDifficulties} onChange={setDifficulty}/>
-      </>}
+      </div>
+      <LobbyStart settingsOpen={settingsOpen} difficulty={difficulty} unlockedDifficulties={meta.unlockedDifficulties}
+        onChangeDifficulty={setDifficulty} run={showResults && lastRun} emblemSword={emblemSword} transportError={!connected && transportError}/>
       <Textbox nickname={nickname} disabled={!connected} difficulty={difficulty} emblemRef={lobbyEmblem} emblemSword={emblemSword} firstTutorial={!tutorialCompleted && !localUnlockMode} onJoin={joinRun} onEnteringChange={setEntering}
         renderSettings={settingsOpen ? tutorialAction => <SettingsMenu key={account.id} onBack={() => changeLobbyView(false)}
           recommendations={recommendations} onDismissRecommendation={dismissRecommendation}
@@ -889,7 +887,7 @@ export default function App({dpsPractice = false}) {
       disabled={!watchingLobbyBattle} aria-label="메인 화면으로 돌아가기" onClick={() => setWatchingLobbyBattle(false)}>
       <PixelCloseIcon size={20}/>
     </button>
-    </>}
+    </> : <LobbyLoading error={account.error} onRetry={account.retry}/>)}
     <CoinShower/>
     {active && dpsReady && !grantShown && <DpsReady run={hud.dps} augments={hud.augments} onStart={startDpsRun} onCancel={quitGame}/>}
 

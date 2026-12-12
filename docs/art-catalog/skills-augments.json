@@ -14085,7 +14085,7 @@
       "name": "주문 아이콘 · 피의 연료 (새로 그리기)",
       "asset_type": "icon",
       "priority": "A",
-      "status": "가공 완료",
+      "status": "원본 수령",
       "connected": false,
       "runtime_key": null,
       "asset": null,
@@ -14102,7 +14102,7 @@
         80
       ],
       "frames_description": [
-        "주문 '피의 연료' 아이콘 1장. 커다란 핏방울 모양 안에서 타오르는 불꽃. 피를 연료로 힘을 얻는다는 뜻. 색감: 진홍 핏방울, 주황·노랑 불꽃."
+        "주문 '피의 연료' 아이콘 1장. 커다란 핏방울 모양 안에서 타오르는 불꽃. 피를 연료로 힘을 얻는다는 뜻. 색감: 진홍 핏방울, 주황·노랑 불꽃, 짙은 적갈색 외곽선. 파란색 계열은 사용하지 않습니다."
       ],
       "sources": [
         "frontend/src/SkillIcon.js · ICONS.bloodFuel",

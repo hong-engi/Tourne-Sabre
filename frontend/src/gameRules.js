@@ -269,7 +269,7 @@ const AUGMENTS = [
   {id:'guardianAura',tree:'resolve',name:'수호의 기운',tier:'gold',vals:{intervalMs:15000},description:'15초마다 {text=적의 공격 1회를 완전히 막는} 방어막을 얻습니다. 방어막은 1개까지 유지됩니다.'},
   {id:'lifeLink',tree:'resolve',name:'생명 공유',tier:'gold',vals:{share:.2},description:'검 포탑이나 인형이 있는 동안 가장 가까운 소환물 1개가 내가 {def}의 20%를 대신 받습니다.'},
   {id:'quickAid',tree:'resolve',name:'신속 응급처치',tier:'gold',vals:{windowMs:2000,heal:.2},description:'{text=피해를 받은 뒤 2초 안에 처음으로 적을 처치하면} {text=방금 받은 피해의 20%}만큼 {hp}을 회복합니다.'},
-  {id:'healReflect',tree:'resolve',name:'회복 반사',tier:'prismatic',vals:{power:1.5,cap:1.5,intervalMs:1000,radius:260},description:'{hp}을 회복하면 주변 적에게 {text=회복량의 150% 피해}를 줍니다. 같은 적에게는 1초마다 {atk=150%}까지만 줍니다.'},
+  {id:'healReflect',tree:'resolve',name:'회복 반사',tier:'prismatic',vals:{power:1.5,radius:260},description:'{hp}을 회복하면 주변 적에게 {text=회복량의 150% 피해}를 줍니다.'},
   {id:'nearMiss',tree:'storm',name:'전투 회피',tier:'silver',vals:{speed:1.3,durationMs:1000,intervalMs:2000,graze:25},description:'적의 투사체가 피해를 주지 않고 {text=내 몸 가까이를 스쳐 지나가면} 1초 동안 {speed=1.3배} 빨라집니다. 2초에 한 번 발동합니다.'},
   {id:'collisionRebound',tree:'titan',name:'충돌 반발',tier:'silver',vals:{cut:.3,push:2},description:'적과 몸이 부딪히면 충돌 피해를 {guard=30%} 방어하고 {text=적을 평소보다 2배 멀리} 밀쳐냅니다.'},
   {id:'preemptiveBump',tree:'titan',name:'선제 충돌',tier:'gold',vals:{cut:.5,stunMs:500,intervalMs:2000},description:'{text=적보다 빠르게 움직이다 부딪히면} 충돌 피해를 {guard=50%} 방어하고 그 적은 {text=0.5초 동안 기절}합니다(적마다 {cd} 2초).'},
@@ -726,11 +726,11 @@ const AUGMENTS = [
 ].concat(BOOK.NEW_AUGMENTS);
 const SKILLS = [
   {id:'reverse',name:'역회전 베기',cooldown:2000,duration:300,damageScale:1.5,knockback:280,staggerMs:300,description:'검이 반대 방향으로 한 바퀴를 휘두르며 {sword=1.5배} 피해를 가하고, 맞은 적을 밀쳐냅니다.'},
-  {id:'giant',name:'거대 검',cooldown:10000,duration:6000,knockback:600,staggerMs:250,damageScale:2.2,lengthScale:1.3,width:58,description:'6초 동안 검이 {len=1.3배} 길어지고 검 피해가 {sword=2.2배}로 늘어나며, 맞은 적을 강하게 밀쳐냅니다.'},
-  {id:'accel',name:'회전 가속',cooldown:10000,duration:6000,spinScale:2,damageScale:1.5,description:'6초 동안 검이 {spin=2배} 빨리 돌고 검 피해가 {sword=1.5배}로 늘어납니다.'},
+  {id:'giant',name:'거대 검',cooldown:10000,duration:6000,knockback:600,staggerMs:250,damageScale:2.2,lengthScale:1.3,width:58,description:'검이 {len=1.3배} 길어지고 검 피해가 {sword=2.2배}로 늘어나며, 맞은 적을 강하게 밀쳐냅니다.'},
+  {id:'accel',name:'회전 가속',cooldown:10000,duration:6000,spinScale:2,damageScale:1.5,description:'검이 {spin=2배} 빨리 돌고 검 피해가 {sword=1.5배}로 늘어납니다.'},
   {id:'thrust',name:'찌르기',cooldown:2000,duration:350,damageScale:1.5,distance:155,stunMs:1000,description:'검을 찌르고 회수하며 각각 {sword=1.5배} 피해를 줍니다.\n맞은 적을 1초 동안 기절시킵니다.'},
-  {id:'twinBlade',name:'쌍검',cooldown:10000,duration:6000,damageScale:1,description:'6초 동안 검이 하나 추가됩니다.'},
-  {id:'turret',name:'검 포탑',cooldown:6000,duration:6000,damageScale:1,description:'6초 동안 검을 휘두르는 포탑을 세웁니다.'},
+  {id:'twinBlade',name:'쌍검',cooldown:10000,duration:6000,damageScale:1,description:'검이 하나 추가됩니다.'},
+  {id:'turret',name:'검 포탑',cooldown:6000,duration:6000,damageScale:1,description:'검을 휘두르는 포탑을 세웁니다.'},
   {id:'boomerang',name:'부메랑',cooldown:3000,duration:900,distance:320,damageScale:1.7,description:'검 하나를 이동 방향으로 던져 {sword=1.7배} 피해를 줍니다.'},
   {id:'slam',name:'내려찍기',cooldown:7500,duration:0,radius:192,power:2.5,push:1500,slow:1,slowMs:3000,description:'주변 땅을 내리쳐 {atk=250%} 피해를 주며 크게 밀쳐냅니다.'},
 ].concat(BOOK.NEW_SKILLS);
@@ -888,8 +888,6 @@ function available(a,owned,loadout,metaArg,bannedArg) {
   if (banned&&banned.indexOf(a.id)>=0) return false;
   const meta=getMeta(owned,metaArg);
   if (meta&&meta.enabled) {
-    if (meta.lockedTiers&&meta.lockedTiers.indexOf(a.tier)>=0) return false;
-    if (a.tier==='transcendent'&&(!Array.isArray(meta.unlockedTranscendentTrees)||meta.unlockedTranscendentTrees.indexOf(a.tree)<0)) return false;
     if (meta.lockedSynergies&&meta.lockedSynergies.length) {
       const syns=synergiesOf(a.id);
       for (let i=0;i<syns.length;i++) if (meta.lockedSynergies.indexOf(syns[i])>=0) return false;
@@ -973,15 +971,10 @@ function canChoose(owned,level,id,offer,bonus=0) {
   if (!a || rank(owned,id)>=stackMax(a)) return false;
   return !!offer && (offer.options || []).includes(id);
 }
-// Odds in percent for the next offer. `pity` holds the miss counters of the
-// matching history (level offers or boss offers), `boss` picks the boss table.
 function transcendentLocked(meta,owned,loadout) {
-  if (!meta||!meta.enabled) return false;
-  if (!Array.isArray(meta.unlockedTranscendentTrees)||meta.unlockedTranscendentTrees.length===0) return true;
-  if (meta.lockedTiers&&meta.lockedTiers.indexOf('transcendent')>=0) return true;
-  if (owned&&loadout) return !AUGMENTS.some(a=>a.tier==='transcendent'&&available(a,owned,loadout,meta));
-  return false;
+  return !!(owned&&loadout&&!AUGMENTS.some(a=>a.tier==='transcendent'&&available(a,owned,loadout,meta)));
 }
+// Odds in percent for the matching level or boss offer history.
 function tierOdds(pity,boss,goldUp,prismUp,early=false,luck=0,metaArg,owned,loadout) {
   const meta=metaArg||null;
   const lockTrans=transcendentLocked(meta,owned,loadout);
@@ -994,17 +987,22 @@ function tierOdds(pity,boss,goldUp,prismUp,early=false,luck=0,metaArg,owned,load
     weights[id]=(id==='gold'&&prismUp)||(id==='transcendent'&&lockTrans)?0:rareWeight*base[id]*(1+n*(n+1)*p*p/(1+p));
     total+=weights[id];
   });
+  const transScale=meta&&meta.enabled?(meta.transcendentOddsScale??1):1;
+  const transOdds=total>0?weights.transcendent/total*100:0;
+  const scaledTransOdds=transOdds*transScale;
+  // Preserve the relative odds of the other grades when redistributing the missing share.
+  const otherScale=transOdds<100?(100-scaledTransOdds)/(100-transOdds):1;
   const odds={};
-  TIERS.forEach(t=>{odds[t.id]=total>0?weights[t.id]/total*100:0;});
+  TIERS.forEach(t=>{
+    odds[t.id]=t.id==='transcendent'?scaledTransOdds:total>0?weights[t.id]/total*100*otherScale:0;
+  });
   return odds;
 }
 // The tier that appeared resets its counter; every other counter goes up.
-function nextPity(pity,tier,metaArg,lockTransOverride) {
-  const lockTrans=lockTransOverride!==undefined?!!lockTransOverride:transcendentLocked(metaArg);
+function nextPity(pity,tier) {
   const next={};
   PITY_TIERS.forEach(id=>{
-    if (id==='transcendent'&&lockTrans) next[id]=Math.max(0,Number(pity&&pity[id])||0);
-    else next[id]=id===tier?0:Math.max(0,Number(pity&&pity[id])||0)+1;
+    next[id]=id===tier?0:Math.max(0,Number(pity&&pity[id])||0)+1;
   });
   return next;
 }

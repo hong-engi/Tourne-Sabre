@@ -554,15 +554,12 @@ const methods=({H,near,wardMs,wardOn,crossedWall})=>({
   healEvent(p,amount,now=this.lastTime??0){
     const mod=modifiers(p.augments);
     if (amount>0) this.onImmortalHeal(p,mod,amount,now);
-    const state=mod.own.healReflect&&amount>0&&this.attackState.get(String(p._id));
-    if (!state) return;
-    const v=V.healReflect,id=String(p._id),cap=Math.round(this.skillBase(p,mod,this.sk(state),now)*v.cap);
+    const id=String(p._id);
+    if (!mod.own.healReflect||!(amount>0)||!this.attackState.has(id)) return;
+    const v=V.healReflect,dmg=Math.round(amount*v.power);
+    if (dmg<1) return;
     for (const e of [...this.enemies]) {
       if (!(e.hp>0)||e.part||e.invulnUntil>now||near(e,p)>=v.radius+e.r) continue;
-      const win=e.healRef&&now-e.healRef.at<v.intervalMs?e.healRef:(e.healRef={at:now,sum:0});
-      const dmg=Math.min(cap-win.sum,Math.round(amount*v.power));
-      if (dmg<1) continue;
-      win.sum+=dmg;
       this.damageEnemy(e,dmg,id,{flags:{aug:'healReflect',shard:true,fromX:p.x,fromY:p.y}},now);
     }
   },

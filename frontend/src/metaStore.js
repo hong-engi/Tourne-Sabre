@@ -47,7 +47,7 @@ const localAchievements = localUnlockMode ? ACHIEVEMENTS.map(achievement => achi
 const localUnlockedAchievements = localUnlockMode
   ? localAchievements.reduce((unlocked, id) => { unlocked[id] = 1; return unlocked; }, {})
   : null;
-const { ALMIGHTY_AMOUNT, isAlmighty } = require('./almighty');
+const { ALMIGHTY_AMOUNT, CURRENCY_GAIN_MULTIPLIER, isAlmighty, currencyGainMultiplier, scaleCurrencyReward } = require('./almighty');
 const CHANGE_EVENT = 'arcblade-meta-change';
 const ACCOUNT_PATH = process.env.NODE_ENV === 'development' ? '/api/account' : '/account';
 
@@ -355,7 +355,9 @@ async function claimAccountAchievements(path, payload) {
   const id = accountId;
   await syncingAchievements.get(id);
   if (accountId !== id) return null;
-  return postAccountMeta(path, 'POST', payload);
+  return postAccountMeta(path, 'POST', Object.assign({}, payload, {
+    currencyGainBoost: currencyGainMultiplier() === CURRENCY_GAIN_MULTIPLIER,
+  }));
 }
 
 // In almighty mode a signed-in account is first credited the cost, so the server's balance check passes and nets to zero.
@@ -605,13 +607,10 @@ function recordRunForAchievements(summary) {
 function saveGuestAchievementClaim(res) {
   writeAchievementState(res.achState);
   writeMetaState(res.metaState);
-  const w = readWallet();
-  writeWallet({
-    shards: w.shards + res.reward.shards,
-    seals: w.seals + res.reward.seals,
-    essences: w.essences + res.reward.essences,
-  }, true, res.reward);
-  if (res.reward.coins > 0) addCoins(res.reward.coins);
+  const reward = scaleCurrencyReward(res.reward, currencyGainMultiplier());
+  addCurrencies(reward);
+  if (reward.coins > 0) addCoins(reward.coins);
+  return reward;
 }
 
 async function claimAchievement(id) {
@@ -621,15 +620,14 @@ async function claimAchievement(id) {
   }
   const res = applyClaimAchievement(id, getAchievementState(), getMetaState());
   if (!res) return null;
-  saveGuestAchievementClaim(res);
-  return res.reward;
+  return saveGuestAchievementClaim(res);
 }
 
 async function claimAllAchievements() {
   if (accountId) return claimAccountAchievements('/achievements/claim-all', {});
   const res = applyClaimAllAchievements(getAchievementState(), getMetaState());
   if (!res.claimedIds.length) return null;
-  saveGuestAchievementClaim(res);
+  res.reward = saveGuestAchievementClaim(res);
   return res;
 }
 

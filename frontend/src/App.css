@@ -7,8 +7,6 @@
 kbd { display: grid; place-items: center; border: 1px solid #4c6461; border-bottom-width: 3px; color: #c5d6cd; }
 
 .lobby-layer { position: absolute; inset: 0; display: flex; align-items: flex-start; justify-content: center; overflow: auto; padding: 24px; background: radial-gradient(ellipse at center, #0e191f88, #0e191f22); }
-.lobby-layer-results { animation: reign-ended 650ms ease-in-out both; }
-@keyframes reign-ended { from { opacity: 0; } to { opacity: 1; } }
 .lobby-card { margin: auto 0; width: 438px; padding: 26px 40px 28px; background: #101d23f2; border: 2px solid #7ea59233; border-top-color: #b7d993; box-shadow: 8px 8px 0 #07101899; text-align: center; }
 .lobby-kicker { font-size: 8px; letter-spacing: 2px; }
 .lobby-kicker > span { display: inline-block; width: 5px; height: 5px; background: #bedb9b; margin-right: 8px; vertical-align: middle; }
@@ -18,8 +16,6 @@ kbd { display: grid; place-items: center; border: 1px solid #4c6461; border-bott
 h1 { margin: 0; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 39px; font-weight: 400; line-height: 1.12; letter-spacing: -2px; color: #edf0dd; }
 h1 em { font-weight: 400; color: #bdd2a7; }
 .lobby-wordmark { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2px; margin: 0 0 6px; font-size: clamp(13px, 4.4vw, 25px); letter-spacing: 0; white-space: nowrap; }
-.lobby-wordmark .lobby-emblem { flex: none; width: 68px; height: 68px; margin: 0; }
-.lobby-wordmark .lobby-emblem img { width: 24px; height: 100%; }
 .lobby-wordmark-stack { display: grid; width: 100%; margin: 0 0 6px; pointer-events: none; user-select: none; }
 .lobby-wordmark-logo { grid-area: 1 / 1; display: block; width: 100%; height: auto; opacity: 0; transition: opacity .5s ease, filter .5s ease; pointer-events: none; user-select: none; }
 .lobby-wordmark-logo.is-active { opacity: 1; }
@@ -37,9 +33,6 @@ h1 em { font-weight: 400; color: #bdd2a7; }
 .lobby-rules { display: flex; justify-content: space-between; font-size: 8px; color: #8ca196; border-top: 1px solid #6f927533; margin-top: 24px; padding-top: 18px; }
 .lobby-rules b { color: #c1d1b1; margin-right: 6px; font-weight: 400; }
 .run-summary { font-size: 12px; color: #ede7d3; margin: 10px 0 12px; padding: 0; background: none; border: 0; }
-.run-score-save { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 12px; margin-bottom: 12px; color: #d0dfca; font: 12px/1.5 var(--font-pixel); }
-.run-score-save .mode-switch-btn { min-height: 36px; padding-inline: 12px; }
-.lobby-card-entering .run-score-save { display: none; }
 .join-error { font-size: 12px; color: #ffb39f; }
 
 .skill-bar-stack { display: flex; flex-direction: column; align-items: center; gap: 6px; width: min(440px, 100%); margin: 0 auto; pointer-events: none; }
@@ -412,8 +405,6 @@ h1 em { font-weight: 400; color: #bdd2a7; }
 @media(max-height: 500px) {
   .lobby-layer { padding: 12px; }
   .lobby-card { width: min(520px, 100%); padding: 16px 22px; }
-  .lobby-card > .lobby-emblem { height: 36px; margin: 0 auto 8px; }
-  .lobby-card > .lobby-emblem img { width: 14px; height: 36px; }
   h1 { font-size: 26px; }
   .loadout { margin-top: 10px; }
   .lobby-rules { margin-top: 12px; padding-top: 10px; }
@@ -818,7 +809,7 @@ h1 em { font-weight: 400; color: #bdd2a7; }
 .account-panel .mode-switch-btn { padding-inline: 4px; max-width: 100%; font: inherit; }
 .account-sign-in-dialog {
   width: min(280px, calc(100% - 32px)); padding: 16px; box-sizing: border-box;
-  border: 2px solid #5f8a72; border-top-color: #b7d993; box-shadow: 6px 6px 0 #07101899;
+  border: 2px solid var(--panel-frame, #526575); border-top-color: #91a9be; box-shadow: 6px 6px 0 #07101899;
   background: #101d23; color: #e2eee0; font: 12px/1.75 var(--font-pixel);
 }
 .account-sign-in-dialog[open] { display: grid; justify-items: center; gap: 12px; }

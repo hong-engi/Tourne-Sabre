@@ -4,6 +4,8 @@ import {API_ORIGIN} from './apiConfig';
 import {reconcileServerKnocks} from './knockPrediction';
 const {modifiers,stats,hpCap,normalizeDifficulty,learnedSkills,setExtras,offerCount,META,AUGMENT_VALS}=require('./gameRules');
 const {getMetaState,addCurrencies,recordBossDefeat}=require('./metaStore');
+const {emptyWallet,normalizeCost}=require('./metaTree');
+const {currencyGainMultiplier,scaleCurrencyReward}=require('./almighty');
 const {bladeShotType}=require('./enemyWeaponGeometry');
 const api=axios.create({baseURL:`${API_ORIGIN}/map`,timeout:3000});
 
@@ -132,6 +134,7 @@ class MapState {
     this.enemyMotion=new MotionBuffer(60);this.playerMotion=new MotionBuffer();
     this.projectiles={list:[],at:0};this.threat={level:1,elapsed:0};this.bossRing=null;this.stageTheme=null;this.fieldEvent=null;this.seenBlasts=new Set();this.hazards={list:[],at:0};this.skillZones={list:[],walls:[],decoys:[],at:0};
     this.socket=null;this.activePlayer=null;this.clockOffset=0;
+    this.runCurrencyBonus=emptyWallet();
   }
   serverNow(){
     return Date.now()+(this.clockOffset||0);
@@ -225,7 +228,12 @@ class MapState {
     });
     socket.on('currencies:earn',ev=>{
       if (!ev||this.activePlayer?.lobby) return;
-      addCurrencies(ev);
+      const base=normalizeCost(ev);
+      const reward=scaleCurrencyReward(base,currencyGainMultiplier());
+      this.runCurrencyBonus.shards+=reward.shards-base.shards;
+      this.runCurrencyBonus.seals+=reward.seals-base.seals;
+      this.runCurrencyBonus.essences+=reward.essences-base.essences;
+      addCurrencies(reward);
     });
     socket.on('arena:state',data=>this.applyArenaState(data,performance.now()));
     socket.on('arena:me',row=>{
@@ -248,7 +256,11 @@ class MapState {
     if(this.rejoining||!player||player.dps||player.hp<=0||!this.hasLiveSocket())return;
     this.rejoining=true;
     try{
-      const res=await this.emitWithAck('player:join',{...compactPlayerJoin(player),augments:[...(player.augments||[])],bonusAugments:player.bonusAugments||0,focusedSkill:player.focusedSkill,originBlessings:player.originBlessings,originSpecialistSkill:player.originSpecialistSkill,originReviveUsed:player.originReviveUsed,rejoin:true});
+      const res=await this.emitWithAck('player:join',{
+        ...compactPlayerJoin(player),augments:[...(player.augments||[])],bonusAugments:player.bonusAugments||0,
+        focusedSkill:player.focusedSkill,originBlessings:player.originBlessings,originSpecialistSkill:player.originSpecialistSkill,
+        originReviveUsed:player.originReviveUsed,replacedRunAugments:player.replacedRunAugments,rejoin:true,
+      });
       if(res&&res.ok&&this.activePlayer===player){
         this.playerList=res.players||this.playerList;
         if(res.player)this.applyRecord(player,res.player);
@@ -307,6 +319,7 @@ class MapState {
     if((row.augments||[]).length>=(player.augments||[]).length){
       const previousMax=modifiers(player.augments).thrustCharges;
       player.augments=row.augments||[];
+      player.replacedRunAugments=row.replacedRunAugments||[];
       player.loadout=row.loadout??learnedSkills(player.loadout,player.augments);
       if (row.spells) player.spells=row.spells;
       if (row.focusedSkill!==undefined) player.focusedSkill=row.focusedSkill;
@@ -353,9 +366,11 @@ class MapState {
   }
   async addPlayer(player,dps,dpsDraft,resume){
     player.runMetaState=getMetaState();
+    this.runCurrencyBonus=emptyWallet();
     const payload=compactPlayerJoin(player);
     if(resume){
-      const {player:fields,...rest}=resume;
+      const {player:fields,currencyBonus,...rest}=resume;
+      this.runCurrencyBonus=normalizeCost(currencyBonus);
       Object.assign(payload,fields,{rejoin:true,resume:rest});
     }
     if(dps){
@@ -370,8 +385,11 @@ class MapState {
     if(res.player)this.applyRecord(player,res.player);
   }
   // 판을 이어 하기 위한 짧은 기록 (runResume.snapshot). 없거나 실패하면 null.
-  runSnapshot(){
-    return this.hasLiveSocket()?this.emitWithAck('run:snapshot',null,1000).catch(()=>null):Promise.resolve(null);
+  async runSnapshot(){
+    if(!this.hasLiveSocket())return null;
+    const bonus=this.runCurrencyBonus;
+    const snapshot=await this.emitWithAck('run:snapshot',null,1000).catch(()=>null);
+    return snapshot?{...snapshot,currencyBonus:{...bonus}}:null;
   }
   async startDps(player,settings){
     const res=await this.emitWithAck('dps:start',{id:player.id,settings});
@@ -481,7 +499,18 @@ class MapState {
     const payload={id:player.id,reason};
     if(player.dps)return this.emitWithAck('player:kill',payload);
     // 일반 판도 응답을 받아 결과 화면에 얻은 재화를 표시한다.
-    if(this.hasLiveSocket())return this.emitWithAck('player:kill',payload).catch(()=>null);
+    if(this.hasLiveSocket()){
+      const bonus=this.runCurrencyBonus;
+      return this.emitWithAck('player:kill',payload).then(result=>{
+        if(!result?.runWallet)return result;
+        const wallet=normalizeCost(result.runWallet);
+        return {...result,runWallet:{
+          shards:wallet.shards+bonus.shards,
+          seals:wallet.seals+bonus.seals,
+          essences:wallet.essences+bonus.essences,
+        }};
+      }).catch(()=>null);
+    }
     if(this.socket)this.socket.emit('player:kill',payload);
     return Promise.resolve();
   }

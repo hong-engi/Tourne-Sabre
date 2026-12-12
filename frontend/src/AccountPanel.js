@@ -63,6 +63,7 @@ export function useAccount(enabled, guestNickname) {
   }, []);
 
   const load = useCallback(async () => {
+    setError('');
     try {
       const status = await accountRequest();
       if (status.account) applyScores(status.account);
@@ -70,7 +71,6 @@ export function useAccount(enabled, guestNickname) {
       setConfig({...status, nickname: status.account?.nickname ?? null, tutorialCompleted: status.account?.tutorialCompleted});
       setError('');
     } catch {
-      setCoinsReady(true);
       setError('계정 서비스에 연결할 수 없습니다.');
     }
   }, []);
@@ -203,7 +203,7 @@ export function useAccount(enabled, guestNickname) {
   };
 
   return {
-    config, id, canSignIn, coinsReady, busy, error, syncError, signIn, signOut, retry: id ? () => sync(id) : load, saveBest,
+    config, id, canSignIn, coinsReady: !enabled || coinsReady, busy, error, syncError, signIn, signOut, retry: id ? () => sync(id) : load, saveBest,
     nickname, saveNickname, savingNickname, nicknameSaveFailed: !!id && nicknameErrorId === id,
     tutorialCompleted, rememberTutorial,
   };

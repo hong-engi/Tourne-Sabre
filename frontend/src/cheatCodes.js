@@ -1,10 +1,9 @@
 // Codes typed into the settings menu. redeemCode answers {ok, label, icons} for the reward shower.
-const { isAlmighty, toggleAlmighty } = require('./almighty');
-const { addCoins, getCoins } = require('./coins');
-const { addCurrencies, getWallet, unlockByCode } = require('./metaStore');
+const { CURRENCY_GAIN_MULTIPLIER, enableCurrencyGainBoost, isAlmighty, toggleAlmighty } = require('./almighty');
+const { addCoins } = require('./coins');
+const { addCurrencies, unlockByCode } = require('./metaStore');
 
 const ALL_ICONS = ['coins', 'shards', 'seals', 'essences'];
-const MULTIPLY_CAP = 1000000;
 
 const CODES = {
   almighty: async () => {
@@ -13,11 +12,8 @@ const CODES = {
   },
   all10x: async () => {
     if (isAlmighty()) return { ok: false, label: '무한 재화 중에는 쓸 수 없습니다.' };
-    const wallet = getWallet();
-    const extra = value => Math.min(MULTIPLY_CAP, Math.max(0, Math.floor(value)) * 9);
-    addCoins(extra(getCoins()));
-    addCurrencies({ shards: extra(wallet.shards), seals: extra(wallet.seals), essences: extra(wallet.essences) });
-    return { ok: true, label: '모든 재화 10배', icons: ALL_ICONS };
+    if (!enableCurrencyGainBoost()) return { ok: false, label: '재화 획득 배율을 저장하지 못했습니다.' };
+    return { ok: true, label: '앞으로 얻는 재화 ' + CURRENCY_GAIN_MULTIPLIER + '배', icons: [] };
   },
   allunlock: async () => {
     const done = await unlockByCode('allunlock');

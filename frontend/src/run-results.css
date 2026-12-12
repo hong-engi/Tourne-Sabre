@@ -65,6 +65,22 @@
 .run-killer strong { font-size: 16px; color: #f0a08a; }
 .run-enemy-portrait { display: block; flex: none; image-rendering: pixelated; border: 1px solid #78978344; }
 
+.run-build-items { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.run-build-items li { min-width: 0; max-width: 100%; }
+.run-build-items button {
+  display: inline-flex; align-items: center; gap: 6px; max-width: 100%;
+  padding: 3px 7px 3px 4px; border: 1px solid #78978344; background: #0b171d; color: inherit;
+  font: 12px var(--font-pixel-sm); text-align: left; word-break: keep-all; overflow-wrap: anywhere; cursor: pointer;
+}
+.run-build-items button[aria-expanded="true"] { border-color: #9fd08a; background: #182c33; }
+.run-build-items button:focus-visible { outline: 2px solid #dbca92; outline-offset: -2px; }
+.run-build-count { flex: none; color: #dbca92; font-variant-numeric: tabular-nums; }
+.run-results .run-build-tooltip { position: fixed; z-index: 4; width: min(300px, calc(100vw - 24px)); }
+.run-build-tooltip.above { transform: translateY(-100%); }
+.run-build-skill-detail > .skill-tooltip {
+  display: block; position: static; width: 100%; transform: none; pointer-events: auto;
+}
+
 .run-figures { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0 0 12px; }
 .run-figure { padding: 8px 4px; }
 .run-figure dt { word-break: keep-all; }

@@ -2,6 +2,7 @@ import React, {useEffect, useRef, useState} from 'react';
 import {API_ORIGIN} from './apiConfig';
 import {GAME_VERSION} from './version';
 import {addCoins, getDeviceId} from './coins';
+import {currencyGainMultiplier} from './almighty';
 import {CoinIcon} from './CoinShower';
 
 const MIN_LENGTH = 10;
@@ -58,8 +59,9 @@ export default function ReviewModal({onClose, lastRun, nickname}) {
       });
       const body = await res.json().catch(() => null);
       if (res.ok && body && body.ok) {
-        const total = addCoins(body.coins);
-        setThanks({gained: Number(body.coins) || 0, total});
+        const gained = (Math.floor(Number(body.coins)) || 0) * currencyGainMultiplier();
+        const total = addCoins(gained);
+        setThanks({gained, total});
         setLength(0);
       } else {
         setError(`${(body && body.error) || '리뷰를 보내지 못했습니다.'}`);

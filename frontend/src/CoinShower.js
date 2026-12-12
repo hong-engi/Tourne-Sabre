@@ -1,4 +1,4 @@
-import React, {useEffect, useRef, useState} from 'react';
+import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {createPortal} from 'react-dom';
 import {addCoins, getCoins, subscribeCoins} from './coins';
 import {PixelEssenceIcon, PixelSealIcon, PixelShardIcon} from './MetaTreeModal';
@@ -9,9 +9,13 @@ const {addCurrencies} = require('./metaStore');
 
 const SHOWER_EVENT = 'arcblade-coin-shower';
 const COIN_COUNT = 160;
+// Keep large claims from mounting every animated icon at once.
+const CLAIM_BATCH_SIZE = 640;
 const COLUMNS = 28;
 const FALL_SPREAD_MS = 1500;
+const BATCH_FALL_SPREAD_MS = 500;
 const HOLD_MS = 2700;
+const BATCH_HOLD_MS = 1400;
 const FADE_MS = 500;
 
 const REWARD_KEYS = ['coins', 'shards', 'seals', 'essences'];
@@ -25,7 +29,7 @@ export function playRewardShower(reward, label, icons) {
 
 export function showClaimedRewardShower(reward) {
   if (!reward) return;
-  playRewardShower(null, undefined, REWARD_KEYS.filter(key => reward[key] > 0));
+  window.dispatchEvent(new CustomEvent(SHOWER_EVENT, {detail: {claimedReward: reward}}));
 }
 
 export function playCoinShower(amount) {
@@ -36,7 +40,7 @@ function normalizeReward(reward) {
   const out = {};
   REWARD_KEYS.forEach(key => {
     const n = Math.floor(Number(reward && reward[key])) || 0;
-    if (n > 0) out[key] = n;
+    if (Number.isSafeInteger(n) && n > 0) out[key] = n;
   });
   return out;
 }
@@ -48,17 +52,29 @@ function grantRewards(rewards) {
   if (total.shards || total.seals || total.essences) addCurrencies({shards: total.shards, seals: total.seals, essences: total.essences});
 }
 
-function makeCoins(kinds) {
+function claimedCoinKinds(reward) {
+  const remaining = normalizeReward(reward);
+  const kinds = [];
+  const largest = Math.max(0, ...Object.values(remaining));
+  for (let i = 0; i < largest; i++) {
+    for (const key of REWARD_KEYS) {
+      if (i < remaining[key]) kinds.push(key);
+    }
+  }
+  return kinds;
+}
+
+function makeCoins(kinds, count, spread) {
   const heights = new Array(COLUMNS).fill(0);
   const coins = [];
-  for (let i = 0; i < COIN_COUNT; i++) {
+  for (let i = 0; i < count; i++) {
     const column = Math.floor(Math.random() * COLUMNS);
     const stack = heights[column]++;
     coins.push({
       id: i,
       x: (column + .15 + Math.random() * .7) / COLUMNS * 100,
       lift: stack * 9 + Math.random() * 4,
-      delay: Math.round(Math.pow(i / COIN_COUNT, .8) * FALL_SPREAD_MS),
+      delay: Math.round(Math.pow(i / count, .8) * spread),
       duration: 520 + Math.round(Math.random() * 360),
       spin: Math.random() < .5 ? -1 : 1,
       tilt: Math.round(Math.random() * 50 - 25),
@@ -95,32 +111,64 @@ export function CoinCounter() {
 export function CoinShower() {
   const [shower, setShower] = useState(null);
   const pending = useRef([]);
+  const queued = useRef([]);
+  const active = useRef(false);
+  const nextKey = useRef(0);
+  const startNextShower = useCallback(() => {
+    const next = queued.current.shift();
+    active.current = !!next;
+    if (!next) {
+      setShower(null);
+      return;
+    }
+    const {kinds, count, batched} = next;
+    setShower({
+      ...next,
+      key: nextKey.current++,
+      coins: makeCoins(kinds, count, batched ? BATCH_FALL_SPREAD_MS : FALL_SPREAD_MS),
+      fading: false,
+    });
+  }, []);
   useEffect(() => {
     const onShower = event => {
       const detail = event.detail || {};
+      if (detail.claimedReward) {
+        const drops = claimedCoinKinds(detail.claimedReward);
+        const batched = drops.length > CLAIM_BATCH_SIZE;
+        for (let i = 0; i < drops.length; i += CLAIM_BATCH_SIZE) {
+          const kinds = drops.slice(i, i + CLAIM_BATCH_SIZE);
+          queued.current.push({kinds, count: kinds.length, batched});
+        }
+        if (!active.current && drops.length) startNextShower();
+        return;
+      }
       const reward = normalizeReward(detail.reward);
       const kinds = Array.isArray(detail.icons) ? detail.icons.filter(key => REWARD_ICONS[key]) : REWARD_KEYS.filter(key => reward[key]);
       if (!kinds.length && !detail.label) return;
-      setShower(current => {
-        // A second code during a shower just grants its reward when this one ends.
-        if (current) { pending.current.push(reward); return current; }
-        return {key: Date.now(), reward, kind: kinds[0] || 'coins', label: detail.label || '', coins: kinds.length ? makeCoins(kinds) : [], fading: false};
-      });
+      // A second code during a shower just grants its reward when this one ends.
+      if (active.current) {
+        pending.current.push(reward);
+        return;
+      }
+      queued.current.push({reward, kinds, count: kinds.length ? COIN_COUNT : 0, label: detail.label});
+      startNextShower();
     };
     window.addEventListener(SHOWER_EVENT, onShower);
     return () => window.removeEventListener(SHOWER_EVENT, onShower);
-  }, []);
+  }, [startNextShower]);
   useEffect(() => {
     if (!shower) return undefined;
     const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const hold = reduced ? 600 : HOLD_MS;
+    const hold = reduced ? 600 : (shower.batched ? BATCH_HOLD_MS : HOLD_MS);
     const fade = setTimeout(() => {
-      grantRewards([shower.reward].concat(pending.current.splice(0)));
+      const rewards = pending.current.splice(0);
+      if (shower.reward) rewards.push(shower.reward);
+      if (rewards.length) grantRewards(rewards);
       setShower(current => current && {...current, fading: true});
     }, hold);
     const done = setTimeout(() => {
       if (pending.current.length) grantRewards(pending.current.splice(0));
-      setShower(null);
+      startNextShower();
     }, hold + FADE_MS);
     return () => { clearTimeout(fade); clearTimeout(done); };
   }, [shower && shower.key]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -134,6 +182,6 @@ export function CoinShower() {
       animationDelay: `${coin.delay}ms`,
       animationDuration: `${coin.duration}ms`,
     }}>{React.createElement(REWARD_ICONS[coin.kind])}</span>)}
-    {shower.label && <div className={`coin-shower-label coin-shower-label-${shower.kind}`}>{shower.label}</div>}
+    {shower.label && <div className={`coin-shower-label coin-shower-label-${shower.kinds[0] || 'coins'}`}>{shower.label}</div>}
   </div>, document.body);
 }

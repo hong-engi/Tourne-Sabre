@@ -466,6 +466,12 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
           slowFrames: slowFrames && !lowSpecRef.current,
           dps: fallen.dps,
           coinsEarned: takeRunCoinTally(),
+          build: {
+            originBlessings: (fallen.originBlessings || []).slice(),
+            skills: (fallen.loadout || []).slice(),
+            spells: (fallen.spells || []).slice(),
+            augments: (fallen.augments || []).concat(fallen.replacedRunAugments || []),
+          },
         },
       };
       player = null;
@@ -483,6 +489,7 @@ export default function Canvas({myref, onStatus, lowSpec = false}) {
           if (res && res.runWallet) scene.result.runWallet = res.runWallet;
           if (res && res.recap) scene.result.recap = res.recap;
           if (res && res.stats) scene.result.stats = res.stats;
+          if (res && res.build) scene.result.build = res.build;
         }).catch(() => {}).finally(() => { scene.resultReady = true; });
       }
       onStatus(null, socket.connected, socket.error);

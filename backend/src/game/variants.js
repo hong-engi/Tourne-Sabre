@@ -102,15 +102,6 @@ const methods={
       }
       goldenChance+=maxBonus;
     }
-    if (allowedVariants&&(this.difficulty==='super-hard'||this.difficulty==='hell')) {
-      const basePool=this.difficulty==='hell'
-        ? ['big','fire','frost','toxic','swift','frenzy','split','shadow','rift','shield','gravity']
-        : ['big','fire','frost','toxic'];
-      const merged=allowedVariants.slice();
-      for (const k of basePool) { if (merged.indexOf(k)<0) merged.push(k); }
-      allowedVariants=merged;
-    }
-    if (allowedVariants&&allowedVariants.length===0) return e;
     const canGolden=!allowedVariants||allowedVariants.indexOf('golden')>=0;
     const dualSecondChance=CONTRACT_FX.dualVariant?.secondVariantChance??0.35;
     if (canGolden&&goldenRoll<goldenChance&&fits('golden',e)) {
@@ -128,8 +119,7 @@ const methods={
       if (effectiveChance===0||this.random()>=effectiveChance) return e;
       const threat=this.threatLevel??1;
       const pool=POOL.filter(kind=>fits(kind,e)&&threat>=(VARIANTS[kind].minThreat||0)&&(!allowedVariants||allowedVariants.indexOf(kind)>=0));
-      const weight=pool.reduce((total,kind)=>total+VARIANTS[kind].chance,(!allowedVariants||allowedVariants.indexOf('big')>=0)?GIANT.chance:0);
-      if (!weight) return e;
+      const weight=pool.reduce((total,kind)=>total+VARIANTS[kind].chance,GIANT.chance);
       let roll=this.random()*weight;
       let picked=null;
       for (const kind of pool) {

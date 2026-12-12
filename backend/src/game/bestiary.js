@@ -47,8 +47,8 @@ const SPECS={
   herald:    {r:25,hp:48,speed:60,xp:28,contact:6, unlock:23},
   lantern:   {r:40,hp:48,speed:95,xp:25,contact:8, unlock:24},
   // Stormray
-  flea:      {r:16,hp:36,speed:80,xp:19,contact:8, unlock:26,mass:.7},
-  hound:     {r:19,hp:48,speed:185,xp:24,contact:11,unlock:27},
+  flea:      {r:30,hp:36,speed:80,xp:19,contact:8, unlock:26,mass:.7},
+  hound:     {r:25,hp:48,speed:200,xp:24,contact:11,unlock:27},
   galewing:  {r:30,hp:51,speed:70,xp:28,contact:8, unlock:28},
   // Crab
   sculptor:  {r:40,hp:71,speed:40,xp:34,contact:8, unlock:31},

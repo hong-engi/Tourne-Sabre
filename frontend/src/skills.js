@@ -436,8 +436,9 @@ function stepSword(player,mod,s,now,dt,whirl,iaidoPose) {
     player.sw_speed=0;
     counts=false;
   } else if (own.fixedGiantBlade&&!whirl&&now<(s.until.giant||0)) {
-    const heading=s.heading||s.facing||{x:0,y:-1};
-    player.sw_angle=Math.atan2(-heading.x,-heading.y);
+    const v=V.fixedGiantBlade,heading=s.heading||s.facing||{x:0,y:-1};
+    const aim=Math.atan2(-heading.x,-heading.y),half=v.sweepDeg*Math.PI/360;
+    player.sw_angle=wrapAngle(aim+Math.sin(now/1000*TAU*v.vibeHz)*half);
     player.sw_speed=0;
     counts=false;
   } else if (own.angleLockSpin&&!whirl) {

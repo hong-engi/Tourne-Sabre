@@ -70,8 +70,8 @@
   --px: 3px;
   transform-origin: center bottom;
   animation: lobby-modal-expand 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  --frame: #366b52;
-  --hi: #86efac22;
+  --frame: var(--panel-frame, #526575);
+  --hi: #dce8f522;
   --lo: #04090d;
   box-shadow:
     0 calc(-1 * var(--px)) 0 var(--frame), 0 var(--px) 0 var(--frame),
@@ -137,6 +137,22 @@
   z-index: 0;
   image-rendering: pixelated;
   pointer-events: none;
+}
+.meta-nebula-fog {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 0;
+  width: min(95%, 920px);
+  height: min(108%, 760px);
+  transform: translate(-50%, -50%);
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.meta-stage-hub .meta-nebula-fog {
+  width: 350px;
+  height: 280px;
+  transform: translate(-50%, -50%) scale(var(--hub-portal-scale, 1));
 }
 .pixel-links {
   position: absolute;
@@ -561,7 +577,7 @@
   font: 700 11px/1 var(--font-pixel);
   cursor: pointer;
   --px: 2px;
-  --frame: #56736a;
+  --frame: var(--panel-frame, #526575);
   box-shadow:
     0 calc(-1 * var(--px)) 0 var(--frame), 0 var(--px) 0 var(--frame),
     calc(-1 * var(--px)) 0 0 var(--frame), var(--px) 0 0 var(--frame);
@@ -575,7 +591,7 @@
 
 .meta-px-btn:hover:enabled {
   background: #23404b;
-  --frame: #86efac;
+  --frame: #91a9be;
 }
 
 .meta-px-btn:active:enabled { transform: translateY(2px); }
@@ -625,8 +641,8 @@
 
 .meta-close-btn {
   --px: 2px;
-  --frame: #366b52;
-  --hi: #86efac26;
+  --frame: var(--panel-frame, #526575);
+  --hi: #dce8f526;
   --lo: #02060a;
   position: absolute;
   top: 12px;
@@ -639,8 +655,8 @@
   height: 32px;
   padding: 0;
   border: 0;
-  background: #0b1a16;
-  color: #d6eee2;
+  background: #121c27;
+  color: #dbe7f1;
   cursor: pointer;
   box-shadow:
     0 -2px 0 var(--frame), 0 2px 0 var(--frame), -2px 0 0 var(--frame), 2px 0 0 var(--frame),
@@ -1616,7 +1632,7 @@
 
 .meta-hub-portal-anchor {
   position: absolute;
-  transform: translate(-50%, -50%);
+  transform: translate(-50%, -50%) scale(var(--hub-portal-scale, 1));
   z-index: 3;
 }
 .meta-hub-portal-btn {
@@ -1657,6 +1673,16 @@
   overflow: visible;
   pointer-events: none;
 }
+.meta-hub-portal-anchor.branch-tempo {
+  --hub-spiral-delay: -30s;
+}
+.meta-hub-portal-anchor.branch-fortune {
+  --hub-spiral-delay: -60s;
+}
+.meta-hub-portal-spiral,
+.meta-hub-portal-spiral-fallback {
+  animation: nebula-spin 90s linear var(--hub-spiral-delay, 0s) infinite;
+}
 .meta-hub-portal-spiral {
   display: block;
   width: 100%;
@@ -1665,7 +1691,6 @@
   image-rendering: auto;
   opacity: 0.46;
   transition: opacity 60ms linear;
-  animation: nebula-spin 90s linear infinite;
 }
 .meta-hub-portal-btn:hover .meta-hub-portal-spiral,
 .meta-hub-portal-btn:focus-visible .meta-hub-portal-spiral {
@@ -1684,7 +1709,6 @@
       transparent 18deg 40deg
     );
   opacity: 0.72;
-  animation: nebula-spin 90s linear infinite;
 }
 .meta-hub-mini-constellation {
   position: relative;
@@ -1747,6 +1771,18 @@
   height: 6px;
 }
 
+@media (min-width: 861px) and (min-height: 561px) {
+  .meta-hub-portal-btn,
+  .meta-hub-portal-ring {
+    width: 250px;
+    height: 250px;
+  }
+  .meta-hub-mini-constellation {
+    width: 210px;
+    height: 210px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .meta-nebula-spiral-img,
   .meta-hub-portal-spiral,
@@ -1777,8 +1813,8 @@
     width: 14px;
     height: 14px;
   }
-  .meta-hub-portal-anchor {
-    transform: translate(-50%, -50%) scale(0.86);
+  .meta-stage-hub {
+    --hub-portal-scale: 0.86;
   }
   .meta-heart-caption-name {
     font-size: 13px;
@@ -1788,7 +1824,7 @@
   .meta-branch-tab-name {
     display: none;
   }
-  .meta-hub-portal-anchor {
-    transform: translate(-50%, -50%) scale(0.76);
+  .meta-stage-hub {
+    --hub-portal-scale: 0.76;
   }
 }

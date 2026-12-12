@@ -34,23 +34,29 @@ function HiddenCardOdds({main,bonusGold}){
 const COMMON_COLOR='#8ea69a';
 export const DURATION_ICON={vb:'0 0 12 16',w:12,h:16,d:'M1 1h10v2H1zM1 13h10v2H1zM2 3h2v3H2zM8 3h2v3H8zM4 6h4v4H4zM2 10h2v3H2zM8 10h2v3H8zM5 11h2v2H5z'};
 
-function AbilityTimingIcons({ability}){
-  const timings=[
+function abilityTimings(ability){
+  if(!ability)return [];
+  return [
     {id:'duration',label:'지속시간',ms:ability.duration,icon:<IconSvg shape={DURATION_ICON}/>},
     {id:'cd',label:'재사용 대기시간',ms:ability.cooldown,icon:<DescIcon id="cd"/>}
   ].filter(timing=>timing.ms>0);
+}
+
+function AbilityTimingIcons({ability,idPrefix='modal',focusable=true}){
+  const timings=abilityTimings(ability);
   if(!timings.length)return null;
-  return <div className="augment-skill-popup-timing">
+  return <span className="augment-skill-popup-timing">
     {timings.map(({id,label,ms,icon})=>{
       const value=`${ms/1000}초`;
-      const tooltipId=`augment-skill-timing-${id}`;
-      return <span key={id} className={`desc-stat desc-stat-${id}`} style={statColorStyle(id)} tabIndex={0} aria-describedby={tooltipId}>
+      const tooltipId=`augment-skill-timing-${idPrefix}-${ability.id}-${id}`;
+      return <span key={id} className={`desc-stat desc-stat-${id}`} style={statColorStyle(id)}
+        tabIndex={focusable?0:undefined} aria-describedby={tooltipId}>
         <span className="desc-icon" aria-hidden="true">{icon}</span>
         <span>{value}</span>
         <span id={tooltipId} className="augment-skill-timing-tip" role="tooltip">{label} {value}</span>
       </span>;
     })}
-  </div>;
+  </span>;
 }
 
 function FitName({children,className='augment-card-name',min=12}){
@@ -164,7 +170,7 @@ function anchorPopup(el,width,estHeight=160,preferAbove=false){
   const above=preferAbove||(rect.bottom+estHeight>vh&&rect.top>estHeight);
   return {left,top:above?rect.top-8:rect.bottom+8,above};
 }
-function useAnchoredPopup(width,estHeight=160){
+export function useAnchoredPopup(width,estHeight=160,dismissOnEscape=true){
   const [selectedId,setSelectedId]=useState(null);
   const [hoveredId,setHoveredId]=useState(null);
   const [pos,setPos]=useState(null);
@@ -197,12 +203,12 @@ function useAnchoredPopup(width,estHeight=160){
       if(e.key==='Escape'){e.stopPropagation();setSelectedId(null);setHoveredId(null);}
     };
     window.addEventListener('pointerdown',onDown);
-    window.addEventListener('keydown',onKey,true);
+    if(dismissOnEscape)window.addEventListener('keydown',onKey,true);
     return()=>{
       window.removeEventListener('pointerdown',onDown);
-      window.removeEventListener('keydown',onKey,true);
+      if(dismissOnEscape)window.removeEventListener('keydown',onKey,true);
     };
-  },[selectedId]);
+  },[selectedId,dismissOnEscape]);
   return {selectedId,setSelectedId,setHoveredId,openId,pos,rootRef,popupRef,setAnchorRef};
 }
 
@@ -333,6 +339,7 @@ export function AugmentCard({augment,acquisition,owned,counts,augmentProgress,bu
     if(disabled)return;
     if(event.key==='Enter'||event.key===' '){event.preventDefault();onClick();}
   }:undefined;
+  const showLearnTiming=!!(ability&&augment.learn&&abilityTimings(ability).length);
   const learnHead=ability?<div className="augment-learn-head" style={{'--tier-color':tier.color}}
     role="button" tabIndex={0} aria-label={`${ability.name} 설명 보기`}
     onClick={e=>{e.stopPropagation();onSkillLeave?.();onSkillOpen?.(ability,true,tier.color);}}
@@ -341,7 +348,9 @@ export function AugmentCard({augment,acquisition,owned,counts,augmentProgress,bu
       onMouseLeave={()=>onSkillLeave?.()}><SkillIcon id={ability.id}/>{tutorialHighlight==='skill'&&<TutorialHighlight click/>}</span>
     <span className="augment-learn-text">
       <FitName className="augment-card-learn" min={10}>{ability.name} 습득</FitName>
-      <FitName className="augment-skill-hint" min={9}>{isTouchUi()?'눌러서 관찰':'클릭하여 보기'}</FitName>
+      {showLearnTiming
+        ? <AbilityTimingIcons ability={ability} idPrefix="card" focusable={false}/>
+        : <FitName className="augment-skill-hint" min={9}>{isTouchUi()?'눌러서 관찰':'클릭하여 보기'}</FitName>}
     </span>
   </div>:null;
   return <>{learnHead}<div className={`augment-card augment-${augment.tier}${clickable?' augment-card-clickable':''}${selected?' augment-card-selected':''}`}
@@ -407,6 +416,23 @@ function OwnedAugmentsSheet({open,touchMode,pending,owned,augmentProgress,buffBa
     <OwnedAugments owned={owned} augmentProgress={augmentProgress} buffBar={buffBar} lostAugments={lostAugments}/>
   </div>;
 }
+export function AugmentTooltip({augment,description,count,pos,pinned,popupRef,id,className=''}){
+  const syns=synergiesFor(augment.id);
+  return <div ref={popupRef} id={id}
+    className={`augment-chip-popup${pos.above?' above':''}${pinned?' pinned':''} ${className}`.trim()}
+    style={{left:pos.left,top:pos.top,'--tier-color':tierOf(augment.tier).color}}
+    role={pinned?'region':'tooltip'} aria-label={augment.name}>
+    <div className="augment-chip-popup-head">
+      <span className="augment-chip-popup-name">{augment.name}</span>
+      {count}
+      {syns.length>0&&<span className="augment-owned-badges">
+        {syns.map(s=><span key={s.id} className="augment-synergy-badge augment-synergy-badge-sm" style={{'--synergy-color':s.color}}><SynergyIcon id={s.id}/>{s.name}</span>)}
+      </span>}
+    </div>
+    <p className="augment-chip-popup-desc"><DescriptionText text={description} interactiveDetails={!!pinned}/></p>
+  </div>;
+}
+
 export function OwnedAugments({owned=[],compact=false,augmentProgress={},buffBar,lostAugments=[],empty=null}){
   const {selectedId,setSelectedId,setHoveredId,openId,pos,rootRef,popupRef,setAnchorRef}=useAnchoredPopup(300,140);
   const buffMap=buffById(buffBar);
@@ -422,7 +448,6 @@ export function OwnedAugments({owned=[],compact=false,augmentProgress={},buffBar
   // While choosing, owned augments shrink to one-line chips; details show in a floating popup.
   if(compact){
     const shown=openId&&find(openId);
-    const shownSyns=shown?synergiesFor(shown.id):[];
     return <section ref={rootRef} className="augment-owned-list" aria-label="보유 증강" onMouseLeave={()=>setHoveredId(null)}>
       <h3>보유 증강 <span>{ownedAugments.length}</span></h3>
       <ul className="augment-chips">{list.map(a=>{
@@ -437,19 +462,8 @@ export function OwnedAugments({owned=[],compact=false,augmentProgress={},buffBar
             : <span className="augment-chip-dot augment-chip-dot-common"/>}
           {a.name}{count(a)}</li>;
       })}</ul>
-      {shown&&pos&&createPortal(<div ref={popupRef}
-        className={`augment-chip-popup${pos.above?' above':''}${selectedId?' pinned':''}`}
-        style={{left:pos.left,top:pos.top,'--tier-color':tierOf(shown.tier).color}}
-        role={selectedId?'region':'tooltip'} aria-label={shown.name}>
-        <div className="augment-chip-popup-head">
-          <span className="augment-chip-popup-name">{shown.name}</span>
-          {count(shown)}
-          {shownSyns.length>0&&<span className="augment-owned-badges">
-            {shownSyns.map(s=><span key={s.id} className="augment-synergy-badge augment-synergy-badge-sm" style={{'--synergy-color':s.color}}><SynergyIcon id={s.id}/>{s.name}</span>)}
-          </span>}
-        </div>
-        <p className="augment-chip-popup-desc"><DescriptionText text={descriptionWithCurrent(shown,effectiveCount(shown),augmentProgress,buffMap)} interactiveDetails={!!selectedId}/></p>
-      </div>,document.body)}
+      {shown&&pos&&createPortal(<AugmentTooltip augment={shown} count={count(shown)} pos={pos} pinned={!!selectedId} popupRef={popupRef}
+        description={descriptionWithCurrent(shown,effectiveCount(shown),augmentProgress,buffMap)}/>,document.body)}
     </section>;
   }
   const groups=SYNERGIES.map(s=>({id:s.id,name:s.name,color:s.color,items:list.filter(a=>synergiesOf(a.id)[0]===s.id)}))

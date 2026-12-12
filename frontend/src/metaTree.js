@@ -30,6 +30,8 @@ const META_BRANCHES = [
   { id: 'fortune', name: '운명의 성운', color: '#d6a2ff' },
 ];
 
+const TRANSCENDENT_ODDS_NODE_DESCRIPTION = '초월 증강의 등장 확률이 {text=기본 등장 확률의 3분의 1만큼} 높아집니다.';
+
 const META_NODES = [
   { id: 'b1_hp', branch: 'power', subBranch: 'trunk', name: '강철 체격', category: 'stat', maxRank: 5, costs: [{ shards: 20 }, { shards: 35 }, { shards: 55 }, { shards: 80 }, { shards: 110 }], vals: { flatHpPerRank: 8 }, description: '기본 최대 체력이 {text=+8} 늘어납니다.', requires: [], toggleableInLobby: false },
   { id: 'b1_atk', branch: 'power', subBranch: 'arms', name: '예리한 칼날', category: 'stat', maxRank: 5, costs: [{ shards: 40 }, { shards: 65 }, { shards: 95 }, { shards: 130 }, { shards: 170 }], vals: { flatDamagePerRank: 0.7 }, description: '기본 공격력이 {text=+0.7} 늘어납니다.', requires: ['b1_hp'], toggleableInLobby: false },
@@ -45,7 +47,7 @@ const META_NODES = [
   { id: 'b1_boss_spoils', branch: 'power', subBranch: 'challenge', name: '군주의 전리품', category: 'mechanic', maxRank: 3, costs: [{ shards: 60, seals: 1 }, { shards: 110, seals: 2 }, { shards: 170, seals: 3 }], vals: { doubleBossRewardChancePerRank: 0.04 }, description: '보스 처치 시 {text=4%} 확률로 보스 증강 보석이 하나 더 떨어집니다.', requires: ['unlock_boss_mid'], toggleableInLobby: false },
   { id: 'unlock_boss_late', branch: 'power', subBranch: 'challenge', name: '폭풍과 철갑', category: 'unlock_boss', maxRank: 1, costs: [{ shards: 250, seals: 6, essences: 2 }], vals: { bossSets: ['stormray', 'crab', 'centipede'], globalShardBonus: 0.10 }, description: '{text=폭풍 가오리}, {text=이동성채 소라게}, {text=철갑 지네왕} 보스 세트를 해금하고, 모든 판의 결정 획득량이 {text=10%} 늘어납니다.', requires: ['b1_boss_spoils'], toggleableInLobby: false },
   { id: 'b1_last_stand', branch: 'power', subBranch: 'challenge', name: '최후의 보루', category: 'mechanic', maxRank: 3, costs: [{ essences: 3 }, { essences: 4 }, { essences: 5 }], vals: { healPctPerRank: 0.10, invulnMsByRank: [1500, 2000, 2500], critBuffMsPerRank: 1000, knockbackRadius: 280, knockbackForce: 1100 }, description: '한 판에 한 번 치명상을 입으면 쓰러지지 않고 최대 체력의 {hp=10%}를 회복하며, 주변 적을 강하게 밀쳐내고 잠시 동안 모든 공격이 확정 {crit}로 적중합니다.', requires: ['b1_trophy_sustain'], toggleableInLobby: false },
-  { id: 'unlock_transcendent_power', branch: 'power', subBranch: 'challenge', name: '거신과 불굴의 초월', category: 'unlock_augment', maxRank: 1, costs: [{ seals: 6, essences: 3 }], vals: { unlockGroup: 'transcendent_power', transcendentTrees: ['titan', 'resolve'] }, description: '{text=거신}과 {text=불굴} 계열의 {text=초월 등급} 증강이 선택지와 등급 승격에서 등장하도록 해금합니다.', requires: ['unlock_boss_mid', 'unlock_synergy_element'], toggleableInLobby: true },
+  { id: 'unlock_transcendent_power', branch: 'power', subBranch: 'challenge', name: '거신과 불굴의 초월', category: 'unlock_augment', maxRank: 1, costs: [{ seals: 6, essences: 3 }], vals: { unlockGroup: 'transcendent_power', transcendentOddsBoost: true }, description: TRANSCENDENT_ODDS_NODE_DESCRIPTION, requires: ['unlock_boss_mid', 'unlock_synergy_element'], toggleableInLobby: true },
   { id: 'unlock_diff_hard', branch: 'power', subBranch: 'trials', name: '하드 모드 개방', category: 'unlock_difficulty', maxRank: 1, costs: [{ seals: 2 }], vals: { difficulty: 'hard' }, description: '적이 강해지는 대신 결정 {text=1.35배}, 보스 인장과 {text=초월 정수}를 더 얻는 {text=하드 난이도}를 해금합니다.', requires: ['b1_hp'], toggleableInLobby: false },
   { id: 'unlock_diff_superhard', branch: 'power', subBranch: 'trials', name: '슈퍼하드 개방', category: 'unlock_difficulty', maxRank: 1, costs: [{ seals: 4, essences: 1 }], vals: { difficulty: 'super-hard' }, description: '일반 적의 절반이 변칙 개체로 등장하고 결정 {text=1.75배}와 추가 인장·정수를 얻는 {text=슈퍼하드 난이도}를 해금합니다.', requires: ['unlock_diff_hard'], toggleableInLobby: false },
   { id: 'unlock_diff_hell', branch: 'power', subBranch: 'trials', name: '지옥 개방', category: 'unlock_difficulty', maxRank: 1, costs: [{ seals: 6, essences: 4 }], vals: { difficulty: 'hell' }, description: '모든 일반 적이 변칙 개체로 등장하고 결정 {text=2.25배}와 최고 수준의 인장·정수를 얻는 {text=지옥 난이도}를 해금합니다.', requires: ['unlock_diff_superhard'], toggleableInLobby: false },
@@ -65,8 +67,8 @@ const META_NODES = [
   { id: 'unlock_synergy_chrono', branch: 'tempo', subBranch: 'spell_flow', name: '시간과 축적', category: 'unlock_augment', maxRank: 1, costs: [{ shards: 50, seals: 2 }], vals: { unlockGroup: 'synergy_chrono', synergies: ['chronomancer', 'stacking'] }, description: '{text=시간술사, 축적} 시너지 및 관련 증강이 선택지에 등장하도록 해금합니다.', requires: ['b2_haste'], toggleableInLobby: true },
   { id: 'b2_crit_chance', branch: 'tempo', subBranch: 'crit_flow', name: '급소 포착', category: 'crit', maxRank: 4, costs: [{ shards: 60, seals: 1 }, { shards: 95, seals: 1 }, { shards: 140, seals: 2 }, { shards: 195, seals: 2 }], vals: { swordCritPerRank: 0.03 }, description: '기본 검 {crit} 확률이 {text=3%} 늘어납니다.', requires: ['b2_spin'], toggleableInLobby: false },
   { id: 'b2_crit_dmg', branch: 'tempo', subBranch: 'crit_flow', name: '치명 증폭', category: 'crit', maxRank: 3, costs: [{ shards: 90, essences: 1 }, { shards: 140, essences: 1 }, { shards: 200, essences: 2 }], vals: { critDamagePerRank: 0.10 }, description: '치명타 피해가 {critDmg=10%} 늘어납니다.', requires: ['b2_crit_chance'], toggleableInLobby: false },
-  { id: 'unlock_transcendent_tempo', branch: 'tempo', subBranch: 'crit_flow', name: '폭풍과 관통의 초월', category: 'unlock_augment', maxRank: 1, costs: [{ seals: 6, essences: 3 }], vals: { unlockGroup: 'transcendent_tempo', transcendentTrees: ['storm', 'lance'] }, description: '{text=폭풍}과 {text=관통} 계열의 {text=초월 등급} 증강이 선택지와 등급 승격에서 등장하도록 해금합니다.', requires: ['b2_crit_chance', 'unlock_synergy_resonance'], toggleableInLobby: true },
-  { id: 'unlock_variant_t1', branch: 'tempo', subBranch: 'variants', name: '원소 변칙 생태', category: 'unlock_variant', maxRank: 1, costs: [{ shards: 60, seals: 2 }], vals: { variants: ['big', 'fire', 'frost', 'toxic'] }, description: '{text=거대, 화염, 냉기, 역병} 변칙 개체가 필드에 등장하며, 처치 시 높은 경험치와 결정을 떨어뜨립니다.', requires: ['b2_speed'], toggleableInLobby: false },
+  { id: 'unlock_transcendent_tempo', branch: 'tempo', subBranch: 'crit_flow', name: '폭풍과 관통의 초월', category: 'unlock_augment', maxRank: 1, costs: [{ seals: 6, essences: 3 }], vals: { unlockGroup: 'transcendent_tempo', transcendentOddsBoost: true }, description: TRANSCENDENT_ODDS_NODE_DESCRIPTION, requires: ['b2_crit_chance', 'unlock_synergy_resonance'], toggleableInLobby: true },
+  { id: 'unlock_variant_t1', branch: 'tempo', subBranch: 'variants', name: '원소 변칙 생태', category: 'unlock_variant', maxRank: 1, costs: [{ shards: 60, seals: 2 }], vals: { variants: ['fire', 'frost', 'toxic'] }, description: '{text=화염, 냉기, 역병} 변칙 개체가 필드에 등장하며, 처치 시 높은 경험치와 결정을 떨어뜨립니다.', requires: ['b2_speed'], toggleableInLobby: false },
   { id: 'unlock_variant_t2_agile', branch: 'tempo', subBranch: 'variants', name: '기동 변칙 생태', category: 'unlock_variant', maxRank: 1, costs: [{ shards: 90, seals: 2, essences: 1 }], vals: { variants: ['swift', 'frenzy', 'split', 'shadow'] }, description: '{text=질풍, 광란, 분열, 그림자} 변칙 개체가 필드에 등장하도록 해금합니다.', requires: ['unlock_variant_t1'], toggleableInLobby: false },
   { id: 'unlock_variant_t2_space', branch: 'tempo', subBranch: 'variants', name: '이공간 변칙 생태', category: 'unlock_variant', maxRank: 1, costs: [{ shards: 90, seals: 2, essences: 1 }], vals: { variants: ['rift', 'shield', 'gravity'] }, description: '{text=균열, 방패, 중력} 변칙 개체가 필드에 등장하도록 해금합니다.', requires: ['unlock_variant_t1'], toggleableInLobby: false },
   { id: 'b2_variant_harvest', branch: 'tempo', subBranch: 'variants', name: '변칙 채집', category: 'utility', maxRank: 3, costs: [{ shards: 70, seals: 1 }, { shards: 110, seals: 2, essences: 1 }, { shards: 160, seals: 3, essences: 1 }], vals: { variantBonusShard: 1, essenceChancePerRank: 0.005, essenceCapBase: 1, essenceCapPerRank: 2 }, description: '변칙 개체를 처치하면 고정 결정 {text=+1개}와 {text=0.5%} 확률로 초월 정수를 얻습니다(랭크에 따라 확률·상한 증가).', requires: ['unlock_variant_t2_agile'], toggleableInLobby: false },
@@ -90,7 +92,7 @@ const META_NODES = [
   { id: 'b3_ban_extra', branch: 'fortune', subBranch: 'offer_dopamine', name: '한 장 더', category: 'mechanic', maxRank: 4, costs: [{ shards: 50, seals: 1 }, { shards: 85, seals: 1 }, { shards: 130, seals: 1 }, { shards: 185, seals: 1 }], vals: { bonusSlotChancePerRank: 0.03 }, description: '증강 제안 시 {text=3%} 확률로 카드가 1장 더 나타납니다.', requires: ['b3_extra_reroll'], toggleableInLobby: false },
   { id: 'b3_fate_surge', branch: 'fortune', subBranch: 'offer_dopamine', name: '운명의 가호', category: 'mechanic', maxRank: 4, costs: [{ essences: 1 }, { essences: 2 }, { essences: 3 }, { essences: 4 }], vals: { luckPerRank: 0.04, offerSurgeChancePerRank: 0.03 }, description: '운이 {text=4%} 좋아지고, 증강 제안 시 {text=3%} 확률로 제시되는 모든 카드의 등급이 한 단계 오릅니다(자수정에서 초월로는 오르지 않습니다).', requires: ['b3_ban_extra'], toggleableInLobby: false },
   { id: 'b3_double_pick', branch: 'fortune', subBranch: 'offer_dopamine', name: '더블 찬스', category: 'mechanic', maxRank: 4, costs: [{ essences: 2 }, { essences: 2 }, { essences: 3 }, { essences: 4 }], vals: { doublePickChancePerRank: 0.02 }, description: '레벨업 증강 제안 시 {text=2%} 확률로 같은 선택지에서 증강을 {text=2장} 고를 수 있습니다.', requires: ['b3_ban_extra'], toggleableInLobby: false },
-  { id: 'unlock_transcendent_fortune', branch: 'fortune', subBranch: 'offer_dopamine', name: '비전 스킬의 초월', category: 'unlock_augment', maxRank: 1, costs: [{ seals: 6, essences: 3 }], vals: { unlockGroup: 'transcendent_fortune', transcendentTrees: ['skill'] }, description: '{text=스킬} 계열의 {text=초월 등급} 증강이 선택지와 등급 승격에서 등장하도록 해금합니다.', requires: ['b3_synergy_focus', 'b3_ban_extra'], toggleableInLobby: true },
+  { id: 'unlock_transcendent_fortune', branch: 'fortune', subBranch: 'offer_dopamine', name: '비전 스킬의 초월', category: 'unlock_augment', maxRank: 1, costs: [{ seals: 6, essences: 3 }], vals: { unlockGroup: 'transcendent_fortune', transcendentOddsBoost: true }, description: TRANSCENDENT_ODDS_NODE_DESCRIPTION, requires: ['b3_synergy_focus', 'b3_ban_extra'], toggleableInLobby: true },
   { id: 'b3_golden_fever', branch: 'fortune', subBranch: 'events_synergy', name: '황금 열병', category: 'mechanic', maxRank: 3, costs: [{ shards: 16, seals: 1 }, { shards: 28, seals: 2 }, { shards: 44, seals: 3 }], vals: { procChanceByRank: [0, 0.25, 0.35, 0.45], buffMs: 8000, moveSpeedBonus: 0.30 }, description: '황금 변칙 개체를 처치하면 {text=25%/35%/45% 확률로 황금 열병}이 터져 황금 개체가 추가로 몰려나오고, 8초 동안 {speed=30%} 빨라지며 전장의 조각을 끌어들입니다.', requires: ['b3_xp_golden'], toggleableInLobby: false },
   { id: 'b3_event_miracle', branch: 'fortune', subBranch: 'events_synergy', name: '기적의 전장 변이', category: 'mechanic', maxRank: 3, costs: [{ shards: 18, seals: 1 }, { shards: 32, seals: 2 }, { shards: 50, seals: 3 }], vals: { miracleChanceByRank: [0, 0.15, 0.25, 0.35] }, description: '전장 돌발 이벤트가 발생할 때 {text=15%/25%/35% 확률로 황금 변이 이벤트}로 승격되어, 보상이 크게 늘어나고 특수 보너스가 붙습니다.', requires: ['unlock_event_rush'], toggleableInLobby: false },
   { id: 'b3_chain_upgrade', branch: 'fortune', subBranch: 'offer_dopamine', name: '기적의 연쇄 승격', category: 'mechanic', maxRank: 3, costs: [{ essences: 2 }, { essences: 4 }, { essences: 6 }], vals: { chainChanceByRank: [0, 0.20, 0.30, 0.40] }, description: '증강 카드의 등급이 오를 때 {text=20%/30%/40% 확률로 한 번 더 승격}하며, 자수정에서 초월 등급까지 오를 수 있습니다. 자수정 이상 연쇄 시 이번 선택의 다시 뽑기 횟수를 되돌려받습니다.', requires: ['b3_fate_surge'], toggleableInLobby: false },
@@ -99,6 +101,8 @@ const META_NODES = [
 
   { id: 'core_sword_heart', branch: 'core', subBranch: 'core', name: '기원의 별', category: 'mechanic', maxRank: 1, costs: [{}], description: 'PvE를 시작할 때 {text=무작위 가호}를 얻습니다.', requires: [], requiresAllMax: true, toggleableInLobby: true },
 ];
+
+const TRANSCENDENT_ODDS_NODES = META_NODES.filter(node => node.vals?.transcendentOddsBoost);
 
 const META_CONTRACTS = [
   { id: 'bossOnePlusOne', name: '쌍둥이 보스', bonusRewardPct: 0.60, description: '보스가 매번 2체씩, 각각 체력 80%로 함께 등장합니다.' },
@@ -503,9 +507,8 @@ const NOOP_META = {
   unlockedDifficulties: ['easy', 'normal', 'hard', 'super-hard', 'hell'],
   unlockedBossSets: ['swordsaint', 'forge', 'rootcrown', 'gatekeeper', 'maestro', 'stormray', 'crab', 'centipede'],
   unlockedVariants: ['golden', 'big', 'fire', 'frost', 'toxic', 'swift', 'frenzy', 'split', 'shadow', 'rift', 'shield', 'gravity'],
-  lockedAbilities: [], lockedSynergies: [], lockedTiers: [],
+  lockedAbilities: [], lockedSynergies: [],
   baseSkillCap: 4, baseSpellCap: 2, skillUpgradeMax: 5,
-  unlockedTranscendentTrees: ['titan', 'resolve', 'storm', 'lance', 'skill'],
   equippedSkin: null,
   equippedArmor: null,
   cacheKey: 'noop',
@@ -566,9 +569,9 @@ function compileMeta(state, enabled, difficulty) {
     globalShardBonus += 0.10;
   }
 
-  const unlockedVariants = [];
+  const unlockedVariants = ['big'];
   if (rankOf('unlock_variant_golden', norm) > 0) unlockedVariants.push('golden');
-  if (rankOf('unlock_variant_t1', norm) > 0) unlockedVariants.push('big', 'fire', 'frost', 'toxic');
+  if (rankOf('unlock_variant_t1', norm) > 0) unlockedVariants.push('fire', 'frost', 'toxic');
   if (rankOf('unlock_variant_t2_agile', norm) > 0) unlockedVariants.push('swift', 'frenzy', 'split', 'shadow');
   if (rankOf('unlock_variant_t2_space', norm) > 0) unlockedVariants.push('rift', 'shield', 'gravity');
 
@@ -596,13 +599,8 @@ function compileMeta(state, enabled, difficulty) {
   if (isUnlockActive('unlock_event_rush', norm)) enabledFieldEvents.push('convoy', 'rush');
   if (isUnlockActive('unlock_event_altar', norm)) enabledFieldEvents.push('blood', 'ward');
 
-  const unlockedTranscendentTrees = [];
-  if (isUnlockActive('unlock_transcendent_power', norm)) unlockedTranscendentTrees.push('titan', 'resolve');
-  if (isUnlockActive('unlock_transcendent_tempo', norm)) unlockedTranscendentTrees.push('storm', 'lance');
-  if (isUnlockActive('unlock_transcendent_fortune', norm)) unlockedTranscendentTrees.push('skill');
-
-  const lockedTiers = [];
-  if (unlockedTranscendentTrees.length === 0) lockedTiers.push('transcendent');
+  const activeTranscendentNodes = TRANSCENDENT_ODDS_NODES.filter(node => isUnlockActive(node.id, norm)).length;
+  const transcendentOddsScale = 0.5 + 0.5 * activeTranscendentNodes / TRANSCENDENT_ODDS_NODES.length;
 
   const contractsEnabled = rankOf('unlock_contracts', norm) > 0 && difficulty !== 'easy';
   const activeContracts = contractsEnabled ? norm.activeContracts.slice() : [];
@@ -683,11 +681,10 @@ function compileMeta(state, enabled, difficulty) {
     unlockedVariants: unlockedVariants,
     lockedAbilities: lockedAbilities,
     lockedSynergies: lockedSynergies,
-    lockedTiers: lockedTiers,
     baseSkillCap: rankOf('unlock_slot_skill4', norm) > 0 ? 4 : 3,
     baseSpellCap: rankOf('unlock_slot_spell2', norm) > 0 ? 2 : 1,
     skillUpgradeMax: rankOf('unlock_skill_upgrade_max', norm) > 0 ? 5 : 3,
-    unlockedTranscendentTrees: unlockedTranscendentTrees,
+    transcendentOddsScale: transcendentOddsScale,
     equippedSkin: norm.equippedSkin,
     equippedArmor: norm.equippedArmor,
     cacheKey: [rSpd, rLen, rSpin, rCd, rCrit, rCritD, rFate, isUnlockActive('core_sword_heart', norm) ? 'h' : ''].join(','),
@@ -700,7 +697,7 @@ function isDifficultyUnlocked(meta, diff) {
 }
 
 const EXCHANGE_CURRENCIES = ['shards', 'seals', 'essences', 'coins'];
-const EXCHANGE_BASE_VALUE = { shards: 1, seals: 20, essences: 60, coins: 120 };
+const EXCHANGE_BASE_VALUE = { shards: 1, seals: 20, essences: 60, coins: 60 };
 
 function gcdInt(a, b) {
   let x = Math.abs(a), y = Math.abs(b);

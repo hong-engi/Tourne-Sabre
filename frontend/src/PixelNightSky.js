@@ -17,12 +17,15 @@ function pole(w, h, v, u = 0.5) {
 }
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 const SKY = [[3, 5, 11], [4, 7, 17], [6, 10, 25], [7, 13, 32], [9, 16, 38], [12, 18, 43], [15, 21, 48], [19, 24, 52]];
-// 세 성운: 도전(금빛)·변칙(청록)·운명(보라). 자리는 각 갈래의 노드 무리에 맞춘다.
-const NEBULAE = [
-  { x: 0.3, y: 0.5, rx: 0.23, ry: 0.36, color: [245, 201, 122] },
-  { x: 0.545, y: 0.3, rx: 0.22, ry: 0.28, color: [110, 231, 183] },
-  { x: 0.72, y: 0.5, rx: 0.23, ry: 0.36, color: [216, 180, 254] },
-];
+const NEBULA_COLORS = {
+  power: [245, 201, 122],
+  tempo: [110, 231, 183],
+  fortune: [216, 180, 254],
+};
+const FOG_PIXEL = 2.2;
+const FOG_NOISE_WIDTH = 160;
+const FOG_NOISE_HEIGHT = 128;
+const FOG_DRIFT_MS = DRIFT_SEC * 1000;
 
 function rng(seed) {
   let s = seed >>> 0;
@@ -92,15 +95,8 @@ function paintAurora(ctx, side) {
   ctx.putImageData(img, 0, 0);
 }
 
-// 세로 화면은 판을 90도 눕혀 그리므로 성운도 같은 변환(왼쪽=1-y, 위=x)을 따른다.
-function nebulaeFor(portrait) {
-  if (!portrait) return NEBULAE;
-  return NEBULAE.map(n => ({ x: 1 - n.y, y: n.x, rx: n.ry, ry: n.rx, color: n.color }));
-}
-
-function paintSky(ctx, w, h, shift, spin, poleV, aurora, poleU, portrait) {
+function paintSky(ctx, w, h, shift, spin, poleV, aurora, poleU) {
   const P = pole(w, h, poleV, poleU);
-  const nebulae = nebulaeFor(portrait);
   const cos = Math.cos(-spin), sin = Math.sin(-spin);
   const img = ctx.createImageData(w, h);
   const d = img.data;
@@ -112,18 +108,7 @@ function paintSky(ctx, w, h, shift, spin, poleV, aurora, poleU, portrait) {
       const threshold = (BAYER[(y & 3) * 4 + (x & 3)] + 0.5) / 16;
       const base = frac > threshold ? SKY[Math.min(band + 1, SKY.length - 1)] : SKY[band];
       let r = base[0], g = base[1], b = base[2];
-      const u = x / w, v = y / h;
-      const n = cloud(x + shift, y + shift * 0.35);
-      for (let i = 0; !aurora && i < nebulae.length; i++) {
-        const neb = nebulae[i];
-        const dx = (u - neb.x) / neb.rx, dy = (v - neb.y) / neb.ry;
-        const strength = Math.max(0, 1 - (dx * dx + dy * dy)) * (0.35 + 0.65 * n);
-        const level = Math.max(0, Math.min(3, Math.floor(strength * 3.4 + threshold - 0.5)));
-        if (level) {
-          const k = level * 0.06;
-          r += (neb.color[0] - r) * k; g += (neb.color[1] - g) * k; b += (neb.color[2] - b) * k;
-        }
-      }
+      const n = aurora ? 0 : cloud(x + shift, y + shift * 0.35);
       const rx = x - P.px, ry = y - P.py;
       const mw = aurora ? 0 : milkyWay((P.px + rx * cos - ry * sin) / w, (P.py + rx * sin + ry * cos) / h) * (0.4 + 0.6 * n);
       if (mw * 2.2 + threshold - 0.5 >= 1) { r += 6; g += 7; b += 11; }
@@ -227,23 +212,40 @@ function drawMeteor(ctx, m, time) {
   }
 }
 
-const BRANCH_TO_NEBULA = { power: 0, tempo: 1, fortune: 2 };
+function paintNebula(ctx, w, h, shift, color) {
+  const image = ctx.createImageData(w, h);
+  const [r, g, b] = color;
+  for (let y = 0; y < h; y++) {
+    const dy = (y + 0.5) * 2 / h - 1;
+    for (let x = 0; x < w; x++) {
+      const dx = (x + 0.5) * 2 / w - 1;
+      const falloff = 1 - dx * dx - dy * dy;
+      if (falloff <= 0) continue;
+      const threshold = (BAYER[(y & 3) * 4 + (x & 3)] + 0.5) / 16;
+      const noise = cloud(x * FOG_NOISE_WIDTH / w + shift, y * FOG_NOISE_HEIGHT / h + shift * 0.35);
+      const strength = falloff * (0.35 + 0.65 * noise);
+      const level = Math.min(3, Math.floor(strength * 3.4 + threshold - 0.5));
+      if (level <= 0) continue;
+      const offset = (y * w + x) * 4;
+      image.data[offset] = r;
+      image.data[offset + 1] = g;
+      image.data[offset + 2] = b;
+      image.data[offset + 3] = level * 0.06 * 255;
+    }
+  }
+  ctx.putImageData(image, 0, 0);
+}
 
-function drawNebulaPulse(ctx, neb, strength, w, h) {
+function drawNebulaPulse(ctx, color, strength, w, h) {
   if (strength <= 0.01) return;
-  const cx = neb.x * w, cy = neb.y * h;
-  const rx = neb.rx * w, ry = neb.ry * h;
-  const x0 = Math.max(0, Math.floor(cx - rx));
-  const x1 = Math.min(w - 1, Math.ceil(cx + rx));
-  const y0 = Math.max(0, Math.floor(cy - ry));
-  const y1 = Math.min(h - 1, Math.ceil(cy + ry));
-  const [cr, cg, cb] = neb.color;
+  const cx = w / 2, cy = h / 2;
+  const [cr, cg, cb] = color;
   // 2px 격자 디더링으로 3px 밤하늘 톤에 맞는 성운 점화 글로우를 가볍게 덧씌운다.
-  for (let y = y0; y <= y1; y += 2) {
-    const dy = (y - cy) / ry;
+  for (let y = 0; y < h; y += 2) {
+    const dy = (y - cy) / cy;
     const dy2 = dy * dy;
-    for (let x = x0; x <= x1; x += 2) {
-      const dx = (x - cx) / rx;
+    for (let x = 0; x < w; x += 2) {
+      const dx = (x - cx) / cx;
       const falloff = 1 - (dx * dx + dy2);
       if (falloff <= 0) continue;
       const threshold = (BAYER[((y >> 1) & 3) * 4 + ((x >> 1) & 3)] + 0.5) / 16;
@@ -255,27 +257,93 @@ function drawNebulaPulse(ctx, neb, strength, w, h) {
   }
 }
 
-export default function PixelNightSky({ poleV = DEFAULT_POLE_V, poleU = 0.5, portrait = false, aurora = false, skyEvent = null }) {
+export function PixelNebulaFog({ branch, skyEvent, style }) {
   const canvasRef = useRef(null);
-  const reactionRef = useRef({ pulses: [], pendingMeteors: 0 });
+  const pulseRef = useRef(null);
+  const lastEventIdRef = useRef(skyEvent?.id);
+
+  useEffect(() => {
+    if (!skyEvent?.id || skyEvent.id === lastEventIdRef.current) return;
+    lastEventIdRef.current = skyEvent.id;
+    if (skyEvent.branch !== 'all' && skyEvent.branch !== branch) return;
+    pulseRef.current = {
+      start: performance.now(),
+      duration: skyEvent.branch === 'all' ? 750 : skyEvent.strong ? 850 : 650,
+      peak: skyEvent.branch === 'all' ? 0.85 : skyEvent.strong ? 1 : 0.72,
+    };
+  }, [branch, skyEvent]);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const ctx = canvas.getContext('2d');
+    const texture = document.createElement('canvas');
+    const textureCtx = texture.getContext('2d');
+    const color = NEBULA_COLORS[branch];
+    const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let last = 0, frame = 0;
+    // 허브에서 상세로 바뀌는 동안 두 레이어의 안개 무늬가 같은 속도로 흐른다.
+    let shift = still ? 0 : Math.floor(performance.now() / FOG_DRIFT_MS);
+    let wasPulsing = false;
+
+    const resize = () => {
+      // 확대된 안개 면적에도 허브와 같은 크기의 픽셀을 채운다.
+      const w = Math.max(1, Math.round(canvas.clientWidth / FOG_PIXEL));
+      const h = Math.max(1, Math.round(canvas.clientHeight / FOG_PIXEL));
+      if (w === canvas.width && h === canvas.height && w === texture.width && h === texture.height) return;
+      canvas.width = texture.width = w;
+      canvas.height = texture.height = h;
+      paintNebula(textureCtx, w, h, shift, color);
+      ctx.drawImage(texture, 0, 0);
+    };
+
+    const tick = now => {
+      frame = requestAnimationFrame(tick);
+      if (now - last < FRAME_MS) return;
+      last = now;
+      const nextShift = Math.floor(now / FOG_DRIFT_MS);
+      const drift = nextShift !== shift;
+      const { width: w, height: h } = canvas;
+      if (drift) {
+        shift = nextShift;
+        paintNebula(textureCtx, w, h, shift, color);
+      }
+
+      const pulse = pulseRef.current;
+      const t = pulse ? (now - pulse.start) / pulse.duration : 1;
+      const pulsing = t >= 0 && t < 1;
+      if (!drift && !pulsing && !wasPulsing) return;
+      ctx.clearRect(0, 0, w, h);
+      ctx.drawImage(texture, 0, 0);
+      if (pulsing) {
+        const envelope = t < 0.18 ? t / 0.18 : (1 - t) / 0.82;
+        drawNebulaPulse(ctx, color, envelope * pulse.peak, w, h);
+      }
+      wasPulsing = pulsing;
+    };
+
+    resize();
+    const observer = new ResizeObserver(resize);
+    observer.observe(canvas);
+    if (!still) frame = requestAnimationFrame(tick);
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, [branch]);
+
+  return <canvas ref={canvasRef} className="meta-nebula-fog" style={style} aria-hidden="true" />;
+}
+
+export default function PixelNightSky({ poleV = DEFAULT_POLE_V, poleU = 0.5, aurora = false, skyEvent = null }) {
+  const canvasRef = useRef(null);
+  const pendingMeteorsRef = useRef(0);
   const lastEventIdRef = useRef(0);
 
   useEffect(() => {
-    if (!skyEvent || !skyEvent.id || skyEvent.id === lastEventIdRef.current) return;
+    if (!skyEvent?.id || skyEvent.id === lastEventIdRef.current) return;
     lastEventIdRef.current = skyEvent.id;
-    const now = performance.now() / 1000;
-    if (skyEvent.branch === 'all') {
-      [0, 1, 2].forEach(idx => reactionRef.current.pulses.push({ idx, start: now, dur: 0.75, peak: 0.85 }));
-    } else if (BRANCH_TO_NEBULA[skyEvent.branch] != null) {
-      reactionRef.current.pulses.push({
-        idx: BRANCH_TO_NEBULA[skyEvent.branch],
-        start: now,
-        dur: skyEvent.strong ? 0.85 : 0.65,
-        peak: skyEvent.strong ? 1 : 0.72,
-      });
-    }
     if (skyEvent.meteors > 0) {
-      reactionRef.current.pendingMeteors += skyEvent.meteors;
+      pendingMeteorsRef.current += skyEvent.meteors;
     }
   }, [skyEvent]);
 
@@ -307,17 +375,6 @@ export default function PixelNightSky({ poleV = DEFAULT_POLE_V, poleU = 0.5, por
 
     const render = time => {
       ctx.drawImage(sky, 0, 0);
-      if (!aurora && !still && reactionRef.current.pulses.length) {
-        const nebs = nebulaeFor(portrait);
-        reactionRef.current.pulses = reactionRef.current.pulses.filter(p => time < p.start + p.dur);
-        reactionRef.current.pulses.forEach(p => {
-          const t = (time - p.start) / p.dur;
-          if (t < 0 || t > 1) return;
-          const env = t < 0.18 ? t / 0.18 : 1 - (t - 0.18) / 0.82;
-          const neb = nebs[p.idx];
-          if (neb) drawNebulaPulse(ctx, neb, env * p.peak, canvas.width, canvas.height);
-        });
-      }
       if (aurora && glow.width > 1) {
         const P = pole(canvas.width, canvas.height, poleV, poleU);
         ctx.save();
@@ -337,7 +394,7 @@ export default function PixelNightSky({ poleV = DEFAULT_POLE_V, poleU = 0.5, por
       if (w === canvas.width && h === canvas.height) return;
       canvas.width = sky.width = w;
       canvas.height = sky.height = h;
-      paintSky(sky.getContext('2d'), w, h, shift, 0, poleV, aurora, poleU, portrait);
+      paintSky(sky.getContext('2d'), w, h, shift, 0, poleV, aurora, poleU);
       if (aurora) {
         const P = pole(w, h, poleV, poleU);
         glow.width = glow.height = Math.ceil(P.reach * 2);
@@ -356,12 +413,12 @@ export default function PixelNightSky({ poleV = DEFAULT_POLE_V, poleU = 0.5, por
         lastDrift = time;
         if (!aurora) {
           shift += 1;
-          paintSky(sky.getContext('2d'), sky.width, sky.height, shift, time * spinRate, poleV, aurora, poleU, portrait);
+          paintSky(sky.getContext('2d'), sky.width, sky.height, shift, time * spinRate, poleV, aurora, poleU);
         }
       }
-      if (reactionRef.current.pendingMeteors > 0) {
-        const count = Math.min(3, reactionRef.current.pendingMeteors);
-        reactionRef.current.pendingMeteors = 0;
+      if (pendingMeteorsRef.current > 0) {
+        const count = Math.min(3, pendingMeteorsRef.current);
+        pendingMeteorsRef.current = 0;
         for (let i = 0; i < count; i++) spawnMeteor(time, i * 0.22);
       }
       if (time > nextMeteor && meteors.length === 0) {
@@ -385,6 +442,6 @@ export default function PixelNightSky({ poleV = DEFAULT_POLE_V, poleU = 0.5, por
       observer.disconnect();
       cancelAnimationFrame(frame);
     };
-  }, [poleV, poleU, portrait, aurora]);
+  }, [poleV, poleU, aurora]);
   return <canvas ref={canvasRef} className="pixel-night-sky" aria-hidden="true" />;
 }

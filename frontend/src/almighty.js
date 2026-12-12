@@ -1,6 +1,8 @@
 // Almighty mode (lobby secret word "almighty"): every currency reads as unlimited and spending deducts nothing.
 // The flag lives in this device's localStorage; typing the word again turns it off.
 const ALMIGHTY_KEY = 'arcblade-almighty';
+const CURRENCY_GAIN_KEY = 'arcblade-currency-gain-10x';
+const CURRENCY_GAIN_MULTIPLIER = 10;
 const ALMIGHTY_WORD = 'almighty';
 const ALMIGHTY_AMOUNT = 999999999;
 const CHANGE_EVENTS = ['arcblade-coins-change', 'arcblade-meta-change'];
@@ -24,6 +26,33 @@ function setAlmighty(on) {
 
 function toggleAlmighty() {
   return setAlmighty(!isAlmighty());
+}
+
+function enableCurrencyGainBoost() {
+  try {
+    window.localStorage.setItem(CURRENCY_GAIN_KEY, '1');
+    return true;
+  } catch (err) {
+    return false;
+  }
+}
+
+function currencyGainMultiplier() {
+  try {
+    if (window.localStorage.getItem(CURRENCY_GAIN_KEY) === '1') return CURRENCY_GAIN_MULTIPLIER;
+  } catch (err) { /* storage may be blocked */ }
+  return 1;
+}
+
+function scaleCurrencyReward(reward, multiplier) {
+  if (multiplier === 1) return reward;
+  const scaled = Object.assign({}, reward);
+  const currencies = ['coins', 'shards', 'seals', 'essences'];
+  for (let i = 0; i < currencies.length; i++) {
+    const key = currencies[i];
+    if (scaled[key] > 0) scaled[key] *= multiplier;
+  }
+  return scaled;
 }
 
 // Shows unlimited balances as ∞.
@@ -50,6 +79,10 @@ module.exports = {
   isAlmighty: isAlmighty,
   setAlmighty: setAlmighty,
   toggleAlmighty: toggleAlmighty,
+  CURRENCY_GAIN_MULTIPLIER: CURRENCY_GAIN_MULTIPLIER,
+  enableCurrencyGainBoost: enableCurrencyGainBoost,
+  currencyGainMultiplier: currencyGainMultiplier,
+  scaleCurrencyReward: scaleCurrencyReward,
   formatAmount: formatAmount,
   createCodeTracker: createCodeTracker,
 };

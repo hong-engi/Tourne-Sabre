@@ -226,18 +226,18 @@ function activeSabreSpriteKey(){
   const key=drawState.activeSkinId===SWORDSAINT_SKIN?'enemy-weapon:swordsaint':drawState.activeSkinId;
   return sprites[key]?.naturalWidth?key:'sabre';
 }
-function paintSabre(ctx,w,h,radius){
+function paintSabre(ctx,w,h,radius,splitPalette){
   const key=activeSabreSpriteKey();
   const art=swordSkinArt[key];
   const x=-w/2,y=-radius-h/2;
   if(key==='sabre'){
-    sprite(ctx,key,x,y,w,h,0,1,sabreSlices(w,h));
+    sprite(ctx,key,x,y,w,h,0,1,sabreSlices(w,h),splitPalette);
     return;
   }
   const {naturalWidth,naturalHeight}=sprites[key];
   const sourceRows=art?[0,naturalHeight/8,art.guardRow,naturalHeight]:SWORDSAINT_SABRE_ROWS;
   const slices=skinSabreSlices(w,h,sourceRows,naturalWidth,Boolean(art));
-  if(art?.hueShift&&drawState.activeSkinTime!==null&&(!ctx.filter||ctx.filter==='none')){
+  if(!splitPalette&&art?.hueShift&&drawState.activeSkinTime!==null&&(!ctx.filter||ctx.filter==='none')){
     const hue=Math.round(((drawState.activeSkinTime/10)%360)/15)*15%360;
     ctx.save();
     ctx.filter=`hue-rotate(${hue}deg)`;
@@ -245,7 +245,7 @@ function paintSabre(ctx,w,h,radius){
     ctx.restore();
     return;
   }
-  sprite(ctx,key,x,y,w,h,0,1,slices);
+  sprite(ctx,key,x,y,w,h,0,1,slices,splitPalette);
 }
 function paintExtendedSabre(ctx,w,h){
   if(!sprites.sabre?.naturalWidth)return false;
@@ -1306,39 +1306,14 @@ function actor(ctx, p, own, x, y, time, reduced, {debuffs=p.debuffs, debuffNow, 
   if(isVariant)drawVariantHealthMark(ctx,-27,height/2+13.5,p);
   ctx.restore();
 }
-const PRISM_BOOMERANG_COLORS=['#ff5a4a','#ff9a3a','#ffe14a','#7fe3ff','#5b78ff','#c46bff'];
-// 프리즘 부메랑: tints the boomerang blade itself in its two chosen prism colors.
-function paintPrismBoomerangBlade(base,pair,returning){
-  const c0=PRISM_BOOMERANG_COLORS[pair[0]]||'#ff5a4a';
-  const c1=PRISM_BOOMERANG_COLORS[pair[1]]||'#7fe3ff';
-  return (ctx,w,h,radius)=>{
-    base(ctx,w,h,radius);
-    ctx.save();
-    const top=-radius-h*.5,bot=-radius+h*.5,hw=Math.max(4,w*.56);
-    const grad=ctx.createLinearGradient(0,bot,0,top);
-    grad.addColorStop(0,c0);
-    grad.addColorStop(0.45,c0);
-    grad.addColorStop(0.55,c1);
-    grad.addColorStop(1,c1);
-    ctx.beginPath();
-    ctx.moveTo(0,top-2);
-    ctx.lineTo(hw,top+h*.22);
-    ctx.lineTo(hw*.82,bot);
-    ctx.lineTo(-hw*.82,bot);
-    ctx.lineTo(-hw,top+h*.22);
-    ctx.closePath();
-    ctx.globalAlpha=returning?.72:.56;
-    ctx.fillStyle=grad;
-    ctx.shadowColor=c1;
-    ctx.shadowBlur=returning?12:7;
-    ctx.fill();
-    ctx.globalCompositeOperation='lighter';
-    ctx.globalAlpha=returning?.6:.42;
-    ctx.strokeStyle=grad;
-    ctx.lineWidth=2;
-    ctx.stroke();
-    ctx.restore();
-  };
+const PRISM_BOOMERANG_COLORS=[
+  [255,90,74],[255,154,58],[255,225,74],[127,227,255],[91,120,255],[196,107,255],
+];
+function paintPrismBoomerangBlade(pair){
+  const tip=PRISM_BOOMERANG_COLORS[pair[1]]||PRISM_BOOMERANG_COLORS[3];
+  const hilt=PRISM_BOOMERANG_COLORS[pair[0]]||PRISM_BOOMERANG_COLORS[0];
+  const splitPalette=[tip,hilt];
+  return (ctx,w,h,radius)=>paintSabre(ctx,w,h,radius,splitPalette);
 }
 const WILD_BOOMERANG_FILTER={gold:'sepia(1) saturate(6) hue-rotate(-12deg) brightness(1.5)',giant:'hue-rotate(185deg) saturate(3.2) brightness(1.15)',dud:'grayscale(1) brightness(.6) contrast(.9)'};
 const WILD_BOOMERANG_MARK={
@@ -1480,13 +1455,18 @@ function drawDetachedBlades(ctx,me,origin,size,time,reduced){
     else swordSaintRibbons.delete(key);
     const basePaint=playerWeaponPainters[type]||paintSabre;
     const prismActive=c.blade==='boomerang'&&(me.augments||[]).includes('prismBoomerang');
-    const tintedPaint=prismActive?paintPrismBoomerangBlade(basePaint,prismBoomerangColors(c.turn),c.phase==='back'):basePaint;
-    const paint=c.wild&&WILD_BOOMERANG_MARK[c.wild]?paintWildBoomerang(tintedPaint,c.wild):tintedPaint;
+    const wildMark=c.wild&&WILD_BOOMERANG_MARK[c.wild];
+    const paint=wildMark?paintWildBoomerang(basePaint,c.wild):basePaint;
+    let paintCurrent=paint;
+    if(prismActive){
+      const prismPaint=paintPrismBoomerangBlade(prismBoomerangColors(c.turn));
+      paintCurrent=wildMark?paintWildBoomerang(prismPaint,c.wild):prismPaint;
+    }
     if(c.wild&&WILD_BOOMERANG_FILTER[c.wild])ctx.filter=WILD_BOOMERANG_FILTER[c.wild];
     if(me.skills?.returnCatchAt && time - me.skills.returnCatchAt < 300){
       paintProcessedEffect(ctx,'art665',0,0,72,time-me.skills.returnCatchAt,{reduced});
     }
-    trailed(ctx,key,c.sw_angle,radius,c.sw_w,c.sw_h,time,reduced||saintRibbon,{length:kind==='boomerang'?90:120,alpha:.3},paint);
+    trailed(ctx,key,c.sw_angle,radius,c.sw_w,c.sw_h,time,reduced||saintRibbon,{length:kind==='boomerang'?90:120,alpha:.3},paint,paintCurrent);
     ctx.filter='none';
     if(kind==='turret'&&me.combatState?.tipGlow)paintTip(ctx,c.sw_angle,me.r+c.sw_r,c.sw_w,c.sw_h,reduced);
     ctx.restore();

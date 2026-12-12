@@ -1,6 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import DescriptionText from './DescriptionText';
-import PixelNightSky from './PixelNightSky';
+import PixelNightSky, { PixelNebulaFog } from './PixelNightSky';
 import { PixelDisc, PixelLinks } from './PixelConstellation';
 import { UpgradeGems } from './SkillStars';
 import PixelCloseIcon from './PixelCloseIcon';
@@ -207,8 +207,18 @@ export function PixelTreeIcon({ size = 32 }) {
   return <img src={META_ICONS.dockTree} width={size} height={size} className="meta-px-icon" alt="" aria-hidden="true" />;
 }
 
-export function PixelContractsIcon({ size = 32 }) {
-  return <img src={META_ICONS.dockContracts} width={size} height={size} className="meta-px-icon" alt="" aria-hidden="true" />;
+export function PixelContractsIcon({ size = 32, locked = false }) {
+  return (
+    <img
+      src={META_ICONS.dockContracts}
+      width={size}
+      height={size}
+      className="meta-px-icon"
+      style={locked ? { filter: 'grayscale(1)' } : undefined}
+      alt=""
+      aria-hidden="true"
+    />
+  );
 }
 
 export function PixelSkinsIcon({ size = 32 }) {
@@ -323,8 +333,20 @@ export function MetaTreeDockButton(props) {
   return <MetaViewDockButton view="tree" icon={<PixelTreeIcon size={32} />} {...props} />;
 }
 
+function areContractsUnlocked(metaState) {
+  return (metaState.ranks.unlock_contracts || 0) > 0;
+}
+
 export function MetaContractsDockButton(props) {
-  return <MetaViewDockButton view="contracts" icon={<PixelContractsIcon size={32} />} {...props} />;
+  const [unlocked, setUnlocked] = useState(() => areContractsUnlocked(getMetaState()));
+
+  useEffect(() => {
+    const unsubscribe = subscribeMeta(next => setUnlocked(areContractsUnlocked(next.metaState)));
+    setUnlocked(areContractsUnlocked(getMetaState()));
+    return unsubscribe;
+  }, []);
+
+  return <MetaViewDockButton view="contracts" icon={<PixelContractsIcon size={32} locked={!unlocked} />} {...props} />;
 }
 
 export function MetaSkinsDockButton(props) {
@@ -716,9 +738,12 @@ function viewPoint(p, portrait) {
 const pct = v => `${v * 100}%`;
 
 const NODE_POS_STORAGE_KEY = 'arcblade_meta_node_pos_v1';
+// 배치 편집은 개발자용 좌표 저장 도구라 로컬 개발 서버에서만 보인다.
+const SHOW_LAYOUT_EDIT = typeof window !== 'undefined' && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(window.location.hostname);
 function loadInitialNodePos() {
   const base = {};
   Object.keys(NODE_POS).forEach(k => { base[k] = [NODE_POS[k][0], NODE_POS[k][1]]; });
+  if (!SHOW_LAYOUT_EDIT) return base;
   try {
     const raw = window.localStorage && window.localStorage.getItem(NODE_POS_STORAGE_KEY);
     if (raw) {
@@ -1179,7 +1204,7 @@ export default function MetaTreeModal({ onClose, view = 'tree', embedded = false
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
 
-  const contractsUnlocked = (metaState.ranks.unlock_contracts || 0) > 0;
+  const contractsUnlocked = areContractsUnlocked(metaState);
 
   const heart = heartProgress(metaState);
   const heartReady = allNodesMaxed(metaState);
@@ -1448,7 +1473,7 @@ export default function MetaTreeModal({ onClose, view = 'tree', embedded = false
                 );
               })}
             </div>
-            <div className="meta-layout-edit-bar">
+            {SHOW_LAYOUT_EDIT && <div className="meta-layout-edit-bar">
               <button
                 type="button"
                 className={`meta-px-btn meta-layout-edit-btn${layoutEdit ? ' is-active' : ''}`}
@@ -1474,7 +1499,7 @@ export default function MetaTreeModal({ onClose, view = 'tree', embedded = false
                   )}
                 </>
               )}
-            </div>
+            </div>}
           </nav>
         )}
         {tab === 'tree' && (
@@ -1485,10 +1510,14 @@ export default function MetaTreeModal({ onClose, view = 'tree', embedded = false
               style={morphStyle}
               onClick={() => setSelectedId(null)}
             >
-              <PixelNightSky portrait={portrait} poleU={0.5} poleV={0.5} skyEvent={skyEvent} />
+              <PixelNightSky poleU={0.5} poleV={0.5} skyEvent={skyEvent} />
 
               {showHubLayer && (
                 <div className={`meta-stage-layer meta-stage-hub${morphPhase === 'enter' ? ' is-morph-enter' : morphPhase === 'exit' ? ' is-morph-exit' : ''}`}>
+                  {HUB_PORTALS.map(portal => {
+                    const [x, y] = viewPoint(portal.pos, portrait);
+                    return <PixelNebulaFog key={portal.id} branch={portal.id} skyEvent={skyEvent} style={{ left: pct(x), top: pct(y) }} />;
+                  })}
                   <PixelLinks
                     portrait={portrait}
                     lines={hubLines(metaState, wallet)}
@@ -1550,6 +1579,7 @@ export default function MetaTreeModal({ onClose, view = 'tree', embedded = false
                   key={activeBranch}
                   className={`meta-stage-layer meta-stage-nebula branch-${activeBranch}${morphPhase === 'enter' ? ' is-morph-enter' : morphPhase === 'exit' ? ' is-morph-exit' : ''}`}
                 >
+                  <PixelNebulaFog branch={activeBranch} skyEvent={skyEvent} />
                   <div className="meta-nebula-backdrop" aria-hidden="true">
                     {META_NEBULA_SPIRALS?.[activeBranch] ? (
                       <img

@@ -183,8 +183,10 @@ function buildDifficultyRows() {
   ];
 }
 
-function DifficultyInfoModal({difficulty, onClose}) {
+function DifficultyInfoModal({difficulty, unlockedDifficulties, onClose}) {
   const sections = useMemo(buildDifficultyRows, []);
+  const columns = DIFFICULTY_ORDER.map((value, index) => ({value, index}))
+    .filter(({value}) => !unlockedDifficulties || unlockedDifficulties.includes(value));
   useEffect(() => {
     const onKeyDown = event => {
       if (event.key === 'Escape') {
@@ -211,9 +213,9 @@ function DifficultyInfoModal({difficulty, onClose}) {
             <thead>
               <tr>
                 <th scope="col">항목</th>
-                {DIFFICULTY_ORDER.map(d => (
-                  <th key={d} scope="col" data-difficulty={d} className={difficulty === d ? 'is-current' : undefined}>
-                    {DIFFICULTY_LABELS[d]}
+                {columns.map(({value}) => (
+                  <th key={value} scope="col" data-difficulty={value} className={difficulty === value ? 'is-current' : undefined}>
+                    {DIFFICULTY_LABELS[value]}
                   </th>
                 ))}
               </tr>
@@ -222,14 +224,14 @@ function DifficultyInfoModal({difficulty, onClose}) {
               {sections.map(({section, rows}) => (
                 <React.Fragment key={section}>
                   <tr className="difficulty-info-section">
-                    <th scope="rowgroup" colSpan={DIFFICULTY_ORDER.length + 1}>{section}</th>
+                    <th scope="rowgroup" colSpan={columns.length + 1}>{section}</th>
                   </tr>
                   {rows.map(row => (
                     <tr key={row.label}>
                       <th scope="row">{row.label}</th>
-                      {row.values.map((val, idx) => (
-                        <td key={DIFFICULTY_ORDER[idx]} className={difficulty === DIFFICULTY_ORDER[idx] ? 'is-current' : undefined}>
-                          {val}
+                      {columns.map(({value, index}) => (
+                        <td key={value} className={difficulty === value ? 'is-current' : undefined}>
+                          {row.values[index]}
                         </td>
                       ))}
                     </tr>
@@ -246,37 +248,43 @@ function DifficultyInfoModal({difficulty, onClose}) {
   );
 }
 
-// 난이도 설명은 마우스를 올리면 말풍선으로 뜨고, 클릭하면 고정되어 바깥을 누르거나 Esc를 누르면 닫힌다.
+const DIFFICULTY_HOLD_MS = 350;
+
 export function DifficultySelector({difficulty, unlockedDifficulties, onChange, disabled = false}) {
   const root = useRef(null);
   const tooltipRef = useRef(null);
+  const touchPress = useRef(null);
   const [hovered, setHovered] = useState(null);
-  const [focused, setFocused] = useState(null);
-  const [pinned, setPinned] = useState(null);
+  const [held, setHeld] = useState(null);
   const [infoOpen, setInfoOpen] = useState(false);
   const [chainPull, setChainPull] = useState(null);
   const lockLayouts = useMemo(
     () => Object.fromEntries(Object.keys(DIFFICULTY_LABELS).map(key => [key, createLockLayout()])),
     [],
   );
-  useEffect(() => {
-    if (!pinned) return undefined;
-    const close = event => {
-      if (infoOpen) return;
-      if (!root.current || !root.current.contains(event.target)) setPinned(null);
-    };
-    const onKeyDown = event => {
-      if (infoOpen) return;
-      if (event.key === 'Escape') setPinned(null);
-    };
-    document.addEventListener('pointerdown', close);
-    window.addEventListener('keydown', onKeyDown);
-    return () => {
-      document.removeEventListener('pointerdown', close);
-      window.removeEventListener('keydown', onKeyDown);
-    };
-  }, [pinned, infoOpen]);
-  const shown = hovered || pinned || focused;
+  useEffect(() => () => clearTimeout(touchPress.current?.timer), []);
+  const startTouchPress = (event, value) => {
+    if (!event.isPrimary) return;
+    clearTimeout(touchPress.current?.timer);
+    touchPress.current = null;
+    setHeld(null);
+    if (event.pointerType !== 'touch') return;
+
+    setHovered(null);
+    const press = {pointerId: event.pointerId, opened: false};
+    press.timer = setTimeout(() => {
+      press.opened = true;
+      setHeld(value);
+    }, DIFFICULTY_HOLD_MS);
+    touchPress.current = press;
+  };
+  const endTouchPress = event => {
+    const press = touchPress.current;
+    if (!press || press.pointerId !== event.pointerId) return;
+    clearTimeout(press.timer);
+    setHeld(null);
+  };
+  const shown = infoOpen ? null : held || hovered;
   const quip = useRef(null);
   const quipFor = useRef(null);
   if (shown !== quipFor.current) {
@@ -324,12 +332,15 @@ export function DifficultySelector({difficulty, unlockedDifficulties, onChange, 
             data-difficulty={value}
             aria-describedby={note && shown === value ? `difficulty-note-${value}` : undefined}
             className={`settings-option${difficulty === value ? ' settings-option-on' : ''}`}
-            onFocus={event => { if (event.currentTarget.matches(':focus-visible')) setFocused(value); }}
-            onBlur={() => setFocused(null)}
-            onClick={() => {
+            onPointerDown={event => startTouchPress(event, value)}
+            onPointerUp={endTouchPress}
+            onPointerCancel={endTouchPress}
+            onLostPointerCapture={endTouchPress}
+            onContextMenu={event => { if (touchPress.current) event.preventDefault(); }}
+            onClick={event => {
+              if (event.detail && touchPress.current?.opened) return;
               if (locked) setChainPull(previous => ({difficulty: value, count: (previous?.count || 0) + 1}));
               else onChange(value);
-              setPinned(value);
             }}>{label}{locked && <span key={pullCount} aria-hidden="true"
               className={`difficulty-lock-overlay${pullCount ? ' difficulty-lock-rattling' : ''}`}>
               <span className="difficulty-chains">
@@ -385,18 +396,21 @@ export function DifficultySelector({difficulty, unlockedDifficulties, onChange, 
               </span>
             </span>}</button>
           {note && shown === value &&
-            <span ref={tooltipRef} className="lobby-difficulty-note" data-difficulty={value}>
-              <span id={`difficulty-note-${value}`} role="tooltip" className="lobby-difficulty-note-text">{note}</span>
-              <button type="button" className="difficulty-info-button" aria-label="난이도 상세 비교" aria-haspopup="dialog"
-                onClick={event => {
-                  event.stopPropagation();
-                  setInfoOpen(true);
-                }}>i</button>
+            <span ref={tooltipRef} id={`difficulty-note-${value}`} role="tooltip"
+              className="lobby-difficulty-note" data-difficulty={value}>
+              {note}
             </span>}
         </span>;
       })}
     </div>
-    {infoOpen && <DifficultyInfoModal difficulty={difficulty} onClose={() => setInfoOpen(false)}/>}
+    <button type="button" className="difficulty-info-button" aria-label="난이도 상세 비교" aria-haspopup="dialog"
+      onClick={() => setInfoOpen(true)}>
+      <svg width="3" height="11" viewBox="0 0 3 11" shapeRendering="crispEdges" aria-hidden="true">
+        <path fill="currentColor" d="M0 0h3v3H0z M0 5h3v6H0z"/>
+      </svg>
+    </button>
+    {infoOpen && <DifficultyInfoModal difficulty={difficulty} unlockedDifficulties={unlockedDifficulties}
+      onClose={() => setInfoOpen(false)}/>}
   </div>;
 }
 

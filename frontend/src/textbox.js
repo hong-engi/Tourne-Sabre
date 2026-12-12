@@ -13,8 +13,8 @@ const DIFFICULTY_KEY='arcblade-difficulty';
 const HARD_KEY='arcblade-hard-mode';
 const NICKNAME_KEY = 'arcblade-nickname';
 const ENTRY_HOLD_MS = 500;
-const FLIGHT_MS = 760;
-const IMPACT_AT = 0.66;
+const FLIGHT_MS = 700;
+const IMPACT_AT = 0.62;
 const CLASH_SCALE = 2;
 const LOBBY_EXIT_MS = 620;
 const LENS_MAP_SIZE = 256;
@@ -52,6 +52,12 @@ function flySabresToButton(emblem, button, swordSrc) {
   const targetY = top + height / 2;
   const pose = (x, y, angle, scale = 1, direction = 1) =>
     `translate(${x}px, ${y}px) rotate(${angle}deg) scale(${scale}) scaleX(${direction})`;
+  const strikeEase = 'cubic-bezier(.6, .03, .82, .42)';
+  const clashFrames = (x, y, direction) => [
+    {transform: pose(x, y, direction * 45, CLASH_SCALE, direction), offset: IMPACT_AT, easing: 'cubic-bezier(.1, .7, .25, 1)'},
+    {transform: pose(x - direction * 34, y - 17, direction * 13, 1.88, direction), offset: 0.73, easing: 'ease-in-out'},
+    {transform: pose(x - direction * 5, y, direction * 40, CLASH_SCALE, direction), offset: 1},
+  ];
 
   if (emblem?.offsetHeight) {
     return Array.from(emblem.children, (sabre, index) => {
@@ -61,10 +67,8 @@ function flySabresToButton(emblem, button, swordSrc) {
       const y = targetY - (bounds.top + bounds.height / 2);
       return sabre.animate([
         {transform: pose(0, 0, direction * 45, 1, direction), offset: 0, easing: 'ease-out'},
-        {transform: pose(-direction * 120, -14, -direction * 20, 1.4, direction), offset: 0.32, easing: 'ease-in'},
-        {transform: pose(x, y, direction * 45, CLASH_SCALE, direction), offset: IMPACT_AT, easing: 'ease-out'},
-        {transform: pose(x - direction * 16, y - 8, direction * 26, CLASH_SCALE, direction), offset: 0.78, easing: 'ease-in-out'},
-        {transform: pose(x, y, direction * 45, CLASH_SCALE, direction), offset: 1},
+        {transform: pose(-direction * 105, -42, -direction * 42, 1.35, direction), offset: 0.34, easing: strikeEase},
+        ...clashFrames(x, y, direction),
       ], {duration: FLIGHT_MS, fill: 'forwards'});
     });
   }
@@ -86,11 +90,9 @@ function flySabresToButton(emblem, button, swordSrc) {
     sabre.style.top = `${anchorY}px`;
     host.appendChild(sabre);
     const anim = sabre.animate([
-      {transform: pose(-direction * sideOffset, -34, -direction * 35, 1.15, direction), opacity: 0, offset: 0, easing: 'ease-out'},
-      {transform: pose(-direction * (sideOffset * 0.72), -18, -direction * 18, 1.5, direction), opacity: 1, offset: 0.24, easing: 'ease-in'},
-      {transform: pose(0, 0, direction * 45, CLASH_SCALE, direction), opacity: 1, offset: IMPACT_AT, easing: 'ease-out'},
-      {transform: pose(-direction * 16, -8, direction * 26, CLASH_SCALE, direction), opacity: 1, offset: 0.78, easing: 'ease-in-out'},
-      {transform: pose(0, 0, direction * 45, CLASH_SCALE, direction), opacity: 1, offset: 1},
+      {transform: pose(-direction * sideOffset, -22, -direction * 24, 1.15, direction), opacity: 0, offset: 0, easing: 'ease-out'},
+      {transform: pose(-direction * (sideOffset * 0.72), -58, -direction * 42, 1.35, direction), opacity: 1, offset: 0.34, easing: strikeEase},
+      ...clashFrames(0, 0, direction),
     ], {duration: FLIGHT_MS, fill: 'forwards'});
     return {
       cancel() {
@@ -110,17 +112,17 @@ function setCardEntering(button, on) {
 function playClash(button, spark, label) {
   const delay = FLIGHT_MS * IMPACT_AT;
   spark?.animate?.([
-    {opacity: 1, transform: 'translate(-50%, -50%) scale(.8)'},
-    {opacity: 1, transform: 'translate(-50%, -50%) scale(2.4)', offset: .35},
+    {opacity: 1, transform: 'translate(-50%, -50%) scale(1.2)', easing: 'ease-out'},
+    {opacity: .9, transform: 'translate(-50%, -50%) scale(2.7)', offset: .2, easing: 'ease-out'},
     {opacity: 0, transform: 'translate(-50%, -50%) scale(3.2)'},
-  ], {duration: 320, delay, easing: 'ease-out'});
+  ], {duration: 250, delay});
   button?.animate?.([
     {transform: 'translate(0, 0)'},
-    {transform: 'translate(-3px, 2px)'},
-    {transform: 'translate(3px, -1px)'},
-    {transform: 'translate(-2px, 1px)'},
+    {transform: 'translate(0, 6px)', offset: .1},
+    {transform: 'translate(3px, -3px)', offset: .32},
+    {transform: 'translate(-2px, 1px)', offset: .58},
     {transform: 'translate(0, 0)'},
-  ], {duration: 200, delay, easing: 'linear'});
+  ], {duration: 170, delay});
   return label?.animate?.([{opacity: 1}, {opacity: 0}], {duration: 100, delay: delay - 100, fill: 'forwards'});
 }
 

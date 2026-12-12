@@ -80,6 +80,7 @@ function playerRecord(p, debuffs) {
     augments: p.augments,
     loadout: p.loadout,
     spells: p.spells,
+    replacedRunAugments: p.replacedRunAugments || [],
     originBlessings: p.originBlessings || [],
     originSpecialistSkill: p.originSpecialistSkill || null,
     originReviveUsed: !!p.originReviveUsed,
@@ -276,7 +277,7 @@ function ensureOfferSync(id) {
   if (goldUp && !offer.skillOnly) p.fateUsed = true;
   p.augmentOffer = offer;
   // 시너지 집중 대기 제안은 등급이 아직 없다. 천장은 시너지를 고른 뒤 실제 등급으로 한 번만 센다.
-  if (!offer.skillOnly && !offer.synergyFocusPending) p[pityKey] = rules.nextPity(p[pityKey], offer.tier, p.meta);
+  if (!offer.skillOnly && !offer.synergyFocusPending) p[pityKey] = rules.nextPity(p[pityKey], offer.tier);
   return p;
 }
 
@@ -363,21 +364,20 @@ function pickRandomAugment(p, tier, excludeSet) {
   return pool[Math.floor(Math.random() * pool.length)].id;
 }
 
-function nextTierUp(tier, meta) {
+function nextTierUp(tier) {
   const order = ['silver', 'gold', 'prismatic', 'transcendent'];
-  const lockTrans = !!(meta && meta.enabled && (!Array.isArray(meta.unlockedTranscendentTrees) || meta.unlockedTranscendentTrees.length === 0 || (meta.lockedTiers && meta.lockedTiers.indexOf('transcendent') >= 0)));
-  const maxIdx = lockTrans ? order.indexOf('prismatic') : order.length - 1;
+  const maxIdx = order.length - 1;
   const idx = order.indexOf(tier);
   return idx >= 0 && idx < maxIdx ? order[idx + 1] : order[maxIdx];
 }
 
-function gamblerRoll(offer, meta, luck = 0) {
+function gamblerRoll(offer, luck = 0) {
   const tier = offer.tier || 'silver';
   const gambler = V.gamblerChoice;
   const scale = 1 + Math.max(0, luck || 0);
   return {
     tier,
-    boostedTier: tier === 'transcendent' ? tier : nextTierUp(tier, meta),
+    boostedTier: tier === 'transcendent' ? tier : nextTierUp(tier),
     boostChance: tier === 'transcendent' ? 0 : Math.min(0.95, (gambler.upChance[tier] || 0) * scale),
     bonusChance: tier === 'transcendent' ? Math.min(0.95, gambler.transcendentBonusChance * scale) : 0,
   };
@@ -385,7 +385,7 @@ function gamblerRoll(offer, meta, luck = 0) {
 
 function gamblerOdds(p, offer) {
   const luck = rules.modifiers(p.augments).luck || 0;
-  const { tier, boostedTier, boostChance, bonusChance } = gamblerRoll(offer, p.meta, luck);
+  const { tier, boostedTier, boostChance, bonusChance } = gamblerRoll(offer, luck);
   const main = {};
   const add = (result, chance) => { main[result] = (main[result] || 0) + chance; };
   const basePool = randomAugmentPool(p, tier);
@@ -455,7 +455,7 @@ function chooseSync(id, augment) {
   if (augment === rules.GAMBLER_HIDDEN_ID) {
     const exclude = new Set([rules.GAMBLER_HIDDEN_ID]);
     const luck = rules.modifiers(p.augments).luck || 0;
-    const { tier, boostedTier, boostChance, bonusChance } = gamblerRoll(chosenOffer, p.meta, luck);
+    const { tier, boostedTier, boostChance, bonusChance } = gamblerRoll(chosenOffer, luck);
     const targetTier = tier !== 'transcendent' && Math.random() < boostChance ? boostedTier : tier;
     const first = pickRandomAugment(p, targetTier, exclude);
     if (first) {
@@ -611,7 +611,7 @@ function chooseSync(id, augment) {
     for (const idx of picks) {
       const oldId = nextOwned[idx];
       const oldTier = (rules.AUGMENTS.find(x => x.id === oldId) || {}).tier || 'silver';
-      const newId = pickRandomAugment({ ...p, augments: nextOwned }, nextTierUp(oldTier, p.meta));
+      const newId = pickRandomAugment({ ...p, augments: nextOwned }, nextTierUp(oldTier));
       if (newId) {
         nextOwned[idx] = newId;
         grantReplaced.push(oldId);
@@ -661,7 +661,7 @@ function chooseSync(id, augment) {
     for (const idx of picks) {
       const oldId = nextOwned[idx];
       const oldTier = (rules.AUGMENTS.find(x => x.id === oldId) || {}).tier || 'silver';
-      const newId = pickRandomAugment({ ...p, augments: nextOwned }, nextTierUp(oldTier, p.meta), new Set([oldId]));
+      const newId = pickRandomAugment({ ...p, augments: nextOwned }, nextTierUp(oldTier), new Set([oldId]));
       if (newId) {
         nextOwned[idx] = newId;
         grantReplaced.push(oldId);
@@ -673,6 +673,7 @@ function chooseSync(id, augment) {
   if (grantAdded.length || grantReplaced.length) {
     p.lastAugmentGrant = { at: Date.now(), source: augment, added: grantAdded, replaced: grantReplaced };
   }
+  if (grantReplaced.length) p.replacedRunAugments = (p.replacedRunAugments || []).concat(grantReplaced);
   p.loadout = rules.learnedSkills(p.loadout, p.augments);
   if (tutorialChoice) p.tutorialPicks = Math.min(TUTORIAL_PICKS.length, (p.tutorialPicks || 0) + 1);
   const hpmax = grownHp(p, rules.stats(p.lv, p.augments, p.difficulty, p.mode==='pvp').hpmax);
@@ -799,7 +800,7 @@ function chooseSynergyFocusSync(id, synergyId) {
   const offer = rules.rollOffer(p.augments, Math.random, kit(p), p[pityKey], p.lv || 1, false, false, false, p.meta, synergyId);
   if (!offer) throw new Error('해당 시너지의 증강을 만들 수 없습니다.');
   p.augmentOffer = offer;
-  if (!offer.skillOnly) p[pityKey] = rules.nextPity(p[pityKey], offer.tier, p.meta);
+  if (!offer.skillOnly) p[pityKey] = rules.nextPity(p[pityKey], offer.tier);
   return p;
 }
 

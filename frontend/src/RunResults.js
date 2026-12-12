@@ -3,7 +3,9 @@ import {createPortal} from 'react-dom';
 import {CoinIcon} from './CoinShower';
 import {PixelShardIcon, PixelSealIcon, PixelEssenceIcon} from './MetaTreeModal';
 import {AugmentIcon} from './augmentIcon';
+import {AugmentTooltip, useAnchoredPopup} from './AugmentPicker';
 import SkillIcon from './SkillIcon';
+import SkillTooltip from './SkillTooltip';
 import {DescIcon} from './DescriptionText';
 import {ENEMY_NAMES} from './enemyNames';
 import {drawLabPortrait} from './mapdraw';
@@ -13,7 +15,6 @@ import './run-results.css';
 const rules = require('./gameRules');
 
 // 판 끝 결과 창. 기획은 docs/RUN_RESULTS.md.
-const SEEN_KEY = 'arcblade-results-seen';
 const PAGES = [['summary', '요약'], ['dealt', '준 피해'], ['taken', '받은 피해'], ['fun', '기록']];
 const BAR_LIMIT = 6;
 const ELEMENTS = {
@@ -30,8 +31,6 @@ function clock(seconds) {
   return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 }
 function runKey(run) { return `${run.id}:${run.xp}:${run.survivalSeconds}`; }
-function seenKey() { try { return window.sessionStorage.getItem(SEEN_KEY); } catch (e) { return null; } }
-function markSeen(key) { try { window.sessionStorage.setItem(SEEN_KEY, key); } catch (e) { /* private mode */ } }
 const enemyName = type => ENEMY_NAMES[type] || '기타';
 const enemyType = key => String(key).split(':')[0];
 
@@ -170,9 +169,54 @@ function Figures({items}) {
     <div key={item.label} className="run-figure"><dt>{item.label}</dt><dd>{item.value}</dd></div>)}</dl>;
 }
 
-function SummaryPage({run, emblemSword}) {
+const RUN_BUILD_TOOLTIP_ID = 'run-build-tooltip';
+
+function RunBuildRow({label, ids, getDefinition, ability, popup, dialogRef}) {
+  const counts = new Map();
+  ids.forEach(id => counts.set(id, (counts.get(id) || 0) + 1));
+  const entries = Array.from(counts, ([id, count]) => ({id, count, def: getDefinition(id)}))
+    .filter(({def}) => def);
+  if (!entries.length) return null;
+
+  const {openId, pos, popupRef, setAnchorRef, setSelectedId} = popup;
+  const keyFor = id => `${label}:${id}`;
+  const shown = entries.find(({id}) => keyFor(id) === openId);
+  return <>
+    <h3 className="run-results-sub">{label}</h3>
+    <ul className="run-build-items" aria-label={label}>
+      {entries.map(({id, count, def}) => {
+        const key = keyFor(id);
+        const open = key === openId;
+        return <li key={id}>
+          <button type="button" ref={setAnchorRef(key)} aria-expanded={open}
+            aria-controls={open ? RUN_BUILD_TOOLTIP_ID : undefined}
+            aria-describedby={open && ability ? RUN_BUILD_TOOLTIP_ID : undefined}
+            onClick={() => setSelectedId(selected => selected === key ? null : key)}>
+            <span className="run-bar-icon" aria-hidden="true">
+              {ability ? <SkillIcon id={def.icon || id}/> : <AugmentIcon id={id} tier={def.tier}/>}
+            </span>
+            <span>{def.name}</span>
+            {count > 1 && <strong className="run-build-count">×{count}</strong>}
+          </button>
+        </li>;
+      })}
+    </ul>
+    {shown && pos && dialogRef.current && createPortal(ability
+      ? <div ref={popupRef} className={`run-build-tooltip run-build-skill-detail${pos.above ? ' above' : ''}`}
+          style={{left: pos.left, top: pos.top}}>
+          <SkillTooltip id={RUN_BUILD_TOOLTIP_ID} description={shown.def.description} cooldown={shown.def.cooldown}/>
+        </div>
+      : <AugmentTooltip id={RUN_BUILD_TOOLTIP_ID} augment={shown.def} description={shown.def.description}
+          count={shown.count > 1 && <strong className="run-build-count">×{shown.count}</strong>}
+          pos={pos} pinned popupRef={popupRef} className="run-build-tooltip"/>,
+    dialogRef.current)}
+  </>;
+}
+
+function SummaryPage({run, emblemSword, popup, dialogRef}) {
   const stats = run.stats || {};
   const wallet = run.runWallet || {};
+  const {originBlessings = [], skills = [], spells = [], augments = []} = run.build || {};
   const death = !run.quit && run.recap && run.recap.deathSource ? enemyType(run.recap.deathSource) : null;
   const runTitle = computeRunTitle(run, stats);
   const meta = [`${num(run.xp)} XP`, DIFFICULTY_LABELS[run.difficulty]].concat(run.revives > 0 ? [`부활 ${run.revives}회`] : []).filter(Boolean);
@@ -205,6 +249,11 @@ function SummaryPage({run, emblemSword}) {
     {death
       ? <div className="run-killer"><EnemyPortrait type={death} size={56}/><strong>{enemyName(death)}</strong></div>
       : <p className="run-results-empty">{run.quit ? '직접 끝냄' : '없음'}</p>}
+    <div ref={popup.rootRef}>
+      <RunBuildRow label="기원의 별 축복" ids={originBlessings} getDefinition={id => rules.ORIGIN_BLESSINGS[id]} popup={popup} dialogRef={dialogRef}/>
+      <RunBuildRow label="스킬·주문" ids={Array.from(new Set(skills.concat(spells)))} getDefinition={id => ABILITIES.find(def => def.id === id)} ability popup={popup} dialogRef={dialogRef}/>
+      <RunBuildRow label="획득한 증강" ids={augments.filter(id => !id.startsWith(rules.LEARN_PREFIX))} getDefinition={findAugment} popup={popup} dialogRef={dialogRef}/>
+    </div>
   </>;
 }
 
@@ -621,25 +670,35 @@ function ResultsWindow({run, emblemSword, onClose}) {
   const pages = run.stats ? PAGES : PAGES.filter(([id]) => id === 'summary' || id === 'taken');
   const [index, setIndex] = useState(0);
   const swipe = useRef(null);
+  const dialogRef = useRef(null);
+  const popup = useAnchoredPopup(300, 180, false);
+  const {selectedId, setSelectedId} = popup;
   const at = Math.min(index, pages.length - 1);
   const page = pages[at][0];
-  const go = step => setIndex(i => Math.max(0, Math.min(pages.length - 1, i + step)));
+  const go = step => {
+    setSelectedId(null);
+    setIndex(i => Math.max(0, Math.min(pages.length - 1, i + step)));
+  };
   useEffect(() => {
     const onKey = event => {
       if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
         event.preventDefault();
+        setSelectedId(null);
         setIndex(i => Math.max(0, Math.min(pages.length - 1, i + (event.key === 'ArrowLeft' ? -1 : 1))));
         return;
       }
       if (event.key !== 'Escape' && event.code !== 'Escape') return;
       event.preventDefault();
       event.stopImmediatePropagation();
-      onClose();
+      if (selectedId) {
+        dialogRef.current?.querySelector('.run-build-items button[aria-expanded="true"]')?.focus();
+        setSelectedId(null);
+      } else onClose();
     };
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
-  }, [onClose, pages.length]);
-  let body = <SummaryPage run={run} emblemSword={emblemSword}/>;
+  }, [onClose, pages.length, selectedId, setSelectedId]);
+  let body = <SummaryPage run={run} emblemSword={emblemSword} popup={popup} dialogRef={dialogRef}/>;
   if (page === 'dealt') body = <DealtPage stats={stats}/>;
   if (page === 'taken') body = <TakenPage run={run} stats={stats}/>;
   if (page === 'fun') body = <FunPage run={run} stats={stats}/>;
@@ -652,7 +711,7 @@ function ResultsWindow({run, emblemSword, onClose}) {
     if (Math.abs(dx) >= SWIPE_PX && Math.abs(dx) > Math.abs(event.clientY - start.y)) go(dx < 0 ? 1 : -1);
   };
   return createPortal(<div className="run-results-overlay" onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
-    <section className="run-results" role="dialog" aria-modal="true" aria-label="판 결과" onPointerDown={onPointerDown} onPointerUp={onPointerUp}>
+    <section ref={dialogRef} className="run-results" role="dialog" aria-modal="true" aria-label="판 결과" onPointerDown={onPointerDown} onPointerUp={onPointerUp}>
       <button type="button" className="meta-close-btn run-results-close" onClick={onClose} aria-label="닫기" title="닫기"><PixelCloseIcon/></button>
       <div key={page} className="run-results-page">
         {page !== 'summary' && <h2 className="run-results-title">{pages[at][1]}</h2>}
@@ -663,7 +722,8 @@ function ResultsWindow({run, emblemSword, onClose}) {
         <span className="run-results-dots">
           <span className="run-results-dots-label">{pages[at][1]}</span>
           <span className="run-results-dots-row">{pages.map(([id, label], i) =>
-            <button key={id} type="button" className={`run-results-dot${i === at ? ' is-active' : ''}`} aria-label={label} aria-current={i === at ? 'page' : undefined} onClick={() => setIndex(i)}/>)}</span>
+            <button key={id} type="button" className={`run-results-dot${i === at ? ' is-active' : ''}`} aria-label={label} aria-current={i === at ? 'page' : undefined}
+              onClick={() => { setSelectedId(null); setIndex(i); }}/>)}</span>
         </span>
         <button type="button" className="run-results-step" disabled={at === pages.length - 1} onClick={() => go(1)} aria-label="다음 쪽" title="다음"><PixelArrow/></button>
       </nav>
@@ -672,19 +732,8 @@ function ResultsWindow({run, emblemSword, onClose}) {
 }
 
 export default function RunResults({run, emblemSword}) {
-  const key = runKey(run);
   const [open, setOpen] = useState(false);
-  useEffect(() => {
-    if (run.dps || seenKey() === key) return;
-    markSeen(key);
-    setOpen(true);
-  }, [key, run.dps]);
-  const wallet = run.runWallet || {};
-  const gained = [['결정', wallet.shards], ['인장', wallet.seals], ['정수', wallet.essences]].filter(([, n]) => n > 0)
-    .map(([label, n]) => `${label} +${n}`);
-  const line = [`Level ${run.lv}`, `${run.xp}XP`].concat(Number.isFinite(run.survivalSeconds) ? [clock(run.survivalSeconds)] : [], gained);
   return <>
-    <p className="run-summary" role="status">{line.join(' | ')}</p>
     <button type="button" className="mode-switch-btn run-results-open" aria-haspopup="dialog" onClick={() => setOpen(true)}>결과 보기</button>
     {open && <ResultsWindow run={run} emblemSword={emblemSword} onClose={() => setOpen(false)}/>}
   </>;

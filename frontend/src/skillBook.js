@@ -31,14 +31,14 @@ const NEW_SKILLS = [
     fx:[hit({look:'crossScar',shape:'line',at:'nearestPoint',range:460,off:160,centered:true,len:400,w:84,angle:-45*R,power:0.9}),hit({look:'crossScar',shape:'line',at:'nearestPoint',range:460,off:160,centered:true,len:400,w:84,angle:45*R,power:0.9})]},
   {id:'needleRain',code:'Q07',line:'Q',name:'바늘비',cooldown:3500,duration:500,description:'0.5초 동안 작은 검 5개를 연달아 쏩니다. 검은 처음 닿은 적 하나에게 {atk=75%} 피해를 주고 밀쳐냅니다.',
     fx:[-2,-1,0,1,2].map(function(k,i){return hit({look:'needleRain',shape:'line',at:'self',len:420,w:44,angle:k*6*R,delay:i*100,power:.75,push:420,tag:'needle'+i});})},
-  {id:'iaido',code:'Q08',line:'Q',name:'발도',cooldown:8400,duration:600,description:'제자리에서 {text=0.6초 동안 준비}하며 {text=범위 내} {hp}{text=이 가장 높은 적}을 고정하고, 그 적 방향으로 크게 베어 {atk=500%} 피해와 {text=3초 기절}을 줍니다.\n준비하는 동안 피해를 {guard=50%} 방어합니다.',
+  {id:'iaido',code:'Q08',line:'Q',name:'발도',cooldown:8400,duration:600,description:'제자리에서 {text=0.6초 동안 준비}하며 적을 고정하고, 크게 베어 {atk=500%} 피해와 {text=3초 기절}을 줍니다.\n준비하는 동안 피해를 {guard=50%} 방어합니다.',
     speed:[0,600],fx:[hit({look:'iaido',shape:'line',at:'self',len:320,w:110,delay:600,power:5,status:{stun:3000},warn:true})]},
-  {id:'sawThrow',code:'Q10',line:'Q',name:'톱날 투척',cooldown:9000,duration:3000,description:'톱날을 던져 3초 동안 총 13번 {atk=70%} 피해를 줍니다. 맞은 적은 {slow=70%} 느려집니다.',
+  {id:'sawThrow',code:'Q10',line:'Q',name:'톱날 투척',cooldown:9000,duration:3000,description:'톱날을 던져 3초 동안 0.25초마다 {atk=70%} 피해를 줍니다. 맞은 적은 {slow=70%} 느려집니다.',
     fx:[hit({look:'sawThrow',shape:'circle',at:'self',r:70,flight:{range:300,speed:900,centerStop:true},ticks:13,power:.7,status:{slow:[.3,350]},tag:'saw'})]},
   // W: defence and blade buffs
-  {id:'parryStance',code:'W02',line:'W',name:'받아치기',cooldown:7000,duration:700,description:'공격을 받으면 자동으로 발동해 0.7초 동안 피해를 {guard=90%} 방어합니다. 그동안 공격을 받을 때마다 반격해 {atk=120%} 피해를 줍니다.',
-    fx:[{t:'guard',dr:.9,ms:700},{t:'parry',ms:700,power:1.2,r:150}]},
-  {id:'swordWall',code:'W08',line:'W',name:'검벽',cooldown:8000,duration:5000,description:'앞쪽에 검의 장벽을 5초 동안 세웁니다. 적 투사체를 막을 수 있으며, 벽에 닿은 적은 {atk=120%} 피해를 받고 밀려납니다. 보스는 지나오지만 3초에 한 번만 피해를 받고, 1.5초 동안 {slow=30%} 느려집니다.',
+  {id:'parryStance',code:'W02',line:'W',name:'받아치기',cooldown:7000,duration:10000,description:'공격을 받으면 1초 동안 피해를 {guard=90%} 방어합니다. 그동안 공격을 받을 때마다 반격해 {atk=120%} 피해를 줍니다.',
+    fx:[{t:'guard',dr:.9,ms:1000},{t:'parry',ms:1000,power:1.2,r:150}]},
+  {id:'swordWall',code:'W08',line:'W',name:'검벽',cooldown:8000,duration:5000,description:'검의 장벽을 세웁니다. 투사체를 막을 수 있으며, 벽에 닿은 적은 {atk=120%} 피해를 받고 밀려납니다. 보스에게는 {slow=30%} 둔화를 가합니다.',
     fx:[{t:'wall',off:120,len:240,ms:5000,power:1.2,push:620}]},
 ];
 const NEW_SPELLS = [
@@ -158,7 +158,7 @@ const EXCLUSIVE = [
   {id:'exhaustPandemic',tree:'resolve',name:'탈진 대유행',tier:'prismatic',requires:'exhaust',exclusive:true,vals:{durationScale:2},description:'\'탈진\'의 지속시간이 2배가 됩니다. 탈진에 걸린 적이 {text=다른 적과 닿으면 남은 지속시간만큼 탈진을 옮깁니다}(시전마다 적별 1회).'},
   {id:'barrierReflector',tree:'resolve',name:'검막 반사판',tier:'transcendent',requires:'bladeVeil',exclusive:true,vals:{share:1.5,cap:2.5,durationScale:.5},description:'\'검막\'이 절반만 지속되지만 {text=피해를 모두 막고}, 막은 피해의 150%를 {text=공격한 적에게 돌려줍니다}(공격당 최대 {atk=250%}).'},
   {id:'trojanHorse',tree:'titan',name:'트로이의 목마',tier:'prismatic',requires:'decoy',exclusive:true,vals:{durationMs:6000,power:.4,radius:150,everyMs:600},description:'{text=인형이 부서지면 그 자리에서 아군 전사들이 6초 동안 싸우며} 0.6초마다 {text=주변 적에게} {atk=40%} 피해를 줍니다.'},
-  {id:'fixedGiantBlade',tree:'titan',name:'거대 검 고정',tier:'prismatic',requires:'giant',exclusive:true,vals:{rehitMs:250,power:.23,cooldownCut:.1},description:'\'거대 검\'을 켜면 검이 {text=이동 방향으로 고정되어 앞쪽 적 투사체를 막고}, {text=닿은 적에게} 0.25초마다 {atk=23%} 피해를 줍니다.\n{cd=-10%}'},
+  {id:'fixedGiantBlade',tree:'titan',name:'거대 검 고정',tier:'prismatic',requires:'giant',exclusive:true,vals:{sweepDeg:90,vibeHz:2,rehitMs:250,power:.28,knockbackScale:.75,cooldownCut:.1},description:'\'거대 검\'을 켜면 검이 {text=전방 90도 범위에서 진동합니다}. 적 투사체를 막고, 닿은 적에게 0.25초마다 {atk=28%} 피해를 줍니다.\n{cd=-10%}'},
   {id:'twinBladeMerge',tree:'titan',name:'쌍검 합체',tier:'prismatic',requires:'twinBlade',exclusive:true,vals:{lengthScale:1.7,damageScale:1.85,cooldownCut:.1},description:'\'쌍검\'을 켜면 추가 검이 생기지 않고 두 검이 합쳐져 길이 {len=1.7배}, 피해 {sword=1.85배}인 검 한 자루가 돕니다.\n{cd=-10%}'},
   {id:'turretSwordMerge',tree:'titan',name:'포탑 검 합체',tier:'gold',requires:'turret',exclusive:true,vals:{durationMs:5000,radius:65,power:1,cooldownCut:.075,graceMs:500},preview:{blades:{count:1,r:100,ms:2600,speed:2.4},fx:[]},description:'\'검 포탑\' 바로 {text=옆에 서면 포탑이 사라지고} {text=5초 동안 그 검이 내 추가 검으로 합류합니다}(포탑당 1회).\n{cd=-7.5%}'},
   {id:'boomerangDrag',tree:'storm',name:'부메랑 넉백',tier:'silver',requires:'boomerang',exclusive:true,vals:{cooldownCut:.05,push:520,durationMs:400},description:'\'부메랑\'에 맞은 일반 적이 0.4초 동안 {text=부메랑이 날아가는 방향으로 끌려갑니다}.\n{cd=-5%}'},
