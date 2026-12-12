@@ -579,15 +579,23 @@ function drawGroundSlam(ctx,fx,x,y,elapsed,reduced,palette){
   const crackProgress=reduced?1:Math.min(1,elapsed/GROUND_SLAM_CRACK_MS);
   const crackFrame=Math.floor(crackProgress*lastCrackFrame);
   const radius=fx.r||260;
-  const {body,edge,spark,smoke,crack=body}=palette;
+  const {body,edge,spark=body,smoke}=palette;
   const layer=(column,r,color,opacity)=>{
     ctx.globalAlpha=fade*opacity;
     spriteSilhouette(ctx,'groundSlam',x-r,y-r,r*2,r*2,color,column,frames);
   };
   ctx.save();
   layer(0,radius,body,smoke ? .22 : .12);
-  layer(1,radius,smoke?body:edge,smoke ? .95 : .55);
-  layer(2+crackFrame,radius,crack,reduced?.55:1);
+  layer(1,radius,edge,smoke ? .3 : .55);
+  if(smoke){
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x-radius,y,radius*2,radius);
+    ctx.clip();
+    layer(1,radius,edge,.42);
+    ctx.restore();
+  }
+  layer(2+crackFrame,radius,body,reduced?.55:1);
   if(palette.mark)drawSlamMark(ctx,palette.mark,x,y,radius,elapsed/GROUND_SLAM_MS,fade,reduced,fx.seed);
   if(!reduced){
     const drift=elapsed/GROUND_SLAM_MS;

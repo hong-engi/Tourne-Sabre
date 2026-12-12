@@ -1,5 +1,6 @@
 // Generated from VERSION_HISTORY.md by npm run version:sync.
 export const RELEASES = [
+  {"version":"0.10.25.2","changes":["종루의 검 내려찍기는 검은 균열과 아래쪽이 조금 더 밝은 얇은 금빛 테두리를 사용합니다."]},
   {"version":"0.10.25.1","changes":["종루의 검으로 내려찍을 때 검은 연기 사이로 금빛 균열이 퍼지고 불씨가 튑니다."]},
   {"version":"0.10.25","changes":["도감 훈련장에서 기본 사브르와 모든 검 스킨의 외형 및 스킬 이펙트를 비교할 수 있습니다."]},
   {"version":"0.10.24.40","changes":["성운 별자리(성흔) 노드 좌표를 코드의 `NODE_POS`에 저장했습니다."]},
