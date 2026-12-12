@@ -125,7 +125,7 @@ export const swordSkinEffects = {
     cut: {body: '126,184,227', edge: '213,241,255', shard: '178,216,255', sheetFilter: 'sepia(1) saturate(1.5) hue-rotate(165deg)', useOriginalNeedle: true},
   },
   [SWORDSAINT_SKIN]: {
-    slam: {body: '#19171e', edge: '#9f826c', spark: '#785d4e', smoke: true, mark: 'bell'},
+    slam: {body: '#19171e', crack: '#d9a441', spark: '#edc674', smoke: true},
     cut: {body: '28,23,34', edge: '188,153,127', shard: '90,65,60', sheetFilter: 'sepia(1) saturate(.65) brightness(.67)', needleEdge: '157,117,95'},
     hit: {fill: '#17131c', stroke: '#d9a441', toll: {color: '#d9a441', shade: '#2a1c10'}},
   },

@@ -33,6 +33,7 @@ import SkillIcon from './SkillIcon';
 import SynergyIcon from './synergyArt';
 const rules=require('./gameRules');
 const {catalog}=require('./codexCatalog');
+const {META_SKINS,SKIN_MAP}=require('./metaTree');
 const STEP_KEYS=['ArrowLeft','ArrowUp','ArrowRight','ArrowDown'];
 // Blurring a field ends a Korean IME composition there; switching first would
 // let the half-typed syllable land in the next item's autofocused field.
@@ -447,6 +448,17 @@ export function CodexArena({related,onSelect,item,nameOf,onClose,onStep,canStep,
   const [opts,setOpts]=useState(()=>initialOptions(scenario));
   const [reduced,setReduced]=useState(()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||false);
   const [showBladeHitboxes,setShowBladeHitboxes]=useState(()=>new URLSearchParams(window.location.search).get('hitboxes')==='1');
+  const [swordSkin,setSwordSkin]=useState(()=>{
+    const id=new URLSearchParams(window.location.search).get('skin');
+    return SKIN_MAP[id]?id:'';
+  });
+  const changeSwordSkin=event=>{
+    const id=event.target.value;
+    const url=new URL(window.location.href);
+    if(id)url.searchParams.set('skin',id);else url.searchParams.delete('skin');
+    window.history.replaceState(window.history.state,'',url);
+    setSwordSkin(id);
+  };
   const effectiveShowExample=devTools?showExample:true;
   // With the live example open, moving between items keeps keys on the stage unless asked otherwise.
   const [focusFeedback,setFocusFeedback]=useState(()=>{try{return localStorage.getItem(FOCUS_FEEDBACK_KEY)==='on';}catch{return false;}});
@@ -729,6 +741,10 @@ export function CodexArena({related,onSelect,item,nameOf,onClose,onStep,canStep,
         {devTools&&<label><input type="checkbox" checked={showExample} onChange={e=>onShowExample(e.target.checked)}/> 실제 예시</label>}
         {devTools&&effectiveShowExample&&<label><input type="checkbox" checked={focusFeedback} onChange={e=>changeFocusFeedback(e.target.checked)}/> 이동 시 피드백 창에 focus</label>}
         {devTools&&effectiveShowExample&&<label><input type="checkbox" checked={showBladeHitboxes} onChange={e=>setShowBladeHitboxes(e.target.checked)}/> 칼 판정</label>}
+        {effectiveShowExample&&<label>검 스킨 <select className="lab-select" value={swordSkin} onChange={changeSwordSkin}>
+          <option value="">기본 사브르</option>
+          {META_SKINS.map(skin=><option key={skin.id} value={skin.id}>{skin.name}</option>)}
+        </select></label>}
         <button className="lab-ghost" onClick={restart}>처음부터</button>
         <button className="lab-close" onClick={onClose} aria-label="목록으로">×</button>
       </div>
@@ -741,7 +757,7 @@ export function CodexArena({related,onSelect,item,nameOf,onClose,onStep,canStep,
         <button className="lab-edge-nav lab-edge-next" onClick={()=>onStep(1)} aria-label="다음 항목" data-tooltip="다음 항목">›</button>
       </>}
       {effectiveShowExample&&<LabStage type={key} tier={opts.boss?'boss':'normal'} scenes={scenes} reduced={effectiveReduced} cameraMode="player" playable
-        showBladeHitboxes={devTools&&showBladeHitboxes} touchOptions={!devTools&&autoCastToggle}
+        showBladeHitboxes={devTools&&showBladeHitboxes} touchOptions={!devTools&&autoCastToggle} swordSkin={swordSkin||null}
         meRef={meRef} keysRef={keysRef} label={`${item.name} 실전 미리보기`} hint={devTools?null:keyHint}>
         {stagePanels}
       </LabStage>}

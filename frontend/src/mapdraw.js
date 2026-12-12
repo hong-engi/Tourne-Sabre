@@ -447,9 +447,10 @@ export function drawEffectSample(ctx,{hazards,zones,walls},size,time,reduced){
 // Enemy lab (bestiary page): draw one simulation with the in-game renderer.
 // `scene` is a /lab/state entry received at performance.now() `at`; the view
 // is centred between the dummy player and the enemy, zoomed by `zoom`.
-export function drawLabScene(ctx,scene,size,time,{at=time,zoom=1,reduced=false,simple=false,enemies:sampledEnemies=null,dummy:sampledDummy=null,player=null,projectiles=null,camera=null,cameraMode='player',dt=1/60,delay=0,showBladeHitboxes=false,floorPreview='auto'}={}){
-  drawState.activeSkinId = (player?.runMetaState ?? getMetaState()).equippedSkin ?? null;
-  drawState.activeArmorId = (player?.runMetaState ?? getMetaState()).equippedArmor ?? null;
+export function drawLabScene(ctx,scene,size,time,{at=time,zoom=1,reduced=false,simple=false,enemies:sampledEnemies=null,dummy:sampledDummy=null,player=null,projectiles=null,camera=null,cameraMode='player',dt=1/60,delay=0,showBladeHitboxes=false,floorPreview='auto',swordSkin}={}){
+  const meta=player?.runMetaState ?? getMetaState();
+  drawState.activeSkinId = swordSkin === undefined ? meta.equippedSkin ?? null : swordSkin;
+  drawState.activeArmorId = meta.equippedArmor ?? null;
   drawState.activeSkinTime = reduced ? null : time;
   ctx.fillStyle='#111e24';ctx.fillRect(0,0,size.width,size.height);
   if(!scene)return;

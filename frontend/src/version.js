@@ -1,5 +1,7 @@
 // Generated from VERSION_HISTORY.md by npm run version:sync.
 export const RELEASES = [
+  {"version":"0.10.25.1","changes":["종루의 검으로 내려찍을 때 검은 연기 사이로 금빛 균열이 퍼지고 불씨가 튑니다."]},
+  {"version":"0.10.25","changes":["도감 훈련장에서 기본 사브르와 모든 검 스킨의 외형 및 스킬 이펙트를 비교할 수 있습니다."]},
   {"version":"0.10.24.40","changes":["성운 별자리(성흔) 노드 좌표를 코드의 `NODE_POS`에 저장했습니다."]},
   {"version":"0.10.24.39","changes":["버전 기록의 중복된 `v0.10.24.12` 항목을 합쳐 React 키 경고를 없애고, 로비 배경 영웅의 자동 시전 상태 분리 및 쿨타임 거절 경고 억제를 적용했습니다."]},
   {"version":"0.10.24.38","changes":["‘간발의 간파’ 성흔 아이콘의 빨간색 경고선을 흰색으로 변경했습니다."]},

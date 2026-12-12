@@ -151,15 +151,6 @@ function paintSkinTrail(ctx,skin,poses,now,time,life,serverNow){
 
 // Ground slam marks per sword skin, drawn over the shared slam crack (SKIN_DESIGN.md).
 const SLAM_MARKS={
-  bell(ctx,r,k,fade,reduced){
-    ctx.strokeStyle='#d9a441';ctx.lineWidth=3;ctx.lineCap='round';
-    const grow=reduced?1:Math.min(1,k*3);
-    for(let i=0;i<4;i++){
-      const a=Math.PI*(.3+i*.133);
-      ctx.beginPath();ctx.moveTo(Math.cos(a)*r*.18,Math.sin(a)*r*.18);
-      ctx.lineTo(Math.cos(a)*r*(.18+.32*grow),Math.sin(a)*r*(.18+.32*grow));ctx.stroke();
-    }
-  },
   crown(ctx,r,k,fade,reduced){
     ctx.strokeStyle='#f15c8e';ctx.lineWidth=3;ctx.lineCap='round';ctx.lineJoin='round';
     const grow=reduced?1:Math.min(1,k*3);
